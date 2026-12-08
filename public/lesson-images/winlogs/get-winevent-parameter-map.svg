@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="Get-WinEvent parameter sets grouped by the question they answer and the object type each returns">
+  <title>Get-WinEvent: three questions, three kinds of answer</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .card { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .hot { fill: #0c1a2a; stroke: #38bdf8; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .cmd { fill: #7dd3fc; }
+      .out { fill: #fbbf24; }
+      .val { fill: #e2e8f0; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .arrow { stroke: #475569; stroke-width: 1.4; fill: none; marker-end: url(#a); }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="30">GET-WINEVENT: WHICH PARAMETER ANSWERS WHICH QUESTION</text>
+
+  <rect class="panel" x="24" y="48" width="892" height="120" rx="6"/>
+  <text class="ui col" x="40" y="70">1 · WHICH LOGS EXIST, AND HOW FAR BACK DO THEY GO?</text>
+  <rect class="card" x="40" y="82" width="380" height="70" rx="5"/>
+  <text class="mono cmd" x="56" y="108">-ListLog Security, *PowerShell*</text>
+  <text class="ui note" x="56" y="132">wildcards allowed · -Force adds analytic/debug</text>
+  <path class="arrow" d="M420 117 L500 117"/>
+  <rect class="card" x="508" y="82" width="392" height="70" rx="5"/>
+  <text class="mono out" x="524" y="104">EventLogConfiguration</text>
+  <text class="mono val" x="524" y="124">LogMode · MaximumSizeInBytes · RecordCount</text>
+  <text class="mono val" x="524" y="142">IsEnabled · LogFilePath · OldestRecordNumber</text>
+
+  <rect class="panel" x="24" y="180" width="892" height="120" rx="6"/>
+  <text class="ui col" x="40" y="202">2 · WHO WRITES WHAT, WITH WHICH FIELDS?</text>
+  <rect class="card" x="40" y="214" width="380" height="70" rx="5"/>
+  <text class="mono cmd" x="56" y="240">-ListProvider *Security-Auditing*</text>
+  <text class="ui note" x="56" y="264">(...).Events | Where Id -eq 4688 | Select Template</text>
+  <path class="arrow" d="M420 249 L500 249"/>
+  <rect class="card" x="508" y="214" width="392" height="70" rx="5"/>
+  <text class="mono out" x="524" y="236">ProviderMetadata</text>
+  <text class="mono val" x="524" y="256">Name · LogLinks · Events (Id, Template)</text>
+  <text class="ui note" x="524" y="275">Template = EventData field names, in order</text>
+
+  <rect class="panel" x="24" y="312" width="892" height="184" rx="6"/>
+  <text class="ui col" x="40" y="334">3 · WHAT HAPPENED? (NEWEST FIRST BY DEFAULT)</text>
+  <rect class="hot" x="40" y="346" width="380" height="134" rx="5"/>
+  <text class="mono cmd" x="56" y="370">-LogName / -ProviderName</text>
+  <text class="mono cmd" x="56" y="392">-Path 'E:\Case\*.evtx'</text>
+  <text class="mono cmd" x="56" y="414">-FilterHashtable @{ ... }</text>
+  <text class="mono cmd" x="56" y="436">-FilterXPath "*[System[...]]"</text>
+  <text class="mono cmd" x="56" y="458">-FilterXml $queryList</text>
+  <path class="arrow" d="M420 413 L500 413"/>
+  <rect class="card" x="508" y="346" width="392" height="134" rx="5"/>
+  <text class="mono out" x="524" y="370">EventLogRecord</text>
+  <text class="mono val" x="524" y="392">TimeCreated · Id · RecordId · ProviderName</text>
+  <text class="mono val" x="524" y="412">Message (rendered on YOUR machine)</text>
+  <text class="mono val" x="524" y="432">Properties[n].Value · ToXml()</text>
+  <text class="ui note" x="524" y="458">-MaxEvents N · -Oldest (.etl / .evt need it)</text>
+</svg>

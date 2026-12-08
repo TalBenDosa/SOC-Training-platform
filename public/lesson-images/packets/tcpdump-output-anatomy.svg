@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="One line of tcpdump output taken apart field by field: timestamp, IP version, source address and port, destination address and port, TCP flags, sequence numbers, window, options and length, plus the flag notation table">
+  <title>Reading a tcpdump line field by field</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+      .small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #cbd5e1; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .a { fill: #7dd3fc; } .b { fill: #fbbf24; } .c { fill: #86efac; } .d { fill: #f9a8d4; } .e { fill: #c4b5fd; } .f { fill: #e2e8f0; }
+      .lead { stroke: #475569; stroke-width: 1; fill: none; }
+      .row { fill: #13203a; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="30">ONE TCPDUMP LINE, TAKEN APART</text>
+  <text class="ui note" x="24" y="50">Command: tcpdump -nn -r uplink.pcap 'tcp port 443'   (-nn keeps addresses and ports numeric)</text>
+
+  <rect class="panel" x="24" y="64" width="892" height="70" rx="6"/>
+  <text class="mono" x="36" y="92"><tspan class="a">10:42:07.381514</tspan><tspan class="f"> IP </tspan><tspan class="b">10.20.4.17.51522</tspan><tspan class="f"> &gt; </tspan><tspan class="b">203.0.113.80.443</tspan><tspan class="f">: </tspan><tspan class="c">Flags [S]</tspan><tspan class="f">, </tspan><tspan class="d">seq 3159871104</tspan><tspan class="f">, </tspan><tspan class="e">win 64240</tspan><tspan class="f">,</tspan></text>
+  <text class="mono" x="36" y="116"><tspan class="f">    options [mss 1460,sackOK,TS val 1120431 ecr 0,nop,wscale 7], </tspan><tspan class="c">length 0</tspan></text>
+
+  <path class="lead" d="M90 98 L90 160"/><path class="lead" d="M250 98 L250 210"/><path class="lead" d="M420 98 L420 160"/>
+  <path class="lead" d="M520 98 L520 210"/><path class="lead" d="M630 98 L630 160"/><path class="lead" d="M730 98 L730 210"/>
+
+  <text class="ui col" x="40" y="176">TIMESTAMP</text><text class="ui note" x="40" y="192">local time, microseconds</text>
+  <text class="ui col" x="200" y="226">SOURCE</text><text class="ui note" x="200" y="242">address.port, the last dot is the port</text>
+  <text class="ui col" x="380" y="176">DESTINATION</text><text class="ui note" x="380" y="192">203.0.113.80 port 443</text>
+  <text class="ui col" x="480" y="226">TCP FLAGS</text><text class="ui note" x="480" y="242">[S] is a bare SYN</text>
+  <text class="ui col" x="590" y="176">SEQUENCE</text><text class="ui note" x="590" y="192">absolute on the SYN, relative after</text>
+  <text class="ui col" x="700" y="226">WINDOW</text><text class="ui note" x="700" y="242">receive window in bytes</text>
+
+  <rect class="panel" x="24" y="270" width="430" height="230" rx="6"/>
+  <text class="ui col" x="40" y="292">FLAG NOTATION</text>
+  <text class="small" x="40" y="316">[S]   SYN              [S.]  SYN + ACK</text>
+  <text class="small" x="40" y="336">[.]   ACK only         [P.]  PSH + ACK (data)</text>
+  <text class="small" x="40" y="356">[F.]  FIN + ACK        [R]   RST</text>
+  <text class="small" x="40" y="376">[R.]  RST + ACK        [U]   URG</text>
+  <text class="small" x="40" y="396">[E]   ECE              [W]   CWR</text>
+  <text class="ui note" x="40" y="424">The dot always means ACK. A nmap Xmas probe prints</text>
+  <text class="ui note" x="40" y="440">as Flags [FPU]; a NULL probe prints as Flags [none].</text>
+  <text class="ui note" x="40" y="464">After the handshake tcpdump shows relative sequence</text>
+  <text class="ui note" x="40" y="480">numbers (seq 1:518) unless you add -S for absolute.</text>
+
+  <rect class="panel" x="466" y="270" width="450" height="230" rx="6"/>
+  <text class="ui col" x="482" y="292">THE SAME PACKET WITH MORE DETAIL</text>
+  <text class="small" x="482" y="316">-tttt  2026-03-12 10:42:07.381514 IP ...</text>
+  <text class="small" x="482" y="336">-e     00:50:56:9a:11:02 &gt; 00:1c:7f:3e:80:01,</text>
+  <text class="small" x="482" y="352">       ethertype IPv4 (0x0800), length 74: ...</text>
+  <text class="small" x="482" y="372">-v     IP (tos 0x0, ttl 128, id 41227, offset 0,</text>
+  <text class="small" x="482" y="388">       flags [DF], proto TCP (6), length 60)</text>
+  <text class="small" x="482" y="408">-X     0x0000:  4500 003c a10b 4000 8006 ....  E..&lt;..@...</text>
+  <text class="small" x="482" y="428">-A     payload printed as ASCII only</text>
+  <text class="ui note" x="482" y="456">-v adds TTL, IP ID and DF: the fields that spot</text>
+  <text class="ui note" x="482" y="472">spoofing and injection. -X shows hex and ASCII;</text>
+  <text class="ui note" x="482" y="488">-XX adds the Ethernet header too.</text>
+</svg>

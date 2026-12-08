@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 480" role="img" aria-label="Zeek layers: packets enter the event engine, which raises events such as connection_state_remove and http_header; script handlers test the connection record and call NOTICE, which writes notice.log; conn.log, http.log and ssl.log are written in parallel and share the uid">
+  <title>Zeek: packets to events to notices</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .eng { fill: #13203a; stroke: #475569; stroke-width: 1.3; }
+      .ev { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.3; }
+      .hd { fill: #10202c; stroke: #34d399; stroke-width: 1.3; }
+      .nt { fill: #2a1208; stroke: #f97316; stroke-width: 1.4; }
+      .lg { fill: #1d1530; stroke: #f472b6; stroke-width: 1.2; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .lab { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .b { fill: #7dd3fc; } .g { fill: #86efac; } .o { fill: #fdba74; } .p { fill: #f9a8d4; }
+      .arrow { stroke: #94a3b8; stroke-width: 1.4; fill: none; marker-end: url(#z); }
+    </style>
+    <marker id="z" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="480"/>
+  <text class="ui head" x="24" y="32">ZEEK: PACKETS TO EVENTS TO NOTICES</text>
+
+  <rect class="eng" x="24" y="60" width="180" height="300" rx="6"/>
+  <text class="ui lab" x="40" y="86">Event engine</text>
+  <text class="ui note" x="40" y="108">parses TCP, HTTP, DNS,</text>
+  <text class="ui note" x="40" y="124">TLS, SMB and more</text>
+  <text class="mono b" x="40" y="160">zeek -C -r cap.pcap</text>
+  <text class="mono b" x="40" y="178">  longconn.zeek</text>
+
+  <rect class="ev" x="250" y="70" width="230" height="56" rx="5"/>
+  <text class="mono b" x="264" y="94">connection_state_remove</text>
+  <text class="ui note" x="264" y="114">once, when Zeek is done with it</text>
+  <rect class="ev" x="250" y="146" width="230" height="56" rx="5"/>
+  <text class="mono b" x="264" y="170">http_header</text>
+  <text class="ui note" x="264" y="190">each header; name upper-cased</text>
+  <rect class="ev" x="250" y="222" width="230" height="56" rx="5"/>
+  <text class="mono b" x="264" y="246">signature_match</text>
+  <text class="ui note" x="264" y="266">a Zeek signature matched</text>
+  <path class="arrow" d="M204 98 L246 98"/><path class="arrow" d="M204 174 L246 174"/><path class="arrow" d="M204 250 L246 250"/>
+
+  <rect class="hd" x="526" y="70" width="200" height="132" rx="5"/>
+  <text class="ui lab" x="540" y="94">Script handler</text>
+  <text class="mono g" x="540" y="118">if ( c$duration &gt;</text>
+  <text class="mono g" x="540" y="134">     threshold &amp;&amp;</text>
+  <text class="mono g" x="540" y="150">     c$id$resp_h !in</text>
+  <text class="mono g" x="540" y="166">     Site::local_nets )</text>
+  <text class="ui note" x="540" y="190">reads the connection record</text>
+  <path class="arrow" d="M480 98 L522 120"/><path class="arrow" d="M480 174 L522 160"/>
+
+  <rect class="nt" x="772" y="100" width="144" height="70" rx="5"/>
+  <text class="mono o" x="786" y="126">NOTICE([$note=</text>
+  <text class="mono o" x="786" y="144">  Long_Connection,</text>
+  <text class="mono o" x="786" y="162">  $conn=c])</text>
+  <path class="arrow" d="M726 136 L768 136"/>
+
+  <rect class="lg" x="772" y="210" width="144" height="40" rx="5"/>
+  <text class="mono p" x="800" y="235">notice.log</text>
+  <path class="arrow" d="M844 170 L844 206"/>
+  <path class="arrow" d="M480 250 L768 236"/>
+  <text class="ui note" x="560" y="262">signatures.log, and a notice</text>
+
+  <rect class="lg" x="24" y="390" width="892" height="70" rx="6"/>
+  <text class="ui lab" x="40" y="414">Written in parallel: conn.log · http.log · dns.log · ssl.log · files.log · weird.log</text>
+  <text class="ui note" x="40" y="436">Every record of one connection shares its uid, so a notice leads straight to the conn.log and ssl.log rows behind it.</text>
+  <path class="arrow" d="M114 360 L114 386"/>
+</svg>

@@ -125,6 +125,14 @@ import { AI_API_KEY_ABUSE } from "./aiApiKeyAbuse";
 import { ENTERPRISE_AI_ANOMALOUS_USE } from "./enterpriseAiAnomalousUse";
 import { SHADOW_AI_DETECTION } from "./shadowAiDetection";
 import { AI_USER_ACTIVITY_MONITORING } from "./aiUserActivityMonitoring";
+import { ELASTIC_STACK_INVESTIGATION } from "./elasticStackInvestigation";
+import { NETWORK_DETECTION_SIGNATURES } from "./networkDetectionSignatures";
+import { HOSTILE_JAVASCRIPT_ANALYSIS } from "./hostileJavascriptAnalysis";
+import { MALWARE_CODE_READING_DEBUGGING } from "./malwareCodeReadingDebugging";
+import { WINDOWS_EVENT_LOGS_AT_SCALE } from "./windowsEventLogsAtScale";
+import { AD_WEAK_SPOTS } from "./adWeakSpots";
+import { PACKET_CAPTURE_CLI_AND_DECRYPTION } from "./packetCaptureCliAndDecryption";
+import { NETWORK_ANOMALY_RECOGNITION } from "./networkAnomalyRecognition";
 
 export type { RoomExperience, Station, Persona, MechanicId, ThemeId, BuildingKind, BriefingLab, StoryClip, SceneId, LayoutId, XrayIcon, EvidenceScreen } from "./types";
 
@@ -256,6 +264,14 @@ const EXPERIENCES: Record<string, RoomExperience> = {
   [ENTERPRISE_AI_ANOMALOUS_USE.roomId]: ENTERPRISE_AI_ANOMALOUS_USE,
   [SHADOW_AI_DETECTION.roomId]: SHADOW_AI_DETECTION,
   [AI_USER_ACTIVITY_MONITORING.roomId]: AI_USER_ACTIVITY_MONITORING,
+  [ELASTIC_STACK_INVESTIGATION.roomId]: ELASTIC_STACK_INVESTIGATION,
+  [NETWORK_DETECTION_SIGNATURES.roomId]: NETWORK_DETECTION_SIGNATURES,
+  [HOSTILE_JAVASCRIPT_ANALYSIS.roomId]: HOSTILE_JAVASCRIPT_ANALYSIS,
+  [MALWARE_CODE_READING_DEBUGGING.roomId]: MALWARE_CODE_READING_DEBUGGING,
+  [WINDOWS_EVENT_LOGS_AT_SCALE.roomId]: WINDOWS_EVENT_LOGS_AT_SCALE,
+  [AD_WEAK_SPOTS.roomId]: AD_WEAK_SPOTS,
+  [PACKET_CAPTURE_CLI_AND_DECRYPTION.roomId]: PACKET_CAPTURE_CLI_AND_DECRYPTION,
+  [NETWORK_ANOMALY_RECOGNITION.roomId]: NETWORK_ANOMALY_RECOGNITION,
 };
 
 /**

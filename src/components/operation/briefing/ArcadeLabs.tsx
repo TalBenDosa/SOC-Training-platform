@@ -44,7 +44,8 @@ function Arena({ onDone, lesson, timed, children }: { onDone: () => void; lesson
   const [run, setRun] = useState(0);
   const [lost, setLost] = useState<string | null>(null);
   const [won, setWon] = useState(false);
-  const [clock, setClock] = useState(true);
+  // seconds: 0 on a lab means a judgement lab with no clock at all (expert review 2026-11-24, rule 5).
+  const [clock, setClock] = useState(timed !== false);
   // A timed game waits for the learner: the clock never runs while the briefing above is
   // still being read (learner report: "it starts right away, no time to read the instructions").
   const [started, setStarted] = useState(!timed);
@@ -153,7 +154,7 @@ function Win({ title, children }: { title: string; children?: React.ReactNode })
 
 // ─── Intercept: stop the bad ones before they land ───────────────────────────
 export function InterceptLab({ lab, onDone }: LabProps<"intercept">) {
-  return <Arena onDone={onDone} lesson={lab.lesson} timed>{g => <InterceptRun lab={lab} g={g} />}</Arena>;
+  return <Arena onDone={onDone} lesson={lab.lesson} timed={lab.seconds !== 0}>{g => <InterceptRun lab={lab} g={g} />}</Arena>;
 }
 function InterceptRun({ lab, g }: { lab: LabProps<"intercept">["lab"]; g: Game }) {
   const items = useMemo(() => shuffled(lab.items), [lab.items]);
@@ -315,9 +316,12 @@ function DeduceRun({ lab, g }: { lab: LabProps<"deduce">["lab"]; g: Game }) {
     const after = lives - 1;
     setLives(after);
     const name = lab.suspects.find(s => s.id === picked)?.name;
-    if (after <= 0) { g.lose(`${name} walked. The clues pointed elsewhere: read them again and strike out who they clear.`); return; }
+    const reason = lab.cleared?.[picked] ?? "Hold that row against every clue: at least one rules it out.";
+    if (after <= 0) { g.lose(`${name} is not the one either. ${reason}`); return; }
     setOut(s => new Set(s).add(picked));
-    setWrong(`${name} has an alibi. One accusation left.`);
+    // A wrong move must teach: say why, and show every clue (expert review 2026-11-24).
+    setShown(lab.clues.length);
+    setWrong(`${name} is not the one. ${reason} One accusation left, and every clue is now on the board.`);
     setPicked(null);
   }
 
@@ -353,7 +357,7 @@ function DeduceRun({ lab, g }: { lab: LabProps<"deduce">["lab"]; g: Game }) {
             ))}
           </ol>
           {shown < lab.clues.length && (
-            <button onClick={() => setShown(n => n + 1)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-white/40"><Search className="h-3.5 w-3.5" />Next clue (fewer is better)</button>
+            <button onClick={() => setShown(n => n + 1)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:border-white/40"><Search className="h-3.5 w-3.5" />Next clue</button>
           )}
           {wrong && <p role="status" className="text-sm font-semibold text-rose-300">{wrong}</p>}
           <button disabled={!picked} onClick={accuse} className={cn("w-full rounded-xl px-4 py-2.5 text-sm font-bold", picked ? "text-[#04121a]" : "border border-white/10 text-slate-500")} style={picked ? { background: ACCENT } : undefined}>
@@ -426,7 +430,7 @@ function TuneRun({ lab, g }: { lab: LabProps<"tune">["lab"]; g: Game }) {
                 const fired = report?.fires(e);
                 return (
                   <tr key={e.id} className="border-t border-white/5 text-slate-200">
-                    <td className="px-2 py-1.5 leading-snug">{e.label}</td>
+                    <td className="px-2 py-1.5 leading-snug">{e.label}{report && e.why && (fired !== e.bad || g.won) && <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">{e.why}</span>}</td>
                     {lab.dials.map(d => <td key={d.id} className="px-2 py-1.5 text-right font-mono">{e.values[d.id]}</td>)}
                     {report && <td className={cn("px-2 py-1.5 font-bold", fired === e.bad ? "text-emerald-300" : "text-rose-300")}>{fired ? (e.bad ? "caught" : "false") : (e.bad ? "missed" : "quiet")}</td>}
                   </tr>
@@ -506,7 +510,7 @@ function PathwayRun({ lab, g }: { lab: LabProps<"pathway">["lab"]; g: Game }) {
 
 // ─── Defuse: read the state, cut the right wire before the clock runs out ────
 export function DefuseLab({ lab, onDone }: LabProps<"defuse">) {
-  return <Arena onDone={onDone} lesson={lab.lesson} timed>{g => <DefuseRun lab={lab} g={g} />}</Arena>;
+  return <Arena onDone={onDone} lesson={lab.lesson} timed={lab.seconds > 0}>{g => <DefuseRun lab={lab} g={g} />}</Arena>;
 }
 const WIRE_COLOURS = ["#f43f5e", "#38bdf8", "#fbbf24", "#34d399", "#a78bfa"];
 function DefuseRun({ lab, g }: { lab: LabProps<"defuse">["lab"]; g: Game }) {
@@ -524,16 +528,18 @@ function DefuseRun({ lab, g }: { lab: LabProps<"defuse">["lab"]; g: Game }) {
     if (!r || note?.ok || cut.has(id)) return;
     if (id === r.cut) { setCut(c => new Set(c).add(id)); setNote({ ok: true, text: r.why }); return; }
     const after = strikes + 1;
-    setStrikes(after); setCut(c => new Set(c).add(id)); setLeft(s => s - 10);
+    setStrikes(after); setCut(c => new Set(c).add(id)); if (g.clock) setLeft(s => s - 10);
     if (after >= STRIKES) { g.lose(`Three wrong cuts. ${r.why}`); return; }
-    setNote({ ok: false, text: `Wrong wire: minus 10 seconds. ${r.hint}` });
+    // A wrong move must teach (expert review 2026-11-24): say why this choice fails.
+    const w = r.wires.find(x => x.id === id);
+    setNote({ ok: false, text: `${g.clock ? "Wrong wire: minus 10 seconds. " : "Not that one. "}${w?.why ?? `${r.hint} ${r.why}`}` });
   }
   const advance = () => {
     setNote(null); setCut(new Set());
     if (round + 1 >= lab.rounds.length) { setRound(round + 1); g.win(); } else setRound(round + 1);
   };
 
-  if (g.won || !r) return <Win title={`${lab.device} is safe, ${g.clock ? `${Math.max(0, left)} seconds to spare` : "no clock"}`}>{lab.lesson}</Win>;
+  if (g.won || !r) return <Win title={g.clock ? `${lab.device} is safe, ${Math.max(0, left)} seconds to spare` : `${lab.device}: every call made`}>{lab.lesson}</Win>;
   return (
     <div>
       <Hud left={STRIKES - strikes} max={STRIKES} label={`Module ${round + 1} of ${lab.rounds.length}`} seconds={g.clock ? left : undefined} />
@@ -673,6 +679,14 @@ function OutbreakRun({ lab, g }: { lab: LabProps<"outbreak">["lab"]; g: Game }) 
   const [log, setLog] = useState<string>(`${lab.hostPrefix}-${String(net.start + 1).padStart(2, "0")} is infected. It spreads by ${lab.via}. Isolate one host each turn.`);
   const name = (i: number) => i === net.crown ? lab.crown : `${lab.hostPrefix}-${String(i + 1).padStart(2, "0")}`;
   const saved = total - infected.size;
+  const [cutAccount, setCutAccount] = useState(false);
+  // The spread rides a credential: disabling the account and revoking its sessions stops every next hop.
+  function disableAccount() {
+    if (g.won || !lab.account || cutAccount) return;
+    setCutAccount(true);
+    setLog(`Turn ${turn}: ${lab.account.name} disabled, password reset, sessions revoked. ${lab.account.why}`);
+    g.win();
+  }
 
   function isolate(i: number) {
     if (g.won || isolated.has(i) || infected.has(i) || i === net.crown) return;
@@ -697,6 +711,12 @@ function OutbreakRun({ lab, g }: { lab: LabProps<"outbreak">["lab"]; g: Game }) 
   return (
     <div>
       <Hud label={`Turn ${turn}. Protect ${lab.crown}`} score={`${saved}/${total} hosts safe, target ${net.target}`} />
+      {lab.account && (
+        <button onClick={disableAccount} disabled={g.won || cutAccount}
+          className="mb-3 w-full rounded-xl border border-amber-300/60 bg-amber-500/15 px-3 py-2 text-left text-sm font-semibold text-amber-100 hover:bg-amber-500/25 disabled:opacity-60">
+          {lab.account.label ?? `Disable ${lab.account.name}, reset its password and revoke its sessions`}
+        </button>
+      )}
       <div className="relative mx-auto aspect-[6/5] w-full max-w-lg rounded-xl border border-white/10 bg-[#050a12]">
         <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
           {net.links.map(([a, b]) => {
@@ -807,7 +827,7 @@ function CodebreakRun({ lab, g }: { lab: LabProps<"codebreak">["lab"]; g: Game }
 
 // ─── Rush: as many right calls as you can before the clock stops ─────────────
 export function RushLab({ lab, onDone }: LabProps<"rush">) {
-  return <Arena onDone={onDone} lesson={lab.lesson} timed>{g => <RushRun lab={lab} g={g} />}</Arena>;
+  return <Arena onDone={onDone} lesson={lab.lesson} timed={lab.seconds !== 0}>{g => <RushRun lab={lab} g={g} />}</Arena>;
 }
 function RushRun({ lab, g }: { lab: LabProps<"rush">["lab"]; g: Game }) {
   const cards = useMemo(() => shuffled(lab.cards), [lab.cards]);

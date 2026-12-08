@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" role="img" aria-label="Six routes hostile JavaScript takes, each with the runtime it runs in, what it can reach and the evidence an analyst receives">
+  <title>Six habitats of hostile JavaScript: where it runs, what it can reach, what you are handed</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .card  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .hot   { fill: #1f1208; stroke: #f59e0b; stroke-width: 1.4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name  { fill: #f1f5f9; font-size: 14px; font-weight: 700; }
+      .col   { fill: #94a3b8; font-size: 9.5px; font-weight: 700; letter-spacing: .08em; }
+      .val   { fill: #e2e8f0; font-size: 11.5px; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .sand  { fill: #7dd3fc; }
+      .full  { fill: #fbbf24; }
+      .barbg { fill: #1e293b; }
+      .barlo { fill: #38bdf8; }
+      .barhi { fill: #f59e0b; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="600"/>
+  <text class="ui head" x="24" y="30">SAME LANGUAGE, SIX HABITATS: THE RUNTIME DECIDES THE DANGER</text>
+  <text class="ui note" x="24" y="50">Bar = how much of the machine the code can reach on its own. Blue: inside a browser sandbox. Amber: outside it.</text>
+
+  <!-- row 1 -->
+  <rect class="card" x="24" y="66" width="288" height="246" rx="6"/>
+  <text class="ui name" x="40" y="92">Phishing kit page</text>
+  <rect class="barbg" x="40" y="104" width="256" height="6" rx="3"/><rect class="barlo" x="40" y="104" width="70" height="6" rx="3"/>
+  <text class="ui col" x="40" y="132">RUNS IN</text>
+  <text class="ui val sand" x="40" y="148">The victim's browser (often file://)</text>
+  <text class="ui col" x="40" y="174">WANTS</text>
+  <text class="ui val" x="40" y="190">Typed passwords and MFA codes,</text>
+  <text class="ui val" x="40" y="206">posted to a relay or a bot API</text>
+  <text class="ui col" x="40" y="232">YOU ARE HANDED</text>
+  <text class="ui val" x="40" y="248">.html attachment or URL,</text>
+  <text class="ui val" x="40" y="264">proxy and DNS records</text>
+  <text class="mono sand" x="40" y="294">fetch(relay, {method:"POST"})</text>
+
+  <rect class="card" x="326" y="66" width="288" height="246" rx="6"/>
+  <text class="ui name" x="342" y="92">HTML smuggling loader</text>
+  <rect class="barbg" x="342" y="104" width="256" height="6" rx="3"/><rect class="barlo" x="342" y="104" width="90" height="6" rx="3"/>
+  <text class="ui col" x="342" y="132">RUNS IN</text>
+  <text class="ui val sand" x="342" y="148">The browser</text>
+  <text class="ui col" x="342" y="174">WANTS</text>
+  <text class="ui val" x="342" y="190">To build a file past the gateway:</text>
+  <text class="ui val" x="342" y="206">Blob, createObjectURL, a.download</text>
+  <text class="ui col" x="342" y="232">YOU ARE HANDED</text>
+  <text class="ui val" x="342" y="248">.html attachment, a new file</text>
+  <text class="ui val" x="342" y="264">in Downloads</text>
+  <text class="mono sand" x="342" y="294">a.click()  // file appears</text>
+
+  <rect class="card" x="628" y="66" width="288" height="246" rx="6"/>
+  <text class="ui name" x="644" y="92">Fake-CAPTCHA paste lure</text>
+  <rect class="barbg" x="644" y="104" width="256" height="6" rx="3"/><rect class="barhi" x="644" y="104" width="180" height="6" rx="3"/>
+  <text class="ui col" x="644" y="132">RUNS IN</text>
+  <text class="ui val sand" x="644" y="148">Browser, then the user's Run box</text>
+  <text class="ui col" x="644" y="174">WANTS</text>
+  <text class="ui val" x="644" y="190">The user to paste and run</text>
+  <text class="ui val" x="644" y="206">a command it put on the clipboard</text>
+  <text class="ui col" x="644" y="232">YOU ARE HANDED</text>
+  <text class="ui val" x="644" y="248">Page source, RunMRU value,</text>
+  <text class="ui val" x="644" y="264">explorer.exe to powershell.exe</text>
+  <text class="mono sand" x="644" y="294">clipboard.writeText(cmd)</text>
+
+  <!-- row 2 -->
+  <rect class="card" x="24" y="326" width="288" height="246" rx="6"/>
+  <text class="ui name" x="40" y="352">Malicious browser extension</text>
+  <rect class="barbg" x="40" y="364" width="256" height="6" rx="3"/><rect class="barlo" x="40" y="364" width="150" height="6" rx="3"/>
+  <text class="ui col" x="40" y="392">RUNS IN</text>
+  <text class="ui val sand" x="40" y="408">The extension's own context</text>
+  <text class="ui col" x="40" y="434">WANTS</text>
+  <text class="ui val" x="40" y="450">Cookies, page content, searches;</text>
+  <text class="ui val" x="40" y="466">it stays installed (persistence)</text>
+  <text class="ui col" x="40" y="492">YOU ARE HANDED</text>
+  <text class="ui val" x="40" y="508">Extension ID, manifest.json,</text>
+  <text class="ui val" x="40" y="524">its folder in the browser profile</text>
+  <text class="mono sand" x="40" y="554">"host_permissions":["&lt;all_urls&gt;"]</text>
+
+  <rect class="hot" x="326" y="326" width="288" height="246" rx="6"/>
+  <text class="ui name" x="342" y="352">WSH / JScript dropper</text>
+  <rect class="barbg" x="342" y="364" width="256" height="6" rx="3"/><rect class="barhi" x="342" y="364" width="256" height="6" rx="3"/>
+  <text class="ui col" x="342" y="392">RUNS IN</text>
+  <text class="ui val full" x="342" y="408">wscript.exe as the user: no sandbox</text>
+  <text class="ui col" x="342" y="434">WANTS</text>
+  <text class="ui val" x="342" y="450">To download, save and start</text>
+  <text class="ui val" x="342" y="466">the next stage</text>
+  <text class="ui col" x="342" y="492">YOU ARE HANDED</text>
+  <text class="ui val" x="342" y="508">A .js in a ZIP, a process tree,</text>
+  <text class="ui val" x="342" y="524">files in %TEMP%</text>
+  <text class="mono full" x="342" y="554">new ActiveXObject("WScript.Shell")</text>
+
+  <rect class="card" x="628" y="326" width="288" height="246" rx="6"/>
+  <text class="ui name" x="644" y="352">Web skimmer</text>
+  <rect class="barbg" x="644" y="364" width="256" height="6" rx="3"/><rect class="barlo" x="644" y="364" width="80" height="6" rx="3"/>
+  <text class="ui col" x="644" y="392">RUNS IN</text>
+  <text class="ui val sand" x="644" y="408">Every shopper's browser, on your site</text>
+  <text class="ui col" x="644" y="434">WANTS</text>
+  <text class="ui val" x="644" y="450">Card numbers and billing details</text>
+  <text class="ui val" x="644" y="466">sent to a lookalike domain</text>
+  <text class="ui col" x="644" y="492">YOU ARE HANDED</text>
+  <text class="ui val" x="644" y="508">A changed shop script,</text>
+  <text class="ui val" x="644" y="524">CSP reports, a fraud report</text>
+  <text class="mono sand" x="644" y="554">navigator.sendBeacon(u, data)</text>
+</svg>

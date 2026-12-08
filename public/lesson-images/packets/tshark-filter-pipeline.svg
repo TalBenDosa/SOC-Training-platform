@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="The tshark pipeline: a capture filter (-f, BPF) decides what is written while capturing; a display filter (-Y, Wireshark syntax) decides what is shown after dissection; then output as summary lines, fields (-T fields -e), statistics (-z) or exported objects">
+  <title>tshark: capture filter, dissection, display filter, output</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .stage { fill: #13203a; stroke: #7dd3fc; stroke-width: 1.3; }
+      .bpf { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.3; }
+      .dfl { fill: #0f2a1c; stroke: #86efac; stroke-width: 1.3; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .y { fill: #fbbf24; } .g { fill: #86efac; }
+      .arrow { stroke: #64748b; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">TSHARK: TWO FILTER LANGUAGES AT TWO DIFFERENT STAGES</text>
+
+  <rect class="stage" x="24" y="56" width="140" height="60" rx="5"/><text class="ui name" x="40" y="82">wire / NIC</text><text class="ui note" x="40" y="100">or -r file.pcapng</text>
+  <path class="arrow" d="M164 86 L196 86"/>
+  <rect class="bpf" x="196" y="56" width="190" height="60" rx="5"/><text class="ui name" x="210" y="80">capture filter  -f</text><text class="mono y" x="210" y="100">-f "tcp port 445"</text>
+  <path class="arrow" d="M386 86 L418 86"/>
+  <rect class="stage" x="418" y="56" width="150" height="60" rx="5"/><text class="ui name" x="434" y="82">dissectors</text><text class="ui note" x="434" y="100">every protocol layer</text>
+  <path class="arrow" d="M568 86 L600 86"/>
+  <rect class="dfl" x="600" y="56" width="190" height="60" rx="5"/><text class="ui name" x="614" y="80">display filter  -Y</text><text class="mono g" x="614" y="100">-Y "smb2.cmd == 5"</text>
+  <path class="arrow" d="M790 86 L822 86"/>
+  <rect class="stage" x="822" y="56" width="94" height="60" rx="5"/><text class="ui name" x="836" y="90">output</text>
+
+  <rect class="panel" x="24" y="132" width="440" height="176" rx="6"/>
+  <text class="ui col" x="40" y="154">CAPTURE FILTER (BPF, libpcap syntax)</text>
+  <text class="ui note" x="40" y="176">Runs in the kernel before anything is stored.</text>
+  <text class="ui note" x="40" y="194">Knows bytes and offsets, not protocol names.</text>
+  <text class="ui note" x="40" y="212">Only applies to a live capture: with -r it is</text>
+  <text class="ui note" x="40" y="230">refused ("Only read filters, not capture filters...").</text>
+  <text class="mono y" x="40" y="256">host 10.40.2.9 and not port 22</text>
+  <text class="mono y" x="40" y="274">tcp[13] &amp; 2 != 0</text>
+  <text class="ui note" x="40" y="296">A packet a capture filter drops is gone for good.</text>
+
+  <rect class="panel" x="476" y="132" width="440" height="176" rx="6"/>
+  <text class="ui col" x="492" y="154">DISPLAY FILTER (Wireshark field syntax)</text>
+  <text class="ui note" x="492" y="176">Runs after dissection, on named fields.</text>
+  <text class="ui note" x="492" y="194">Works on files and live captures alike; with -w it</text>
+  <text class="ui note" x="492" y="212">decides which packets go into the new file.</text>
+  <text class="mono g" x="492" y="238">ip.addr == 10.40.2.9 &amp;&amp; !(tcp.port == 22)</text>
+  <text class="mono g" x="492" y="256">tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</text>
+  <text class="mono g" x="492" y="274">http.request.uri contains "/upload"</text>
+  <text class="ui note" x="492" y="296">The same idea, written twice, in two languages.</text>
+
+  <rect class="panel" x="24" y="320" width="892" height="164" rx="6"/>
+  <text class="ui col" x="40" y="342">FOUR KINDS OF OUTPUT</text>
+  <text class="mono" x="40" y="366">default         one summary line per packet, like the Wireshark packet list</text>
+  <text class="mono" x="40" y="386">-T fields -e    chosen fields only:  -T fields -e frame.time -e ip.src -e http.host -E header=y -E separator=,</text>
+  <text class="mono" x="40" y="406">-q -z           statistics instead of packets:  -z conv,tcp  -z endpoints,ip  -z io,phs  -z http,tree</text>
+  <text class="mono" x="40" y="426">--export-objects  files rebuilt from sessions:  --export-objects http,./out  (also smb, ftp-data, tftp, imf)</text>
+  <text class="ui note" x="40" y="454">Rule of thumb: capture broad with a cheap BPF, then ask precise questions afterwards with -Y.</text>
+  <text class="ui note" x="40" y="472">Add -n to stop name lookups, and -2 with -R when a filter needs to see the whole capture first (two-pass).</text>
+</svg>

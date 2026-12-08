@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="Beyond TCP port scans: Nmap host discovery probes, the UDP scan and its ICMP port unreachable replies, version detection that completes handshakes and sends service probes, OS detection probes with unusual flag combinations and window sizes, and the timing templates T0 to T5 that set how fast it all arrives">
+  <title>Nmap host discovery, UDP, version and OS detection, and timing</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .z { fill: #86efac; } .y { fill: #fbbf24; } .b { fill: #7dd3fc; }
+      .bar { fill: #1e3a5f; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">THE REST OF THE SCAN FAMILY: DISCOVERY, UDP, VERSION, OS, TIMING</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="180" rx="6"/>
+  <text class="ui col" x="40" y="68">HOST DISCOVERY  nmap -sn  (as root, off-subnet)</text>
+  <text class="mono b" x="40" y="92">ICMP echo request          type 8</text>
+  <text class="mono b" x="40" y="108">TCP SYN to port 443</text>
+  <text class="mono b" x="40" y="124">TCP ACK to port 80</text>
+  <text class="mono b" x="40" y="140">ICMP timestamp request     type 13</text>
+  <text class="ui note" x="40" y="166">Four probes per address, any answer means "up". On the</text>
+  <text class="ui note" x="40" y="182">local subnet Nmap sends ARP instead. In Zeek: an icmp</text>
+  <text class="ui note" x="40" y="198">row (id.orig_p 8, id.resp_p 0) plus S0/REJ on 443 and</text>
+  <text class="ui note" x="40" y="214">OTH/RSTRH on 80, repeated across consecutive addresses.</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="180" rx="6"/>
+  <text class="ui col" x="492" y="68">UDP SCAN  nmap -sU</text>
+  <text class="mono" x="492" y="92">open           a UDP reply           Zeek SF</text>
+  <text class="mono" x="492" y="108">closed         ICMP type 3 code 3    Zeek S0 + icmp row 3/3</text>
+  <text class="mono" x="492" y="124">filtered       ICMP 3, code 1,2,9,10,13</text>
+  <text class="mono" x="492" y="140">open|filtered  nothing at all        Zeek S0</text>
+  <text class="ui note" x="492" y="166">Most probes carry an empty payload; well-known ports get a</text>
+  <text class="ui note" x="492" y="182">protocol payload (a DNS query on 53, an SNMP get on 161).</text>
+  <text class="ui note" x="492" y="198">Targets rate-limit ICMP unreachables (Linux about one per</text>
+  <text class="ui note" x="492" y="214">second), which is why UDP scans crawl and run for hours.</text>
+
+  <rect class="panel" x="24" y="238" width="440" height="160" rx="6"/>
+  <text class="ui col" x="40" y="260">VERSION DETECTION  nmap -sV</text>
+  <text class="ui note" x="40" y="282">Completes the handshake on each open port, waits for a</text>
+  <text class="ui note" x="40" y="298">banner (the NULL probe), then sends service probes:</text>
+  <text class="mono y" x="40" y="320">GET / HTTP/1.0</text>
+  <text class="mono y" x="40" y="336">OPTIONS / HTTP/1.0     RTSP, SSL hello, SMB negotiate ...</text>
+  <text class="ui note" x="40" y="360">Zeek: SF or RSTO rows WITH payload (history ShADadR),</text>
+  <text class="ui note" x="40" y="376">service guessed per port, http.log requests with no Host</text>
+  <text class="ui note" x="40" y="392">and odd methods, weird.log noise from half-spoken protocols.</text>
+
+  <rect class="panel" x="476" y="238" width="440" height="160" rx="6"/>
+  <text class="ui col" x="492" y="260">OS DETECTION  nmap -O</text>
+  <text class="mono" x="492" y="282">SEQ  6 SYNs, 100 ms apart, windows 1, 63, 4, 4, 16, 512</text>
+  <text class="mono" x="492" y="298">ECN  SYN with CWR + ECE, window 3</text>
+  <text class="mono" x="492" y="314">T2   no flags, DF, window 128      (open port)</text>
+  <text class="mono" x="492" y="330">T3   SYN+FIN+URG+PSH, window 256   (open port)</text>
+  <text class="mono" x="492" y="346">T5-T7 SYN, ACK, FIN+PSH+URG       (closed port)</text>
+  <text class="mono" x="492" y="362">IE   two ICMP echos, first with code 9</text>
+  <text class="mono" x="492" y="378">U1   UDP to a closed port, 300 bytes of 'C'</text>
+  <text class="ui note" x="492" y="394">No real stack sends SYN+FIN together: Zeek marks it Q.</text>
+
+  <rect class="panel" x="24" y="410" width="892" height="136" rx="6"/>
+  <text class="ui col" x="40" y="432">TIMING TEMPLATES: THE SAME SCAN AT SIX SPEEDS</text>
+  <text class="mono" x="40" y="456">-T0 paranoid   5 min between probes</text><rect class="bar" x="330" y="448" width="4" height="10"/>
+  <text class="mono" x="40" y="472">-T1 sneaky     15 s between probes</text><rect class="bar" x="330" y="464" width="12" height="10"/>
+  <text class="mono" x="40" y="488">-T2 polite     0.4 s between probes</text><rect class="bar" x="330" y="480" width="60" height="10"/>
+  <text class="mono" x="40" y="504">-T3 normal     the default, parallel</text><rect class="bar" x="330" y="496" width="200" height="10"/>
+  <text class="mono" x="40" y="520">-T4 / -T5      aggressive / insane</text><rect class="bar" x="330" y="512" width="320" height="10"/>
+  <text class="ui note" x="670" y="456">A per-minute threshold catches</text>
+  <text class="ui note" x="670" y="472">T3 to T5 at once. T0 and T1 stay</text>
+  <text class="ui note" x="670" y="488">under it: count distinct ports per</text>
+  <text class="ui note" x="670" y="504">source over hours or a day.</text>
+</svg>

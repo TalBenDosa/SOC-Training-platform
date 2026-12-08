@@ -13211,5 +13211,963 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 120
       }
     ]
+  },
+  {
+    "id": "elastic-stack-investigation",
+    "title": "Elastic Stack Investigation: Discover, KQL, EQL and Detections",
+    "description": "Investigate inside the Elastic Stack: follow Windows events from Elastic Agent to a data stream, read ECS documents, filter in Discover, write Kibana Query Language (which is not Kusto), EQL sequences and ES|QL, build Lens views for four classic Windows detections, triage Elastic Security alerts and run a hunt from hypothesis to report.",
+    "difficulty": "intermediate",
+    "category": "SIEM",
+    "estimatedMinutes": 110,
+    "xp": 315,
+    "icon": "🔎",
+    "prerequisites": [
+      "siem-fundamentals",
+      "windows-event-logs"
+    ],
+    "tasks": [
+      {
+        "id": "es-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "es-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-la1",
+        "type": "log_analysis",
+        "xp": 35,
+        "mitreTechnique": "T1110.003"
+      },
+      {
+        "id": "es-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-q2",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "es-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-qf1",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "es-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "es-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-qf2",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "es-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "es-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "es-qf3",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "es-r7",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-m1",
+        "type": "matching",
+        "xp": 20
+      },
+      {
+        "id": "es-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "es-ac2",
+        "type": "analyst_choice",
+        "xp": 25,
+        "mitreTechnique": "T1021.001"
+      },
+      {
+        "id": "es-la2",
+        "type": "log_analysis",
+        "xp": 30,
+        "mitreTechnique": "T1098.007"
+      },
+      {
+        "id": "es-r8",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "es-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "es-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "network-detection-signatures",
+    "title": "Network Detection Signatures: Suricata, Snort 3 and Zeek",
+    "description": "Write the network detections instead of only reading their alerts: Suricata and Snort 3 rule anatomy, content matching and sticky buffers, rules for TLS (SNI, certificates, JA3 and JA4) and their limits, thresholds and flowbits, testing against a pcap, reading eve.json, running inline as an IPS, tuning for speed and false positives, and Zeek scripts, notices and signatures.",
+    "difficulty": "advanced",
+    "category": "Network Security",
+    "estimatedMinutes": 115,
+    "xp": 310,
+    "icon": "📡",
+    "prerequisites": [
+      "tls-encrypted-traffic",
+      "detection-rules-tuning"
+    ],
+    "tasks": [
+      {
+        "id": "ns-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "ns-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-m1",
+        "type": "matching",
+        "xp": 20
+      },
+      {
+        "id": "ns-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ns-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-qf1",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "ns-qf2",
+        "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "ns-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ns-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-q4",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ns-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-o1",
+        "type": "ordering",
+        "xp": 15
+      },
+      {
+        "id": "ns-la1",
+        "type": "log_analysis",
+        "xp": 35,
+        "mitreTechnique": "T1071.001"
+      },
+      {
+        "id": "ns-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "ns-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-ac1",
+        "type": "analyst_choice",
+        "xp": 20
+      },
+      {
+        "id": "ns-q5",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "ns-r7",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "ns-qf3",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "ns-ac2",
+        "type": "analyst_choice",
+        "xp": 25,
+        "mitreTechnique": "T1048"
+      },
+      {
+        "id": "ns-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "hostile-javascript-analysis",
+    "title": "Hostile JavaScript Analysis: Peeling Obfuscated Scripts Safely",
+    "description": "Take hostile JavaScript apart the way a malware analyst does: know where it reaches you (phishing kits, smuggling loaders, paste lures, extensions, WSH droppers, web skimmers), name each obfuscation technique by its tell, handle samples safely, peel packed and array-obfuscated code layer by layer, rebuild the exact request it sends and the next stage it fetches, and turn it into YARA, proxy and endpoint detections.",
+    "difficulty": "advanced",
+    "category": "Threat Detection",
+    "estimatedMinutes": 110,
+    "xp": 280,
+    "icon": "🧅",
+    "prerequisites": [
+      "malware-analysis-fundamentals",
+      "html-smuggling-and-lolbins"
+    ],
+    "tasks": [
+      {
+        "id": "hja-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "hja-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "hja-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "hja-m1",
+        "type": "matching",
+        "xp": 20
+      },
+      {
+        "id": "hja-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "hja-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "hja-o1",
+        "type": "ordering",
+        "xp": 20
+      },
+      {
+        "id": "hja-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "hja-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "hja-f2",
+        "type": "flag",
+        "xp": 25
+      },
+      {
+        "id": "hja-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "hja-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "hja-la1",
+        "type": "log_analysis",
+        "xp": 30,
+        "mitreTechnique": "T1059.007"
+      },
+      {
+        "id": "hja-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "hja-qf1",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "hja-qf2",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "hja-ac1",
+        "type": "analyst_choice",
+        "xp": 20,
+        "mitreTechnique": "T1059.007"
+      },
+      {
+        "id": "hja-ac2",
+        "type": "analyst_choice",
+        "xp": 20,
+        "mitreTechnique": "T1204.004"
+      },
+      {
+        "id": "hja-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "malware-code-reading-debugging",
+    "title": "Reading Malware from the Inside: Disassembly and Debugging for Analysts",
+    "description": "Read a Windows sample the way a reverse engineer does, for defense: x86-64 registers, the stack and the x64 calling convention, imports and dynamic API resolution, finding your way in Ghidra and IDA, an x64dbg workflow with API breakpoints, unpacking and anti-debug, the code shapes of decryption loops, injection, persistence and beacons, and turning what you read into YARA, Sigma and IOCs.",
+    "difficulty": "advanced",
+    "category": "Threat Detection",
+    "estimatedMinutes": 120,
+    "xp": 285,
+    "icon": "🔬",
+    "prerequisites": [
+      "malware-analysis-fundamentals",
+      "sigma-yara-rule-authoring"
+    ],
+    "tasks": [
+      {
+        "id": "mcr-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "mcr-q1",
+        "type": "question",
+        "xp": 10
+      },
+      {
+        "id": "mcr-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "mcr-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "mcr-m1",
+        "type": "matching",
+        "xp": 20
+      },
+      {
+        "id": "mcr-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "mcr-o1",
+        "type": "ordering",
+        "xp": 20
+      },
+      {
+        "id": "mcr-q2",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "mcr-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "mcr-f2",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "mcr-q3",
+        "type": "question",
+        "xp": 15
+      },
+      {
+        "id": "mcr-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "mcr-f3",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "mcr-la1",
+        "type": "log_analysis",
+        "xp": 30,
+        "mitreTechnique": "T1055"
+      },
+      {
+        "id": "mcr-ac1",
+        "type": "analyst_choice",
+        "xp": 20,
+        "mitreTechnique": "T1055"
+      },
+      {
+        "id": "mcr-ac2",
+        "type": "analyst_choice",
+        "xp": 20,
+        "mitreTechnique": "T1547.001"
+      },
+      {
+        "id": "mcr-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "mcr-qf1",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "mcr-qf2",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "mcr-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "windows-event-logs-at-scale",
+    "title": "Windows Event Logs at Scale: Get-WinEvent, ETW and EVTX Hunting Tools",
+    "description": "Reading one event in Event Viewer is easy. Answering a question across a 2 GB Security log, forty collected .evtx files or a fleet of hosts is a different skill. This room teaches the tooling for it: Get-WinEvent in depth (log and provider discovery, every FilterHashtable key, FilterXPath against EventData, FilterXml with Suppress, offline files, and pulling fields out through ToXml() and Properties), why server-side filters beat Where-Object, wevtutil and Log Parser, Event Tracing for Windows (providers, sessions, controllers and consumers, the providers EDRs rely on, logman and SilkETW), how attackers blind ETW and how that blinding shows up, and the EVTX hunting tools Chainsaw, Hayabusa and EvtxECmd with Timeline Explorer, ending in a triage workflow for a collected log set.",
+    "difficulty": "advanced",
+    "category": "Log Analysis",
+    "estimatedMinutes": 110,
+    "xp": 375,
+    "icon": "🗄️",
+    "prerequisites": [
+      "windows-event-logs",
+      "powershell-for-soc-analyst"
+    ],
+    "tasks": [
+      {
+        "id": "wls-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-qf1",
+        "type": "query_fill",
+        "xp": 30
+      },
+      {
+        "id": "wls-qf2",
+        "type": "query_fill",
+        "xp": 30
+      },
+      {
+        "id": "wls-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-q1",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "wls-q2",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "wls-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-m1",
+        "type": "matching",
+        "xp": 25
+      },
+      {
+        "id": "wls-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-la1",
+        "type": "log_analysis",
+        "xp": 40,
+        "mitreTechnique": "T1685"
+      },
+      {
+        "id": "wls-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "wls-ac1",
+        "type": "analyst_choice",
+        "xp": 25,
+        "mitreTechnique": "T1685"
+      },
+      {
+        "id": "wls-r7",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-q3",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "wls-r8",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "wls-q4",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "wls-o1",
+        "type": "ordering",
+        "xp": 30
+      },
+      {
+        "id": "wls-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "ad-weak-spots",
+    "title": "Active Directory Weak Spots Defenders Miss: Coercion, Stored Secrets, GPO Rights and Name Poisoning",
+    "description": "Most Active Directory compromises do not need an exploit. They use features left in a weak default or a forgotten configuration: a Print Spooler that lets any user make a domain controller authenticate on demand, a legacy server trusted for unconstrained delegation that catches the controller's ticket, a password typed into a user's description field, an edit right on a Group Policy Object, a name lookup any workstation can answer, and a script or answer file in a share that every user can read. For each weak spot this room teaches the attack mechanics, then the evidence in its native format (Security events 4624, 4662, 5136 and 5145, Directory Service event 1644, Zeek dce_rpc, dns and ntlm logs), then detection logic in Sigma, KQL and SPL, then the hardening that closes it.",
+    "difficulty": "advanced",
+    "category": "Identity",
+    "estimatedMinutes": 105,
+    "xp": 380,
+    "icon": "🧩",
+    "prerequisites": [
+      "active-directory",
+      "kerberos-authentication"
+    ],
+    "tasks": [
+      {
+        "id": "adw-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "adw-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "adw-la1",
+        "type": "log_analysis",
+        "xp": 40,
+        "mitreTechnique": "T1558"
+      },
+      {
+        "id": "adw-o1",
+        "type": "ordering",
+        "xp": 30
+      },
+      {
+        "id": "adw-q1",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "adw-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "adw-qf1",
+        "type": "query_fill",
+        "xp": 30
+      },
+      {
+        "id": "adw-ac1",
+        "type": "analyst_choice",
+        "xp": 25,
+        "mitreTechnique": "T1552"
+      },
+      {
+        "id": "adw-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "adw-la2",
+        "type": "log_analysis",
+        "xp": 40,
+        "mitreTechnique": "T1484.001"
+      },
+      {
+        "id": "adw-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "adw-qf2",
+        "type": "query_fill",
+        "xp": 30
+      },
+      {
+        "id": "adw-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "adw-q2",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "adw-m1",
+        "type": "matching",
+        "xp": 25
+      },
+      {
+        "id": "adw-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "adw-q3",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "adw-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "packet-capture-cli-and-decryption",
+    "title": "Packets on the Command Line: tcpdump, tshark and Decrypting TLS and RDP",
+    "description": "Capture and question packets without a GUI, then open what was encrypted. Choose where to capture (SPAN, TAP or host) and size it, drive tcpdump's capture options and ring buffers, write BPF filters down to single TCP flag bits, and use tshark's display filters, field extraction, statistics and object export. Then learn exactly when a TLS session can be decrypted: why a server's private key opens RSA key exchange but not (EC)DHE or TLS 1.3, how SSLKEYLOGFILE key logs decrypt sessions in Wireshark and tshark, and what an RDP server key can and cannot reveal. Finish by following streams, exporting the files traffic carried, and recognizing when an attacker is the one running tcpdump.",
+    "difficulty": "advanced",
+    "category": "Network Security",
+    "estimatedMinutes": 100,
+    "xp": 310,
+    "icon": "📡",
+    "prerequisites": [
+      "tcpip-deep-dive",
+      "tls-encrypted-traffic"
+    ],
+    "tasks": [
+      {
+        "id": "pcd-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-q1",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "pcd-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-q2",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "pcd-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "pcd-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-m1",
+        "type": "matching",
+        "xp": 25
+      },
+      {
+        "id": "pcd-q3",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "pcd-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-q4",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "pcd-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-o1",
+        "type": "ordering",
+        "xp": 30
+      },
+      {
+        "id": "pcd-q5",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "pcd-r7",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "pcd-la1",
+        "type": "log_analysis",
+        "xp": 40,
+        "mitreTechnique": "T1040"
+      },
+      {
+        "id": "pcd-f2",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "pcd-ac1",
+        "type": "analyst_choice",
+        "xp": 25,
+        "mitreTechnique": "T1040"
+      }
+    ]
+  },
+  {
+    "id": "network-anomaly-recognition",
+    "title": "Network Anomalies on the Wire: Scans, Spoofing, Floods and Rogue Wi-Fi",
+    "description": "Recognize the network anomalies a SOC analyst meets most, in packets and in Zeek and IDS logs at the same time. ARP scans and ARP spoofing on a flat subnet; every Nmap scan type (SYN, connect, FIN, NULL, Xmas, ACK, UDP, version and OS detection) and the exact Zeek conn_state and history each one leaves; spoofed sources, TTL tells, traceroute and TTL evasion; overlapping fragments, forged TCP resets and session hijacking by sequence number; ICMP and DNS oddities, UDP reflection and old clear-text services; TLS renegotiation floods and HTTP enumeration with spoofed headers; and deauthentication floods and evil-twin access points in a monitor-mode Wi-Fi capture.",
+    "difficulty": "advanced",
+    "category": "Network Security",
+    "estimatedMinutes": 120,
+    "xp": 430,
+    "icon": "📶",
+    "prerequisites": [
+      "tcpip-deep-dive"
+    ],
+    "tasks": [
+      {
+        "id": "nar-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-q1",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "nar-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-la1",
+        "type": "log_analysis",
+        "xp": 40,
+        "mitreTechnique": "T1046"
+      },
+      {
+        "id": "nar-m1",
+        "type": "matching",
+        "xp": 25
+      },
+      {
+        "id": "nar-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-qf1",
+        "type": "query_fill",
+        "xp": 25
+      },
+      {
+        "id": "nar-q2",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "nar-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-q3",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "nar-r5",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-o1",
+        "type": "ordering",
+        "xp": 30
+      },
+      {
+        "id": "nar-q4",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "nar-r6",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-q6",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "nar-r7",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-la2",
+        "type": "log_analysis",
+        "xp": 40,
+        "mitreTechnique": "T1595.003"
+      },
+      {
+        "id": "nar-f1",
+        "type": "flag",
+        "xp": 15
+      },
+      {
+        "id": "nar-ac1",
+        "type": "analyst_choice",
+        "xp": 25,
+        "mitreTechnique": "T1046"
+      },
+      {
+        "id": "nar-r8",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "nar-q5",
+        "type": "question",
+        "xp": 25
+      },
+      {
+        "id": "nar-wr1",
+        "type": "written_report",
+        "xp": 40
+      }
+    ]
   }
 ];

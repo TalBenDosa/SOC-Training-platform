@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 620" role="img" aria-label="A reference card of JavaScript obfuscation techniques, each with a sample of its tell, what it hides and how to reverse it">
+  <title>Obfuscation tells: recognise the technique, pick the reversal</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .row   { fill: #0d1528; stroke: #1e2d4a; stroke-width: 1; }
+      .alt   { fill: #0a1222; stroke: #1e2d4a; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #fcd34d; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name  { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .val   { fill: #cbd5e1; font-size: 11.5px; }
+      .fix   { fill: #6ee7b7; font-size: 11.5px; }
+      .tag   { font-size: 9.5px; font-weight: 700; letter-spacing: .08em; }
+      .t1    { fill: #38bdf8; }
+      .t2    { fill: #a78bfa; }
+      .t3    { fill: #f472b6; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="620"/>
+  <text class="ui head" x="24" y="30">OBFUSCATION TELLS: NAME IT FROM A FEW CHARACTERS</text>
+  <text class="ui col" x="40" y="58">TECHNIQUE</text>
+  <text class="ui col" x="230" y="58">THE TELL IN A SAMPLE</text>
+  <text class="ui col" x="590" y="58">HIDES</text>
+  <text class="ui col" x="720" y="58">REVERSE WITH</text>
+
+  <rect class="row" x="24" y="68" width="892" height="52" rx="4"/>
+  <text class="ui tag t1" x="40" y="86">STRINGS</text><text class="ui name" x="40" y="106">Splitting</text>
+  <text class="mono" x="230" y="100">window["fe"+"tch"]   this["e"+"val"]</text>
+  <text class="ui val" x="590" y="100">API names</text><text class="ui fix" x="720" y="100">Join the pieces</text>
+
+  <rect class="alt" x="24" y="124" width="892" height="52" rx="4"/>
+  <text class="ui tag t1" x="40" y="142">STRINGS</text><text class="ui name" x="40" y="162">Hex / unicode escapes</text>
+  <text class="mono" x="230" y="156">"\x65\x76\x61\x6c"   "ev"</text>
+  <text class="ui val" x="590" y="156">Any string</text><text class="ui fix" x="720" y="156">Unescape \u / \x</text>
+
+  <rect class="row" x="24" y="180" width="892" height="52" rx="4"/>
+  <text class="ui tag t1" x="40" y="198">STRINGS</text><text class="ui name" x="40" y="218">fromCharCode</text>
+  <text class="mono" x="230" y="212">String.fromCharCode(101,118,97,108)</text>
+  <text class="ui val" x="590" y="212">Strings as numbers</text><text class="ui fix" x="720" y="212">From Charcode</text>
+
+  <rect class="alt" x="24" y="236" width="892" height="52" rx="4"/>
+  <text class="ui tag t1" x="40" y="254">STRINGS</text><text class="ui name" x="40" y="274">Base64</text>
+  <text class="mono" x="230" y="268">atob("aHR0cHM6Ly9mb3JtcmVsYXku...")</text>
+  <text class="ui val" x="590" y="268">URLs, next layers</text><text class="ui fix" x="720" y="268">From Base64</text>
+
+  <rect class="row" x="24" y="292" width="892" height="52" rx="4"/>
+  <text class="ui tag t2" x="40" y="310">ARRAY</text><text class="ui name" x="40" y="330">String array + rotation</text>
+  <text class="mono" x="230" y="324">_0x3f[i - 0x10]   a.push(a.shift())</text>
+  <text class="ui val" x="590" y="324">Every string</text><text class="ui fix" x="720" y="324">Rotate, subtract offset</text>
+
+  <rect class="alt" x="24" y="348" width="892" height="52" rx="4"/>
+  <text class="ui tag t3" x="40" y="366">CODE</text><text class="ui name" x="40" y="386">Packer</text>
+  <text class="mono" x="230" y="380">eval(function(p,a,c,k,e,d){...</text>
+  <text class="ui val" x="590" y="380">The whole layer</text><text class="ui fix" x="720" y="380">Swap eval for console.log</text>
+
+  <rect class="row" x="24" y="404" width="892" height="52" rx="4"/>
+  <text class="ui tag t3" x="40" y="422">CODE</text><text class="ui name" x="40" y="442">JSFuck</text>
+  <text class="mono" x="230" y="436">[][(![]+[])[+[]]+(![]+[])[!+[]+!+[]]...</text>
+  <text class="ui val" x="590" y="436">Everything</text><text class="ui fix" x="720" y="436">Cut the final () call</text>
+
+  <rect class="alt" x="24" y="460" width="892" height="52" rx="4"/>
+  <text class="ui tag t3" x="40" y="478">CODE</text><text class="ui name" x="40" y="498">Control-flow flattening</text>
+  <text class="mono" x="230" y="492">"3|1|4|0|2".split("|") ... switch(o[i++])</text>
+  <text class="ui val" x="590" y="492">Statement order</text><text class="ui fix" x="720" y="492">Follow the order string</text>
+
+  <rect class="row" x="24" y="516" width="892" height="52" rx="4"/>
+  <text class="ui tag t3" x="40" y="534">CODE</text><text class="ui name" x="40" y="554">Dead code / anti-debug</text>
+  <text class="mono" x="230" y="548">if ("xKq"==="xKr")   setInterval(()=&gt;{debugger},50)</text>
+  <text class="ui val" x="590" y="548">The real lines</text><text class="ui fix" x="720" y="548">Ignore; analyse offline</text>
+
+  <text class="ui val" x="24" y="596">Minified code (short names, no spaces, readable strings) is not obfuscation: beautify it and read it.</text>
+</svg>

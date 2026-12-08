@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="Event Tracing for Windows architecture: user-mode and kernel providers, a controller enabling them into kernel sessions with keywords and level, and consumers including the Event Log service and an EDR agent">
+  <title>ETW: providers, controllers, sessions and consumers</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .zone { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .kern { fill: #111827; stroke: #a78bfa; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .prov { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.2; }
+      .kprov { fill: #1a1430; stroke: #a78bfa; stroke-width: 1.2; }
+      .sess { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.2; }
+      .cons { fill: #0f2a1e; stroke: #86efac; stroke-width: 1.2; }
+      .ctl { fill: #2a1414; stroke: #f97316; stroke-width: 1.2; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .t { fill: #e2e8f0; font-size: 12px; font-weight: 600; }
+      .s { fill: #94a3b8; font-size: 10.5px; }
+      .flow { stroke: #64748b; stroke-width: 1.4; fill: none; marker-end: url(#m); }
+      .ctlf { stroke: #f97316; stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; marker-end: url(#mo); }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+    <marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f97316"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">EVENT TRACING FOR WINDOWS: WHO EMITS, WHO ENABLES, WHO LISTENS</text>
+
+  <rect class="zone" x="24" y="48" width="892" height="190" rx="6"/>
+  <text class="ui col" x="40" y="68">USER MODE (INSIDE EACH PROCESS)</text>
+  <rect class="prov" x="40" y="82" width="190" height="64" rx="5"/>
+  <text class="ui t" x="54" y="104">PowerShell provider</text>
+  <text class="mono" x="54" y="122" fill="#7dd3fc">in powershell.exe</text>
+  <text class="ui s" x="54" y="138">4103, 4104</text>
+  <rect class="prov" x="244" y="82" width="190" height="64" rx="5"/>
+  <text class="ui t" x="258" y="104">DNS-Client provider</text>
+  <text class="mono" x="258" y="122" fill="#7dd3fc">in the resolver</text>
+  <text class="ui s" x="258" y="138">3006, 3008</text>
+  <rect class="prov" x="448" y="82" width="190" height="64" rx="5"/>
+  <text class="ui t" x="462" y="104">AMSI / .NET runtime</text>
+  <text class="mono" x="462" y="122" fill="#7dd3fc">in the scanned process</text>
+  <text class="ui s" x="462" y="138">1101, assembly loads</text>
+  <text class="ui s" x="40" y="172">Every user-mode provider calls ntdll!EtwEventWrite from inside the process it describes.</text>
+  <text class="ui s" x="40" y="190">That process can stop its own events.</text>
+  <rect class="ctl" x="680" y="82" width="220" height="120" rx="5"/>
+  <text class="ui t" x="694" y="104">Controllers</text>
+  <text class="mono" x="694" y="124" fill="#fdba74">logman · wpr · EDR agent</text>
+  <text class="mono" x="694" y="142" fill="#fdba74">WMI\Autologger (boot)</text>
+  <text class="ui s" x="694" y="164">enable provider X into</text>
+  <text class="ui s" x="694" y="180">session Y with keyword mask</text>
+  <text class="ui s" x="694" y="196">and maximum level</text>
+
+  <rect class="kern" x="24" y="252" width="892" height="130" rx="6"/>
+  <text class="ui col" x="40" y="272">KERNEL</text>
+  <rect class="kprov" x="40" y="286" width="230" height="80" rx="5"/>
+  <text class="ui t" x="54" y="308">Kernel providers</text>
+  <text class="mono" x="54" y="326" fill="#c4b5fd">Kernel-Process</text>
+  <text class="mono" x="54" y="342" fill="#c4b5fd">Threat-Intelligence</text>
+  <text class="ui s" x="54" y="358">out of a process's reach</text>
+  <rect class="sess" x="300" y="286" width="300" height="80" rx="5"/>
+  <text class="ui t" x="314" y="308">Sessions (per-CPU buffers, max 64)</text>
+  <text class="mono" x="314" y="328" fill="#fcd34d">EventLog-Application · Eventlog-Security</text>
+  <text class="mono" x="314" y="346" fill="#fcd34d">EDR real-time session · dns-case (.etl)</text>
+  <path class="flow" d="M135 146 L360 286"/>
+  <path class="flow" d="M339 146 L420 286"/>
+  <path class="flow" d="M543 146 L500 286"/>
+  <path class="flow" d="M270 326 L298 326"/>
+  <path class="ctlf" d="M760 202 L560 286"/>
+
+  <rect class="zone" x="24" y="396" width="892" height="124" rx="6"/>
+  <text class="ui col" x="40" y="416">CONSUMERS</text>
+  <rect class="cons" x="40" y="430" width="270" height="74" rx="5"/>
+  <text class="ui t" x="54" y="452">Event Log service</text>
+  <text class="ui s" x="54" y="470">writes channels to .evtx</text>
+  <text class="mono" x="54" y="490" fill="#86efac">PowerShell/Operational</text>
+  <rect class="cons" x="330" y="430" width="270" height="74" rx="5"/>
+  <text class="ui t" x="344" y="452">EDR agent</text>
+  <text class="ui s" x="344" y="470">reads sessions in real time</text>
+  <text class="mono" x="344" y="490" fill="#86efac">TI only if protected (PPL)</text>
+  <rect class="cons" x="620" y="430" width="280" height="74" rx="5"/>
+  <text class="ui t" x="634" y="452">You, later</text>
+  <text class="ui s" x="634" y="470">.etl files, SilkETW JSON</text>
+  <text class="mono" x="634" y="490" fill="#86efac">Get-WinEvent -Path x.etl -Oldest</text>
+  <path class="flow" d="M380 366 L175 430"/>
+  <path class="flow" d="M450 366 L465 430"/>
+  <path class="flow" d="M520 366 L740 430"/>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="Left: a client-initiated TLS renegotiation flood inside one TCP connection, where after the first handshake the client keeps sending encrypted handshake records and each one costs the server a full key exchange. Right: HTTP enumeration in a web log, a burst of 404 responses from one source over a wordlist of paths with a tool user agent, the few 200, 301 and 403 hits that matter, and a spoofed X-Forwarded-For header">
+  <title>TLS renegotiation abuse and HTTP enumeration</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .r { fill: #fca5a5; } .y { fill: #fbbf24; } .g { fill: #86efac; } .d { fill: #64748b; }
+      .bar4 { fill: #334155; } .bar2 { fill: #86efac; } .bar3 { fill: #fbbf24; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">ONE CONNECTION THAT NEVER STOPS SHAKING HANDS, ONE CLIENT THAT ASKS FOR EVERY PATH</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="478" rx="6"/>
+  <text class="ui col" x="40" y="68">CLIENT-INITIATED RENEGOTIATION (TLS 1.2 AND EARLIER)</text>
+  <text class="mono" x="40" y="92">tcp.stream eq 3   (Info column)</text>
+  <text class="mono" x="40" y="110">Client Hello</text>
+  <text class="mono" x="40" y="126">Server Hello, Certificate, Server Key Exchange, ...</text>
+  <text class="mono" x="40" y="142">Client Key Exchange, Change Cipher Spec, Finished</text>
+  <text class="mono" x="40" y="158">Change Cipher Spec, Finished</text>
+  <text class="mono r" x="40" y="180">Encrypted Handshake Message          (client)</text>
+  <text class="mono r" x="40" y="196">Encrypted Handshake Message          (server)</text>
+  <text class="mono r" x="40" y="212">Encrypted Handshake Message          (client)</text>
+  <text class="mono r" x="40" y="228">Encrypted Handshake Message          (server)</text>
+  <text class="mono r" x="40" y="244">  ... hundreds more, no Application Data between</text>
+  <text class="ui note" x="40" y="272">After the first handshake everything is encrypted, so a</text>
+  <text class="ui note" x="40" y="288">new handshake shows only as content type 22 records. Each</text>
+  <text class="ui note" x="40" y="304">one makes the server do a full private-key operation, while</text>
+  <text class="ui note" x="40" y="320">the client can skip its own: a cheap way to burn server CPU</text>
+  <text class="ui note" x="40" y="336">(CVE-2011-1473, Endpoint DoS: Service Exhaustion Flood T1499.002).</text>
+  <text class="mono y" x="40" y="362">tls.record.content_type == 22 &amp;&amp; tcp.stream == 3</text>
+  <text class="ui note" x="40" y="388">Zeek ssl.log writes one line per connection and stops</text>
+  <text class="ui note" x="40" y="404">parsing after the handshake by default, so the flood shows</text>
+  <text class="ui note" x="40" y="420">in conn.log as a long connection with many small packets</text>
+  <text class="ui note" x="40" y="436">both ways and almost no data, often several in parallel.</text>
+  <text class="ui note" x="40" y="462">Fixes: disable client-initiated renegotiation; TLS 1.3</text>
+  <text class="ui note" x="40" y="478">removed renegotiation entirely. RFC 5746 "secure</text>
+  <text class="ui note" x="40" y="494">renegotiation" fixed a 2009 injection flaw, not this cost.</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="478" rx="6"/>
+  <text class="ui col" x="492" y="68">HTTP ENUMERATION (WORDLIST SCANNING, T1595.003)</text>
+  <text class="ui col" x="492" y="92">STATUS CODES FROM ONE SOURCE IN 90 SECONDS</text>
+  <rect class="bar4" x="492" y="102" width="380" height="18"/><text class="mono" x="498" y="115">404  4,612</text>
+  <rect class="bar3" x="492" y="124" width="22" height="18"/><text class="mono" x="520" y="137">403  21</text>
+  <rect class="bar3" x="492" y="146" width="12" height="18"/><text class="mono" x="510" y="159">301  9</text>
+  <rect class="bar2" x="492" y="168" width="8" height="18"/><text class="mono" x="506" y="181">200  6</text>
+  <text class="ui note" x="492" y="208">The 404 wall is the noise. The 200, 301 and 403 rows are</text>
+  <text class="ui note" x="492" y="224">what the tool found: those are the paths to investigate.</text>
+  <text class="ui col" x="492" y="254">USER AGENTS TOOLS SEND BY DEFAULT</text>
+  <text class="mono" x="492" y="274">gobuster/3.6</text>
+  <text class="mono" x="492" y="290">Fuzz Faster U Fool v2.1.0-dev</text>
+  <text class="mono" x="492" y="306">Mozilla/5.0 (compatible; Nmap Scripting Engine; ...)</text>
+  <text class="ui note" x="492" y="326">Every tool lets the operator change it, so a normal browser</text>
+  <text class="ui note" x="492" y="342">string proves nothing. The request pattern still gives it away.</text>
+  <text class="ui col" x="492" y="372">HEADERS THAT LIE: X-FORWARDED-FOR</text>
+  <text class="mono" x="492" y="392">client 198.51.100.73  -&gt;  web (no proxy in front)</text>
+  <text class="mono r" x="492" y="408">X-Forwarded-For: 127.0.0.1</text>
+  <text class="mono" x="492" y="424">Zeek http.log  proxied: X-FORWARDED-FOR -&gt; 127.0.0.1</text>
+  <text class="ui note" x="492" y="450">XFF is just text the client typed. Apps that trust it for</text>
+  <text class="ui note" x="492" y="466">"internal only" pages or rate limits can be fooled. Trust it</text>
+  <text class="ui note" x="492" y="482">only when your own proxy added it; otherwise the TCP source</text>
+  <text class="ui note" x="492" y="498">address (id.orig_h) is the client.</text>
+</svg>

@@ -23,4 +23,12 @@ export const LAB_CLARITY_ROOMS: ReadonlySet<string> = new Set([
   "enterprise-ai-anomalous-use",
   "shadow-ai-detection",
   "ai-user-activity-monitoring",
+  "elastic-stack-investigation",
+  "network-detection-signatures",
+  "hostile-javascript-analysis",
+  "malware-code-reading-debugging",
+  "windows-event-logs-at-scale",
+  "ad-weak-spots",
+  "packet-capture-cli-and-decryption",
+  "network-anomaly-recognition",
 ]);

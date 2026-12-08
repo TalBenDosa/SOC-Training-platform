@@ -68,6 +68,14 @@ import { roomsBatch52 } from "./rooms-batch-52";
 import { roomsBatch53 } from "./rooms-batch-53";
 import { roomsBatch54 } from "./rooms-batch-54";
 import { roomsBatch55 } from "./rooms-batch-55";
+import { roomsBatch60 } from "./rooms-batch-60";
+import { roomsBatch61 } from "./rooms-batch-61";
+import { roomsBatch62 } from "./rooms-batch-62";
+import { roomsBatch63 } from "./rooms-batch-63";
+import { roomsBatch64 } from "./rooms-batch-64";
+import { roomsBatch65 } from "./rooms-batch-65";
+import { roomsBatch66 } from "./rooms-batch-66";
+import { roomsBatch67 } from "./rooms-batch-67";
 
 import roomsBatch01 from "@/data/rooms-batch-01";
 import roomsBatch02 from "@/data/rooms-batch-02";
@@ -240,7 +248,7 @@ export interface QueryFillTask {
   type: "query_fill";
   id: string;
   heading: string;
-  language: "kql" | "spl" | "powershell" | "sigma" | "yara" | "yara-l" | "udm";
+  language: "kql" | "spl" | "powershell" | "sigma" | "yara" | "yara-l" | "udm" | "eql" | "suricata" | "zeek";
   context: string;          // the investigative question the query answers
   template: string;         // e.g. "SecurityEvent\n| where EventID == {{eventid}}\n| where TargetAccount == {{account}}"
   blanks: { id: string; answers: string[]; placeholder?: string }[];
@@ -363,4 +371,12 @@ export const ROOMS: Room[] = [
   ...cast(roomsBatch53), // Incident Response II: collect, investigate and scope (12 rooms)
   ...cast(roomsBatch54), // Incident Response III: contain, eradicate, recover and close (12 rooms)
   ...cast(roomsBatch55), // ir-capstone-case-file (the Incident Response capstone)
+  ...cast(roomsBatch60), // elastic-stack-investigation
+  ...cast(roomsBatch61), // network-detection-signatures
+  ...cast(roomsBatch62), // hostile-javascript-analysis
+  ...cast(roomsBatch63), // malware-code-reading-debugging
+  ...cast(roomsBatch64), // windows-event-logs-at-scale
+  ...cast(roomsBatch65), // ad-weak-spots
+  ...cast(roomsBatch66), // packet-capture-cli-and-decryption
+  ...cast(roomsBatch67), // network-anomaly-recognition
 ];

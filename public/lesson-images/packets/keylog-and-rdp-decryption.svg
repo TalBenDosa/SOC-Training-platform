@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="Left: a key log file matched to sessions in a capture by client random, with TLS 1.2 CLIENT_RANDOM lines and TLS 1.3 traffic-secret lines, and a session with no matching line staying encrypted. Right: decrypting RDP over TLS with the RDP server certificate's private key, the conditions it needs and the parts it still cannot open">
+  <title>Matching a key log to sessions, and decrypting RDP with the server key</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .ok { fill: #86efac; font-size: 11px; font-weight: 700; }
+      .no { fill: #f87171; font-size: 11px; font-weight: 700; }
+      .y { fill: #fbbf24; }
+      .card { fill: #13203a; stroke: #334155; stroke-width: 1; }
+      .link { stroke: #fbbf24; stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">KEY LOG LINES FIND THEIR SESSION BY CLIENT RANDOM; RDP NEEDS THE SERVER KEY AND RSA</text>
+
+  <rect class="panel" x="24" y="46" width="500" height="478" rx="6"/>
+  <text class="ui col" x="40" y="68">KEYS.LOG (NSS KEY LOG FORMAT)</text>
+  <rect class="card" x="40" y="80" width="468" height="118" rx="4"/>
+  <text class="mono" x="50" y="100"><tspan class="y">CLIENT_RANDOM 3a7f09c1...b84e</tspan> 1d2c...9f0a</text>
+  <text class="mono" x="50" y="120"><tspan class="y">CLIENT_HANDSHAKE_TRAFFIC_SECRET 61e0...02bd</tspan> 7a11...</text>
+  <text class="mono" x="50" y="138"><tspan class="y">SERVER_HANDSHAKE_TRAFFIC_SECRET 61e0...02bd</tspan> c90e...</text>
+  <text class="mono" x="50" y="156"><tspan class="y">CLIENT_TRAFFIC_SECRET_0 61e0...02bd</tspan> 4be3...</text>
+  <text class="mono" x="50" y="174"><tspan class="y">SERVER_TRAFFIC_SECRET_0 61e0...02bd</tspan> 08f5...</text>
+  <text class="mono" x="50" y="192"><tspan class="y">EXPORTER_SECRET 61e0...02bd</tspan> 55d2...</text>
+  <text class="ui note" x="40" y="218">Label, client random (32 bytes as 64 hex), secret. TLS 1.2 needs one</text>
+  <text class="ui note" x="40" y="234">CLIENT_RANDOM line; TLS 1.3 needs the four traffic secrets.</text>
+
+  <text class="ui col" x="40" y="264">SESSIONS IN THE CAPTURE</text>
+  <rect class="card" x="40" y="276" width="468" height="56" rx="4"/>
+  <text class="mono" x="50" y="296">tcp.stream 4  TLS 1.2  Random: 3a7f09c1...b84e</text><text class="ui ok" x="380" y="320">decrypted</text>
+  <rect class="card" x="40" y="340" width="468" height="56" rx="4"/>
+  <text class="mono" x="50" y="360">tcp.stream 7  TLS 1.3  Random: 61e0...02bd</text><text class="ui ok" x="380" y="384">decrypted</text>
+  <rect class="card" x="40" y="404" width="468" height="56" rx="4"/>
+  <text class="mono" x="50" y="424">tcp.stream 9  TLS 1.3  Random: c4d8...1177</text><text class="ui no" x="320" y="448">no line: stays encrypted</text>
+  <path class="link" d="M300 100 Q520 200 300 296"/>
+  <text class="ui note" x="40" y="486">Wireshark matches the Random in the ClientHello (tls.handshake.random)</text>
+  <text class="ui note" x="40" y="502">to the second column. A key log from another machine, or from after the</text>
+  <text class="ui note" x="40" y="518">session, simply has no line for it.</text>
+
+  <rect class="panel" x="536" y="46" width="380" height="478" rx="6"/>
+  <text class="ui col" x="552" y="68">RDP OVER TLS WITH THE SERVER'S PRIVATE KEY</text>
+  <text class="ui note" x="552" y="92">The RDP certificate (often self-signed, in the</text>
+  <text class="ui note" x="552" y="108">"Remote Desktop" machine store) and its key are</text>
+  <text class="ui note" x="552" y="124">exported as PEM, then loaded as an RSA key:</text>
+  <text class="mono" x="552" y="150">server-ip,3389,tpkt,rdp-key.pem   (legacy list)</text>
+  <text class="mono" x="552" y="168">tshark -o "uat:rsa_keys:\"rdp-key.pem\",\"\""</text>
+  <text class="ui col" x="552" y="200">IT WORKS ONLY WHEN</text>
+  <text class="ui ok" x="552" y="222">+ the session used an RSA key-exchange suite</text>
+  <text class="ui ok" x="552" y="240">+ the full handshake is in the capture</text>
+  <text class="ui ok" x="552" y="258">+ the key is the one behind that certificate</text>
+  <text class="ui col" x="552" y="290">IT STILL CANNOT OPEN</text>
+  <text class="ui no" x="552" y="312">- ECDHE sessions, the modern Windows default</text>
+  <text class="ui no" x="552" y="330">- the CredSSP (NLA) credential exchange inside</text>
+  <text class="ui no" x="566" y="346">TLS, protected again with NTLM or Kerberos keys</text>
+  <text class="ui no" x="552" y="364">- the UDP transport on 3389 (its own TLS or DTLS layer)</text>
+  <text class="ui no" x="552" y="382">- a readable screen: decrypted RDP is compressed</text>
+  <text class="ui no" x="566" y="398">bitmap and virtual-channel PDUs</text>
+  <text class="ui note" x="552" y="432">What you do get: client name, keyboard layout,</text>
+  <text class="ui note" x="552" y="448">requested resolution and channel names from the</text>
+  <text class="ui note" x="552" y="464">MCS Connect Initial, and session timing. Proof of</text>
+  <text class="ui note" x="552" y="480">what was typed or seen needs replay tools or the</text>
+  <text class="ui note" x="552" y="496">endpoint itself.</text>
+</svg>

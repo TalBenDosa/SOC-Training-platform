@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 480" role="img" aria-label="Funnel of rule evaluation: all packets, then the header and flow filter, then the fast pattern screen, then full evaluation of content, pcre and flowbits; a side panel compares a rule with a rare fast pattern woken a few hundred times with one whose pattern is common and woken millions of times">
+  <title>Why one rule costs more than another</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .f1 { fill: #13203a; stroke: #334155; stroke-width: 1; }
+      .f2 { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.2; }
+      .f3 { fill: #10202c; stroke: #34d399; stroke-width: 1.2; }
+      .f4 { fill: #1d1530; stroke: #f472b6; stroke-width: 1.2; }
+      .good { fill: #86efac; } .bad { fill: #f87171; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .lab { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .val { fill: #e2e8f0; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="480"/>
+  <text class="ui head" x="24" y="32">WHY ONE RULE COSTS MORE THAN ANOTHER</text>
+
+  <path class="f1" d="M40 60 L520 60 L480 140 L80 140 Z"/>
+  <text class="ui lab" x="200" y="96">All packets on the link</text>
+  <text class="ui note" x="190" y="116">millions per minute</text>
+  <path class="f2" d="M80 150 L480 150 L440 230 L120 230 Z"/>
+  <text class="ui lab" x="160" y="186">Header, app protocol and flow</text>
+  <text class="ui note" x="150" y="206">alert http, $HOME_NET -&gt; $EXTERNAL_NET, to_server</text>
+  <path class="f3" d="M120 240 L440 240 L400 320 L160 320 Z"/>
+  <text class="ui lab" x="190" y="276">Fast pattern screen (MPM)</text>
+  <text class="ui note" x="196" y="296">one rare content per rule</text>
+  <path class="f4" d="M160 330 L400 330 L360 410 L200 410 Z"/>
+  <text class="ui lab" x="214" y="366">Full evaluation</text>
+  <text class="ui note" x="196" y="386">other contents, pcre, flowbits</text>
+
+  <rect class="panel" x="560" y="60" width="356" height="350" rx="6"/>
+  <text class="ui lab" x="576" y="86">Same hour, two rules</text>
+  <text class="mono good" x="576" y="116">sid 1000530  fast pattern</text>
+  <text class="mono val" x="576" y="134">"parked-cdn.example"</text>
+  <rect class="good" x="576" y="146" width="6" height="16"/>
+  <text class="ui note" x="590" y="159">88 checks, 88 matches</text>
+
+  <text class="mono bad" x="576" y="204">sid 1000820  fast pattern</text>
+  <text class="mono val" x="576" y="222">"HTTP/1.1"</text>
+  <rect class="bad" x="576" y="234" width="320" height="16"/>
+  <text class="ui note" x="576" y="270">4,120,332 checks, 12 matches</text>
+  <text class="ui note" x="576" y="288">61 percent of all rule time</text>
+
+  <text class="ui note" x="576" y="330">Fix: a rarer fast pattern, a tighter buffer,</text>
+  <text class="ui note" x="576" y="348">flow direction, and a content beside every pcre.</text>
+  <text class="ui note" x="576" y="380">Then retest on the bad capture and the normal one.</text>
+
+  <text class="ui note" x="40" y="452">A rule only costs CPU when it gets past the early stages. Pick what lets the early stages turn most packets away.</text>
+</svg>

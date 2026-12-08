@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="ICMP anomalies by type, normal echo payloads against oversized or data-carrying ones, UDP reflection and amplification where a spoofed small request makes an open service send a large reply to the victim, with amplification factors, and how Telnet and other old cleartext or UDP services appear in Zeek conn.log">
+  <title>ICMP anomalies, UDP reflection and old services</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .node { fill: #13203a; stroke: #7dd3fc; stroke-width: 1.2; }
+      .evil { fill: #2a1414; stroke: #f87171; stroke-width: 1.2; }
+      .name { fill: #f1f5f9; font-size: 11px; font-weight: 700; }
+      .r { fill: #fca5a5; } .y { fill: #fbbf24; } .g { fill: #86efac; }
+      .small { stroke: #7dd3fc; stroke-width: 1.2; fill: none; }
+      .big { stroke: #f87171; stroke-width: 5; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">ICMP THAT SAYS TOO MUCH, UDP THAT ANSWERS TOO LOUDLY</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="270" rx="6"/>
+  <text class="ui col" x="40" y="68">ICMP: KNOW THE NORMAL SHAPES</text>
+  <text class="mono" x="40" y="92">type 8 / 0   echo request / reply</text>
+  <text class="mono" x="40" y="108">type 3       destination unreachable (code 3 = port)</text>
+  <text class="mono" x="40" y="124">type 11      time exceeded (traceroute)</text>
+  <text class="mono r" x="40" y="140">type 5       redirect: "use this other gateway"</text>
+  <text class="mono r" x="40" y="156">type 13 / 17 timestamp / address-mask request</text>
+  <text class="ui note" x="40" y="182">Normal echo data: Windows 32 bytes "abcdefghijklmnopqrstuvwabcdefghi",</text>
+  <text class="ui note" x="40" y="198">Linux 56 bytes, a timestamp then counting bytes 0x10, 0x11 ...</text>
+  <text class="ui col" x="40" y="224">WORTH A LOOK</text>
+  <text class="ui note" x="40" y="244">- echo payloads of hundreds of bytes that change every packet</text>
+  <text class="ui note" x="52" y="260">and do not echo back the same: data riding in ICMP (T1095)</text>
+  <text class="ui note" x="40" y="278">- redirects on a LAN you never configured: a host steering routes</text>
+  <text class="ui note" x="40" y="296">- echo to a broadcast address, or a flood of replies you never asked for</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="270" rx="6"/>
+  <text class="ui col" x="492" y="68">UDP REFLECTION AND AMPLIFICATION</text>
+  <rect class="evil" x="500" y="90" width="90" height="36" rx="4"/><text class="ui name" x="510" y="112">attacker</text>
+  <rect class="node" x="660" y="90" width="110" height="36" rx="4"/><text class="ui name" x="668" y="112">open reflector</text>
+  <rect class="node" x="820" y="160" width="80" height="36" rx="4"/><text class="ui name" x="832" y="182">victim</text>
+  <path class="small" d="M590 108 L660 108"/><text class="mono" x="560" y="146">src = victim (spoofed)</text>
+  <path class="big" d="M740 126 L830 160"/>
+  <text class="mono" x="492" y="216">service      port    rough amplification</text>
+  <text class="mono" x="492" y="232">DNS (ANY)    53      28 to 54 x</text>
+  <text class="mono" x="492" y="248">NTP monlist  123     about 557 x</text>
+  <text class="mono" x="492" y="264">SSDP         1900    about 31 x</text>
+  <text class="mono" x="492" y="280">memcached    11211   tens of thousands x</text>
+  <text class="ui note" x="492" y="304">Victim's Zeek: replies, no requests: SHR ^d, or S0 D if unflipped.</text>
+
+  <rect class="panel" x="24" y="328" width="892" height="198" rx="6"/>
+  <text class="ui col" x="40" y="350">OLD AND ODD SERVICES IN ZEEK CONN.LOG</text>
+  <text class="mono" x="40" y="374">id.orig_h      id.resp_h      id.resp_p proto service conn_state history  orig_bytes</text>
+  <text class="mono r" x="40" y="392">10.30.9.14     10.30.0.8      23        tcp   -       SF         ShADadFf 312</text>
+  <text class="mono r" x="40" y="408">10.30.9.14     10.30.0.40     69        udp   -       SF         Dd       31</text>
+  <text class="mono r" x="40" y="424">10.30.9.14     10.30.0.1      161       udp   snmp    SF         Dd       43</text>
+  <text class="mono y" x="40" y="440">203.0.113.9    10.30.5.2      19        udp   -       SF         Dd       1</text>
+  <text class="ui note" x="40" y="466">Telnet (23) sends the login and every keystroke in clear text: follow the stream and read the password.</text>
+  <text class="ui note" x="40" y="482">TFTP (69) has no authentication at all and is how router configs and boot images move. SNMP (161) with community</text>
+  <text class="ui note" x="40" y="498">"public" walked across a whole subnet is enumeration. Chargen (19) answers any datagram with a burst of text:</text>
+  <text class="ui note" x="40" y="514">one byte in, a large reply out, which is why it is still used for reflection.</text>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="One query written as a FilterHashtable and as the XPath the Event Log service receives, with each key mapped to its XPath part and the functions the service rejects">
+  <title>FilterHashtable against FilterXPath: the same question twice</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .card { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .k1 { fill: #7dd3fc; } .k2 { fill: #fbbf24; } .k3 { fill: #86efac; }
+      .val { fill: #e2e8f0; } .dim { fill: #64748b; }
+      .bad { fill: #f87171; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .link1 { stroke: #7dd3fc; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+      .link2 { stroke: #fbbf24; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+      .link3 { stroke: #86efac; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">ONE QUESTION, TWO SPELLINGS: REMOTE DESKTOP LOGONS</text>
+
+  <rect class="panel" x="24" y="48" width="420" height="250" rx="6"/>
+  <text class="ui col" x="40" y="70">-FILTERHASHTABLE (WHAT YOU TYPE)</text>
+  <text class="mono val" x="40" y="104">@{</text>
+  <text class="mono" x="60" y="132"><tspan class="k1">LogName</tspan><tspan class="val"> = 'Security'</tspan></text>
+  <text class="mono" x="60" y="160"><tspan class="k2">Id</tspan><tspan class="val"> = 4624</tspan></text>
+  <text class="mono" x="60" y="188"><tspan class="k3">LogonType</tspan><tspan class="val"> = '10'</tspan></text>
+  <text class="mono val" x="40" y="216">}</text>
+  <text class="ui note" x="40" y="250">LogonType is not a built-in key, so it becomes</text>
+  <text class="ui note" x="40" y="268">a named EventData field (exact text, no wildcards).</text>
+
+  <rect class="panel" x="496" y="48" width="420" height="250" rx="6"/>
+  <text class="ui col" x="512" y="70">THE XPATH THE EVENT LOG SERVICE RECEIVES</text>
+  <text class="mono" x="512" y="104"><tspan class="dim">&lt;Select Path="</tspan><tspan class="k1">Security</tspan><tspan class="dim">"&gt;</tspan></text>
+  <text class="mono" x="528" y="132"><tspan class="val">*[System[(</tspan><tspan class="k2">EventID=4624</tspan><tspan class="val">)]]</tspan></text>
+  <text class="mono val" x="528" y="160">and</text>
+  <text class="mono" x="528" y="188"><tspan class="val">*[EventData[</tspan><tspan class="k3">Data[@Name='LogonType']='10'</tspan><tspan class="val">]]</tspan></text>
+  <text class="mono dim" x="512" y="216">&lt;/Select&gt;</text>
+  <text class="ui note" x="512" y="250">Same query, so the same speed: both are tested</text>
+  <text class="ui note" x="512" y="268">by the service while it reads the file.</text>
+
+  <path class="link1" d="M190 128 C 330 100, 420 100, 560 100"/>
+  <path class="link2" d="M140 156 C 300 140, 420 140, 560 128"/>
+  <path class="link3" d="M190 184 C 330 196, 430 196, 600 184"/>
+
+  <rect class="panel" x="24" y="314" width="892" height="222" rx="6"/>
+  <text class="ui col" x="40" y="336">WHAT THE SERVICE'S XPATH ACCEPTS, AND WHAT IT REJECTS</text>
+  <rect class="card" x="40" y="348" width="420" height="172" rx="5"/>
+  <text class="ui col" x="54" y="368">ACCEPTED</text>
+  <text class="mono val" x="54" y="392">= != &lt; &gt; &lt;= &gt;= and or</text>
+  <text class="mono val" x="54" y="414">@Name, @SystemTime (attribute axis)</text>
+  <text class="mono val" x="54" y="436">timediff(@SystemTime) &lt;= 86400000  (ms)</text>
+  <text class="mono val" x="54" y="458">band(Keywords, 4503599627370496)</text>
+  <text class="mono val" x="54" y="480">*[UserData[LogFileCleared[...]]]</text>
+  <text class="mono val" x="54" y="502">*[System[(EventRecordID=884213)]]</text>
+  <rect class="card" x="476" y="348" width="424" height="172" rx="5"/>
+  <text class="ui col" x="490" y="368">REJECTED: "THE SPECIFIED QUERY IS INVALID"</text>
+  <text class="mono bad" x="490" y="392">contains()  starts-with()  substring()</text>
+  <text class="mono bad" x="490" y="414">regex · wildcards in data values</text>
+  <text class="ui note" x="490" y="446">Narrow on the service first (ID, time, exact fields),</text>
+  <text class="ui note" x="490" y="464">then finish with Where-Object on what came back.</text>
+  <text class="ui note" x="490" y="494">Only position(), band() and timediff() exist.</text>
+</svg>

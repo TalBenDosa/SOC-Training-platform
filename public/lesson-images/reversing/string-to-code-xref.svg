@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="Four disassembler panes linked by arrows: the strings list with the Run key highlighted, its cross-reference list naming one function, the listing of that function with the reference line marked, and the decompiler view after the analyst renamed the function and a global">
+  <title>From a string to a renamed function: the analyst's road through a binary</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .pane  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .bar   { fill: #13203a; }
+      .hl    { fill: #1f2a12; stroke: #a3e635; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #cbd5e1; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .title { fill: #e2e8f0; font-size: 11px; font-weight: 700; }
+      .step  { fill: #fbbf24; font-size: 11px; font-weight: 700; }
+      .y     { fill: #bef264; }
+      .k     { fill: #7dd3fc; }
+      .val   { fill: #94a3b8; font-size: 11px; }
+      .arrow { stroke: #a3e635; stroke-width: 1.4; fill: none; }
+      .tip   { fill: #a3e635; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="30">STRINGS TO CODE IN FOUR MOVES</text>
+
+  <rect class="pane" x="24" y="48" width="430" height="200" rx="6"/>
+  <rect class="bar" x="24" y="48" width="430" height="22" rx="6"/>
+  <text class="ui title" x="36" y="63">Defined Strings</text><text class="ui step" x="380" y="63">1 FIND</text>
+  <text class="mono" x="36" y="92">140014c40  s_ntdll.dll</text>
+  <text class="mono" x="36" y="110">140014c78  s_Global\ls17-a9f3</text>
+  <rect class="hl" x="30" y="117" width="418" height="20" rx="3"/>
+  <text class="mono y" x="36" y="131">140014d10  u_Software\Microsoft\Windows\CurrentVersion\Run</text>
+  <text class="mono" x="36" y="152">140014d70  u_OneSync</text>
+  <text class="mono" x="36" y="170">140014da0  s_%s?id=%08X</text>
+  <text class="ui val" x="36" y="204">Pick something meaningful: a key, a mutex,</text>
+  <text class="ui val" x="36" y="222">a URL format, a user agent.</text>
+
+  <rect class="pane" x="486" y="48" width="430" height="200" rx="6"/>
+  <rect class="bar" x="486" y="48" width="430" height="22" rx="6"/>
+  <text class="ui title" x="498" y="63">References to 140014d10</text><text class="ui step" x="830" y="63">2 XREFS</text>
+  <rect class="hl" x="492" y="80" width="418" height="20" rx="3"/>
+  <text class="mono y" x="498" y="94">FUN_140002a10   140002a4b   LEA   (READ)</text>
+  <text class="ui val" x="498" y="130">One reader: the function that opens the Run key.</text>
+  <text class="ui val" x="498" y="148">Ghidra: References &gt; Show References to</text>
+  <text class="ui val" x="498" y="166">IDA: press X</text>
+
+  <rect class="pane" x="24" y="280" width="430" height="216" rx="6"/>
+  <rect class="bar" x="24" y="280" width="430" height="22" rx="6"/>
+  <text class="ui title" x="36" y="295">Listing: FUN_140002a10</text><text class="ui step" x="370" y="295">3 READ</text>
+  <text class="mono" x="36" y="324">140002a40  MOV   RCX, -0x7fffffff   ; HKEY_CURRENT_USER</text>
+  <rect class="hl" x="30" y="331" width="418" height="20" rx="3"/>
+  <text class="mono y" x="36" y="345">140002a4b  LEA   RDX, [u_Software\Microsoft\...\Run]</text>
+  <text class="mono" x="36" y="366">140002a52  CALL  [-&gt;ADVAPI32.DLL::RegCreateKeyExW]</text>
+  <text class="mono" x="36" y="387">140002a8e  LEA   RDX, [u_OneSync_140014d70]</text>
+  <text class="mono" x="36" y="408">140002aa3  CALL  [-&gt;ADVAPI32.DLL::RegSetValueExW]</text>
+  <text class="ui val" x="36" y="440">-0x7fffffff is 0x80000001 read as a signed number:</text>
+  <text class="ui val" x="36" y="458">HKEY_CURRENT_USER.</text>
+
+  <rect class="pane" x="486" y="280" width="430" height="216" rx="6"/>
+  <rect class="bar" x="486" y="280" width="430" height="22" rx="6"/>
+  <text class="ui title" x="498" y="295">Decompile: install_run_key</text><text class="ui step" x="808" y="295">4 RENAME</text>
+  <text class="mono k" x="498" y="324">void install_run_key(void)</text>
+  <text class="mono" x="498" y="342">{</text>
+  <text class="mono" x="498" y="360">  copy_self_to_appdata(g_installPath);</text>
+  <text class="mono" x="498" y="378">  RegCreateKeyExW(HKEY_CURRENT_USER, RUN_KEY, ...);</text>
+  <text class="mono" x="498" y="396">  RegSetValueExW(hKey, L"OneSync", 0, REG_SZ,</text>
+  <text class="mono" x="498" y="414">                 g_installPath, ...);</text>
+  <text class="mono" x="498" y="432">}</text>
+  <text class="ui val" x="498" y="462">Names record understanding: FUN_140002a10 is now</text>
+  <text class="ui val" x="498" y="480">install_run_key. Next: xrefs to it (who calls it).</text>
+
+  <path class="arrow" d="M454 127 L486 92"/><path class="tip" d="M486 92 l-3 8 l-5 -5 z"/>
+  <path class="arrow" d="M600 100 L300 331"/><path class="tip" d="M300 331 l2 -8 l6 5 z"/>
+  <path class="arrow" d="M454 388 L486 388"/><path class="tip" d="M486 388 l-7 -4 v8 z"/>
+</svg>

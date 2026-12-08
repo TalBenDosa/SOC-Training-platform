@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="Comparison table of the same searches in Kibana KQL and Lucene: two conditions, exclusion, field exists, numeric range and regular expression, with a warning that a quoted wildcard is literal in KQL">
+  <title>The same intent in Kibana KQL and in Lucene</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .row { fill: #0d1528; }
+      .row2 { fill: #13203a; }
+      .warn { fill: #2a1208; stroke: #f97316; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; }
+      .need { fill: #e2e8f0; font-size: 12px; }
+      .kql { fill: #7dd3fc; }
+      .luc { fill: #fbbf24; }
+      .no { fill: #64748b; font-style: italic; }
+      .or { fill: #fdba74; font-size: 12px; }
+      .note { fill: #94a3b8; font-size: 11px; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="32">SAME INTENT, TWO SYNTAXES (NEITHER ONE IS KUSTO)</text>
+  <rect class="panel" x="24" y="46" width="892" height="328" rx="6"/>
+  <text class="ui col" x="40" y="70">NEED</text>
+  <text class="ui col" x="250" y="70">KIBANA KQL</text>
+  <text class="ui col" x="600" y="70">LUCENE</text>
+
+  <rect class="row" x="32" y="80" width="876" height="44"/>
+  <text class="ui need" x="40" y="107">Two conditions</text>
+  <text class="mono kql" x="250" y="107">event.code : 4625 and user.name : k.osei</text>
+  <text class="mono luc" x="600" y="107">event.code:4625 AND user.name:k.osei</text>
+
+  <rect class="row2" x="32" y="128" width="876" height="44"/>
+  <text class="ui need" x="40" y="155">Exclude</text>
+  <text class="mono kql" x="250" y="155">not event.outcome : success</text>
+  <text class="mono luc" x="600" y="155">NOT event.outcome:success</text>
+
+  <rect class="row" x="32" y="176" width="876" height="44"/>
+  <text class="ui need" x="40" y="203">Field exists</text>
+  <text class="mono kql" x="250" y="203">user.name : *</text>
+  <text class="mono luc" x="600" y="203">_exists_:user.name</text>
+
+  <rect class="row2" x="32" y="224" width="876" height="44"/>
+  <text class="ui need" x="40" y="251">Numeric range</text>
+  <text class="mono kql" x="250" y="251">source.port &gt;= 49152</text>
+  <text class="mono luc" x="600" y="251">source.port:[49152 TO 65535]</text>
+
+  <rect class="row" x="32" y="272" width="876" height="44"/>
+  <text class="ui need" x="40" y="299">Regular expression</text>
+  <text class="mono no" x="250" y="299">not supported</text>
+  <text class="mono luc" x="600" y="299">user.name:/svc_[a-z]+/</text>
+
+  <rect class="row2" x="32" y="320" width="876" height="44"/>
+  <text class="ui need" x="40" y="347">Operators</text>
+  <text class="mono kql" x="250" y="347">and / or / not, any case</text>
+  <text class="mono luc" x="600" y="347">AND / OR / NOT, upper case only</text>
+
+  <rect class="warn" x="24" y="392" width="892" height="88" rx="6"/>
+  <text class="ui or" x="40" y="418" font-weight="700">THE QUOTED WILDCARD TRAP</text>
+  <text class="mono kql" x="40" y="442">user.name : svc_*      matches svc_backup, svc_sql</text>
+  <text class="mono or" x="40" y="464">user.name : "svc_*"    looks for the literal text svc_* and returns nothing</text>
+</svg>

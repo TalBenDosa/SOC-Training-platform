@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 580" role="img" aria-label="Mock dashboard with four Lens panels: stacked bars of failed logons per hour by user, a table of source IPs with unique users and count, a table of disabled-account failures, and a table of local Administrators changes">
+  <title>Four Windows detection views on one dashboard</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .axis { stroke: #475569; stroke-width: 1; }
+      .c1 { fill: #38bdf8; } .c2 { fill: #f472b6; } .c3 { fill: #facc15; } .c4 { fill: #34d399; } .c5 { fill: #a78bfa; } .c6 { fill: #64748b; }
+      .ref { stroke: #f97316; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .ptitle { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .q { fill: #7dd3fc; }
+      .val { fill: #e2e8f0; }
+      .dim { fill: #64748b; }
+      .note { fill: #94a3b8; font-size: 10.5px; }
+      .hot { fill: #fdba74; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="580"/>
+  <text class="ui head" x="24" y="30">WINDOWS LOGON DETECTIONS · DASHBOARD · LAST 24 HOURS</text>
+
+  <rect class="panel" x="24" y="44" width="440" height="250" rx="6"/>
+  <text class="ui ptitle" x="40" y="66">1  Failed logons per hour, by user</text>
+  <text class="mono q" x="40" y="84">event.code : "4625" · Top 5 user.name</text>
+  <line class="axis" x1="50" y1="260" x2="450" y2="260"/>
+  <rect class="c1" x="70" y="240" width="30" height="20"/>
+  <rect class="c1" x="120" y="232" width="30" height="28"/>
+  <rect class="c1" x="170" y="226" width="30" height="8"/><rect class="c2" x="170" y="234" width="30" height="8"/><rect class="c3" x="170" y="242" width="30" height="6"/><rect class="c4" x="170" y="248" width="30" height="6"/><rect class="c5" x="170" y="254" width="30" height="6"/>
+  <rect class="c6" x="170" y="120" width="30" height="106"/>
+  <rect class="c1" x="220" y="246" width="30" height="14"/>
+  <rect class="c3" x="270" y="236" width="30" height="24"/>
+  <rect class="c1" x="320" y="250" width="30" height="10"/>
+  <line class="ref" x1="50" y1="200" x2="450" y2="200"/>
+  <text class="ui note" x="360" y="194">reference line 25</text>
+  <text class="ui note" x="210" y="130">01:00 bar: many thin segments</text>
+  <text class="ui note" x="210" y="146">plus a large Other: a spray</text>
+  <text class="ui note" x="60" y="280">00:00</text><text class="ui note" x="160" y="280">01:00</text><text class="ui note" x="260" y="280">02:00</text>
+
+  <rect class="panel" x="476" y="44" width="440" height="250" rx="6"/>
+  <text class="ui ptitle" x="492" y="66">2  Sources: unique accounts vs count</text>
+  <text class="mono q" x="492" y="84">Top values source.ip · Unique count user.name · Count</text>
+  <text class="mono dim" x="492" y="112">source.ip        unique users   count</text>
+  <text class="mono hot" x="492" y="134">10.30.62.40      19             27</text>
+  <text class="mono val" x="492" y="154">10.30.60.21      1              44</text>
+  <text class="mono val" x="492" y="174">10.30.5.10       3              6</text>
+  <text class="ui note" x="492" y="210">Sort by unique users to find a spray;</text>
+  <text class="ui note" x="492" y="226">sorting by count puts a stale phone password first.</text>
+  <text class="ui note" x="492" y="250">Unique count is approximate on large sets.</text>
+
+  <rect class="panel" x="24" y="306" width="440" height="250" rx="6"/>
+  <text class="ui ptitle" x="40" y="328">3  Logons by disabled accounts</text>
+  <text class="mono q" x="40" y="346">event.code : "4625" and SubStatus : "0xc0000072"</text>
+  <text class="mono q" x="40" y="362">event.code : "4768" and Status : "0x12"</text>
+  <text class="mono dim" x="40" y="392">user.name   source.ip      host.name   count</text>
+  <text class="mono val" x="40" y="414">p.lund      10.30.62.40    bw-lab-fs   2</text>
+  <text class="ui note" x="40" y="450">Every row asks: who still holds this password,</text>
+  <text class="ui note" x="40" y="466">and from which device?</text>
+
+  <rect class="panel" x="476" y="306" width="440" height="250" rx="6"/>
+  <text class="ui ptitle" x="492" y="328">4  Local Administrators changes</text>
+  <text class="mono q" x="492" y="346">event.code : ("4732" or "4733") and group.name : "Administrators"</text>
+  <text class="mono dim" x="492" y="376">host.name      SubjectUserName   MemberSid</text>
+  <text class="mono val" x="492" y="398">bw-ws-0233     svc_sccm          ...-1311</text>
+  <text class="mono hot" x="492" y="420">bw-lab-12      adm_tmalik        ...-1108</text>
+  <text class="ui note" x="492" y="452">MemberName is - for a local account: resolve the SID</text>
+  <text class="ui note" x="492" y="468">from the 4720 that created it on the same host.</text>
+  <text class="ui note" x="24" y="574">Service-account RDP (4624, LogonType 10, user.name svc_*) sits as a fifth panel with a reference line at 1.</text>
+</svg>

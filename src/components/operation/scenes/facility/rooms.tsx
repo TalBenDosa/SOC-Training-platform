@@ -327,6 +327,19 @@ const DEEPQUERY: CampusConfig = {
   ],
 };
 
+const LOUDNEIGHBOUR: CampusConfig = {
+  seed: 5355,
+  hub: { title: "GlobalLogis Frankfurt Warehouse", sub: "OFFICE SUBNET CASE BENCH" },
+  buildings: [
+    { icon: "mail", sign: ["The Case", "Letter"], color: "#a5b4fc", x: -19, z: -4.5, rot: 0.36 },
+    { icon: "filter", sign: ["Zeek and", "tshark"], color: "#7dd3fc", x: -10, z: 8.5, rot: 0.2 },
+    { icon: "target", sign: ["Who", "Answered"], color: "#fbbf24", x: 0.5, z: 10, rot: -0.02 },
+    { icon: "users", sign: ["Who Took", "the Bait"], color: "#f9a8d4", x: 10.5, z: 7.5, rot: -0.22 },
+    { icon: "wire", sign: ["The", "Relay"], color: "#fca5a5", x: 17.5, z: -1.5, rot: -0.36 },
+    { icon: "shield", sign: ["Port", "Shut"], color: "#86efac", x: 19.5, z: -10, rot: -0.42 },
+  ],
+};
+
 const SEALEDROOM: HallConfig = {
   title: "The Sealed Room",
   sub: "Tessellate Payments network security",
@@ -1601,6 +1614,21 @@ const SHAREPOINT_TEAMS_MONITORING_FAC: CampusConfig = {
   ],
 };
 
+const SECONDSVCHOST: HallConfig = {
+  title: "Second Svchost Hall",
+  sub: "QuantumBank Treasury memory forensics",
+  core: "matrix",
+  books: ["Volatility", "Memory", "IR"],
+  cards: [
+    { icon: "monitor", name: ["The", "Image"], color: "#a5b4fc", art: "axes" },
+    { icon: "users", name: ["The Second", "Svchost"], color: "#67e8f9", art: "ghost" },
+    { icon: "filter", name: ["The Missing", "Parent"], color: "#fbbf24", art: "tree" },
+    { icon: "eye", name: ["Code With", "No File"], color: "#f0abfc", art: "lock" },
+    { icon: "wire", name: ["The Five-Minute", "Beacon"], color: "#86efac", art: "pulse" },
+    { icon: "siren", name: ["The", "Finding"], color: "#ff5c7a", art: "loot" },
+  ],
+};
+
 export function FacilityMail(props: WorldProps) { return <HallWorld cfg={MAIL} props={props} />; }
 export function FacilityTriage(props: WorldProps) { return <HallWorld cfg={TRIAGE} props={props} />; }
 export function FacilityTunnel(props: WorldProps) { return <HallWorld cfg={TUNNEL} props={props} />; }
@@ -1726,3 +1754,225 @@ export function FacilityWebAttacksPractice(props: WorldProps) { return <HallWorl
 export function FacilityEsxiVirtualizationSecurity(props: WorldProps) { return <CampusWorld cfg={ESXI_VIRTUALIZATION_SECURITY_FAC} props={props} />; }
 export function FacilityHtmlSmugglingAndLolbins(props: WorldProps) { return <HallWorld cfg={HTML_SMUGGLING_AND_LOLBINS_FAC} props={props} />; }
 export function FacilitySharepointTeamsMonitoring(props: WorldProps) { return <CampusWorld cfg={SHAREPOINT_TEAMS_MONITORING_FAC} props={props} />; }
+
+const HOSTILE_JAVASCRIPT_ANALYSIS_FAC: HallConfig = {
+  title: "Onion Hall",
+  sub: "Tidewater Outfitters script lab",
+  core: "knot",
+  books: ["Malware Analysis", "Detection Engineering", "SOC"],
+  cards: [
+    { icon: "compass", name: ["Six", "Habitats"], color: "#f59e0b", art: "axes" },
+    { icon: "eye", name: ["The", "Disguises"], color: "#22d3ee", art: "ghost" },
+    { icon: "shield", name: ["The Clean", "Room"], color: "#34d399", art: "lock" },
+    { icon: "layers", name: ["The", "Peel"], color: "#f97316", art: "tree" },
+    { icon: "wire", name: ["What It", "Does"], color: "#a78bfa", art: "pulse" },
+    { icon: "filter", name: ["Rules That", "Outlast It"], color: "#f43f5e", art: "loot" },
+  ],
+};
+
+const MALWARE_CODE_READING_DEBUGGING_FAC: HallConfig = {
+  title: "Glass Box Hall",
+  sub: "Halden Marine Insurance reversing bench",
+  core: "matrix",
+  books: ["Malware Analysis", "Incident Response", "Detection Engineering"],
+  cards: [
+    { icon: "layers", name: ["Registers", "and Stack"], color: "#a78bfa", art: "axes" },
+    { icon: "compass", name: ["Calls and", "Imports"], color: "#38bdf8", art: "tree" },
+    { icon: "monitor", name: ["Map the", "Binary"], color: "#34d399", art: "loot" },
+    { icon: "target", name: ["Under the", "Debugger"], color: "#f97316", art: "pulse" },
+    { icon: "pulse", name: ["Code", "Shapes"], color: "#facc15", art: "ghost" },
+    { icon: "check", name: ["Rules", "from Code"], color: "#f43f5e", art: "lock" },
+  ],
+};
+
+export function FacilityHostileJavascriptAnalysis(props: WorldProps) { return <HallWorld cfg={HOSTILE_JAVASCRIPT_ANALYSIS_FAC} props={props} />; }
+export function FacilityMalwareCodeReadingDebugging(props: WorldProps) { return <HallWorld cfg={MALWARE_CODE_READING_DEBUGGING_FAC} props={props} />; }
+
+// ─── Gap-content rooms (2026-11): each room gets its own world, never a generic one ───
+
+const COLD_BASTION_FAC: CampusConfig = {
+  seed: 7213,
+  hub: { title: "MedCore Regional Hospital", sub: "JUMP HOST TRIAGE" },
+  buildings: [
+    { icon: "mail", sign: ["Case", "Letter"], color: "#38bdf8", x: -18, z: -9, rot: 0.36 },
+    { icon: "target", sign: ["The", "Spray"], color: "#f97316", x: -12, z: 7, rot: 0.26 },
+    { icon: "wire", sign: ["The Way", "In"], color: "#a78bfa", x: 15.5, z: -9.5, rot: -0.34 },
+    { icon: "shield", sign: ["Side", "Door"], color: "#fbbf24", x: 19.5, z: 3, rot: -0.42 },
+    { icon: "siren", sign: ["Every Door", "Closed"], color: "#f43f5e", x: 8.5, z: 9, rot: -0.14 },
+  ],
+};
+
+const AD_WEAK_SPOTS_FAC: CampusConfig = {
+  seed: 7349,
+  hub: { title: "Tessaly Engineering", sub: "DIRECTORY SECURITY" },
+  buildings: [
+    { icon: "monitor", sign: ["Printer", "Call"], color: "#38bdf8", x: -17.5, z: -8.5, rot: 0.34 },
+    { icon: "users", sign: ["Notes in the", "Directory"], color: "#fbbf24", x: -11.5, z: 7.5, rot: 0.24 },
+    { icon: "filter", sign: ["One Edit", "Right"], color: "#a78bfa", x: 16, z: -8.5, rot: -0.32 },
+    { icon: "siren", sign: ["Who", "Answered?"], color: "#f97316", x: 19, z: 3.5, rot: -0.4 },
+    { icon: "shield", sign: ["Open", "Shares"], color: "#34d399", x: 8, z: 9.5, rot: -0.12 },
+  ],
+};
+
+const PACKET_CAPTURE_CLI_FAC: CampusConfig = {
+  seed: 7481,
+  hub: { title: "Orrin Valley Water", sub: "NETWORK FORENSICS" },
+  buildings: [
+    { icon: "monitor", sign: ["The", "Sensor"], color: "#2dd4bf", x: -18, z: -10, rot: 0.36 },
+    { icon: "filter", sign: ["The", "Bouncer"], color: "#fbbf24", x: -12.5, z: 6.5, rot: 0.26 },
+    { icon: "wire", sign: ["The", "Shell"], color: "#38bdf8", x: 15, z: -9, rot: -0.34 },
+    { icon: "shield", sign: ["Locked", "Room"], color: "#a78bfa", x: 19.5, z: 2.5, rot: -0.42 },
+    { icon: "target", sign: ["Evidence", "Out"], color: "#f43f5e", x: 9, z: 9, rot: -0.14 },
+  ],
+};
+
+const ELASTIC_STACK_INVESTIGATION_FAC: HallConfig = {
+  title: "Clear Glass Hall",
+  sub: "Brightwater Clinics SIEM floor",
+  core: "globe",
+  books: ["SIEM", "Threat Hunting", "Detection Engineering"],
+  cards: [
+    { icon: "wire", name: ["Where Data", "Comes From"], color: "#38bdf8", art: "tree" },
+    { icon: "layers", name: ["One Name", "per Field"], color: "#2dd4bf", art: "axes" },
+    { icon: "eye", name: ["Discover", "the Data"], color: "#a78bfa", art: "ghost" },
+    { icon: "filter", name: ["The Query", "Bar"], color: "#fbbf24", art: "lock" },
+    { icon: "pulse", name: ["Order and", "Numbers"], color: "#f97316", art: "pulse" },
+    { icon: "monitor", name: ["Lens and", "Dashboards"], color: "#34d399", art: "loot" },
+    { icon: "shield", name: ["Elastic", "Security"], color: "#f43f5e", art: "lock" },
+    { icon: "target", name: ["The", "Hunt"], color: "#c084fc", art: "ghost" },
+  ],
+};
+
+const NETWORK_DETECTION_SIGNATURES_FAC: HallConfig = {
+  title: "Tripwire Hall",
+  sub: "Larkspur Payments sensor lab",
+  core: "chain",
+  books: ["Network Security", "Detection Engineering", "IDS"],
+  cards: [
+    { icon: "layers", name: ["Rule", "Anatomy"], color: "#38bdf8", art: "axes" },
+    { icon: "filter", name: ["Content and", "Buffers"], color: "#fbbf24", art: "lock" },
+    { icon: "shield", name: ["Protocols and", "Encryption"], color: "#a78bfa", art: "ghost" },
+    { icon: "pulse", name: ["Counting and", "Memory"], color: "#2dd4bf", art: "pulse" },
+    { icon: "monitor", name: ["The Test", "Bench"], color: "#34d399", art: "loot" },
+    { icon: "siren", name: ["Speed and", "Noise"], color: "#f97316", art: "tree" },
+    { icon: "eye", name: ["Zeek", "Logic"], color: "#f43f5e", art: "ghost" },
+  ],
+};
+
+const WINDOWS_EVENT_LOGS_AT_SCALE_FAC: HallConfig = {
+  title: "Deep Archive Hall",
+  sub: "Halden Pharma DFIR bench",
+  core: "matrix",
+  books: ["Windows", "Incident Response", "Detection Engineering"],
+  cards: [
+    { icon: "filter", name: ["Asking the", "Log"], color: "#38bdf8", art: "axes" },
+    { icon: "pulse", name: ["Speed and", "Other Tools"], color: "#fbbf24", art: "pulse" },
+    { icon: "layers", name: ["Under Every", "Log"], color: "#a78bfa", art: "tree" },
+    { icon: "eye", name: ["The Quiet", "Process"], color: "#f97316", art: "ghost" },
+    { icon: "monitor", name: ["Fourteen", "Files"], color: "#2dd4bf", art: "loot" },
+    { icon: "check", name: ["Triage and", "Handover"], color: "#34d399", art: "lock" },
+  ],
+};
+
+const NETWORK_ANOMALY_RECOGNITION_FAC: HallConfig = {
+  title: "Static Hall",
+  sub: "Saltmarsh University network watch",
+  core: "knot",
+  books: ["Network Security", "Threat Hunting", "Zeek"],
+  cards: [
+    { icon: "wire", name: ["Layer", "Two"], color: "#38bdf8", art: "tree" },
+    { icon: "target", name: ["The", "Scan"], color: "#f97316", art: "axes" },
+    { icon: "compass", name: ["The Rest of", "the Family"], color: "#a78bfa", art: "ghost" },
+    { icon: "shield", name: ["Forged", "Packets"], color: "#f43f5e", art: "lock" },
+    { icon: "pulse", name: ["Noisy", "Protocols"], color: "#fbbf24", art: "pulse" },
+    { icon: "eye", name: ["The", "Airwaves"], color: "#2dd4bf", art: "loot" },
+  ],
+};
+
+export function FacilityColdBastion(props: WorldProps) { return <CampusWorld cfg={COLD_BASTION_FAC} props={props} />; }
+export function FacilityAdWeakSpots(props: WorldProps) { return <CampusWorld cfg={AD_WEAK_SPOTS_FAC} props={props} />; }
+export function FacilityPacketCaptureCli(props: WorldProps) { return <CampusWorld cfg={PACKET_CAPTURE_CLI_FAC} props={props} />; }
+export function FacilityElasticStackInvestigation(props: WorldProps) { return <HallWorld cfg={ELASTIC_STACK_INVESTIGATION_FAC} props={props} />; }
+export function FacilityNetworkDetectionSignatures(props: WorldProps) { return <HallWorld cfg={NETWORK_DETECTION_SIGNATURES_FAC} props={props} />; }
+export function FacilityWindowsEventLogsAtScale(props: WorldProps) { return <HallWorld cfg={WINDOWS_EVENT_LOGS_AT_SCALE_FAC} props={props} />; }
+export function FacilityNetworkAnomalyRecognition(props: WorldProps) { return <HallWorld cfg={NETWORK_ANOMALY_RECOGNITION_FAC} props={props} />; }
+
+// quiet-installer: RocketStack's Windows laptop case. Signs follow the chain from the download
+// to the finding; none names an answer.
+const QUIETINSTALLER: CampusConfig = {
+  seed: 6217,
+  hub: { title: "RocketStack", sub: "ENDPOINT CASE HUB" },
+  buildings: [
+    { icon: "mail", sign: ["Case", "Letter"], color: "#7dd3fc", x: -19, z: -4, rot: 0.38 },
+    { icon: "filter", sign: ["Rules and", "Pivots"], color: "#a78bfa", x: -12, z: 7.5, rot: 0.24 },
+    { icon: "target", sign: ["The", "Download"], color: "#fbbf24", x: -2.5, z: 10, rot: 0.04 },
+    { icon: "shield", sign: ["Borrowed", "Signature"], color: "#34d399", x: 7.5, z: 9, rot: -0.12 },
+    { icon: "monitor", sign: ["The Quiet", "Task"], color: "#f472b6", x: 15, z: 4.5, rot: -0.28 },
+    { icon: "wire", sign: ["Five-Minute", "Call"], color: "#38bdf8", x: 21, z: -8, rot: -0.44 },
+    { icon: "siren", sign: ["Remediated", "or Not"], color: "#fb7185", x: 10.5, z: -11.5, rot: -0.2 },
+  ],
+};
+export function FacilityQuietInstaller(props: WorldProps) { return <CampusWorld cfg={QUIETINSTALLER} props={props} />; }
+export function FacilityLoudNeighbour(props: WorldProps) { return <CampusWorld cfg={LOUDNEIGHBOUR} props={props} />; }
+export function FacilitySecondSvchost(props: WorldProps) { return <HallWorld cfg={SECONDSVCHOST} props={props} />; }
+
+// downloads-folder: NexaCorp's finance laptop, worked from NTFS metadata. Signs follow the case
+// from the letter to the finding; none names an answer.
+const DOWNLOADSFOLDER: CampusConfig = {
+  seed: 7341,
+  hub: { title: "NexaCorp Financial", sub: "NTFS CASE BENCH" },
+  buildings: [
+    { icon: "mail", sign: ["Case Letter", "and the MFT"], color: "#93c5fd", x: -19.5, z: -3.5, rot: 0.38 },
+    { icon: "target", sign: ["The", "Download"], color: "#fbbf24", x: -11.5, z: 8, rot: 0.22 },
+    { icon: "filter", sign: ["The Change", "Journal"], color: "#a78bfa", x: -1.5, z: 10.5, rot: 0.02 },
+    { icon: "users", sign: ["What Came", "Out"], color: "#f9a8d4", x: 8.5, z: 8.5, rot: -0.16 },
+    { icon: "monitor", sign: ["Prefetch", "Remembers"], color: "#5eead4", x: 16, z: 2, rot: -0.32 },
+    { icon: "shield", sign: ["Borrowed", "Date"], color: "#fdba74", x: 20, z: -8.5, rot: -0.44 },
+    { icon: "siren", sign: ["The", "Finding"], color: "#fb7185", x: 10, z: -12, rot: -0.2 },
+  ],
+};
+export function FacilityDownloadsFolder(props: WorldProps) { return <CampusWorld cfg={DOWNLOADSFOLDER} props={props} />; }
+// paste-trap: MedCore's front-desk case. Signs follow the case from the letter to the finding,
+// none names an answer.
+const PASTETRAP: CampusConfig = {
+  seed: 7741,
+  hub: { title: "MedCore", sub: "FRONT DESK CASE HUB" },
+  buildings: [
+    { icon: "mail", sign: ["Case", "Letter"], color: "#5eead4", x: -18.5, z: -5, rot: 0.4 },
+    { icon: "target", sign: ["Page and", "Script"], color: "#a78bfa", x: -11, z: 8, rot: 0.22 },
+    { icon: "filter", sign: ["Peel the", "Loader"], color: "#fbbf24", x: 0, z: 10.5, rot: 0 },
+    { icon: "users", sign: ["The Run Box", "Remembers"], color: "#38bdf8", x: 11, z: 8, rot: -0.22 },
+    { icon: "monitor", sign: ["Every Layer", "Logged"], color: "#f472b6", x: 19, z: -3.5, rot: -0.42 },
+    { icon: "siren", sign: ["The", "Finding"], color: "#fb7185", x: 8, z: -12, rot: -0.15 },
+  ],
+};
+export function FacilityPasteTrap(props: WorldProps) { return <CampusWorld cfg={PASTETRAP} props={props} />; }
+// plugin-night: RocketStack's marketing WordPress server. Signs follow the case from the access
+// log to the crontab; none names an answer.
+const PLUGINNIGHT: CampusConfig = {
+  seed: 2010,
+  hub: { title: "RocketStack Web Edge", sub: "WEB SERVER CASE BENCH" },
+  buildings: [
+    { icon: "mail", sign: ["Case", "Letter"], color: "#fde68a", x: -19, z: -4.5, rot: 0.36 },
+    { icon: "filter", sign: ["Logs and", "File Times"], color: "#7dd3fc", x: -10, z: 8.5, rot: 0.2 },
+    { icon: "target", sign: ["The Upload", "Route"], color: "#fbbf24", x: 0.5, z: 10, rot: -0.02 },
+    { icon: "monitor", sign: ["Code in", "Uploads"], color: "#f9a8d4", x: 10.5, z: 7.5, rot: -0.22 },
+    { icon: "users", sign: ["The Extra", "Admin"], color: "#fca5a5", x: 17.5, z: -1.5, rot: -0.36 },
+    { icon: "shield", sign: ["Cron and", "Cleanup"], color: "#86efac", x: 19.5, z: -10, rot: -0.42 },
+  ],
+};
+export function FacilityPluginNight(props: WorldProps) { return <CampusWorld cfg={PLUGINNIGHT} props={props} />; }
+const DIRECTORYNOTES: CampusConfig = {
+  seed: 7429,
+  hub: { title: "QuantumBank Directory", sub: "SNAPSHOT AND DC LOGS BENCH" },
+  buildings: [
+    { icon: "mail", sign: ["The Case", "Letter"], color: "#93c5fd", x: -19, z: -3.5, rot: 0.36 },
+    { icon: "filter", sign: ["What the DC", "Remembers"], color: "#a78bfa", x: -11.5, z: 8, rot: 0.22 },
+    { icon: "target", sign: ["The", "Sweep"], color: "#fcd34d", x: -1.5, z: 10.5, rot: 0.02 },
+    { icon: "shield", sign: ["The", "Decoy"], color: "#f9a8d4", x: 8.5, z: 9, rot: -0.16 },
+    { icon: "users", sign: ["Every", "Note"], color: "#86efac", x: 16, z: 3.5, rot: -0.3 },
+    { icon: "wire", sign: ["The Password", "That Worked"], color: "#fca5a5", x: 21, z: -7.5, rot: -0.44 },
+    { icon: "siren", sign: ["Close", "It"], color: "#f87171", x: 10, z: -12, rot: -0.18 },
+  ],
+};
+export function FacilityDirectoryNotes(props: WorldProps) { return <CampusWorld cfg={DIRECTORYNOTES} props={props} />; }

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 460" role="img" aria-label="Two lanes reading the same Security.evtx: a server-side filter returns only matching records, while client-side filtering builds and ships every record before discarding most">
+  <title>Where the filter runs decides how many records become objects</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .box { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .good { fill: #0f2a1e; stroke: #86efac; stroke-width: 1.4; }
+      .slow { fill: #2a1414; stroke: #f87171; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .t { fill: #e2e8f0; font-size: 12px; }
+      .g { fill: #86efac; } .r { fill: #f87171; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .arrow { stroke: #64748b; stroke-width: 1.4; fill: none; marker-end: url(#m); }
+      .dot { fill: #7dd3fc; } .dotr { fill: #f87171; }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="460"/>
+  <text class="ui head" x="24" y="30">SAME FILE, TWO PLACES TO FILTER</text>
+
+  <rect class="panel" x="24" y="48" width="892" height="180" rx="6"/>
+  <text class="ui col" x="40" y="70">SERVER SIDE: -FilterHashtable / -FilterXPath / wevtutil /q:</text>
+  <rect class="box" x="40" y="86" width="150" height="100" rx="5"/>
+  <text class="ui t" x="56" y="112">Security.evtx</text>
+  <text class="mono" x="56" y="134" fill="#94a3b8">1,000,000 records</text>
+  <path class="arrow" d="M190 136 L250 136"/>
+  <rect class="good" x="256" y="86" width="250" height="100" rx="5"/>
+  <text class="ui t" x="272" y="112">Event Log service</text>
+  <text class="mono g" x="272" y="134">tests XPath on each record</text>
+  <text class="mono g" x="272" y="154">while reading the file</text>
+  <path class="arrow" d="M506 136 L566 136"/>
+  <rect class="box" x="572" y="86" width="150" height="100" rx="5"/>
+  <text class="ui t" x="588" y="112">Pipeline</text>
+  <circle class="dot" cx="600" cy="140" r="5"/><circle class="dot" cx="620" cy="140" r="5"/><circle class="dot" cx="640" cy="140" r="5"/>
+  <text class="mono" x="588" y="170" fill="#94a3b8">only matches</text>
+  <text class="ui note" x="740" y="120">Seconds.</text>
+  <text class="ui note" x="740" y="140">Remote: only matches</text>
+  <text class="ui note" x="740" y="156">cross the network.</text>
+
+  <rect class="panel" x="24" y="244" width="892" height="190" rx="6"/>
+  <text class="ui col" x="40" y="266">YOUR SIDE: | Where-Object / Log Parser WHERE / touching .Message</text>
+  <rect class="box" x="40" y="282" width="150" height="100" rx="5"/>
+  <text class="ui t" x="56" y="308">Security.evtx</text>
+  <text class="mono" x="56" y="330" fill="#94a3b8">1,000,000 records</text>
+  <path class="arrow" d="M190 332 L250 332"/>
+  <rect class="box" x="256" y="282" width="250" height="100" rx="5"/>
+  <text class="ui t" x="272" y="308">Every record built into</text>
+  <text class="ui t" x="272" y="326">an EventLogRecord</text>
+  <circle class="dotr" cx="282" cy="356" r="4"/><circle class="dotr" cx="298" cy="356" r="4"/><circle class="dotr" cx="314" cy="356" r="4"/><circle class="dotr" cx="330" cy="356" r="4"/><circle class="dotr" cx="346" cy="356" r="4"/><circle class="dotr" cx="362" cy="356" r="4"/><circle class="dotr" cx="378" cy="356" r="4"/><circle class="dotr" cx="394" cy="356" r="4"/><circle class="dotr" cx="410" cy="356" r="4"/><circle class="dotr" cx="426" cy="356" r="4"/>
+  <path class="arrow" d="M506 332 L566 332"/>
+  <rect class="slow" x="572" y="282" width="150" height="100" rx="5"/>
+  <text class="ui t" x="588" y="308">Where-Object</text>
+  <text class="mono r" x="588" y="330">discards 99%</text>
+  <circle class="dot" cx="600" cy="356" r="5"/><circle class="dot" cx="620" cy="356" r="5"/><circle class="dot" cx="640" cy="356" r="5"/>
+  <text class="ui note" x="740" y="316">Minutes.</text>
+  <text class="ui note" x="740" y="336">Remote: every record</text>
+  <text class="ui note" x="740" y="352">crosses the network.</text>
+  <text class="ui note" x="40" y="414">Use your side only for what XPath cannot express: substrings, regex, comparing two fields.</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="Name poisoning on one subnet: a failed DNS lookup falls back to LLMNR multicast, another workstation answers with its own address, the victim sends NTLM authentication, which is cracked offline or relayed to a file server whose 4624 shows a mismatched workstation name and address">
+  <title>LLMNR poisoning, cracking and relay, and where each step shows</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .host { fill: #0d1528; stroke: #263a5e; stroke-width: 1.2; }
+      .vic { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.4; }
+      .poi { fill: #2a1414; stroke: #f87171; stroke-width: 1.4; }
+      .tgt { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .t { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .s { fill: #94a3b8; font-size: 11px; }
+      .c { fill: #7dd3fc; } .r { fill: #f87171; } .y { fill: #fbbf24; } .g { fill: #86efac; }
+      .a { stroke: #64748b; stroke-width: 1.4; fill: none; marker-end: url(#m); }
+      .ar { stroke: #f87171; stroke-width: 1.4; fill: none; marker-end: url(#mr); }
+      .bc { stroke: #7dd3fc; stroke-width: 1.2; stroke-dasharray: 3 4; fill: none; }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+    <marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">THE FIRST ANSWER WINS</text>
+
+  <rect class="vic" x="40" y="60" width="240" height="120" rx="6"/>
+  <text class="ui t" x="56" y="84">Victim PC  10.20.40.31</text>
+  <text class="mono c" x="56" y="106">\\fileshr01 (typo)</text>
+  <text class="ui s" x="56" y="126">DNS: no such name</text>
+  <text class="mono c" x="56" y="148">LLMNR 224.0.0.252:5355</text>
+  <text class="mono c" x="56" y="166">NBT-NS broadcast :137</text>
+
+  <path class="bc" d="M280 120 C 360 80, 440 80, 520 110"/>
+  <text class="ui s" x="330" y="74">"who is fileshr01?"</text>
+
+  <rect class="poi" x="520" y="60" width="380" height="140" rx="6"/>
+  <text class="ui t" x="536" y="84">Poisoner  10.20.40.77 (a workstation)</text>
+  <text class="mono r" x="536" y="106">"fileshr01 is 10.20.40.77"</text>
+  <text class="ui s" x="536" y="128">asks for NTLM, receives the NTLMv2 response</text>
+  <text class="mono y" x="536" y="150">crack offline (hashcat -m 5600)</text>
+  <text class="mono y" x="536" y="170">or relay live (no SMB signing)</text>
+  <path class="ar" d="M520 150 C 440 170, 360 170, 282 160"/>
+  <path class="a" d="M282 170 C 360 200, 440 200, 520 186"/>
+  <text class="ui s" x="330" y="214">SMB 445 + NTLMSSP_AUTH</text>
+
+  <rect class="tgt" x="520" y="236" width="380" height="120" rx="6"/>
+  <text class="ui t" x="536" y="260">Relay target  FS02 · Security 4624</text>
+  <text class="mono" x="536" y="282"><tspan fill="#94a3b8">AuthenticationPackageName </tspan><tspan fill="#e2e8f0">NTLM</tspan></text>
+  <text class="mono" x="536" y="300"><tspan fill="#94a3b8">WorkstationName           </tspan><tspan class="c">VICTIM-PC</tspan></text>
+  <text class="mono" x="536" y="318"><tspan fill="#94a3b8">IpAddress                 </tspan><tspan class="r">10.20.40.77</tspan></text>
+  <text class="ui s" x="536" y="342">the name says one machine, the address another</text>
+  <path class="ar" d="M710 200 L710 234"/>
+
+  <rect class="host" x="40" y="236" width="440" height="120" rx="6"/>
+  <text class="ui t" x="56" y="260">On the wire and in Zeek</text>
+  <text class="ui s" x="56" y="282">dns.log: a workstation answering on 5355 with its own IP</text>
+  <text class="ui s" x="56" y="302">ntlm.log: authentication sent to that workstation</text>
+  <text class="ui s" x="56" y="322">Victim: NTLM/Operational 8001 to a name nobody owns</text>
+  <text class="ui s" x="56" y="342">Canary: ask for a name that cannot exist; any answer = poisoner</text>
+
+  <rect class="host" x="40" y="376" width="860" height="104" rx="6"/>
+  <text class="ui t" x="56" y="400">Switch it off</text>
+  <text class="mono g" x="56" y="422">LLMNR   EnableMulticast = 0 (Turn off multicast name resolution)</text>
+  <text class="mono g" x="56" y="440">NBT-NS  NetbiosOptions = 2 per adapter, or the DHCP option     mDNS  EnableMDNS = 0</text>
+  <text class="mono g" x="56" y="458">WPAD    no auto-detect, wpad on the DNS block list     Relay  SMB signing, LDAP signing, EPA</text>
+</svg>

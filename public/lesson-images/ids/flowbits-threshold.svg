@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="Left: a minute of SSH attempts from one source with alert markers for threshold type limit, type both and detection_filter. Right: one HTTP flow where a request rule sets the flowbit lk.hta.req without alerting and a response rule checks isset before alerting">
+  <title>Counting with thresholds, remembering with flowbits</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .tick { fill: #475569; }
+      .al { fill: #f97316; }
+      .axis { stroke: #334155; stroke-width: 1; }
+      .req { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.3; }
+      .rsp { fill: #1d1530; stroke: #f472b6; stroke-width: 1.3; }
+      .flag { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.3; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .lab { fill: #e2e8f0; font-size: 11.5px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 10.5px; }
+      .b { fill: #7dd3fc; } .p { fill: #f9a8d4; } .y { fill: #fbbf24; } .o { fill: #fdba74; }
+      .arrow { stroke: #94a3b8; stroke-width: 1.4; fill: none; marker-end: url(#f); }
+    </style>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="32">COUNT WITH THRESHOLDS, REMEMBER WITH FLOWBITS</text>
+
+  <rect class="panel" x="24" y="48" width="452" height="436" rx="6"/>
+  <text class="ui lab" x="40" y="72">One source, 15 SSH failures in 60 s, count 10</text>
+  <g>
+    <rect class="tick" x="50" y="96" width="6" height="18"/><rect class="tick" x="76" y="96" width="6" height="18"/><rect class="tick" x="102" y="96" width="6" height="18"/><rect class="tick" x="128" y="96" width="6" height="18"/><rect class="tick" x="154" y="96" width="6" height="18"/>
+    <rect class="tick" x="180" y="96" width="6" height="18"/><rect class="tick" x="206" y="96" width="6" height="18"/><rect class="tick" x="232" y="96" width="6" height="18"/><rect class="tick" x="258" y="96" width="6" height="18"/><rect class="tick" x="284" y="96" width="6" height="18"/>
+    <rect class="tick" x="310" y="96" width="6" height="18"/><rect class="tick" x="336" y="96" width="6" height="18"/><rect class="tick" x="362" y="96" width="6" height="18"/><rect class="tick" x="388" y="96" width="6" height="18"/><rect class="tick" x="414" y="96" width="6" height="18"/>
+  </g>
+  <line class="axis" x1="44" y1="120" x2="430" y2="120"/>
+  <text class="ui note" x="44" y="136">attempt 1</text><text class="ui note" x="272" y="136">10th</text><text class="ui note" x="396" y="136">15th</text>
+
+  <text class="mono o" x="40" y="172">threshold: type limit, count 10, seconds 60</text>
+  <circle class="al" cx="53" cy="186" r="5"/><circle class="al" cx="79" cy="186" r="5"/><circle class="al" cx="105" cy="186" r="5"/><circle class="al" cx="131" cy="186" r="5"/><circle class="al" cx="157" cy="186" r="5"/><circle class="al" cx="183" cy="186" r="5"/><circle class="al" cx="209" cy="186" r="5"/><circle class="al" cx="235" cy="186" r="5"/><circle class="al" cx="261" cy="186" r="5"/><circle class="al" cx="287" cy="186" r="5"/>
+  <text class="ui note" x="40" y="210">first 10 matches alert, then quiet until the window ends</text>
+
+  <text class="mono o" x="40" y="246">threshold: type threshold, count 10, seconds 60</text>
+  <circle class="al" cx="287" cy="260" r="5"/>
+  <text class="ui note" x="40" y="284">one alert per 10 matches: the 10th (a 20th would alert again)</text>
+
+  <text class="mono o" x="40" y="320">threshold: type both, count 10, seconds 60</text>
+  <circle class="al" cx="287" cy="334" r="5"/>
+  <text class="ui note" x="40" y="358">one alert per window, once the count is reached</text>
+
+  <text class="mono o" x="40" y="394">detection_filter: count 10, seconds 60</text>
+  <circle class="al" cx="287" cy="408" r="5"/><circle class="al" cx="313" cy="408" r="5"/><circle class="al" cx="339" cy="408" r="5"/><circle class="al" cx="365" cy="408" r="5"/><circle class="al" cx="391" cy="408" r="5"/><circle class="al" cx="417" cy="408" r="5"/>
+  <text class="ui note" x="40" y="432">every match after the count is reached</text>
+  <text class="ui note" x="40" y="466">All tracked by_src here; by_dst counts per target.</text>
+
+  <rect class="panel" x="488" y="48" width="428" height="436" rx="6"/>
+  <text class="ui lab" x="504" y="72">One HTTP flow, two rules</text>
+  <rect class="req" x="504" y="90" width="396" height="100" rx="5"/>
+  <text class="ui lab b" x="518" y="110">Request: GET /docs/offer.hta</text>
+  <text class="mono b" x="518" y="132">sid 1000720: http.uri; content:".hta"; endswith;</text>
+  <text class="mono b" x="518" y="150">flowbits:set,lk.hta.req; flowbits:noalert;</text>
+  <text class="ui note" x="518" y="174">no alert, the flow is only marked</text>
+
+  <rect class="flag" x="580" y="212" width="244" height="44" rx="22"/>
+  <text class="mono y" x="610" y="239">flow flag: lk.hta.req = set</text>
+  <path class="arrow" d="M702 190 L702 208"/>
+  <path class="arrow" d="M702 256 L702 276"/>
+
+  <rect class="rsp" x="504" y="280" width="396" height="112" rx="5"/>
+  <text class="ui lab p" x="518" y="300">Response: 200, application/hta</text>
+  <text class="mono p" x="518" y="322">sid 1000721: flowbits:isset,lk.hta.req;</text>
+  <text class="mono p" x="518" y="340">http.content_type; content:"application/hta";</text>
+  <text class="ui note" x="518" y="370">alerts only because the request rule set the bit</text>
+
+  <text class="ui note" x="504" y="426">If the setter is disabled, the checker can never fire.</text>
+  <text class="ui note" x="504" y="446">Operations: set, unset, toggle, isset, isnotset, noalert.</text>
+</svg>

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="Two TLS 1.2 handshakes side by side. With RSA key exchange the client encrypts the pre-master secret to the server's certificate key, so the server's private key later decrypts a recorded session. With ECDHE the secret is derived from throwaway ephemeral keys that are never sent, so the server's private key only signs and cannot decrypt; only a key log from an endpoint can">
+  <title>RSA key exchange against (EC)DHE: what the server key can and cannot decrypt</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .ok { fill: #86efac; font-size: 12px; font-weight: 700; }
+      .no { fill: #f87171; font-size: 12px; font-weight: 700; }
+      .life { stroke: #334155; stroke-width: 1.2; }
+      .msg { stroke: #7dd3fc; stroke-width: 1.3; fill: none; }
+      .key { stroke: #fbbf24; stroke-width: 1.6; fill: none; }
+      .lbl { fill: #cbd5e1; font-size: 11px; }
+      .k { fill: #fbbf24; font-size: 11px; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">TLS 1.2: WHO HOLDS THE SECRET THAT DECRYPTS THE SESSION?</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="400" rx="6"/>
+  <text class="ui col" x="40" y="68">A · RSA KEY EXCHANGE  (e.g. TLS_RSA_WITH_AES_128_GCM_SHA256)</text>
+  <text class="ui lbl" x="60" y="94">client</text><text class="ui lbl" x="380" y="94">server</text>
+  <line class="life" x1="76" y1="102" x2="76" y2="400"/><line class="life" x1="396" y1="102" x2="396" y2="400"/>
+  <path class="msg" d="M76 124 L396 124"/><text class="ui lbl" x="96" y="118">ClientHello (client random)</text>
+  <path class="msg" d="M396 158 L76 158"/><text class="ui lbl" x="150" y="152">ServerHello, Certificate (RSA public key)</text>
+  <path class="key" d="M76 198 L396 198"/><text class="ui k" x="90" y="192">ClientKeyExchange: pre-master secret</text>
+  <text class="ui k" x="90" y="214">ENCRYPTED to the certificate's public key</text>
+  <path class="msg" d="M76 244 L396 244"/><text class="ui lbl" x="96" y="238">ChangeCipherSpec, Finished</text>
+  <path class="msg" d="M76 280 L396 280"/><text class="ui lbl" x="96" y="274">Application Data ...</text>
+  <text class="ui note" x="40" y="320">The secret crossed the wire, wrapped in the server key.</text>
+  <text class="ui note" x="40" y="338">Anyone holding server.key, today or in five years,</text>
+  <text class="ui note" x="40" y="356">can unwrap it from a recording and decrypt everything.</text>
+  <text class="ui ok" x="40" y="388">Server private key decrypts recorded sessions: YES</text>
+  <text class="ui note" x="40" y="410">Only if the full handshake was captured (not a resumed</text>
+  <text class="ui note" x="40" y="426">session) and the key matches the server certificate.</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="400" rx="6"/>
+  <text class="ui col" x="492" y="68">B · ECDHE  (e.g. TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)</text>
+  <text class="ui lbl" x="512" y="94">client</text><text class="ui lbl" x="832" y="94">server</text>
+  <line class="life" x1="528" y1="102" x2="528" y2="400"/><line class="life" x1="848" y1="102" x2="848" y2="400"/>
+  <path class="msg" d="M528 124 L848 124"/><text class="ui lbl" x="548" y="118">ClientHello (client random)</text>
+  <path class="msg" d="M848 158 L528 158"/><text class="ui lbl" x="560" y="152">ServerHello, Certificate, ServerKeyExchange</text>
+  <text class="ui k" x="560" y="174">server's ephemeral public value, SIGNED by server key</text>
+  <path class="msg" d="M528 204 L848 204"/><text class="ui lbl" x="548" y="198">ClientKeyExchange: client's ephemeral public value</text>
+  <text class="ui k" x="548" y="226">each side combines its own ephemeral private value</text>
+  <text class="ui k" x="548" y="242">with the other's public value: same secret, never sent</text>
+  <path class="msg" d="M528 280 L848 280"/><text class="ui lbl" x="548" y="274">Application Data ...</text>
+  <text class="ui note" x="492" y="320">The server key only signed. The ephemeral private values</text>
+  <text class="ui note" x="492" y="338">lived in memory for one handshake and were discarded.</text>
+  <text class="ui note" x="492" y="356">That is forward secrecy.</text>
+  <text class="ui no" x="492" y="388">Server private key decrypts recorded sessions: NO</text>
+  <text class="ui note" x="492" y="410">TLS 1.3 removed RSA key exchange entirely, so this is</text>
+  <text class="ui note" x="492" y="426">the case for every TLS 1.3 session.</text>
+
+  <rect class="panel" x="24" y="458" width="892" height="88" rx="6"/>
+  <text class="ui col" x="40" y="480">WHAT DOES DECRYPT AN (EC)DHE OR TLS 1.3 SESSION: THE ENDPOINT'S OWN SECRETS, LOGGED AT THE TIME</text>
+  <text class="mono" x="40" y="502">SSLKEYLOGFILE=/secure/keys.log  (Firefox, Chrome, curl, Python: tools that support the variable)</text>
+  <text class="mono" x="40" y="520">CLIENT_RANDOM 5f1c...e2a9 9b04...7c31        (TLS 1.2: client random, then the 48-byte master secret)</text>
+  <text class="mono" x="40" y="538">tshark -r cap.pcapng -o tls.keylog_file:keys.log -Y http</text>
+</svg>

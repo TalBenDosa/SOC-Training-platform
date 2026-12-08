@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="A debugger window in three stages: stopped on VirtualAlloc with the size in RDX and protection in R9; after returning, RAX holds the new buffer and its dump is empty; after the next breakpoint the dump starts with 4D 5A and the region is dumped to a file from the Memory Map">
+  <title>Catching an unpacked payload in x64dbg</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .win   { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .bar   { fill: #13203a; }
+      .dump  { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .good  { fill: #0b1d16; stroke: #34d399; stroke-width: 1.4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #cbd5e1; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .title { fill: #e2e8f0; font-size: 11.5px; font-weight: 700; }
+      .y     { fill: #fcd34d; }
+      .g     { fill: #6ee7b7; }
+      .dim   { fill: #64748b; }
+      .val   { fill: #94a3b8; font-size: 11px; }
+      .arrow { stroke: #64748b; stroke-width: 1.4; fill: none; }
+      .tip   { fill: #64748b; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">TWO BREAKPOINTS AND A DUMP</text>
+
+  <rect class="win" x="24" y="48" width="280" height="300" rx="6"/>
+  <rect class="bar" x="24" y="48" width="280" height="24" rx="6"/>
+  <text class="ui title" x="36" y="64">1 · bp VirtualAlloc, F9</text>
+  <text class="mono" x="36" y="96">RIP  kernel32.VirtualAlloc</text>
+  <text class="mono" x="36" y="116">RCX  0000000000000000</text>
+  <text class="mono y" x="36" y="136">RDX  0000000000002A00   size</text>
+  <text class="mono" x="36" y="156">R8   0000000000003000</text>
+  <text class="mono y" x="36" y="176">R9   0000000000000004   RW</text>
+  <text class="ui val" x="36" y="214">Read the size and protection</text>
+  <text class="ui val" x="36" y="232">on the way in.</text>
+  <text class="ui val" x="36" y="268">Then Ctrl+F9: execute till</text>
+  <text class="ui val" x="36" y="286">return.</text>
+
+  <rect class="win" x="330" y="48" width="280" height="300" rx="6"/>
+  <rect class="bar" x="330" y="48" width="280" height="24" rx="6"/>
+  <text class="ui title" x="342" y="64">2 · Back in the sample</text>
+  <text class="mono y" x="342" y="96">RAX  000001D4A2B90000</text>
+  <text class="ui val" x="342" y="118">Right-click RAX, Follow in Dump</text>
+  <rect class="dump" x="342" y="132" width="256" height="70" rx="4"/>
+  <text class="mono dim" x="350" y="152">000001D4A2B90000</text>
+  <text class="mono dim" x="350" y="170">00 00 00 00 00 00 00 00</text>
+  <text class="mono dim" x="350" y="188">00 00 00 00 00 00 00 00</text>
+  <text class="ui val" x="342" y="232">Empty for now. Set a hardware</text>
+  <text class="ui val" x="342" y="250">breakpoint on write (bphws</text>
+  <text class="ui val" x="342" y="268">addr, w) or bp VirtualProtect,</text>
+  <text class="ui val" x="342" y="286">then F9.</text>
+
+  <rect class="win" x="636" y="48" width="280" height="300" rx="6"/>
+  <rect class="bar" x="636" y="48" width="280" height="24" rx="6"/>
+  <text class="ui title" x="648" y="64">3 · Before it runs</text>
+  <rect class="good" x="648" y="84" width="256" height="70" rx="4"/>
+  <text class="mono" x="656" y="104">000001D4A2B90000</text>
+  <text class="mono g" x="656" y="122">4D 5A 90 00 03 00 00 00   MZ......</text>
+  <text class="mono g" x="656" y="140">04 00 00 00 FF FF 00 00</text>
+  <text class="ui val" x="648" y="180">MZ: the unpacked PE is in memory.</text>
+  <text class="ui val" x="648" y="210">Memory Map, right-click the region:</text>
+  <text class="mono y" x="648" y="230">Dump Memory to File</text>
+  <text class="ui val" x="648" y="260">If it replaced the main image,</text>
+  <text class="ui val" x="648" y="278">dump with Scylla and fix the IAT.</text>
+  <text class="ui val" x="648" y="310">Then open the dump in Ghidra.</text>
+
+  <path class="arrow" d="M304 198 L330 198"/><path class="tip" d="M330 198 l-7 -4 v8 z"/>
+  <path class="arrow" d="M610 198 L636 198"/><path class="tip" d="M636 198 l-7 -4 v8 z"/>
+
+  <rect class="win" x="24" y="372" width="892" height="104" rx="6"/>
+  <text class="ui title" x="40" y="396">Keys</text>
+  <text class="mono" x="40" y="420">F2 breakpoint   F7 step into   F8 step over   F9 run   Ctrl+F9 till return   Alt+F9 to user code</text>
+  <text class="ui val" x="40" y="446">At an API breakpoint the return address is at [rsp], so argument 5 is at [rsp+0x28].</text>
+  <text class="ui val" x="40" y="464">Run it only in the snapshot VM with no real network, and revert afterwards.</text>
+</svg>

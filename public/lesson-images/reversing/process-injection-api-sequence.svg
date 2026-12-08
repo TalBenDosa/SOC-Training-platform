@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" role="img" aria-label="The remote-thread injection sequence as four numbered blocks, OpenProcess, VirtualAllocEx, WriteProcessMemory and CreateRemoteThread, with the arguments that give each away, and below them the telemetry each step leaves: Sysmon Event 10, a private executable region, and Sysmon Event 8 with an unbacked start address">
+  <title>The injection API sequence and the evidence it leaves</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .api   { fill: #120e24; stroke: #a78bfa; stroke-width: 1.4; }
+      .tel   { fill: #0b1d16; stroke: #34d399; stroke-width: 1.2; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #e2e8f0; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .num   { fill: #c4b5fd; font-size: 22px; font-weight: 800; }
+      .name  { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
+      .y     { fill: #fcd34d; }
+      .g     { fill: #6ee7b7; }
+      .val   { fill: #cbd5e1; font-size: 11px; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .arrow { stroke: #a78bfa; stroke-width: 1.6; fill: none; }
+      .tip   { fill: #a78bfa; }
+      .down  { stroke: #34d399; stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="470"/>
+  <text class="ui head" x="24" y="30">FOUR CALLS, ALWAYS IN THIS ORDER</text>
+
+  <rect class="api" x="24" y="50" width="204" height="180" rx="8"/>
+  <text class="ui num" x="40" y="82">1</text><text class="ui name" x="64" y="80">OpenProcess</text>
+  <text class="mono" x="40" y="108">RCX dwDesiredAccess</text>
+  <text class="mono y" x="40" y="124">    0x1FFFFF</text>
+  <text class="mono" x="40" y="144">R8  target PID</text>
+  <text class="ui val" x="40" y="172">PID found with</text>
+  <text class="ui val" x="40" y="188">CreateToolhelp32Snapshot</text>
+  <text class="ui val" x="40" y="204">and Process32NextW</text>
+
+  <rect class="api" x="252" y="50" width="204" height="180" rx="8"/>
+  <text class="ui num" x="268" y="82">2</text><text class="ui name" x="292" y="80">VirtualAllocEx</text>
+  <text class="mono" x="268" y="108">RCX hProcess</text>
+  <text class="mono" x="268" y="124">R8  size</text>
+  <text class="mono" x="268" y="140">R9  0x3000</text>
+  <text class="mono y" x="268" y="156">[rsp+0x20] 0x40 (RWX)</text>
+  <text class="ui val" x="268" y="188">Returns an address</text>
+  <text class="ui val" x="268" y="204">inside the target</text>
+
+  <rect class="api" x="480" y="50" width="204" height="180" rx="8"/>
+  <text class="ui num" x="496" y="82">3</text><text class="ui name" x="520" y="80">WriteProcessMemory</text>
+  <text class="mono" x="496" y="108">RCX hProcess</text>
+  <text class="mono" x="496" y="124">RDX remote address</text>
+  <text class="mono y" x="496" y="140">R8  local buffer</text>
+  <text class="mono" x="496" y="156">R9  size</text>
+  <text class="ui val" x="496" y="188">Follow R8 in the dump:</text>
+  <text class="ui val" x="496" y="204">that is the payload</text>
+
+  <rect class="api" x="708" y="50" width="208" height="180" rx="8"/>
+  <text class="ui num" x="724" y="82">4</text><text class="ui name" x="748" y="80">CreateRemoteThread</text>
+  <text class="mono" x="724" y="108">RCX hProcess</text>
+  <text class="mono y" x="724" y="124">R9  start = remote</text>
+  <text class="mono" x="724" y="140">    address</text>
+  <text class="ui val" x="724" y="172">Variants: NtCreateThreadEx,</text>
+  <text class="ui val" x="724" y="188">QueueUserAPC, or hollowing</text>
+  <text class="ui val" x="724" y="204">with SetThreadContext</text>
+
+  <path class="arrow" d="M228 140 L252 140"/><path class="tip" d="M252 140 l-7 -4 v8 z"/>
+  <path class="arrow" d="M456 140 L480 140"/><path class="tip" d="M480 140 l-7 -4 v8 z"/>
+  <path class="arrow" d="M684 140 L708 140"/><path class="tip" d="M708 140 l-7 -4 v8 z"/>
+
+  <text class="ui col" x="24" y="262">WHAT EACH STEP LEAVES</text>
+  <path class="down" d="M126 230 L126 280"/>
+  <path class="down" d="M354 230 L354 280"/>
+  <path class="down" d="M812 230 L812 280"/>
+  <rect class="tel" x="24" y="280" width="250" height="120" rx="6"/>
+  <text class="ui name" x="40" y="304">Sysmon Event 10</text>
+  <text class="mono g" x="40" y="326">SourceImage  ...\AppData\...</text>
+  <text class="mono g" x="40" y="342">TargetImage  explorer.exe</text>
+  <text class="mono g" x="40" y="358">GrantedAccess 0x1FFFFF</text>
+  <text class="ui val" x="40" y="384">The open, with full rights</text>
+
+  <rect class="tel" x="290" y="280" width="360" height="120" rx="6"/>
+  <text class="ui name" x="306" y="304">In the target's memory</text>
+  <text class="ui val" x="306" y="326">A private region, committed, readable,</text>
+  <text class="ui val" x="306" y="342">writable and executable, backed by no file:</text>
+  <text class="ui val" x="306" y="358">what memory scanners and EDR look for.</text>
+  <text class="ui val" x="306" y="384">Capture memory before any reboot.</text>
+
+  <rect class="tel" x="666" y="280" width="250" height="120" rx="6"/>
+  <text class="ui name" x="682" y="304">Sysmon Event 8</text>
+  <text class="mono g" x="682" y="326">StartAddress 0x...033A0000</text>
+  <text class="mono g" x="682" y="342">StartModule  -</text>
+  <text class="mono g" x="682" y="358">StartFunction -</text>
+  <text class="ui val" x="682" y="384">A thread no module owns</text>
+
+  <text class="ui val" x="24" y="436">ATT&amp;CK T1055 Process Injection: .001 DLL injection writes a DLL path and starts LoadLibraryW; .002 writes a whole PE; .012 is hollowing.</text>
+</svg>

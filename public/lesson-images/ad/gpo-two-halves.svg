@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="A Group Policy Object as a container in Active Directory and a template folder in SYSVOL, with the attacker's write points and the events each write produces: 5136 for the container, 5145 for SYSVOL, 4698 on computers that apply it">
+  <title>The two halves of a GPO and the events each write leaves</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .gpc { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.4; }
+      .gpt { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.4; }
+      .pcs { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .k { fill: #94a3b8; } .v { fill: #e2e8f0; } .r { fill: #f87171; } .y { fill: #fbbf24; } .c { fill: #7dd3fc; } .g { fill: #86efac; }
+      .s { fill: #94a3b8; font-size: 11px; }
+      .ev { fill: #f87171; font-size: 11px; font-weight: 700; }
+      .flow { stroke: #64748b; stroke-width: 1.4; fill: none; marker-end: url(#m); }
+    </style>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">ONE GUID, TWO PLACES TO WRITE</text>
+
+  <rect class="gpc" x="24" y="48" width="430" height="230" rx="6"/>
+  <text class="ui col" x="40" y="70">ACTIVE DIRECTORY · GROUP POLICY CONTAINER</text>
+  <text class="mono c" x="40" y="94">CN={GUID},CN=Policies,CN=System,DC=...</text>
+  <text class="mono" x="40" y="122"><tspan class="k">versionNumber             </tspan><tspan class="v">bumped on every edit</tspan></text>
+  <text class="mono" x="40" y="142"><tspan class="k">gPCFileSysPath            </tspan><tspan class="v">\\domain\SysVol\...\{GUID}</tspan></text>
+  <text class="mono" x="40" y="162"><tspan class="k">gPCMachineExtensionNames  </tspan><tspan class="r">+ [{AADCED64...}{CAB54552...}]</tspan></text>
+  <text class="mono" x="40" y="182"><tspan class="k">gPCUserExtensionNames     </tspan><tspan class="v">client-side extensions</tspan></text>
+  <text class="mono" x="40" y="202"><tspan class="k">nTSecurityDescriptor      </tspan><tspan class="y">who can write it</tspan></text>
+  <text class="ev" x="40" y="236">Write here: Security 5136 on the DC</text>
+  <text class="ui s" x="40" y="256">ObjectClass groupPolicyContainer, OperationType %%14674</text>
+
+  <rect class="gpt" x="486" y="48" width="430" height="230" rx="6"/>
+  <text class="ui col" x="502" y="70">SYSVOL · GROUP POLICY TEMPLATE</text>
+  <text class="mono y" x="502" y="94">\\domain\SYSVOL\domain\Policies\{GUID}\</text>
+  <text class="mono v" x="502" y="122">GPT.INI   Version=196613</text>
+  <text class="mono v" x="502" y="142">Machine\Preferences\ScheduledTasks\</text>
+  <text class="mono r" x="518" y="160">ScheduledTasks.xml  (ImmediateTaskV2)</text>
+  <text class="mono v" x="502" y="180">Machine\Scripts\Startup\  + scripts.ini</text>
+  <text class="mono v" x="502" y="200">Machine\Microsoft\Windows NT\SecEdit\</text>
+  <text class="ev" x="502" y="236">Write here: Security 5145, ShareName \\*\SYSVOL</text>
+  <text class="ui s" x="502" y="256">AccessList %%4417 (WriteData) on the task file</text>
+
+  <rect class="pcs" x="24" y="300" width="892" height="110" rx="6"/>
+  <text class="ui col" x="40" y="322">EVERY COMPUTER THE GPO IS LINKED TO, AT ITS NEXT REFRESH (90 MIN + UP TO 30 · DCs 5 MIN)</text>
+  <text class="mono g" x="40" y="348">GroupPolicy/Operational 4016, 5016   Scheduled Tasks extension started, finished</text>
+  <text class="mono r" x="40" y="370">Security 4698                         a scheduled task was created, runs as SYSTEM</text>
+  <text class="mono v" x="40" y="392">4688 / Sysmon 1                       the task's command, on many hosts at once</text>
+  <path class="flow" d="M240 280 L300 300"/>
+  <path class="flow" d="M700 280 L640 300"/>
+
+  <text class="ui s" x="24" y="440">Who can write: GenericAll, GenericWrite, WriteProperty, WriteDacl, WriteOwner on the container, or NTFS write on the folder.</text>
+  <text class="ui s" x="24" y="460">Check both with Get-GPPermission -All, the container's ACL, and icacls on the SYSVOL folder.</text>
+</svg>

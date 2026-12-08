@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="Two roads for a Windows event into Elasticsearch: Elastic Agent managed by Fleet, or Winlogbeat through optional Logstash, both through an ingest pipeline into a data stream with ILM-managed backing indices, read by Kibana">
+  <title>From event log to data stream: the Elastic ingest path</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .box { fill: #0d1528; stroke: #38bdf8; stroke-width: 1.4; }
+      .opt { fill: #0d1528; stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .es { fill: #10202c; stroke: #34d399; stroke-width: 1.6; }
+      .kb { fill: #1d1530; stroke: #f472b6; stroke-width: 1.4; }
+      .ilm { fill: #13203a; stroke: #263a5e; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .val { fill: #e2e8f0; }
+      .key { fill: #7dd3fc; }
+      .grn { fill: #86efac; }
+      .pink { fill: #f9a8d4; }
+      .arrow { stroke: #7dd3fc; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+      .dash { stroke: #94a3b8; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; marker-end: url(#a2); }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="32">FROM EVENT LOG TO DATA STREAM: TWO ROADS IN</text>
+
+  <rect class="panel" x="24" y="50" width="250" height="360" rx="6"/>
+  <text class="ui head" x="40" y="74">ON THE HOSTS</text>
+  <rect class="box" x="40" y="90" width="218" height="120" rx="5"/>
+  <text class="ui name" x="54" y="114">bw-fs-01 · Windows</text>
+  <text class="ui note" x="54" y="134">Security log: 4624, 4625, 4732</text>
+  <text class="ui val" x="54" y="160" font-size="12">Elastic Agent</text>
+  <text class="ui note" x="54" y="178">System integration reads</text>
+  <text class="ui note" x="54" y="194">the Security channel</text>
+
+  <rect class="box" x="40" y="250" width="218" height="96" rx="5"/>
+  <text class="ui name" x="54" y="274">bw-old-07 · Windows</text>
+  <text class="ui val" x="54" y="298" font-size="12">Winlogbeat</text>
+  <text class="ui note" x="54" y="316">security module, sends to</text>
+  <text class="ui note" x="54" y="332">Logstash on TCP 5044</text>
+
+  <rect class="kb" x="40" y="430" width="218" height="104" rx="5"/>
+  <text class="ui name" x="54" y="454">Fleet (in Kibana)</text>
+  <text class="ui note" x="54" y="474">Fleet Server enrols agents</text>
+  <text class="ui note" x="54" y="490">assigns the agent policy</text>
+  <text class="ui note" x="54" y="506">and shows Healthy / Unhealthy</text>
+  <path class="dash" d="M150 430 L150 214"/>
+  <text class="ui note" x="158" y="420">policy</text>
+
+  <rect class="opt" x="316" y="250" width="170" height="96" rx="5"/>
+  <text class="ui name" x="330" y="274">Logstash</text>
+  <text class="ui note" x="330" y="294">optional depot</text>
+  <text class="mono key" x="330" y="314">input → filter → output</text>
+  <text class="ui note" x="330" y="332">grok, dissect, date</text>
+  <path class="arrow" d="M258 298 L312 298"/>
+
+  <rect class="box" x="316" y="110" width="170" height="104" rx="5"/>
+  <text class="ui name" x="330" y="134">Ingest pipeline</text>
+  <text class="ui note" x="330" y="154">runs inside Elasticsearch</text>
+  <text class="ui note" x="330" y="172">sets ECS + winlog.logon.*</text>
+  <text class="ui note" x="330" y="190">on_failure → error.message</text>
+  <path class="arrow" d="M258 150 L312 150"/>
+  <path class="arrow" d="M401 250 L401 218"/>
+
+  <rect class="es" x="528" y="70" width="388" height="250" rx="6"/>
+  <text class="ui head" x="544" y="94">ELASTICSEARCH</text>
+  <text class="ui note" x="544" y="116">data stream (append-only, needs @timestamp)</text>
+  <text class="mono grn" x="544" y="138">logs-system.security-default</text>
+  <text class="ui note" x="544" y="156">type · dataset · namespace</text>
+  <path class="arrow" d="M486 150 L524 150"/>
+  <rect class="ilm" x="544" y="172" width="356" height="34" rx="4"/>
+  <text class="mono val" x="556" y="194">.ds-logs-system.security-default-2026.11.11-000003</text>
+  <rect class="ilm" x="544" y="212" width="356" height="34" rx="4"/>
+  <text class="mono val" x="556" y="234">.ds-logs-system.security-default-2026.11.18-000004</text>
+  <text class="ui note" x="544" y="270">ILM: hot → warm → cold → frozen → delete</text>
+  <text class="ui note" x="544" y="290">The delete phase is how far back any hunt can look.</text>
+
+  <rect class="kb" x="528" y="360" width="388" height="174" rx="6"/>
+  <text class="ui head" x="544" y="384">KIBANA</text>
+  <text class="ui val" x="544" y="410" font-size="12">Data view</text>
+  <text class="mono pink" x="620" y="410">logs-*</text>
+  <text class="ui note" x="544" y="434">Discover · Lens · Dashboards</text>
+  <text class="ui note" x="544" y="454">Elastic Security: rules, alerts, Timeline</text>
+  <text class="ui note" x="544" y="486">A host that stops sending looks exactly like a</text>
+  <text class="ui note" x="544" y="502">quiet host. Check the agent in Fleet first.</text>
+  <path class="arrow" d="M722 320 L722 356"/>
+</svg>

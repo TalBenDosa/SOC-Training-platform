@@ -1,0 +1,752 @@
+import type { BriefingLab, RoomExperience } from "./types";
+
+// "Operation Clear Line" for the "packet-capture-cli-and-decryption" room.
+// Station task ids must match the room's task order exactly (see getRoomExperience).
+//
+// Orrin Valley Water (fictional), not the graded tasks' Corvane Shipping records.
+// Signature mechanic: one capture worked entirely from a shell (tcpdump and tshark),
+// then the same kind of capture opened with and without a key log.
+// Game mix: rush + spotdiff + defuse. The terminal lab is this room's one console lab:
+// the command line is the topic here (labIntegrity CONSOLE_ROOMS).
+// Lab data differs from the graded tasks: no cs-* hosts, no CHG-20431, no /dev/shm path,
+// no auid values; the BPF labs never ask for the SYN-ACK (18) or FIN-ACK (17) values that
+// q2 and f1 grade; the ring buffer lab uses 1000 MB x 24 GB sizing, not q1's 500 MB x 20;
+// the decryption labs use TLS 1.3 and an RSA-suite case, not q4's ECDHE_RSA_AES_128 portal case.
+
+type Packet = Extract<BriefingLab, { kind: "pcap" }>["packets"][number];
+const pkt = (no: number, time: string, src: string, dst: string, proto: string, len: number, info: string, tree: string[], data?: string): Packet =>
+  ({ no, time, src, dst, proto, len, info, tree, ...(data ? { data } : {}) });
+
+const WS = "10.20.4.61";
+const VAULT = "198.51.100.44";
+const MAPS = "203.0.113.150";
+const JUMP = "10.20.9.30";
+const SCADA = "10.20.1.15";
+
+const CAP = "ov-edge-0312.pcapng";
+const T = `tshark -r ${CAP}`;
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const Q = `['"]?`;
+
+export const PACKET_CAPTURE_CLI_AND_DECRYPTION: RoomExperience = {
+  roomId: "packet-capture-cli-and-decryption",
+  codename: "Operation Clear Line",
+  theme: "wire",
+  handler: { name: "Ines Duarte", role: "Network Forensics Lead, Orrin Valley Water" },
+  briefing: [
+    "Orrin Valley Water. Three treatment plants, one control network, and an internet edge that nobody has looked at packet by packet in years.",
+    "The new sensors are in: a TAP on the edge, a SPAN on the core, and a shell on a box with tcpdump and tshark and no graphical tools at all.",
+    "Ines Duarte wants analysts who can capture without losing packets, filter without losing evidence, and know before they ask the server team whether a key will ever open an encrypted session.",
+    "Capture it, filter it, question it from the command line, decrypt what can be decrypted, and carry the files out as evidence.",
+  ],
+  mission: "Call which sensor sees what, size a capture, read tcpdump lines, run BPF filters bit by bit and find the broken ones, work a whole capture from a shell, choose the right way into encrypted sessions, read one capture with and without its key log, then follow an upload from the statistics to the file.",
+  estimate: "~100 min",
+  look: { primary: "#38bdf8", secondary: "#a3e635", warn: "#f97316" },
+  scene: "facilitypacketcapturecli",
+  layout: "facility",
+  stations: [
+    {
+      id: "capture",
+      label: "The Sensor",
+      topic: "SPAN, TAP or host · sizing and snaplen · pcap and pcapng · tcpdump options, ring buffers and output",
+      tagline: "Where the camera sits decides what you ever see",
+      building: "control",
+      taskIds: ["pcd-r1", "pcd-r2", "pcd-q1"],
+    },
+    {
+      id: "filter",
+      label: "The Bouncer",
+      topic: "BPF primitives and qualifiers · precedence · byte offsets and tcp[13] · VLAN tags",
+      tagline: "A wrong filter fails silently",
+      building: "lab",
+      taskIds: ["pcd-r3", "pcd-q2", "pcd-f1"],
+    },
+    {
+      id: "tshark",
+      label: "The Shell",
+      topic: "Display against capture filters · -T fields · -z statistics · following streams",
+      tagline: "Ask the capture questions",
+      building: "office",
+      taskIds: ["pcd-r4", "pcd-m1", "pcd-q3"],
+    },
+    {
+      id: "decrypt",
+      label: "The Locked Room",
+      topic: "RSA key exchange and forward secrecy · key logs in Wireshark and tshark · RDP and the server key",
+      tagline: "Know which key opens which door",
+      building: "vault",
+      taskIds: ["pcd-r5", "pcd-q4", "pcd-r6", "pcd-o1", "pcd-q5"],
+    },
+    {
+      id: "evidence",
+      label: "Evidence Out",
+      topic: "Following streams · exporting objects · complete or partial · attackers who capture",
+      tagline: "From statistics to a file you can stand behind",
+      building: "ticket",
+      taskIds: ["pcd-r7", "pcd-la1", "pcd-f2", "pcd-ac1"],
+      boss: true,
+    },
+  ],
+  personas: {
+    "pcd-q1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "It has to run for weeks without anyone touching it. Pick the command." },
+    "pcd-q2": { name: "Ines Duarte", role: "Network Forensics Lead", line: "One byte, eight bits. Which value is the answer we want?" },
+    "pcd-f1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Add up the bits." },
+    "pcd-m1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Match each question to the report that answers it." },
+    "pcd-q3": { name: "Ines Duarte", role: "Network Forensics Lead", line: "One line per handshake. Which command gives me that?" },
+    "pcd-q4": { name: "Ines Duarte", role: "Network Forensics Lead", line: "They sent the key. Read the ServerHello before you thank them." },
+    "pcd-o1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Order matters here. Get one step early and you get nothing." },
+    "pcd-q5": { name: "Ines Duarte", role: "Network Forensics Lead", line: "The key did not work. What does the capture still tell us?" },
+    "pcd-la1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Someone else is capturing. Read what they asked for." },
+    "pcd-f2": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Where did it go? We collect it before anything restarts." },
+    "pcd-ac1": { name: "Ines Duarte", role: "Network Forensics Lead", line: "Same rule, different host. Same story?" },
+  },
+  briefings: {
+    // ── Reading 1: sensors, sizing, formats ──
+    "pcd-r1": [
+      {
+        kind: "rush",
+        title: "Will This Capture See It?",
+        teaches: "Deciding whether a given capture point (SPAN port, TAP or host capture) will record a given piece of traffic. It practices the reading on where to capture. On the job choosing the wrong place means the evidence was never recorded, however good the analysis.",
+        hints: [
+          "For each case, trace the path the traffic takes and ask whether it crosses the capture point's link.",
+          "Same-switch traffic never reaches an uplink tap, and a host capture sees only that host's own packets.",
+        ],
+        primer: {
+          title: "Where traffic can be seen",
+          points: [
+            "A capture only sees traffic that crosses its link or reaches its host.",
+            "Traffic between two hosts on the same switch never crosses the uplink.",
+            "A host capture sees its own traffic, including loopback, but nothing between other hosts.",
+          ],
+        },
+        seconds: 0,
+        prompt: "Ines is placing Orrin Valley Water's sensors and keeps asking the same question about each one. For every card, call it: would this capture really contain it?",
+        trueLabel: "Sees it",
+        falseLabel: "Misses it",
+        target: 10,
+        cards: [
+          { id: "vm", text: "SPAN on the core switch port to the ESXi host: traffic between two VMs on the same virtual switch", answer: false, why: "VM to VM on one virtual switch never leaves the host, so no physical port carries it. Capture on the virtual switch or the VMs." },
+          { id: "crc-tap", text: "Passive TAP on the internet link: a frame with a bad checksum", answer: true, why: "A TAP copies the signal itself, errors included." },
+          { id: "crc-span", text: "SPAN port: a frame with a bad checksum", answer: false, why: "The switch discards errored frames before it mirrors anything." },
+          { id: "lo", text: "tcpdump -i lo on the historian server: traffic to its own local database on 127.0.0.1", answer: true, why: "Loopback never reaches a wire. Only a host capture can see it." },
+          { id: "eastwest", text: "TAP between the edge firewall and the router: two engineering laptops copying files to each other in VLAN 20", answer: false, why: "Same VLAN, same access switch: that traffic never reaches the edge link." },
+          { id: "oversub", text: "SPAN of a 10 Gbps port running 7 Gbps each way, onto a 10 Gbps mirror port: every frame", answer: false, why: "14 Gbps of copies into a 10 Gbps port. The switch drops the excess and says nothing." },
+          { id: "natout", text: "TAP outside the NAT firewall: the internal address of the workstation that browsed a site", answer: false, why: "After NAT every client shares the firewall's public address. Correlate with the firewall's NAT log, or capture inside." },
+          { id: "natin", text: "TAP inside the NAT firewall: the internal address of the workstation that browsed a site", answer: true, why: "Inside, packets still carry the client's own address." },
+          { id: "fits", text: "SPAN of a 1 Gbps port running 300 Mbps in and 300 Mbps out, onto a 1 Gbps mirror port: every frame", answer: true, why: "600 Mbps of copies fit in 1 Gbps with room to spare." },
+          { id: "snap-host", text: "Core capture with -s 96: the HTTP Host header of every web request", answer: false, why: "96 bytes hold the Ethernet, IP and TCP headers and only the start of the payload. The Host header usually comes after it." },
+          { id: "snap-flags", text: "Core capture with -s 96: the TCP flags, ports and TTL of every packet", answer: true, why: "Headers are the first bytes of every packet, so a small snaplen keeps them all." },
+          { id: "filter", text: "Edge capture with the filter 'tcp port 443': the DNS lookups made before each HTTPS session", answer: false, why: "DNS is UDP (or TCP) port 53. The bouncer turned it away at the door." },
+          { id: "tun", text: "tcpdump on a remote engineer's laptop, on its VPN tunnel interface: the traffic before the VPN encrypts it", answer: true, why: "The tunnel interface carries the inner packets, before the VPN software wraps them." },
+          { id: "rootkit", text: "tcpdump on a server whose kernel a rootkit controls: the rootkit's own command-and-control traffic", answer: false, why: "A host capture trusts the kernel. A TAP or SPAN upstream does not." },
+        ],
+        lesson: "A capture sees only what crosses its point, at the speed its port can carry, through the filter and snaplen you gave it. Decide those three things on purpose before you need the evidence.",
+      },
+      {
+        kind: "worksheet",
+        title: "Size It Before You Switch It On",
+        teaches: "Estimating how much disk a capture needs from link rate, utilization and retention. It practices the reading's sizing section. On the job sizing decides whether you keep days of packets or minutes, and a full disk silently stops the capture.",
+        hints: [
+          "Convert each link's average traffic from megabits to megabytes per second first.",
+          "Multiply by the retention time in seconds, then compare with the disk budget, allowing headroom for peaks.",
+        ],
+        primer: {
+          title: "Bytes per second times seconds",
+          points: [
+            "Average traffic in megabits per second divided by 8 gives megabytes per second.",
+            "Multiply by the seconds you must keep, then add headroom for peaks.",
+            "Snaplen and filters shrink the total; full packets on a busy link fill disks fast.",
+          ],
+        },
+        prompt: "Ines has four candidate links and a fixed budget of disk. Work out what each would cost, and which one would quietly lose packets. 1 byte is 8 bits, and 1 GB is 1000 MB.",
+        caption: "Orrin Valley Water: links proposed for full-packet capture (average load from the switch counters)",
+        columns: ["Link", "Sensor", "Port speed", "Avg load in (Mbps)", "Avg load out (Mbps)"],
+        rows: [
+          ["Internet edge", "TAP", "1 Gbps", "320", "80"],
+          ["Data-centre core", "SPAN to a 10 Gbps port", "10 Gbps", "2400", "2100"],
+          ["SCADA DMZ", "TAP", "1 Gbps", "12", "4"],
+          ["User VLAN 20", "SPAN to a 1 Gbps port", "1 Gbps", "610", "520"],
+        ],
+        questions: [
+          { id: "mbs", q: "Internet edge: combined load of both directions, in MB per second.", hint: "Add in and out, then divide by 8.", answer: ["50"], why: "320 + 80 = 400 Mbps, and 400 / 8 = 50 MB per second." },
+          { id: "gbh", q: "At that rate, how many GB does the edge capture write in one hour?", hint: "MB per second x 3600, then / 1000.", answer: ["180"], why: "50 x 3600 = 180,000 MB, which is 180 GB. A day is 4.32 TB, which is why snaplen and filters matter." },
+          { id: "head", q: "Data-centre core: how many Mbps of headroom does the 10 Gbps mirror port have left?", hint: "10,000 minus both directions together.", answer: ["5500", "5,500"], why: "2400 + 2100 = 4500 Mbps mirrored into 10,000 Mbps: 5500 spare. This SPAN is safe at average load." },
+          { id: "over", q: "User VLAN 20: by how many Mbps does the mirrored load exceed the 1 Gbps mirror port?", hint: "Both directions together, minus 1000.", answer: ["130"], why: "610 + 520 = 1130 Mbps into a 1000 Mbps port: 130 Mbps of frames dropped silently on average, more at peaks. Use a TAP, or mirror one direction per port." },
+        ],
+      },
+    ],
+    // ── Reading 2: tcpdump output ──
+    "pcd-r2": [
+      {
+        kind: "reader",
+        title: "Read the Lines Yourself",
+        teaches: "Reading tcpdump output line by line: time, addresses and ports, flags, sequence numbers and lengths, and DNS lines. It practices the tcpdump output reading. On the job a quick tcpdump look on a sensor or host is often the first sight of what a machine is doing.",
+        hints: [
+          "Read each line left to right: time, protocol, source with port, arrow, destination with port.",
+          "For the DNS question, find the query line and its matching reply by the query ID.",
+        ],
+        primer: {
+          title: "One tcpdump line",
+          points: [
+            "Time, then IP, then source.port > destination.port.",
+            "Flags in brackets: S for SYN, S. for SYN-ACK, . for ACK, P for push, F for FIN, R for reset.",
+            "DNS lines show the query ID, the type and the name, then the answer on the reply.",
+          ],
+        },
+        prompt: "A first look at a workstation's traffic, printed with tcpdump -nn -tttt. Answer each question from the lines themselves: tap a line, type a value, or count.",
+        source: "tcpdump -nn -tttt -r ov-ws0433-0312.pcap",
+        header: ["reading from file ov-ws0433-0312.pcap, link-type EN10MB (Ethernet), snapshot length 262144"],
+        lines: [
+          "2026-03-12 08:15:02.101336 IP 10.20.4.33.58114 > 10.20.0.53.53: 5512+ A? billing.orrin.example. (39)",
+          "2026-03-12 08:15:02.103870 IP 10.20.0.53.53 > 10.20.4.33.58114: 5512 1/0/0 A 10.20.8.40 (55)",
+          "2026-03-12 08:15:02.104511 IP 10.20.4.33.49822 > 10.20.8.40.443: Flags [S], seq 1720044161, win 64240, options [mss 1460,sackOK,TS val 30118811 ecr 0,nop,wscale 7], length 0",
+          "2026-03-12 08:15:02.105002 IP 10.20.8.40.443 > 10.20.4.33.49822: Flags [S.], seq 994120557, ack 1720044162, win 65160, options [mss 1460,sackOK,TS val 772004 ecr 30118811,nop,wscale 7], length 0",
+          "2026-03-12 08:15:02.105066 IP 10.20.4.33.49822 > 10.20.8.40.443: Flags [.], ack 1, win 502, length 0",
+          "2026-03-12 08:15:02.105790 IP 10.20.4.33.49822 > 10.20.8.40.443: Flags [P.], seq 1:571, ack 1, win 502, length 570",
+          "2026-03-12 08:15:04.880120 IP 10.20.4.33.58120 > 10.20.0.53.53: 7731+ A? update.ovtools.example. (40)",
+          "2026-03-12 08:15:04.902655 IP 10.20.0.53.53 > 10.20.4.33.58120: 7731 NXDomain 0/1/0 (115)",
+          "2026-03-12 08:15:06.311402 IP 10.20.4.33.49830 > 10.20.8.41.8443: Flags [S], seq 3301876520, win 64240, length 0",
+          "2026-03-12 08:15:06.311958 IP 10.20.8.41.8443 > 10.20.4.33.49830: Flags [R.], seq 0, ack 3301876521, win 0, length 0",
+          "2026-03-12 08:15:07.020044 IP 10.20.4.33 > 10.20.0.1: ICMP echo request, id 2, seq 1, length 64",
+          "2026-03-12 08:15:07.020398 IP 10.20.0.1 > 10.20.4.33: ICMP echo reply, id 2, seq 1, length 64",
+          "2026-03-12 08:15:09.441870 IP 10.20.4.33.58126 > 10.20.0.53.53: 2290+ AAAA? billing.orrin.example. (39)",
+          "2026-03-12 08:15:09.444102 IP 10.20.0.53.53 > 10.20.4.33.58126: 2290 0/1/0 (98)",
+          "2026-03-12 08:15:11.003517 IP 10.20.4.33.49822 > 10.20.8.40.443: Flags [F.], seq 2418, ack 6120, win 501, length 0",
+        ],
+        notes: {
+          2: "The client's SYN: an attempt, not yet an answer.",
+          4: "The client's ACK completes the handshake: the server had already accepted one line earlier.",
+          5: "The first data: 570 bytes, likely the TLS ClientHello.",
+          8: "A SYN to 8443: the attempt. Look at what came back.",
+          13: "An answer with no records (0/1/0): the name has no IPv6 address. Not an error.",
+          14: "The client closing its HTTPS session with FIN.",
+        },
+        objectives: [
+          { id: "accept", type: "line", task: "Tap the line where the billing server accepts the HTTPS connection.", hint: "A listening port answers a SYN with SYN-ACK: [S.].", why: "Flags [S.] from 10.20.8.40.443 is the SYN-ACK: port 443 is open and accepted.", answer: [3] },
+          { id: "port", type: "value", task: "Which source port did 10.20.4.33 use for its HTTPS session to billing?", hint: "The number after the last dot of the client address on the SYN.", why: "10.20.4.33.49822: the last dot-separated field is the port.", answer: ["49822"] },
+          { id: "refused", type: "line", task: "Tap the line that shows a port refusing a connection.", hint: "A closed port answers a SYN with RST-ACK.", why: "Flags [R.] from 8443 with win 0: nothing listens there.", answer: [9] },
+          { id: "nx", type: "value", task: "Which name did the resolver say does not exist?", hint: "Find NXDomain and match its query ID to the question.", why: "Query 7731 asked for update.ovtools.example and the answer with the same ID is NXDomain.", answer: ["update.ovtools.example"] },
+          { id: "qs", type: "count", task: "How many DNS questions did the workstation ask?", hint: "Questions print as A? or AAAA? with a + for recursion.", why: "Three: two A queries and one AAAA query. The other DNS lines are answers.", answer: 3, match: "\\? " },
+        ],
+        lesson: "Read every line left to right: time, source.port, destination.port, flags or protocol summary, then numbers. With -nn the last dot is always the port, and a query ID ties every DNS answer to its question.",
+      },
+    ],
+    // ── Reading 3: BPF ──
+    "pcd-r3": [
+      {
+        kind: "simulate",
+        title: "Run the Filter, Primitive by Primitive",
+        teaches: "Working through a BPF expression one primitive at a time to see exactly which packets it keeps. It practices the BPF reading's qualifiers and operators. On the job a capture filter that drops what you need cannot be fixed after the fact.",
+        hints: [
+          "Evaluate each primitive against the packet on its own, true or false.",
+          "Then combine the results with and, or and not in the order the parentheses set.",
+        ],
+        primer: {
+          title: "Read BPF left to right",
+          points: [
+            "Primitives combine a qualifier (src, dst, net, port, proto) with a value.",
+            "and, or and not combine them; use parentheses when mixing and with or.",
+            "A packet is kept only if the whole expression is true for it.",
+          ],
+        },
+        prompt: "The edge sensor will run src net 10.20.0.0/16 and tcp[13] & 2 != 0 and not dst port 22. Feed it five packets and watch each primitive pass or fail. A packet is kept only if every primitive passes.",
+        checks: [
+          { name: "src net 10.20.0.0/16", question: "Is the source address inside 10.20.0.0/16?" },
+          { name: "tcp[13] & 2 != 0", question: "Is the SYN bit (value 2) set in the TCP flags byte?" },
+          { name: "not dst port 22", question: "Is the destination port anything other than 22?" },
+        ],
+        scenarios: [
+          { id: "syn", label: "10.20.4.33:50112 > 203.0.113.80:443  Flags [S]", detail: "A workstation opening an HTTPS connection.", results: ["pass", "pass", "pass"], why: ["10.20.4.33 is inside the range.", "Flags byte 2: the SYN bit is set.", "443 is not 22."], verdict: "Kept: a new outbound connection, exactly what the filter is for." },
+          { id: "synack", label: "203.0.113.80:443 > 10.20.4.33:50112  Flags [S.]", detail: "The server's answer to that SYN.", results: ["fail", "pass", "pass"], why: ["The source is the internet server, not 10.20.0.0/16.", "Byte 18: SYN is set (with ACK).", "Destination port 50112."], verdict: "Dropped: src qualifies the direction. Write src or dst net (or just net) to keep both sides." },
+          { id: "data", label: "10.20.4.33:50112 > 203.0.113.80:443  Flags [P.]", detail: "Data inside the same connection.", results: ["pass", "fail", "pass"], why: ["Inside the range.", "Byte 24 (PSH 8 + ACK 16): no SYN bit.", "443."], verdict: "Dropped: this filter keeps connection starts, not conversations." },
+          { id: "ssh", label: "10.20.4.33:50140 > 10.20.0.9:22  Flags [S]", detail: "An admin opening SSH to a jump host.", results: ["pass", "pass", "fail"], why: ["Inside the range.", "SYN set.", "Destination port is 22."], verdict: "Dropped by the not clause, as intended: the sensor's own admin traffic stays out." },
+          { id: "ecn", label: "10.20.7.12:51001 > 198.51.100.24:80  Flags [SEW]", detail: "A Linux client opening a connection with ECN negotiation.", results: ["pass", "pass", "pass"], why: ["Inside the range.", "Byte 194 (CWR 128 + ECE 64 + SYN 2): masking with & 2 still finds SYN.", "80."], verdict: "Kept. Note that tcp[13] == 2 would have dropped it: mask when you mean 'this bit is set'." },
+        ],
+      },
+      {
+        kind: "spotdiff",
+        title: "Find the Filters That Lie",
+        teaches: "Comparing approved BPF filters with what was deployed and finding the ones that no longer capture what they claim. It practices the BPF reading's pitfalls. On the job a wrong filter is the most common reason a capture misses the incident.",
+        hints: [
+          "Compare each deployed filter with the approved one primitive by primitive.",
+          "Look for a direction qualifier that dropped half the conversation, a protocol that narrowed a port, and missing parentheses.",
+        ],
+        primer: {
+          title: "Small edits, big misses",
+          points: [
+            "src instead of host keeps only one direction.",
+            "Missing parentheses change what and and or apply to.",
+            "port 53 without udp or tcp is fine; tcp port 53 alone misses most DNS.",
+          ],
+        },
+        prompt: "Ines reviewed and approved the left column. The right column is what was actually deployed to the sensors last week. Some changes are harmless rewrites. Find the ones that change what is captured.",
+        goodTitle: "Reviewed filters (intent in the comment)",
+        suspectTitle: "Deployed on the sensors",
+        good: [
+          "# new connections from inside:   src net 10.20.0.0/16 and tcp[13] & 2 != 0",
+          "# resolver, DNS or DoT only:      host 10.20.0.53 and (port 53 or port 853)",
+          "# any IP fragment:                ip[6:2] & 0x3fff != 0",
+          "# web without SSH noise:          tcp port 80 and not port 22",
+          "# one host on tagged VLAN 30:     vlan 30 and host 10.30.1.5",
+          "# any reset:                      tcp[tcpflags] & tcp-rst != 0",
+          "# inbound to the web farm:        dst net 10.20.8.0/24 and tcp dst port 443",
+          "# low TTL (traceroute-like):      ip[8] < 5",
+          "# ICMP echo requests:             icmp[icmptype] == icmp-echo",
+        ],
+        suspect: [
+          "# new connections from inside:   src net 10.20.0.0/16 and tcp[13] & 2 = 2",
+          "# resolver, DNS or DoT only:      host 10.20.0.53 and port 53 or port 853",
+          "# any IP fragment:                ip[6:2] & 0x1fff != 0",
+          "# web without SSH noise:          tcp port 80 and not port 22",
+          "# one host on tagged VLAN 30:     host 10.30.1.5 and vlan 30",
+          "# any reset:                      tcp[13] & 4 != 0",
+          "# inbound to the web farm:        dst net 10.20.8.0/24 and tcp dst port 443",
+          "# low TTL (traceroute-like):      ip[8] > 5",
+          "# ICMP echo requests:             icmp[icmptype] == icmp-echoreply",
+        ],
+        diffs: [
+          { line: 1, why: "No parentheses. and and or have equal precedence, read left to right, so this keeps port 853 from every host on the network." },
+          { line: 2, why: "0x1fff is only the offset. The first fragment has offset 0 and only the More Fragments bit (0x2000) set, so it is missed." },
+          { line: 4, why: "vlan must come first: it shifts the offsets for everything after it. Here host is tested at the untagged offset and nothing matches." },
+          { line: 7, why: "The comparison is reversed: this keeps almost everything and drops the low-TTL packets it was meant to find." },
+          { line: 8, why: "icmp-echoreply is type 0, the answer. The intent was echo requests, type 8." },
+        ],
+        decoys: [
+          { line: 0, why: "& 2 = 2 is the same test as & 2 != 0 for a single bit, and BPF accepts = as well as ==." },
+          { line: 5, why: "tcp[tcpflags] is tcp[13] and tcp-rst is 4: the same filter in numbers." },
+        ],
+        lesson: "A filter that is wrong does not error, it just captures the wrong thing. Group or-clauses with parentheses, mask single bits, put vlan first, and test every filter against a known capture before it goes on a sensor.",
+        hud: "Find the deployed lines that capture something different from the reviewed intent",
+        sameLine: "That line is identical to the reviewed one.",
+        winTitle: "Every behavior change found",
+      },
+    ],
+    // ── Reading 4: the shell ──
+    "pcd-r4": [
+      {
+        kind: "terminal",
+        title: "Work a Capture From the Shell",
+        teaches: "Answering questions about a capture with tshark from the command line: conversations, top talkers, fields and exported objects. It practices the tshark reading. On the job this is how you work a large capture on a sensor without a desktop.",
+        hints: [
+          "Start with the statistics options to find the conversations and talkers.",
+          "Then use a display filter with field output to read the exact values, and the export option for objects.",
+        ],
+        prompt: "Fifteen minutes from the core SPAN at Orrin Valley Water, and a sensor with no graphical tools. Ines wants six answers. Use help to list what you can run here, or tap a command.",
+        shell: "bash",
+        host: "analyst@ov-nsm01:/cases/0312$",
+        commands: [
+          {
+            match: `capinfos -M ${esc(CAP)}`,
+            help: `capinfos -M ${CAP}   summary of the capture file`,
+            output: [
+              `File name:           ${CAP}`,
+              "File type:           Wireshark/... - pcapng",
+              "File encapsulation:  Ethernet",
+              "File timestamp precision:  microseconds (6)",
+              "Packet size limit:   file hdr: (not set)",
+              "Number of packets:   18442",
+              "File size:           14822516 bytes",
+              "Data size:           14210388 bytes",
+              "Capture duration:    899.412650 seconds",
+              "Earliest packet time: 2026-03-12 14:00:00.218004",
+              "Latest packet time:   2026-03-12 14:14:59.630654",
+              "Data byte rate:      15799 bytes/s",
+              "Data bit rate:       126397 bits/s",
+              "Average packet size: 770.55 bytes",
+              "Average packet rate: 20 packets/s",
+            ].join("\n"),
+          },
+          {
+            match: `tcpdump -nn -r ${esc(CAP)} -c 5`,
+            help: `tcpdump -nn -r ${CAP} -c 5   the first five packets`,
+            output: [
+              `reading from file ${CAP}, link-type EN10MB (Ethernet), snapshot length 262144`,
+              "14:00:00.218004 ARP, Request who-has 10.20.0.1 tell 10.20.3.9, length 46",
+              "14:00:00.218390 ARP, Reply 10.20.0.1 is-at 00:1d:a2:10:00:01, length 46",
+              "14:00:00.902117 IP 10.20.3.9.123 > 10.20.0.5.123: NTPv4, Client, length 48",
+              "14:00:00.902640 IP 10.20.0.5.123 > 10.20.3.9.123: NTPv4, Server, length 48",
+              "14:00:01.330514 IP 10.20.6.14.60311 > 10.20.0.53.53: 18802+ A? update.orrin.example. (38)",
+            ].join("\n"),
+          },
+          {
+            match: `tcpdump -nn -r ${esc(CAP)} ${Q}tcp\\[13\\] & 4 != 0${Q}`,
+            help: `tcpdump -nn -r ${CAP} 'tcp[13] & 4 != 0'   every reset in the file`,
+            output: [
+              `reading from file ${CAP}, link-type EN10MB (Ethernet), snapshot length 262144`,
+              "14:03:12.554101 IP 10.20.0.25.445 > 10.20.6.14.52231: Flags [R.], seq 0, ack 1120442, win 0, length 0",
+              "14:09:40.118220 IP 198.51.100.24.443 > 10.20.3.9.49702: Flags [R.], seq 1108221, ack 88120, win 0, length 0",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -q -z conv,tcp`,
+            help: `${T} -q -z conv,tcp   TCP conversations, biggest first`,
+            output: [
+              "================================================================================",
+              "TCP Conversations",
+              "Filter:<No Filter>",
+              "                                                       |       <-      | |       ->      | |     Total     |    Relative    |   Duration   |",
+              "                                                       | Frames  Bytes | | Frames  Bytes | | Frames  Bytes |      Start     |              |",
+              "10.20.4.61:50211      <-> 198.51.100.44:443           2108 141 kB     7980 10 MB       10088 10 MB       212.406118000       301.7740",
+              "10.20.5.22:51840      <-> 203.0.113.71:80             1412 1,962 kB    611 41 kB        2023 2,003 kB     388.004771000        14.2208",
+              "10.20.3.9:49702       <-> 198.51.100.24:443            904 1,108 kB    512 88 kB        1416 1,196 kB      12.551030000       570.1190",
+              "10.20.6.14:52230      <-> 10.20.0.25:445               288 61 kB       301 74 kB         589 135 kB        44.902004000       812.3376",
+              "================================================================================",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -q -z io,phs`,
+            help: `${T} -q -z io,phs   protocol hierarchy`,
+            output: [
+              "===================================================================",
+              "Protocol Hierarchy Statistics",
+              "Filter: ",
+              "",
+              "eth                                      frames:18442 bytes:14210388",
+              "  ip                                     frames:18160 bytes:14191212",
+              "    tcp                                  frames:16210 bytes:13902110",
+              "      tls                                frames:11622 bytes:11360402",
+              "      http                               frames:8 bytes:7120",
+              "      smb2                               frames:588 bytes:134220",
+              "    udp                                  frames:1950 bytes:289102",
+              "      dns                                frames:1702 bytes:201440",
+              "      ntp                                frames:248 bytes:22320",
+              "  arp                                    frames:282 bytes:19176",
+              "===================================================================",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -Y ${Q}dns\\.flags\\.rcode == 3${Q} -T fields -e ip\\.dst -e dns\\.qry\\.name`,
+            help: `${T} -Y "dns.flags.rcode == 3" -T fields -e ip.dst -e dns.qry.name   who got NXDOMAIN, for what`,
+            output: [
+              "10.20.6.14\tkq3v8xr2mf.ovtools-cdn.example",
+              "10.20.6.14\tp7zw1ny4tb.ovtools-cdn.example",
+              "10.20.6.14\td9hs2lq8vc.ovtools-cdn.example",
+              "10.20.3.9\twpad.orrin.example",
+              "10.20.6.14\tx4rt6mb1ke.ovtools-cdn.example",
+              "10.20.6.14\tm2ce5ja0wq.ovtools-cdn.example",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -Y ${Q}http\\.request${Q} -T fields -e ip\\.src -e http\\.host -e http\\.request\\.uri -e http\\.user_agent`,
+            help: `${T} -Y http.request -T fields -e ip.src -e http.host -e http.request.uri -e http.user_agent   every HTTP request`,
+            output: [
+              "10.20.3.9\tocsp.trust-ca.example\t/MFEwTzBNMEswSTAJBgUrDgMCGgUABBQ\tMicrosoft-CryptoAPI/10.0",
+              "10.20.5.22\t203.0.113.71\t/dl/agent.bin\tcurl/8.5.0",
+              "10.20.5.22\t203.0.113.71\t/dl/agent.cfg\tcurl/8.5.0",
+              "10.20.6.14\tupdate.orrin.example\t/feed.xml\tMozilla/5.0 (Windows NT 10.0; Win64; x64)",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -q -z http,tree`,
+            help: `${T} -q -z http,tree   HTTP methods and status codes`,
+            output: [
+              "=======================================================================================",
+              "HTTP/Packet Counter:",
+              "Topic / Item                       Count         Rate (ms)     Percent",
+              "---------------------------------------------------------------------------------------",
+              "Total HTTP Packets                 8             0.0000        100%",
+              " HTTP Request Packets              4             0.0000        50.00%",
+              "  GET                              4             0.0000        100.00%",
+              " HTTP Response Packets             4             0.0000        50.00%",
+              "  2xx: Success                     4             0.0000        100.00%",
+              "   200 OK                          4             0.0000        100.00%",
+              "=======================================================================================",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -Y ${Q}tls\\.handshake\\.type == 1${Q} -T fields -e ip\\.src -e tls\\.handshake\\.extensions_server_name`,
+            help: `${T} -Y "tls.handshake.type == 1" -T fields -e ip.src -e tls.handshake.extensions_server_name   who asked for which server name`,
+            output: [
+              "10.20.3.9\twww.orrin.example",
+              "10.20.4.61\tsync.vaultbox.example",
+              "10.20.6.14\tportal.orrin.example",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -f .+`,
+            help: `${T} -f "port 80"   try a capture filter on a file`,
+            output: "tshark: Only read filters, not capture filters, can be specified when reading a capture file.",
+          },
+          {
+            match: `${esc(T)} -q --export-objects http,out`,
+            help: `${T} -q --export-objects http,out   write every HTTP object to ./out`,
+            output: "",
+          },
+          {
+            match: "ls -l out/?",
+            help: "ls -l out   list what was exported",
+            output: [
+              "total 1928",
+              "-rw-r--r-- 1 analyst analyst 1961004 Mar 12 15:02 agent.bin",
+              "-rw-r--r-- 1 analyst analyst     412 Mar 12 15:02 agent.cfg",
+              "-rw-r--r-- 1 analyst analyst    8811 Mar 12 15:02 feed.xml",
+              "-rw-r--r-- 1 analyst analyst    1503 Mar 12 15:02 MFEwTzBNMEswSTAJBgUrDgMCGgUABBQ",
+            ].join("\n"),
+          },
+          {
+            match: `${esc(T)} -q -z follow,tcp,ascii,14`,
+            help: `${T} -q -z follow,tcp,ascii,14   follow the download conversation`,
+            output: [
+              "===================================================================",
+              "Follow: tcp,ascii",
+              "Filter: tcp.stream eq 14",
+              "Node 0: 10.20.5.22:51840",
+              "Node 1: 203.0.113.71:80",
+              "95",
+              "GET /dl/agent.bin HTTP/1.1",
+              "Host: 203.0.113.71",
+              "User-Agent: curl/8.5.0",
+              "Accept: */*",
+              "",
+              "",
+              "\t1448",
+              "HTTP/1.1 200 OK",
+              "Server: nginx/1.24.0",
+              "Date: Thu, 12 Mar 2026 14:06:28 GMT",
+              "Content-Type: application/octet-stream",
+              "Content-Length: 1961004",
+              "",
+              "MZ......................@...............",
+              "...",
+              "===================================================================",
+            ].join("\n"),
+          },
+        ],
+        objectives: [
+          { id: "count", task: "How many packets does the capture hold?", hint: `capinfos -M ${CAP}`, answer: ["18442"], why: "capinfos -M prints raw numbers: 18442 packets over about 15 minutes." },
+          { id: "upload", task: "Which inside host sent the most bytes toward the internet?", hint: `${T} -q -z conv,tcp`, answer: ["10.20.4.61"], why: "In tshark's table -> is A to B: 10.20.4.61 sent 10 MB to 198.51.100.44 and got 141 kB back. An upload." },
+          { id: "sni", task: "Which server name did that host ask for in its TLS ClientHello?", hint: `${T} -Y "tls.handshake.type == 1" -T fields -e ip.src -e tls.handshake.extensions_server_name`, answer: ["sync.vaultbox.example"], why: "The SNI turns 198.51.100.44 into a name you can look up, without decrypting anything." },
+          { id: "nx", task: "Which inside host received most of the NXDOMAIN answers?", hint: `${T} -Y "dns.flags.rcode == 3" -T fields -e ip.dst -e dns.qry.name`, answer: ["10.20.6.14"], why: "Five random-looking names under one domain, all NXDOMAIN, all to 10.20.6.14. Worth a host look." },
+          { id: "ua", task: "Which User-Agent fetched /dl/agent.bin?", hint: `${T} -Y http.request -T fields -e ip.src -e http.host -e http.request.uri -e http.user_agent`, answer: ["curl/8.5.0"], why: "curl, straight to an IP address with no host name: a tool, not a browser." },
+          { id: "size", task: "Export the HTTP objects. How many bytes is agent.bin?", hint: "ls -l out", answer: ["1961004"], why: "It matches the Content-Length in the followed stream, so the download was captured whole. Hash it next." },
+        ],
+        primer: {
+          title: "Two tools, one file",
+          points: [
+            "tcpdump speaks BPF and prints one line per packet; tshark speaks display filters (-Y) and can print fields (-T fields -e) or reports (-q -z).",
+            "-f is a capture filter: on a saved file tshark refuses it.",
+            "In -z conv,tcp, -> is traffic from A (left) to B (right).",
+          ],
+          example: { label: "Fields from one query", lines: ["$ tshark -r day.pcapng -Y \"dns\" -T fields -e ip.src -e dns.qry.name -c 1", "10.20.2.18\tmail.orrin.example"] },
+        },
+      },
+    ],
+    // ── Reading 5: which key opens which session ──
+    "pcd-r5": [
+      {
+        kind: "defuse",
+        title: "Pick the Way In",
+        teaches: "Choosing how, if at all, each encrypted session can be decrypted: RSA private key, a TLS key log, the RDP server key, or not at all. It practices the RSA versus forward secrecy reading. On the job it tells you which secrets to collect, and when decryption is simply impossible.",
+        hints: [
+          "Read the key exchange each session negotiated: RSA, or ECDHE and TLS 1.3.",
+          "With forward secrecy only per-session secrets from a key log decrypt it; a server private key helps only with RSA key exchange.",
+        ],
+        primer: {
+          title: "What the handshake allows",
+          points: [
+            "RSA key exchange (old TLS 1.2): the server's private key decrypts a recording.",
+            "Any ECDHE or TLS 1.3 session: only per-session secrets help, so you need a key log from the client.",
+            "RDP with standard TLS behaves like TLS; without secrets, forward secrecy means no way in.",
+          ],
+        },
+        prompt: "Five encrypted sessions are waiting on Ines's bench, each with what the team has collected so far. For each one, choose the single method that really gets the plaintext, or none if nothing can.",
+        device: "Decryption bench",
+        seconds: 0,
+        rounds: [
+          {
+            id: "rsa",
+            state: "TLS 1.2. ServerHello: TLS_RSA_WITH_AES_128_CBC_SHA (0x002f). Full handshake in the capture. You hold the PEM key of the server's certificate.",
+            wires: [
+              { id: "a", label: "Load the key in RSA Keys and reopen the capture" },
+              { id: "b", label: "Ask the server team for an SSLKEYLOGFILE" },
+              { id: "c", label: "Give up: TLS 1.2 is forward secret" },
+            ],
+            cut: "a",
+            hint: "Look at how the suite name starts.",
+            why: "TLS_RSA_WITH means the pre-master secret crossed the wire wrapped in this key. Wireshark unwraps it from the ClientKeyExchange.",
+          },
+          {
+            id: "ecdhe",
+            state: "TLS 1.2. ServerHello: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030). You hold the server's key.",
+            wires: [
+              { id: "a", label: "Load the server key: RSA is in the suite name" },
+              { id: "b", label: "Get a key log written by an endpoint during that session" },
+              { id: "c", label: "Replay the handshake against the server to regenerate the secret" },
+            ],
+            cut: "b",
+            hint: "Which part of the name is the key exchange?",
+            why: "ECDHE: the secret came from ephemeral values that were never sent. RSA here only signs. Only an endpoint's own record of the secret opens it.",
+          },
+          {
+            id: "tls13",
+            state: "TLS 1.3, TLS_AES_128_GCM_SHA256. The key log has only a CLIENT_TRAFFIC_SECRET_0 line for this session's client random.",
+            wires: [
+              { id: "a", label: "Enough: one secret decrypts both directions" },
+              { id: "b", label: "TLS 1.3 cannot be decrypted at all" },
+              { id: "c", label: "Get the full log: both handshake secrets and SERVER_TRAFFIC_SECRET_0 too" },
+            ],
+            cut: "c",
+            hint: "Each direction and each phase has its own secret in TLS 1.3.",
+            why: "TLS 1.3 needs four traffic secrets: the handshake pair for the encrypted handshake, and one application secret per direction.",
+          },
+          {
+            id: "mid",
+            state: "TLS 1.2, RSA suite. The capture started after the handshake: no ClientHello, no ClientKeyExchange. You hold the key.",
+            wires: [
+              { id: "a", label: "Load the key anyway: it will work" },
+              { id: "b", label: "Find a capture that includes the handshake, or a key log line for the session" },
+              { id: "c", label: "Derive the master secret from the Session ID with the key" },
+            ],
+            cut: "b",
+            hint: "Where does the key's work happen?",
+            why: "The key unwraps the secret inside the ClientKeyExchange. If that message is not in the file, there is nothing to unwrap.",
+          },
+          {
+            id: "resume",
+            state: "TLS 1.2, RSA suite, but this session was resumed: an abbreviated handshake with no ClientKeyExchange. The original full handshake is in yesterday's file.",
+            wires: [
+              { id: "a", label: "Merge both captures with mergecap so the original handshake is present" },
+              { id: "b", label: "It is lost: resumed sessions can never be decrypted" },
+              { id: "c", label: "Load the key twice, once per file" },
+            ],
+            cut: "a",
+            hint: "A resumed session reuses the secret from an earlier handshake.",
+            why: "Wireshark rebuilds the master secret from the original handshake and reuses it for the resumed session, as long as both are in the file it reads.",
+          },
+        ],
+        lesson: "Read the ServerHello first. TLS_RSA_WITH and a full handshake: the server key works. ECDHE, DHE or TLS 1.3: only a secret recorded by an endpoint at the time will do.",
+      },
+    ],
+    // ── Reading 6: key log and RDP in one capture ──
+    "pcd-r6": [
+      {
+        kind: "pcap",
+        title: "One Capture, Two Views",
+        teaches: "Seeing the same capture before and after a key log is loaded: what becomes readable and what stays hidden. It practices the decryption-in-practice reading. On the job this is how you prove what was actually sent inside an encrypted session.",
+        hints: [
+          "Compare the protocol column before and after the key log is loaded.",
+          "Decrypted sessions show HTTP and file names; sessions not in the key log stay as encrypted application data.",
+        ],
+        prompt: "A capture from an engineering workstation and the jump host, opened with keys.log from the workstation's browser and with the RDP server's key loaded. Some sessions now read in clear text; some stay sealed. Work out which, and why.",
+        capture: "ov-ws61-jump-keyed.pcapng  (tls.keylog_file: keys.log)",
+        packets: [
+          pkt(1, "0.000000", WS, "10.20.0.53", "DNS", 81, "Standard query 0x2b19 A sync.vaultbox.example", ["Internet Protocol Version 4, Src: 10.20.4.61, Dst: 10.20.0.53", "User Datagram Protocol, Src Port: 61022, Dst Port: 53", "Domain Name System (query)", "Queries: sync.vaultbox.example: type A, class IN"]),
+          pkt(2, "0.002114", "10.20.0.53", WS, "DNS", 97, "Standard query response 0x2b19 A sync.vaultbox.example A 198.51.100.44", ["Internet Protocol Version 4, Src: 10.20.0.53, Dst: 10.20.4.61", "Domain Name System (response)", "Answers: sync.vaultbox.example: type A, class IN, addr 198.51.100.44"]),
+          pkt(3, "0.002950", WS, VAULT, "TCP", 66, "50211 → 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 WS=256 SACK_PERM", ["Internet Protocol Version 4, Src: 10.20.4.61, Dst: 198.51.100.44", "Transmission Control Protocol, Src Port: 50211, Dst Port: 443, Seq: 0, Len: 0", "Flags: 0x002 (SYN)"]),
+          pkt(4, "0.031802", VAULT, WS, "TCP", 66, "443 → 50211 [SYN, ACK] Seq=0 Ack=1 Win=65535 Len=0 MSS=1460 WS=128", ["Internet Protocol Version 4, Src: 198.51.100.44, Dst: 10.20.4.61", "Transmission Control Protocol, Src Port: 443, Dst Port: 50211", "Flags: 0x012 (SYN, ACK)"]),
+          pkt(5, "0.032011", WS, VAULT, "TLSv1.3", 583, "Client Hello (SNI=sync.vaultbox.example)", ["Transport Layer Security", "TLSv1.3 Record Layer: Handshake Protocol: Client Hello", "Random: 2b9e71c04d6a18f3e2c05b77a1d94e3f0c88a2b61f7d09e45a13c6b2d8f0e4c0", "Extension: server_name (len=26) name=sync.vaultbox.example"]),
+          pkt(6, "0.062440", VAULT, WS, "TLSv1.3", 2961, "Server Hello, Change Cipher Spec, Encrypted Extensions, Certificate, Certificate Verify, Finished", ["Transport Layer Security", "TLSv1.3 Record Layer: Handshake Protocol: Server Hello", "Cipher Suite: TLS_AES_128_GCM_SHA256 (0x1301)", "TLSv1.3 Record Layer: Handshake Protocol: Multiple Handshake Messages", "[Decrypted TLS: Encrypted Extensions, Certificate, Certificate Verify, Finished]"]),
+          pkt(7, "0.063015", WS, VAULT, "TLSv1.3", 130, "Change Cipher Spec, Finished", ["Transport Layer Security", "TLSv1.3 Record Layer: Handshake Protocol: Finished"]),
+          pkt(8, "0.063990", WS, VAULT, "HTTP2", 412, "HEADERS[1]: POST /api/v2/upload", ["Transport Layer Security", "[Decrypted TLS (339 bytes)]", "HyperText Transfer Protocol 2", "Stream: HEADERS, Stream ID: 1", "Header: :method: POST", "Header: :path: /api/v2/upload", "Header: :authority: sync.vaultbox.example", "Header: content-type: multipart/form-data; boundary=----vb7Rk2", "Header: user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:131.0) Gecko/20100101 Firefox/131.0"]),
+          pkt(9, "0.064412", WS, VAULT, "HTTP2", 1514, "DATA[1]", ["Transport Layer Security", "[Decrypted TLS (1418 bytes)]", "HyperText Transfer Protocol 2", "Stream: DATA, Stream ID: 1, Length 1409"], "------vb7Rk2\r\nContent-Disposition: form-data; name=\"file\"; filename=\"rates-model-2026.xlsx\"\r\nContent-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\r\n\r\nPK.........."),
+          pkt(10, "301.774210", VAULT, WS, "HTTP2", 138, "HEADERS[1]: 201 Created", ["Transport Layer Security", "[Decrypted TLS (65 bytes)]", "HyperText Transfer Protocol 2", "Header: :status: 201"]),
+          pkt(11, "305.120004", WS, MAPS, "TCP", 66, "50240 → 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460 WS=256 SACK_PERM", ["Internet Protocol Version 4, Src: 10.20.4.61, Dst: 203.0.113.150", "Transmission Control Protocol, Src Port: 50240, Dst Port: 443", "Flags: 0x002 (SYN)"]),
+          pkt(12, "305.170331", WS, MAPS, "TLSv1.3", 571, "Client Hello (SNI=cdn.mapsvc.example)", ["Transport Layer Security", "TLSv1.3 Record Layer: Handshake Protocol: Client Hello", "Random: c4d81f0e66b2a9d7340e5c18f2ab93d0e7614c25b8a0f3d9e21c7746b05a1177", "Extension: server_name (len=19) name=cdn.mapsvc.example"]),
+          pkt(13, "305.219872", MAPS, WS, "TLSv1.3", 1514, "Server Hello, Change Cipher Spec, Application Data", ["Transport Layer Security", "Cipher Suite: TLS_AES_256_GCM_SHA384 (0x1302)", "TLSv1.3 Record Layer: Application Data Protocol: Hypertext Transfer Protocol", "Opaque Type: Application Data (23)", "Encrypted Application Data: 7c1e0b9a44f2..."]),
+          pkt(14, "305.221005", WS, MAPS, "TLSv1.3", 1278, "Application Data", ["Transport Layer Security", "Opaque Type: Application Data (23)", "Encrypted Application Data: e90d31c7a5b8..."]),
+          pkt(15, "412.004118", JUMP, SCADA, "RDP", 100, "Cookie: mstshash=t.brandt, Negotiate Request", ["TPKT, Version: 3, Length: 46", "ISO 8073/X.224 COTP Connection-Oriented Transport Protocol", "Remote Desktop Protocol", "Routing Token/Cookie: Cookie: mstshash=t.brandt", "RDP Negotiation Request: requestedProtocols: 0x0000000b"], "Cookie: mstshash=t.brandt\r\n"),
+          pkt(16, "412.005302", SCADA, JUMP, "RDP", 73, "Negotiate Response", ["TPKT, Version: 3, Length: 19", "ISO 8073/X.224 COTP Connection-Oriented Transport Protocol", "Remote Desktop Protocol", "RDP Negotiation Response: selectedProtocol: 0x00000002 (CredSSP)"]),
+          pkt(17, "412.006881", JUMP, SCADA, "TLSv1.2", 260, "Client Hello", ["Transport Layer Security", "TLSv1.2 Record Layer: Handshake Protocol: Client Hello", "Random: 61ad0e93..."]),
+          pkt(18, "412.009540", SCADA, JUMP, "TLSv1.2", 1314, "Server Hello, Certificate, Server Key Exchange, Server Hello Done", ["Transport Layer Security", "TLSv1.2 Record Layer: Handshake Protocol: Server Hello", "Cipher Suite: TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 (0xc030)", "Certificate: CN=OV-SCADA-HMI01 (self-signed)"]),
+          pkt(19, "412.044410", JUMP, SCADA, "TLSv1.2", 453, "Application Data", ["Transport Layer Security", "TLSv1.2 Record Layer: Application Data Protocol: tpkt", "Encrypted Application Data: 00000000000000011a2b..."]),
+        ],
+        objectives: [
+          { id: "file", task: "Which file did the workstation upload to sync.vaultbox.example?", hint: "http2", answer: ["rates-model-2026.xlsx"], why: "Frame 9 decrypted with the key log: the multipart body names the file. Without keys.log this was 'Application Data' and nothing more." },
+          { id: "sealed", task: "Which server name's session stays encrypted, because keys.log has no line for its client random?", hint: "Client Hello", answer: ["cdn.mapsvc.example"], why: "Frame 12's Random is not in the log (another program made that session), so frames 13 and 14 stay opaque. A key log is per session." },
+          { id: "user", task: "Which account name does the RDP client announce before any encryption starts?", hint: "rdp", answer: ["t.brandt"], why: "The X.224 routing cookie in frame 15 is clear text: Cookie: mstshash=t.brandt." },
+          { id: "kx", task: "Which key-exchange family did the RDP server choose (the word before _RSA in its cipher suite)?", hint: "Server Hello", answer: ["ECDHE"], why: "Frame 18: TLS_ECDHE_RSA_. The server key is loaded, yet frame 19 stays encrypted: forward secrecy, and Windows writes no key log." },
+        ],
+        primer: {
+          title: "What decryption looks like in the packet list",
+          points: [
+            "A decrypted session shows its inner protocol (HTTP2) and a [Decrypted TLS] line; a sealed one shows only Application Data.",
+            "The key log line for a session is found by the Random in its Client Hello.",
+            "RDP starts in clear text, then moves into TLS.",
+          ],
+        },
+      },
+    ],
+    // ── Reading 7: from statistics to the file ──
+    "pcd-r7": [
+      {
+        kind: "trace",
+        title: "From the Statistics to the File",
+        teaches: "Going from capture statistics to the conversation that matters and then to the file it carried. It practices the following-streams and exporting reading. On the job this turns 'a laptop sent a lot of data' into the exact file that left.",
+        hints: [
+          "Open the conversation statistics and sort by bytes to find the conversation that stands out.",
+          "Follow that stream, then use object export for the protocol it used to recover the file.",
+        ],
+        primer: {
+          title: "Narrow, follow, export",
+          points: [
+            "Statistics (conversations, endpoints) point to the large or odd conversation.",
+            "Follow that stream to see what the application sent.",
+            "Export objects (HTTP, SMB) to get the file itself, then hash it.",
+          ],
+        },
+        prompt: "An Orrin Valley Water laptop pushed something large to the internet during the night shift. Ines wants it found in the capture, followed to the request, exported, and checked for completeness before anyone hashes it.",
+        lead: "Night-shift edge capture ov-edge-0314.pcapng: an unusual outbound volume from VLAN 70",
+        steps: [
+          {
+            id: "conv",
+            ask: "Which conversation carried the most bytes from an inside host out to the internet?",
+            source: "tshark -r ov-edge-0314.pcapng -q -z conv,tcp (A is the left address)",
+            columns: ["Address A", "Address B", "Frames A to B", "Bytes A to B", "Frames B to A", "Bytes B to A", "Rel Start", "Duration"],
+            rows: [
+              ["10.20.7.15:50341", "198.51.100.90:443", "1450", "118 kB", "2988", "4,012 kB", "120.004", "640.2"],
+              ["10.20.7.15:50366", "203.0.113.212:80", "4410", "6,288 kB", "2102", "142 kB", "402.551", "55.8"],
+              ["10.20.2.40:49911", "10.20.0.25:445", "912", "1,880 kB", "860", "96 kB", "18.220", "880.1"],
+              ["10.20.9.30:53022", "10.20.1.15:3389", "2210", "512 kB", "3304", "3,710 kB", "300.118", "590.0"],
+            ],
+            answer: 1,
+            why: "6.2 MB from 10.20.7.15 to a public address in under a minute, with little coming back: an upload. The first row is a download, the SMB row stays inside, and the RDP row is internal too.",
+            learned: "Upload: 10.20.7.15:50366 to 203.0.113.212:80, about 6.2 MB outbound (tcp.stream 31)",
+          },
+          {
+            id: "req",
+            ask: "Which request in that conversation carried the upload?",
+            source: "tshark -r ov-edge-0314.pcapng -Y \"tcp.stream == 31 && http.request\" -T fields -e frame.number -e http.request.method -e http.request.uri -e http.content_type -e http.content_length_header",
+            columns: ["frame.number", "method", "uri", "content_type", "content_length"],
+            rows: [
+              ["2214", "GET", "/session/new", "", ""],
+              ["6528", "POST", "/u/chunk?id=7f21", "application/octet-stream", "6291456"],
+              ["6540", "GET", "/u/status?id=7f21", "", ""],
+            ],
+            answer: 1,
+            why: "A POST declaring 6,291,456 bytes. tshark shows a reassembled request on the frame where its last segment arrived, so 6528 is where the body ends, not where it starts.",
+            learned: "POST /u/chunk?id=7f21, 6,291,456 bytes, dissected at frame 6528",
+          },
+          {
+            id: "obj",
+            ask: "Which exported object is that request body?",
+            source: "tshark -r ov-edge-0314.pcapng -q --export-objects http,out (object list)",
+            columns: ["Packet", "Hostname", "Content Type", "Size", "Filename"],
+            rows: [
+              ["2216", "203.0.113.212", "application/json", "88 bytes", "new"],
+              ["6528", "203.0.113.212", "application/octet-stream", "6291456 bytes", "chunk%3fid=7f21"],
+              ["6542", "203.0.113.212", "application/json", "61 bytes", "status%3fid=7f21"],
+            ],
+            answer: 1,
+            why: "Same packet number and the declared size. The file name is the last segment of the URL path with its query string, percent-encoded (%3f is ?).",
+            learned: "Exported object: out/chunk%3fid=7f21, 6,291,456 bytes",
+          },
+          {
+            id: "gap",
+            ask: "Before hashing: which expert warning falls inside the upload (frames 2231 to 6528)?",
+            source: "tshark -r ov-edge-0314.pcapng -q -z expert,warn",
+            columns: ["Severity", "Group", "Protocol", "Summary", "First frame"],
+            rows: [
+              ["Warning", "Sequence", "TCP", "ACKed segment that wasn't captured (common at capture start)", "4"],
+              ["Warning", "Sequence", "TCP", "Previous segment(s) not captured (common at capture start)", "3317"],
+              ["Warning", "Sequence", "TCP", "Previous segment(s) not captured (common at capture start)", "9811"],
+              ["Warning", "Malformed", "DNS", "Malformed Packet (Exception occurred)", "7720"],
+            ],
+            answer: 1,
+            why: "Frame 3317 sits inside the upload: the sensor missed a segment, so the exported body has a hole. Its hash will not match the file that left, and the report must say the object is partial.",
+            learned: "Segment missing at frame 3317: report the object as partial, hash it as captured, not as the original",
+          },
+        ],
+      },
+    ],
+  },
+};

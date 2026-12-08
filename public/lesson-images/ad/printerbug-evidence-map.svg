@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="Evidence map for the coercion chain: 5145 spoolss on the DC, Zeek dce_rpc and conn records, 4624 with delegation impersonation on the member server, and 4662 replication from the member server's address">
+  <title>Where the coercion chain leaves evidence</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .card { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .hot { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.2; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .t { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .k { fill: #94a3b8; } .v { fill: #e2e8f0; } .y { fill: #fbbf24; }
+      .s { fill: #94a3b8; font-size: 11px; }
+      .num { fill: #0b0f1e; font-size: 11px; font-weight: 700; }
+      .badge { fill: #fbbf24; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">FOUR PLACES, FIVE RECORDS</text>
+
+  <rect class="card" x="24" y="48" width="440" height="140" rx="6"/>
+  <circle class="badge" cx="44" cy="70" r="10"/><text class="ui num" x="40" y="74">1</text>
+  <text class="ui t" x="62" y="74">Coerced DC · Security 5145</text>
+  <text class="mono" x="40" y="100"><tspan class="k">ShareName           </tspan><tspan class="v">\\*\IPC$</tspan></text>
+  <text class="mono" x="40" y="118"><tspan class="k">RelativeTargetName  </tspan><tspan class="y">spoolss</tspan></text>
+  <text class="mono" x="40" y="136"><tspan class="k">SubjectUserName     </tspan><tspan class="v">an ordinary user</tspan></text>
+  <text class="mono" x="40" y="154"><tspan class="k">IpAddress           </tspan><tspan class="v">a workstation</tspan></text>
+  <text class="ui s" x="40" y="176">Needs Audit Detailed File Share. Deploy to DCs only.</text>
+
+  <rect class="card" x="476" y="48" width="440" height="140" rx="6"/>
+  <circle class="badge" cx="496" cy="70" r="10"/><text class="ui num" x="492" y="74">2</text>
+  <text class="ui t" x="514" y="74">Network · Zeek dce_rpc.log and conn.log</text>
+  <text class="mono" x="492" y="100"><tspan class="k">named_pipe  </tspan><tspan class="v">\pipe\spoolss</tspan></text>
+  <text class="mono" x="492" y="118"><tspan class="k">operation   </tspan><tspan class="y">RpcRemoteFindFirstPrinter</tspan></text>
+  <text class="mono" x="492" y="134"><tspan class="y">            ChangeNotificationEx</tspan></text>
+  <text class="mono" x="492" y="156"><tspan class="k">conn.log    </tspan><tspan class="v">DC opens TCP 445 to a member server</tspan></text>
+  <text class="ui s" x="492" y="176">DCs rarely start SMB sessions to application servers.</text>
+
+  <rect class="hot" x="24" y="202" width="440" height="160" rx="6"/>
+  <circle class="badge" cx="44" cy="224" r="10"/><text class="ui num" x="40" y="228">3</text>
+  <text class="ui t" x="62" y="228">Delegation server · Security 4624</text>
+  <text class="mono" x="40" y="254"><tspan class="k">TargetUserName             </tspan><tspan class="y">DC01$</tspan></text>
+  <text class="mono" x="40" y="272"><tspan class="k">LogonType                  </tspan><tspan class="v">3</tspan></text>
+  <text class="mono" x="40" y="290"><tspan class="k">AuthenticationPackageName  </tspan><tspan class="v">Kerberos</tspan></text>
+  <text class="mono" x="40" y="308"><tspan class="k">IpAddress                  </tspan><tspan class="v">the DC</tspan></text>
+  <text class="mono" x="40" y="326"><tspan class="k">ImpersonationLevel         </tspan><tspan class="y">%%1840 (Delegation)</tspan></text>
+  <text class="ui s" x="40" y="350">The TGT is in LSASS now. Add Sysmon 10 on lsass.exe.</text>
+
+  <rect class="card" x="476" y="202" width="440" height="160" rx="6"/>
+  <circle class="badge" cx="496" cy="224" r="10"/><text class="ui num" x="492" y="228">4</text>
+  <text class="ui t" x="514" y="228">Any DC · Security 4662 (DCSync)</text>
+  <text class="mono" x="492" y="254"><tspan class="k">AccessMask  </tspan><tspan class="v">0x100 (Control Access)</tspan></text>
+  <text class="mono" x="492" y="272"><tspan class="k">Properties  </tspan><tspan class="v">{1131f6aa-...} Get-Changes</tspan></text>
+  <text class="mono" x="492" y="290"><tspan class="k">            </tspan><tspan class="v">{1131f6ad-...} Get-Changes-All</tspan></text>
+  <text class="mono" x="492" y="308"><tspan class="k">Subject     </tspan><tspan class="y">DC01$ (a DC account!)</tspan></text>
+  <text class="ui s" x="492" y="332">Join to the 4624 of the same SubjectLogonId:</text>
+  <text class="ui s" x="492" y="350">the session came from the member server's IP.</text>
+
+  <rect class="card" x="24" y="376" width="892" height="104" rx="6"/>
+  <text class="ui col" x="40" y="398">WHY ONE SOURCE IS NOT ENOUGH</text>
+  <text class="ui s" x="40" y="422">5145 alone: noisy unless scoped to DCs. Zeek alone: needs a sensor between workstations and DCs.</text>
+  <text class="ui s" x="40" y="442">4624 alone: rare but not impossible. 4662 alone: the usual "non-DC account replicates" rule stays silent.</text>
+  <text class="ui s" x="40" y="462">Together they tell the chain from the first call to the stolen hashes.</text>
+</svg>

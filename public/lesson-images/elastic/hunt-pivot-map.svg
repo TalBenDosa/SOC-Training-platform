@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="Pivot map of a hunt: a hypothesis card, then a chain of boxes linked by the value carried between them, from an ES|QL count to KQL pivots on source, account and session, ending in an EQL sequence over every host and a written record">
+  <title>A hunt on Elastic: each pivot carries one value forward</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .hyp { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.4; }
+      .box { fill: #0d1528; stroke: #38bdf8; stroke-width: 1.3; }
+      .esql { fill: #10202c; stroke: #34d399; stroke-width: 1.3; }
+      .eql { fill: #1d1530; stroke: #f472b6; stroke-width: 1.3; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .lang { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .y { fill: #fbbf24; } .b { fill: #7dd3fc; } .g { fill: #86efac; } .p { fill: #f9a8d4; }
+      .note { fill: #94a3b8; font-size: 10.5px; }
+      .carry { fill: #fdba74; font-size: 10.5px; font-weight: 700; }
+      .arrow { stroke: #fdba74; stroke-width: 1.6; fill: none; marker-end: url(#h); }
+    </style>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fdba74"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="32">A HUNT ON ELASTIC: EACH PIVOT CARRIES ONE VALUE FORWARD</text>
+  <rect class="hyp" x="24" y="48" width="892" height="62" rx="6"/>
+  <text class="ui lang y" x="40" y="70">HYPOTHESIS</text>
+  <text class="ui note" x="40" y="92">A guessed password was used to reach a server over RDP and gain local admin. Data: logs-system.security-*, 30 days.</text>
+
+  <rect class="esql" x="24" y="140" width="200" height="120" rx="6"/>
+  <text class="ui lang g" x="38" y="160">ES|QL</text>
+  <text class="ui name" x="38" y="180">Who tried many accounts?</text>
+  <text class="mono g" x="38" y="202">STATS COUNT_DISTINCT(user.name)</text>
+  <text class="mono g" x="38" y="218">BY source.ip</text>
+  <text class="ui note" x="38" y="244">sort by accounts, not failures</text>
+
+  <rect class="box" x="254" y="140" width="200" height="120" rx="6"/>
+  <text class="ui lang b" x="268" y="160">KQL · DISCOVER</text>
+  <text class="ui name" x="268" y="180">Did a guess work?</text>
+  <text class="mono b" x="268" y="202">event.code : "4624" and</text>
+  <text class="mono b" x="268" y="218">source.ip : "&lt;ip&gt;"</text>
+
+  <rect class="box" x="484" y="140" width="200" height="120" rx="6"/>
+  <text class="ui lang b" x="498" y="160">KQL · DISCOVER</text>
+  <text class="ui name" x="498" y="180">Where did it log on?</text>
+  <text class="mono b" x="498" y="202">user.name : "&lt;account&gt;"</text>
+  <text class="mono b" x="498" y="218">and event.code : "4624"</text>
+  <text class="ui note" x="498" y="244">read winlog.logon.type</text>
+
+  <rect class="box" x="714" y="140" width="202" height="120" rx="6"/>
+  <text class="ui lang b" x="728" y="160">KQL · TIMELINE</text>
+  <text class="ui name" x="728" y="180">What did the session do?</text>
+  <text class="mono b" x="728" y="202">SubjectLogonId :</text>
+  <text class="mono b" x="728" y="218">"&lt;logon id&gt;"</text>
+
+  <path class="arrow" d="M224 200 L250 200"/><path class="arrow" d="M454 200 L480 200"/><path class="arrow" d="M684 200 L710 200"/>
+  <text class="ui carry" x="214" y="282">carries: source IP</text>
+  <text class="ui carry" x="446" y="282">carries: account</text>
+  <text class="ui carry" x="660" y="282">carries: host + logon ID</text>
+
+  <rect class="eql" x="254" y="310" width="430" height="110" rx="6"/>
+  <text class="ui lang p" x="270" y="330">EQL · ALL HOSTS, WHOLE PERIOD</text>
+  <text class="mono p" x="270" y="354">sequence by host.name with maxspan=30m</text>
+  <text class="mono p" x="286" y="372">[RDP logon, LogonType 10] [4720] [4732]</text>
+  <text class="ui note" x="270" y="400">A match on another host is a second incident.</text>
+  <path class="arrow" d="M815 260 L815 365 L688 365"/>
+
+  <rect class="hyp" x="24" y="440" width="892" height="62" rx="6"/>
+  <text class="ui lang y" x="40" y="462">LEAVE BEHIND</text>
+  <text class="ui note" x="40" y="484">A record of what was searched, found and ruled out (UTC times), an EQL or threshold rule, and a case with the Timeline.</text>
+</svg>

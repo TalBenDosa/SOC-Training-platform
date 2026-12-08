@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="Left: IP fragmentation, with offsets counted in 8-byte units and the More Fragments flag, a normal set of fragments laid end to end, and an overlapping set where a later fragment rewrites bytes an earlier one carried so different reassembly policies produce different data. Right: TCP RST injection, where a forged reset only works if its sequence number falls inside the receiver's window, and the clues that separate an injected reset from a genuine one">
+  <title>Overlapping fragments and TCP reset injection</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .f1 { fill: #1e3a5f; stroke: #7dd3fc; stroke-width: 1; }
+      .f2 { fill: #1f3d2a; stroke: #86efac; stroke-width: 1; }
+      .f3 { fill: #3d1f1f; stroke: #f87171; stroke-width: 1; }
+      .win { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.2; }
+      .lbl { fill: #f1f5f9; font-size: 10.5px; }
+      .r { fill: #fca5a5; } .g { fill: #86efac; } .y { fill: #fbbf24; }
+      .tick { stroke: #475569; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">WHEN THE PIECES DISAGREE: FRAGMENT OVERLAPS AND FORGED RESETS</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="500" rx="6"/>
+  <text class="ui col" x="40" y="68">IP FRAGMENTS: OFFSET IN 8-BYTE UNITS, MF = MORE FRAGMENTS</text>
+  <text class="ui col" x="40" y="96">NORMAL: END TO END, NO GAPS, NO OVERLAP</text>
+  <rect class="f1" x="40" y="106" width="180" height="26"/><text class="ui lbl" x="48" y="123">off 0, 1480 B, MF=1</text>
+  <rect class="f2" x="220" y="106" width="180" height="26"/><text class="ui lbl" x="228" y="123">off 185, 1480 B, MF=1</text>
+  <rect class="f1" x="400" y="106" width="48" height="26"/><text class="ui lbl" x="404" y="123">370</text>
+  <text class="ui note" x="40" y="150">185 x 8 = 1480: each offset starts where the last ended.</text>
+
+  <text class="ui col" x="40" y="182">OVERLAP: TWO VERSIONS OF THE SAME BYTES</text>
+  <rect class="f1" x="40" y="192" width="200" height="26"/><text class="ui lbl" x="48" y="209">off 0, 24 B  "GET /in"</text>
+  <rect class="f3" x="107" y="226" width="133" height="26"/><text class="ui lbl" x="112" y="243">off 1, 16 B  "XXXXXXXX..."</text>
+  <rect class="f2" x="240" y="260" width="160" height="26"/><text class="ui lbl" x="248" y="277">off 3, MF=0  "dex.php"</text>
+  <text class="ui note" x="40" y="306">Bytes 8 to 23 arrive twice with different content. Whether</text>
+  <text class="ui note" x="40" y="322">the first or the last copy wins depends on the operating</text>
+  <text class="ui note" x="40" y="338">system (first, last, BSD and Linux policies differ), so a</text>
+  <text class="ui note" x="40" y="354">sensor that reassembles one way can see different data from</text>
+  <text class="ui note" x="40" y="370">the host it protects. Old crashes (teardrop) used the same trick.</text>
+  <text class="ui col" x="40" y="400">WHERE IT SHOWS</text>
+  <text class="mono" x="40" y="422">Zeek weird.log  fragment_overlap, fragment_inconsistency,</text>
+  <text class="mono" x="40" y="438">                excessively_small_fragment</text>
+  <text class="mono" x="40" y="458">Wireshark       ip.flags.mf == 1 || ip.frag_offset &gt; 0</text>
+  <text class="mono" x="40" y="474">                expert: "Fragment overlap" / "conflicting data"</text>
+  <text class="mono" x="40" y="494">BPF             ip[6:2] &amp; 0x3fff != 0   (any fragment)</text>
+  <text class="ui note" x="40" y="520">Tiny first fragments that split the TCP header itself</text>
+  <text class="ui note" x="40" y="536">(RFC 1858) hide the ports from simple packet filters.</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="500" rx="6"/>
+  <text class="ui col" x="492" y="68">RST INJECTION: A FORGED RESET MUST LAND IN THE WINDOW</text>
+  <line class="tick" x1="500" y1="130" x2="900" y2="130"/>
+  <rect class="win" x="640" y="114" width="180" height="32"/><text class="ui lbl" x="660" y="134">receive window</text>
+  <text class="mono" x="610" y="166">RCV.NXT 1904221</text><text class="mono" x="790" y="166">+ 64240</text>
+  <text class="mono r" x="500" y="100">seq 1700000 ignored</text><text class="mono g" x="700" y="100">seq 1904221 accepted</text>
+  <text class="ui note" x="492" y="196">Modern stacks (RFC 5961) go further: a RST whose sequence</text>
+  <text class="ui note" x="492" y="212">is in the window but not exactly RCV.NXT gets a challenge ACK</text>
+  <text class="ui note" x="492" y="228">instead of a reset, so blind injectors spray many guesses.</text>
+  <text class="ui col" x="492" y="258">A GENUINE RESET AND AN INJECTED ONE</text>
+  <text class="mono" x="492" y="280">#41 server &gt; client  [P.] seq 5120:6568   ttl 51  id 30211</text>
+  <text class="mono" x="492" y="296">#42 server &gt; client  [P.] seq 6568:8016   ttl 51  id 30212</text>
+  <text class="mono r" x="492" y="312">#43 server &gt; client  [R.] seq 8016        ttl 61  id 0</text>
+  <text class="mono r" x="492" y="328">#44 server &gt; client  [R.] seq 9464        ttl 61  id 0</text>
+  <text class="mono" x="492" y="344">#45 server &gt; client  [P.] seq 8016:9464   ttl 51  id 30213</text>
+  <text class="ui note" x="492" y="372">#43 and #44 claim to be the server but arrive with a TTL</text>
+  <text class="ui note" x="492" y="388">ten hops "closer" and a zero IP ID, and the real server keeps</text>
+  <text class="ui note" x="492" y="404">sending data (#45) after its own "reset". Several resets at</text>
+  <text class="ui note" x="492" y="420">different sequence numbers in a burst is an injector guessing.</text>
+  <text class="ui col" x="492" y="450">SESSION HIJACK: SAME WINDOW MATHS, WITH DATA</text>
+  <text class="ui note" x="492" y="472">An injector who sees the sequence numbers (on-path, or after</text>
+  <text class="ui note" x="492" y="488">ARP spoofing) sends data with the next expected sequence. The</text>
+  <text class="ui note" x="492" y="504">server accepts it; the real client's numbers are now wrong,</text>
+  <text class="ui note" x="492" y="520">and both sides trade duplicate ACKs: an ACK storm, until a</text>
+  <text class="ui note" x="492" y="536">reset ends it. Zeek weird.log: RST_storm, RST_with_data.</text>
+</svg>

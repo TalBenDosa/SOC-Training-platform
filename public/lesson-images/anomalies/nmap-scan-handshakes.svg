@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" role="img" aria-label="A grid of Nmap TCP scan types against port states. For each scan, SYN, connect, FIN, NULL, Xmas and ACK, the packets sent and received for an open, closed and filtered port, with the Zeek conn_state and history each exchange produces, such as RSTO ShR for a SYN scan hitting an open port, REJ Sr for a closed port and S0 S for a filtered one">
+  <title>Nmap TCP scans: packets and Zeek signatures for open, closed and filtered ports</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .cell { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .scan { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .flag { fill: #94a3b8; font-size: 10px; }
+      .out { fill: #7dd3fc; } .in { fill: #fbbf24; } .z { fill: #86efac; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="600"/>
+  <text class="ui head" x="24" y="30">NMAP TCP SCANS ON THE WIRE AND IN ZEEK CONN.LOG</text>
+  <text class="ui note" x="24" y="48">Blue: scanner to target. Amber: target's reply. Green: Zeek conn_state and history (upper case = originator, lower case = responder).</text>
+
+  <text class="ui col" x="40" y="76">SCAN</text><text class="ui col" x="200" y="76">OPEN PORT</text><text class="ui col" x="440" y="76">CLOSED PORT</text><text class="ui col" x="680" y="76">FILTERED (DROPPED)</text>
+
+  <rect class="cell" x="24" y="86" width="164" height="70"/><text class="ui scan" x="34" y="108">SYN  -sS</text><text class="ui flag" x="34" y="126">default as root</text><text class="ui flag" x="34" y="142">half-open</text>
+  <rect class="cell" x="188" y="86" width="240" height="70"/><text class="mono out" x="198" y="106">SYN &gt;</text><text class="mono in" x="250" y="106">&lt; SYN-ACK</text><text class="mono out" x="340" y="106">RST &gt;</text><text class="mono z" x="198" y="138">RSTO   ShR</text>
+  <rect class="cell" x="428" y="86" width="240" height="70"/><text class="mono out" x="438" y="106">SYN &gt;</text><text class="mono in" x="490" y="106">&lt; RST-ACK</text><text class="mono z" x="438" y="138">REJ    Sr</text>
+  <rect class="cell" x="668" y="86" width="248" height="70"/><text class="mono out" x="678" y="106">SYN &gt;  (retried once)</text><text class="mono z" x="678" y="138">S0     S</text>
+
+  <rect class="cell" x="24" y="156" width="164" height="70"/><text class="ui scan" x="34" y="178">Connect  -sT</text><text class="ui flag" x="34" y="196">no root needed</text><text class="ui flag" x="34" y="212">full handshake</text>
+  <rect class="cell" x="188" y="156" width="240" height="70"/><text class="mono out" x="198" y="176">SYN &gt;</text><text class="mono in" x="250" y="176">&lt; SYN-ACK</text><text class="mono out" x="340" y="176">ACK &gt;</text><text class="mono in" x="198" y="192">(&lt; banner)</text><text class="mono out" x="280" y="192">RST &gt;</text><text class="mono z" x="198" y="214">RSTO   ShAR / ShAdR</text>
+  <rect class="cell" x="428" y="156" width="240" height="70"/><text class="mono out" x="438" y="176">SYN &gt;</text><text class="mono in" x="490" y="176">&lt; RST-ACK</text><text class="mono z" x="438" y="214">REJ    Sr</text>
+  <rect class="cell" x="668" y="156" width="248" height="70"/><text class="mono out" x="678" y="176">SYN &gt;</text><text class="mono z" x="678" y="214">S0     S</text>
+
+  <rect class="cell" x="24" y="226" width="164" height="70"/><text class="ui scan" x="34" y="248">FIN  -sF</text><text class="ui flag" x="34" y="266">no SYN at all</text><text class="ui flag" x="34" y="282">weird: spontaneous_FIN</text>
+  <rect class="cell" x="188" y="226" width="240" height="70"/><text class="mono out" x="198" y="246">FIN &gt;</text><text class="mono in" x="250" y="246">(no reply)</text><text class="mono z" x="198" y="282">SH     F</text>
+  <rect class="cell" x="428" y="226" width="240" height="70"/><text class="mono out" x="438" y="246">FIN &gt;</text><text class="mono in" x="490" y="246">&lt; RST-ACK</text><text class="mono z" x="438" y="282">RSTR   Fr</text>
+  <rect class="cell" x="668" y="226" width="248" height="70"/><text class="mono out" x="678" y="246">FIN &gt;  (no reply)</text><text class="mono z" x="678" y="282">SH     F  (same as open)</text>
+
+  <rect class="cell" x="24" y="296" width="164" height="70"/><text class="ui scan" x="34" y="318">Xmas  -sX</text><text class="ui flag" x="34" y="336">FIN + PSH + URG</text><text class="ui flag" x="34" y="352">prints as Flags [FPU]</text>
+  <rect class="cell" x="188" y="296" width="240" height="70"/><text class="mono out" x="198" y="316">FPU &gt;</text><text class="mono in" x="250" y="316">(no reply)</text><text class="mono z" x="198" y="352">SH     F</text>
+  <rect class="cell" x="428" y="296" width="240" height="70"/><text class="mono out" x="438" y="316">FPU &gt;</text><text class="mono in" x="490" y="316">&lt; RST-ACK</text><text class="mono z" x="438" y="352">RSTR   Fr</text>
+  <rect class="cell" x="668" y="296" width="248" height="70"/><text class="mono out" x="678" y="316">FPU &gt;  (no reply)</text><text class="mono z" x="678" y="352">SH     F  (same as open)</text>
+
+  <rect class="cell" x="24" y="366" width="164" height="70"/><text class="ui scan" x="34" y="388">NULL  -sN</text><text class="ui flag" x="34" y="406">no flags: [none]</text><text class="ui flag" x="34" y="422">no history letter</text>
+  <rect class="cell" x="188" y="366" width="240" height="70"/><text class="mono out" x="198" y="386">none &gt;</text><text class="mono in" x="256" y="386">(no reply)</text><text class="mono z" x="198" y="422">OTH    -  (unset)</text>
+  <rect class="cell" x="428" y="366" width="240" height="70"/><text class="mono out" x="438" y="386">none &gt;</text><text class="mono in" x="496" y="386">&lt; RST-ACK</text><text class="mono z" x="438" y="422">RSTRH  r</text>
+  <rect class="cell" x="668" y="366" width="248" height="70"/><text class="mono out" x="678" y="386">none &gt;  (no reply)</text><text class="mono z" x="678" y="422">OTH    (same as open)</text>
+
+  <rect class="cell" x="24" y="436" width="164" height="70"/><text class="ui scan" x="34" y="458">ACK  -sA</text><text class="ui flag" x="34" y="476">maps the firewall,</text><text class="ui flag" x="34" y="492">not open ports</text>
+  <rect class="cell" x="188" y="436" width="480" height="70"/><text class="mono out" x="198" y="456">ACK &gt;</text><text class="mono in" x="250" y="456">&lt; RST    open and closed answer the same: "unfiltered"</text><text class="mono z" x="198" y="492">RSTRH  Ar</text>
+  <rect class="cell" x="668" y="436" width="248" height="70"/><text class="mono out" x="678" y="456">ACK &gt;  (no reply)</text><text class="mono z" x="678" y="492">OTH    A</text>
+
+  <text class="ui note" x="24" y="532">A Windows target answers FIN, NULL and Xmas probes with RST on every port, so those scans call everything closed there.</text>
+  <text class="ui note" x="24" y="550">One row proves nothing: the scan is the pattern. Hundreds of rows, one source, one target, many ports, all sub-second</text>
+  <text class="ui note" x="24" y="568">durations and zero payload bytes. Zeek's own scan scripts count the S and Sr failures per source and raise</text>
+  <text class="ui note" x="24" y="586">Scan::Port_Scan (many ports on one host) or Scan::Address_Scan (one port across many hosts).</text>
+</svg>

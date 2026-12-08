@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="From packets to evidence: TCP segments are reassembled into a stream, the stream is followed as a conversation, and objects carried by HTTP, SMB, FTP, TFTP or mail are exported as files and hashed, with the tshark commands for each step">
+  <title>From segments to a stream to an exported, hashed file</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .seg { fill: #13203a; stroke: #7dd3fc; stroke-width: 1.1; }
+      .strm { fill: #0f2a1c; stroke: #86efac; stroke-width: 1.3; }
+      .obj { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.3; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .name { fill: #f1f5f9; font-size: 11.5px; font-weight: 700; }
+      .arrow { stroke: #64748b; stroke-width: 1.6; fill: none; }
+      .red { fill: #fca5a5; } .blue { fill: #93c5fd; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">FROM PACKETS TO EVIDENCE: REASSEMBLE, FOLLOW, EXPORT, HASH</text>
+
+  <rect class="panel" x="24" y="46" width="270" height="250" rx="6"/>
+  <text class="ui col" x="40" y="68">1 · SEGMENTS ON THE WIRE</text>
+  <rect class="seg" x="40" y="82" width="238" height="26" rx="3"/><text class="mono" x="50" y="99">#311 seq 1:1449     len 1448</text>
+  <rect class="seg" x="40" y="114" width="238" height="26" rx="3"/><text class="mono" x="50" y="131">#313 seq 2897:4345  len 1448</text>
+  <rect class="seg" x="40" y="146" width="238" height="26" rx="3"/><text class="mono" x="50" y="163">#312 seq 1449:2897  len 1448</text>
+  <rect class="seg" x="40" y="178" width="238" height="26" rx="3"/><text class="mono" x="50" y="195">#318 seq 4345:5120  len 775</text>
+  <text class="ui note" x="40" y="228">Out of order, split at the MSS. The</text>
+  <text class="ui note" x="40" y="244">dissector orders them by sequence</text>
+  <text class="ui note" x="40" y="260">number and joins the bytes.</text>
+  <path class="arrow" d="M294 170 L330 170"/>
+
+  <rect class="panel" x="330" y="46" width="290" height="250" rx="6"/>
+  <text class="ui col" x="346" y="68">2 · THE STREAM, FOLLOWED</text>
+  <rect class="strm" x="346" y="82" width="258" height="150" rx="3"/>
+  <text class="mono red" x="356" y="102">POST /api/v2/sync HTTP/1.1</text>
+  <text class="mono red" x="356" y="118">Host: files.vault-sync.example</text>
+  <text class="mono red" x="356" y="134">Content-Type: application/zip</text>
+  <text class="mono red" x="356" y="150">Content-Length: 4870</text>
+  <text class="mono red" x="356" y="166">PK..........</text>
+  <text class="mono blue" x="356" y="190">HTTP/1.1 201 Created</text>
+  <text class="mono blue" x="356" y="206">Server: nginx</text>
+  <text class="ui note" x="346" y="254">Client bytes in one colour, server bytes</text>
+  <text class="ui note" x="346" y="270">in the other, exactly as the app saw them.</text>
+  <path class="arrow" d="M620 170 L656 170"/>
+
+  <rect class="panel" x="656" y="46" width="260" height="250" rx="6"/>
+  <text class="ui col" x="672" y="68">3 · OBJECT EXPORTED AND HASHED</text>
+  <rect class="obj" x="672" y="82" width="228" height="62" rx="3"/>
+  <text class="ui name" x="682" y="104">sync</text>
+  <text class="mono" x="682" y="124">4870 bytes  application/zip</text>
+  <text class="mono" x="682" y="164">sha256sum out/*</text>
+  <text class="mono" x="682" y="182">e3b7...91c4  out/sync</text>
+  <text class="ui note" x="672" y="214">Exported name: the last URL path</text>
+  <text class="ui note" x="672" y="230">segment (odd characters as %xx).</text>
+  <text class="ui note" x="672" y="246">Rename a copy, never the original,</text>
+  <text class="ui note" x="672" y="262">and record hash and frame numbers.</text>
+
+  <rect class="panel" x="24" y="308" width="892" height="178" rx="6"/>
+  <text class="ui col" x="40" y="330">THE COMMANDS</text>
+  <text class="mono" x="40" y="354">tshark -r case.pcapng -q -z follow,tcp,ascii,12          # stream index 12 as text (also hex, raw; tls, http, udp)</text>
+  <text class="mono" x="40" y="374">tshark -r case.pcapng -Y "tcp.stream == 12" -T fields -e frame.number -e tcp.seq -e tcp.len</text>
+  <text class="mono" x="40" y="394">tshark -r case.pcapng -q --export-objects http,./out      # also smb, ftp-data, tftp, imf, dicom</text>
+  <text class="mono" x="40" y="414">sha256sum case.pcapng out/*  &gt;  hashes.txt               # hash the capture and every carved file</text>
+  <text class="ui note" x="40" y="444">An object protected by TLS exports only after decryption: load the key log first, then export.</text>
+  <text class="ui note" x="40" y="462">A gap in the stream (a lost segment, "[TCP Previous segment not captured]") leaves a hole in the file: the</text>
+  <text class="ui note" x="40" y="478">hash will not match the original, so say so in the report rather than calling the file the attacker's exact copy.</text>
+</svg>

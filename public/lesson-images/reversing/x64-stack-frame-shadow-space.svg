@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="The stack at the moment of a call with seven arguments under the Windows x64 convention, and the same stack one instruction later inside the callee, where every offset has moved up by eight because of the pushed return address">
+  <title>Windows x64 calling convention: registers, shadow space and stack arguments</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .reg   { fill: #120e24; stroke: #a78bfa; stroke-width: 1.2; }
+      .slot  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .shadow{ fill: #10202a; stroke: #38bdf8; stroke-width: 1; stroke-dasharray: 4 3; }
+      .arg   { fill: #0b1d16; stroke: #34d399; stroke-width: 1.2; }
+      .ret   { fill: #1f1208; stroke: #f59e0b; stroke-width: 1.2; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name  { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .val   { fill: #cbd5e1; font-size: 11.5px; }
+      .off   { fill: #fcd34d; }
+      .g     { fill: #6ee7b7; }
+      .s     { fill: #7dd3fc; }
+      .o     { fill: #fbbf24; }
+      .p     { fill: #c4b5fd; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">CreateFileW(1, 2, 3, 4, 5, 6, 7) UNDER THE WINDOWS X64 CONVENTION</text>
+
+  <text class="ui col" x="24" y="60">ARGUMENTS 1 TO 4: REGISTERS</text>
+  <rect class="reg" x="24" y="70" width="190" height="40" rx="5"/><text class="mono p" x="38" y="95">RCX = arg 1  lpFileName</text>
+  <rect class="reg" x="24" y="116" width="190" height="40" rx="5"/><text class="mono p" x="38" y="141">RDX = arg 2  access</text>
+  <rect class="reg" x="24" y="162" width="190" height="40" rx="5"/><text class="mono p" x="38" y="187">R8  = arg 3  share mode</text>
+  <rect class="reg" x="24" y="208" width="190" height="40" rx="5"/><text class="mono p" x="38" y="233">R9  = arg 4  security</text>
+  <text class="ui val" x="24" y="280">Return value comes back in RAX.</text>
+  <text class="ui val" x="24" y="298">Volatile: RAX RCX RDX R8 to R11.</text>
+  <text class="ui val" x="24" y="316">Kept across calls: RBX RBP RDI RSI</text>
+  <text class="ui val" x="24" y="334">R12 to R15.</text>
+  <text class="ui val" x="24" y="366">Floats use XMM0 to XMM3.</text>
+  <text class="ui val" x="24" y="384">32-bit code pushes args instead.</text>
+
+  <text class="ui col" x="250" y="60">AT THE CALL INSTRUCTION (CALLER)</text>
+  <text class="ui col" x="250" y="76">higher addresses</text>
+  <rect class="arg" x="250" y="86" width="290" height="40" rx="4"/><text class="mono off" x="262" y="111">[rsp+0x30]</text><text class="mono g" x="356" y="111">arg 7  hTemplateFile</text>
+  <rect class="arg" x="250" y="130" width="290" height="40" rx="4"/><text class="mono off" x="262" y="155">[rsp+0x28]</text><text class="mono g" x="356" y="155">arg 6  attributes</text>
+  <rect class="arg" x="250" y="174" width="290" height="40" rx="4"/><text class="mono off" x="262" y="199">[rsp+0x20]</text><text class="mono g" x="356" y="199">arg 5  disposition</text>
+  <rect class="shadow" x="250" y="218" width="290" height="160" rx="4"/>
+  <text class="mono off" x="262" y="243">[rsp+0x18]</text><text class="mono s" x="356" y="243">home for R9</text>
+  <text class="mono off" x="262" y="283">[rsp+0x10]</text><text class="mono s" x="356" y="283">home for R8</text>
+  <text class="mono off" x="262" y="323">[rsp+0x08]</text><text class="mono s" x="356" y="323">home for RDX</text>
+  <text class="mono off" x="262" y="363">[rsp+0x00]</text><text class="mono s" x="356" y="363">home for RCX</text>
+  <text class="ui s" x="250" y="398" font-size="11.5">32 bytes (0x20) of shadow space, always reserved</text>
+  <text class="ui col" x="250" y="420">RSP here, 16-byte aligned  ·  lower addresses</text>
+
+  <text class="ui col" x="590" y="60">ONE STEP LATER: FIRST INSTRUCTION OF CreateFileW</text>
+  <rect class="arg" x="590" y="86" width="326" height="40" rx="4"/><text class="mono off" x="602" y="111">[rsp+0x38]</text><text class="mono g" x="696" y="111">arg 7</text>
+  <rect class="arg" x="590" y="130" width="326" height="40" rx="4"/><text class="mono off" x="602" y="155">[rsp+0x30]</text><text class="mono g" x="696" y="155">arg 6</text>
+  <rect class="arg" x="590" y="174" width="326" height="40" rx="4"/><text class="mono off" x="602" y="199">[rsp+0x28]</text><text class="mono g" x="696" y="199">arg 5</text>
+  <rect class="shadow" x="590" y="218" width="326" height="160" rx="4"/>
+  <text class="mono off" x="602" y="243">[rsp+0x08]</text><text class="mono s" x="696" y="243">to [rsp+0x20]: shadow space</text>
+  <rect class="ret" x="590" y="382" width="326" height="40" rx="4"/>
+  <text class="mono off" x="602" y="407">[rsp+0x00]</text><text class="mono o" x="696" y="407">return address (pushed by call)</text>
+  <text class="ui val" x="590" y="446">The call pushed 8 bytes, so every stack argument</text>
+  <text class="ui val" x="590" y="464">is 8 further from RSP: in x64dbg at an API</text>
+  <text class="ui val" x="590" y="482">breakpoint, argument 5 is at [rsp+0x28].</text>
+
+  <text class="ui val" x="250" y="470">Prologues allocate shadow space + locals + 8 for alignment,</text>
+  <text class="ui val" x="250" y="488">which is why you see sub rsp, 0x38 rather than a round number.</text>
+</svg>

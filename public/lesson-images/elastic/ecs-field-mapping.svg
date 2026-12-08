@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="A Windows 4625 EventData block on the left, mapped by the ingest pipeline to ECS fields and to kept winlog fields on the right">
+  <title>One 4625, two vocabularies: Windows EventData and ECS</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .win { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.4; }
+      .ecs { fill: #10202c; stroke: #34d399; stroke-width: 1.4; }
+      .keep { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .k1 { fill: #7dd3fc; }
+      .k2 { fill: #86efac; }
+      .k3 { fill: #fbbf24; }
+      .val { fill: #e2e8f0; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .link { stroke: #475569; stroke-width: 1.2; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="32">ONE 4625, TWO VOCABULARIES</text>
+
+  <rect class="win" x="24" y="52" width="330" height="300" rx="6"/>
+  <text class="ui col" x="40" y="76">WINDOWS EVENTDATA (AS WRITTEN)</text>
+  <text class="mono" x="40" y="104"><tspan class="k1">EventID</tspan><tspan class="val">  4625</tspan></text>
+  <text class="mono" x="40" y="132"><tspan class="k1">TargetUserName</tspan><tspan class="val">  p.lund</tspan></text>
+  <text class="mono" x="40" y="160"><tspan class="k1">IpAddress</tspan><tspan class="val">  10.30.62.40</tspan></text>
+  <text class="mono" x="40" y="188"><tspan class="k1">LogonType</tspan><tspan class="val">  3</tspan></text>
+  <text class="mono" x="40" y="216"><tspan class="k1">Status</tspan><tspan class="val">  0xc000006e</tspan></text>
+  <text class="mono" x="40" y="244"><tspan class="k1">SubStatus</tspan><tspan class="val">  0xc0000072</tspan></text>
+  <text class="mono" x="40" y="272"><tspan class="k1">FailureReason</tspan><tspan class="val">  %%2310</tspan></text>
+  <text class="mono" x="40" y="300"><tspan class="k1">Computer</tspan><tspan class="val">  bw-lab-fs.brightwater.example</tspan></text>
+  <text class="ui note" x="40" y="334">Read by Elastic Agent, parsed by the ingest pipeline</text>
+
+  <rect class="ecs" x="586" y="52" width="330" height="168" rx="6"/>
+  <text class="ui col" x="602" y="76">ECS: ONE NAME FOR EVERY SOURCE</text>
+  <text class="mono" x="602" y="104"><tspan class="k2">event.code</tspan><tspan class="val">  "4625"</tspan></text>
+  <text class="mono" x="602" y="128"><tspan class="k2">user.name</tspan><tspan class="val">  p.lund</tspan></text>
+  <text class="mono" x="602" y="152"><tspan class="k2">source.ip</tspan><tspan class="val">  10.30.62.40</tspan></text>
+  <text class="mono" x="602" y="176"><tspan class="k2">event.outcome</tspan><tspan class="val">  failure</tspan></text>
+  <text class="mono" x="602" y="200"><tspan class="k2">host.name</tspan><tspan class="val">  bw-lab-fs</tspan></text>
+
+  <rect class="keep" x="586" y="240" width="330" height="168" rx="6"/>
+  <text class="ui col" x="602" y="264">KEPT UNDER WINLOG (WINDOWS NAMES)</text>
+  <text class="mono" x="602" y="290"><tspan class="k3">winlog.event_data.LogonType</tspan><tspan class="val"> "3"</tspan></text>
+  <text class="mono" x="602" y="312"><tspan class="k3">winlog.event_data.SubStatus</tspan><tspan class="val"> 0xc0000072</tspan></text>
+  <text class="mono" x="602" y="334"><tspan class="k3">winlog.logon.type</tspan><tspan class="val">  Network</tspan></text>
+  <text class="mono" x="602" y="356"><tspan class="k3">winlog.logon.failure.reason</tspan></text>
+  <text class="mono val" x="618" y="376">Account currently disabled.</text>
+  <text class="ui note" x="602" y="398">Readable text added by the pipeline</text>
+
+  <path class="link" d="M354 100 C470 100 470 100 582 100"/>
+  <path class="link" d="M354 128 C470 128 470 124 582 124"/>
+  <path class="link" d="M354 156 C470 156 470 148 582 148"/>
+  <path class="link" d="M354 184 C470 184 470 286 582 286"/>
+  <path class="link" d="M354 184 C470 184 470 330 582 330"/>
+  <path class="link" d="M354 240 C470 240 470 308 582 308"/>
+  <path class="link" d="M354 268 C470 268 470 352 582 352"/>
+  <path class="link" d="M354 296 C470 296 470 196 582 196"/>
+  <path class="link" d="M354 212 C470 212 470 172 582 172"/>
+
+  <rect class="panel" x="24" y="430" width="892" height="70" rx="6"/>
+  <text class="ui note" x="40" y="456">Rule of thumb: search ECS first (it works across every source), and open the JSON view when you need</text>
+  <text class="ui note" x="40" y="476">what only Windows said. event.code is a keyword: quote it and never compare it with &gt; or &lt;.</text>
+</svg>

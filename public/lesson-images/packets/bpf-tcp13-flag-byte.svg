@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="Byte 13 of the TCP header holds the eight flag bits CWR, ECE, URG, ACK, PSH, RST, SYN and FIN with values 128 down to 1; the figure shows how BPF expressions such as tcp[13] == 2 and tcp[13] &amp; 2 != 0 test them and what each one matches">
+  <title>The TCP flag byte, tcp[13], and how BPF tests it</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .byte { fill: #13203a; stroke: #334155; stroke-width: 1; }
+      .hot { fill: #1e3a2a; stroke: #86efac; stroke-width: 1.4; }
+      .bit { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
+      .val { fill: #fbbf24; font-size: 11px; }
+      .ok { fill: #86efac; } .no { fill: #f87171; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">TCP HEADER BYTE 13: EIGHT FLAGS IN ONE BYTE</text>
+  <text class="ui note" x="24" y="50">Offsets count from 0 at the start of the TCP header. Bytes 0-1 source port, 2-3 destination port, 4-7 seq, 8-11 ack, 12 data offset, 13 flags.</text>
+
+  <rect class="panel" x="24" y="64" width="892" height="150" rx="6"/>
+  <text class="ui col" x="40" y="86">tcp[13], MOST SIGNIFICANT BIT FIRST</text>
+  <rect class="byte" x="60" y="100" width="100" height="56"/><text class="ui bit" x="90" y="126">CWR</text><text class="ui val" x="94" y="146">128</text>
+  <rect class="byte" x="160" y="100" width="100" height="56"/><text class="ui bit" x="192" y="126">ECE</text><text class="ui val" x="200" y="146">64</text>
+  <rect class="byte" x="260" y="100" width="100" height="56"/><text class="ui bit" x="292" y="126">URG</text><text class="ui val" x="300" y="146">32</text>
+  <rect class="hot" x="360" y="100" width="100" height="56"/><text class="ui bit" x="394" y="126">ACK</text><text class="ui val" x="400" y="146">16</text>
+  <rect class="byte" x="460" y="100" width="100" height="56"/><text class="ui bit" x="494" y="126">PSH</text><text class="ui val" x="506" y="146">8</text>
+  <rect class="byte" x="560" y="100" width="100" height="56"/><text class="ui bit" x="594" y="126">RST</text><text class="ui val" x="606" y="146">4</text>
+  <rect class="hot" x="660" y="100" width="100" height="56"/><text class="ui bit" x="694" y="126">SYN</text><text class="ui val" x="706" y="146">2</text>
+  <rect class="byte" x="760" y="100" width="100" height="56"/><text class="ui bit" x="794" y="126">FIN</text><text class="ui val" x="806" y="146">1</text>
+  <text class="ui note" x="60" y="182">Highlighted: a SYN-ACK sets ACK (16) and SYN (2), so the whole byte reads 16 + 2 = 18 (0x12).</text>
+  <text class="ui note" x="60" y="200">Named constants work too: tcp[tcpflags] is tcp[13], and tcp-syn, tcp-ack, tcp-rst, tcp-fin, tcp-push, tcp-urg are the bit values.</text>
+
+  <rect class="panel" x="24" y="226" width="892" height="294" rx="6"/>
+  <text class="ui col" x="40" y="248">EXPRESSION                        MATCHES                                SYN    SYN-ACK  RST-ACK  XMAS (FPU)</text>
+  <text class="mono" x="40" y="276">tcp[13] == 2</text><text class="ui note" x="300" y="276">exactly SYN and nothing else</text>
+  <text class="mono ok" x="616" y="276">yes</text><text class="mono no" x="676" y="276">no</text><text class="mono no" x="740" y="276">no</text><text class="mono no" x="810" y="276">no</text>
+  <text class="mono" x="40" y="304">tcp[13] &amp; 2 != 0</text><text class="ui note" x="300" y="304">SYN bit set, any other bits allowed</text>
+  <text class="mono ok" x="616" y="304">yes</text><text class="mono ok" x="676" y="304">yes</text><text class="mono no" x="740" y="304">no</text><text class="mono no" x="810" y="304">no</text>
+  <text class="mono" x="40" y="332">tcp[13] == 18</text><text class="ui note" x="300" y="332">exactly SYN + ACK</text>
+  <text class="mono no" x="616" y="332">no</text><text class="mono ok" x="676" y="332">yes</text><text class="mono no" x="740" y="332">no</text><text class="mono no" x="810" y="332">no</text>
+  <text class="mono" x="40" y="360">tcp[13] &amp; 4 != 0</text><text class="ui note" x="300" y="360">any reset</text>
+  <text class="mono no" x="616" y="360">no</text><text class="mono no" x="676" y="360">no</text><text class="mono ok" x="740" y="360">yes</text><text class="mono no" x="810" y="360">no</text>
+  <text class="mono" x="40" y="388">tcp[13] &amp; 41 == 41</text><text class="ui note" x="300" y="388">URG + PSH + FIN all set (32+8+1)</text>
+  <text class="mono no" x="616" y="388">no</text><text class="mono no" x="676" y="388">no</text><text class="mono no" x="740" y="388">no</text><text class="mono ok" x="810" y="388">yes</text>
+  <text class="mono" x="40" y="416">tcp[13] &amp; 0x3f == 0</text><text class="ui note" x="300" y="416">no classic flag at all: a NULL probe</text>
+  <text class="mono no" x="616" y="416">no</text><text class="mono no" x="676" y="416">no</text><text class="mono no" x="740" y="416">no</text><text class="mono no" x="810" y="416">no</text>
+  <text class="ui note" x="40" y="452">Pitfall: tcp[13] == 2 misses a SYN that also carries ECE and CWR (ECN set-up, byte value 194).</text>
+  <text class="ui note" x="40" y="470">Mask first (&amp; 2) when you mean "has the bit"; compare whole bytes only when you mean "exactly these bits".</text>
+  <text class="ui note" x="40" y="494">Other offsets worth knowing: ip[8] is the TTL, ip[6:2] &amp; 0x1fff is the fragment offset, ip[6] &amp; 0x20 is More Fragments,</text>
+  <text class="ui note" x="40" y="510">icmp[0] is the ICMP type (icmp[icmptype] == icmp-echo), and tcp[12] &gt;&gt; 4 is the TCP header length in 32-bit words.</text>
+</svg>

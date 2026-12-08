@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="Two paths from code to a Windows API: through an import address table slot filled by the loader, where the API name is visible, or by run-time resolution with GetProcAddress or a PEB walk and name hashing, where the call goes through an anonymous global">
+  <title>Declared imports versus run-time API resolution</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .ok    { fill: #0b1d16; stroke: #34d399; stroke-width: 1.2; }
+      .hid   { fill: #1c0d12; stroke: #f43f5e; stroke-width: 1.2; }
+      .card  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #e2e8f0; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; }
+      .g     { fill: #6ee7b7; }
+      .r     { fill: #fda4af; }
+      .name  { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .val   { fill: #cbd5e1; font-size: 11.5px; }
+      .arrow { stroke: #64748b; stroke-width: 1.4; fill: none; }
+      .tip   { fill: #64748b; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">HOW CODE REACHES A WINDOWS API</text>
+
+  <text class="ui col g" x="24" y="62">PATH A: DECLARED IMPORT (EASY TO READ)</text>
+  <rect class="card" x="24" y="74" width="200" height="92" rx="6"/>
+  <text class="ui name" x="38" y="96">Import directory</text>
+  <text class="mono" x="38" y="118">KERNEL32.DLL</text>
+  <text class="mono" x="38" y="134">  VirtualAllocEx</text>
+  <text class="mono" x="38" y="150">  WriteProcessMemory</text>
+  <rect class="card" x="262" y="74" width="200" height="92" rx="6"/>
+  <text class="ui name" x="276" y="96">Loader fills the IAT</text>
+  <text class="mono" x="276" y="118">0x140010148 -&gt; real</text>
+  <text class="mono" x="276" y="134">address of the API</text>
+  <rect class="ok" x="500" y="74" width="416" height="92" rx="6"/>
+  <text class="ui name" x="514" y="96">Call through the slot</text>
+  <text class="mono" x="514" y="118">call qword ptr [rip+0xcfd3]</text>
+  <text class="mono g" x="514" y="136">; -&gt;KERNEL32.DLL::VirtualAllocEx</text>
+  <text class="ui val" x="514" y="156">The disassembler names it for you.</text>
+  <path class="arrow" d="M224 120 L262 120"/><path class="tip" d="M262 120 l-7 -4 v8 z"/>
+  <path class="arrow" d="M462 120 L500 120"/><path class="tip" d="M500 120 l-7 -4 v8 z"/>
+
+  <text class="ui col r" x="24" y="212">PATH B: RESOLVED AT RUN TIME (HIDDEN FROM THE IMPORT LIST)</text>
+  <rect class="card" x="24" y="224" width="280" height="116" rx="6"/>
+  <text class="ui name" x="38" y="246">By name</text>
+  <text class="mono" x="38" y="268">GetModuleHandleA("ntdll.dll")</text>
+  <text class="mono" x="38" y="284">GetProcAddress(h, name)</text>
+  <text class="ui val" x="38" y="306">name often decrypted just before</text>
+  <text class="ui val" x="38" y="324">Imports show only these two</text>
+
+  <rect class="card" x="24" y="352" width="280" height="124" rx="6"/>
+  <text class="ui name" x="38" y="374">By hash</text>
+  <text class="mono" x="38" y="396">mov rax, gs:[0x60]   ; PEB</text>
+  <text class="mono" x="38" y="412">PEB+0x18 Ldr -&gt; modules</text>
+  <text class="mono" x="38" y="428">hash(export name) == 0x....</text>
+  <text class="ui val" x="38" y="452">No names anywhere: look the</text>
+  <text class="ui val" x="38" y="468">constants up in a hash database</text>
+
+  <rect class="card" x="344" y="290" width="200" height="92" rx="6"/>
+  <text class="ui name" x="358" y="312">Store the pointer</text>
+  <text class="mono" x="358" y="334">mov [rip+0x14459], rax</text>
+  <text class="mono r" x="358" y="352">; DAT_140015b10</text>
+  <text class="ui val" x="358" y="372">Rename it on sight</text>
+
+  <rect class="hid" x="582" y="290" width="334" height="92" rx="6"/>
+  <text class="ui name" x="596" y="312">Call through the global</text>
+  <text class="mono" x="596" y="334">call qword ptr [rip+0x14146]</text>
+  <text class="mono r" x="596" y="352">; DAT_140015b10  (no API name)</text>
+  <text class="ui val" x="596" y="372">Find the WRITE xref to learn which API.</text>
+
+  <path class="arrow" d="M304 282 L344 320"/><path class="tip" d="M344 320 l-8 -1 l4 -7 z"/>
+  <path class="arrow" d="M304 410 L344 360"/><path class="tip" d="M344 360 l-1 8 l-6 -4 z"/>
+  <path class="arrow" d="M544 336 L582 336"/><path class="tip" d="M582 336 l-7 -4 v8 z"/>
+  <text class="ui val" x="344" y="430">ATT&amp;CK: T1027.007 Dynamic API Resolution;</text>
+  <text class="ui val" x="344" y="448">calling ntdll's Nt functions directly is T1106 Native API.</text>
+</svg>

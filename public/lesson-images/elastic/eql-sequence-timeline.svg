@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 460" role="img" aria-label="Timeline of an EQL sequence by source.ip with maxspan 10 minutes: five failures marked runs equals 5 then a success inside the window matches; a second row stretched to 14 minutes falls outside the window and does not match">
+  <title>An EQL sequence: order, join key and maxspan</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .win { fill: #10202c; stroke: #34d399; stroke-width: 1.2; stroke-dasharray: 6 4; }
+      .axis { stroke: #475569; stroke-width: 1.4; }
+      .fail { fill: #f87171; }
+      .ok { fill: #86efac; }
+      .faded { opacity: .45; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .val { fill: #e2e8f0; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .g { fill: #86efac; font-size: 12px; font-weight: 700; }
+      .r { fill: #f87171; font-size: 12px; font-weight: 700; }
+      .k { fill: #7dd3fc; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="460"/>
+  <text class="ui head" x="24" y="32">AN EQL SEQUENCE: ORDER, JOIN KEY AND MAXSPAN</text>
+  <rect class="panel" x="24" y="46" width="892" height="80" rx="6"/>
+  <text class="mono" x="40" y="72"><tspan class="k">sequence by</tspan><tspan class="val"> source.ip </tspan><tspan class="k">with maxspan=</tspan><tspan class="val">10m</tspan></text>
+  <text class="mono" x="60" y="92"><tspan class="val">[authentication where event.code == "4625"] </tspan><tspan class="k">with runs=</tspan><tspan class="val">5</tspan></text>
+  <text class="mono val" x="60" y="112">[authentication where event.code == "4624"]</text>
+
+  <text class="ui val" x="40" y="164" font-size="12">source.ip 10.30.62.40</text>
+  <rect class="win" x="120" y="176" width="500" height="74" rx="6"/>
+  <text class="ui note" x="128" y="192">maxspan 10 minutes</text>
+  <line class="axis" x1="60" y1="230" x2="880" y2="230"/>
+  <circle class="fail" cx="150" cy="230" r="9"/><circle class="fail" cx="190" cy="230" r="9"/>
+  <circle class="fail" cx="230" cy="230" r="9"/><circle class="fail" cx="270" cy="230" r="9"/>
+  <circle class="fail" cx="310" cy="230" r="9"/>
+  <circle class="ok" cx="560" cy="230" r="11"/>
+  <text class="ui note" x="150" y="268">5 failures in a row (runs=5)</text>
+  <text class="ui note" x="520" y="268">success, same source</text>
+  <text class="ui g" x="660" y="236">MATCH</text>
+
+  <g class="faded">
+    <text class="ui val" x="40" y="314" font-size="12">source.ip 10.30.60.55</text>
+    <rect class="win" x="120" y="326" width="500" height="74" rx="6"/>
+    <line class="axis" x1="60" y1="380" x2="880" y2="380"/>
+    <circle class="fail" cx="150" cy="380" r="9"/><circle class="fail" cx="190" cy="380" r="9"/>
+    <circle class="fail" cx="230" cy="380" r="9"/><circle class="fail" cx="270" cy="380" r="9"/>
+    <circle class="fail" cx="310" cy="380" r="9"/>
+    <circle class="ok" cx="780" cy="380" r="11"/>
+    <text class="ui note" x="700" y="418">success after 14 minutes</text>
+  </g>
+  <text class="ui r" x="820" y="386">NO</text>
+  <text class="ui note" x="40" y="446">Different source.ip values never join. Order matters: a success before the failures is not this sequence.</text>
+</svg>

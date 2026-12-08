@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="An 802.11 monitor-mode capture: the frame control field with type and subtype, the management subtypes an analyst needs, a deauthentication flood with reason code 7 from a spoofed access point address, and an evil twin access point that copies the network name but differs in BSSID, channel, security and signal">
+  <title>802.11 in a monitor-mode capture: deauthentication floods and evil twins</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .r { fill: #fca5a5; } .y { fill: #fbbf24; } .g { fill: #86efac; }
+      .cell { fill: #13203a; stroke: #334155; stroke-width: 1; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">WI-FI MANAGEMENT FRAMES: UNAUTHENTICATED, SO ANYONE CAN FORGE THEM</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="228" rx="6"/>
+  <text class="ui col" x="40" y="68">MANAGEMENT FRAMES (TYPE 0) BY SUBTYPE</text>
+  <text class="mono" x="40" y="92">0  Association Request     1  Association Response</text>
+  <text class="mono" x="40" y="108">4  Probe Request           5  Probe Response</text>
+  <text class="mono" x="40" y="124">8  Beacon                  11 Authentication</text>
+  <text class="mono r" x="40" y="140">10 Disassociation          12 Deauthentication</text>
+  <text class="mono y" x="40" y="166">wlan.fc.type_subtype == 0x000c     deauthentication</text>
+  <text class="mono y" x="40" y="182">wlan.fc.type_subtype == 0x0008     beacons</text>
+  <text class="ui note" x="40" y="208">Monitor mode records every frame on a channel, with a</text>
+  <text class="ui note" x="40" y="224">radiotap header in front (channel, signal in dBm). A normal</text>
+  <text class="ui note" x="40" y="240">client capture shows Ethernet-looking frames and none of this.</text>
+  <text class="ui note" x="40" y="258">Protected Management Frames (802.11w, required by WPA3) stop forgery.</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="228" rx="6"/>
+  <text class="ui col" x="492" y="68">A DEAUTHENTICATION FLOOD</text>
+  <text class="mono" x="492" y="92">No.  Source            Destination        Info</text>
+  <text class="mono r" x="492" y="110">812  a4:2b:b0:3c:11:20 ff:ff:ff:ff:ff:ff  Deauthentication, SN=0</text>
+  <text class="mono r" x="492" y="126">813  a4:2b:b0:3c:11:20 ff:ff:ff:ff:ff:ff  Deauthentication, SN=1</text>
+  <text class="mono r" x="492" y="142">814  a4:2b:b0:3c:11:20 ff:ff:ff:ff:ff:ff  Deauthentication, SN=2</text>
+  <text class="mono" x="492" y="158">     ... 64 per burst, burst after burst</text>
+  <text class="mono" x="492" y="180">Reason code: Class 3 frame received from</text>
+  <text class="mono" x="492" y="196">  nonassociated STA (0x0007)</text>
+  <text class="ui note" x="492" y="220">Tells: one reason code repeated, broadcast or per-client</text>
+  <text class="ui note" x="492" y="236">bursts, sequence numbers that jump or restart, and a</text>
+  <text class="ui note" x="492" y="252">signal level unlike the real AP's beacons.</text>
+
+  <rect class="panel" x="24" y="286" width="892" height="258" rx="6"/>
+  <text class="ui col" x="40" y="308">EVIL TWIN: SAME NAME, DIFFERENT RADIO. COMPARE THE BEACONS</text>
+  <rect class="cell" x="40" y="320" width="860" height="24"/>
+  <text class="mono" x="50" y="336">SSID           BSSID              Ch   Security (RSN)       Signal   Vendor (OUI)       Beacon interval</text>
+  <text class="mono g" x="50" y="362">Harbor-Staff   a4:2b:b0:3c:11:20  36   WPA2-Enterprise      -58 dBm  the site's AP maker  102.4 ms</text>
+  <text class="mono g" x="50" y="380">Harbor-Staff   a4:2b:b0:3c:11:30  149  WPA2-Enterprise      -61 dBm  the site's AP maker  102.4 ms</text>
+  <text class="mono r" x="50" y="398">Harbor-Staff   02:1f:3a:77:c0:01  6    none (open)          -39 dBm  locally administered 102.4 ms</text>
+  <text class="ui note" x="40" y="428">The first two are one real AP on two bands: neighbouring BSSIDs, the same security, the same vendor.</text>
+  <text class="ui note" x="40" y="446">The third copies the SSID only: a BSSID with the locally administered bit set (second hex digit 2, 6, A or E),</text>
+  <text class="ui note" x="40" y="462">a channel the site does not plan, no RSN information element (open instead of WPA2-Enterprise) and the loudest</text>
+  <text class="ui note" x="40" y="478">signal in the room. A deauth burst against the real BSSID just before clients reappear on the twin is the pattern.</text>
+  <text class="mono y" x="40" y="504">wlan.ssid == "Harbor-Staff" &amp;&amp; wlan.fc.type_subtype == 0x0008      list every BSSID beaconing the name</text>
+  <text class="ui note" x="40" y="528">Evil Twin is ATT&amp;CK T1557.004. Wireless IDS (Kismet, controller rogue-AP detection) raise these as alerts.</text>
+</svg>

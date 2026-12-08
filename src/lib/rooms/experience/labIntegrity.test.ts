@@ -9,7 +9,19 @@ import { FIELD_LAB_ROOMS, FIELD_LAB_KINDS, GAME_LAB_KINDS, GUIDED_LAB_KINDS, MAX
 
 const ARCADE = ["intercept", "duel", "deduce", "tune", "pathway", "defuse", "outbreak", "codebreak", "rush", "spotdiff", "chat", "portal", "hunt"] as const;
 /** Rooms where typing commands is the skill being taught: one console lab at most. */
-const CONSOLE_ROOMS = new Set(["linux-fundamentals", "linux-log-analysis", "windows-fundamentals", "powershell-for-soc-analyst"]);
+const CONSOLE_ROOMS = new Set([
+  "linux-fundamentals", "linux-log-analysis", "windows-fundamentals", "powershell-for-soc-analyst",
+  // Running a decoder in a throwaway VM with the sink swapped for console.log IS the skill taught here.
+  "hostile-javascript-analysis",
+  // Command-line rooms by nature: Get-WinEvent/wevtutil, and tcpdump/tshark.
+  "windows-event-logs-at-scale", "packet-capture-cli-and-decryption",
+]);
+/**
+ * Rooms built after the lab expert review (2026-11-24): judgement labs run with no clock and no
+ * letter guessing, so their arcade labs became untimed sorts and matches, and the arcade-mix rule
+ * below no longer measures their variety.
+ */
+const UNTIMED_LAB_ROOMS = new Set(["hostile-javascript-analysis", "malware-code-reading-debugging", "windows-event-logs-at-scale"]);
 
 const rooms = ROOMS
   .map(room => ({ room, exp: getRoomExperience(room.id, room.tasks.map(t => t.id)) }))
@@ -65,7 +77,7 @@ function problems(l: BriefingLab): string[] {
     }
     case "defuse":
       need(l.rounds.length >= 3, "fewer than 3 modules");
-      need(l.seconds >= l.rounds.length * 12, "too little time to read");
+      need(l.seconds === 0 || l.seconds >= l.rounds.length * 12, "too little time to read");
       for (const r of l.rounds) { need(r.wires.some(w => w.id === r.cut), `${r.id}: cut is not a wire`); need(r.wires.length >= 3, `${r.id}: fewer than 3 wires`); }
       break;
     case "portal": {
@@ -232,7 +244,7 @@ describe("game labs", () => {
     // Practical-mission rooms (SPEC-practical-missions.md, decision 2) replaced their arcade labs with graded missions.
     const missionRooms = new Set(ROOMS.filter(r => r.tasks.some(t => t.type === "mission")).map(r => r.id));
     for (const r of rooms) {
-      if (missionRooms.has(r.id) || FIELD_LAB_ROOMS.has(r.id)) continue;
+      if (missionRooms.has(r.id) || FIELD_LAB_ROOMS.has(r.id) || UNTIMED_LAB_ROOMS.has(r.id)) continue;
       const mix = [...new Set(r.labs.map(l => l.kind as string).filter(k => (ARCADE as readonly string[]).includes(k)))].sort().join("+");
       if (mix.split("+").filter(Boolean).length < 2) bad.push(`${r.id}: mix "${mix}"`);
       else if (seen.has(mix)) bad.push(`${r.id} and ${seen.get(mix)} both use ${mix}`);

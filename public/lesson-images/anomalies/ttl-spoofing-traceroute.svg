@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="TTL as evidence: operating systems start at 64, 128 or 255 and each router subtracts one, so a remote host's observed TTL is stable; traceroute raises the TTL one hop at a time and collects ICMP time exceeded replies; a spoofed packet often arrives with a TTL that does not fit the real host; and a TTL-evasion packet expires between the sensor and the target">
+  <title>TTL anomalies: hop counts, traceroute, spoofing and evasion</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e2e8f0; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .node { fill: #13203a; stroke: #7dd3fc; stroke-width: 1.2; }
+      .sen { fill: #0f2a1c; stroke: #86efac; stroke-width: 1.2; }
+      .name { fill: #f1f5f9; font-size: 11px; font-weight: 700; }
+      .r { fill: #fca5a5; } .y { fill: #fbbf24; } .g { fill: #86efac; }
+      .wire { stroke: #475569; stroke-width: 1.6; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">THE TTL FIELD IS A HOP COUNTER, AND HOP COUNTS ARE HARD TO FAKE CONSISTENTLY</text>
+
+  <rect class="panel" x="24" y="46" width="440" height="200" rx="6"/>
+  <text class="ui col" x="40" y="68">INITIAL TTL AND WHAT YOU OBSERVE</text>
+  <text class="mono" x="40" y="92">Linux, macOS, Android   starts at  64</text>
+  <text class="mono" x="40" y="108">Windows                 starts at 128</text>
+  <text class="mono" x="40" y="124">many routers, Solaris   starts at 255</text>
+  <text class="mono y" x="40" y="150">observed 116  =  128 - 12 hops   (a Windows host)</text>
+  <text class="mono y" x="40" y="166">observed  52  =   64 - 12 hops   (a Linux host)</text>
+  <text class="ui note" x="40" y="192">Round up to the next of 64, 128, 255 to guess the start,</text>
+  <text class="ui note" x="40" y="208">subtract to get the distance. Packets from one host along</text>
+  <text class="ui note" x="40" y="224">one path arrive with the same TTL, give or take a route change.</text>
+
+  <rect class="panel" x="476" y="46" width="440" height="200" rx="6"/>
+  <text class="ui col" x="492" y="68">TRACEROUTE: RAISE THE TTL ONE HOP AT A TIME</text>
+  <text class="mono" x="492" y="92">Linux traceroute   UDP to 33434, 33435 ... TTL 1, 2, 3</text>
+  <text class="mono" x="492" y="108">Windows tracert    ICMP echo, TTL 1, 2, 3 (3 probes each)</text>
+  <text class="mono" x="492" y="124">tcptraceroute      TCP SYN to 443 with rising TTL</text>
+  <text class="mono g" x="492" y="150">&lt; ICMP type 11 code 0  Time-to-live exceeded in transit</text>
+  <text class="mono g" x="492" y="166">&lt; ICMP type 3 code 3   (last hop, UDP traceroute)</text>
+  <text class="ui note" x="492" y="192">Inbound from the internet it maps your perimeter. Outbound</text>
+  <text class="ui note" x="492" y="208">from a server that never does this, it is a host learning its</text>
+  <text class="ui note" x="492" y="224">way out. Filter: ip.ttl &lt; 5 or icmp.type == 11.</text>
+
+  <rect class="panel" x="24" y="258" width="440" height="268" rx="6"/>
+  <text class="ui col" x="40" y="280">SPOOFED SOURCE: THE TTL DOES NOT FIT</text>
+  <text class="mono" x="40" y="304">198.51.100.20 -&gt; web01  SYN       ttl 52</text>
+  <text class="mono" x="40" y="320">198.51.100.20 -&gt; web01  ACK, GET  ttl 52</text>
+  <text class="mono r" x="40" y="336">198.51.100.20 -&gt; web01  RST       ttl 243</text>
+  <text class="ui note" x="40" y="362">Same source address, a TTL from a different start and</text>
+  <text class="ui note" x="40" y="378">distance: not the same sender. Other spoofing tells:</text>
+  <text class="ui note" x="40" y="398">- an internal or bogon source (10/8, 127/8, 0/8) arriving</text>
+  <text class="ui note" x="52" y="414">on the internet-facing interface (a "martian")</text>
+  <text class="ui note" x="40" y="432">- source equals destination (a LAND packet)</text>
+  <text class="ui note" x="40" y="450">- backscatter: SYN-ACKs or RSTs to you for connections you</text>
+  <text class="ui note" x="52" y="466">never opened. Someone spoofed your addresses elsewhere;</text>
+  <text class="ui note" x="52" y="482">Zeek logs weird unsolicited_SYN_response.</text>
+  <text class="ui note" x="40" y="502">- no handshake can complete: a spoofer never sees the</text>
+  <text class="ui note" x="52" y="518">SYN-ACK, so spoofed TCP is floods and resets, not sessions.</text>
+
+  <rect class="panel" x="476" y="258" width="440" height="268" rx="6"/>
+  <text class="ui col" x="492" y="280">TTL EVASION: THE SENSOR SEES WHAT THE HOST NEVER GETS</text>
+  <rect class="node" x="500" y="300" width="80" height="34" rx="4"/><text class="ui name" x="512" y="321">attacker</text>
+  <rect class="sen" x="626" y="300" width="70" height="34" rx="4"/><text class="ui name" x="638" y="321">IDS tap</text>
+  <rect class="node" x="740" y="300" width="60" height="34" rx="4"/><text class="ui name" x="748" y="321">router</text>
+  <rect class="node" x="840" y="300" width="64" height="34" rx="4"/><text class="ui name" x="848" y="321">target</text>
+  <line class="wire" x1="580" y1="317" x2="626" y2="317"/><line class="wire" x1="696" y1="317" x2="740" y2="317"/><line class="wire" x1="800" y1="317" x2="840" y2="317"/>
+  <text class="mono" x="492" y="362">seg A  "GET /adm"   ttl 2  reaches target</text>
+  <text class="mono r" x="492" y="378">seg B  "xxxxx"      ttl 1  dies at the router</text>
+  <text class="mono" x="492" y="394">seg C  "in.php"     ttl 2  reaches target</text>
+  <text class="ui note" x="492" y="420">Seg B carries the same sequence numbers as seg C. The IDS</text>
+  <text class="ui note" x="492" y="436">reassembles "GET /admxxxxx" and its signature misses;</text>
+  <text class="ui note" x="492" y="452">the target only ever receives "GET /admin.php".</text>
+  <text class="ui note" x="492" y="476">Tell: TTL values that change inside one flow, and TTLs so low</text>
+  <text class="ui note" x="492" y="492">the packet cannot reach the destination. Modern sensors learn</text>
+  <text class="ui note" x="492" y="508">hop distances and flag or drop such inconsistent overlaps.</text>
+</svg>

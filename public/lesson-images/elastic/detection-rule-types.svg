@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="Seven cards for the Elastic Security rule types, custom query, threshold, EQL, indicator match, machine learning, new terms and ES|QL, each with an example, all feeding one alerts index with workflow states open, acknowledged and closed">
+  <title>Elastic Security rule types and the alerts index</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .card { fill: #0d1528; stroke: #38bdf8; stroke-width: 1.2; }
+      .idx { fill: #10202c; stroke: #34d399; stroke-width: 1.6; }
+      .st { fill: #13203a; stroke: #263a5e; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .what { fill: #94a3b8; font-size: 10.5px; }
+      .ex { fill: #7dd3fc; }
+      .grn { fill: #86efac; }
+      .val { fill: #e2e8f0; font-size: 12px; }
+      .link { stroke: #475569; stroke-width: 1.2; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="32">SEVEN RULE TYPES, ONE ALERTS INDEX</text>
+
+  <rect class="card" x="24" y="50" width="214" height="104" rx="5"/>
+  <text class="ui name" x="38" y="72">Custom query</text>
+  <text class="ui what" x="38" y="90">KQL or Lucene matches documents</text>
+  <text class="mono ex" x="38" y="112">event.code : "4624" and</text>
+  <text class="mono ex" x="38" y="128">LogonType : "10" and svc_*</text>
+
+  <rect class="card" x="250" y="50" width="214" height="104" rx="5"/>
+  <text class="ui name" x="264" y="72">Threshold</text>
+  <text class="ui what" x="264" y="90">count per group, plus unique values</text>
+  <text class="mono ex" x="264" y="112">4625 by source.ip &gt;= 10</text>
+  <text class="mono ex" x="264" y="128">unique user.name &gt;= 10</text>
+
+  <rect class="card" x="476" y="50" width="214" height="104" rx="5"/>
+  <text class="ui name" x="490" y="72">Event correlation (EQL)</text>
+  <text class="ui what" x="490" y="90">a query or an ordered sequence</text>
+  <text class="mono ex" x="490" y="112">sequence by host.name</text>
+  <text class="mono ex" x="490" y="128">[4720] [4732]</text>
+
+  <rect class="card" x="702" y="50" width="214" height="104" rx="5"/>
+  <text class="ui name" x="716" y="72">Indicator match</text>
+  <text class="ui what" x="716" y="90">event field equals an indicator</text>
+  <text class="mono ex" x="716" y="112">destination.ip MATCHES</text>
+  <text class="mono ex" x="716" y="128">threat.indicator.ip</text>
+
+  <rect class="card" x="137" y="170" width="214" height="104" rx="5"/>
+  <text class="ui name" x="151" y="192">Machine learning</text>
+  <text class="ui what" x="151" y="210">anomaly score above a threshold</text>
+  <text class="mono ex" x="151" y="232">rare logon time for a user</text>
+
+  <rect class="card" x="363" y="170" width="214" height="104" rx="5"/>
+  <text class="ui name" x="377" y="192">New terms</text>
+  <text class="ui what" x="377" y="210">value unseen in a history window</text>
+  <text class="mono ex" x="377" y="232">first RDP by user to host</text>
+  <text class="mono ex" x="377" y="248">in 14 days</text>
+
+  <rect class="card" x="589" y="170" width="214" height="104" rx="5"/>
+  <text class="ui name" x="603" y="192">ES|QL</text>
+  <text class="ui what" x="603" y="210">a piped query returns rows</text>
+  <text class="mono ex" x="603" y="232">STATS COUNT_DISTINCT(user.name)</text>
+  <text class="mono ex" x="603" y="248">BY source.ip</text>
+
+  <path class="link" d="M131 154 L470 330"/><path class="link" d="M357 154 L470 330"/>
+  <path class="link" d="M583 154 L470 330"/><path class="link" d="M809 154 L470 330"/>
+  <path class="link" d="M244 274 L470 330"/><path class="link" d="M470 274 L470 330"/><path class="link" d="M696 274 L470 330"/>
+
+  <rect class="idx" x="190" y="330" width="560" height="96" rx="6"/>
+  <text class="ui name" x="206" y="354">.alerts-security.alerts-default</text>
+  <text class="mono grn" x="206" y="376">kibana.alert.rule.name · kibana.alert.severity · kibana.alert.risk_score</text>
+  <text class="mono grn" x="206" y="394">kibana.alert.reason · kibana.alert.original_time · source event fields</text>
+  <text class="ui what" x="206" y="414">Runs every 5 minutes by default, with 1 minute of extra look-back</text>
+
+  <rect class="st" x="190" y="444" width="170" height="44" rx="5"/><text class="ui val" x="246" y="471">open</text>
+  <rect class="st" x="385" y="444" width="170" height="44" rx="5"/><text class="ui val" x="416" y="471">acknowledged</text>
+  <rect class="st" x="580" y="444" width="170" height="44" rx="5"/><text class="ui val" x="638" y="471">closed</text>
+  <text class="ui what" x="190" y="514">Noise control: rule exceptions, shared exception lists, and alert suppression by field for a time window.</text>
+</svg>

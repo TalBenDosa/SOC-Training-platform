@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="The facts from one decoded script feeding four sensors: YARA at the mail gateway and web root, indicators and new-domain rules at the proxy and DNS, a Sigma rule for wscript starting PowerShell on the endpoint, and CSP reports with file-integrity monitoring on the shop's web server">
+  <title>Where decoded facts become detections</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .core  { fill: #1b1206; stroke: #f59e0b; stroke-width: 1.6; }
+      .card  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #fcd34d; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name  { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
+      .col   { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .i     { fill: #7dd3fc; }
+      .p     { fill: #c4b5fd; }
+      .bh    { fill: #6ee7b7; }
+      .val   { fill: #cbd5e1; font-size: 11.5px; }
+      .link  { stroke: #475569; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">ONE ANALYSIS, FOUR SENSORS</text>
+
+  <rect class="core" x="350" y="190" width="240" height="120" rx="10"/>
+  <text class="ui name" x="370" y="216">Decoded facts</text>
+  <text class="ui val" x="370" y="238">Hosts, URL paths, parameters</text>
+  <text class="ui val" x="370" y="256">Dictionary words, decoder style</text>
+  <text class="ui val" x="370" y="274">Parent and child processes</text>
+  <text class="ui val" x="370" y="292">Files written, commands run</text>
+
+  <rect class="card" x="24" y="54" width="300" height="160" rx="6"/>
+  <text class="ui name" x="40" y="78">Mail gateway and web root</text>
+  <text class="ui col p" x="40" y="98">PATTERN  ·  YARA</text>
+  <text class="mono" x="40" y="120">$pack = "eval(function(p,a,c,k,e,d)"</text>
+  <text class="mono" x="40" y="136">$host = "formrelay.example" base64</text>
+  <text class="mono" x="40" y="152">#call &gt; 5   filesize &lt; 200KB</text>
+  <text class="ui val" x="40" y="180">Catches the next build of the kit</text>
+  <text class="ui val" x="40" y="198">even after the domain changes.</text>
+
+  <rect class="card" x="616" y="54" width="300" height="160" rx="6"/>
+  <text class="ui name" x="632" y="78">Proxy and DNS</text>
+  <text class="ui col i" x="632" y="98">INDICATOR  ·  BLOCK AFTER RETRO-HUNT</text>
+  <text class="ui val" x="632" y="120">Hunt 30 days back for the hosts,</text>
+  <text class="ui val" x="632" y="138">then block. Alert on POSTs to hosts</text>
+  <text class="ui val" x="632" y="156">first seen in the last 7 days</text>
+  <text class="ui val" x="632" y="174">with no Referer, and on DNS lookups</text>
+  <text class="ui val" x="632" y="192">made by wscript.exe (Sysmon 22).</text>
+
+  <rect class="card" x="24" y="300" width="300" height="176" rx="6"/>
+  <text class="ui name" x="40" y="324">Endpoint (Sysmon, EDR)</text>
+  <text class="ui col bh" x="40" y="344">BEHAVIOUR  ·  SIGMA</text>
+  <text class="mono" x="40" y="366">ParentImage|endswith: '\wscript.exe'</text>
+  <text class="mono" x="40" y="382">Image|endswith: '\powershell.exe'</text>
+  <text class="mono" x="40" y="398">CommandLine|contains|all:</text>
+  <text class="mono" x="40" y="414">  ['\Temp1_', '.js']</text>
+  <text class="ui val" x="40" y="442">Lasts as long as the technique.</text>
+  <text class="ui val" x="40" y="460">Harden: .js opens in Notepad.</text>
+
+  <rect class="card" x="616" y="300" width="300" height="176" rx="6"/>
+  <text class="ui name" x="632" y="324">The shop's web server</text>
+  <text class="ui col bh" x="632" y="344">BEHAVIOUR  ·  CSP AND INTEGRITY</text>
+  <text class="ui val" x="632" y="366">Content-Security-Policy with strict</text>
+  <text class="ui val" x="632" y="384">script-src and connect-src, plus</text>
+  <text class="ui val" x="632" y="402">report-to: every shopper's browser</text>
+  <text class="ui val" x="632" y="420">reports the skimmer's host.</text>
+  <text class="ui val" x="632" y="442">File-integrity monitoring on the web</text>
+  <text class="ui val" x="632" y="460">root catches the changed script.</text>
+
+  <path class="link" d="M350 220 L324 160"/>
+  <path class="link" d="M590 220 L616 160"/>
+  <path class="link" d="M350 290 L324 360"/>
+  <path class="link" d="M590 290 L616 360"/>
+</svg>

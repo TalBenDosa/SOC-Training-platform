@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="The analyst workstation is not used for samples; a disposable analysis VM with a snapshot, no internet route and an optional fake internet holds the tools: beautifier, CyberChef, Node.js with the sink swapped, box-js and synchrony">
+  <title>Where hostile script is opened: never your desktop, always a disposable VM</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .bad   { fill: #1c0d12; stroke: #f43f5e; stroke-width: 1.4; }
+      .vm    { fill: #081a16; stroke: #34d399; stroke-width: 1.4; }
+      .tool  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .net   { fill: #0f1424; stroke: #475569; stroke-width: 1; stroke-dasharray: 5 4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #fcd34d; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name  { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
+      .val   { fill: #cbd5e1; font-size: 11.5px; }
+      .no    { fill: #fda4af; font-size: 11.5px; }
+      .ok    { fill: #6ee7b7; font-size: 11.5px; }
+      .x     { stroke: #f43f5e; stroke-width: 3; }
+      .cut   { stroke: #f43f5e; stroke-width: 2; }
+      .line  { stroke: #475569; stroke-width: 1.2; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="30">OPEN IT WHERE IT CANNOT BITE</text>
+
+  <rect class="bad" x="24" y="50" width="270" height="300" rx="8"/>
+  <text class="ui name" x="42" y="76">Your workstation</text>
+  <text class="ui no" x="42" y="104">Your browser: cookies, SSO session</text>
+  <text class="ui no" x="42" y="124">Double-click .js runs wscript.exe</text>
+  <text class="ui no" x="42" y="144">node:vm is not a security boundary</text>
+  <text class="ui no" x="42" y="164">On the corporate network</text>
+  <text class="ui no" x="42" y="184">Nothing to revert to</text>
+  <line class="x" x1="60" y1="210" x2="258" y2="330"/>
+  <line class="x" x1="258" y1="210" x2="60" y2="330"/>
+  <text class="ui val" x="42" y="372">The page was built to run here.</text>
+  <text class="ui val" x="42" y="390">That is exactly why you don't.</text>
+
+  <rect class="vm" x="330" y="50" width="586" height="380" rx="8"/>
+  <text class="ui name" x="350" y="76">Disposable analysis VM (Linux)</text>
+  <text class="ui ok" x="350" y="98">Snapshot taken before the sample arrives, reverted after</text>
+
+  <rect class="tool" x="350" y="114" width="176" height="90" rx="6"/>
+  <text class="ui name" x="364" y="136">Copy as .txt</text>
+  <text class="mono" x="364" y="158">sha256sum s.js.txt</text>
+  <text class="ui val" x="364" y="180">Hash first, original</text>
+  <text class="ui val" x="364" y="196">in an "infected" ZIP</text>
+
+  <rect class="tool" x="540" y="114" width="176" height="90" rx="6"/>
+  <text class="ui name" x="554" y="136">Beautifier</text>
+  <text class="mono" x="554" y="158">js-beautify s.js.txt</text>
+  <text class="ui val" x="554" y="180">Structure first,</text>
+  <text class="ui val" x="554" y="196">then name the technique</text>
+
+  <rect class="tool" x="730" y="114" width="170" height="90" rx="6"/>
+  <text class="ui name" x="744" y="136">CyberChef / Decoder</text>
+  <text class="ui val" x="744" y="158">From Base64, Unescape,</text>
+  <text class="ui val" x="744" y="176">From Charcode, Reverse</text>
+  <text class="ui ok" x="744" y="196">Static: nothing runs</text>
+
+  <rect class="tool" x="350" y="218" width="176" height="96" rx="6"/>
+  <text class="ui name" x="364" y="240">Node.js, sink swapped</text>
+  <text class="mono" x="364" y="262">eval( -&gt; console.log(</text>
+  <text class="ui val" x="364" y="284">Runs one layer, prints</text>
+  <text class="ui val" x="364" y="300">the next, stops</text>
+
+  <rect class="tool" x="540" y="218" width="176" height="96" rx="6"/>
+  <text class="ui name" x="554" y="240">box-js</text>
+  <text class="ui val" x="554" y="262">Emulates WScript and</text>
+  <text class="ui val" x="554" y="280">ActiveX: logs URLs, files</text>
+  <text class="ui val" x="554" y="298">and Run calls, does none</text>
+
+  <rect class="tool" x="730" y="218" width="170" height="96" rx="6"/>
+  <text class="ui name" x="744" y="240">synchrony</text>
+  <text class="ui val" x="744" y="262">Undoes obfuscator.io:</text>
+  <text class="ui val" x="744" y="280">arrays, rotation,</text>
+  <text class="ui val" x="744" y="298">flattened control flow</text>
+
+  <rect class="net" x="350" y="332" width="550" height="80" rx="6"/>
+  <text class="ui name" x="364" y="356">Network adapter</text>
+  <text class="ui val" x="364" y="378">Removed, or host-only to a fake internet (INetSim, FakeNet-NG):</text>
+  <text class="ui val" x="364" y="396">the sample can "talk", you see the request, nothing leaves the lab.</text>
+  <line class="cut" x1="900" y1="372" x2="930" y2="372"/>
+  <line class="cut" x1="920" y1="362" x2="930" y2="382"/>
+  <text class="ui val" x="350" y="460">Rule of the room: decode statically when you can read it; run a layer only with its sink swapped, only in here.</text>
+  <text class="ui val" x="350" y="480">One layer per file, each one hashed in your notes.</text>
+</svg>

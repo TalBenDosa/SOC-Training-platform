@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="Three places to capture packets: a SPAN mirror port on a switch, an inline network TAP, and a capture on the host itself, with what each one sees and what each one can lose">
+  <title>Where to capture: SPAN port, network TAP or the host</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .dev { fill: #13203a; stroke: #7dd3fc; stroke-width: 1.3; }
+      .tap { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.3; }
+      .sen { fill: #0f2a1c; stroke: #86efac; stroke-width: 1.3; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .good { fill: #86efac; font-size: 11px; }
+      .bad { fill: #f87171; font-size: 11px; }
+      .wire { stroke: #64748b; stroke-width: 2; fill: none; }
+      .copy { stroke: #86efac; stroke-width: 1.4; stroke-dasharray: 5 4; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">WHERE TO CAPTURE: THREE SENSOR POSITIONS AND WHAT EACH ONE COSTS YOU</text>
+
+  <rect class="panel" x="24" y="46" width="290" height="490" rx="6"/>
+  <text class="ui col" x="40" y="68">1 · SPAN (MIRROR) PORT</text>
+  <rect class="dev" x="60" y="90" width="90" height="40" rx="4"/><text class="ui name" x="78" y="115">client</text>
+  <rect class="dev" x="190" y="90" width="90" height="40" rx="4"/><text class="ui name" x="208" y="115">server</text>
+  <rect class="dev" x="110" y="170" width="120" height="44" rx="4"/><text class="ui name" x="136" y="197">switch</text>
+  <path class="wire" d="M105 130 L140 170 M235 130 L200 170"/>
+  <rect class="sen" x="110" y="262" width="120" height="40" rx="4"/><text class="ui name" x="132" y="287">sensor NIC</text>
+  <path class="copy" d="M170 214 L170 262"/>
+  <text class="ui note" x="178" y="244">copy of frames</text>
+  <text class="ui good" x="40" y="334">+ no cabling change, configured in software</text>
+  <text class="ui good" x="40" y="352">+ can mirror many ports or a whole VLAN</text>
+  <text class="ui bad" x="40" y="376">- oversubscribed: Rx + Tx of busy ports can</text>
+  <text class="ui bad" x="50" y="392">exceed the one mirror port, frames silently lost</text>
+  <text class="ui bad" x="40" y="410">- switch may drop errored or runt frames</text>
+  <text class="ui bad" x="40" y="428">- low priority on the switch CPU or ASIC</text>
+  <text class="ui mono" x="40" y="462" fill="#cbd5e1">monitor session 1 source</text>
+  <text class="ui mono" x="40" y="478" fill="#cbd5e1">  interface Gi1/0/12 both</text>
+  <text class="ui mono" x="40" y="494" fill="#cbd5e1">monitor session 1 destination</text>
+  <text class="ui mono" x="40" y="510" fill="#cbd5e1">  interface Gi1/0/48</text>
+
+  <rect class="panel" x="326" y="46" width="290" height="490" rx="6"/>
+  <text class="ui col" x="342" y="68">2 · NETWORK TAP (INLINE)</text>
+  <rect class="dev" x="350" y="120" width="80" height="40" rx="4"/><text class="ui name" x="366" y="145">router</text>
+  <rect class="tap" x="446" y="120" width="60" height="40" rx="4"/><text class="ui name" x="461" y="145">TAP</text>
+  <rect class="dev" x="522" y="120" width="80" height="40" rx="4"/><text class="ui name" x="534" y="145">firewall</text>
+  <path class="wire" d="M430 140 L446 140 M506 140 L522 140"/>
+  <rect class="sen" x="372" y="232" width="90" height="36" rx="4"/><text class="ui name" x="386" y="255">sensor A</text>
+  <rect class="sen" x="490" y="232" width="90" height="36" rx="4"/><text class="ui name" x="504" y="255">sensor B</text>
+  <path class="copy" d="M466 160 L420 232 M486 160 L534 232"/>
+  <text class="ui note" x="342" y="292">A passive TAP splits each direction onto</text>
+  <text class="ui note" x="342" y="308">its own output port (Tx A to B, Tx B to A).</text>
+  <text class="ui good" x="342" y="334">+ copies every frame, errors included</text>
+  <text class="ui good" x="342" y="352">+ no switch load, invisible on the wire</text>
+  <text class="ui good" x="342" y="370">+ a passive TAP keeps passing traffic if the sensor dies</text>
+  <text class="ui bad" x="342" y="394">- needs a cable cut-in and a maintenance window</text>
+  <text class="ui bad" x="342" y="412">- two outputs: merge both directions with an</text>
+  <text class="ui bad" x="352" y="428">aggregating TAP or bond the two NICs</text>
+  <text class="ui note" x="342" y="462">Use on the links that matter most:</text>
+  <text class="ui note" x="342" y="478">internet edge, data-centre core,</text>
+  <text class="ui note" x="342" y="494">in front of the crown-jewel servers.</text>
+
+  <rect class="panel" x="628" y="46" width="288" height="490" rx="6"/>
+  <text class="ui col" x="644" y="68">3 · ON THE HOST ITSELF</text>
+  <rect class="dev" x="680" y="100" width="190" height="120" rx="6"/>
+  <text class="ui name" x="696" y="124">server</text>
+  <rect class="sen" x="696" y="140" width="160" height="30" rx="4"/><text class="ui mono" x="706" y="160" fill="#86efac">tcpdump -i eth0 -w</text>
+  <text class="ui note" x="696" y="198">reads from the kernel, not the wire</text>
+  <text class="ui good" x="644" y="250">+ sees loopback and container bridge</text>
+  <text class="ui good" x="654" y="266">traffic that never touches a switch</text>
+  <text class="ui good" x="644" y="284">+ on the inner tunnel interface, sees</text>
+  <text class="ui good" x="654" y="300">traffic before the host VPN encrypts it</text>
+  <text class="ui bad" x="644" y="324">- the host may be the compromised one</text>
+  <text class="ui bad" x="644" y="342">- offload (TSO/GRO) shows giant "frames"</text>
+  <text class="ui bad" x="654" y="358">bigger than the MTU</text>
+  <text class="ui bad" x="644" y="376">- capturing costs the host CPU and disk</text>
+  <text class="ui note" x="644" y="410">Check every capture for loss:</text>
+  <text class="ui mono" x="644" y="434" fill="#cbd5e1">48213 packets captured</text>
+  <text class="ui mono" x="644" y="450" fill="#cbd5e1">48990 packets received by filter</text>
+  <text class="ui mono" x="644" y="466" fill="#fbbf24">777 packets dropped by kernel</text>
+  <text class="ui note" x="644" y="494">Dropped by kernel above zero means</text>
+  <text class="ui note" x="644" y="510">the capture is incomplete.</text>
+</svg>

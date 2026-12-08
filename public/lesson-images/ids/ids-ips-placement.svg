@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 460" role="img" aria-label="Network placement: internet, edge router, inline IPS between the router and the core switch that can drop packets, and a passive IDS on a SPAN port of the core switch that only receives a copy and can only alert">
+  <title>Inline IPS versus passive IDS</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .node { fill: #0d1528; stroke: #475569; stroke-width: 1.3; }
+      .ips { fill: #2a1208; stroke: #f97316; stroke-width: 1.6; }
+      .ids { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.6; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .o { fill: #fdba74; } .b { fill: #7dd3fc; } .r { fill: #f87171; font-weight: 700; }
+      .wire { stroke: #64748b; stroke-width: 3; fill: none; }
+      .copy { stroke: #7dd3fc; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="460"/>
+  <text class="ui head" x="24" y="32">INLINE IPS VERSUS PASSIVE IDS</text>
+
+  <rect class="node" x="24" y="110" width="120" height="60" rx="6"/><text class="ui name" x="50" y="145">Internet</text>
+  <rect class="node" x="190" y="110" width="120" height="60" rx="6"/><text class="ui name" x="204" y="145">Edge router</text>
+  <rect class="ips" x="356" y="96" width="200" height="88" rx="6"/>
+  <text class="ui name" x="372" y="120">lk-ips-01 (inline)</text>
+  <text class="mono o" x="372" y="140">suricata -q 0 (NFQUEUE)</text>
+  <text class="ui note" x="372" y="160">every packet waits for a verdict</text>
+  <text class="ui r" x="372" y="176">drop · reject · alert</text>
+  <rect class="node" x="602" y="110" width="140" height="60" rx="6"/><text class="ui name" x="626" y="145">Core switch</text>
+  <rect class="node" x="790" y="110" width="126" height="60" rx="6"/><text class="ui name" x="808" y="138">Servers and</text><text class="ui name" x="808" y="156">workstations</text>
+  <path class="wire" d="M144 140 L190 140"/><path class="wire" d="M310 140 L356 140"/><path class="wire" d="M556 140 L602 140"/><path class="wire" d="M742 140 L790 140"/>
+
+  <rect class="ids" x="572" y="262" width="200" height="88" rx="6"/>
+  <text class="ui name" x="588" y="286">lk-ids-01 (passive)</text>
+  <text class="mono b" x="588" y="306">af-packet on a SPAN port</text>
+  <text class="ui note" x="588" y="326">sees a copy of the traffic</text>
+  <text class="ui b" x="588" y="342" font-weight="700">alert only; drop acts as alert</text>
+  <path class="copy" d="M672 170 L672 262"/>
+  <text class="ui note" x="682" y="222">SPAN copy</text>
+
+  <rect class="node" x="24" y="380" width="892" height="64" rx="6"/>
+  <text class="ui note" x="40" y="404">Inline: a false positive on a drop rule is an outage, and an overloaded engine must fail open or closed by design (exception policies).</text>
+  <text class="ui note" x="40" y="424">Passive: nothing can be stopped, but nothing can be broken. eve.json alert.action reads blocked only on the inline sensor.</text>
+</svg>

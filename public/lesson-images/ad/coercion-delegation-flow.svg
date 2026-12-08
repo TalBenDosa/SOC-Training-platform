@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="Coercion into unconstrained delegation: a domain user calls the spooler RPC on the domain controller, the controller authenticates to a server trusted for unconstrained delegation and forwards its TGT, the TGT is cached in LSASS and reused for directory replication">
+  <title>PrinterBug coercion into an unconstrained-delegation server</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .node { fill: #0d1528; stroke: #263a5e; stroke-width: 1.2; }
+      .dc { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.4; }
+      .ud { fill: #2a1414; stroke: #f87171; stroke-width: 1.4; }
+      .usr { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .t { fill: #f1f5f9; font-size: 13px; font-weight: 700; }
+      .s { fill: #94a3b8; font-size: 11px; }
+      .y { fill: #fbbf24; } .r { fill: #f87171; } .c { fill: #7dd3fc; } .g { fill: #86efac; }
+      .step { fill: #fbbf24; } .stepn { fill: #0b0f1e; font-size: 11px; font-weight: 700; }
+      .a1 { stroke: #7dd3fc; stroke-width: 1.6; fill: none; marker-end: url(#mc); }
+      .a2 { stroke: #fbbf24; stroke-width: 1.6; fill: none; marker-end: url(#my); }
+      .a3 { stroke: #f87171; stroke-width: 1.6; fill: none; marker-end: url(#mr); stroke-dasharray: 6 4; }
+      .tkt { fill: #1a1708; stroke: #fbbf24; stroke-width: 1; }
+    </style>
+    <marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc"/></marker>
+    <marker id="my" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker>
+    <marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="30">TWO WEAK DEFAULTS, ONE CHAIN</text>
+
+  <rect class="usr" x="40" y="70" width="230" height="110" rx="6"/>
+  <text class="ui t" x="56" y="96">Any domain user</text>
+  <text class="ui s" x="56" y="116">on a workstation</text>
+  <text class="mono c" x="56" y="142">SpoolSample / printerbug.py</text>
+  <text class="mono c" x="56" y="160">target = DC, client = APP</text>
+
+  <rect class="dc" x="360" y="70" width="230" height="130" rx="6"/>
+  <text class="ui t" x="376" y="96">Domain controller</text>
+  <text class="ui s" x="376" y="116">Print Spooler running</text>
+  <text class="mono y" x="376" y="142">\pipe\spoolss</text>
+  <text class="mono y" x="376" y="160">opnum 65</text>
+  <text class="ui s" x="376" y="184">authenticates as DC01$</text>
+
+  <rect class="ud" x="660" y="70" width="240" height="190" rx="6"/>
+  <text class="ui t" x="676" y="96">Member server</text>
+  <text class="ui s" x="676" y="116">TRUSTED_FOR_DELEGATION</text>
+  <text class="mono r" x="676" y="134">userAccountControl 0x80000</text>
+  <text class="ui s" x="676" y="158">attacker is local admin</text>
+  <rect class="tkt" x="676" y="176" width="208" height="64" rx="4"/>
+  <text class="ui s" x="688" y="196">LSASS ticket cache</text>
+  <text class="mono y" x="688" y="216">TGT: DC01$@EXAMPLE.LOCAL</text>
+  <text class="mono r" x="688" y="232">forwardable, reusable</text>
+
+  <path class="a1" d="M270 120 L356 120"/>
+  <path class="a2" d="M590 140 L656 140"/>
+  <circle class="step" cx="312" cy="104" r="10"/><text class="ui stepn" x="308" y="108">1</text>
+  <circle class="step" cx="622" cy="124" r="10"/><text class="ui stepn" x="618" y="128">2</text>
+
+  <rect class="dc" x="360" y="320" width="230" height="120" rx="6"/>
+  <text class="ui t" x="376" y="346">Any DC</text>
+  <text class="ui s" x="376" y="366">replication request</text>
+  <text class="mono y" x="376" y="390">DS-Replication-Get-Changes-All</text>
+  <text class="ui s" x="376" y="414">every hash, including krbtgt</text>
+  <path class="a3" d="M720 262 L592 360"/>
+  <circle class="step" cx="672" cy="300" r="10"/><text class="ui stepn" x="668" y="304">3</text>
+
+  <text class="ui s" x="40" y="236">1  Coercion (T1187): the RPC call asks the DC's Spooler</text>
+  <text class="ui s" x="58" y="254">to notify a client the caller names.</text>
+  <text class="ui s" x="40" y="282">2  Kerberos to an unconstrained host: the DC's TGT</text>
+  <text class="ui s" x="58" y="300">travels with the request and is cached.</text>
+  <text class="ui s" x="40" y="328">3  Pass-the-ticket as DC01$, then DCSync.</text>
+  <text class="ui g" x="40" y="476" font-size="12">Close it: Spooler off on DCs · no unconstrained delegation outside DCs · Protected Users for admins</text>
+</svg>

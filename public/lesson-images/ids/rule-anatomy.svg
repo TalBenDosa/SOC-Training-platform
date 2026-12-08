@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="A Suricata rule split into action, header and options, with the options grouped into detection options and metadata options and callouts explaining each part">
+  <title>Anatomy of a Suricata rule: action, header, options</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .act { fill: #2a1208; stroke: #f97316; stroke-width: 1.4; }
+      .hdr { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.4; }
+      .det { fill: #10202c; stroke: #34d399; stroke-width: 1.4; }
+      .meta { fill: #1d1530; stroke: #f472b6; stroke-width: 1.4; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .lab { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; }
+      .o { fill: #fdba74; } .b { fill: #7dd3fc; } .g { fill: #86efac; } .p { fill: #f9a8d4; }
+      .val { fill: #e2e8f0; }
+      .note { fill: #94a3b8; font-size: 11px; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="32">ANATOMY OF A RULE: ACTION, HEADER, OPTIONS</text>
+
+  <rect class="act" x="24" y="52" width="90" height="70" rx="5"/>
+  <text class="ui lab o" x="36" y="72">ACTION</text>
+  <text class="mono o" x="36" y="102">alert</text>
+
+  <rect class="hdr" x="124" y="52" width="792" height="70" rx="5"/>
+  <text class="ui lab b" x="136" y="72">HEADER</text>
+  <text class="mono b" x="136" y="102">http   $HOME_NET any   -&gt;   $EXTERNAL_NET any</text>
+  <text class="ui note" x="580" y="80">protocol (or app protocol)</text>
+  <text class="ui note" x="580" y="96">source addr port, direction,</text>
+  <text class="ui note" x="580" y="112">destination addr port</text>
+
+  <rect class="det" x="24" y="140" width="892" height="170" rx="5"/>
+  <text class="ui lab g" x="36" y="162">OPTIONS · DETECTION (all must match)</text>
+  <text class="mono g" x="36" y="190">flow:established,to_server;</text>
+  <text class="ui note" x="400" y="190">which half of which connections</text>
+  <text class="mono g" x="36" y="216">http.method; content:"POST";</text>
+  <text class="ui note" x="400" y="216">sticky buffer, then the bytes to find in it</text>
+  <text class="mono g" x="36" y="242">http.uri; content:"/v3/check"; endswith;</text>
+  <text class="ui note" x="400" y="242">anchor: the URI must end here</text>
+  <text class="mono g" x="36" y="268">http.user_agent; content:"LKUpdater"; fast_pattern;</text>
+  <text class="ui note" x="400" y="268">rare string chosen for the first screening pass</text>
+  <text class="ui note" x="36" y="296">Each option ends with ; and the list sits inside ( ).</text>
+
+  <rect class="meta" x="24" y="328" width="892" height="130" rx="5"/>
+  <text class="ui lab p" x="36" y="350">OPTIONS · METADATA (who, what, which version)</text>
+  <text class="mono p" x="36" y="378">msg:"LK LOCAL Updater check from server segment";</text>
+  <text class="mono p" x="36" y="402">classtype:policy-violation;</text>
+  <text class="ui note" x="300" y="402">category and default priority</text>
+  <text class="mono p" x="36" y="426">sid:1000512; rev:1;</text>
+  <text class="ui note" x="300" y="426">local range 1000000 to 1999999; raise rev on every edit</text>
+  <text class="mono p" x="36" y="450">metadata:created_at 2026_11_20;</text>
+
+  <rect class="panel" x="24" y="472" width="892" height="36" rx="5"/>
+  <text class="ui note" x="36" y="495">Snort 3 uses the same three parts; it writes modifiers inside content (content:"x", nocase;) and adds service rules: alert http ( ... ).</text>
+</svg>

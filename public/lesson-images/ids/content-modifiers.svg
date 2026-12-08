@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 440" role="img" aria-label="Byte ruler under the payload LKAGENT/2.1 HELLO id=4471: depth and offset are measured from byte 0, distance and within from the end of the first match at byte 7, and HELLO is found at bytes 12 to 16">
+  <title>depth and offset count from the start; distance and within count from the last match</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .cell { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .m1 { fill: #10202c; stroke: #34d399; stroke-width: 1.2; }
+      .m2 { fill: #1d1530; stroke: #f472b6; stroke-width: 1.2; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+      .small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; fill: #64748b; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .val { fill: #e2e8f0; }
+      .g { fill: #86efac; } .p { fill: #f9a8d4; } .b { fill: #7dd3fc; } .o { fill: #fdba74; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .br { stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="440"/>
+  <text class="ui head" x="24" y="32">WHERE A CONTENT MAY MATCH</text>
+  <text class="ui note" x="24" y="54">Payload: LKAGENT/2.1 HELLO id=4471 (25 bytes, byte 0 is the L)</text>
+
+  <!-- 25 cells, 34px wide starting at x=60 -->
+  <g class="mono val">
+    <rect class="m1" x="60" y="170" width="238" height="40"/>
+    <rect class="cell" x="298" y="170" width="170" height="40"/>
+    <rect class="m2" x="468" y="170" width="170" height="40"/>
+    <rect class="cell" x="638" y="170" width="272" height="40"/>
+    <text x="71" y="195">L</text><text x="105" y="195">K</text><text x="139" y="195">A</text><text x="173" y="195">G</text><text x="207" y="195">E</text><text x="241" y="195">N</text><text x="275" y="195">T</text>
+    <text x="309" y="195">/</text><text x="343" y="195">2</text><text x="377" y="195">.</text><text x="411" y="195">1</text><text x="445" y="195">·</text>
+    <text x="479" y="195">H</text><text x="513" y="195">E</text><text x="547" y="195">L</text><text x="581" y="195">L</text><text x="615" y="195">O</text>
+    <text x="649" y="195">·</text><text x="683" y="195">i</text><text x="717" y="195">d</text><text x="751" y="195">=</text><text x="785" y="195">4</text><text x="819" y="195">4</text><text x="853" y="195">7</text><text x="887" y="195">1</text>
+  </g>
+  <text class="small" x="70" y="226">0</text><text class="small" x="275" y="226">6</text><text class="small" x="305" y="226">7</text><text class="small" x="474" y="226">12</text><text class="small" x="610" y="226">16</text><text class="small" x="644" y="226">17</text>
+
+  <path class="br b" d="M60 150 L60 140 L298 140 L298 150"/>
+  <text class="ui b" x="64" y="132" font-size="12">depth:7 (bytes 0 to 6), absolute</text>
+  <path class="br o" d="M468 110 L468 100 L638 100 L638 110"/>
+  <path class="br o" d="M60 110 L60 100 L468 100" stroke-dasharray="4 4"/>
+  <text class="ui o" x="64" y="92" font-size="12">offset:12; depth:5 would also find HELLO: start at byte 12, look 5 bytes</text>
+
+  <path class="br g" d="M298 240 L298 252 L298 252"/>
+  <path class="br p" d="M298 262 L298 272 L706 272 L706 262"/>
+  <text class="ui p" x="302" y="292" font-size="12">within:12 after the previous match: HELLO must end by byte 19</text>
+  <path class="br g" d="M298 310 L298 320 L910 320 L910 310"/>
+  <text class="ui g" x="302" y="340" font-size="12">distance:0: start looking right where LKAGENT ended (byte 7)</text>
+
+  <rect class="cell" x="24" y="362" width="892" height="62" rx="5"/>
+  <text class="mono g" x="40" y="386">content:"LKAGENT"; depth:7;  content:"HELLO"; distance:0; within:12;   → match</text>
+  <text class="mono o" x="40" y="408">content:"HELLO"; depth:10;  → no match: HELLO starts at byte 12</text>
+</svg>
