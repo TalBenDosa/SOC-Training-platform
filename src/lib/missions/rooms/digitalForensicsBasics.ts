@@ -108,7 +108,7 @@ export const DFIR_VERIFY: MissionTask = {
         },
       ],
       hint: "The failing item was copied to a share at the same courier hand-over where the other two were re-checked.",
-      where: "custody.csv rows for AAH-031-02; the timestamps in collection-log.txt.",
+      where: "custody.csv rows for the failing item; the timestamps in collection-log.txt.",
       worked: "Row 6: at the 09:30 hand-over to the lab, AAH-031-02 was copied to a network share for indexing and nobody re-checked it (rows 4 and 5, the same courier run, were checked). The log shows triage at 14:02 before memory at 14:31, against the order of volatility. Record both; findings from the triage zip need support from the verified images.",
       debrief: "Integrity is checked at every hand-over, not once. The break here is a copy to an indexing share: an indexer that opens a zip can rewrite it. The order problem is separate and also goes in the report: running a collection tool first loads it into memory and changes the very state the memory image was meant to preserve.",
     },

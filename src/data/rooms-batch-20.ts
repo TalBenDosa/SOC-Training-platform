@@ -26,6 +26,7 @@ import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { ENC_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 import { ENC_DECODE_MISSION } from "@/lib/missions/rooms/encodingEncryptionHashing";
+import { TIME_FIVE_CLOCKS } from "@/lib/missions/rooms/timestampsAndTimelines";
 
 // =============================================================================
 // ROOM 1: encoding-encryption-hashing
@@ -603,15 +604,6 @@ const timelineRoom: Room = {
       xp: 20,
     },
     {
-      type: "flag",
-      id: "time-f1",
-      prompt:
-        "A raw event field shows event_time: 1770000000000. Using the digit-count rule from Reading 1, is this Unix epoch time in seconds or milliseconds? Answer with one word.",
-      answer: "milliseconds",
-      hint: "Count the digits before deciding. A current epoch-in-seconds value has 10 digits.",
-      xp: 20,
-    },
-    {
       type: "reading",
       id: "time-r3",
       heading: "Clock Skew, NTP, and Why Your Three Sources Disagree",
@@ -619,7 +611,7 @@ const timelineRoom: Room = {
         `Even once every timestamp is correctly converted to UTC, you'll still routinely find that a firewall, a Domain Controller, and an EDR agent each report a slightly different time for what should be the same real-world moment. That's not a format problem. It's clock skew, and it's normal, expected, and needs to be actively accounted for rather than assumed away.\n\n` +
         `**What clock skew actually is.** Every computer keeps its own internal clock, running off its own hardware, and left alone, hardware clocks drift, some faster and some slower, by anywhere from a few seconds to several minutes over time. A firewall appliance that's been running for months without a sync might be three minutes fast; an EDR agent on a laptop that was recently offline might be two minutes slow. Neither device is malfunctioning in any dramatic sense. This is just what unmanaged clocks do.\n\n` +
         `**NTP (Network Time Protocol)** is the standard fix: devices periodically check in with a trusted time server and adjust their own clock to match, keeping drift down to a fraction of a second under normal conditions. A well-run environment has NTP properly configured and monitored on every device that produces security-relevant logs, precisely because timeline accuracy depends on it. When you're investigating and something's clock looks off by more than a trivial amount, checking that device's NTP sync status is a genuinely useful diagnostic step. It tells you whether you're looking at a real timing anomaly or just an unsynced clock.\n\n` +
-        `**Why "A happened before B" needs real care across sources.** If a Domain Controller logs a logon at 13:58:47 UTC and a firewall, three minutes fast, logs an outbound connection from that same host at 14:02:10 by its own clock, the connection did not actually happen 3 minutes and 23 seconds after the logon; once you correct for the firewall's known 3-minute skew, it's closer to 23 seconds after. Ordering events strictly by their raw, uncorrected timestamps across multiple sources, without ever checking each source's clock health, is exactly how an analyst gets a sequence of events backward, sometimes badly enough to draw the wrong conclusion about what caused what.`,
+        `**Why "A happened before B" needs real care across sources.** If a Domain Controller logs a logon at 13:58:47 UTC and a firewall, three minutes fast, logs an outbound connection from that same host at 14:02:10 by its own clock, the connection did not actually happen 3 minutes and 23 seconds after the logon; once you correct for the firewall's known 3-minute skew, it's closer to 23 seconds after. Ordering events strictly by their raw, uncorrected timestamps across multiple sources, without ever checking each source's clock health, is exactly how an analyst gets a sequence of events backward, sometimes badly enough to draw the wrong conclusion about what caused what.\n\n**Measuring the skew.** The device usually tells you its own offset. On Linux, \`chronyc tracking\` prints a line such as \"System time : 150.000000000 seconds slow of NTP time\"; on Windows, \`w32tm /query /status\` and \`w32tm /stripchart\` show the source and offset. A clock that is slow wrote times that are too early, so you ADD the offset to its timestamps; a clock that is fast wrote times that are too late, so you SUBTRACT it. Record the measured offset and when you measured it in the case notes, next to every event you corrected.`,
       diagram:
         "flowchart TB\n" +
         "  subgraph BEFORE[\"Before normalization: each source's own uncorrected clock\"]\n" +
@@ -664,23 +656,9 @@ const timelineRoom: Room = {
         "  B -->|\"response time\"| C[\"Containment\"]",
       diagramCaption: "Dwell time: the gap between compromise and detection",
     },
-    {
-      type: "question",
-      id: "time-q2",
-      question:
-        "During an investigation, three alerts land in your queue in this order: (1) a data-exfiltration alert from DLP, (2) a phishing-click alert from the email gateway, (3) a suspicious-process alert from EDR. After normalizing all three underlying events to UTC, the process execution actually occurred first, the phishing click second, and the exfiltration third. What does this discrepancy illustrate, and what should you do with it?",
-      options: [
-        "Alert arrival order is not event order. Tools differ in detection latency, so build the timeline and dwell time from each event's normalized timestamp",
-        "One tool has a skewed system clock. Resync it with NTP before trusting any of its alerts in the timeline",
-        "Queue order is authoritative, since the SIEM stamped each alert on ingestion and ingestion time is the most consistent clock available",
-        "One log source was tampered with: normalized timestamps should match arrival order, so a mismatch implies an altered event time",
-        "The tools map severity inconsistently: same-severity alerts always arrive in event order, so the mismatch points to a severity-mapping fault",
-      ],
-      answer: 0,
-      explanation:
-        "This is exactly the point of Reading 4: alert arrival order reflects each tool's own detection pipeline and latency, not the true sequence of events, which is why the timeline has to be built from normalized timestamps rather than queue order. It doesn't imply a clock problem on its own (detection latency alone fully explains it), the queue order is not more authoritative than the underlying timestamps, mismatched order between detection and occurrence is completely normal rather than a sign of log tampering, and logging levels have no bearing on alert arrival order at all.",
-      xp: 20,
-    },
+
+    // Rule 1 production task: normalize five clocks into one timeline (replaces time-q2, time-o1 and time-f1).
+    TIME_FIVE_CLOCKS,
     {
       type: "log_analysis",
       id: "time-la1",
@@ -767,24 +745,6 @@ const timelineRoom: Room = {
       explanation:
         "Each pairing comes directly from Readings 1, 3, and 5: recognizing an epoch's unit by digit count, treating a missing year as something to corroborate rather than assume, checking NTP status before trusting an apparent gap between sources, reading a cleared audit log as a meaningful signal rather than noise, building in UTC specifically to avoid DST ambiguity, and recognizing genuinely duplicate observations of one real event instead of double-counting them.",
       xp: 40,
-    },
-    {
-      type: "ordering",
-      id: "time-o1",
-      heading: "Order the Steps for Building a Reliable Multi-Source Timeline",
-      instructions: "Arrange these steps in the order an analyst should actually perform them when reconstructing an incident from multiple log sources.",
-      items: [
-        { id: "step-pull", text: "Pull the raw events from every relevant source: EDR, firewall, Domain Controller, VPN, and any others in scope" },
-        { id: "step-ntp", text: "Check the clock-sync (NTP) status of each source system" },
-        { id: "step-normalize", text: "Normalize every timestamp to a single shared timezone. UTC is the house standard" },
-        { id: "step-sort", text: "Sort all events strictly by their normalized timestamp, not by which alert fired or was reviewed first" },
-        { id: "step-gaps", text: "Flag any suspicious gaps in the timeline, especially ones bordering a log-clearing event such as 1102" },
-        { id: "step-narrative", text: "Reconstruct the narrative and calculate dwell time between first compromise and first detection" },
-      ],
-      correct_order: ["step-pull", "step-ntp", "step-normalize", "step-sort", "step-gaps", "step-narrative"],
-      explanation:
-        "This mirrors Readings 3 and 4 directly: gather everything first, check each source's clock health before trusting its timestamps, normalize to one zone, sort by actual (not detected) time, watch specifically for gaps that might represent deliberate log tampering, and only then build the narrative, which is exactly where an honest dwell-time figure comes from.",
-      xp: 35,
     },
     {
       type: "analyst_choice",
