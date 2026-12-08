@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import type { Ev, RosterMember } from "@/lib/team/types";
 import { BONUS_HELD, buildDetailedReport, fmtClock, scenarioOverview, type ScenarioSetup, type Outcome, type AttackDetail, type PlayerDetail, type SlaSummary } from "@/lib/team/report/detailedReport";
 import { ROLE_LABEL } from "./shared";
+import { killChainCells, killChainPhase, type KillChainPhase } from "@/lib/team/report/killChain";
 
 const OUTCOME: Record<Outcome, [string, string]> = {
   right: ["right", "border-neon-green/40 bg-neon-green/10 text-neon-green"],
@@ -52,15 +53,33 @@ function Section({ id, icon, title, sub, children }: { id: string; icon: React.R
   );
 }
 
-/** The attack's steps in order, each once, and whether the team found it. */
-/** One cell per step, green found / amber missed: the whole attack at a glance (wider cells for grouped runs). */
-function StepStrip({ findings }: { findings: AttackDetail["findings"] }) {
+const PHASE_SHORT: Record<KillChainPhase, string> = {
+  "Reconnaissance": "Recon", "Weaponization": "Weaponize", "Delivery": "Delivery", "Exploitation": "Exploit",
+  "Installation": "Install", "Command & Control": "C2", "Actions on Objectives": "Actions",
+};
+
+/**
+ * The attack on the Cyber Kill Chain (Tal, 2026-12-08): seven phases, left to right. Grey = the attack
+ * had no step there, amber = it did and the team missed it, green = the team found it; the phase where
+ * the team first caught the attack carries a ring and "caught".
+ */
+function KillChainStrip({ findings }: { findings: AttackDetail["findings"] }) {
+  const { cells, caughtAt } = killChainCells(findings);
   return (
-    <div className="flex h-2.5 min-w-0 flex-1 gap-[3px]" role="img" aria-label={`${findings.filter(f => f.found).length} of ${findings.length} steps found`}>
-      {findings.map((f, i) => (
-        <span key={i} title={`${f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}: ${f.label}${f.n > 1 ? ` (x${f.n})` : ""}`}
-          className={`h-full rounded-sm ${f.found ? "bg-neon-green/80" : "bg-neon-amber/60"}`} style={{ flexGrow: Math.min(3, f.n > 1 ? 2 : 1), flexBasis: 0 }} />
-      ))}
+    <div className="min-w-0 flex-1" role="img" aria-label={caughtAt ? `Caught at ${caughtAt} on the Cyber Kill Chain` : "Not caught at any kill chain phase"}>
+      <div className="flex h-2.5 gap-[3px]">
+        {cells.map(c => (
+          <span key={c.phase} title={c.steps === 0 ? `${c.phase}: no step in this attack` : `${c.phase}: ${c.found} of ${c.steps} step${c.steps === 1 ? "" : "s"} found${c.firstFoundS != null ? `, first at ${fmtClock(c.firstFoundS)}` : ""}`}
+            className={`h-full flex-1 rounded-sm ${c.steps === 0 ? "bg-slate-700/40" : c.found ? "bg-neon-green/80" : "bg-neon-amber/60"} ${c.phase === caughtAt ? "ring-2 ring-neon-green ring-offset-1 ring-offset-bg-panel" : ""}`} />
+        ))}
+      </div>
+      <div className="mt-1 flex gap-[3px]">
+        {cells.map(c => (
+          <span key={c.phase} className={`flex-1 truncate text-center text-[9.5px] leading-tight ${c.phase === caughtAt ? "font-bold text-neon-green" : c.steps === 0 ? "text-slate-600" : "text-slate-400"}`}>
+            {PHASE_SHORT[c.phase]}{c.phase === caughtAt && <span className="block text-[9px] uppercase tracking-wider">caught</span>}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }
@@ -77,7 +96,7 @@ function StepList({ findings }: { findings: AttackDetail["findings"] }) {
           <li key={i} className="flex gap-2">
             <span className={`w-20 shrink-0 whitespace-nowrap font-semibold ${f.found ? "text-neon-green" : "text-neon-amber"}`}>{f.found ? `Found ${fmtClock(f.foundS)}` : "Missed"}</span>
             <span className="min-w-0 flex-1 leading-snug">
-              {f.stage && <span className="text-slate-500">{f.stage} · </span>}<bdi className="text-slate-200">{f.label}</bdi>
+              {killChainPhase(f.stage) && <span className="text-slate-500" title={`ATT&CK: ${f.stage}`}>{killChainPhase(f.stage)} · </span>}<bdi className="text-slate-200">{f.label}</bdi>
               {f.n > 1 && <span className="ms-1.5 rounded bg-bg-elevated px-1 font-mono text-[10px] text-slate-400">{f.n} logs{f.actedN ? `, ${f.actedN} acted on` : ""}</span>}
             </span>
           </li>
@@ -132,13 +151,19 @@ function AttackCard({ a }: { a: AttackDetail }) {
         <span>respond <span className="font-mono text-slate-200">{a.respondS != null ? fmtClock(a.respondS) : "-"}</span><SlaTag state={a.respondSla} /></span>
         {a.isolated.length > 0 && <span>isolated <bdi className="font-mono text-neon-green">{a.isolated.join(", ")}</bdi></span>}
       </p>
-      {a.findings.length > 0 && (
-        <div className="mt-2.5 flex items-center gap-3">
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-500">Steps</span>
-          <StepStrip findings={a.findings} />
-          <span className={`shrink-0 font-mono text-xs ${found === a.findings.length ? "text-neon-green" : "text-slate-300"}`}>{found} of {a.findings.length} found</span>
-        </div>
-      )}
+      {a.findings.length > 0 && (() => {
+        const { caughtAt } = killChainCells(a.findings);
+        return (
+          <div className="mt-2.5 flex items-start gap-3">
+            <span className="shrink-0 pt-px text-[11px] font-bold uppercase tracking-wider text-slate-500">Kill chain</span>
+            <KillChainStrip findings={a.findings} />
+            <span className="shrink-0 text-right text-xs leading-tight">
+              {caughtAt ? <span className="font-semibold text-neon-green">Caught at {caughtAt}</span> : <span className="font-semibold text-severity-high">Not caught</span>}
+              <span className={`block font-mono text-[11px] ${found === a.findings.length ? "text-neon-green" : "text-slate-400"}`}>{found} of {a.findings.length} steps found</span>
+            </span>
+          </div>
+        );
+      })()}
       {earliest && (
         <p className="mt-2 text-xs leading-snug">
           <span className="font-semibold text-neon-amber">{firstFound < 0 ? "First sign, missed" : "Earlier sign, missed"} ({fmtClock(earliest.tS)}):</span>{" "}
