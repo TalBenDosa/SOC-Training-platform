@@ -40,6 +40,11 @@ const secretsManagerAbuseEvent: TelemetryEvent = {
   description:
     "An AssumedRole identity belonging to a Lambda execution role called Secrets Manager GetSecretValue against a secret ARN it has no prior access history with, from a source IP address outside AWS's own network ranges.",
   raw: {
+    "aws.cloudtrail.eventVersion": "1.11",
+    "aws.cloudtrail.eventTime": "2026-07-14T03:41:07Z",
+    "aws.cloudtrail.eventID": "c84f1e27-5d3a-4b9e-a6f2-0e7d3c91b548",
+    "aws.cloudtrail.eventCategory": "Management",
+    "aws.cloudtrail.recipientAccountId": "719044852201",
     "aws.cloudtrail.eventName": "GetSecretValue",
     "aws.cloudtrail.eventSource": "secretsmanager.amazonaws.com",
     "aws.cloudtrail.awsRegion": "eu-west-1",
@@ -47,6 +52,8 @@ const secretsManagerAbuseEvent: TelemetryEvent = {
     "aws.cloudtrail.userIdentity.arn": "arn:aws:sts::719044852201:assumed-role/lambda-report-generator/brightloop-report-generator",
     "aws.cloudtrail.userIdentity.accountId": "719044852201",
     "aws.cloudtrail.userIdentity.principalId": "AROA3K9QW7XB2MZTL4HDE:brightloop-report-generator",
+    "aws.cloudtrail.userIdentity.sessionContext.sessionIssuer.type": "Role",
+    "aws.cloudtrail.userIdentity.sessionContext.sessionIssuer.arn": "arn:aws:iam::719044852201:role/lambda-report-generator",
     "aws.cloudtrail.sourceIPAddress": "203.0.113.203",
     "aws.cloudtrail.userAgent": "aws-cli/2.15.10 Python/3.11.6 Linux/6.1.0",
     "aws.cloudtrail.requestParameters.secretId": "arn:aws:secretsmanager:eu-west-1:719044852201:secret:prod/finance-db/creds-Ab3xQ9",
@@ -55,8 +62,6 @@ const secretsManagerAbuseEvent: TelemetryEvent = {
     "aws.cloudtrail.eventType": "AwsApiCall",
     "aws.cloudtrail.managementEvent": true,
     "aws.cloudtrail.readOnly": true,
-    "cloud.account.id": "719044852201",
-    "cloud.region": "eu-west-1",
   },
 };
 
@@ -112,6 +117,11 @@ const rotationJobEvent: TelemetryEvent = {
   description:
     "The secrets-rotation-lambda role called Secrets Manager BatchGetSecretValue with a tag filter. One call returns at most 20 secrets, so the caller paged through 42 secrets in three requests; this record is the first.",
   raw: {
+    "aws.cloudtrail.eventVersion": "1.11",
+    "aws.cloudtrail.eventTime": "2026-07-09T03:00:12Z",
+    "aws.cloudtrail.eventID": "5e2b9d70-8c14-4f63-b3a5-91d7e0c4a2f6",
+    "aws.cloudtrail.eventCategory": "Management",
+    "aws.cloudtrail.recipientAccountId": "719044852201",
     "aws.cloudtrail.eventName": "BatchGetSecretValue",
     "aws.cloudtrail.eventSource": "secretsmanager.amazonaws.com",
     "aws.cloudtrail.awsRegion": "eu-west-1",
@@ -119,6 +129,8 @@ const rotationJobEvent: TelemetryEvent = {
     "aws.cloudtrail.userIdentity.arn": "arn:aws:sts::719044852201:assumed-role/secrets-rotation-lambda/brightloop-secrets-rotation",
     "aws.cloudtrail.userIdentity.accountId": "719044852201",
     "aws.cloudtrail.userIdentity.principalId": "AROA6TN2VH8RQ4KXW9JCM:brightloop-secrets-rotation",
+    "aws.cloudtrail.userIdentity.sessionContext.sessionIssuer.type": "Role",
+    "aws.cloudtrail.userIdentity.sessionContext.sessionIssuer.arn": "arn:aws:iam::719044852201:role/secrets-rotation-lambda",
     "aws.cloudtrail.sourceIPAddress": "10.44.2.17",
     "aws.cloudtrail.vpcEndpointId": "vpce-0a4c9e1b7d2f36581",
     "aws.cloudtrail.userAgent": "Boto3/1.34.0 Python/3.12.1 Linux/6.1.0 exec-env/AWS_Lambda_python3.12",
@@ -128,8 +140,6 @@ const rotationJobEvent: TelemetryEvent = {
     "aws.cloudtrail.eventType": "AwsApiCall",
     "aws.cloudtrail.managementEvent": true,
     "aws.cloudtrail.readOnly": true,
-    "cloud.account.id": "719044852201",
-    "cloud.region": "eu-west-1",
   },
 };
 
@@ -138,7 +148,7 @@ export const roomsBatch43 = [
     id: "unsecured-credentials-practice",
     title: "Unsecured Credentials & Credential Stores",
     description:
-      "The theory lesson 'Where Credentials Hide' taught you where secrets end up exposed without anyone actively dumping them: files, private keys, OS password stores, cloud secrets managers, and NTDS.dit's file-access telemetry. This room makes you find and interpret them from real artifacts: a GPP cpassword decrypt, a CloudTrail GetSecretValue burst, a Windows Event 4663 record with a Volume Shadow Copy device path, and the hardest professional skill in this whole domain, telling a compromised identity's secrets-manager sweep apart from a legitimate rotation job's own scheduled burst.",
+      "The theory lesson 'Where Credentials Hide' taught you where secrets end up exposed without anyone actively dumping them: files, private keys, OS password stores, cloud secrets managers, and NTDS.dit's file-access telemetry. This room makes you find and interpret them from real artifacts: a GPP cpassword question about what MS14-025 did and did not fix, a CloudTrail GetSecretValue burst, a Windows Event 4663 record with a Volume Shadow Copy device path, and the hardest professional skill in this whole domain, telling a compromised identity's secrets-manager sweep apart from a legitimate rotation job's own scheduled burst.",
     difficulty: "advanced",
     category: "Threat Detection",
     estimatedMinutes: 65,
@@ -248,7 +258,7 @@ export const roomsBatch43 = [
         ],
         answer: 1,
         explanation:
-          "The PEM header format is a fixed, standardized marker specific to private-key material -- public certificates and CSRs use different BEGIN CERTIFICATE / BEGIN CERTIFICATE REQUEST headers -- so a match is a rare, high-confidence signal rather than noise. It says nothing about who created the file (legitimate developers generate real keys constantly) and nothing about whether the key was ever actually used to authenticate -- the header exists from the moment the key is generated. It only confirms key-shaped content is present in the upload: sample keys in documentation and test fixtures carry the same header, so you still check whether the key is real.",
+          "The PEM header format is a fixed, standardized marker specific to private-key material. Public certificates and CSRs use different BEGIN CERTIFICATE / BEGIN CERTIFICATE REQUEST headers, so a match is a rare, high-confidence signal rather than noise. It says nothing about who created the file (legitimate developers generate real keys constantly) and nothing about whether the key was ever actually used to authenticate: the header exists from the moment the key is generated. It only confirms key-shaped content is present in the upload: sample keys in documentation and test fixtures carry the same header, so you still check whether the key is real.",
         xp: 25,
       },
       {
@@ -368,7 +378,7 @@ export const roomsBatch43 = [
         id: "uc-ac1",
         heading: "Verdict: 42 Secrets Read at 03:00",
         scenario:
-          "BrightLoop's change management system shows an open, approved change ticket (CHG-4471) authorizing the 'secrets-rotation-lambda' role to run an automated secrets rotation every night at 03:00 UTC. Review the CloudTrail record below and decide whether it matches that authorized job or is an attacker reusing the same shape: check the identity, source, call, and timing against the ticket yourself.",
+          "BrightLoop's change management system shows an open, approved change ticket (CHG-4471) authorizing the 'secrets-rotation-lambda' role to run an automated secrets rotation every night at 03:00 UTC. Review the CloudTrail record below and decide whether it matches that authorized job or is an attacker reusing the same shape: check the identity, source, call, and timing against the ticket yourself. The same role's next 84 records in the following six minutes are PutSecretValue and UpdateSecretVersionStage calls against the same 42 secret ARNs.",
         event: rotationJobEvent,
         correct_verdict: "benign_true_positive",
         explanation:
@@ -406,7 +416,7 @@ export const roomsBatch43 = [
         ],
         answer: 0,
         explanation:
-          "AD replication operates through the DRSUAPI protocol between the AD DS processes themselves. The AD DS process (lsass.exe) opened ntds.dit at startup and keeps that handle for the life of the service, serving replication from it, so no new open of the file occurs and nothing is there for 4663 to audit, regardless of whether SACL auditing is enabled. Replication does not route through VSS snapshots, Windows does not exempt SYSTEM or non-interactive sessions from 4663 when a SACL matches, and 4663 auditing can be enabled on any system including Domain Controllers -- it simply is not on by default anywhere.",
+          "AD replication operates through the DRSUAPI protocol between the AD DS processes themselves. The AD DS process (lsass.exe) opened ntds.dit at startup and keeps that handle for the life of the service, serving replication from it, so no new open of the file occurs and nothing is there for 4663 to audit, regardless of whether SACL auditing is enabled. Replication does not route through VSS snapshots, Windows does not exempt SYSTEM or non-interactive sessions from 4663 when a SACL matches, and 4663 auditing can be enabled on any system including Domain Controllers: it simply is not on by default anywhere.",
         xp: 25,
       },
       {

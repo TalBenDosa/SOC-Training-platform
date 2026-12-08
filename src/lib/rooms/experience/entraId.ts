@@ -266,13 +266,13 @@ export const ENTRA_ID: RoomExperience = {
         attacker: "An intruder with a list of guide email addresses",
         moves: [
           { id: "m1", move: "Tries old mail clients that can't do MFA", detail: "IMAP, with a password from a breach.", counter: "legacy", hint: "This route skips the second factor altogether. Close the route.", why: "Legacy clients can't be asked for MFA, so blocking legacy authentication closes that door." },
-          { id: "m2", move: "Uses leaked credentials on a real account", detail: "The pair turned up on a paste site.", counter: "reset", hint: "The risk belongs to the user, not to one sign-in.", why: "High user risk is what the password-reset remediation is for: leaked credentials make the password itself the problem." },
-          { id: "m3", move: "Replays a stolen access token", detail: "MFA already happened, when the token was issued.", counter: "fido", hint: "Which of your cards keeps the credential from being phished in the first place?", why: "Phishing-resistant sign-in keeps the token from being stolen by a fake page, because the key won't answer for the wrong site. A new MFA prompt wouldn't appear at all." },
+          { id: "m2", move: "Uses leaked credentials on a real account", detail: "The pair turned up on a paste site.", counter: "reset", hint: "The risk belongs to the user, not to one sign-in.", why: "High user risk is what risk remediation is for: a secure password change after MFA, because leaked credentials make the password itself the problem." },
+          { id: "m3", move: "Phishes a session token through a fake sign-in page", detail: "An attacker-in-the-middle proxy relays the sign-in and keeps the cookie.", counter: "fido", hint: "Which of your cards keeps the credential from being phished in the first place?", why: "Phishing-resistant sign-in keeps the token from being stolen by a fake page, because the key won't answer for the wrong site. A new MFA prompt wouldn't appear at all." },
           { id: "m4", move: "Waits for a helpdesk admin's account", detail: "Global Administrator assigned permanently, since 2022.", counter: "pim", hint: "The danger is that the role is always on.", why: "If the role isn't active, taking the account doesn't hand over the role. That's what removing standing privilege means." },
         ],
         cards: [
           { id: "legacy", name: "Block legacy authentication", effect: "Denies clients that can't do MFA" },
-          { id: "reset", name: "User-risk policy", effect: "Forces a password reset at high user risk" },
+          { id: "reset", name: "User-risk Conditional Access", effect: "Requires risk remediation (secure password change) at high user risk" },
           { id: "fido", name: "Phishing-resistant MFA", effect: "FIDO2 keys for every guide" },
           { id: "pim", name: "PIM", effect: "Roles active only on request" },
           { id: "sms", name: "SMS codes", effect: "One-time code by text" },

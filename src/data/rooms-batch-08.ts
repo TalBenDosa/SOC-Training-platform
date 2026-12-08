@@ -36,7 +36,7 @@ const threatIntelligence = {
       heading: "What Is Cyber Threat Intelligence, And Why Is 'Intelligence' Different From 'Information'?",
       content: `Every day your company's firewall blocks thousands of connections, your antivirus scans millions of files, and your SIEM generates hundreds of alerts. All of that is **information**: raw facts sitting in a database. By itself, raw information is not very useful. You cannot act on "connection blocked from 198.51.100.45" unless you know: *Who owns that IP? Is it linked to a known attacker? Which companies have they targeted? What do they do after they get in?*
 
-When you take raw information, apply **analysis**, add **context**, and produce something an analyst can act on: that is **intelligence**. The difference is the same as the difference between a weather sensor reading "wind speed: 120 km/h" and a meteorologist telling you "Hurricane Helene will make landfall in Miami on Thursday. Evacuate coastal zones now." The sensor gives information. The meteorologist gives intelligence.
+When you take raw information, apply **analysis**, add **context**, and produce something an analyst can act on: that is **intelligence**. The difference is the same as the difference between a weather sensor reading "wind speed: 120 km/h" and a meteorologist telling you "A Category 4 hurricane will make landfall on our coast on Thursday. Evacuate coastal zones now." The sensor gives information. The meteorologist gives intelligence.
 
 **Cyber Threat Intelligence (CTI)** is the discipline of collecting information about attackers (who they are, what tools they use, who they target, and how they behave) and turning it into actionable guidance that helps defenders make better decisions.
 
@@ -71,7 +71,9 @@ Intelligence is not a one-time lookup. It is a continuous cycle:
 - **Dissemination**: Deliver intelligence to the right audience in the right format (executive brief vs. SIEM rule)
 - **Feedback**: Consumers of intelligence tell producers whether it was useful, this improves future collection
 
-Think of it like a restaurant kitchen: ingredients (raw data) → prep cook (processing) → head chef (analysis) → waiter (dissemination) → customer feedback → chef adjusts the menu.`,
+Think of it like a restaurant kitchen: ingredients (raw data) → prep cook (processing) → head chef (analysis) → waiter (dissemination) → customer feedback → chef adjusts the menu.
+
+**The Diamond Model** is a simple way to organize what analysis finds about one intrusion event. Every event has four corners: the **Adversary** (who did it), the **Capability** (the malware, exploit or tool they used), the **Infrastructure** (the domains, servers and accounts that delivered it and talk back) and the **Victim** (who or what was hit). A corner you cannot fill yet is a finding of its own: it tells you what to collect next.`,
       checkpoint: {
         question: "After a month of use, the detection team tells the CTI team: “half the IPs in your feed were already dead when they reached our SIEM, send fewer, fresher ones.” Which phase of the intelligence lifecycle is this message?",
         options: [
@@ -162,7 +164,7 @@ The same threat actor often has different names from different security companie
 
 **Commercial Feeds**:
 - **Recorded Future**: Real-time threat intelligence platform with dark web monitoring
-- **Mandiant Advantage**: Campaign tracking, malware analysis, vulnerability intelligence
+- **Google Threat Intelligence** (formerly Mandiant Advantage): Campaign tracking, malware analysis, vulnerability intelligence
 - **CrowdStrike Intelligence**: Adversary intelligence focused on APT tracking
 
 **STIX/TAXII** are the standard formats for sharing CTI:
@@ -312,7 +314,7 @@ This is called the **detect → learn → improve** loop, and CTI is the fuel th
       type: "log_analysis" as const,
       id: "threat-intel-la1",
       heading: "IOC Hit: CISA Automated Indicator Sharing (AIS) Feed Match",
-      context: "You are a Tier-1 SOC analyst. The SIEM (Microsoft Sentinel) has fired a Priority-1 alert at 09:47 UTC: its threat-intelligence analytics rule matched a firewall record against an indicator imported from CISA's Automated Indicator Sharing (AIS) feed, and the rule copies the indicator's details into the alert as custom details. You also pulled the firewall records for the same flow: the sessions were allowed, they recur roughly every 5 minutes since 09:12 UTC, and more bytes left CORP-DC01 than came back. The matched event is below. Your job is to understand what happened and determine the correct response.",
+      context: "You are a Tier-1 SOC analyst. The SIEM (Microsoft Sentinel) has fired a Priority-1 alert at 09:47 UTC: its threat-intelligence analytics rule matched a firewall record against an indicator imported from CISA's Automated Indicator Sharing (AIS) feed, and the rule copies the indicator's details into the alert as custom details. You also pulled the firewall records for the same flow: the sessions were allowed, they recur roughly every 5 minutes since 09:12 UTC, and more bytes left CORP-DC01 than came back. The matched event is below (Sentinel keeps the custom details in one ExtendedProperties JSON column; they are shown flattened here). Your job is to understand what happened and determine the correct response.",
       event: {
         id: "evt-ti-001",
         ts: "2025-06-24T09:47:13Z",
@@ -436,7 +438,7 @@ OSINT sources include:
 SOC analysts use OSINT primarily for three purposes:
 
 **1. IOC Enrichment**
-When an alert fires, OSINT tools let you instantly look up unknown IPs, domains, or file hashes to determine if they are known malicious. This takes a vague alert like "connection to unknown external IP" and turns it into "connection to a Tor exit node associated with the Lazarus Group."
+When an alert fires, OSINT tools let you instantly look up unknown IPs, domains, or file hashes to determine if they are known malicious. This takes a vague alert like "connection to unknown external IP" and turns it into "connection to a server listed as Lazarus Group command-and-control in two threat feeds."
 
 **2. Threat Actor Research**
 When you are investigating a targeted attack, OSINT lets you research the attacker's infrastructure. If you identify one malicious domain, OSINT can reveal 30 related domains hosted on the same server, giving you a much fuller picture of the attack and enabling you to block all of them proactively.
@@ -490,7 +492,7 @@ Think of it like a map of every "open door" on the internet. If a company accide
 - Identify attacker infrastructure: Find other IPs with the same TLS certificate, same banner text, or same open port combination. These are likely part of the same attacker-controlled network
 - Pivot from one IOC to many: If you know one C2 IP, Shodan can reveal 20 more on the same ASN
 
-Key Shodan fields: \`org\` (organization/ISP), \`asn\`, \`os\` (operating system detected), \`ssl.cert.subject.cn\` (certificate common name), \`port\`, \`hostnames\`, \`tags\`.
+Key Shodan fields: \`org\` (organization/ISP), \`asn\`, \`os\` (operating system detected), \`ssl.cert.subject.CN\` in the record (certificate common name; search it with the filter \`ssl.cert.subject.cn:\`), \`port\`, \`hostnames\`, \`tags\`.
 
 Shodan also labels some results with \`tags\`, and the \`tor\` tag means the service is a Tor relay. Tor is a volunteer-run network that hides where traffic comes from by passing it through a chain of servers called relays. Onion services, the hidden .onion sites, are a different thing: they can be reached only through the Tor network, not at a public address over ordinary HTTPS. A corporate laptop rarely has a business reason to contact a relay, so that contact suggests someone or something is deliberately hiding traffic.
 
@@ -524,7 +526,7 @@ Tools: \`whois\` command on Linux, \`who.is\`, \`domaintools.com\`.
 
 **DNSDumpster: Passive DNS Intelligence**
 
-DNSDumpster shows all DNS records associated with a domain: A records (IPs), MX records (mail servers), TXT records, subdomains. You can map an attacker's entire domain infrastructure without ever connecting to their servers.
+DNSDumpster shows the DNS records and subdomains its data sources have found for a domain: A records (IPs), MX records (mail servers), TXT records, subdomains. You can map an attacker's entire domain infrastructure without ever connecting to their servers.
 
 ---
 
@@ -680,14 +682,13 @@ Only after exhausting passive research would an analyst consider any active step
       event: {
         id: "evt-osint-001",
         ts: "2025-06-24T11:23:44Z",
-        source: "firewall",
-        event_type: "net_connection",
+        source: "threat_intel",
+        event_type: "threat_intel_match",
         severity: "high",
         hostname: "LAPTOP-JSMITH",
         src_ip: "10.0.1.55",
         dst_ip: "198.51.100.47",
         description: "Shodan host record for 198.51.100.47, the destination of an outbound HTTPS session from LAPTOP-JSMITH",
-        mitre_technique: "T1090.003",
         vendor: "Shodan",
         // Shodan host lookup (an OSINT record, not a log line): host-level keys plus the port 443
         // banner's TLS certificate subject. The firewall facts are in the context.
@@ -737,7 +738,7 @@ Only after exhausting passive research would an analyst consider any active step
     {
       type: "flag" as const,
       id: "osint-flag1",
-      prompt: `You want to run a certificate pivot on the server in the log above, searching Censys for other servers that present the same TLS certificate name. Find the certificate in the Shodan host record and enter the domain you would search for, without the "*." wildcard.`,
+      prompt: `You want to run a certificate pivot on the server in the log above, searching Censys for other servers that present the same TLS certificate name. Real relays usually present random certificate names, so in the field this pivot often finds nothing; practice it on this record anyway. Find the certificate in the Shodan host record and enter the domain you would search for, without the "*." wildcard.`,
       answer: "onion-router.example",
       hint: "Only one field in the record describes the server's TLS certificate: the common name (CN) of the certificate subject on port 443.",
       xp: 60,
@@ -810,7 +811,7 @@ With a good IR process:
 
 **The SANS PICERL Framework**
 
-The SANS Institute's 6-phase framework, known by the acronym **PICERL**, is the most widely used operational IR model:
+The SANS Institute's 6-phase framework, known by the acronym **PICERL**, is one of the most widely used operational IR models:
 
 **P: Preparation**
 Before any incident occurs. Build your defenses, train your team, write your playbooks. This is the phase that determines how well everything else goes.
@@ -896,7 +897,7 @@ Identification is about answering three questions as fast as possible:
 **1. Is this actually an incident?**
 Confirm the alert is a True Positive. Look at the evidence: logs, EDR telemetry, network captures. Has an attacker definitely gained access, or is this a false alarm?
 
-Check where a suspicious process runs from, not only its name. The genuine svchost.exe (the Windows Service Host) runs from C:\\Windows\\System32, so a file with that name in C:\\Windows\\Temp or under AppData is a classic sign of masquerading: malware named after a Windows process so it blends into the process list.
+Check where a suspicious process runs from, not only its name. The genuine svchost.exe (the Windows Service Host) runs from C:\\Windows\\System32 (or C:\\Windows\\SysWOW64 for the 32-bit copy), so a file with that name in C:\\Windows\\Temp or under AppData is a classic sign of masquerading: malware named after a Windows process so it blends into the process list.
 
 **2. How did it happen?**
 What was the initial attack vector? Phishing email? Exploited VPN vulnerability? Brute-forced credentials? Understanding the entry point is critical because you need to close it during eradication.
@@ -926,7 +927,7 @@ One of the most common mistakes in incident response is **turning off the affect
 
 (If nothing is actively spreading, some teams capture memory and live network connections *before* isolating, to see the C2 sessions in action. During active spread, isolate first.)
 
-For ransomware specifically: **do NOT power off** a system mid-encryption. This can corrupt files, making decryption impossible even if you pay the ransom.
+For ransomware, **isolate rather than power off**: a shutdown mid-encryption can leave files half-encrypted and loses the keys held in memory (RAM). Power off only if you cannot isolate the host any other way, which is the fallback in CISA's (the US Cybersecurity and Infrastructure Security Agency) ransomware guidance.
 
 ---
 
@@ -938,7 +939,7 @@ Containment is your emergency response. Think of it like a house fire. Before yo
 
 The goal: stop the attacker's active access and prevent lateral movement RIGHT NOW.
 
-- **Network isolation via EDR**: Modern EDR platforms (CrowdStrike, SentinelOne, Microsoft Defender XDR) can isolate a machine from the network with a single button click from the SOC console. The machine can still communicate with the EDR cloud but is blocked from all other network traffic. This stops C2 communication and lateral movement immediately.
+- **Network isolation via EDR**: Modern EDR platforms (CrowdStrike, SentinelOne, Microsoft Defender for Endpoint) can isolate a machine from the network with a single button click from the SOC console. The machine can still communicate with the EDR cloud but is blocked from all other network traffic. This stops C2 communication and lateral movement immediately.
 - **VLAN change**: Network engineering team moves the compromised machine to a quarantine VLAN
 - **Firewall block**: Block the attacker's external IPs and C2 domains at the perimeter firewall
 
@@ -1019,7 +1020,7 @@ Eradication means making sure the attacker is completely gone: no backdoors, no 
 - **Remove all malware**: Quarantine and delete all identified malicious files. Use EDR's "full disk scan" with updated signatures post-incident.
 - **Remove persistence mechanisms**: Scheduled tasks, registry run keys, startup folder entries, WMI subscriptions, browser extensions, modified services, boot sector malware. Attackers love persistence: assume there are multiple.
 - **Close the initial access vector**: Patch the vulnerability that was exploited, revoke the stolen credentials, disable the phishing template, block the initial delivery domain.
-- **Reset ALL compromised credentials**: Not just the user whose account was breached, but any account the attacker could have accessed from the compromised systems. For a compromised domain controller, this means resetting the KRBTGT account (which invalidates all Kerberos tickets) and potentially resetting all domain account passwords.
+- **Reset ALL compromised credentials**: Not just the user whose account was breached, but any account the attacker could have accessed from the compromised systems. For a compromised domain controller, this means resetting the KRBTGT account twice, with time for replication between the two resets. KRBTGT's key signs every Kerberos ticket, and the domain still accepts the previous key after one reset, so only the second reset invalidates all existing tickets, forged golden tickets included and potentially resetting all domain account passwords.
 - **Rebuild if uncertain**: If there is any doubt about whether a system is fully clean, especially a critical server, rebuild it from scratch from a known-clean image rather than trying to clean it. It is faster than a forensic hunt and guarantees cleanliness.
 
 **Eradication for Ransomware:**
@@ -1043,7 +1044,7 @@ Recovery is restoring affected systems to full production operation, but doing i
 
 The final phase, and the one that prevents the next incident.
 
-Within 24-72 hours after the incident is resolved, the IR team holds a **post-incident review** meeting. This is NOT a blame session. It is a factual analysis of what happened and how to improve.
+Soon after the incident is resolved, usually within days and while memories and logs are fresh (NIST's classic guide says within several days), the IR team holds a **post-incident review** meeting. This is NOT a blame session. It is a factual analysis of what happened and how to improve.
 
 The post-incident report should cover:
 - **Timeline**: When did the attack begin? When was it detected? When was it contained?
@@ -1070,7 +1071,7 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
     {
       type: "question" as const,
       id: "ir-method-q4",
-      question: "Your IR team has completed eradication of a compromised domain controller. The attacker had Domain Admin access. What is the specific Active Directory account you MUST reset to invalidate ALL existing Kerberos tickets in the domain?",
+      question: "Your IR team has completed eradication of a compromised domain controller. The attacker had Domain Admin access. What is the specific Active Directory account whose password you MUST reset (twice) to invalidate ALL existing Kerberos tickets in the domain?",
       options: [
         "The Administrator account",
         "The Guest account",
@@ -1105,12 +1106,12 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
       question: "What is the purpose of a post-incident Lessons Learned meeting, and when should it be held?",
       options: [
         "To find which analyst missed the initial alert and decide corrective action; held within a month",
-        "To analyze the timeline, root cause and detection gaps and agree improvements; held within 24-72 hours of resolution",
+        "To analyze the timeline, root cause and detection gaps and agree improvements; held within days of resolution",
         "To brief leadership and legal on regulatory notification duties; held during the active incident",
         "To review the company's financial losses from the incident; held by the finance team only",
       ],
       answer: 1,
-      explanation: "A Lessons Learned meeting is a blameless, factual review: what happened, why it happened, what the timeline was, why detection took as long as it did, and what specific changes will prevent recurrence. It should happen within 24-72 hours post-resolution while memories are fresh. It produces concrete action items with owners and deadlines. It is NOT a blame session, assigning blame creates a culture where people hide incidents rather than reporting them. The CISO, IR lead, technical analysts, communications, and affected business owners should all attend.",
+      explanation: "A Lessons Learned meeting is a blameless, factual review: what happened, why it happened, what the timeline was, why detection took as long as it did, and what specific changes will prevent recurrence. It should happen within days of resolution while memories and logs are fresh. It produces concrete action items with owners and deadlines. It is NOT a blame session, assigning blame creates a culture where people hide incidents rather than reporting them. The CISO, IR lead, technical analysts, communications, and affected business owners should all attend.",
       xp: 35,
     },
     // ── Log Analysis: P1 Ransomware Alert ────────────────────────────────────
@@ -1130,19 +1131,19 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
         mitre_technique: "T1486",
         vendor: "SentinelOne",
         raw: {
-          "s1.threatName": "Ransom.LockBit3.0",
-          "s1.classification": "Ransomware",
-          "s1.confidenceLevel": "malicious",
-          "s1.processName": "svchost.exe",
-          "s1.processPath": "C:\\Windows\\Temp\\svchost.exe",
-          "s1.agentComputerName": "SRV-FILE01",
-          "s1.storylineId": "5E7A0C91D24B38F6",
-          "s1.action": "Quarantine",
+          "s1.threatInfo.threatName": "Ransom.LockBit3.0",
+          "s1.threatInfo.classification": "Ransomware",
+          "s1.threatInfo.confidenceLevel": "malicious",
+          "s1.threatInfo.originatorProcess": "svchost.exe",
+          "s1.threatInfo.filePath": "C:\\Windows\\Temp\\svchost.exe",
+          "s1.agentRealtimeInfo.agentComputerName": "SRV-FILE01",
+          "s1.threatInfo.storyline": "5E7A0C91D24B38F6",
+          "s1.threatInfo.mitigationStatus": "mitigated",
         },
       } satisfies TelemetryEvent,
       questions: [
         {
-          question: "Read `s1.processName` together with `s1.processPath`. What should you conclude about this `svchost.exe`?",
+          question: "Read `s1.threatInfo.originatorProcess` together with `s1.threatInfo.filePath`. What should you conclude about this `svchost.exe`?",
           options: [
             "It is the genuine Service Host, which the attacker is abusing as a built-in tool from Temp",
             "It is almost certainly malware masquerading as a Windows process; the genuine file sits in System32",
@@ -1150,7 +1151,7 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
             "It is a genuine Windows file that ransomware infected in place, so restore it from a clean copy",
           ],
           answer: 1,
-          explanation: "The legitimate Windows svchost.exe (Service Host) ALWAYS runs from C:\\Windows\\System32\\. Malware authors frequently copy their malicious executable into C:\\Windows\\Temp\\ and name it 'svchost.exe' to blend in with normal process lists. This is called Masquerading (MITRE T1036.005: Match Legitimate Resource Name or Location). Note it is the opposite of living-off-the-land, which abuses the genuine built-in binaries; here a malicious file merely wears a system name. Any svchost.exe running from Temp, AppData, or any path other than System32 is almost certainly malicious. The path is the evidence here, not the name: a genuine file abused as a built-in tool, or infected in place, would still sit in System32, not in Temp. The EDR caught this exact pattern.",
+          explanation: "The legitimate Windows svchost.exe (Service Host) runs from C:\\Windows\\System32\\ (or SysWOW64 for the 32-bit copy). Malware authors frequently copy their malicious executable into C:\\Windows\\Temp\\ and name it 'svchost.exe' to blend in with normal process lists. This is called Masquerading (MITRE T1036.005: Match Legitimate Resource Name or Location). Note it is the opposite of living-off-the-land, which abuses the genuine built-in binaries; here a malicious file merely wears a system name. Any svchost.exe running from Temp, AppData, or any path other than System32 (or SysWOW64) is almost certainly malicious. The path is the evidence here, not the name: a genuine file abused as a built-in tool, or infected in place, would still sit in System32, not in Temp. The EDR caught this exact pattern.",
           xp: 50,
         },
         {
@@ -1202,7 +1203,7 @@ Think of it like a hospital emergency room triage nurse. Dozens of patients walk
 
 **Why Triage Is So Challenging**
 
-Modern SIEMs generate enormous alert volumes. A typical mid-size company might receive 1,000-10,000 SIEM alerts per day. A large enterprise can receive 100,000+. No team of analysts can thoroughly investigate every single alert: there simply isn't time.
+Modern SIEMs generate enormous alert volumes. Even a mid-size company can see thousands of SIEM alerts a day. No team of analysts can thoroughly investigate every single alert: there simply isn't time.
 
 This creates two failure modes:
 - **Alert fatigue**: Analysts become overwhelmed, start clicking "close" on alerts without looking, and miss real attacks
@@ -1237,6 +1238,8 @@ Not all True Positives are equally urgent. Priority is determined by three facto
 3. **User Risk**: Is the affected user a privileged account, executive, or known-risky user?
 
 **Priority = Severity × Asset Criticality × User Risk**
+
+The exact formula varies: priority always combines severity with context, and many SOCs score it as a product of such factors (some add a fourth, the confidence in the detection, as the tuning room did).
 
 A "medium" severity alert on a domain controller with a service account is higher priority than a "high" severity alert on a decommissioned test server. Context is everything.`,
       checkpoint: {
@@ -1504,7 +1507,7 @@ Good documentation protects you, helps your colleagues understand past alerts, a
       } satisfies TelemetryEvent,
       questions: [
         {
-          question: "Analyze the raw log fields. Which set of THREE indicators most strongly supports a genuine brute-force attack rather than a legitimate issue?",
+          question: "Using the raw event and the SIEM's context, which set of THREE indicators most strongly supports a genuine brute-force attack rather than a legitimate issue?",
           options: [
             "External 203.0.113.45 (Moscow); 347 failures in 300 s from it; target is 'administrator'",
             "Event code 4625; SubStatus 0xC000006A (bad password); logged in the Security channel",
@@ -1512,7 +1515,7 @@ Good documentation protects you, helps your colleagues understand past alerts, a
             "Moscow geolocation; 347 failures in 300 s; WorkstationName is blank on the attempts",
           ],
           answer: 0,
-          explanation: "The strongest set is external source in Moscow, 347 failures in 300 seconds from that one IP, and the built-in 'administrator' account as the target. An external IP making network logons against CORP-DC01 should not happen at all, the rate is far too fast for a human typing, and attackers go after 'administrator' because it gives full control. The second set is all non-diagnostic: 4625 is logged for every failed logon, 0xC000006A only says the password was wrong, and the channel is where every such event is stored. The third set mixes context with the alert's own label: LogonType 3 is an ordinary network logon, the DC tells you how much is at stake (impact) rather than whether it is an attack, and the rule name is what you are trying to verify, not evidence for it. The fourth shares two strong indicators but swaps the privileged target for a blank WorkstationName, which is common on network logons and proves little on its own.\n\nName it precisely: this is password GUESSING, many passwords against one account. It is NOT password spraying, which is the opposite shape: one password against many accounts, deliberately staying under the lockout threshold. The volume here (347 attempts on a single account in five minutes) is the exact loud pattern a sprayer works to avoid.",
+          explanation: "The strongest set is external source in Moscow, 347 failures in 300 seconds from that one IP, and the built-in 'administrator' account as the target. An external IP making network logons against CORP-DC01 should not happen at all, the rate is far too fast for a human typing, and attackers go after 'administrator' because it gives full control. The second set is all non-diagnostic: 4625 is logged for every failed logon, 0xC000006A only says the password was wrong, and the channel is where every such event is stored. The third set mixes context with the alert's own label: LogonType 3 is an ordinary network logon, the DC tells you how much is at stake (impact) rather than whether it is an attack, and the rule name is what you are trying to verify, not evidence for it. The fourth shares two strong indicators but swaps the privileged target for a blank WorkstationName, which is common on network logons and proves little on its own.",
           xp: 50,
         },
         {

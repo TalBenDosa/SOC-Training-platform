@@ -220,11 +220,11 @@ Public tools wrap it: SpoolSample, printerbug.py and Coercer. It has siblings th
 
 ### The chain
 
-1. The attacker gets local administrator on a member server trusted for unconstrained delegation (a legacy app server, say) and starts watching its LSASS ticket cache (a tool such as Rubeus in monitor mode).
+1. The attacker gets local administrator on a member server trusted for unconstrained delegation (a legacy app server, say) and starts watching its LSASS (Local Security Authority Subsystem Service) ticket cache (a tool such as Rubeus in monitor mode).
 2. From any domain account, the attacker calls RpcRemoteFindFirstPrinterChangeNotificationEx on a domain controller, naming the delegation server as the client.
 3. The DC's Spooler connects to the delegation server and authenticates with Kerberos as the DC's machine account, for example DC01$. Because the target is trusted for unconstrained delegation, DC01$'s TGT travels with the request and is cached.
 4. The attacker extracts DC01$'s TGT from memory and injects it into their own session (pass-the-ticket).
-5. A DC machine account holds the directory replication rights, so the attacker runs DCSync and receives every password hash in the domain, including krbtgt.
+5. A DC machine account holds the directory replication rights, so the attacker runs DCSync (a replication request that asks a DC for password data, the way another DC would) and receives every password hash in the domain, including krbtgt.
 
 Coercion has a second common payoff that needs no delegation host: relaying the coerced NTLM authentication to another service, such as an AD CS web enrollment page. The same coercion evidence in the next reading applies to both.
 
@@ -458,13 +458,13 @@ index=zeek sourcetype=zeek_dce_rpc endpoint=spoolss operation="RpcRemoteFindFirs
       id: "adw-r3",
       heading: "Passwords in Plain Sight: description, info, userPassword and unixUserPassword",
       content: md`Some Active Directory attributes end up holding passwords: the free-text description and info fields, and the userPassword and unixUserPassword attributes kept for older UNIX and LDAP integrations. Who can read them depends on the directory's permissions, and in many domains the first three are readable by every authenticated user.
-After this reading you can name each attribute and why it leaks, recognize the LDAP queries attackers use to find them, audit your own directory with PowerShell, and detect the searching with Event 1644 and SACL-based Event 4662.
+After this reading you can name each attribute and why it leaks, recognize the LDAP queries attackers use to find them, audit your own directory with PowerShell, and detect the searching with Event 1644 and with Event 4662, which a SACL (system access control list, the audit part of an object's security descriptor) turns on.
 
 ### Where the secrets hide
 
 | Attribute | What it is | Why passwords end up there |
 |---|---|---|
-| description | Free text shown in ADUC's General tab | "Temp pw Spring!2026, change at logon", service-account notes |
+| description | Free text shown in the General tab of ADUC (Active Directory Users and Computers) | "Temp pw Spring!2026, change at logon", service-account notes |
 | info | The Notes box on ADUC's Telephones tab | Helpdesk notes, vendor account details |
 | userPassword | An LDAP-standard (RFC 2256) attribute | Written by LDAP-based apps and scripts that expect it to be the password |
 | unixUserPassword | From Identity Management for UNIX (RFC 2307 era), schema GUID 612cb747-c0e8-4f92-9221-fdd5f15b550d | Crypt hashes or cleartext for UNIX logins |
@@ -762,16 +762,17 @@ Review GPO delegation and remove edit rights nobody needs; let only Tier 0 admin
       heading: "Write the GPO Change Hunt in SPL",
       language: "spl" as const,
       context:
-        "Marlowe forwards DC Security logs to Splunk as XmlWinEventLog. Write the search that lists Group Policy container changes, grouped by the account that made them, so accounts outside the GPO administrators stand out.",
+        "Marlowe forwards DC Security logs to Splunk as XmlWinEventLog. Write the search that lists Group Policy container changes that added a value (only the new half of each change, never the deleted old value), grouped by the account that made them, so accounts outside the GPO administrators stand out.",
       template:
-        "source=\"XmlWinEventLog:Security\" EventCode={{eid}} ObjectClass={{cls}}\n| stats values(AttributeLDAPDisplayName) AS attributes, values(ObjectDN) AS gpos, count BY {{who}}\n| lookup gpo_admins.csv account AS SubjectUserName OUTPUT approved\n| where isnull(approved)",
+        "source=\"XmlWinEventLog:Security\" EventCode={{eid}} ObjectClass={{cls}} OperationType=\"{{op}}\"\n| stats values(AttributeLDAPDisplayName) AS attributes, values(AttributeValue) AS added, values(ObjectDN) AS gpos, count BY {{who}}\n| lookup gpo_admins.csv account AS SubjectUserName OUTPUT approved\n| where isnull(approved)",
       blanks: [
         { id: "eid", answers: ["5136"], placeholder: "directory service change event" },
         { id: "cls", answers: ["groupPolicyContainer"], placeholder: "object class of a GPO in AD" },
+        { id: "op", answers: ["%%14674"], placeholder: "OperationType code for Value Added" },
         { id: "who", answers: ["SubjectUserName"], placeholder: "field naming the account that made the change" },
       ],
       explanation:
-        "Event 5136 records each attribute change on a directory object when Directory Service Changes auditing is on. The GPC object class is groupPolicyContainer. SubjectUserName is the account that made the change, and it must also be the BY field because the lookup that follows matches on it. Grouping by ObjectDN instead would show which GPOs changed but lose who changed them, and 5145 is the file-share event for the SYSVOL half, not the directory half.",
+        "Event 5136 records each attribute change on a directory object when Directory Service Changes auditing is on. The GPC object class is groupPolicyContainer. OperationType %%14674 is Value Added; %%14675, Value Deleted, is the old half of each change, so keeping only %%14674 shows what was put in. SubjectUserName is the account that made the change, and it must also be the BY field because the lookup that follows matches on it. Grouping by ObjectDN instead would show which GPOs changed but lose who changed them, and 5145 is the file-share event for the SYSVOL half, not the directory half.",
       xp: 30,
     },
 
@@ -943,9 +944,9 @@ Outside SYSVOL, operating-system deployment leaves answer files:
 | File | Where | What it holds |
 |---|---|---|
 | Unattend.xml / autounattend.xml | §C:\Windows\Panther\§, §C:\Windows\Panther\Unattend\§, §C:\Windows\System32\Sysprep\§ and the deployment server | Local Administrator password, AutoLogon account, domain-join credentials |
-| Bootstrap.ini (MDT) | §\\deploy\DeploymentShare$\Control\§ | UserID, UserDomain, UserPassword for the account that connects to the share |
+| Bootstrap.ini (MDT, the Microsoft Deployment Toolkit) | §\\deploy\DeploymentShare$\Control\§ | UserID, UserDomain, UserPassword for the account that connects to the share |
 | CustomSettings.ini (MDT) | Same folder | DomainAdmin, DomainAdminDomain, DomainAdminPassword for joining machines |
-| WDS answer files | §\\wds\REMINST\...§ | The same unattend elements |
+| WDS (Windows Deployment Services) answer files | §\\wds\REMINST\...§ | The same unattend elements |
 
 The unattend password format deserves one line. With §<PlainText>false</PlainText>§ the value is NOT encrypted: it is Base64 of the UTF-16 text of the password with the element name appended. This AutoLogon block:
 

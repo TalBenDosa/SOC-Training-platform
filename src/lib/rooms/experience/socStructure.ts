@@ -310,7 +310,7 @@ export const SOC_STRUCTURE: RoomExperience = {
             id: "siem", caption: "Search · last 24 hours",
             screen: {
               type: "siem", product: "Log search",
-              query: "SigninLogs | where ResultType != 0 | summarize failures=count() by UserPrincipalName, IPAddress | where failures > 20",
+              query: "SigninLogs | where ResultType != '0' | summarize failures=count() by UserPrincipalName, IPAddress | where failures > 20",
               rule: "Many failed sign-ins from one IP",
               header: ["UserPrincipalName", "IPAddress", "failures"],
               rows: [["r.ibrahim@globalbank.example", "198.51.100.77", "64"], ["d.osei@globalbank.example", "198.51.100.77", "41"], ["svc_reports@globalbank.example", "10.40.2.19", "22"]],

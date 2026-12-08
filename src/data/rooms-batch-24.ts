@@ -43,7 +43,7 @@ const bruteForceEvent: TelemetryEvent = {
     "winlog.computer_name": "DC01.vantree.local",
     "winlog.event_data.TargetUserName": "d.solano",
     "winlog.event_data.TargetDomainName": "VANTREE",
-    "winlog.event_data.WorkstationName": "RDS-GATEWAY02",
+    "winlog.event_data.WorkstationName": "WIN-7Q2K0LD",
     "winlog.event_data.IpAddress": "198.51.100.203",
     "winlog.event_data.IpPort": "0",
     "winlog.event_data.LogonType": "3",
@@ -95,13 +95,12 @@ const rotationEvent: TelemetryEvent = {
   event_type: "auth_failure",
   severity: "medium",
   hostname: "APP-RPT03.vantree.local",
-  src_ip: "10.20.4.18",
-  authentication: { method: "Kerberos", result: "Failure", logon_type: 5 },
+  authentication: { method: "Negotiate", result: "Failure", logon_type: 5 },
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change ticket CHG-55210 rotated svc_reportgen's password in the credential vault at 09:11. App servers pull the new credential on their next service restart; APP-RPT03 through APP-RPT08 had not yet restarted their reporting service at the time of this event.",
+    "Change ticket CHG-55210 rotated svc_reportgen's password in the credential vault at 09:11. The reporting service on APP-RPT03 through APP-RPT08 restarts under its watchdog every few minutes and still had the old password stored in its service configuration until the vault push reached each server at 09:22.",
   description:
-    "APP-RPT03 recorded a failed service logon for account svc_reportgen; five other internal application servers recorded similarly-shaped failures for the same account within the same eight-minute window.",
+    "APP-RPT03 recorded a failed service logon for account svc_reportgen when its reporting service restarted; five other internal application servers recorded similarly-shaped failures for the same account within the same eight-minute window.",
   raw: {
     "event.code": "4625",
     "winlog.channel": "Security",
@@ -109,8 +108,8 @@ const rotationEvent: TelemetryEvent = {
     "winlog.event_data.TargetUserName": "svc_reportgen",
     "winlog.event_data.TargetDomainName": "VANTREE",
     "winlog.event_data.WorkstationName": "APP-RPT03",
-    "winlog.event_data.IpAddress": "10.20.4.18",
-    "winlog.event_data.IpPort": "0",
+    "winlog.event_data.IpAddress": "-",
+    "winlog.event_data.IpPort": "-",
     "winlog.event_data.LogonType": "5",
     "winlog.event_data.Status": "0xC000006D",
     "winlog.event_data.SubStatus": "0xC000006A",
@@ -140,7 +139,7 @@ const credentialAttacksRoom: Room = {
       content:
         `Every credential attack an analyst investigates eventually produces the same raw material: a cluster of failed sign-in attempts sitting in the authentication logs, right next to the millions of ordinary ones. The theory lesson that came before this room named four distinct techniques behind those clusters. What it could not teach is the skill this room is entirely built around: telling them apart from the log fields alone, because in a real queue nobody hands you a label that says 'this is a password spray'. You have to read the shape of the data and decide for yourself.\n\n` +
         `**The four shapes, briefly**\n\n` +
-        `T1110.001, brute forcing, is trying many passwords against one account, like standing at a single lock trying key after key until one turns, or the lock breaks first. T1110.003, password spraying, inverts that: try one or two common passwords against as many accounts as possible, deliberately spreading the attempts thin enough that no single account ever crosses a lockout threshold, a burglar trying the single most common key against every door on the street rather than picking one lock properly. T1110.004, credential stuffing, doesn't guess at all: it replays username-and-password pairs already stolen from some other breach, betting (correctly, often enough to be worth it) that people reuse passwords across services, the burglar isn't guessing keys, they're trying a keyring stolen from a locksmith who serviced a different building down the road. T1003, OS credential dumping, is a different category of attack entirely: it doesn't touch the authentication endpoint at all. It reads credential material directly out of a process's memory (classically lsass.exe on Windows) or a credential store on disk, so there is no failed-logon burst to find: the burglar just stole the master key file from the building manager's office and never touched a single door.\n\n` +
+        `T1110.001, brute forcing, is trying many passwords against one account, like standing at a single lock trying key after key until one turns, or the lock breaks first. T1110.003, password spraying, inverts that: try one or two common passwords against as many accounts as possible, deliberately spreading the attempts thin enough that no single account ever crosses a lockout threshold, a burglar trying the single most common key against every door on the street rather than picking one lock properly. T1110.004, credential stuffing, doesn't guess at all: it replays username-and-password pairs already stolen from some other breach, betting (correctly, often enough to be worth it) that people reuse passwords across services, the burglar isn't guessing keys, they're trying a keyring stolen from a locksmith who serviced a different building down the road. T1003, OS credential dumping, is a different category of attack entirely: it doesn't touch the authentication endpoint at all. It reads credential material directly out of a process's memory (classically lsass.exe on Windows) or a credential store on disk, so there is no failed-logon burst to find: the burglar just stole the master key file from the building manager's office and never touched a single door. One sub-technique, DCSync, asks a domain controller to replicate password data instead; it shows up as directory-replication events on the DC, still not as a failed-logon burst.\n\n` +
         `**Why the detection rule's name is not the answer**\n\n` +
         `A SIEM rule literally titled 'Password Spray Detected' can fire on a burst of failures that is really an ordinary brute-force attempt against one forgotten service account, and a rule titled 'Brute Force Detected' can just as easily fire on the single representative event a real spray produces once you drill into it. The rule name reflects what its author intended to catch, not what necessarily happened. What actually distinguishes the four techniques is answerable from three questions, asked of the aggregate, not any single log line: how many distinct accounts were targeted? How many attempts landed against each one? And did the activity touch an authentication endpoint at all, or did it touch a process or a file instead? Get those three answers and the technique nearly names itself: brute force is few accounts, many attempts each; spraying is many accounts, few attempts each; stuffing is many accounts, usually one attempt each, sourced from many different IPs, with an unusually high success rate for how little effort went into each guess; and dumping shows up nowhere in this list at all, because it never generates an authentication attempt in the first place.\n\n` +
         `The next reading takes the specific Windows event most of this room lives in (Event ID 4625, a failed logon) and shows you exactly which fields carry the answer to those three questions, and which fields are decoration.`,
@@ -152,8 +151,8 @@ const credentialAttacksRoom: Room = {
         "T1110.004 Credential Stuffing MANY accounts, ~1 attempt each,\n" +
         "                              many source IPs, unusually high\n" +
         "                              success rate for the attempt count\n" +
-        "T1003     Credential Dumping   NO authentication attempt at all --\n" +
-        "                              memory/disk read, not a logon event\n" +
+        "T1003     Credential Dumping   NO failed-logon burst at all:\n" +
+        "                              memory/disk read or DC replication\n" +
         "=======================================================\n\n" +
         "THE THREE QUESTIONS THAT ACTUALLY DISCRIMINATE\n" +
         "=======================================================\n" +
@@ -171,7 +170,7 @@ const credentialAttacksRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "Credential dumping is a different category entirely -- it reads credentials directly out of memory (classically lsass.exe) or a disk-based store, so there is no logon attempt at all to generate a 4625, successful or failed.",
+          "Credential dumping is a different category entirely: it reads credentials directly out of memory (classically lsass.exe) or a disk-based store, so there is no logon attempt at all to generate a 4625, successful or failed.",
       },
     },
     {
@@ -380,7 +379,7 @@ const credentialAttacksRoom: Room = {
       event: rotationEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The detection rule fired on repeated 4625 volume against one account, which superficially resembles Log Analysis 1's brute-force shape, but the source axis tells a different story: these failures came from six of Vantree's own internal application servers (APP-RPT03 through APP-RPT08), not one external actor, all within minutes of a confirmed, ticketed password rotation. This is the ordinary lag between a credential vault rotating a service account's password and every consumer of that credential picking up the new value on its next restart: expected, self-resolving activity, not an attack. That makes it a benign true positive: the rule correctly caught real repeated 4625 failures, and the ticketed password rotation is the justification for closing it; it is not a false positive, because calling it a misfire would invite loosening a brute-force rule that worked.",
+        "The detection rule fired on repeated 4625 volume against one account, which superficially resembles Log Analysis 1's brute-force shape, but the source axis tells a different story: these failures came from six of Vantree's own internal application servers (APP-RPT03 through APP-RPT08), not one external actor, all within minutes of a confirmed, ticketed password rotation. This is the ordinary lag between a credential vault rotating a service account's password and the new value reaching every service that stores it: each restart until the push arrived tried the old password. That is expected, self-resolving activity, not an attack. That makes it a benign true positive: the rule correctly caught real repeated 4625 failures, and the ticketed password rotation is the justification for closing it; it is not a false positive, because calling it a misfire would invite loosening a brute-force rule that worked.",
       fp_trap:
         "It's tempting to pattern-match this straight to Log Analysis 1: same account, repeated 0xC000006A failures, tuned rule fired. But Log Analysis 1's defining shape was one TargetUserName from ONE steady source; this finding is one TargetUserName from MULTIPLE internal, known application hosts, clustered tightly around a documented change window: a shape neither brute forcing nor spraying actually produces, because an attacker has no reason to distribute failed attempts against a single account across six of your own app servers. Skipping the it_verify_result and reflexively escalating any repeated-failure pattern against one account, without checking source diversity and timing against your own change calendar, is exactly the over-alerting failure mode that burns analyst time chasing a service restart.",
       xp: 30,
@@ -493,7 +492,7 @@ const jumpHostEvent: TelemetryEvent = {
   it_verify_result: "confirmed",
   it_verify_message:
     "JMP-ITSUPPORT01 is the documented IT administrative jump host. Change ticket CHG-61840 covers a scheduled monitoring-agent redeployment to SRV-APP11 during this window.",
-  description: "SRV-APP11 recorded a network logon from JMP-ITSUPPORT01 as sysmgr_svc at 11:20 on a weekday, followed by a new service installation.",
+  description: "SRV-APP11's System log recorded a new service installation. The scenario and the IT verification note describe the session that preceded it.",
   raw: {
     "event.code": "7045",
     "winlog.channel": "System",
@@ -873,15 +872,14 @@ const orbitlineInjectionEvent: TelemetryEvent = {
 const orbitlineCorrelationEvent: TelemetryEvent = {
   id: "evt-web-la2-001",
   ts: "2026-06-09T03:12:40.900Z",
-  source: "siem",
+  source: "waf",
   vendor: "AWS WAF",
   event_type: "http_request",
   severity: "high",
-  hostname: "WEB-ORB03.orbitline.local",
   mitre_technique: "T1190",
   mitre_tactic: "Initial Access",
   description:
-    "SIEM correlation search joining the AWS WAF record and the IIS access-log record for the same request reviewed in Log Analysis 1 (same URI, same one-second window).",
+    "AWS WAF log record for the same request reviewed in Log Analysis 1 (same URI, one second earlier).",
   raw: {
     formatVersion: 1,
     timestamp: 1780974760900,
@@ -925,7 +923,7 @@ const orbitlineScanEvent: TelemetryEvent = {
     terminatingRuleType: "MANAGED_RULE_GROUP",
     action: "BLOCK",
     httpSourceName: "ALB",
-    httpSourceId: "app/orbitline-prod-alb/8f2c471a9b3d5e02",
+    httpSourceId: "481923004471-app/orbitline-prod-alb/8f2c471a9b3d5e02",
     "httpRequest.clientIp": "203.0.113.190",
     "httpRequest.country": "US",
     "httpRequest.httpMethod": "GET",
@@ -963,7 +961,7 @@ const webAttacksRoom: Room = {
         `**Status codes as outcome, not as intent**\n\n` +
         `A 4xx status (404 Not Found, 403 Forbidden) means the server understood the request and refused or couldn't fulfill it. Content discovery sweeps and blocked injection attempts both live here. A 5xx status, especially 500 Internal Server Error, means the application itself broke while trying to process the request, and for a SQL injection attempt specifically, a 500 very often means the malformed SQL syntax the attacker sent caused the database driver to throw an unhandled exception, which the application couldn't recover from. That's a critical, counter-intuitive point: a 500 in the middle of an injection attempt means the payload REACHED the SQL parser unsanitized and broke the query: strong evidence the parameter IS injectable, even though that particular request usually returned nothing useful. (Watch the exception: in error-based SQLi the attacker deliberately triggers 500s whose error body leaks data, so check sc-bytes on the 500s too. And blind/time-based SQLi returns ordinary 200s, where the tell is time-taken or a response-size flip rather than the status code.) A 200 OK, by contrast, means the request was processed successfully end to end. In the middle of a calibration burst against a search endpoint, a lone 200 sitting among dozens of 500s is not the boring result. It's the one attempt whose SQL syntax was valid enough to actually execute.\n\n` +
         `**The field most analysts skip past: response size**\n\n` +
-        `sc-bytes (the size of the response body) is easy to ignore, but for exactly this scenario it's often the field that turns a hunch into a finding. A search endpoint that normally returns a few kilobytes for a real search term returning tens of kilobytes for a query-string payload containing UNION SELECT is a strong sign the injected query executed and returned far more data than a normal search result ever would: a classic signature of a successful UNION-based extraction. Reading a wall of access-log lines well means scanning past the sea of matching 500s and 403s for the outlier: a 200, especially paired with an outlier response size, sitting inside a burst that otherwise looks like nothing but failure.\n\n` +
+        `sc-bytes (the number of bytes the server sent, headers included) is easy to ignore, but for exactly this scenario it's often the field that turns a hunch into a finding. A search endpoint that normally returns a few kilobytes for a real search term returning tens of kilobytes for a query-string payload containing UNION SELECT is a strong sign the injected query executed and returned far more data than a normal search result ever would: a classic signature of a successful UNION-based extraction. Reading a wall of access-log lines well means scanning past the sea of matching 500s and 403s for the outlier: a 200, especially paired with an outlier response size, sitting inside a burst that otherwise looks like nothing but failure.\n\n` +
         `**One line is one request, not a verdict**\n\n` +
         `As with the authentication logs elsewhere on this platform, a single access-log line rarely proves anything on its own: a normal user occasionally gets a 500 from an unrelated bug, and a single 200 among many requests could be entirely unrelated traffic that happened to land in the same window. What actually builds a finding is the same discipline as always: look at the line in the context of the burst it belongs to, and let the status code and response size, not the query string alone, tell you whether an attempt worked.\n\n` +
         `**When the evidence says it worked**\n\n` +
@@ -1069,7 +1067,7 @@ const webAttacksRoom: Room = {
         `**Matching two records that don't share an ID**\n\n` +
         `Different vendors' logs almost never share a common request identifier you can join on directly. In practice, matching a WAF record to its corresponding web-server record means lining up the URI and query string, the HTTP method, and a timestamp within a second or two of each other, close enough, combined, to be confident they describe the same request, even though neither log was designed with the other in mind. This is exactly the correlation exercise the next log-analysis task in this room asks you to perform by hand.\n\n` +
         `**Scanner or attacker?**\n\n` +
-        `Authorized vulnerability scanners send real attack payloads, so a blocked scan and blocked attacker probing can look identical line by line. Judge a burst by its context instead. Does the traffic keep to one unchanging address, or move around a range? Does the client announce itself as a scanning product, or look like a browser or a script? Does an approved change record cover that window? An authorized scan passes all three checks, and attacker probing usually fails them.\n\n` +
+        `Authorized vulnerability scanners send real attack payloads, so a blocked scan and blocked attacker probing can look identical line by line. Judge a burst by its context instead. Does the traffic come from the scanner vendor's published, approved addresses, or from addresses nobody registered? Does the client announce itself as a scanning product, or look like a browser or a script? Does an approved change record cover that window? An authorized scan passes all three checks, and attacker probing usually fails them.\n\n` +
         `**After the injection: the web shell stage**\n\n` +
         `An injection that reveals enough can lead to something worse: a web shell, a script file the attacker plants inside the site so they can run commands through it later. Getting the file in often starts with a large POST request, because a WAF reads only the first part of a request body (AWS WAF on a load balancer inspects the first 8 KB), so a body bigger than that limit can pass unless the WAF is set to block oversize requests. The IIS worker process, w3wp.exe, then writes the new file to disk, and when the attacker calls that file, w3wp.exe starts a command shell.\n\n` +
         `A web worker has no normal reason to start other programs, so detections watch w3wp.exe for children such as the shells cmd.exe and powershell.exe, the script hosts cscript.exe and wscript.exe, and built-in Windows tools that attackers repurpose, known as living-off-the-land binaries, such as mshta.exe and certutil.exe.`,
@@ -1162,13 +1160,13 @@ const webAttacksRoom: Room = {
         "Two WAF-blocked bursts against the same endpoint look identical in payload shape: the same SQLi payload catalog, similar volume. One turns out to be an authorized vulnerability scan; the other is a real attacker's calibration probing. What most reliably tells them apart?",
       options: [
         "The request rate: authorized scanners throttle to a fixed requests-per-second, while attacker traffic arrives in irregular bursts visible in the timestamps alone",
-        "A stable source IP, self-identifying User-Agent and covering change record versus a rotating source range, a browser or scripting User-Agent, and no change record",
+        "Sources inside the approved scanner's published range, a self-identifying User-Agent and a covering change record, versus unregistered sources, a browser or scripting User-Agent, and no change record",
         "The terminatingRuleId: scans trip generic rate-based rules while real attacks trip the managed SQLi rule group, so the rule that ended the request names the actor",
         "The source country in the WAF record: authorized scanners originate from the organization's own region, while real attackers come from foreign ASNs",
       ],
       answer: 1,
       explanation:
-        "Payload shape alone is exactly what makes these look identical, the real discriminators: a scanner is typically one stable, unchanging source IP, often with a self-identifying User-Agent (many scanning tools announce themselves), backed by a documented change record covering the window; a real attacker's probing more often rotates source addresses, uses generic or scripted User-Agents, and has no matching authorization on file. Request rate doesn't separate them: scanners and attack tools are both configurable, and both can run steady or bursty. The terminatingRuleId won't either: an authorized scan sends real SQLi payloads, so it trips the same managed SQLi rule group a real attack does. That's the point of running it. And source country is no discriminator: commercial scanners run from their vendor's cloud ranges, often abroad, while attackers frequently route through infrastructure in the target's own region.",
+        "Payload shape alone is exactly what makes these look identical, the real discriminators: an authorized scan comes from the scanner vendor's published, approved addresses (one IP or a whole range), often with a self-identifying User-Agent (many scanning tools announce themselves), backed by a documented change record covering the window; a real attacker's probing comes from addresses nobody registered, uses generic or scripted User-Agents, and has no matching authorization on file. Request rate doesn't separate them: scanners and attack tools are both configurable, and both can run steady or bursty. The terminatingRuleId won't either: an authorized scan sends real SQLi payloads, so it trips the same managed SQLi rule group a real attack does. That's the point of running it. And source country is no discriminator: commercial scanners run from their vendor's cloud ranges, often abroad, while attackers frequently route through infrastructure in the target's own region.",
       xp: 25,
     },
     {
@@ -1179,9 +1177,9 @@ const webAttacksRoom: Room = {
       event: orbitlineScanEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "Every payload here matches the same managed SQLi signature set a real attack would trigger, which is exactly why the discriminators from Question 2 matter: 203.0.113.190 is a single, stable source inside the documented Qualys scanner range, the User-Agent self-identifies as the scanning tool rather than disguising itself, a confirmed change record covers this exact window, and, critically, nothing in this burst resembles Log Analysis 1's pattern (a 200 with an anomalous response size); every request here was BLOCKed at the WAF, meaning none of it ever reached the application or the database. That makes it a benign true positive: the managed SQLi rules fired correctly on real SQLi payloads from an authorized, change-recorded Qualys scan. Close it citing that change record; it is not a false positive, because the signatures did not misfire, and calling it one invites tuning out rules a real attacker would trip too.",
+        "Every payload here matches the same managed SQLi signature set a real attack would trigger, which is exactly why the discriminators from Question 2 matter: 203.0.113.190 sits inside the documented, approved Qualys scanner range, the User-Agent self-identifies as the scanning tool rather than disguising itself, a confirmed change record covers this exact window, and, critically, nothing in this burst resembles Log Analysis 1's pattern (a 200 with an anomalous response size); every request here was BLOCKed at the WAF, meaning none of it ever reached the application or the database. That makes it a benign true positive: the managed SQLi rules fired correctly on real SQLi payloads from an authorized, change-recorded Qualys scan. Close it citing that change record; it is not a false positive, because the signatures did not misfire, and calling it one invites tuning out rules a real attacker would trip too. One note for the closure: the ASV scan was blocked by the WAF, so the PCI team should confirm the scanner range is allow-listed for the scan window, or the scan result is not valid.",
       fp_trap:
-        "It's tempting to escalate any SQLi-signature WAF block as a potential attack, since that's the exact rule category behind Log Analysis 1's real finding. But the discriminators are context, not payload shape: a source IP that never rotates, a User-Agent that announces itself as scanning tooling instead of disguising it, a change record confirming authorization, and, the most important check, no downstream success at all, since every request in this burst was blocked, unlike Log Analysis 1's lone 200 that got through. Escalating every blocked SQLi signature without checking source stability, the User-Agent, and whether anything actually reached the database is exactly the over-alerting trap that buries a real finding like Log Analysis 1's under routine scanning noise.",
+        "It's tempting to escalate any SQLi-signature WAF block as a potential attack, since that's the exact rule category behind Log Analysis 1's real finding. But the discriminators are context, not payload shape: a source inside the approved scanner range, a User-Agent that announces itself as scanning tooling instead of disguising it, a change record confirming authorization, and, the most important check, no downstream success at all, since every request in this burst was blocked, unlike Log Analysis 1's lone 200 that got through. Escalating every blocked SQLi signature without checking the source against the approved range, the User-Agent, and whether anything actually reached the database is exactly the over-alerting trap that buries a real finding like Log Analysis 1's under routine scanning noise.",
       xp: 30,
     },
     {
@@ -1211,20 +1209,19 @@ const webAttacksRoom: Room = {
         "DeviceProcessEvents\n| where InitiatingProcessFileName =~ \"{{parent}}\"\n| where FileName in~ (\"{{child1}}\", \"{{child2}}\", \"{{child3}}\")\n| project Timestamp, DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine, AccountName",
       blanks: [
         { id: "parent", answers: ["w3wp.exe"], placeholder: "the IIS worker process" },
-        { id: "child1", answers: ["cmd.exe", "powershell.exe", "pwsh.exe"], placeholder: "a command interpreter a web worker should never spawn" },
-        { id: "child2", answers: ["powershell.exe", "pwsh.exe", "cmd.exe"], placeholder: "a second shell to watch for" },
+        { id: "child1", answers: ["cmd.exe"], placeholder: "the classic Windows command interpreter" },
+        { id: "child2", answers: ["powershell.exe", "pwsh.exe"], placeholder: "the PowerShell host" },
         {
           id: "child3",
           answers: [
             "cscript.exe", "wscript.exe", "mshta.exe", "rundll32.exe", "regsvr32.exe",
             "certutil.exe", "bitsadmin.exe", "whoami.exe", "net.exe", "net1.exe",
-            "cmd.exe", "powershell.exe", "pwsh.exe",
           ],
           placeholder: "a script host or living-off-the-land binary to watch for",
         },
       ],
       explanation:
-        "A web worker process spawning any command interpreter, scripting host or living-off-the-land binary (mshta, rundll32, certutil, whoami, net and the like) is never expected in normal IIS operation, exactly the pattern the final item in this room's ordering task showed you. Any of those is a correct entry, as long as each blank names a different binary. Filtering DeviceProcessEvents on InitiatingProcessFileName = w3wp.exe against a short list of shell/script hosts is a far more targeted detection than trying to catch the web shell's file write itself, since file names and paths are trivial for an attacker to vary while the parent-child relationship is not.",
+        "A web worker process spawning any command interpreter, scripting host or living-off-the-land binary (mshta, rundll32, certutil, whoami, net and the like) is never expected in normal IIS operation, exactly the pattern the final item in this room's ordering task showed you. The first two blanks are the two shells (cmd.exe, and powershell.exe or pwsh.exe); the third accepts any of the script hosts or living-off-the-land binaries. Filtering DeviceProcessEvents on InitiatingProcessFileName = w3wp.exe against a short list of shell/script hosts is a far more targeted detection than trying to catch the web shell's file write itself, since file names and paths are trivial for an attacker to vary while the parent-child relationship is not.",
       xp: 35,
     },
   ],

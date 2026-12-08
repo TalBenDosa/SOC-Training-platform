@@ -20,8 +20,8 @@ import type { RoomExperience } from "./types";
 // isolated, not a workstation (q1); dwell is 10 days and a clean restore point still exists,
 // never 45 days against 30 of retention (q2); the disguise is spoolsv.exe in ProgramData, never
 // svchost.exe in Windows\Temp, and the scope comes from a command line, not volume fields (la1).
-// KRBTGT and the 24 to 72 hour review window are pure recall (q4, q5): each is shown once as a
-// row with its label and no lab asks for it. No lab asks for the order of the phases.
+// KRBTGT and the timing of the review are recall (q4, q5): KRBTGT is shown once as a row with its
+// label and the review row shows a date, and no lab asks for either. No lab asks for the order of the phases.
 
 export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
   roomId: "incident-response-methodology",
@@ -445,7 +445,7 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
         finish: "What is left is a factual record of what failed and who will change it, with no names to punish.",
         parts: [
           { id: "title", text: "Post-incident report: OAK-IR-2026-014", flag: false, style: "subject", note: "A plain title with the case number. The report keeps its link to the tickets and the evidence." },
-          { id: "date", text: "Review meeting: held within the 24 to 72 hour window after resolution", flag: false, style: "meta", note: "Fine. The meeting happens while memories and logs are still fresh." },
+          { id: "date", text: "Review meeting: held on 20 Nov, four days after resolution", flag: false, style: "meta", note: "Fine. The meeting happens while memories and logs are still fresh." },
           { id: "timeline", text: "Timeline: first access 3 Nov 23:47, detected 14 Nov 02:10, contained 14 Nov 04:05.", flag: false, style: "body", note: "This is right: when it began, when it was detected, when it was contained. The gap between the first two numbers is the most important fact in the report." },
           { id: "cause", text: "Root cause: human error by the night duty analyst.", flag: true, style: "body", note: "That is a name, not a root cause. The fundamental failure is the one that let this happen: no MFA on contractor VPN accounts." },
           { id: "gap", text: "Detection gap: a first sign-in from a new address raised no rule, and VPN logs were not in the SIEM.", flag: false, style: "body", note: "Good. Why did it take this long, what log source was missing, which rule did not fire?" },
