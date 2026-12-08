@@ -17,7 +17,7 @@
  *    sign-ins), j.kowalski (extra countries 8 days ago, outside 7d).
  *  - Incident IP 198.51.100.23 (kept in both copies: the incident card names it):
  *    tries 4 accounts, gets into d.okafor.
- *  - Sprays: 203.0.113.77 (fast, 14 accounts, one success) and 198.51.100.140 (slow,
+ *  - Sprays: 203.0.113.77 (fast: 13 accounts fail over ActiveSync, one succeeds over SMTP) and 198.51.100.140 (slow,
  *    12 accounts in 28 min); decoy: the shop NAT 198.51.100.10 at the 08:00 shift
  *    change, 13 mistypes followed by 13 successes.
  */
@@ -192,12 +192,14 @@ function signins(c: Cast): Record<string, unknown>[] {
     ok(at(0, 8, (i % 9) + 1, 40 + (i % 19)), who, "198.51.100.10", "GB");
   });
 
-  // Fast spray over Exchange ActiveSync (legacy protocol: no MFA, no CA): one success.
+  // Fast spray over Exchange ActiveSync: Exchange Online no longer accepts Basic authentication over
+  // ActiveSync, so every EAS attempt fails. The one success comes over Authenticated SMTP (SMTP AUTH,
+  // where the tenant still allows Basic): a password alone, no MFA, no Conditional Access.
   const sprayed = STAFF.filter(s => s !== c.fastSpray.success).slice(0, 13);
   sprayed.forEach((who, i) => bad(at(2, 3, 10 + i, 5 + i * 3), who, c.fastSpray.ip, "RU", { ClientAppUsed: "Exchange ActiveSync", UserAgent: UA_EAS, AppDisplayName: "Office 365 Exchange Online", DeviceDetail: { deviceId: "", operatingSystem: "Android", browser: "", isCompliant: false } }));
   ok(at(2, 3, 24, 51), c.fastSpray.success, c.fastSpray.ip, "RU", {
-    ClientAppUsed: "Exchange ActiveSync", UserAgent: UA_EAS, AppDisplayName: "Office 365 Exchange Online", AuthenticationRequirement: "singleFactorAuthentication",
-    ConditionalAccessStatus: "notApplied", DeviceDetail: { deviceId: "", operatingSystem: "Android", browser: "", isCompliant: false },
+    ClientAppUsed: "Authenticated SMTP", UserAgent: "", AppDisplayName: "Office 365 Exchange Online", AuthenticationRequirement: "singleFactorAuthentication",
+    ConditionalAccessStatus: "notApplied", DeviceDetail: { deviceId: "", operatingSystem: "", browser: "", isCompliant: false },
   });
   // Slow spray: 12 accounts in 28 minutes, all inside one half-hour.
   STAFF.slice(14, 26).forEach((who, i) => bad(at(4, 2, 1 + Math.floor(i * 2.4), 30 + i), who, c.slowSpray, "VN", { ClientAppUsed: "Authenticated SMTP", UserAgent: "", AppDisplayName: "Office 365 Exchange Online", DeviceDetail: { deviceId: "", operatingSystem: "", browser: "", isCompliant: false } }));

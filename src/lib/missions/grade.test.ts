@@ -46,7 +46,7 @@ describe("help ladder", () => {
   });
 
   it("fields: accepted spellings pass, a trap value gets its own coaching", () => {
-    const ok = gradeMissionStep(CLEAR_SKY_M4, 0, { values: { ok: "No", why: "Wrong username or password", mfa: "No", protocol: "activesync", ca: "No, none applied" } }, 1, 0);
+    const ok = gradeMissionStep(CLEAR_SKY_M4, 0, { values: { ok: "No", why: "Wrong username or password", field: "ResultDescription", protocol: "activesync", ca: "No, none applied" } }, 1, 0);
     expect(ok.ok && ok.correct).toBe(true);
     const trap = gradeMissionStep(CLEAR_SKY_M2, 1, { values: { account: "r.ansah@ashgrove.example", column: "Location" } }, 1, 0);
     expect(trap.ok && trap.correct).toBe(false);

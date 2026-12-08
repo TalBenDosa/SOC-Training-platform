@@ -104,12 +104,12 @@ export const CLEAR_SKY_M0: MissionTask = {
       ],
       fields: [
         { id: "protocols", label: "Which legacy protocols appear? (comma-separated)", format: "set", item: "text", accept: ["Exchange ActiveSync", "Authenticated SMTP"], coach: "Read the `ClientAppUsed` column of the hunt's result: one row per address and protocol." },
-        { id: "smtp", label: "How many sign-in attempts came over Authenticated SMTP?", format: "int", accept: ["12"], coach: "The `Attempts` column of the Authenticated SMTP row." },
+        { id: "smtp", label: "How many sign-in attempts came over Authenticated SMTP from 198.51.100.140?", format: "int", accept: ["12"], coach: "The `Attempts` column of the Authenticated SMTP row for that address." },
         { id: "success", label: "Which address got a successful sign-in over a legacy protocol?", format: "ip", accept: ["203.0.113.77"], coach: "The `Successes` column: only one row has more than zero." },
       ],
       hint: "A hunt is a saved query. Running it shows its results like any query you write.",
       where: "Hunts > *Sign-ins over legacy authentication* > Run. One row per address and protocol: read `ClientAppUsed`, `Attempts` and `Successes`.",
-      worked: "Two rows: **Exchange ActiveSync** from **203.0.113.77** (14 attempts, 14 accounts, 1 success) and **Authenticated SMTP** from 198.51.100.140 (**12** attempts, 12 accounts, no success).",
+      worked: "Three rows: **Exchange ActiveSync** from 203.0.113.77 (13 attempts, 13 accounts, no success), **Authenticated SMTP** from 198.51.100.140 (**12** attempts, 12 accounts, no success) and **Authenticated SMTP** from **203.0.113.77** (1 attempt, 1 success). Exchange Online no longer accepts a password alone over ActiveSync, so every ActiveSync row fails; SMTP AUTH still does where the tenant allows it.",
       debrief: "Microsoft Sentinel calls this page **Hunting**. Look again at the second row: 12 accounts from one address is a spray too, one account under the detection's threshold of 13, so no incident exists for it. Hunts find what thresholds miss.",
     },
     {
@@ -396,14 +396,14 @@ export const CLEAR_SKY_M4: MissionTask = {
       fields: [
         { id: "ok", label: "Did the sign-in succeed?", format: "choice", options: ["Yes", "No"], accept: ["No"], coach: "`ResultType` 0 is success; anything else is a failure code." },
         { id: "why", label: "Why did it fail?", format: "choice", options: ["Wrong username or password", "MFA was denied", "Blocked by Conditional Access", "Account locked", "Risky sign-in blocked"], accept: ["Wrong username or password"], coach: "Read `ResultDescription` beside the code." },
-        { id: "mfa", label: "Would MFA have been asked for if the password were right?", format: "choice", options: ["Yes", "No"], accept: ["No"], coach: "`AuthenticationRequirement` says what the sign-in needed." },
+        { id: "field", label: "Which field says the password was wrong? (field name)", format: "text", accept: ["ResultDescription", "ResultType"], coach: "`ResultType` holds the code; the field beside it spells the code out in words." },
         { id: "protocol", label: "Which client protocol was used? (ClientAppUsed)", format: "text", accept: ["Exchange ActiveSync", "ActiveSync", "EAS"], coach: "Find `ClientAppUsed`." },
-        { id: "ca", label: "Did any Conditional Access policy apply?", format: "choice", options: ["Yes, it succeeded", "Yes, it failed", "No, none applied"], accept: ["No, none applied"], coach: "`ConditionalAccessStatus` of `notApplied` means no policy covered this sign-in." },
+        { id: "ca", label: "Did any Conditional Access policy apply to this attempt?", format: "choice", options: ["Yes, it succeeded", "Yes, it failed", "No, none applied"], accept: ["No, none applied"], coach: "Read `ConditionalAccessStatus`. Conditional Access is evaluated only after the password is accepted, so on a failed password `notApplied` means it never got that far, not that no policy covers this protocol." },
       ],
       hint: "Every answer is one field. Find the field before you answer.",
-      where: "`ResultType` + `ResultDescription` (outcome), `AuthenticationRequirement` (MFA), `ClientAppUsed` (protocol), `ConditionalAccessStatus` (policy).",
-      worked: "Failed (`50126`: wrong username or password). `singleFactorAuthentication`: no MFA would have been asked. `Exchange ActiveSync`, a legacy protocol, and `ConditionalAccessStatus: notApplied`: no policy covered it. A guessed password over a legacy protocol walks straight in. That is why the pilot policy \"Block legacy authentication\" matters.",
-      debrief: "Legacy protocols (ActiveSync, SMTP AUTH, IMAP) cannot do MFA, and many Conditional Access policies do not cover them. A spray over a legacy protocol tests passwords with nothing else in the way.",
+      where: "`ResultType` + `ResultDescription` (outcome and the reason in words), `ClientAppUsed` (protocol), `ConditionalAccessStatus` (policy).",
+      worked: "Failed (`50126`; `ResultDescription`: invalid username or password). `Exchange ActiveSync`, a legacy protocol. `ConditionalAccessStatus: notApplied`: the password failed first, so no policy was evaluated. Whether a policy covers this protocol is read from a successful sign-in or from the policy's Client apps condition, not from a failed row.",
+      debrief: "Exchange Online no longer accepts Basic authentication over ActiveSync, IMAP or POP; attempts still show up in SigninLogs as failures. SMTP AUTH is the legacy door that can still be open, and a password alone gets through it: that is why the pilot policy \"Block legacy authentication\" matters.",
     },
   ],
 };
@@ -436,7 +436,7 @@ export const CLEAR_SKY_M5: MissionTask = {
           { ifRowsFewerThan: 2, say: "You are missing a slow spray: one source that stays under ten accounts per few minutes, but not per half hour. Check that your window is 30 minutes." },
         ],
       },
-      worked: "```\nSigninLogs\n| summarize Failed = dcountif(UserPrincipalName, ResultType == \"50126\"),\n            Succeeded = countif(ResultType == \"0\")\n    by IPAddress, bin(TimeGenerated, 30m)\n| where Failed >= 10 and Succeeded < 3\n| distinct IPAddress\n```\nTwo sprays: 203.0.113.77 (13 accounts in 13 minutes over ActiveSync, then one success) and 198.51.100.140 (12 accounts in 28 minutes over SMTP). The shop NAT 198.51.100.10 drops out because its mistypes are followed by successes.",
+      worked: "```\nSigninLogs\n| summarize Failed = dcountif(UserPrincipalName, ResultType == \"50126\"),\n            Succeeded = countif(ResultType == \"0\")\n    by IPAddress, bin(TimeGenerated, 30m)\n| where Failed >= 10 and Succeeded < 3\n| distinct IPAddress\n```\nTwo sprays: 203.0.113.77 (13 accounts in 13 minutes over ActiveSync, then one success over SMTP) and 198.51.100.140 (12 accounts in 28 minutes over SMTP). The shop NAT 198.51.100.10 drops out because its mistypes are followed by successes.",
       debrief: "A spray is one source, many accounts, few successes, in a short window. Counting distinct accounts (`dcountif`) and successes (`countif`) per source per bin separates it from a busy NAT.",
     },
     {
@@ -449,7 +449,7 @@ export const CLEAR_SKY_M5: MissionTask = {
       ],
       hint: "Add `| where IPAddress in (...) and ResultType == \"0\"` to see what succeeded.",
       where: "`SigninLogs | where IPAddress in (\"203.0.113.77\", \"198.51.100.140\") and ResultType == \"0\" | project TimeGenerated, UserPrincipalName, ClientAppUsed`.",
-      worked: "m.ferreira@ashgrove.example signed in from 203.0.113.77 over Exchange ActiveSync right after the spray: **true positive**, a compromised account. Revoke its sessions and reset its password first (the password works from any IP), then block legacy authentication, then check m.ferreira's mailbox for rules like d.okafor's.",
+      worked: "m.ferreira@ashgrove.example signed in from 203.0.113.77 over Authenticated SMTP right after the spray: **true positive**, a compromised account. Revoke its sessions and reset its password first (the password works from any IP), then block legacy authentication, then check m.ferreira's mailbox for rules like d.okafor's.",
       debrief: "Containment follows the credential, not the address: an attacker with a working password just changes IP. Legacy authentication is why the spray could use it without MFA.",
     },
     {
