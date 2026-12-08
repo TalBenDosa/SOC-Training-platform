@@ -86,6 +86,8 @@
  */
 
 
+import { OT_CC1, OT_MX1 } from "@/lib/missions/rooms/g3OtIcs";
+
 const otIcsSecurityRoom = {
   "id": "ot-ics-security",
   "title": "OT/ICS Security for SOC Analysts: Investigating the Plant Floor",
@@ -93,7 +95,7 @@ const otIcsSecurityRoom = {
   "difficulty": "intermediate",
   "category": "OT/ICS Security",
   "estimatedMinutes": 75,
-  "xp": 240,
+  "xp": 265,
   "icon": "🏭",
   "prerequisites": [
     "networking-fundamentals",
@@ -155,50 +157,6 @@ const otIcsSecurityRoom = {
         "explanation": "This reading explains the dual listing directly: the same remote-access mechanism can be the attacker's first foothold OR the pivot used once already inside the IT network, so MITRE documents it under both tactics. The tactic depends on the role the access plays, not on the protocol. RDP and VPN can each serve either role. Both listings are in ATT&CK for ICS. Default credentials are a separate technique (T1694.001) and do not decide which tactic Remote Services serves."
       },
       "xp": 5
-    },
-    {
-      "type": "question" as const,
-      "id": "ot-q1",
-      "question": "Meridian's process historian sits at Purdue Level 3, and plc-dose-03 sits at Level 1, communicating over Modbus/TCP. Which of the following correctly identifies the port Modbus/TCP uses, and the security property that traffic on that port lacks by design?",
-      "options": [
-        "Port 502/TCP, and Modbus/TCP has no authentication or encryption, so any host reaching it can send the same commands",
-        "Port 502/TCP, and Modbus/TCP authenticates each session by a source-IP allowlist enforced in the protocol itself, though it carries no encryption",
-        "Port 20000/TCP, and Modbus/TCP encrypts sessions with a static shared key, so the one thing it lacks is per-user identity",
-        "Port 102/TCP, and Modbus/TCP authenticates each session but has no integrity check on the register values it carries"
-      ],
-      "answer": 0,
-      "explanation": "Modbus/TCP uses port 502, and this room's protocol reading states plainly that it has no authentication, encryption, or identity mechanism at all: source identity and function code are the only usable signals. Source-IP allowlists exist only as optional device or firewall configuration, not as part of the protocol. Port 20000 is DNP3's port, and Modbus has no encryption layer at all, shared key or otherwise. Port 102 is S7comm's port, and Modbus/TCP authenticates nothing.",
-      "xp": 20
-    },
-    {
-      "type": "matching" as const,
-      "id": "ot-m1",
-      "heading": "Match Each Industrial Protocol to Its Port and Real-World Use",
-      "instructions": "Match each industrial protocol Meridian's plant floor could plausibly run to the port and description this room's protocol reading gives it.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Modbus/TCP",
-          "right": "Port 502/TCP: no built-in authentication; function code 3/4 reads, 6/16 writes"
-        },
-        {
-          "id": "p2",
-          "left": "DNP3 (Distributed Network Protocol)",
-          "right": "Port 20000/TCP: power grid and water/wastewater utility telemetry between RTUs and a SCADA master"
-        },
-        {
-          "id": "p3",
-          "left": "S7comm",
-          "right": "Port 102/TCP: Siemens S7-series PLC engineering and programming protocol"
-        },
-        {
-          "id": "p4",
-          "left": "EtherNet/IP (built on CIP)",
-          "right": "Port 44818/TCP (plus UDP 2222): Rockwell/Allen-Bradley industrial Ethernet, usually deployed with no authentication"
-        }
-      ],
-      "explanation": "Each pairing matches this room's protocol reading exactly: Modbus/TCP on port 502, with function codes 3/4 for reads and 6/16 for writes; DNP3 on port 20000, the utility-sector standard for RTU-to-SCADA-master telemetry; S7comm on port 102, Siemens' own PLC engineering protocol; and EtherNet/IP on port 44818 (plus UDP 2222), Rockwell's industrial Ethernet built on the Common Industrial Protocol (CIP). All four share the same design gap this room emphasizes repeatedly: none of them authenticate who is sending a command.",
-      "xp": 25
     },
     {
       "type": "reading" as const,
@@ -338,11 +296,13 @@ const otIcsSecurityRoom = {
         }
       ]
     },
+    OT_MX1,
+    OT_CC1,
     {
       "type": "analyst_choice" as const,
       "id": "ot-ac1",
       "heading": "Triage: A Burst of Modbus Writes to plc-dose-04",
-      "scenario": "At 02:15 local time, a separate alert fires for a Modbus WRITE_MULTIPLE_REGISTERS burst from 172.20.5.9 to plc-dose-04, recorded by the same OT-SENSOR-02 sensor. The underlying detection rule matches ANY Modbus write function code on the segment, with no allowance for the source address or Meridian's own maintenance schedule.",
+      "scenario": "At 02:15 local time, a separate alert fires for a Modbus WRITE_MULTIPLE_REGISTERS burst from 172.20.5.9 to plc-dose-04, recorded by the same OT-SENSOR-02 sensor. The underlying detection rule matches ANY Modbus write function code on the segment, with no allowance for the source address or Meridian's own maintenance schedule. In the task before this one you checked the burst against the plant's maintenance log.",
       "event": {
         "id": "ot-ac-modbus-write-002",
         "ts": "2026-08-19T02:15:00.000Z",
@@ -452,14 +412,6 @@ const otIcsSecurityRoom = {
       "explanation": "This is the exact order this room's readings walked: T0886 (Remote Services) for reaching the OT segment, T0846 (Remote System Discovery) for the address sweep, and T1692.001 (Unauthorized Message: Command Message) for the write, and this room's protocol reading is explicit that Modbus/TCP has no authentication at all, so it cannot tell an unauthorized source apart from ENG-WS-02 at any step. The spoofing answer has the right techniques but a false protocol claim: Modbus/TCP performs no source-IP authentication, so no spoofing is needed. Labeling the crossing T0883 (Internet Accessible Device) is wrong, because the pivot here is IT-to-OT remote access, not an internet-exposed device. Putting T0846 first scrambles the order, placing discovery before the attacker has reached the segment.",
       "xp": 25
     },
-    {
-      "type": "flag" as const,
-      "id": "ot-f1", "logTask": "ot-la1",
-      "prompt": "This room's log_analysis task investigates a Modbus WRITE_MULTIPLE_REGISTERS session sent to plc-dose-03 from a source with no engineering history. What MITRE ATT&CK for ICS technique ID names sending a command message that instructs a control-system device to act outside its intended function, or without the operational authorization to do so: exactly what that session represents?",
-      "answer": "T1692.001",
-      "hint": "The technique is about the command message itself, not the change it causes in the process.",
-      "xp": 15
-    }
   ]
 };
 
