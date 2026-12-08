@@ -42,6 +42,7 @@ const BY_ID: Record<string, StoryCategory> = {
 
   "bec": "bec", "oauth": "bec", "oauth-consent": "bec", "rs-oauth-consent-chaining": "bec",
   "nexacorp-chain-b": "bec",
+  "bec-ap-vendor-bank-change": "bec",
 
   "dcsync": "ad", "kerberoasting": "ad", "asrep-roasting": "ad", "ntlm-relay": "ad", "nexacorp-chain-d": "ad",
   "lateral-movement-pth": "ad", "golden-saml": "ad",

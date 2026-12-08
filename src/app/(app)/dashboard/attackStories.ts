@@ -116,6 +116,7 @@ import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
 import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
 import { CLOUD_ROUND7_STORIES } from "./cloud-stories/round7";
 import { SOLO_ROUND8_STORIES } from "./solo-round8";
+import { BEC_AP_VENDOR_BANK_CHANGE } from "./team-round9/bec-ap-vendor-bank-change";
 import { CORE_STORIES } from "./core-stories";
 import { aiLlmJackingScenarioEvents } from "@/lib/sim/scenario-packs/aiLlmJacking.events";
 import { WEB_ENTRY_STORIES } from "./web-stories/entry";
@@ -1010,6 +1011,7 @@ const AI_STORIES: AttackStory[] = [
   ...CLOUD_ROUND7_STORIES.map(aiStory),
   // Solo round 8 (2026-12-02): attacks that succeed and move (lateral movement, privilege escalation, a brute force, an AI agent, a cloud account).
   ...SOLO_ROUND8_STORIES.map(aiStory),
+  ...BEC_AP_VENDOR_BANK_CHANGE.map(aiStory),
   story("ai-llmjacking-bedrock", { title: "Stolen CI Key Used for Bedrock Inference (LLMjacking)", events: aiLlmJackingScenarioEvents().events }, "advanced", ["quantumbank"]),
 ];
 
