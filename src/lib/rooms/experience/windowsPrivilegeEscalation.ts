@@ -97,8 +97,8 @@ export const WINDOWS_PRIVILEGE_ESCALATION: RoomExperience = {
           {
             id: "low", letter: "L", name: "Low",
             idea: "Sandboxed: it can write almost nowhere.",
-            example: "Edge's renderer process on DISP-DESK-11 runs at Low. Even a web page that fully owns it is stuck in its sandbox folder.",
-            check: { q: "A malicious page fully controls the renderer. What can it overwrite?", options: ["Almost nothing outside its sandbox folder", "Any file m.osei can write"], answer: 0, why: "Low integrity can't write to objects at Medium or above, whatever the user's own rights." },
+            example: "Acrobat Reader's protected-mode process on DISP-DESK-11 runs at Low. Even a PDF that fully owns it is stuck in its sandbox folder.",
+            check: { q: "A malicious PDF fully controls the sandboxed reader process. What can it overwrite?", options: ["Almost nothing outside its sandbox folder", "Any file m.osei can write"], answer: 0, why: "Low integrity can't write to objects at Medium or above, whatever the user's own rights." },
           },
           {
             id: "medium", letter: "M", name: "Medium",

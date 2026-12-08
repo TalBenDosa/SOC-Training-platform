@@ -226,7 +226,7 @@ export const PERSISTENCE_MECHANISMS: RoomExperience = {
           { id: "dies", label: "Stops at the reset or the next reboot" },
         ],
         items: [
-          { id: "run", text: "AdobeSyncHelper in HKCU Run on WKS-LAB14", bucket: "survives", why: "It runs a program at logon. It never asks for a password." },
+          { id: "run", text: "The syncjob RunOnce value and the PlateReader shortcut on WKS-LAB14", bucket: "survives", why: "They run a program at logon. They never ask for a password." },
           { id: "cron", text: "The deploy crontab on lims-app-02", bucket: "survives", why: "cron runs it every ten minutes as deploy, whatever anyone's password is." },
           { id: "consent", text: "QuickPDF Sync's consent with offline_access", bucket: "survives", why: "The refresh token was issued at consent time. Revoke the grant to stop it." },
           { id: "acct", text: "The svc-sync02 account", bucket: "survives", why: "Its own credentials, its own role." },

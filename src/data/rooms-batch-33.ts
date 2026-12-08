@@ -64,7 +64,8 @@ const lsassMiniDumpEvent: TelemetryEvent = {
     "crowdstrike.event_platform": "Win",
     "crowdstrike.aid": "fa6d8dc900d25da49a4e0f3e305893c1",
     "crowdstrike.ComputerName": "WKS-IT-0417",
-    "crowdstrike.UserName": "NEXACORP\\j.reyes",
+    "crowdstrike.UserName": "j.reyes",
+    "crowdstrike.LogonDomain": "NEXACORP",
     "crowdstrike.ContextProcessId": "4201495006",
     "crowdstrike.ImageFileName": "\\Device\\HarddiskVolume3\\Windows\\System32\\rundll32.exe",
     "crowdstrike.CommandLine": "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 668 C:\\ProgramData\\Adobe\\ARM\\wer4A21.tmp full",
@@ -106,11 +107,12 @@ const rcloneExfilEvent: TelemetryEvent = {
   },
   network: {
     domain: "gdrive-sync-relay.example",
-    bytes_out: 91_483_200_000,
+    bytes_out: 2_684_354_560,
   },
   raw: {
-    "crowdstrike.event_simpleName": "DetectionSummaryEvent",
-    "crowdstrike.DetectId": "ldt:57b56a488e64a557b01f04a564bb90f1:52918",
+    "crowdstrike.event_simpleName": "EppDetectionSummaryEvent",
+    "crowdstrike.AgentId": "57b56a488e64a557b01f04a564bb90f1",
+    "crowdstrike.CompositeId": "ab74ed9b9c97cb488e5140b4d038a406:ind:57b56a488e64a557b01f04a564bb90f1:4311820455-10357-52918",
     "crowdstrike.AggregateId": "aggind:57b56a488e64a557b01f04a564bb90f1:1471507016",
     "crowdstrike.SeverityName": "High",
     "crowdstrike.Tactic": "Exfiltration",
@@ -118,14 +120,15 @@ const rcloneExfilEvent: TelemetryEvent = {
     "threat.technique.id": "T1567",
     "threat.technique.subtechnique.id": "T1567.002",
     "crowdstrike.PatternDispositionDescription": "Detection, standard detection.",
-    "crowdstrike.ContextBaseFileName": "rclone.exe",
-    "crowdstrike.ParentBaseFileName": "cmd.exe",
     "crowdstrike.FileName": "rclone.exe",
-    "crowdstrike.FilePath": "C:\\Users\\Public\\rclone.exe",
+    "crowdstrike.FilePath": "\\Device\\HarddiskVolume3\\Users\\Public\\rclone.exe",
+    "crowdstrike.ParentImageFileName": "cmd.exe",
+    "crowdstrike.ParentImageFilePath": "\\Device\\HarddiskVolume3\\Windows\\System32\\cmd.exe",
     "crowdstrike.CommandLine": "rclone.exe copy \\\\SRV-FILES-04\\Shared\\Finance-Q4 gdrive-sync:archive --config C:\\Users\\Public\\rc.conf -q --transfers 16",
     "crowdstrike.SHA256String": "a2509bcefee31d3665c75a32efd9aad328b4a17611d0872dea92725027c4da7d",
-    "crowdstrike.UserName": "NEXACORP\\j.reyes",
-    "crowdstrike.ComputerName": "SRV-FILES-04",
+    "crowdstrike.UserName": "j.reyes",
+    "crowdstrike.LogonDomain": "NEXACORP",
+    "crowdstrike.Hostname": "SRV-FILES-04",
   },
 };
 
@@ -158,8 +161,9 @@ const migrationRcloneEvent: TelemetryEvent = {
     },
   },
   raw: {
-    "crowdstrike.event_simpleName": "DetectionSummaryEvent",
-    "crowdstrike.DetectId": "ldt:f3f2021bc27e074e7307ee45bbeee342:33104",
+    "crowdstrike.event_simpleName": "EppDetectionSummaryEvent",
+    "crowdstrike.AgentId": "f3f2021bc27e074e7307ee45bbeee342",
+    "crowdstrike.CompositeId": "ab74ed9b9c97cb488e5140b4d038a406:ind:f3f2021bc27e074e7307ee45bbeee342:4298017362-10357-33104",
     "crowdstrike.AggregateId": "aggind:f3f2021bc27e074e7307ee45bbeee342:4092723739",
     "crowdstrike.SeverityName": "High",
     "crowdstrike.Tactic": "Exfiltration",
@@ -167,14 +171,15 @@ const migrationRcloneEvent: TelemetryEvent = {
     "threat.technique.id": "T1567",
     "threat.technique.subtechnique.id": "T1567.002",
     "crowdstrike.PatternDispositionDescription": "Detection, standard detection.",
-    "crowdstrike.ContextBaseFileName": "rclone.exe",
-    "crowdstrike.ParentBaseFileName": "MigrationScheduler.exe",
     "crowdstrike.FileName": "rclone.exe",
-    "crowdstrike.FilePath": "C:\\Program Files\\RecordsMigration\\rclone.exe",
+    "crowdstrike.FilePath": "\\Device\\HarddiskVolume3\\Program Files\\RecordsMigration\\rclone.exe",
+    "crowdstrike.ParentImageFileName": "MigrationScheduler.exe",
+    "crowdstrike.ParentImageFilePath": "\\Device\\HarddiskVolume3\\Program Files\\RecordsMigration\\MigrationScheduler.exe",
     "crowdstrike.CommandLine": "rclone.exe copy D:\\Archive\\Legacy-Projects sharepoint-nexacorp:RecordsMigration\\Legacy --config C:\\ProgramData\\RecordsMigration\\rclone.conf --transfers 8 --log-file C:\\ProgramData\\RecordsMigration\\logs\\run-0302.log",
     "crowdstrike.SHA256String": "b7ea7072c3e72d74a39dcaa4f8e36db29b556f0eeef3b4e58dcf781f4b079a6b",
-    "crowdstrike.UserName": "NEXACORP\\svc-migrate",
-    "crowdstrike.ComputerName": "SRV-ARCHIVE-02",
+    "crowdstrike.UserName": "svc-migrate",
+    "crowdstrike.LogonDomain": "NEXACORP",
+    "crowdstrike.Hostname": "SRV-ARCHIVE-02",
   },
 };
 
@@ -204,22 +209,24 @@ const encryptorImpactEvent: TelemetryEvent = {
     },
   },
   raw: {
-    "crowdstrike.event_simpleName": "DetectionSummaryEvent",
-    "crowdstrike.DetectId": "ldt:e45507bc3ab882018097c96ef655b20b:67350",
+    "crowdstrike.event_simpleName": "EppDetectionSummaryEvent",
+    "crowdstrike.AgentId": "e45507bc3ab882018097c96ef655b20b",
+    "crowdstrike.CompositeId": "ab74ed9b9c97cb488e5140b4d038a406:ind:e45507bc3ab882018097c96ef655b20b:4305561938-10374-67350",
     "crowdstrike.AggregateId": "aggind:e45507bc3ab882018097c96ef655b20b:3830777788",
     "crowdstrike.SeverityName": "Critical",
     "crowdstrike.Tactic": "Impact",
     "crowdstrike.Technique": "Data Encrypted for Impact",
     "threat.technique.id": "T1486",
     "crowdstrike.PatternDispositionDescription": "Prevention, process killed.",
-    "crowdstrike.ContextBaseFileName": "wuauclt32.exe",
-    "crowdstrike.ParentBaseFileName": "svchost.exe",
     "crowdstrike.FileName": "wuauclt32.exe",
-    "crowdstrike.FilePath": "C:\\Windows\\Temp\\wuauclt32.exe",
+    "crowdstrike.FilePath": "\\Device\\HarddiskVolume3\\Windows\\Temp\\wuauclt32.exe",
+    "crowdstrike.ParentImageFileName": "svchost.exe",
+    "crowdstrike.ParentImageFilePath": "\\Device\\HarddiskVolume3\\Windows\\System32\\svchost.exe",
     "crowdstrike.CommandLine": "wuauclt32.exe --path C:\\ --ext .a8f2e91c --note RESTORE-FILES-a8f2e91c.txt --skip C:\\Windows,C:\\ProgramData,C:\\$Recycle.Bin --threads 24",
     "crowdstrike.SHA256String": "8b138f3271c3de83fcc298c298e201cf8a0fe6fac47ae97d5b8e4694ab636bee",
-    "crowdstrike.UserName": "NT AUTHORITY\\SYSTEM",
-    "crowdstrike.ComputerName": "WKS-HR-0233",
+    "crowdstrike.UserName": "SYSTEM",
+    "crowdstrike.LogonDomain": "NT AUTHORITY",
+    "crowdstrike.Hostname": "WKS-HR-0233",
   },
 };
 
@@ -241,7 +248,7 @@ const ransomwareLifecycleRoom = {
       id: "rw-r1",
       heading: "Ransomware Is an Industry, Not a Program",
       content:
-        "Every other room on this platform teaches ransomware as a single moment: the encryption event itself. In the real world, encryption is the last few minutes of an intrusion that can run for days or weeks before a single file gets touched. This room walks the entire chain: how the affiliate gets in, what they do once they're inside, how they steal data before they ever encrypt anything, and what a SOC analyst is actually supposed to do at every individual stage.\n\n" +
+        "Most ransomware content stops at a single moment: the encryption event itself. In the real world, encryption is the last few minutes of an intrusion that can run for days or weeks before a single file gets touched. This room walks the entire chain: how the affiliate gets in, what they do once they're inside, how they steal data before they ever encrypt anything, and what a SOC analyst is actually supposed to do at every individual stage.\n\n" +
         "**The Ransomware-as-a-Service (RaaS) model.** Most large-scale ransomware today is not one gang doing everything themselves. A RaaS operator builds and maintains the encryptor, the negotiation portal, and the leak site, then rents that whole toolkit to independent affiliates who carry out the actual intrusion (the phishing, the credential theft, the lateral movement) and split the ransom proceeds with the operator, commonly weighted heavily toward the affiliate, though the exact split varies group to group and shifts over time. This means a ransomware family name is a brand for a rented toolkit, not a single, consistent group of people behind the keyboard: two intrusions using the same encryptor can have completely different initial access methods, tempo, and even native language, because they were run by two different affiliates.\n\n" +
         "**Initial Access Brokers (IABs).** A further specialization exists one layer upstream: criminals who do nothing but break into networks (via phishing, credential stuffing, or exploiting exposed services) and then sell that already-compromised foothold on a criminal marketplace to whichever ransomware affiliate is buying. The person who broke in and the person who eventually deploys the encryptor are frequently not the same person, or even part of the same group, which is part of why dwell time (the gap between initial access and the final impact stage) can be so unpredictable.\n\n" +
         "**Why double extortion exists.** Encryption alone used to be the entire attack: lock the files, demand payment for the key. Once organizations got serious about offline and immutable backups, that leverage collapsed: a victim with a clean, tested backup can simply restore and ignore the ransom note entirely. Starting around 2019-2020, ransomware operators responded by adding a second, independent form of leverage: steal a copy of the victim's sensitive data before encrypting anything, and threaten to publish it on a dedicated leak site regardless of whether the victim restores from backup or not. This is double extortion, and it is why a strong backup strategy, while still essential, stopped being sufficient on its own to guarantee an organization walks away from a ransomware incident unscathed.\n\n" +
@@ -264,7 +271,7 @@ const ransomwareLifecycleRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 1 was explicit: once good backups made 'just restore and ignore the note' viable, operators added leverage that survives even a clean restore -- stolen data the victim cannot undo by recovering files. A second encryption wave is a re-infection risk, not the leverage double extortion adds. The key's value for endpoints the backups missed is still encryption leverage, the very thing a restore defeats. Encrypting the backup repository is a real tactic, but this victim's immutable backups survived, so it is not the leverage left in this case.",
+          "Reading 1 was explicit: once good backups made 'just restore and ignore the note' viable, operators added leverage that survives even a clean restore: stolen data the victim cannot undo by recovering files. A second encryption wave is a re-infection risk, not the leverage double extortion adds. The key's value for endpoints the backups missed is still encryption leverage, the very thing a restore defeats. Encrypting the backup repository is a real tactic, but this victim's immutable backups survived, so it is not the leverage left in this case.",
       },
       xp: 5,
     },
@@ -277,7 +284,7 @@ const ransomwareLifecycleRoom = {
         "Three vectors account for the large majority of enterprise ransomware intrusions in practice. Recognizing which one was used in a given case matters operationally, because closing only the symptom without closing the actual entry point invites the same affiliate (or the next one who buys access from the same broker) straight back through the same door.\n\n" +
         "**Phishing (T1566).** Still the single most common entry point industry-wide. A weaponized attachment or link delivers a first-stage loader, and the telltale process-tree signature (an Office application spawning a scripting engine, or a user running an executable straight out of a Downloads folder minutes after opening an email) is exactly the pattern taught in this platform's EDR-focused content. For ransomware specifically, phishing very often deliberately targets IT and helpdesk staff, precisely because their accounts tend to carry broader access and their job function makes clicking unfamiliar links and attachments part of a normal day.\n\n" +
         "**Exploitation of internet-facing edge devices (T1190, frequently followed by T1133 once a session is established).** VPN concentrators, firewalls with SSL-VPN portals, and secure file-transfer gateways are internet-facing by design and run vendor software with its own separate patch cycle from the rest of the environment. When a remote-code-execution or authentication-bypass vulnerability is publicly disclosed for one of these devices, the window between public disclosure and mass scanning by ransomware affiliates is routinely measured in days, not months. Real, well-documented examples include the 2023 Citrix NetScaler flaw nicknamed 'Citrix Bleed' and the 2024 Ivanti Connect Secure exploit chains. This is exactly why unpatched, internet-facing edge devices consistently rank near the top of ransomware initial-access statistics: they are reachable from anywhere, they usually have no EDR agent running on them at all, and a successful exploit often grants a session that looks, from the inside, like an ordinary authenticated remote-access connection.\n\n" +
-        "**RDP exposure (T1110 brute force or credential stuffing, followed by T1021.001 once a valid credential works).** Remote Desktop Protocol exposed directly to the internet (or reachable through a VPN with no meaningful second factor) remains one of the oldest and still most common ransomware entry points. Affiliates spray common or previously breached passwords against exposed RDP endpoints (or, increasingly, buy already-valid credentials from an Initial Access Broker) until one authenticates successfully.\n\n" +
+        "**RDP exposure (T1110 brute force or credential stuffing, then T1133 External Remote Services with T1078 Valid Accounts once a credential works; T1021.001 is the same protocol used later for lateral movement).** Remote Desktop Protocol exposed directly to the internet (or reachable through a VPN with no meaningful second factor) remains one of the oldest and still most common ransomware entry points. Affiliates spray common or previously breached passwords against exposed RDP endpoints (or, increasingly, buy already-valid credentials from an Initial Access Broker) until one authenticates successfully.\n\n" +
         "**Why the vector matters for remediation, not just curiosity.** A phishing-originated case points toward user reporting, mail-gateway tuning, and the specific sender/domain involved. An edge-device case points toward an urgent patch and a full session-token invalidation on that appliance. An RDP case points toward removing the internet-facing exposure entirely and enforcing real multi-factor authentication. Treating all three the same ('the user should have known better') misses two out of three of the most common real entry points completely.",
       codeExample:
         "Vector                          Primary telemetry signature\n" +
@@ -305,7 +312,7 @@ const ransomwareLifecycleRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 2 was direct: these appliances are internet-facing by design, typically carry no EDR agent, run on their own vendor patch cycle, and the exploitation window after public disclosure is routinely measured in days. Domain-wide credential harvesting is what Credential Access (LSASS, DCSync) does later -- an exploit grants a session, not every user's password. Targeting IT and helpdesk staff is how Reading 2 describes phishing, a different vector. And the reading says edge devices run their own separate vendor patch cycle, not the workstation one.",
+          "Reading 2 was direct: these appliances are internet-facing by design, typically carry no EDR agent, run on their own vendor patch cycle, and the exploitation window after public disclosure is routinely measured in days. Domain-wide credential harvesting is what Credential Access (LSASS, DCSync) does later: an exploit grants a session, not every user's password. Targeting IT and helpdesk staff is how Reading 2 describes phishing, a different vector. And the reading says edge devices run their own separate vendor patch cycle, not the workstation one.",
       },
       xp: 5,
     },
@@ -314,16 +321,16 @@ const ransomwareLifecycleRoom = {
       type: "question" as const,
       id: "rw-q1",
       question:
-        "A SOC analyst reviewing overnight VPN authentication logs sees a successful login to the corporate SSL-VPN from an unfamiliar residential IP address, followed six minutes later by that same account browsing internal file shares it has never touched before. The mail gateway logs show no phishing indicator anywhere for this user in the past month, and the VPN appliance's patch history shows it is three versions behind current, with a public CVE disclosed for that exact version eleven days ago. Based on Reading 2, what should the analyst's leading hypothesis be for the initial access vector?",
+        "A SOC analyst reviewing overnight VPN authentication logs sees a successful login to the corporate SSL-VPN from an unfamiliar residential IP address, followed six minutes later by that same account browsing internal file shares it has never touched before. The mail gateway logs show no phishing indicator anywhere for this user in the past month, and the VPN appliance's patch history shows it is three versions behind current, with a public CVE disclosed for that exact version eleven days ago. The appliance's own authentication log shows no failed attempts from that IP or for that account, and the session has no matching MFA record. Based on Reading 2, what should the analyst's leading hypothesis be for the initial access vector?",
       options: [
-        "Phishing (T1566) -- a mail gateway can silently miss a delivered message, so the lack of a recorded indicator does not rule it out and the user should be handled as a phishing victim first",
-        "Exploitation of the unpatched, internet-facing VPN appliance (T1190) -- the version is behind current with a public CVE disclosed eleven days ago, and no phishing trace exists for this user",
-        "VPN brute force or password spraying (T1110) -- a first successful login from an unfamiliar residential IP is the typical outcome of credential guessing, so the vector should be treated as guessed credentials",
-        "Vector attribution is a post-incident task -- at triage the analyst should only contain the account and leave any initial-access hypothesis to the forensics team once the investigation closes",
+        "Phishing (T1566): a mail gateway can silently miss a delivered message, so the lack of a recorded indicator does not rule it out and the user should be handled as a phishing victim first",
+        "Exploitation of the unpatched, internet-facing VPN appliance (T1190): the version is behind current with a public CVE disclosed eleven days ago, and no phishing trace exists for this user",
+        "VPN brute force or password spraying (T1110): a first successful login from an unfamiliar residential IP is the typical outcome of credential guessing, so the vector should be treated as guessed credentials",
+        "Vector attribution is a post-incident task: at triage the analyst should only contain the account and leave any initial-access hypothesis to the forensics team once the investigation closes",
       ],
       answer: 1,
       explanation:
-        "Reading 2's whole point is that not every ransomware case starts with phishing -- here, the specific evidence (no phishing indicator anywhere, a known public CVE, an appliance three versions behind current) fits edge-device exploitation far better than an assumption. The brute-force / password-spraying option is wrong because such a case would show a preceding burst of failed logons (Event 4625), which isn't described here -- this is one clean successful login. And deferring vector attribution to post-incident forensics contradicts Reading 2 directly: identifying the actual vector determines the specific remediation (patch the appliance and invalidate its sessions here, rather than retraining a user who did nothing wrong).",
+        "Reading 2's whole point is that not every ransomware case starts with phishing: here, the specific evidence (no phishing indicator anywhere, a known public CVE, an appliance three versions behind current) fits edge-device exploitation far better than an assumption. The brute-force / password-spraying option is wrong because such a case would show a preceding burst of failed authentications in the appliance's own log, and there are none: this is one clean successful login. A bought credential would still have had to pass MFA; a session with no authentication record points at the appliance itself. And deferring vector attribution to post-incident forensics contradicts Reading 2 directly: identifying the actual vector determines the specific remediation (patch the appliance and invalidate its sessions here, rather than retraining a user who did nothing wrong).",
       xp: 25,
     },
     // ── Reading 3: Execution & persistence ────────────────────────────────────
@@ -334,7 +341,7 @@ const ransomwareLifecycleRoom = {
       content:
         "Once inside, the affiliate needs the foothold to survive a reboot and to run follow-on tooling without immediately tripping an antivirus signature: the same living-off-the-land discipline covered in this platform's Windows and Persistence content, applied specifically to the ransomware playbook.\n\n" +
         "**LOLBins reused for execution.** mshta.exe, regsvr32.exe, and rundll32.exe are all favored for running a downloader or loader without dropping an obviously-malicious standalone executable. Each is a signed, legitimate Windows utility, which is exactly why file-reputation-only defenses miss this stage so often. certutil.exe gets abused for its built-in base64 decode and download functionality, pulling a second-stage tool while superficially resembling a certificate-management operation.\n\n" +
-        "**Persistence: the mechanics were covered in full in the Persistence room; this is how ransomware affiliates specifically apply them.** Scheduled tasks (schtasks.exe /create, or the equivalent Task Scheduler API call, both logged as Windows Security Event 4698) are the affiliate's clear favorite for one specific reason: the very same mechanism used for a small, single-host foothold on day one gets reused on the day of impact to fire the encryptor across hundreds of hosts simultaneously, all configured to run at one scheduled time. This dual purpose is why a rash of near-identical new scheduled tasks appearing across many hosts within a short window is one of the strongest domain-wide ransomware precursor signals a SOC can catch, well before any file gets touched. Registry Run and RunOnce keys (under ...\\CurrentVersion\\Run in HKCU or HKLM) are the other commonly used option, generally favored for single-host persistence rather than the fleet-wide, timed detonation a scheduled task enables.\n\n" +
+        "**Persistence: the mechanics were covered in full in the Persistence room; this is how ransomware affiliates specifically apply them.** Scheduled tasks (schtasks.exe /create, or the equivalent Task Scheduler API call, both logged as Windows Security Event 4698 when Other Object Access auditing is enabled) are the affiliate's clear favorite for one specific reason: the very same mechanism used for a small, single-host foothold on day one gets reused on the day of impact to fire the encryptor across hundreds of hosts simultaneously, all configured to run at one scheduled time. This dual purpose is why a rash of near-identical new scheduled tasks appearing across many hosts within a short window is one of the strongest domain-wide ransomware precursor signals a SOC can catch, well before any file gets touched. Registry Run and RunOnce keys (under ...\\CurrentVersion\\Run in HKCU or HKLM) are the other commonly used option, generally favored for single-host persistence rather than the fleet-wide, timed detonation a scheduled task enables.\n\n" +
         "**The pattern that separates noise from signal.** A single new scheduled task on one workstation looks like routine IT automation and usually is. The same task name, the same action, and the same scheduled run time appearing across dozens or hundreds of hosts within a few minutes of each other is the signature that turns a low-priority note into a domain-wide emergency: the identical 'look for the pattern across hosts, not the single event in isolation' discipline this platform's EDR content already taught, now applied at fleet scale rather than to one host's sibling alerts.\n\n" +
         "**Why this stage matters even though nothing destructive has happened yet.** A persistence mechanism caught and removed here ends the intrusion cleanly. A persistence mechanism missed here is precisely what the later Impact reading in this room shows firing: simultaneously, across the entire fleet, on the day the affiliate finally pulls the trigger.",
       xp: 5,
@@ -347,7 +354,7 @@ const ransomwareLifecycleRoom = {
       content:
         "Once execution and persistence are in place, the affiliate needs to answer two questions before doing anything destructive: what does this network actually look like, and which single account can reach every host in it. Both questions point straight at Active Directory. The underlying mechanics (Kerberos tickets, LSASS, DCSync) were covered in depth in the Active Directory room; this reading is about how an affiliate applies those exact mechanics specifically toward the ransomware objective of domain-wide credential access.\n\n" +
         "**Discovery.** From a single foothold, a small set of commands maps the whole domain quickly: \"net group \\\"Domain Admins\\\" /domain\" and \"net group \\\"Enterprise Admins\\\" /domain\" enumerate the most privileged accounts directly; \"nltest /domain_trusts\" maps any trusted domains that could extend the intrusion's eventual blast radius; and \"whoami /groups\" checks the compromised account's own effective privileges, a genuinely valuable finding for an affiliate when AD group nesting quietly grants a Tier-1 helpdesk account far broader access than its job title suggests, which is exactly the kind of avoidable AD hygiene gap this room's own case study is built around. Increasingly, affiliates skip the manual commands entirely and run an automated collector (SharpHound and similar tools) that pulls this entire picture in one pass, visible on the wire, and to a Domain Controller's own logs, as a short burst of unusually high-volume LDAP queries, itself a real discovery-stage detection opportunity.\n\n" +
-        "**Credential access.** Once a specific privileged target is identified, LSASS memory access (T1003.001) harvests whatever credential material is cached on that one host, for example GrantedAccess 0x1FFFFF, PROCESS_ALL_ACCESS, requested against lsass.exe, the pattern covered in this platform's EDR investigation content; many dumpers request narrower masks instead (0x1010, 0x1410, 0x1438: memory-read plus query rights), so a detection keyed only on 0x1FFFFF misses them. A common way to dump LSASS without dropping any new tool is rundll32.exe calling the MiniDump function exported by comsvcs.dll, a signed DLL that ships with Windows: the command line names the target process ID, an output file and the word full, and the copy of the process's memory lands on disk at that path. CrowdStrike Falcon records what it did in PatternDispositionDescription, and this is separate from severity, which only rates how bad the pattern is. 'Detection, standard detection.' means the sensor reported the activity and let it run to completion. 'Prevention, process killed.' means the sensor ended the process, though files touched before that point stay touched. DCSync (T1003.006) goes considerably further: if the affiliate reaches an account holding replication rights (Replicating Directory Changes / Replicating Directory Changes All), they can impersonate a Domain Controller and request every domain account's password hash in a single request, without ever touching LSASS on the DC itself, the Active Directory room already covered exactly why this is so much more efficient than dumping credentials host by host.\n\n" +
+        "**Credential access.** Once a specific privileged target is identified, LSASS memory access (T1003.001) harvests whatever credential material is cached on that one host, for example GrantedAccess 0x1FFFFF, PROCESS_ALL_ACCESS, requested against lsass.exe, the pattern covered in this platform's EDR investigation content; many dumpers request narrower masks instead (0x1010, 0x1410, 0x1438: memory-read plus query rights), so a detection keyed only on 0x1FFFFF misses them. A common way to dump LSASS without dropping any new tool is rundll32.exe calling the MiniDump function exported by comsvcs.dll, a signed DLL that ships with Windows: the command line names the target process ID, an output file and the word full, and the copy of the process's memory lands on disk at that path. CrowdStrike Falcon records what it did in PatternDispositionDescription, and this is separate from severity, which only rates how bad the pattern is. 'Detection, standard detection.' means the sensor reported the activity and let it run to completion. 'Prevention, process killed.' means the sensor ended the process, though files touched before that point stay touched. DCSync (T1003.006) goes considerably further: if the affiliate reaches an account holding replication rights (Replicating Directory Changes / Replicating Directory Changes All), they can impersonate a Domain Controller and request every domain account's password hash from a Domain Controller through normal replication calls, without ever touching LSASS on the DC itself, the Active Directory room already covered exactly why this is so much more efficient than dumping credentials host by host.\n\n" +
         "**Why ransomware affiliates specifically need this, not just 'more access.'** Deploying an encryptor to a handful of hosts one at a time is a slow nuisance a SOC can usually catch and stop. Deploying it to every reachable server and workstation in one coordinated push (via Group Policy, PsExec, or an RMM tool, covered next in Lateral Movement) is what turns an intrusion into a company-wide outage in minutes, and that coordinated push requires exactly the kind of domain-wide administrative credential this stage exists to obtain.",
       checkpoint: {
         question: "Per Reading 4, why is DCSync (T1003.006) a more efficient credential-access method for a ransomware affiliate than dumping LSASS on individual hosts one at a time?",
@@ -359,7 +366,7 @@ const ransomwareLifecycleRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 4 -- consistent with the Active Directory room -- is specific: an account holding replication rights can request every domain account's hash through AD replication in one shot, far faster than dumping LSASS host after host. Copying NTDS.dit off the DC's disk is a different credential-access technique that needs file access on the DC, not replication rights. Replaying a Kerberos ticket is pass-the-ticket, which reuses one credential rather than harvesting all of them. And the reading stresses that DCSync works without touching LSASS on the DC at all.",
+          "Reading 4 (consistent with the Active Directory room) is specific: an account holding replication rights can request every domain account's hash through AD replication in one shot, far faster than dumping LSASS host after host. Copying NTDS.dit off the DC's disk is a different credential-access technique that needs file access on the DC, not replication rights. Replaying a Kerberos ticket is pass-the-ticket, which reuses one credential rather than harvesting all of them. And the reading stresses that DCSync works without touching LSASS on the DC at all.",
       },
       xp: 5,
     },
@@ -377,13 +384,13 @@ const ransomwareLifecycleRoom = {
             "crowdstrike.ParentImageFileName ends in cmd.exe, and crowdstrike.CommandLine shows rundll32.exe launched with the argument \"C:\\Windows\\System32\\comsvcs.dll, MiniDump 668 ... full\". Reading the whole event, what is this pattern doing, and why would an affiliate prefer it over dropping a dedicated credential-dumping tool like Mimikatz?",
           options: [
             "A MiniDump-style memory capture, but nothing in the event ties PID 668 to lsass.exe, so it cannot yet count as credential access",
-            "rundll32.exe calls comsvcs.dll's MiniDump export to write PID 668's full memory to disk -- a signed Windows DLL, so no dumper is dropped",
-            "Windows Error Reporting collecting a crash dump of PID 668 -- the wer-prefixed .tmp name is benign WER output, not a credential dump",
+            "rundll32.exe calls comsvcs.dll's MiniDump export to write PID 668's full memory to disk: a signed Windows DLL, so no dumper is dropped",
+            "Windows Error Reporting collecting a crash dump of PID 668: the wer-prefixed .tmp name is benign WER output, not a credential dump",
             "comsvcs.dll is injected into lsass.exe to read credentials in place, so no memory dump is written and no tool ever touches the disk",
           ],
           answer: 1,
           explanation:
-            "comsvcs.dll ships with Windows and exports a MiniDump function -- calling it via rundll32.exe is a well-documented living-off-the-land dumping technique precisely because no separate, easily-signatured tool is written to disk. The event does tie PID 668 to LSASS: the command line passes 668 to MiniDump, and crowdstrike.TargetProcessImageFileName shows the handle being opened on lsass.exe. Genuine WER crash collection is not a cmd.exe-spawned rundll32 calling comsvcs.dll's MiniDump against lsass.exe -- the wer-style name is camouflage. And the command line passes an output path and the word full, so a dump file is written to disk; nothing is injected into LSASS.",
+            "comsvcs.dll ships with Windows and exports a MiniDump function: calling it via rundll32.exe is a well-documented living-off-the-land dumping technique precisely because no separate, easily-signatured tool is written to disk. The event does tie PID 668 to LSASS: the command line passes 668 to MiniDump, and crowdstrike.TargetProcessImageFileName shows the handle being opened on lsass.exe. Genuine WER crash collection is not a cmd.exe-spawned rundll32 calling comsvcs.dll's MiniDump against lsass.exe: the wer-style name is camouflage. And the command line passes an output path and the word full, so a dump file is written to disk; nothing is injected into LSASS.",
           xp: 30,
         },
         {
@@ -397,7 +404,7 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "0x1FFFFF is PROCESS_ALL_ACCESS, and against lsass.exe it grants what a credential dumper needs; the context raises the stakes, because j.reyes's token carries indirect Domain Admin rights through group nesting, so this single-host dump is a plausible domain-wide compromise. Reading 4 notes many dumpers use narrower masks (0x1010, 0x1410, 0x1438), so a rule keyed only on 0x1FFFFF misses them. LSASS holds cached credentials of accounts that logged on to the host, including domain accounts -- not just local SAM accounts. And judging reach by the Tier-1 job title is exactly the trap the group-nesting issue in the context warns about.",
+            "0x1FFFFF is PROCESS_ALL_ACCESS, and against lsass.exe it grants what a credential dumper needs; the context raises the stakes, because j.reyes's token carries indirect Domain Admin rights through group nesting, so this single-host dump is a plausible domain-wide compromise. Reading 4 notes many dumpers use narrower masks (0x1010, 0x1410, 0x1438), so a rule keyed only on 0x1FFFFF misses them. LSASS holds cached credentials of accounts that logged on to the host, including domain accounts, not just local SAM accounts. And judging reach by the Tier-1 job title is exactly the trap the group-nesting issue in the context warns about.",
           xp: 35,
         },
         {
@@ -411,12 +418,12 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "This is a masquerading choice -- MiniDump writes wherever the command line says, and a wer-style .tmp in a vendor folder is a file a defender is unlikely to scrutinize one by one. Writability does not explain it: j.reyes's token carries Domain Admin rights, so many locations were writable, and the Adobe folder plus WER-style name are deliberate. The dump's location says nothing about how it leaves the host; exfiltration is a later, separate stage. And Windows does not purge .tmp files at reboot because of their extension -- the file stays until something deletes it.",
+            "This is a masquerading choice: MiniDump writes wherever the command line says, and a wer-style .tmp in a vendor folder is a file a defender is unlikely to scrutinize one by one. Writability does not explain it: j.reyes's token carries Domain Admin rights, so many locations were writable, and the Adobe folder plus WER-style name are deliberate. The dump's location says nothing about how it leaves the host; exfiltration is a later, separate stage. And Windows does not purge .tmp files at reboot because of their extension: the file stays until something deletes it.",
           xp: 30,
         },
         {
           question:
-            "The detection's crowdstrike.PatternDispositionDescription reads \"Detection, standard detection.\" meaning Falcon only observed this LSASS access rather than stopping it. Given everything in this finding -- the LOLBin technique, the dump path, and j.reyes's indirect Domain Admin rights -- what should the analyst do immediately?",
+            "The detection's crowdstrike.PatternDispositionDescription reads \"Detection, standard detection.\" meaning Falcon only observed this LSASS access rather than stopping it. Given everything in this finding (the LOLBin technique, the dump path, and j.reyes's indirect Domain Admin rights), what should the analyst do immediately?",
           options: [
             "Isolate and reimage WKS-IT-0417, since the dump file and the affiliate's foothold both live on that one workstation",
             "Isolate the host, escalate now, and treat all that j.reyes's token can reach as compromised: scope it and begin rotation",
@@ -425,7 +432,7 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "\"Detection, standard detection.\" means the dump was never stopped -- it raises urgency rather than lowering it, so waiting for a second alert hands the affiliate time to use what was taken. Isolating the workstation belongs in the response, but treating a reimage as the whole remediation ignores that the dumped credentials are now usable from anywhere. Resetting only j.reyes's password misses that an LSASS dump also captures other accounts cached on the host. Given the domain-wide reach of this token, the right response is to isolate the host, escalate immediately, scope what the token can reach and begin rotation.",
+            "\"Detection, standard detection.\" means the dump was never stopped: it raises urgency rather than lowering it, so waiting for a second alert hands the affiliate time to use what was taken. Isolating the workstation belongs in the response, but treating a reimage as the whole remediation ignores that the dumped credentials are now usable from anywhere. Resetting only j.reyes's password misses that an LSASS dump also captures other accounts cached on the host. Given the domain-wide reach of this token, the right response is to isolate the host, escalate immediately, scope what the token can reach and begin rotation.",
           xp: 40,
         },
       ],
@@ -451,7 +458,7 @@ const ransomwareLifecycleRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 5 was explicit that PsExec is legitimate and used constantly by IT -- the tell is the pattern (repetition across hosts in a short window, unexpected account/source/timing), not the tool. A renamed service is one possible attacker choice, but the default PSEXESVC name proves nothing either way, so the service name alone cannot separate admin from attacker. PsExec's target-side logon is type 3 whoever runs it; type 10 is the RDP logon on a different host. And WmiPrvSE.exe as the parent is the WMI lateral-movement giveaway, not something PsExec produces.",
+          "Reading 5 was explicit that PsExec is legitimate and used constantly by IT: the tell is the pattern (repetition across hosts in a short window, unexpected account/source/timing), not the tool. A renamed service is one possible attacker choice, but the default PSEXESVC name proves nothing either way, so the service name alone cannot separate admin from attacker. PsExec's target-side logon is type 3 whoever runs it; type 10 is the RDP logon on a different host. And WmiPrvSE.exe as the parent is the WMI lateral-movement giveaway, not something PsExec produces.",
       },
       xp: 5,
     },
@@ -460,16 +467,16 @@ const ransomwareLifecycleRoom = {
       type: "question" as const,
       id: "rw-q2",
       question:
-        "The same Windows event-log pattern lands nine minutes apart on two different servers. On SRV-APP-14: Security log Event 4624 (logon type 3, network logon) for NEXACORP\\j.reyes from source IP 10.30.4.61, immediately followed by System log Event 7045 (Service Control Manager) recording a new service named PSEXESVC. Nine minutes later, the identical pattern repeats on SRV-DB-09 -- same account, same source IP, another PSEXESVC service creation. Based on Reading 5 and this room's earlier findings, what does this pair of events most likely represent?",
+        "The same Windows event-log pattern lands nine minutes apart on two different servers. On SRV-APP-14: Security log Event 4624 (logon type 3, network logon) for NEXACORP\\j.reyes from source IP 10.30.4.61, immediately followed by System log Event 7045 (Service Control Manager) recording a new service named PSEXESVC. Nine minutes later, the identical pattern repeats on SRV-DB-09: same account, same source IP, another PSEXESVC service creation. Based on Reading 5 and this room's earlier findings, what does this pair of events most likely represent?",
       options: [
-        "Reconnaissance rather than lateral movement -- a type 3 logon plus a service creation only enumerates hosts for later targeting, and no attacker code has actually executed on either server yet",
-        "A single administrator managing two servers -- logon type 3 is routine for remote administration, and two hosts nine minutes apart from one source IP fits ordinary patching cadence",
-        "PsExec lateral movement with the j.reyes credential -- the same account and source IP repeating the type 3 logon then PSEXESVC pattern across servers, so scope every host it touched tonight",
-        "The ransomware encryption stage already in progress -- a PSEXESVC service on a second server means the encryptor is being pushed fleet-wide, so this should be handled as detonation",
+        "Reconnaissance rather than lateral movement: a type 3 logon plus a service creation only enumerates hosts for later targeting, and no attacker code has actually executed on either server yet",
+        "A single administrator managing two servers: logon type 3 is routine for remote administration, and two hosts nine minutes apart from one source IP fits ordinary patching cadence",
+        "PsExec lateral movement with the j.reyes credential: the same account and source IP repeating the type 3 logon then PSEXESVC pattern across servers, so scope every host it touched tonight",
+        "The ransomware encryption stage already in progress: a PSEXESVC service on a second server means the encryptor is being pushed fleet-wide, so this should be handled as detonation",
       ],
       answer: 2,
       explanation:
-        "PsExec is legitimate, but the identical, repeating pattern across two hosts within nine minutes -- from the exact account this room's log analysis already flagged as compromised and carrying broad reach -- is the lateral-movement signature Reading 5 described, not routine single-admin activity. Reading it as the encryption stage already in progress wrongly conflates lateral movement (spreading access) with the later, distinct Impact stage covered further on in this room -- PsExec here is being used to move and stage, not to encrypt.",
+        "PsExec is legitimate, but the identical, repeating pattern across two hosts within nine minutes (from the exact account this room's log analysis already flagged as compromised and carrying broad reach) is the lateral-movement signature Reading 5 described, not routine single-admin activity. Reading it as the encryption stage already in progress wrongly conflates lateral movement (spreading access) with the later, distinct Impact stage covered further on in this room: PsExec here is being used to move and stage, not to encrypt.",
       xp: 25,
     },
     // ── Reading 6: Defense impairment ──────────────────────────────────────────
@@ -481,7 +488,7 @@ const ransomwareLifecycleRoom = {
         "Before detonating the encryptor, a competent affiliate spends real effort making recovery as hard as possible and leaving the SOC as little as possible to work with. Three specific techniques account for most of what shows up in real cases. In the full sequence, disabling the security tooling comes first, ahead of the bulk transfer; shadow-copy deletion and log clearing are usually left to just before or at Impact.\n\n" +
         "**Shadow copy deletion (T1490: Inhibit System Recovery).** Windows' Volume Shadow Copy Service keeps point-in-time snapshots that would otherwise let a victim restore pre-encryption versions of their own files in minutes, without needing any external backup at all. \"vssadmin.exe delete shadows /all /quiet\" (or the WMI equivalent, or wbadmin deleting the backup catalog outright) removes exactly that safety net. As this platform's forensics content already covers, this single command line (launched from an unexpected parent process, shortly before mass file activity begins, on a host that isn't a documented backup server running its normal retention job) is one of the single strongest ransomware precursor signals a detection rule can fire on, precisely because there are very few legitimate reasons for it to run outside that one narrow, scheduled context.\n\n" +
         "**Disabling security tooling (T1685: Disable or Modify Tools, formerly T1562.001).** An affiliate with sufficient privilege attempts to stop or uninstall the EDR/AV agent outright, disable Windows Defender's real-time protection (for example, via \"Set-MpPreference -DisableRealtimeMonitoring $true\"), or add broad path exclusions covering wherever the encryptor is about to run from. Modern EDR platforms increasingly ship tamper protection specifically to resist exactly this, which is part of why, in a real fleet-wide incident, some hosts end up fully protected while others, where tamper protection was misconfigured, out of date, or simply never deployed, do not.\n\n" +
-        "**Clearing evidence (T1685.005: Disable or Modify Tools: Clear Windows Event Logs, formerly T1070.001).** \"wevtutil cl Security\" (often run against System and Application alongside it) wipes the very log a defender would normally use to reconstruct what happened. But, as this platform's forensics content already established, the act of clearing a log is itself logged: a fresh Event ID 1102 records exactly who cleared it and precisely when, turning an erasure attempt into a precise timestamp for exactly where in every OTHER available log source to keep looking.\n\n" +
+        "**Clearing evidence (T1685.005: Disable or Modify Tools: Clear Windows Event Logs, formerly T1070.001).** \"wevtutil cl Security\" (often run against System and Application alongside it) wipes the very log a defender would normally use to reconstruct what happened. But, as this platform's forensics content already established, the act of clearing a log is itself logged: a fresh Event ID 1102 records exactly who cleared it and precisely when (clearing System or Application writes Event 104 in the System log instead), turning an erasure attempt into a precise timestamp for exactly where in every OTHER available log source to keep looking.\n\n" +
         "**Why this stage is worth a dedicated read, not just a footnote.** Every one of these three techniques is loud in its own way (a shadow-copy deletion command, a security-tooling change, a log-clear event) and every one of them, done outside its narrow legitimate context, is close to unambiguous. This is genuinely one of the last stages where a SOC that's paying attention can still catch the intrusion before Impact, and it's exactly why the Ordering exercise that follows asks you to place it correctly in the full sequence.",
       xp: 5,
     },
@@ -490,21 +497,21 @@ const ransomwareLifecycleRoom = {
       type: "ordering" as const,
       id: "rw-o1",
       heading: "Order the Full Ransomware Attack Lifecycle",
-      instructions: "Arrange these nine stages in the order a real double-extortion ransomware intrusion actually runs, from foothold to extortion.",
+      instructions: "Arrange these nine stages in the typical order this room's readings follow, from foothold to extortion.",
       items: [
-        { id: "init", text: "Initial Access -- a phishing email or an unpatched edge-device vulnerability delivers a foothold" },
-        { id: "exec", text: "Execution -- a LOLBin (rundll32.exe, mshta.exe, certutil.exe) runs the first-stage payload" },
-        { id: "persist", text: "Persistence -- a scheduled task or Run key ensures the foothold survives a reboot" },
-        { id: "discover", text: "Discovery -- AD reconnaissance maps groups, trusts, and privileged accounts" },
-        { id: "cred", text: "Credential Access -- LSASS is dumped or DCSync is run to harvest domain-wide credentials" },
-        { id: "lateral", text: "Lateral Movement -- PsExec, WMI, or RDP spreads access to additional hosts using the stolen credential" },
-        { id: "evasion", text: "Defense Impairment -- with the newly gained privileges, EDR/AV is stopped or excluded on the hosts the affiliate needs, so the bulk transfer and encryptor that follow run unseen" },
-        { id: "exfil", text: "Exfiltration -- staged, compressed data is pushed out via rclone or a similar tool, before encryption starts" },
-        { id: "impact", text: "Impact and Extortion -- shadow copies are deleted and logs cleared, then the encryptor runs fleet-wide and the ransom note appears, referencing already-published stolen data" },
+        { id: "init", text: "Initial Access: a phishing email or an unpatched edge-device vulnerability delivers a foothold" },
+        { id: "exec", text: "Execution: a LOLBin (rundll32.exe, mshta.exe, certutil.exe) runs the first-stage payload" },
+        { id: "persist", text: "Persistence: a scheduled task or Run key ensures the foothold survives a reboot" },
+        { id: "discover", text: "Discovery: AD reconnaissance maps groups, trusts, and privileged accounts" },
+        { id: "cred", text: "Credential Access: LSASS is dumped or DCSync is run to harvest domain-wide credentials" },
+        { id: "lateral", text: "Lateral Movement: PsExec, WMI, or RDP spreads access to additional hosts using the stolen credential" },
+        { id: "evasion", text: "Defense Impairment: with the newly gained privileges, EDR/AV is stopped or excluded on the hosts the affiliate needs, so the bulk transfer and encryptor that follow run unseen" },
+        { id: "exfil", text: "Exfiltration: staged, compressed data is pushed out via rclone or a similar tool, before encryption starts" },
+        { id: "impact", text: "Impact and Extortion: shadow copies are deleted and logs cleared, then the encryptor runs fleet-wide and the ransom note appears, referencing already-published stolen data" },
       ],
       correct_order: ["init", "exec", "persist", "discover", "cred", "lateral", "evasion", "exfil", "impact"],
       explanation:
-        "Each stage depends on what the previous one produced: execution needs the foothold Initial Access delivered; Persistence protects that foothold before the affiliate risks losing it to a reboot; Discovery and Credential Access together are what make fleet-wide Lateral Movement possible in the first place; disabling or excluding EDR needs the privileges the earlier stages won, and it comes before the bulk transfer and the encryptor so that those noisy stages run unseen; shadow-copy deletion (ATT&CK files it as T1490, an Impact technique) and log clearing are deliberately left to the final stage, run shortly before mass file activity begins as Reading 6 describes, because deleting backups early would itself be a loud alarm; and -- as Reading 7 covers next -- Exfiltration now routinely runs before Impact rather than alongside it, because a well-organized affiliate wants the leverage fully banked before risking the detection an obvious mass-encryption event almost guarantees.",
+        "Each stage depends on what the previous one produced: execution needs the foothold Initial Access delivered; Persistence protects that foothold before the affiliate risks losing it to a reboot; Discovery and Credential Access together are what make fleet-wide Lateral Movement possible in the first place; disabling or excluding EDR needs the privileges the earlier stages won, and it comes before the bulk transfer and the encryptor so that those noisy stages run unseen; shadow-copy deletion (ATT&CK files it as T1490, an Impact technique) and log clearing are deliberately left to the final stage, run shortly before mass file activity begins as Reading 6 describes, because deleting backups early would itself be a loud alarm; and, as Reading 7 covers next, Exfiltration now routinely runs before Impact rather than alongside it, because a well-organized affiliate wants the leverage fully banked before risking the detection an obvious mass-encryption event almost guarantees.",
       xp: 35,
     },
     // ── Reading 7: 2025 exfiltration-first model ──────────────────────────────
@@ -525,7 +532,7 @@ const ransomwareLifecycleRoom = {
         "    O1[\"Foothold + limited recon\"] --> O2[\"Encrypt fleet-wide\"] --> O3[\"Drop note + exfil only a small proof sample, almost simultaneously\"]\n" +
         "  end\n" +
         "  subgraph NEW[\"Exfiltration-first (current model)\"]\n" +
-        "    N1[\"Foothold + full AD recon + credential access\"] --> N2[\"Stage archives, exfiltrate the real payload -- hours to days\"] --> N3[\"Encrypt fleet-wide, days later\"] --> N4[\"Drop note referencing already-published leak-site proof\"]\n" +
+        "    N1[\"Foothold + full AD recon + credential access\"] --> N2[\"Stage archives, exfiltrate the real payload: hours to days\"] --> N3[\"Encrypt fleet-wide, days later\"] --> N4[\"Drop note referencing already-published leak-site proof\"]\n" +
         "  end\n",
       diagramCaption: "How the order of operations shifted from encryption-first to exfiltration-first",
       checkpoint: {
@@ -538,7 +545,7 @@ const ransomwareLifecycleRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 7 was explicit: encryption's damage to availability is largely fixed once it starts, but exfiltration caught during staging can stop the double-extortion leverage from ever reaching the attacker. In the current model, staging comes after credential access and lateral movement, not before. Reading 1 explains that backups do nothing against a leak threat -- that is why double extortion exists. And the 'encryption-optional' trend means some campaigns skip encryption; it does not make staging the only stage with telemetry -- this room shows detections at nearly every stage.",
+          "Reading 7 was explicit: encryption's damage to availability is largely fixed once it starts, but exfiltration caught during staging can stop the double-extortion leverage from ever reaching the attacker. In the current model, staging comes after credential access and lateral movement, not before. Reading 1 explains that backups do nothing against a leak threat: that is why double extortion exists. And the 'encryption-optional' trend means some campaigns skip encryption; it does not make staging the only stage with telemetry: this room shows detections at nearly every stage.",
       },
       xp: 5,
     },
@@ -548,21 +555,21 @@ const ransomwareLifecycleRoom = {
       id: "rw-la2",
       heading: "Exfiltration Staging: Bulk Data Leaving the Finance File Server",
       context:
-        "It's 04:58 AM -- roughly two hours after the credential-access finding on WKS-IT-0417. Falcon fires a High-severity Exfiltration-to-Cloud-Storage detection on SRV-FILES-04, the Finance department's file server. Review the detection below using everything this room has already established about this intrusion.",
+        "It's 04:58 AM: roughly two hours after the credential-access finding on WKS-IT-0417. Falcon fires a High-severity Exfiltration-to-Cloud-Storage detection on SRV-FILES-04, the Finance department's file server. The transfer is still running: about 2.5 GB has left so far. Review the detection below using everything this room has already established about this intrusion.",
       event: rcloneExfilEvent,
       questions: [
         {
           question:
-            "crowdstrike.FilePath shows the transfer tool running from C:\\Users\\Public\\rclone.exe, and crowdstrike.ParentBaseFileName is cmd.exe. What should these details make the analyst check first?",
+            "crowdstrike.FilePath shows the transfer tool running from \\Device\\HarddiskVolume3\\Users\\Public\\rclone.exe (C:\\Users\\Public), and crowdstrike.ParentImageFileName is cmd.exe. What should these details make the analyst check first?",
           options: [
             "Nothing further on the path: rclone is a known exfiltration tool, so its mere presence on a server already confirms the compromise",
-            "Why a transfer tool runs from a public folder via cmd.exe on a server with no documented need -- location and launch are the signal",
+            "Why a transfer tool runs from a public folder via cmd.exe on a server with no documented need: location and launch are the signal",
             "Whether the SHA256 matches a known-bad hash, since an unmodified rclone build is benign wherever it happens to be launched",
             "Whether j.reyes appears on rclone's software-approval list, since an approved tool run by an approved user is routine",
           ],
           answer: 1,
           explanation:
-            "rclone is legitimate, widely-used software -- this room's analyst_choice task shows a benign use of the identical tool -- so the tool's name alone confirms nothing. What matters is the unusual location (a generic Public folder, not an installed-software path) and the manual cmd.exe launch on a server whose only documented transfer job is something else. A clean hash only says the binary is genuine rclone; a genuine tool can still carry stolen data. And an approval list for the user does not authorize this specific transfer: an approved admin running rclone outside any ticket is still unexplained activity.",
+            "rclone is legitimate, widely-used software: this room's analyst_choice task shows a benign use of the identical tool, so the tool's name alone confirms nothing. What matters is the unusual location (a generic Public folder, not an installed-software path) and the manual cmd.exe launch on a server whose only documented transfer job is something else. A clean hash only says the binary is genuine rclone; a genuine tool can still carry stolen data. And an approval list for the user does not authorize this specific transfer: an approved admin running rclone outside any ticket is still unexplained activity.",
           xp: 30,
         },
         {
@@ -576,12 +583,12 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "Read closely, the command line shows a specific high-value source (the Finance-Q4 share), quiet output (-q), 16 parallel transfers for speed, and a remote defined in rc.conf sitting in C:\\Users\\Public -- not a managed config path. Calling it a routine sync ignores that the only documented backup on this server is the Veeam job writing on-premises. Copy leaving the source intact is exactly what exfiltration wants: the damage is the stolen copy, not lost files. And a friendly-sounding remote name like gdrive-sync proves nothing; the remote is whatever the dropped config file says it is.",
+            "Read closely, the command line shows a specific high-value source (the Finance-Q4 share), quiet output (-q), 16 parallel transfers for speed, and a remote defined in rc.conf sitting in C:\\Users\\Public: not a managed config path. Calling it a routine sync ignores that the only documented backup on this server is the Veeam job writing on-premises. Copy leaving the source intact is exactly what exfiltration wants: the damage is the stolen copy, not lost files. And a friendly-sounding remote name like gdrive-sync proves nothing; the remote is whatever the dropped config file says it is.",
           xp: 35,
         },
         {
           question:
-            "crowdstrike.UserName on this detection is NEXACORP\\j.reyes. How should the analyst relate this finding to the rest of tonight's activity?",
+            "crowdstrike.UserName on this detection is j.reyes, with LogonDomain NEXACORP. How should the analyst relate this finding to the rest of tonight's activity?",
           options: [
             "As a separate case: the account matches, but a different host and a two-hour gap point to unrelated activity",
             "As the same intrusion: the credential dumped on WKS-IT-0417 two hours ago is plausibly now driving this exfiltration",
@@ -590,21 +597,21 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "This is the account whose token was dumped on WKS-IT-0417 two hours earlier and carries indirect Domain Admin rights -- its next use, on a high-value file server, is the thread connecting credential theft to exfiltration. Splitting them by host and time is the sibling-alert mistake this platform's EDR content warned against. Stolen credentials run remote commands all the time -- PsExec and WMI in Reading 5 do exactly that over network logons. And reading this as the user himself ignores that his credentials were just dumped at 02:47 by a LOLBin on his workstation; the account name says whose credential was used, not who typed.",
+            "This is the account whose token was dumped on WKS-IT-0417 two hours earlier and carries indirect Domain Admin rights: its next use, on a high-value file server, is the thread connecting credential theft to exfiltration. Splitting them by host and time is the sibling-alert mistake this platform's EDR content warned against. Stolen credentials run remote commands all the time: PsExec and WMI in Reading 5 do exactly that over network logons. And reading this as the user himself ignores that his credentials were just dumped at 02:47 by a LOLBin on his workstation; the account name says whose credential was used, not who typed.",
           xp: 30,
         },
         {
           question:
-            "it_verify_result reads \"unverified,\" and it_verify_message notes the file server's only documented backup tool is the nightly Veeam Agent job -- not rclone. Combined with everything else in this finding, what should the analyst do right now?",
+            "it_verify_result reads \"unverified,\" and it_verify_message notes the file server's only documented backup tool is the nightly Veeam Agent job, not rclone. Combined with everything else in this finding, what should the analyst do right now?",
           options: [
             "Disable j.reyes and reset his password, then let the transfer run under watch to measure exactly what is being taken",
-            "Cut SRV-FILES-04's route to the external destination and alert IR now, as the same intrusion -- encryption may never come",
+            "Cut SRV-FILES-04's route to the external destination and alert IR now, as the same intrusion: encryption may never come",
             "Escalate to IR but leave network access alone until encryption starts, since containing now would warn the affiliate early",
             "Ask IT to raise a retroactive change ticket for the job, since \"unverified\" only means nobody has checked the queue yet",
           ],
           answer: 1,
           explanation:
-            "This is the highest-value moment Reading 7 described: staging caught before encryption is where the outcome can still change, so the outbound path is cut now and IR is alerted. Letting the transfer run to measure it hands the attacker the leverage you are trying to deny -- and disabling the account does not stop an rclone process that is already running. Holding containment until encryption starts throws away the window, and Reading 7 says some affiliates skip encryption altogether. And it_verify_message already shows the check was done: no ticket exists and the only documented backup is Veeam, so a retroactive ticket would paper over an unexplained transfer.",
+            "This is the highest-value moment Reading 7 described: staging caught before encryption is where the outcome can still change, so the outbound path is cut now and IR is alerted. Letting the transfer run to measure it hands the attacker the leverage you are trying to deny, and disabling the account does not stop an rclone process that is already running. Holding containment until encryption starts throws away the window, and Reading 7 says some affiliates skip encryption altogether. And it_verify_message already shows the check was done: no ticket exists and the only documented backup is Veeam, so a retroactive ticket would paper over an unexplained transfer.",
           xp: 40,
         },
       ],
@@ -615,13 +622,13 @@ const ransomwareLifecycleRoom = {
       id: "rw-ac1",
       heading: "Verdict: An rclone Cloud-Storage Detection on an Archive Server",
       scenario:
-        "During the post-incident retro-hunt, the team re-reviews every older Falcon Exfiltration-to-Cloud-Storage detection -- the technique family of the SRV-FILES-04 staging finding confirmed as a true positive earlier in this room. One, from 2 March, fired on SRV-ARCHIVE-02. Before deciding, the analyst opened the config file named by --config in the command line: the sharepoint-nexacorp remote is a OneDrive-type remote bound to the nexacorp.sharepoint.com tenant that NexaCorp IT administers. Review the detection, including the change-management lookup (it_verify) shown under the log, and decide on your verdict for this one.",
+        "During the post-incident retro-hunt, the team re-reviews every older Falcon Exfiltration-to-Cloud-Storage detection: the technique family of the SRV-FILES-04 staging finding confirmed as a true positive earlier in this room. One, from 2 March, fired on SRV-ARCHIVE-02. Before deciding, the analyst opened the config file named by --config in the command line: the sharepoint-nexacorp remote is a OneDrive-type remote bound to the nexacorp.sharepoint.com tenant that NexaCorp IT administers. Review the detection, including the change-management lookup (it_verify) shown under the log, and decide on your verdict for this one.",
       event: migrationRcloneEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "crowdstrike.FilePath is C:\\Program Files\\RecordsMigration\\rclone.exe -- an installed-software location, not a generic Public folder. crowdstrike.ParentBaseFileName is MigrationScheduler.exe, a scheduler process, not cmd.exe launched by hand. The remote's name alone would prove nothing -- a friendly name is exactly the trap from the SRV-FILES-04 finding -- but the config the analyst opened binds sharepoint-nexacorp to NexaCorp's own administered tenant, nexacorp.sharepoint.com. crowdstrike.UserName is svc-migrate, a service account, not the privileged human account flagged in the active incident. And it_verify_result is confirmed: change ticket CHG-40881 authorizes this migration from this host to the company's SharePoint tenant, on this nightly schedule, with svc-migrate as the documented account. That makes this a benign true positive: Falcon correctly detected a real rclone copy to cloud storage, and change ticket CHG-40881 is the justification you cite when closing it. It is not a false positive, because the detection did not misfire, and that label would invite weakening the very rule that caught the SRV-FILES-04 exfiltration; at most, add a narrow, owned exclusion for this host, account and destination.",
+        "crowdstrike.FilePath is \\Device\\HarddiskVolume3\\Program Files\\RecordsMigration\\rclone.exe: an installed-software location, not a generic Public folder. crowdstrike.ParentImageFileName is MigrationScheduler.exe, a scheduler process, not cmd.exe launched by hand. The remote's name alone would prove nothing: a friendly name is exactly the trap from the SRV-FILES-04 finding, but the config the analyst opened binds sharepoint-nexacorp to NexaCorp's own administered tenant, nexacorp.sharepoint.com. crowdstrike.UserName is svc-migrate, a service account, not the privileged human account flagged in the active incident. And it_verify_result is confirmed: change ticket CHG-40881 authorizes this migration from this host to the company's SharePoint tenant, on this nightly schedule, with svc-migrate as the documented account. That makes this a benign true positive: Falcon correctly detected a real rclone copy to cloud storage, and change ticket CHG-40881 is the justification you cite when closing it. It is not a false positive, because the detection did not misfire, and that label would invite weakening the very rule that caught the SRV-FILES-04 exfiltration; at most, add a narrow, owned exclusion for this host, account and destination.",
       fp_trap:
-        "This detection uses the identical technique family -- and the identical tool, rclone -- as the confirmed true-positive exfiltration finding earlier in this room, which makes escalating it on reflex extremely tempting. But the specific fields tell two very different stories: proper install location vs. a generic Public folder, a scheduler parent vs. manual cmd.exe launch, a destination verified in the config as the company's own tenant vs. an unverified remote from a config dropped in a Public folder, a documented migration service account vs. a privileged account already flagged in an active incident, and a confirmed change ticket vs. no ticket at all. Escalating every rclone-to-cloud pattern without checking these fields either buries the SOC in noise on every legitimate backup or migration job, or -- just as dangerously -- teaches the team to stop reading past the tool's name entirely, which is exactly the habit that would let a real exfiltration attempt hide behind a routine-sounding process.",
+        "This detection uses the identical technique family (and the identical tool, rclone) as the confirmed true-positive exfiltration finding earlier in this room, which makes escalating it on reflex extremely tempting. But the specific fields tell two very different stories: proper install location vs. a generic Public folder, a scheduler parent vs. manual cmd.exe launch, a destination verified in the config as the company's own tenant vs. an unverified remote from a config dropped in a Public folder, a documented migration service account vs. a privileged account already flagged in an active incident, and a confirmed change ticket vs. no ticket at all. Escalating every rclone-to-cloud pattern without checking these fields either buries the SOC in noise on every legitimate backup or migration job, or, just as dangerously, teaches the team to stop reading past the tool's name entirely, which is exactly the habit that would let a real exfiltration attempt hide behind a routine-sounding process.",
       xp: 35,
     },
     // ── Matching: lifecycle stage -> MITRE technique ─────────────────────────
@@ -631,18 +638,18 @@ const ransomwareLifecycleRoom = {
       heading: "Match the Ransomware Lifecycle Stage to Its MITRE ATT&CK Technique",
       instructions: "Match each observed behavior from this room's case to the specific MITRE ATT&CK technique it represents.",
       pairs: [
-        { id: "phish", left: "A weaponized attachment delivers the first-stage loader", right: "T1566 -- Phishing" },
-        { id: "edge", left: "Affiliate abuses an unpatched bug in a VPN appliance reachable from the internet", right: "T1190 -- Exploit Public-Facing Application" },
-        { id: "sched", left: "A schtasks.exe entry re-launches the payload after reboot, and later fires the encryptor fleet-wide", right: "T1053.005 -- Scheduled Task" },
-        { id: "lsass", left: "rundll32.exe + comsvcs.dll writes a full MiniDump of PID 668 on one workstation", right: "T1003.001 -- LSASS Memory" },
-        { id: "dcsync", left: "An account that already holds replication rights asks a Domain Controller to replicate every password hash at once", right: "T1003.006 -- DCSync" },
-        { id: "psexec", left: "PsExec pushes access to additional hosts using a stolen credential", right: "T1021.002 -- SMB/Windows Admin Shares" },
-        { id: "vss", left: "vssadmin deletes every shadow copy on a host before encryption starts", right: "T1490 -- Inhibit System Recovery" },
-        { id: "clearlog", left: "wevtutil cl Security runs just before encryption", right: "T1685.005 -- Clear Windows Event Logs" },
-        { id: "exfil", left: "rclone pushes bulk data to a remote before the ransom note ever appears", right: "T1567.002 -- Exfiltration to Cloud Storage" },
+        { id: "phish", left: "A weaponized attachment delivers the first-stage loader", right: "T1566: Phishing" },
+        { id: "edge", left: "Affiliate abuses an unpatched bug in a VPN appliance reachable from the internet", right: "T1190: Exploit Public-Facing Application" },
+        { id: "sched", left: "A schtasks.exe entry re-launches the payload after reboot, and later fires the encryptor fleet-wide", right: "T1053.005: Scheduled Task" },
+        { id: "lsass", left: "rundll32.exe + comsvcs.dll writes a full MiniDump of PID 668 on one workstation", right: "T1003.001: LSASS Memory" },
+        { id: "dcsync", left: "An account that already holds replication rights asks a Domain Controller to replicate every password hash at once", right: "T1003.006: DCSync" },
+        { id: "psexec", left: "PsExec pushes access to additional hosts using a stolen credential", right: "T1021.002: SMB/Windows Admin Shares" },
+        { id: "vss", left: "vssadmin deletes every shadow copy on a host before encryption starts", right: "T1490: Inhibit System Recovery" },
+        { id: "clearlog", left: "wevtutil cl Security runs just before encryption", right: "T1685.005: Clear Windows Event Logs" },
+        { id: "exfil", left: "rclone pushes bulk data to a remote before the ransom note ever appears", right: "T1567.002: Exfiltration to Cloud Storage" },
       ],
       explanation:
-        "Notice how many different ATT&CK tactics one ransomware intrusion touches -- Initial Access, Persistence, Credential Access, Lateral Movement, Defense Impairment, and Exfiltration all show up before Impact ever fires. This is exactly why treating ransomware as 'one detection at the encryption stage' misses the five or six earlier chances a SOC actually had to stop it.",
+        "Notice how many different ATT&CK tactics one ransomware intrusion touches: Initial Access, Persistence, Credential Access, Lateral Movement, Defense Impairment, and Exfiltration all show up before Impact ever fires. This is exactly why treating ransomware as 'one detection at the encryption stage' misses the five or six earlier chances a SOC actually had to stop it.",
       xp: 35,
     },
     // ── Reading 8: Impact, extortion, and the full-chain playbook ────────────
@@ -671,7 +678,7 @@ const ransomwareLifecycleRoom = {
         "Lateral Movement      Repeating 4624(type3)+7045 pattern (PsExec),    Isolate the source host; scope every\n" +
         "                      WmiPrvSE anomaly, or unexpected 4624 type10     host the credential has reached\n" +
         "\n" +
-        "Defense Impairment    Security tooling disabled or excluded; the      Escalate immediately -- this is one\n" +
+        "Defense Impairment    Security tooling disabled or excluded; the      Escalate immediately: this is one\n" +
         "                      vssadmin/wbadmin delete and a fresh 1102       of the last quiet windows before Impact\n" +
         "                      come just before or at Impact\n" +
         "\n" +
@@ -689,12 +696,12 @@ const ransomwareLifecycleRoom = {
       id: "rw-la3",
       heading: "Impact: The Encryptor Fires Across the Fleet",
       context:
-        "It's 07:12 AM. In the last five minutes, Falcon has fired sixty-one near-identical Critical detections across the NexaCorp fleet. Twenty minutes earlier, Windows Security Event 4698 recorded a new scheduled task -- \\Microsoft\\Windows\\WindowsUpdate\\wuauclt32Check -- created almost simultaneously on more than 140 hosts, each configured to fire at 07:00 running as SYSTEM. This is the same domain-wide push the credential theft on WKS-IT-0417 and the exfiltration staging on SRV-FILES-04 were building toward. Review this one host's detection the way triage during an active mass-encryption event actually happens: fast, but not blind.",
+        "It's 07:12 AM. In the last five minutes, Falcon has fired sixty-one near-identical Critical detections across the NexaCorp fleet. Twenty minutes earlier, Windows Security Event 4698 recorded a new scheduled task (\\Microsoft\\Windows\\WindowsUpdate\\wuauclt32Check) created almost simultaneously on more than 140 hosts, each configured to fire at 07:00 running as SYSTEM. This is the same domain-wide push the credential theft on WKS-IT-0417 and the exfiltration staging on SRV-FILES-04 were building toward. Review this one host's detection the way triage during an active mass-encryption event actually happens: fast, but not blind.",
       event: encryptorImpactEvent,
       questions: [
         {
           question:
-            "crowdstrike.FileName reads wuauclt32.exe and crowdstrike.FilePath reads C:\\Windows\\Temp\\wuauclt32.exe. What is suspicious about this specific name-and-path combination?",
+            "crowdstrike.FileName reads wuauclt32.exe and crowdstrike.FilePath reads \\Device\\HarddiskVolume3\\Windows\\Temp\\wuauclt32.exe (C:\\Windows\\Temp). What is suspicious about this specific name-and-path combination?",
           options: [
             "Only the path: wuauclt32.exe is the 32-bit Windows Update client, which belongs under SysWOW64 rather than Windows\\Temp",
             "The real client is wuauclt.exe in System32; a near-match name running from Windows\\Temp is masquerading in name and location",
@@ -703,7 +710,7 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "This is textbook masquerading: a name close enough to a real system process to pass a quick glance (wuauclt.exe vs. wuauclt32.exe), combined with a location -- C:\\Windows\\Temp -- the genuine client never runs from; the two together are the tell. A '32' on the end does not mark a 32-bit edition: Windows keeps 32-bit system files under SysWOW64 with the same names as their System32 counterparts, so the name itself is wrong, not just the path. Windows Update runs under the system's update service, so SYSTEM is expected and the account is not the anomaly here. And the genuine client does not run from Windows\\Temp; the name and path already answer the question before any hash lookup.",
+            "This is textbook masquerading: a name close enough to a real system process to pass a quick glance (wuauclt.exe vs. wuauclt32.exe), combined with a location (C:\\Windows\\Temp) the genuine client never runs from; the two together are the tell. A '32' on the end does not mark a 32-bit edition: Windows keeps 32-bit system files under SysWOW64 with the same names as their System32 counterparts, so the name itself is wrong, not just the path. Windows Update runs under the system's update service, so SYSTEM is expected and the account is not the anomaly here. And the genuine client does not run from Windows\\Temp; the name and path already answer the question before any hash lookup.",
           xp: 30,
         },
         {
@@ -717,12 +724,12 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 1,
           explanation:
-            "Encryptors are commonly built with exactly this configurability -- target path, extension, note filename, and directories to skip. Skipping system directories is functional: a host that still boots and shows the note serves the extortion goal, which is also what separates ransomware from a wiper -- a wiper has no reason to drop a RESTORE-FILES note or protect the OS. Staging comes before Impact and does not add a new extension or drop a note -- both of which this command line does. And --skip lists folders to avoid, not data to target: everything else on C:\\ is in scope, exfiltrated or not.",
+            "Encryptors are commonly built with exactly this configurability: target path, extension, note filename, and directories to skip. Skipping system directories is functional: a host that still boots and shows the note serves the extortion goal, which is also what separates ransomware from a wiper: a wiper has no reason to drop a RESTORE-FILES note or protect the OS. Staging comes before Impact and does not add a new extension or drop a note, both of which this command line does. And --skip lists folders to avoid, not data to target: everything else on C:\\ is in scope, exfiltrated or not.",
           xp: 35,
         },
         {
           question:
-            "crowdstrike.PatternDispositionDescription reads \"Prevention, process killed.\" -- this specific host was actually blocked, unlike the earlier findings in this room. Given the context (sixty-one detections in five minutes, a scheduled task pushed to more than 140 hosts), what does this one block tell the analyst, and what comes next?",
+            "crowdstrike.PatternDispositionDescription reads \"Prevention, process killed.\": this specific host was actually blocked, unlike the earlier findings in this room. Given the context (sixty-one detections in five minutes, a scheduled task pushed to more than 140 hosts), what does this one block tell the analyst, and what comes next?",
           options: [
             "The encryptor is now detected fleet-wide, so the other detections were very likely blocked too and the push is largely contained",
             "The scheduled task is the root cause, so deleting wuauclt32Check from all 140 hosts comes before checking any per-host outcomes",
@@ -731,7 +738,7 @@ const ransomwareLifecycleRoom = {
           ],
           answer: 2,
           explanation:
-            "Reading 6 established that tamper protection and tooling state vary by host, so one successful block says nothing about the other targeted hosts -- the next step is finding which of them were not protected. A detection firing does not mean a block: the earlier findings in this room were \"Detection, standard detection.\", so assuming the rest were blocked is unsafe. The task fired at 07:00 and the encryptors are already running, so deleting it now does not stop active encryption on unprotected hosts -- outcome-checking and isolation come first. And killing the process stops the binary when the detection fires, which can be after some files were already encrypted, so this host still needs checking.",
+            "Reading 6 established that tamper protection and tooling state vary by host, so one successful block says nothing about the other targeted hosts: the next step is finding which of them were not protected. A detection firing does not mean a block: the earlier findings in this room were \"Detection, standard detection.\", so assuming the rest were blocked is unsafe. The task fired at 07:00 and the encryptors are already running, so deleting it now does not stop active encryption on unprotected hosts: outcome-checking and isolation come first. And killing the process stops the binary when the detection fires, which can be after some files were already encrypted, so this host still needs checking.",
           xp: 35,
         },
       ],
@@ -741,7 +748,7 @@ const ransomwareLifecycleRoom = {
       type: "question" as const,
       id: "rw-q3",
       question:
-        "It's now confirmed: credentials were dumped from an IT workstation, a domain-privileged account staged and exfiltrated roughly 85 GB of the Finance share to an unrecognized cloud remote, and an encryptor has begun running on dozens of hosts -- some successfully blocked by EDR, some not. A ransom note referencing a leak site has appeared. Based on Reading 8's playbook, what is the correct sequence of actions for the SOC right now?",
+        "It's now confirmed: credentials were dumped from an IT workstation, a domain-privileged account began exfiltrating the Finance share to an unrecognized cloud remote (about 2.5 GB left before the route was cut), and an encryptor has begun running on dozens of hosts: some successfully blocked by EDR, some not. A ransom note referencing a leak site has appeared. Based on Reading 8's playbook, what is the correct sequence of actions for the SOC right now?",
       options: [
         "Open a negotiation channel through the leak-site portal in parallel with isolation, since the SOC holds the technical detail needed to judge the attacker's proof and can buy the business time",
         "Isolate hosts with active or attempted encryption, scope hit vs. merely targeted hosts, preserve evidence, and give IR, legal and executives the blast radius, exfiltration facts and IOCs",
@@ -750,7 +757,7 @@ const ransomwareLifecycleRoom = {
       ],
       answer: 1,
       explanation:
-        "Isolating, scoping, preserving evidence and briefing IR/legal/executives matches Reading 8's playbook directly: contain the still-active spread, scope accurately, preserve evidence, and deliver facts -- not a payment decision -- to the people actually authorized to make that call. Opening a negotiation channel hands the SOC a decision and a level of external contact it should never have. Hard power-off of everything is disproportionate: powering off hosts destroys volatile evidence (memory, live connections) and the domain controllers needed for recovery, without scoping which hosts were actually affected. Restoring encrypted hosts first gets the order wrong: restoring onto a network where the encryptor is still spreading just feeds it new victims, and stopping the spread to hosts NOT yet encrypted is the highest-value action still available.",
+        "Isolating, scoping, preserving evidence and briefing IR/legal/executives matches Reading 8's playbook directly: contain the still-active spread, scope accurately, preserve evidence, and deliver facts, not a payment decision, to the people actually authorized to make that call. Opening a negotiation channel hands the SOC a decision and a level of external contact it should never have. Hard power-off of everything is disproportionate: powering off hosts destroys volatile evidence (memory, live connections) and the domain controllers needed for recovery, without scoping which hosts were actually affected. Restoring encrypted hosts first gets the order wrong: restoring onto a network where the encryptor is still spreading just feeds it new victims, and stopping the spread to hosts NOT yet encrypted is the highest-value action still available.",
       xp: 30,
     },
     // ── Flag ───────────────────────────────────────────────────────────────

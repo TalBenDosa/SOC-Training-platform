@@ -109,7 +109,7 @@ const tcpipDeepDiveRoom = {
         `- **RST**: "Abort this connection immediately, right now, no negotiation." Covered in depth in the next reading.\n` +
         `- **FIN**: "I have no more data to send, let's close this gracefully." Also covered next.\n\n` +
         `**The TCP state machine**\n\n` +
-        `A TCP connection is not just "open" or "closed". It moves through a defined sequence of states, and both the client and server independently track their own side: CLOSED -> LISTEN (server waiting) -> SYN_SENT (client sent SYN) -> SYN_RECEIVED (server got SYN, sent SYN-ACK) -> ESTABLISHED (three-way handshake complete, data can flow) -> FIN_WAIT_1 / CLOSE_WAIT (one side initiated close) -> FIN_WAIT_2 / LAST_ACK -> TIME_WAIT -> CLOSED. TIME_WAIT deserves a specific mention: after a connection closes, the side that sent the final ACK holds the connection in TIME_WAIT for a period (commonly 2 minutes) purely so that any stray, delayed duplicate packets from the old connection are recognized and discarded rather than confused with a brand-new connection reusing the same port pair. A host with an enormous number of connections stuck in TIME_WAIT is either extremely busy or the target of a connection-exhaustion attack.\n\n` +
+        `A TCP connection is not just "open" or "closed". It moves through a defined sequence of states, and both the client and server independently track their own side: CLOSED -> LISTEN (server waiting) -> SYN_SENT (client sent SYN) -> SYN_RECEIVED (server got SYN, sent SYN-ACK) -> ESTABLISHED (three-way handshake complete, data can flow) -> FIN_WAIT_1 / CLOSE_WAIT (one side initiated close) -> FIN_WAIT_2 / LAST_ACK -> TIME_WAIT -> CLOSED. TIME_WAIT deserves a specific mention: after a connection closes, the side that sent the final ACK holds the connection in TIME_WAIT for twice the maximum segment lifetime (60 seconds on Linux, 120 seconds by default on Windows) purely so that any stray, delayed duplicate packets from the old connection are recognized and discarded rather than confused with a brand-new connection reusing the same port pair. A host with an enormous number of connections stuck in TIME_WAIT is either extremely busy or the target of a connection-exhaustion attack.\n\n` +
         `**Why this matters for detection**\n\n` +
         `Nearly every network-based attack technique (port scanning, session hijacking, evasion via crafted flags, firewall/IDS fingerprinting) works by deliberately sending flag combinations or sequence numbers that a normal TCP stack would never produce on its own. You cannot recognize an abnormal flag combination if you don't have the normal state machine memorized cold first.`,
       codeExample:
@@ -170,7 +170,7 @@ const tcpipDeepDiveRoom = {
         `3. **Application-level refusal.** A service can be up and listening but still send RST, for example, a web server hitting a connection limit, or a security control (IPS, WAF) injecting a spoofed RST mid-session to kill a connection it has decided is malicious, without ever touching the actual client or server.\n` +
         `4. **Mid-session RST as evidence of tampering.** A connection that was ESTABLISHED, exchanged real data for some time, and then received an unexpected RST is a very different finding than a RST that arrives one packet after the initial SYN. A mid-session RST can mean a crashed application, a timeout, an IPS actively terminating a session it flagged as malicious mid-stream, or (in TCP hijacking / session-reset attacks) a spoofed RST injected by an on-path or blind attacker trying to disrupt an active connection (this is exactly what a "RST attack" against long-lived BGP or VPN sessions historically abused).\n\n` +
         `**Reading Zeek's conn_state field: the shortcut that encodes all of this**\n\n` +
-        `Zeek (and Corelight sensors built on it) summarize exactly this kind of nuance into a single conn_state code so you don't have to reconstruct it packet by packet: SF (normal establishment and termination), S0 (connection attempt, no reply, the closed-port-or-filtered signature), REJ (connection attempt rejected, i.e. RST received in response to the SYN), RSTO (connection established, then originator sent an RST), RSTR (responder sent the RST), RSTOS0 (originator sent a SYN followed by an RST, without ever getting a SYN-ACK: one of the classic half-open scan artifacts), S1 (connection established, not terminated), OTH (a partial connection, mid-stream, neither a full open nor a full close was observed by the sensor). Memorizing this table turns a wall of flow records into an instantly readable summary of exactly what happened to each connection.`,
+        `Zeek (and Corelight sensors built on it) summarize exactly this kind of nuance into a single conn_state code so you don't have to reconstruct it packet by packet: SF (normal establishment and termination), S0 (connection attempt, no reply, the closed-port-or-filtered signature), REJ (connection attempt rejected, i.e. RST received in response to the SYN), RSTO (connection established, then originator sent an RST), RSTR (responder sent the RST), RSTOS0 (originator sent a SYN followed by an RST, without ever getting a SYN-ACK: one of the classic half-open scan artifacts; in practice Zeek also labels history ShR as RSTOS0, so read the history: ShR means the port answered SYN-ACK (open) and the scanner aborted, while SR means no SYN-ACK was seen), S1 (connection established, not terminated), OTH (a partial connection, mid-stream, neither a full open nor a full close was observed by the sensor). Memorizing this table turns a wall of flow records into an instantly readable summary of exactly what happened to each connection.`,
       codeExample:
         "ZEEK / CORELIGHT conn_state VALUES -- THE ANALYST CHEAT SHEET\n" +
         "=======================================================\n" +
@@ -440,7 +440,7 @@ const tcpipDeepDiveRoom = {
       id: "tcpip-la2",
       heading: "A TTL Value That Doesn't Match the Expected Source",
       context:
-        "BASTION-01 (10.40.1.9) is a hardened Ubuntu Linux jump host that IT uses for administrative SSH access into sensitive segments. Across the last 40 recorded sessions from this host, the observed initial TTL has consistently landed between 58 and 61, consistent with a Linux host (initial TTL 64) crossing 3-6 hops to reach the sensor. Review the p0f fingerprint below, logged tonight for the SYN that opened a 41-minute SSH session to the finance file server SRV-FIN03.",
+        "BASTION-01 (10.40.1.9) is a hardened Ubuntu Linux jump host that IT uses for administrative SSH access into sensitive segments. Across the last 40 recorded sessions from this host, the observed TTL has consistently landed between 58 and 61, consistent with a Linux host (initial TTL 64) crossing 3-6 hops to reach the sensor. Review the p0f fingerprint below, logged tonight for the SYN that opened a 41-minute SSH session to the finance file server SRV-FIN03.",
       event: ttlMismatchEvent,
       questions: [
         {
@@ -773,8 +773,8 @@ const tcpipDeepDiveRoom = {
           proto: "tcp",
           service: "ssl",
           duration: 0.041,
-          orig_bytes: 187,
-          resp_bytes: 612,
+          orig_bytes: 520,
+          resp_bytes: 3900,
           conn_state: "RSTO",
           history: "ShADadR",
           orig_pkts: 6,

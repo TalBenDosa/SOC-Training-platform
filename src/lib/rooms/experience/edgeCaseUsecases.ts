@@ -27,8 +27,8 @@ import type { RoomExperience } from "./types";
 // a lettings system with its own numbers, never a SharePoint library (la3); the skimmer is a repair
 // widget on a rent page (r3 checkpoint); the consent table is about a clause finder reading
 // SharePoint sites, never a mail or file reader (la2, ac2); the LOLBin verdicts use certutil,
-// bitsadmin, rundll32 and mshta, never regsvr32 (ac3), with regsvr32 only as one labelled row of
-// the Built For table for the checkpoint; the window sums use other tickets (f1); the travel lab
+// bitsadmin, rundll32 and mshta, never regsvr32 (ac3), and the Built For table uses odbcconf
+// in place of regsvr32 so the r5 checkpoint stays unanswered; the window sums use other tickets (f1); the travel lab
 // asks for the real takeover among gateway hops (ac1 is the reverse question); the side channel
 // is a deposit lookup, never password reset (q3, ac4).
 
@@ -439,7 +439,7 @@ export const EDGE_CASE_USECASES: RoomExperience = {
         },
         pairs: [
           { id: "b1", left: "certutil.exe", right: "Fetches a file from a URL with -urlcache", why: "Built to manage certificates. ATT&CK files the download under T1105, Ingress Tool Transfer." },
-          { id: "b2", left: "regsvr32.exe", right: "Loads a remote scriptlet through scrobj.dll", why: "Built to register COM DLLs. T1218.010, known as Squiblydoo." },
+          { id: "b2", left: "odbcconf.exe", right: "Loads a DLL named in a response file", why: "Built to configure ODBC drivers. T1218.008." },
           { id: "b3", left: "mshta.exe", right: "Runs an HTA script straight from a URL", why: "Built to host HTML applications. T1218.005." },
           { id: "b4", left: "rundll32.exe", right: "Calls an export in a DLL from an unusual path", why: "Built to run functions in Windows DLLs. T1218.011." },
           { id: "b5", left: "bitsadmin.exe", right: "Queues a background download job", why: "Built to manage Windows background transfers. T1197, BITS Jobs." },

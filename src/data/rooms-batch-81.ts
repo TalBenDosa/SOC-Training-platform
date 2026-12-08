@@ -45,7 +45,7 @@ Morning. I need your hands on this one before noon.
 **What we know.**
 - Monday 23 November: the perimeter firewall flagged FIN-LT-114 for HTTPS sessions to a domain registered on 9 November, starting on the 18th, every morning soon after logon.
 - Martina remembers an email from "Halden Freight" (a real supplier) on Wednesday the 18th with a link to an invoice portal. The invoice came as a ZIP; she opened what looked like a PDF inside and nothing appeared. Her Downloads folder is empty today, and she says she did not empty it.
-- Tuesday 24 November, 10:09 UTC: Joel Achterberg (IR) ran KAPE through the live response channel and collected the $MFT, the $LogFile, the USN journal and the Prefetch folder. The laptop is still on the network.
+- Tuesday 24 November, 10:09 UTC: Joel Achterberg (IR) ran KAPE on the laptop through the remote-management agent and collected the $MFT, the $LogFile, the USN journal and the Prefetch folder. The laptop is still on the network.
 
 **What I need from you, in this order.**
 1. The download: the file, its exact size, and where the browser said it came from.
@@ -75,7 +75,7 @@ After it you will be able to find any file, live or deleted, in an MFT CSV, read
 
 NTFS (New Technology File System) keeps a table of every file and folder on the volume in a file called $MFT. Each row is a **FILE record**, normally 1024 bytes, that starts with the signature \`FILE\`. Think of a library's card catalog: one card per book, cards in numbered slots. The slot number is the **entry number**; when a card is thrown away and the slot reused for a new book, the card gets a new edition number, the **sequence number**. Entry and sequence together (written 51220-4) are a file's identity: a reference to 51220-3 no longer points at the file that lives in 51220-4.
 
-The first sixteen entries are NTFS's own metadata files: 0 $MFT, 1 $MFTMirr, 2 $LogFile, 3 $Volume, 4 $AttrDef, 5 the root folder (shown as \`.\`), 6 $Bitmap, 7 $Boot, 8 $BadClus, 9 $Secure, 10 $UpCase, 11 $Extend (which holds $UsnJrnl, $ObjId, $Quota and $Reparse).
+The first sixteen entries are reserved for NTFS: 0 $MFT, 1 $MFTMirr, 2 $LogFile, 3 $Volume, 4 $AttrDef, 5 the root folder (shown as \`.\`), 6 $Bitmap, 7 $Boot, 8 $BadClus, 9 $Secure, 10 $UpCase, 11 $Extend (which holds $UsnJrnl, $ObjId, $Quota and $Reparse); 12 to 15 are kept free for future use.
 
 **Deleting a file does not erase its record.** NTFS clears the record's in-use flag, adds one to its sequence number and marks the entry free in $Bitmap. Every attribute stays readable until a new file is given that entry. On a busy laptop that can be minutes or months.
 
@@ -379,6 +379,23 @@ A **timestomp** is changing a file's timestamps so it blends in: a dropped progr
 ### Where $LogFile fits
 
 $LogFile is NTFS's transaction log: every metadata change is written there before it is applied, so the volume can recover after a crash. It is fixed-size and circular (64 MiB is typical), so on a working laptop it covers hours, not days. Parse it when the event is very recent; otherwise the MFT and the journal are your sources.
+
+### Mapping a download-and-run case to ATT&CK (v19)
+
+MITRE ATT&CK gives each behavior a technique ID, and a sub-technique after the dot names one specific form. These are the entries a download-and-run case like this one draws on, with the look-alikes you must not confuse them with:
+
+| ID | Name | What it covers |
+|---|---|---|
+| T1204.001 | User Execution: Malicious Link | The user clicks a link; the click itself is the execution |
+| T1204.002 | User Execution: Malicious File | The user opens a file, such as a shortcut or document, and that runs code |
+| T1218.011 | System Binary Proxy Execution: Rundll32 | rundll32.exe is used to run an attacker's DLL |
+| T1564.001 | Hide Artifacts: Hidden Files and Directories | Setting the Hidden attribute so a file drops out of normal folder views |
+| T1070.006 | Indicator Removal: Timestomp | Changing a file's timestamps to blend in |
+| T1070.004 | Indicator Removal: File Deletion | Deleting the tools and files used, to remove evidence |
+| T1036.005 | Masquerading: Match Legitimate Resource Name or Location | Naming or placing a file like a legitimate one |
+| T1036.007 | Masquerading: Double File Extension | A name such as invoice.pdf.lnk that hides the real type |
+
+In ATT&CK v19, Hide Artifacts and Indicator Removal sit in the Stealth tactic (TA0005).
 
 ### Why this matters in an investigation
 
