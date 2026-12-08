@@ -64,7 +64,7 @@ export const QUIET_INSTALLER: RoomExperience = {
     {
       id: "task",
       label: "The Quiet Task",
-      topic: "4698 TaskContent · logon trigger · TaskScheduler 119, 129, 200 · the parent after reboot",
+      topic: "4698 TaskContent · the trigger · TaskScheduler 119, 129, 200 · the parent after reboot",
       tagline: "How does it come back?",
       building: "control",
       taskIds: ["quiet-installer-m3"],
