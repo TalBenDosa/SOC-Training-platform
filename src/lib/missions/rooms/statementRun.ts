@@ -8,7 +8,7 @@
  *   m1  the leaked key's first foreign calls and what they tried     (fields, fields)
  *   m2  the role session and the second key                          (fields, fields)
  *   m3  what left the bucket: the S3 server access log                (fields, fields)
- *   m4  what is still open, ATT&CK, the finding                       (fields, fields, report)
+ *   m4  what is still open, the credential cut, the finding           (fields, fields, report)
  *
  * Every answer below was read off the image with the workstation's own tools;
  * statementRun.case.test.ts runs those commands and checks they still agree.
@@ -290,14 +290,21 @@ export const STATEMENT_RUN_M3: MissionTask = {
 
 // ─── M4. What is still open, ATT&CK, the finding ───────────────────────────────
 
+const PROOF = [
+  "No successful call signed by either key, or by a publisher-role session issued before the revoke, after the change",
+  "No call from 203.0.113.57 or 198.51.100.23 after the change",
+  "No call signed by the leaked key after 07:31",
+  "No new objects in the statements bucket after the change",
+];
+
 export const STATEMENT_RUN_M4: MissionTask = {
   type: "mission",
   id: "statement-run-m4",
   heading: "Closed, or Only Half Closed",
   mentor: MENTOR,
   machine: MACHINE,
-  story: "\"Lena deactivated the leaked key at 07:31,\" Saskia says. \"The ticket says contained. Tell me if it is, map what happened, and write the finding I can send to the CISO and to Compliance.\"",
-  objective: "Prove what is still open after the 07:31 change, map the case to ATT&CK and write the finding with the containment in the right order.",
+  story: "\"Lena deactivated the leaked key at 07:31,\" Saskia says. \"The ticket says contained. Tell me if it is, tell me how we cut it properly, and write the finding I can send to the CISO and to Compliance.\"",
+  objective: "Prove what is still open after the 07:31 change, plan the cut of every credential, and write the finding with the containment in the right order.",
   steps: [
     {
       kind: "fields", id: "open", xp: 35,
@@ -336,19 +343,37 @@ export const STATEMENT_RUN_M4: MissionTask = {
       debrief: "Deactivating a key does not end the role sessions it already opened: temporary credentials stay valid until they expire, so the role's sessions must be revoked too (an AWSRevokeOlderSessions policy with an aws:TokenIssueTime condition). And a contained incident is one in which every credential the attacker touched or created is accounted for: the leaked key, the key it made, and the sessions both opened.",
     },
     {
-      kind: "fields", id: "attack", xp: 30,
-      prompt: "Map the case to MITRE ATT&CK (v19): one ID for each behavior.",
+      kind: "fields", id: "cut", xp: 30,
+      prompt: "1. Read the two AssumeRole records into the publisher role: the role, and when each session's credentials expire.\n2. Decide what the session revoke must name and which condition key it uses.\n3. Choose the search that proves the cut held.",
       fields: [
-        { id: "valid", label: "Using the leaked access key", format: "text", placeholder: "Txxxx.xxx", accept: ["T1078.004"], coach: "Valid Accounts, in the cloud.", traps: [{ value: "T1078", say: "Name the sub-technique for cloud accounts." }, { value: "T1552.001", say: "T1552.001 is FINDING credentials in files: what the person who read the repository did. Using the key in AWS is a different behavior." }] },
-        { id: "users", label: "ListUsers and ListRoles", format: "text", placeholder: "Txxxx.xxx", accept: ["T1087.004"], coach: "Account Discovery, cloud accounts.", traps: [{ value: "T1580", say: "T1580 is cloud infrastructure (instances, volumes). Listing users and roles is account discovery." }] },
-        { id: "infra", label: "DescribeInstances", format: "text", placeholder: "Txxxx", accept: ["T1580"], coach: "Cloud Infrastructure Discovery." },
-        { id: "newkey", label: "CreateAccessKey", format: "text", placeholder: "Txxxx.xxx", accept: ["T1098.001"], coach: "Account Manipulation has a sub-technique for extra cloud credentials.", traps: [{ value: "T1136.003", say: "T1136.003 creates a new cloud ACCOUNT. This added a key to an existing user." }] },
-        { id: "data", label: "The bucket downloads", format: "text", placeholder: "Txxxx", accept: ["T1530"], coach: "Data from Cloud Storage.", traps: [{ value: "T1619", say: "T1619 is LISTING storage to find data. Reading the objects out is collection." }, { value: "T1537", say: "T1537 copies data to another cloud account the attacker owns. Here the files were downloaded to the attacker's own hosts." }] },
+        {
+          id: "role", label: "Role whose sessions you revoke", format: "text", accept: ["qb-statements-publisher", "arn:aws:iam::208340629191:role/qb-statements-publisher"],
+          coach: "requestParameters.roleArn of the attacker's AssumeRole calls.",
+          traps: [{ value: "qb-statements-indexer-exec", say: "That is the Lambda's own role, assumed by the Lambda service all night. The attacker's sessions are in the publisher role." }],
+        },
+        {
+          id: "condition", label: "Condition key the revoke policy compares", format: "text", accept: ["aws:TokenIssueTime"],
+          coach: "The policy denies every session token issued before a moment. Which global condition key holds that moment?",
+          traps: [{ value: "aws:CurrentTime", say: "aws:CurrentTime is the time of the request. Comparing it would block the role for everyone from now on, including the publisher's own new sessions." }],
+        },
+        {
+          id: "expired", label: "When the morning session's credentials expired by themselves (UTC)", format: "utc", placeholder: "hh:mm:ss", accept: ["2026-11-19 07:13", "07:13"], tolerance: 0,
+          coach: "responseElements.credentials.expiration of the 06:13:20 AssumeRole. CloudTrail writes it as \"Nov 19, 2026, 7:13:20 AM\".",
+          traps: [{ value: "07:31", say: "07:31 is Lena's change to the first key. The session's own expiration is in the AssumeRole response." }],
+        },
+        {
+          id: "proof", label: "The search that proves containment held", format: "choice", options: PROOF, accept: [PROOF[0]],
+          coach: "Containment holds when nothing the attacker holds can still sign a call that succeeds.",
+          traps: [
+            { value: PROOF[1], say: "The second key and new role sessions can call from any address. A clean address list proves nothing." },
+            { value: PROOF[2], say: "The leaked key has been inactive since 07:31. The open credentials are the second key and any session it mints." },
+          ],
+        },
       ],
-      hint: "One ID per behavior; sub-techniques where one fits.",
-      where: "Valid Accounts: Cloud Accounts. Account Discovery: Cloud Account. Cloud Infrastructure Discovery. Account Manipulation: Additional Cloud Credentials. Data from Cloud Storage. Look each one up in the ATT&CK library.",
-      worked: "Leaked key **T1078.004**; ListUsers and ListRoles **T1087.004**; DescribeInstances **T1580**; CreateAccessKey **T1098.001**; the downloads **T1530**. The listing of the bucket's objects (ListObjectsV2 before each sync) is T1619 and ListBuckets is T1580, and whoever harvested the key from the repository did T1552.001 before any of this reached AWS.",
-      debrief: "Each ID points at a control: secret scanning and short-lived CI credentials (OIDC instead of a stored key) for T1078.004, an alert on a key's first call from a new address and on CreateAccessKey by a service user for T1098.001, and data events or access-log analytics on the buckets that hold client documents for T1530.",
+      hint: "Both attacker AssumeRole calls name the same role. The expiration is in the response, and the revoke compares when a token was issued.",
+      where: `\`${ALL} | jq -r '.Records[] | select(.eventName=="AssumeRole" and .userIdentity.type=="IAMUser") | [.eventTime, .requestParameters.roleArn, .requestParameters.roleSessionName, .responseElements.credentials.expiration] | @tsv'\``,
+      worked: "Role **qb-statements-publisher**. The revoke compares **aws:TokenIssueTime** (AWSRevokeOlderSessions denies every token issued before the moment you click). The morning session expired by itself at **07:13:20**, one hour after 06:13:20: the role's MaxSessionDuration is 3600 seconds, so the open door at 07:46 was the second key, which can mint a fresh session at any time. The proof: **no successful call signed by either key or by any session of the publisher role issued before the revoke**, searched in the trail after the change.",
+      debrief: "Revoking sessions is the step people skip because the key change feels final. Here the morning session happened to expire before anyone acted, but the second key could have opened a new one at 07:46, valid for another hour after its key was disabled. Every credential the attacker touched or created is cut, then a search proves it.",
     },
     {
       kind: "report", id: "finding", xp: 45,
@@ -399,6 +424,14 @@ export const STATEMENT_RUN_M4: MissionTask = {
             { label: "Hands the affected clients to Compliance (notification)", anyOf: ["compliance", "notif", "finma", "fadp", "clients"] },
           ],
         },
+        {
+          id: "attack", label: "ATT&CK (v19)", maxWords: 40, placeholder: "The key, the new key, the downloads",
+          checks: [
+            { label: "Using the leaked key: Valid Accounts: Cloud Accounts (T1078.004)", anyOf: ["t1078.004"] },
+            { label: "The second key: Account Manipulation: Additional Cloud Credentials (T1098.001)", anyOf: ["t1098.001"] },
+            { label: "The downloads: Data from Cloud Storage (T1530)", anyOf: ["t1530"] },
+          ],
+        },
       ],
       solution: {
         slots: {
@@ -406,12 +439,13 @@ export const STATEMENT_RUN_M4: MissionTask = {
           timeline: "21:44:07 first use from 203.0.113.57 (us-east-1); 21:52:31 AssumeRole, session botocore-session-1795038750; 21:53 to 22:19 download; 22:31:07 CreateAccessKey; 06:12:44 second key from 198.51.100.23, 06:13 new session and download; 07:46:30 still in use.",
           scope: "1,412 October statements (statements/2026-10/) and 640 tax documents (tax-documents/2025/), about 508 MB.",
           evidence: "CloudTrail in us-east-1 and eu-central-2 for the calls and keys, the S3 server access log for every download, and the event selectors showing management events only.",
+          attack: "T1078.004 for the leaked key, T1087.004 and T1580 for the discovery, T1098.001 for CreateAccessKey, T1530 for the downloads.",
           contain: "First deactivate the second key " + KEY2 + ", then revoke the publisher role's active sessions, delete both keys, remove the SelfServiceKeyRotation statement and move CI to short-lived OIDC credentials; give Compliance the client list for notification.",
         },
       },
       hint: "One slot, one job. The checklist looks for the facts and the order, not for length.",
       where: "Everything is in your earlier answers: the key and its first calls, the role session, the second key, the two downloads, and what was still open at 07:46.",
-      worked: "What: True positive: the leaked svc-statements-ci key let an outsider assume the publisher role and download client documents.\nTimeline: 21:44 first use; 21:52 role session; 22:31 second key; 06:12 return; 07:46 still active.\nScope: 1,412 statements from 2026-10 and 640 tax documents from 2025.\nEvidence: CloudTrail, the S3 server access log, the event selectors.\nContain: first deactivate the second key, then revoke the role sessions, remove the self-rotation policy, Compliance gets the client list.",
+      worked: "What: True positive: the leaked svc-statements-ci key let an outsider assume the publisher role and download client documents.\nTimeline: 21:44 first use; 21:52 role session; 22:31 second key; 06:12 return; 07:46 still active.\nScope: 1,412 statements from 2026-10 and 640 tax documents from 2025.\nEvidence: CloudTrail, the S3 server access log, the event selectors.\nContain: first deactivate the second key, then revoke the role sessions, remove the self-rotation policy, Compliance gets the client list.\nATT&CK: T1078.004, T1098.001, T1530 (with T1087.004 and T1580 for the discovery).",
       debrief: "The root causes are three settings, each of which alone would have broken the chain: a long-term key in a CI variables file, a policy that lets that key mint more keys, and a role that can read every client document with no network or source condition. A finding that names all three gives the platform team something to fix, not just something to clean.",
     },
   ],
