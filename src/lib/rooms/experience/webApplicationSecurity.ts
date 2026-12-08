@@ -59,7 +59,7 @@ export const WEB_APPLICATION_SECURITY: RoomExperience = {
       topic: "SQLi, XSS, traversal, command injection, session attacks, IDOR · OWASP Top 10 2025",
       tagline: "Read an injection's outcome in the status codes",
       building: "lab",
-      taskIds: ["webapp-r3", "webapp-m1", "webapp-r6", "webapp-q4", "webapp-la1"],
+      taskIds: ["webapp-r3", "webapp-r6", "webapp-q4", "webapp-la1"],
     },
     {
       id: "waf",
@@ -67,7 +67,7 @@ export const WEB_APPLICATION_SECURITY: RoomExperience = {
       topic: "Signatures and anomaly scoring · what a WAF misses · X-Forwarded-For",
       tagline: "Decide what a WAF can and can't stop",
       building: "control",
-      taskIds: ["webapp-r4", "webapp-q2", "webapp-la2", "webapp-ac1"],
+      taskIds: ["webapp-r4", "webapp-idor", "webapp-la2", "webapp-ac1"],
     },
     {
       id: "csrf",
@@ -75,13 +75,13 @@ export const WEB_APPLICATION_SECURITY: RoomExperience = {
       topic: "CSRF: the browser's own trust as the weapon · SameSite and anti-CSRF tokens",
       tagline: "Check which forms are protected",
       building: "ticket",
-      taskIds: ["webapp-r5", "webapp-q3", "webapp-o1"],
+      taskIds: ["webapp-r5", "webapp-q3"],
       boss: true,
     },
   ],
   personas: {
     "webapp-q1": { name: "Kai Morgan", role: "Application Security Engineer", line: "SQL in a login form's POST body. What does the IIS access log show for that second?" },
-    "webapp-q2": { name: "Kai Morgan", role: "Application Security Engineer", line: "Someone changed an invoice ID in the URL and got another customer's invoice. Why didn't the WAF stop it?" },
+    "webapp-idor": { name: "Kai Morgan", role: "Application Security Engineer", line: "No attack string, no WAF match. Whose data did each session ask for?" },
     "webapp-q3": { name: "Kai Morgan", role: "Application Security Engineer", line: "A change-email POST with a Referer from a raffle site. Which attack is it?" },
     "webapp-ac1": { name: "Kai Morgan", role: "Application Security Engineer", line: "The WAF blocked a staff lookup for an SQL pattern. Attack, or something else?" },
   },
