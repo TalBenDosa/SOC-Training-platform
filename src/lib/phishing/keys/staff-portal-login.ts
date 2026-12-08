@@ -31,10 +31,6 @@ export const key: PhishKey = {
       explain: "The page exists to collect the password.",
     },
     {
-      spots: ["s12"], type: "brand_inconsistency", weight: "bonus",
-      explain: "A 2025 copyright on a page that should be current: copied from an old capture of the sign-in page.",
-    },
-    {
       spots: ["s1"], type: "bad_reputation", weight: "bonus",
       explain: "Two engines already list the hosting address as serving fake hospital portals.",
       proof: "IP tool: Arclight and Kestrel malicious.",
@@ -46,6 +42,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s12", explain: "A copyright year that is a year old is common on genuine sign-in pages too. It proves nothing either way; where the page lives and where it posts do." },
     { spot: "s11", explain: "ext. 2200 is the real ICT Service Desk number. Attackers copy real details; they prove nothing either way." },
     { spot: "s14", explain: "The genuine Nimbus 365 sign-in also shows the organisation's name once it knows the tenant. Kits copy it from a real capture; the name proves nothing either way." },
     { spot: "s3", explain: "The real sign-in also shows a 'session expired' notice. The notice is not the tell; where the page lives and where it posts are." },

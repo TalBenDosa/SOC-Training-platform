@@ -7,10 +7,10 @@ export const key: PhishKey = {
     "Credential phishing hosted on a legitimate service. The page is a clean copy of the Workvine sign-in, but it is published on Boxlane Pages, the page-hosting feature of the Boxlane file-sharing service. " +
     "Everything an analyst checks first about the host is clean: boxlane.net is from 2012, has a valid DigiCert certificate and a spotless reputation, because it is a real service. The attacker only rented a page on it. " +
     "The proof is elsewhere: Workvine signs in on workvine.io, never on a file-sharing host; the form posts to inmail-relay.top, registered yesterday; the address was pre-filled from the link; " +
-    "and Zscaler shows m.huber's POST to that host at 09:47, after which the script sent her to the real Workvine feed so nothing looked wrong. Her Workvine password is stolen, and she reuses it on the HR recruiting portal.",
+    "and Zscaler shows n.frei's POST to that host at 09:47, after which the script sent her to the real Workvine feed so nothing looked wrong. Her Workvine password is stolen, and she reuses it on the HR recruiting portal.",
   indicators: [
     {
-      spots: ["s1"], type: "trusted_host_abuse", weight: "required",
+      spots: ["s1", "s13"], type: "trusted_host_abuse", weight: "required",
       explain: "A Workvine sign-in served from pages.boxlane.net, a page-hosting service anyone can publish on. Workvine never asks you to sign in on another company's domain; the clean reputation belongs to Boxlane, not to this page.",
       proof: "Address bar host pages.boxlane.net; HTTP header x-bxp-owner (a Boxlane user page published 2026-12-07 21:14 UTC); genuine sign-in lives on www.workvine.io.",
     },
@@ -37,7 +37,6 @@ export const key: PhishKey = {
   decoys: [
     { spot: "s11", explain: "The Privacy Policy link goes to the real workvine.io. The copy kept Workvine's own links; only the form target was changed." },
     { spot: "s2", explain: "The wordmark is correct. The page is a faithful copy; the address and the form target are what matter." },
-    { spot: "s13", explain: "The 'Made with Boxlane Pages' badge is added by the host to every user page. It is the hint that this is user content, not a sign of the attacker." },
     { spot: "s8", explain: "'Forgot password?' goes to the real www.workvine.io. Real links in a copied page prove nothing." },
     { spot: "s14", explain: "The 'Report abuse' link is Boxlane's own, and it is exactly how to get the page removed." },
   ],

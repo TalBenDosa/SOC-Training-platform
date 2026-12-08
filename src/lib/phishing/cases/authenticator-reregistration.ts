@@ -25,7 +25,7 @@ export const case_: PhishCase = {
     subject: "Action required: re-register your authenticator before 10 December",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This email originated outside MedCore. Do not click links or open attachments unless you recognise the sender." },
+      { spot: "s4", text: "[EXTERNAL] This message came from outside MedCore. Do not click links or open attachments unless you recognise the sender." },
       { spot: "s5", text: "You don't often get email from security@medcorehealth-it.org. Learn why this is important" },
     ],
     body: [

@@ -20,7 +20,7 @@ export const case_: PhishCase = {
     messages: [
       {
         from: "them",
-        time: "Thu 13 Nov, 16:22",
+        time: "Fri 13 Nov, 16:22",
         inl: [
           { t: "spot", spot: "s2", text: "VeltraPost:" },
           " ",
@@ -105,7 +105,7 @@ export const case_: PhishCase = {
           subject: "CN=vltr.post, O=Veltra Post N.V.",
           san: ["vltr.post"],
           notBefore: "2026-08-11",
-          notAfter: "2027-08-10",
+          notAfter: "2027-02-26",
           ctFirstSeen: "2026-08-11",
         },
       },
@@ -132,9 +132,9 @@ export const case_: PhishCase = {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
           subject: "CN=www.veltrapost.com, O=Veltra Post N.V.",
           san: ["veltrapost.com", "www.veltrapost.com"],
-          notBefore: "2026-05-02",
-          notAfter: "2027-05-01",
-          ctFirstSeen: "2026-05-02",
+          notBefore: "2026-10-31",
+          notAfter: "2027-05-18",
+          ctFirstSeen: "2026-10-31",
         },
       },
     ],

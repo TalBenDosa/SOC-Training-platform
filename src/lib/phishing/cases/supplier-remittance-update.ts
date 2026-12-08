@@ -192,7 +192,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@lindqvistmedical.se",
         dkim: [{ selector: "selector1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm2Hx2Qm7Kc4Vb9Rt0Lw5Nz1Pj8Fs3Gd6Ye0Ua2Io7Ox4Lr9Tb2Qm5Wn8Cv1Hk6Ez3JqLr5Vb8Nc1Xq4Tz7Ym0Kw3Pf6Hj9QIDAQAB" }],
         a: ["198.51.100.82"],
-        asn: "AS64535 (Gota Hosting AB, SE)",
+        asn: "AS64549 (Gota Hosting AB, SE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },

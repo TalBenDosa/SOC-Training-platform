@@ -13,7 +13,7 @@ export const case_: PhishCase = {
   company: "quantumbank",
   brief:
     "m.huber (Compliance Officer) reported a voice message notification at 08:31. She says she pressed Play in the message, a file appeared in her Downloads, " +
-    "she double-clicked it and nothing played. Her workstation is WKS-QB-033; her Zscaler web log for the morning is attached. Work the report and choose the response.",
+    "she double-clicked it, a folder window opened with one item, she double-clicked that too and nothing played. Her workstation is WKS-QB-033; her Zscaler web log for the morning is attached. Work the report and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -319,7 +319,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       },
       {
         ip: "203.0.113.104",
-        asn: "AS64531 (Nordlicht Cloud B.V.)",
+        asn: "AS64548 (Nordlicht Cloud B.V.)",
         country: "Netherlands",
         reputation: [
           { engine: "Arclight", verdict: "suspicious", note: "Webmail logins to several unrelated small-business mailboxes" },

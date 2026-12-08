@@ -8,7 +8,7 @@ export const key: PhishKey = {
     "and replied to it seven weeks later from a different compromised mailbox, office@brunvik-atelier.no, with Marta's name in the display field. SPF, DKIM and DMARC pass, " +
     "but for brunvik-atelier.no, a Norwegian craft studio with nothing to do with shipping, and the message was submitted from a residential proxy in Indonesia. " +
     "The short generic text does not sound like Marta, the attachment is an encrypted ZIP whose password is in the body so the gateway cannot scan it, and inside is " +
-    "Booking_48817_docs.pdf.js, a JScript downloader that pulls a loader DLL and runs it with rundll32. Qakbot and Pikabot campaigns worked exactly this way.",
+    "Booking_48817_docs.pdf.js, a JScript downloader that pulls a loader DLL and runs it with rundll32. Qakbot and Pikabot campaigns worked exactly this way. The stolen thread may have leaked from either side, including k.schmidt's own mailbox, so check his mailbox for compromise too and warn Nordhavn Shipping through a known contact.",
   indicators: [
     {
       spots: ["s2", "h3", "s12"], type: "unexpected_thread", weight: "required",
@@ -23,7 +23,7 @@ export const key: PhishKey = {
     {
       spots: ["a1", "s8"], type: "password_archive", weight: "required",
       explain: "Encrypting the ZIP and giving the password in the same mail has one purpose: stop the mail gateway from looking inside. Real partners send PDFs.",
-      proof: "Attachment tool: ZipCrypto-encrypted, gateway verdict unscannable (X-MS-Exchange-AtpMessageProperties SA|SL).",
+      proof: "Attachment tool: ZipCrypto-encrypted, so the gateway could not open the entry. X-MS-Exchange-AtpMessageProperties SA|SL only records that Safe Attachments and Safe Links processed the message; it does not mean the content inside the archive was inspected.",
     },
     {
       spots: ["a1"], type: "double_extension", weight: "required",

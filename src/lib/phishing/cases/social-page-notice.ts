@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   level: "beginner",
   company: "globallogis",
   brief:
-    "t.braun (Marketing) runs the GlobalLogis company page on the circlo social network. She reported this message with the Report button at 10:41 and asks whether the page is really at risk. " +
+    "j.hoffmann (Marketing) runs the GlobalLogis company page on the circlo social network. She reported this message with the Report button at 10:41 and asks whether the page is really at risk. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -20,13 +20,13 @@ export const case_: PhishCase = {
     fromAddress: "no-reply@cirlo-security.net",
     fromSpot: "s1",
     avatar: "circlo",
-    to: "t.braun@globallogis.de",
+    to: "j.hoffmann@globallogis.de",
     date: "Tue 08/12/2026 10:26",
     dateSpot: "s3",
     subject: "Final warning: your Page will be disabled",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERN] This message was sent from outside GlobalLogis. Do not open links unless you trust the sender." },
+      { spot: "s4", text: "[EXTERNAL] This email originated outside GlobalLogis. Be careful with links and attachments." },
     ],
     theme: { page: "#f0f2f5", card: "#ffffff", text: "#1c1e21", muted: "#65676b", link: "#0E9F9A", font: "sans", width: 560, border: true, headerBar: "#0E9F9A" },
     body: [
@@ -53,14 +53,14 @@ export const case_: PhishCase = {
         { spot: "s16", text: "Privacy", href: "https://www.circlo.network/privacy" },
         { spot: "s17", text: "Unsubscribe", href: "https://www.circlo.network/settings/notifications" },
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This message was sent to t.braun@globallogis.de. circlo Inc., 500 Tidewater Lane, Austin, TX 78701, USA" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This message was sent to j.hoffmann@globallogis.de. circlo Inc., 500 Tidewater Lane, Austin, TX 78701, USA" }] },
     ],
     headerSpots: [
       { spot: "h1", header: "Return-Path", match: "no-reply@cirlo-security.net" },
       { spot: "h2", header: "DKIM-Signature", match: "d=cirlo-security.net" },
       { spot: "h3", header: "Received", match: "mail.cirlo-security.net (203.0.113.88)" },
     ],
-    reportedBy: "t.braun@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:41",
+    reportedBy: "j.hoffmann@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:41",
     rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
  BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:26:37
  +0000
@@ -80,14 +80,14 @@ Received: from mail.cirlo-security.net (203.0.113.88) by
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:26:35 +0000
 Received: from [127.0.0.1] (localhost [127.0.0.1])
 	by mail.cirlo-security.net (Postfix) with ESMTPSA id 4dR4Hs5kPzz3qLv
-	for <t.braun@globallogis.de>; Tue,  8 Dec 2026 09:26:33 +0000 (UTC)
+	for <j.hoffmann@globallogis.de>; Tue,  8 Dec 2026 09:26:33 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cirlo-security.net;
-	s=default; t=1796722793; h=from:to:subject:date:message-id:mime-version:
+	s=default; t=1796721993; h=from:to:subject:date:message-id:mime-version:
 	content-type; bh=P2xV8kQm4tR0zY6nWc1sJ9eL3uH7aG5dF2oK8iB0qTs=;
 	b=Tk3mQ8vZ1rX6pL0wN4sY7cB2eH9uJ5gA1oD3iF8kR6tV0xM2zP4wQ7yS9bE1nC5h
 	 J8gL2aO6iK0fQ3vT7xN1zM5pR9wY4sB8dE2uH6cJ0gA4oK1iF7lQ3vT9xN5zM2pR
 From: cirlo Page Support <no-reply@cirlo-security.net>
-To: t.braun@globallogis.de
+To: j.hoffmann@globallogis.de
 Subject: Final warning: your Page will be disabled
 Date: Tue, 8 Dec 2026 09:26:33 +0000
 Message-ID: <20261208092633.4dR4Hs5kPzz3qLv@cirlo-security.net>
@@ -253,7 +253,7 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
     messageTrace: {
       recipients: 3,
       delivered: 3,
-      note: "Sent to t.braun, the marketing@ shared mailbox and the press@ address, all three listed on the GlobalLogis page as contacts. Cisco Umbrella: no GlobalLogis user opened cirlo-security.net.",
+      note: "Sent to j.hoffmann, the marketing@ shared mailbox and the press@ address, all three listed on the GlobalLogis page as contacts. Cisco Umbrella: no GlobalLogis user opened cirlo-security.net.",
     },
   },
   skills: ["Misspelled brand names and wordmarks", "Look-alike sender domains", "Authentication that passes for the wrong domain", "Page-admin takeover lures"],

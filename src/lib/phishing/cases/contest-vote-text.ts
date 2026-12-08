@@ -10,7 +10,7 @@ export const case_: PhishCase = {
   level: "intermediate",
   company: "rocketstack",
   brief:
-    "s.amir (DevOps) sent the SOC a screenshot of a text thread on his company phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
+    "s.amir (Engineer) sent the SOC a screenshot of a text thread on his company phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
     "Decide what this is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
@@ -103,7 +103,7 @@ export const case_: PhishCase = {
         registrar: "MarkMonitor Inc.",
         registrant: "Chirpa Ltd.",
         nameServers: ["ns1.chirpa.net", "ns2.chirpa.net"],
-        a: ["192.0.2.150"],
+        a: ["192.0.2.152"],
         asn: "AS64628 (Chirpa Ltd., IE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },

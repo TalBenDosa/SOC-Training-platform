@@ -41,7 +41,7 @@ export const case_: PhishCase = {
       { t: "p", inl: [
         { t: "spot", spot: "s19", text: "I want to thank a few of our top clients before the holidays." },
         " Please buy ",
-        { t: "spot", spot: "s10", text: "8 ShopVault gift cards of £200 each", bold: true },
+        { t: "spot", spot: "s10", text: "8 Cartwell gift cards of £200 each", bold: true },
         " from any store near the office, scratch the back of each card and send me clear photos of the codes ",
         { t: "spot", spot: "s11", text: "within the next hour" },
         ".",
@@ -160,9 +160,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           issuer: "Sectigo RSA Domain Validation Secure Server CA",
           subject: "CN=orbimail.io",
           san: ["orbimail.io", "www.orbimail.io", "mail.orbimail.io"],
-          notBefore: "2026-06-02",
-          notAfter: "2027-06-01",
-          ctFirstSeen: "2026-06-02",
+          notBefore: "2026-09-15",
+          notAfter: "2027-04-02",
+          ctFirstSeen: "2026-09-15",
         },
       },
       {

@@ -13,13 +13,13 @@ export const case_: PhishCase = {
     "and asks what she should do with them. Decide what they are, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
-    sender: "+44 7451 203988",
+    sender: "+44 7700 900318",
     senderSpot: "s1",
     device: "ios",
     messages: [
       {
         from: "them",
-        time: "Tue 08:14",
+        time: "Today 08:14",
         inl: [
           { t: "spot", spot: "s2", text: "Veltra Post:" },
           " ",
@@ -36,7 +36,7 @@ export const case_: PhishCase = {
       },
       {
         from: "them",
-        time: "Tue 09:31",
+        time: "Today 09:31",
         inl: [
           { t: "spot", spot: "s7", text: "Veltra Post" },
           ": ",

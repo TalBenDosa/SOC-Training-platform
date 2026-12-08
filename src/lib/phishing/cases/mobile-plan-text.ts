@@ -20,7 +20,7 @@ export const case_: PhishCase = {
     messages: [
       {
         from: "them",
-        time: "Fri 21 Nov, 18:05",
+        time: "Fri 20 Nov, 18:05",
         inl: [
           { t: "spot", spot: "s2", text: "Telvio:" },
           " ",
@@ -107,9 +107,9 @@ export const case_: PhishCase = {
           issuer: "Sectigo RSA Organization Validation Secure Server CA",
           subject: "CN=telvio.eu, O=Telvio Nederland B.V.",
           san: ["telvio.eu", "www.telvio.eu"],
-          notBefore: "2026-03-18",
-          notAfter: "2027-04-17",
-          ctFirstSeen: "2026-03-18",
+          notBefore: "2026-07-27",
+          notAfter: "2027-02-11",
+          ctFirstSeen: "2026-07-27",
         },
       },
     ],

@@ -25,7 +25,7 @@ export const case_: PhishCase = {
     subject: "Your payment was declined - update your details to keep watching",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This email originated from outside MedCore. Be careful with links and attachments." },
+      { spot: "s4", text: "[EXTERNAL] This message came from outside MedCore. Do not click links or open attachments unless you recognise the sender." },
     ],
     theme: { page: "#120b1f", card: "#1a1230", text: "#ece8f7", muted: "#9d93b8", link: "#F59E0B", font: "sans", width: 560 },
     body: [

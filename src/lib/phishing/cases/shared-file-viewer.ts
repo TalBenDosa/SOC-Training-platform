@@ -44,7 +44,7 @@ export const case_: PhishCase = {
       {
         t: "popup", spot: "s9", title: "Sign in - QuantumBank", url: WINDOW_URL, urlSpot: "s10", secure: true,
         body: [
-          { t: "logo", spot: "s11", brand: "QuantumBank", color: "#5b2a86", sub: "Private Banking & Asset Management" },
+          { t: "logo", spot: "s11", brand: "QuantumBank", color: "#4c1d95", sub: "Private Banking & Asset Management" },
           { t: "h", inl: ["Sign in"] },
           {
             t: "form", spot: "s12", action: FORM_ACTION, submit: "Sign in",
@@ -165,7 +165,7 @@ export const case_: PhishCase = {
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "R11 (Let's Encrypt)",
+          issuer: "Let's Encrypt R11",
           subject: "CN=boxlane-share.com",
           san: ["boxlane-share.com", "www.boxlane-share.com"],
           notBefore: "2026-12-06",
@@ -193,19 +193,20 @@ export const case_: PhishCase = {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
           subject: "CN=*.boxlane.net, O=Boxlane Inc., C=US",
           san: ["*.boxlane.net", "boxlane.net"],
-          notBefore: "2026-05-02",
-          notAfter: "2027-05-01",
-          ctFirstSeen: "2026-05-02",
+          notBefore: "2026-08-26",
+          notAfter: "2027-03-13",
+          ctFirstSeen: "2026-08-26",
         },
       },
       {
         domain: "quantumbank.ch",
-        registered: "1999-05-17",
-        registrar: "SWITCH Registry (via Swisscom)",
-        registrant: "QuantumBank Corp.",
+        registered: "2009-02-17",
+        registrar: "SWITCH Foundation (registry)",
+        registrant: "Not disclosed (.ch registry policy)",
+        nameServers: ["ns-1204.awsdns-22.org", "ns-411.awsdns-51.com"],
         mx: ["0 quantumbank-ch.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
-        dmarc: "v=DMARC1; p=reject; pct=100; rua=mailto:dmarc@quantumbank.ch",
+        dmarc: "v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-rua@quantumbank.ch",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },

@@ -41,7 +41,7 @@ export const key: PhishKey = {
       explain: "A message from our CEO would come from inside the tenant; the banner and AuthAs Anonymous show it came from the internet.",
     },
     {
-      spots: ["s5"], type: "display_name_spoof", weight: "bonus",
+      spots: ["s1", "s5"], type: "display_name_spoof", weight: "bonus",
       explain: "The mail client's first-contact tip: you have never received mail from this address, although the name is someone you hear from every week.",
     },
     {

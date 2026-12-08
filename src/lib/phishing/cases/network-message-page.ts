@@ -1,6 +1,6 @@
 import type { PhishCase } from "../types";
 
-const PAGE = "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=m.huber%40quantumbank.ch";
+const PAGE = "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=n.frei%40quantumbank.ch";
 const FORM = "https://inmail-relay.top/api/v2/collect";
 const RESET = "https://www.workvine.io/password/reset";
 const ABUSE = "https://www.boxlane.net/abuse/report?page=7Qm2xWv9";
@@ -12,7 +12,7 @@ export const case_: PhishCase = {
   level: "expert",
   company: "quantumbank",
   brief:
-    "Zscaler logged a form submission from m.huber (HR Business Partner, WKS-QB-031) at 09:47 to a host first seen yesterday, and she then reported a 'new message on Workvine' email that the mail team has already purged. " +
+    "Zscaler logged a form submission from n.frei (HR Business Partner, WKS-QB-031) at 09:47 to a host first seen yesterday, and she then reported a 'new message on Workvine' email that the mail team has already purged. " +
     "The page she opened was replayed in the analysis browser. Decide what happened, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
@@ -24,7 +24,7 @@ export const case_: PhishCase = {
     faviconBrand: "workvine",
     theme: { page: "#f4f2ee", text: "#1d2226", font: "sans" },
     arrivedFrom:
-      "Link in an email 'You have 1 new message from a recruiter' delivered to m.huber at 09:39 and purged at 10:05. Zscaler: page loaded 09:45, POST to inmail-relay.top 09:47. Sandbox replay 10:12.",
+      "Link in an email 'You have 1 new message from a recruiter' delivered to n.frei at 09:39 and purged at 10:05. Zscaler: page loaded 09:45, POST to inmail-relay.top 09:47. Sandbox replay 10:12.",
     body: [
       { t: "brandmark", spot: "s2", brand: "workvine", size: 28 },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in to read your message" }] },
@@ -34,7 +34,7 @@ export const case_: PhishCase = {
       {
         t: "form", spot: "s5", action: FORM, submit: "Sign in", submitColor: "#166534",
         fields: [
-          { label: "Email or phone", type: "email", value: "m.huber@quantumbank.ch", spot: "s6" },
+          { label: "Email or phone", type: "email", value: "n.frei@quantumbank.ch", spot: "s6" },
           { label: "Password", type: "password", spot: "s7" },
         ],
       },
@@ -97,7 +97,7 @@ export const case_: PhishCase = {
         ],
         formAction: FORM,
         screenshotNote:
-          "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds m.huber@quantumbank.ch, taken from the u= parameter by a script. " +
+          "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds n.frei@quantumbank.ch, taken from the u= parameter by a script. " +
           "A small badge at the bottom reads 'Made with Boxlane Pages'. The page loads nothing from workvine.io.",
       },
       {
@@ -177,9 +177,9 @@ export const case_: PhishCase = {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
           subject: "CN=*.boxlane.net, O=Boxlane Inc., C=US",
           san: ["*.boxlane.net", "boxlane.net"],
-          notBefore: "2026-05-02",
-          notAfter: "2027-05-01",
-          ctFirstSeen: "2026-05-02",
+          notBefore: "2026-08-26",
+          notAfter: "2027-03-13",
+          ctFirstSeen: "2026-08-26",
         },
       },
       {
@@ -244,20 +244,20 @@ export const case_: PhishCase = {
       },
     ],
     proxyLogs: [
-      { time: "2026-12-08 09:45:12", user: "m.huber", method: "GET", url: PAGE, status: 200, bytes: 6041, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0", category: "File Sharing" },
-      { time: "2026-12-08 09:45:13", user: "m.huber", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, category: "File Sharing" },
-      { time: "2026-12-08 09:47:31", user: "m.huber", method: "OPTIONS", url: FORM, status: 204, bytes: 0, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:47:31", user: "m.huber", method: "POST", url: FORM, status: 200, bytes: 312, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:47:32", user: "m.huber", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, category: "Professional Networking" },
-      { time: "2026-12-08 09:47:33", user: "m.huber", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, category: "Professional Networking" },
+      { time: "2026-12-08 09:45:12", user: "n.frei", method: "GET", url: PAGE, status: 200, bytes: 6041, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0", category: "File Sharing" },
+      { time: "2026-12-08 09:45:13", user: "n.frei", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, category: "File Sharing" },
+      { time: "2026-12-08 09:47:31", user: "n.frei", method: "OPTIONS", url: FORM, status: 204, bytes: 0, category: "Newly Registered Domains" },
+      { time: "2026-12-08 09:47:31", user: "n.frei", method: "POST", url: FORM, status: 200, bytes: 312, category: "Newly Registered Domains" },
+      { time: "2026-12-08 09:47:32", user: "n.frei", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, category: "Professional Networking" },
+      { time: "2026-12-08 09:47:33", user: "n.frei", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, category: "Professional Networking" },
     ],
     messageTrace: {
       recipients: 7,
       delivered: 7,
       clicked: 2,
       note:
-        "The carrying email (From 'Workvine' <messages-noreply@workvine-inbox.com>) reached 7 HR and Treasury mailboxes at 09:39 and was purged at 10:05. Zscaler: m.huber and a.keller opened the page; only m.huber posted the form. " +
-        "m.huber says she uses the same password for Workvine and for the HR recruiting portal.",
+        "The carrying email (From 'Workvine' <messages-noreply@workvine-inbox.com>) reached 7 HR and Treasury mailboxes at 09:39 and was purged at 10:05. Zscaler: n.frei and d.vogt opened the page; only n.frei posted the form. " +
+        "n.frei says she uses the same password for Workvine and for the HR recruiting portal.",
     },
   },
   skills: ["Legitimate hosting services abused for phishing", "Reading where a form posts", "Proxy logs as proof of submission", "Why a clean domain reputation is not a verdict"],

@@ -44,7 +44,7 @@ export const case_: PhishCase = {
       ] },
       { t: "list", items: [
         [{ t: "b", text: "Opening keynote: " }, "Real-time payments and fraud in 2027, Dr. Lena Brunold, Helvetic Payments Council"],
-        [{ t: "b", text: "Panel: " }, "Operational resilience under DORA, one year in"],
+        [{ t: "b", text: "Panel: " }, "Operational resilience under DORA, two years in"],
         [{ t: "b", text: "Workshop: " }, "Model risk for AI credit scoring, from validation to monitoring"],
         [{ t: "b", text: "Closing session: " }, "Tokenised deposits, from pilot to production"],
       ] },
@@ -132,7 +132,7 @@ X-MS-Office365-Filtering-Correlation-Id: 9b4d27e1-3c58-4f0a-8e72-08dd17bb9f14
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:3;ARA:13230040|4022899009|69100299015|8096899003;
 X-Forefront-Antispam-Report:
- CIP:198.51.100.206;CTRY:CH;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:o6.sendrift.net;PTR:o6.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
+ CIP:198.51.100.206;CTRY:IE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:o6.sendrift.net;PTR:o6.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:30:03.8650
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 9b4d27e1-3c58-4f0a-8e72-08dd17bb9f14
@@ -238,20 +238,20 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           issuer: "Sectigo RSA Domain Validation Secure Server CA",
           subject: "CN=alpinefintechforum.ch",
           san: ["alpinefintechforum.ch", "www.alpinefintechforum.ch", "news.alpinefintechforum.ch", "click.alpinefintechforum.ch", "checkout.alpinefintechforum.ch"],
-          notBefore: "2026-03-18",
-          notAfter: "2027-04-17",
-          ctFirstSeen: "2026-03-18",
+          notBefore: "2026-10-05",
+          notAfter: "2027-04-22",
+          ctFirstSeen: "2026-10-05",
         },
       },
       {
         domain: "sendrift.net",
         registered: "2013-07-22",
         registrar: "Gandi SAS",
-        registrant: "Sendrift SAS",
+        registrant: "Sendrift Ltd.",
         nameServers: ["ns1.sendrift.net", "ns2.sendrift.net"],
         spf: "v=spf1 ip4:198.51.100.200/28 -all",
         dkim: [{ selector: "esp1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAw7mR2kTz5Hq0Lv9Xb4Ns1Pf8Dj3Gy6Ua2Oi5Ke7Mt0Bq4Zr9Lx3Vh6Cn1Sd8EpRb3Vk7Xn1Tq5Wz9Lc2Hf6Jm0Pd4QIDAQAB" }],
-        asn: "AS64600 (Sendrift SAS)",
+        asn: "AS64600 (Sendrift Ltd., IE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -265,8 +265,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     ips: [
       {
         ip: "198.51.100.206",
-        asn: "AS64600 (Sendrift SAS)",
-        country: "France",
+        asn: "AS64600 (Sendrift Ltd.)",
+        country: "Ireland",
         rdns: "o6.sendrift.net",
         reputation: [
           { engine: "Arclight", verdict: "clean" },

@@ -63,7 +63,7 @@ export const case_: PhishCase = {
         analysis: {
           magic: "Zip archive, encrypted (ZipCrypto), 1 entry",
           details: [
-            "Encrypted entry: the mail gateway could not scan the content (Safe Attachments verdict: unscannable).",
+            "Encrypted entry: without the password the mail gateway cannot open the archive, so the entry was neither scanned nor detonated.",
             "The password in the message body (4471) opens the archive.",
             "Entry: Booking_48817_docs.pdf.js (38.6 KB), Windows Script Host JScript, SHA-256 2570e299de2034d5548944205430095eae42b22f9c74612544df9dc7afb323a3",
             "Windows hides known extensions by default, so Explorer shows the entry as 'Booking_48817_docs.pdf'.",

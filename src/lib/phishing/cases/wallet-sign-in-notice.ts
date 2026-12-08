@@ -10,7 +10,7 @@ export const case_: PhishCase = {
   level: "advanced",
   company: "quantumbank",
   brief:
-    "f.zimmermann (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +
+    "s.roth (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +
     "Intune shows his replacement company phone (Android) enrolled at 07:41 this morning. Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -19,13 +19,13 @@ export const case_: PhishCase = {
     fromAddress: "service@paylio.money",
     fromSpot: "s1",
     avatar: "paylio",
-    to: "f.zimmermann@quantumbank.ch",
+    to: "s.roth@quantumbank.ch",
     date: "Tue 08/12/2026 08:05",
     dateSpot: "s3",
     subject: "New login to your Paylio account",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s21", text: "EXTERNAL: This message comes from outside QuantumBank." },
+      { spot: "s21", text: "[EXTERNAL] This email comes from outside QuantumBank. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
     ],
     theme: { page: "#f5f7f6", card: "#ffffff", text: "#1a1a1a", muted: "#6b6b6b", link: "#05704F", font: "sans", width: 600, border: true },
     body: [
@@ -37,7 +37,7 @@ export const case_: PhishCase = {
         [["Device"], [{ t: "spot", spot: "s7", text: "Paylio app on Android" }]],
         [["Location"], [{ t: "spot", spot: "s8", text: "Zurich, Switzerland (approximate)" }]],
         [["Time"], [{ t: "spot", spot: "s9", text: "8 December 2026, 07:58 CET" }]],
-        [["User"], [{ t: "spot", spot: "s10", text: "f.zimmermann@quantumbank.ch (admin)" }]],
+        [["User"], [{ t: "spot", spot: "s10", text: "s.roth@quantumbank.ch (admin)" }]],
       ] },
       { t: "p", inl: [
         { t: "spot", spot: "s11", text: "If this was you, there's nothing else to do." },
@@ -63,7 +63,7 @@ export const case_: PhishCase = {
       { spot: "h3", header: "DKIM-Signature", match: "d=paylio.money" },
       { spot: "h4", header: "Received", match: "mta-21.em.paylio.money (192.0.2.141)" },
     ],
-    reportedBy: "f.zimmermann@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 08:20",
+    reportedBy: "s.roth@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (::1) by
  ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:05:19
  +0000
@@ -88,9 +88,9 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio.money;
 	 3Jg7Ao0Ki4Fl8Qv1Tx5Nz9Mp2Rw6Ys0Bd3Eu7Hc4Jg1Ao5Ki9Fl2Qv6Tx3Nz0Mp8Rw
 Received: from pl-notify-14.int.paylio.money (pl-notify-14.int.paylio.money [10.62.4.14])
 	by mta-21.em.paylio.money (Postfix) with ESMTP id 4dQBm52vKpz9xRt
-	for <f.zimmermann@quantumbank.ch>; Tue,  8 Dec 2026 07:05:15 +0000 (UTC)
+	for <s.roth@quantumbank.ch>; Tue,  8 Dec 2026 07:05:15 +0000 (UTC)
 From: Paylio <service@paylio.money>
-To: f.zimmermann@quantumbank.ch
+To: s.roth@quantumbank.ch
 Subject: New login to your Paylio account
 Date: Tue, 08 Dec 2026 07:05:15 +0000
 Message-ID: <0102019a3f81d4c2-e7b3a915-2c4f-4d6a-9a1e-6f0b2c8d3e71-000000@em.paylio.money>
@@ -224,9 +224,9 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
           subject: "CN=*.paylio.money, O=Paylio Payments Europe S.A., C=LU",
           san: ["*.paylio.money", "paylio.money"],
-          notBefore: "2026-04-14",
-          notAfter: "2027-04-13",
-          ctFirstSeen: "2026-04-14",
+          notBefore: "2026-11-03",
+          notAfter: "2027-05-21",
+          ctFirstSeen: "2026-11-03",
         },
       },
       {
@@ -265,7 +265,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
       recipients: 1,
       delivered: 1,
       note:
-        "Only f.zimmermann received this message. Intune: device QB-MOB-0447 (Android 15) enrolled for f.zimmermann at 07:41 CET, Paylio Business installed from the managed store at 07:52. " +
+        "Only s.roth received this message. Intune: device QB-MOB-0447 (Android 15) enrolled for s.roth at 07:41 CET, Paylio Business installed from the managed store at 07:52. " +
         "Zscaler: QB-MOB-0447 connected to api.paylio.money at 07:58 CET from the Zurich office Wi-Fi. Earlier Paylio mail to Treasury (14 messages since September) came from the same em.paylio.money servers.",
     },
   },
