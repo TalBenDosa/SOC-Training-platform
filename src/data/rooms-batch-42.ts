@@ -13,6 +13,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { DISC_MX1 } from "@/lib/missions/rooms/discoveryAndEnumeration";
 
 // ===========================================================================
 // ROOM — Discovery & Enumeration in the Logs
@@ -122,7 +123,7 @@ const nightlyAuditEvent: TelemetryEvent = {
     "svc-itaudit executed 'net user /domain' on SRV-ITAUDIT01 at 03:00:11, launched by powershell.exe.",
   it_verify_result: "confirmed",
   it_verify_message:
-    "IT confirms Scheduled Task 'Nightly-AD-Account-Audit' on SRV-ITAUDIT01 runs this exact command every night at 03:00 as part of the ongoing access-review process; svc-itaudit has no interactive logon capability and only ever runs from this one server.",
+    "IT confirms the Scheduled Task 'Nightly-AD-Account-Audit' on SRV-ITAUDIT01 runs this command every night at 03:00 for the access review, and that svc-itaudit is a service account with no interactive role. Whether this run matches its approval is in the automation register.",
   raw: {
     "event.code": "1",
     "winlog.channel": "Microsoft-Windows-Sysmon/Operational",
@@ -165,7 +166,7 @@ const discoveryEnumerationRoom = {
   difficulty: "intermediate" as const,
   category: "Threat Detection",
   estimatedMinutes: 75,
-  xp: 250,
+  xp: 295,
   icon: "\ud83d\udd75\ufe0f",
   prerequisites: ["active-directory", "windows-event-logs", "mitre-attack", "cloud-security-monitoring"],
   tasks: [
@@ -517,42 +518,23 @@ const discoveryEnumerationRoom = {
     },
 
     // ── Analyst choice: benign true positive control case ──────────────────────────────────────
+    DISC_MX1,
     {
       type: "analyst_choice" as const,
       id: "disc-ac1",
       heading: "Triage: Domain Account Enumeration on SRV-ITAUDIT01",
       scenario:
-        "An alert fires for 'domain account enumeration command executed' on SRV-ITAUDIT01. The rule watches for any net user /domain or Get-ADUser execution anywhere in the environment, with no allowlist. Review the process event and the IT verification note, and apply the room's three detection questions before you decide.",
+        "An alert fires for 'domain account enumeration command executed' on SRV-ITAUDIT01. The rule watches for any net user /domain or Get-ADUser execution anywhere in the environment, with no allowlist. You have already matched last week's hits against the automation register. Review this process event and the IT note, and apply the room's three detection questions before you decide.",
       event: nightlyAuditEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "This is the allowlist principle from the detection-discipline reading applied directly: a scheduled, IT-confirmed nightly audit script, from a service account with no interactive logon capability, running from the one server it always runs from, at the time it always runs. There is no volume anomaly, no unexpected source, and IT verification confirms the scheduled task by name. This is the control case: a real domain-enumeration command that is not an attack. That makes it a benign true positive: the rule correctly caught a real net user /domain execution, and the IT-confirmed scheduled task is the justification; it is not a false positive, because calling it a misfire would invite weakening the rule instead of adding a narrow, owned allowlist entry for this one task.",
+        "This is the allowlist principle from the detection-discipline reading applied directly: a scheduled, IT-confirmed nightly audit script, from a service account with no interactive logon capability, running from the one server it always runs from, at the time it always runs. There is no volume anomaly and no unexpected source, and register entry AUT-0142 approves exactly this host, account, script and schedule until 2026-12-31 (the same account by hand from WKS-HD14 matched nothing, which is why it still fires). This is the control case: a real domain-enumeration command that is not an attack. That makes it a benign true positive: the rule correctly caught a real net user /domain execution, and the IT-confirmed scheduled task is the justification; it is not a false positive, because calling it a misfire would invite weakening the rule instead of adding a narrow, owned allowlist entry for this one task.",
       fp_trap:
         "The alert rule fires on ANY execution of this command anywhere in the environment, with no allowlist for the very source this room's detection-discipline reading names explicitly: a scheduled, IT-confirmed nightly audit script. Escalating this without checking source, schedule, and IT verification is the textbook mistake this room is built to correct.",
       xp: 20,
     },
 
     // ── Matching task ──────────────────────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "disc-m1",
-      heading: "Match Each Discovery Technique to Its Real Example Command or API",
-      instructions:
-        "Match each MITRE ATT&CK technique ID from this room to a real, documented example command or API call for that technique.",
-      pairs: [
-        { id: "p1", left: "T1033: System Owner/User Discovery", right: "whoami, query user, net config workstation" },
-        { id: "p2", left: "T1087.002: Domain Account Discovery", right: "net user /domain, Get-ADUser" },
-        { id: "p3", left: "T1069.002: Permission Groups Discovery: Domain Groups", right: "net group \"domain admins\" /domain, Get-ADGroup" },
-        { id: "p4", left: "T1018: Remote System Discovery", right: "net view /domain, nltest /dclist, arp -a" },
-        { id: "p5", left: "T1580: Cloud Infrastructure Discovery", right: "DescribeInstances, az vm list, gcloud compute instances list" },
-        { id: "p6", left: "T1526: Cloud Service Discovery", right: "Microsoft Graph / Azure Resource Manager enumeration via Stormspotter" },
-        { id: "p7", left: "T1619: Cloud Storage Object Discovery", right: "ListObjectsV2, Azure List Blobs" },
-        { id: "p8", left: "T1135: Network Share Discovery", right: "net view \\\\remotesystem, net share" },
-      ],
-      explanation:
-        "This is the full technique map this room covers, host to cloud: T1033 establishes local identity, T1087.002/T1069.002 scale that to the whole domain, T1018 maps reachable machines, and T1580/T1526/T1619 are the cloud-native equivalents of the same questions asked through APIs instead of net.exe. T1135 sits apart as the final Discovery step before T1039 crosses into the Collection tactic, covered separately in this room's reading on that boundary.",
-      xp: 25,
-    },
 
     // ── Flag ──────────────────────────────────────────────────────────────
     {
