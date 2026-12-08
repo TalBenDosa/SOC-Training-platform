@@ -282,12 +282,12 @@ export const EXCHANGE_ONLINE_SECURITY: RoomExperience = {
             state: "spf=fail  dkim=fail  dmarc=fail action=oreject",
             wires: [
               { id: "del", label: "Delivered to the inbox with a warning" },
-              { id: "over", label: "A reject policy was treated as junk by the receiver" },
+              { id: "over", label: "Rejected by default; if you can read it, an override let it in" },
               { id: "good", label: "A DKIM failure only, so it's safe to read" },
             ],
             cut: "over",
             hint: "There's one extra letter in front of reject.",
-            why: "oreject is Microsoft's override: the domain says reject, and the service sends the message to Junk instead. It didn't vanish, so a user can still find it there.",
+            why: "oreject means the domain asked for reject. Microsoft 365 rejects by default, so a delivered copy means a policy or allow entry overrode it.",
           },
           {
             id: "dk",
