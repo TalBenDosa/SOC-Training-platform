@@ -831,6 +831,24 @@ export function buildInvestigationFromStory(
     }
     if (!changed) break;
   }
+  // T3V-021: the boot chain (SANS Hunt Evil genealogy). services.exe and lsass.exe are children
+  // of wininit.exe, never roots; explorer.exe is started by userinit.exe, which exits, so its PPID
+  // names a PID no process holds any more (a value the host's baseline never hands out).
+  if (!isLinux) {
+    const wininit = findByName("wininit.exe")?.pid ?? baselinePid(hostName, "wininit.exe", knownPids);
+    for (const p of procByPid.values()) {
+      const n = p.name.toLowerCase();
+      if ((n === "services.exe" || n === "lsass.exe") && p.ppid === 0 && wininit != null && wininit !== p.pid) p.ppid = wininit;
+      if (n === "explorer.exe" && p.ppid === 0) {
+        let h = 2166136261;
+        for (const c of `${hostName}|userinit.exe`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+        let dead = 6000 + (Math.abs(h) % 1000) * 4;
+        while (usedPids.has(dead) || procByPid.has(dead)) dead += 4;
+        usedPids.add(dead);
+        p.ppid = dead;
+      }
+    }
+  }
   // A service-launched stub runs as SYSTEM (PsExec's service does), whatever user
   // its child later impersonates.
   for (const p of procByPid.values()) {

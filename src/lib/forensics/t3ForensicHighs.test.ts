@@ -5,6 +5,8 @@ vi.mock("server-only", () => ({}));
 import { processModules } from "@/lib/edr/modules";
 import type { EdrProcess } from "@/lib/edr/investigations";
 import { deal, table } from "./t3Deal.testkit";
+import { sessionIdOf } from "./workbench";
+import { baselineRunKeys } from "@/lib/edr/hostBaseline";
 
 const proc = (over: Partial<EdrProcess>): EdrProcess => ({ pid: 7000, ppid: 1, name: "x.exe", cmdline: "x.exe", user: "CORP\\u", path: "C:\\Program Files\\X\\x.exe", signed: true, startedAt: "-", verdict: "benign", ...over });
 
@@ -77,5 +79,56 @@ describe("T3V-009: the module set fits the process", () => {
     expect(ps).toContain("c:\\windows\\microsoft.net\\framework64\\v4.0.30319\\clr.dll");
     const native = processModules(proc({})).map(x => x.path.toLowerCase());
     expect(native.some(p => /\\clr\.dll$/.test(p))).toBe(false);
+  });
+});
+
+// ── Batch 2: Windows internals ──
+describe("T3V-020: pslist SessionId follows the account, not a name list", () => {
+  it("services and service accounts in session 0, the user's processes and dwm in session 1, no-session processes N/A", () => {
+    expect(sessionIdOf({ name: "spoolsv.exe", user: "NT AUTHORITY\\SYSTEM" })).toBe(0);
+    expect(sessionIdOf({ name: "MsMpEng.exe", user: "NT AUTHORITY\\SYSTEM" })).toBe(0);
+    expect(sessionIdOf({ name: "WmiPrvSE.exe", user: "NT AUTHORITY\\NETWORK SERVICE" })).toBe(0);
+    expect(sessionIdOf({ name: "svchost.exe", user: "NT AUTHORITY\\LOCAL SERVICE" })).toBe(0);
+    expect(sessionIdOf({ name: "dwm.exe", user: "Window Manager\\DWM-1" })).toBe(1);
+    expect(sessionIdOf({ name: "winlogon.exe", user: "NT AUTHORITY\\SYSTEM" })).toBe(1);
+    expect(sessionIdOf({ name: "Statement_Q3.exe", user: "NEXACORP\\d.levi" })).toBe(1);
+    expect(sessionIdOf({ name: "System", user: "NT AUTHORITY\\SYSTEM" })).toBe("N/A");
+    expect(sessionIdOf({ name: "smss.exe", user: "NT AUTHORITY\\SYSTEM" })).toBe("N/A");
+  });
+  it("on a dealt workstation every SYSTEM service sits in session 0", () => {
+    const { lastOn, view } = deal("core-dll-sideload", "nexacorp", "mde");
+    const ps = table(view("WS-FIN-0412", "memory", lastOn("WS-FIN-0412")), "windows.pslist")!;
+    const sid = ps.columns.indexOf("SessionId");
+    const row = (n: string) => ps.rows.find(r => String(r[2]).toLowerCase() === n);
+    for (const n of ["spoolsv.exe", "msmpeng.exe", "services.exe", "lsass.exe"]) if (row(n)) expect(row(n)![sid]).toBe(0);
+    if (row("dwm.exe")) expect(row("dwm.exe")![sid]).toBe(1);
+    expect(row("system")![sid]).toBe("N/A");
+  });
+});
+
+describe("T3V-021: boot-chain genealogy", () => {
+  for (const [story, host] of [["net-c2-tunnel-connector-rdp-loopback", "SRV-NXC-APP03"], ["core-dll-sideload", "WS-FIN-0412"]] as const) {
+    it(`${host}: services.exe under wininit.exe, explorer.exe under a PID that no longer exists`, () => {
+      const { lastOn, view } = deal(story, "nexacorp", "mde");
+      const ps = table(view(host, "memory", lastOn(host)), "windows.pslist")!;
+      const pids = new Set(ps.rows.map(r => Number(r[0])));
+      const byName = (n: string) => ps.rows.filter(r => String(r[2]).toLowerCase() === n);
+      const wininit = byName("wininit.exe");
+      expect(wininit.length).toBe(1);
+      for (const s of [...byName("services.exe"), ...byName("lsass.exe")]) expect(Number(s[1])).toBe(Number(wininit[0][0]));
+      for (const e of byName("explorer.exe")) { expect(Number(e[1])).not.toBe(0); expect(pids.has(Number(e[1]))).toBe(false); }
+      // only the kernel's System process is a PID-0 child
+      expect(ps.rows.filter(r => Number(r[1]) === 0).map(r => String(r[2]))).toEqual(["System"]);
+    });
+  }
+});
+
+describe("T3V-019: the OneDrive Run value points into the profile folder, not a UPN", () => {
+  it("strips the UPN domain and the NetBIOS prefix", () => {
+    const upn = baselineRunKeys({ name: "WS-OPS-2214", user: "l.ferreira@nexacorp.com" } as never).find(k => k.name === "OneDrive")!;
+    expect(upn.data).toContain("C:\\Users\\l.ferreira\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe");
+    expect(upn.data).not.toContain("@");
+    const nb = baselineRunKeys({ name: "WS-OPS-2214", user: "NEXACORP\\l.ferreira" } as never).find(k => k.name === "OneDrive")!;
+    expect(nb.data).toContain("C:\\Users\\l.ferreira\\");
   });
 });

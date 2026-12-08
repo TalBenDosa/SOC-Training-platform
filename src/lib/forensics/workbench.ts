@@ -77,6 +77,26 @@ function clockToMs(clock: string | undefined, ms: number | undefined, snapshotMs
 const isServer = (host: string) => /(^|[-_])(srv|dc\d*|fs\d*|sql|db|exch|app)([-_\d]|$)/i.test(host);
 const SYSTEM_NAMES = new Set(["system", "smss.exe", "csrss.exe", "wininit.exe", "services.exe", "lsass.exe", "winlogon.exe", "svchost.exe", "registry", "fontdrvhost.exe", "dwm.exe"]);
 
+/**
+ * The SessionId windows.pslist prints (T3V-020). Volatility 3 reads EPROCESS.Session and prints
+ * N/A when it is null (System, Registry, smss, MemCompression have no session). Services and
+ * other service-account processes run in session 0 (session 0 isolation since Vista); winlogon,
+ * LogonUI, the session's csrss, dwm (DWM-n) and the user font driver host (UMFD-n) run in the
+ * interactive session, as does everything the signed-in user starts.
+ */
+export function sessionIdOf(p: Pick<EdrProcess, "name" | "user">): number | "N/A" {
+  const n = p.name.toLowerCase();
+  if (/^(system|registry|smss\.exe|memcompression|memory compression)$/.test(n)) return "N/A";
+  const u = (p.user ?? "").trim();
+  const sess = /\\(?:DWM|UMFD)-(\d+)$/i.exec(u);
+  if (sess) return Number(sess[1]);
+  if (/^(winlogon\.exe|logonui\.exe)$/.test(n)) return 1;
+  if (!u || /^(unknown|-|n\/a)$/i.test(u)) return SYSTEM_NAMES.has(n) && n !== "dwm.exe" ? 0 : 1;
+  if (/^(nt authority\\)?(system|local ?service|network ?service)$/i.test(u) || /^localsystem$/i.test(u)) return 0;
+  if (/^(nt service|iis apppool)\\/i.test(u)) return 0;
+  return 1;
+}
+
 export interface HostState { isolatedAtMs: number | null; kills: { pid?: number; name?: string; atMs: number }[] }
 
 /** The endpoint picture of `host` from its own logs up to `untilMs`. */
@@ -118,7 +138,7 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
   const pslist: ToolTable = {
     plugin: "windows.pslist", label: "pslist", command: `vol -f ${id}.raw windows.pslist`,
     columns: ["PID", "PPID", "ImageFileName", "Offset(V)", "Threads", "Handles", "SessionId", "Wow64", "CreateTime", "ExitTime"],
-    rows: procs.map(p => [p.pid, p.ppid, p.name, offset(`${id}:${p.pid}`), 2 + (hash(`t${p.pid}`) % 30), 40 + (hash(`h${p.pid}`) % 900), SYSTEM_NAMES.has(p.name.toLowerCase()) ? 0 : 1, "False", created(p), "N/A"]),
+    rows: procs.map(p => [p.pid, p.ppid, p.name, offset(`${id}:${p.pid}`), 2 + (hash(`t${p.pid}`) % 30), 40 + (hash(`h${p.pid}`) % 900), sessionIdOf(p), "False", created(p), "N/A"]),
     refs: procs.map((_, i) => ref("pslist", i)), times: procs.map(procTime), keys: procs.map(p => `pid:${p.pid}`), notes: killNote,
   };
 
