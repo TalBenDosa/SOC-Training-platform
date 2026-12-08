@@ -65,6 +65,7 @@ const BY_ID: Record<string, StoryCategory> = {
   // Solo round 8 (2026-12-02).
   "lat-local-admin-reuse": "ad", "lat-winrm-hop-chain": "ad", "pe-ad-delegated-group-add": "ad",
   "pe-weak-service-system": "endpoint", "bf-ssh-sudo-pivot": "exploit", "bf-legacy-spray-internal-phish": "identity",
+  "net-c2-dga-dns-burst": "endpoint", "net-c2-dga-wordlist-sysmon": "endpoint", // Round 9, network C2 (DGA)
 
   // Round 9 (2026-12-08): network C2, beaconing.
   "net-c2-beacon-proxy-api-poll": "endpoint", "net-c2-beacon-direct-tls-sni": "endpoint",
