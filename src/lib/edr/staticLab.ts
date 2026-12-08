@@ -15,6 +15,7 @@
  */
 import type { EdrInvestigation, EdrProcess } from "./investigations";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { knownPublisher, UNKNOWN_PUBLISHER } from "./publisher";
 import { hashIntel, ipIntel, domainIntel, hostnameOf, type HashIntel, type IpIntel, type DomainIntel } from "./iocIntel";
 
 export interface SampleRef {
@@ -64,7 +65,9 @@ export function sampleFromPath(inv: EdrInvestigation, rawPath: string): SampleRe
   const proc = inv.processes.find(p => (p.path ?? "").toLowerCase() === lc)
     ?? inv.processes.find(p => (p.files ?? []).some(f => f.path.toLowerCase() === lc && f.action === "write"))
     ?? inv.processes.find(p => (p.modules ?? []).some(m => m.path.toLowerCase() === lc));
-  if (!proc) return null;
+  // T3V-002: what the host's logs say about THIS file (hash, size, signature), when they say it.
+  const facts = inv.fileFacts?.[lc];
+  if (!proc && !facts) return null;
   const name = baseName(path);
   const isPe = /\.(exe|dll|sys|scr|ocx|cpl)$/i.test(name);
   const isDll = /\.(dll|ocx|cpl)$/i.test(name);
@@ -81,23 +84,49 @@ export function sampleFromPath(inv: EdrInvestigation, rawPath: string): SampleRe
   }
   if (isDll && !exports.length) exports.push("DllMain");
 
-  // The sample is identified by the process that IS this image (its sha256/signature),
-  // else the writer process's hash of the dropped file isn't on the node, so synthesise one.
-  const imageProc = inv.processes.find(p => (p.path ?? "").toLowerCase() === lc) ?? proc;
-  const sha256 = imageProc.sha256 ?? hex("sha|" + lc, 64);
-  const net = (imageProc.network ?? proc.network ?? []).map(c => ({ ts: c.ts, domain: c.domain, ip: c.remote_ip, port: c.remote_port, application: c.application ?? c.proto }));
-  const touched = (imageProc.files ?? []).map(f => f.path);
-  const wroteRunKey = (imageProc.registry ?? proc.registry ?? []).some(r => /\\Run\\/i.test(r.path))
-    || (inv.autoruns ?? []).some(a => a.value.toLowerCase().includes(lc));
-  // Size must agree with the logs: the download the writer process made just before it wrote
-  // this file (e.g. 207,872 bytes over HTTP) is the file's size. Otherwise a stable value.
+  // The sample's identity, in order: the logs' record of this file (T3V-002), the process that IS
+  // this image, and only then a synthesized value. A writer's or loader's own hash is never the
+  // file's hash (the side-loaded DLL used to carry its host EXE's hash).
+  const imageProc = inv.processes.find(p => (p.path ?? "").toLowerCase() === lc);
+  const loadedAs = inv.processes.flatMap(p => p.modules ?? []).find(m => m.path.toLowerCase() === lc);
+  const sha256 = (facts?.sha256 ?? imageProc?.sha256 ?? hex("sha|" + lc, 64)).toLowerCase();
+  const twin = inv.processes.find(p => (p.sha256 ?? "").toLowerCase() === sha256);
+  const signed = facts?.signed ?? imageProc?.signed ?? loadedAs?.signed ?? twin?.signed ?? /^[a-z]:\\(windows|program files( \(x86\))?)\\/i.test(path);
+  // The signer is the one the logs name for this file or a copy of its bytes, else the well-known
+  // publisher of its install folder (publisher.ts), else unknown ("n/a" in the views). Never a
+  // Microsoft signer guessed for a file outside Windows' and Microsoft's own folders.
+  const twinSigner = Object.values(inv.fileFacts ?? {}).find(f => f.signer && f.sha256?.toLowerCase() === sha256)?.signer;
+  const signer = !signed ? undefined
+    : facts?.signer ?? loadedAs?.signer ?? twinSigner ?? knownPublisher(path);
+
+  // T3V-003: behaviour belongs to the file that carries the payload. For a signed process that
+  // loaded an unsigned module from outside Windows (DLL side-loading), that is the module: its C2,
+  // its writes and its Run key; the signed host EXE itself gets nothing but its normal imports.
+  // Matched by path or by hash, so a copy of the same bytes reads the same in the lab.
+  const factOf = (p: string) => inv.fileFacts?.[p.toLowerCase()];
+  const carrierOf = (p: EdrProcess): { path: string; sha?: string } => {
+    const side = p.signed ? (p.modules ?? []).find(m => !m.signed && !/^[a-z]:\\windows\\/i.test(m.path)) : undefined;
+    return side ? { path: side.path, sha: factOf(side.path)?.sha256 } : { path: p.path ?? "", sha: p.sha256 ?? factOf(p.path ?? "")?.sha256 };
+  };
+  const actors = inv.processes.filter(p => {
+    const c = carrierOf(p);
+    return c.path.toLowerCase() === lc || (!!c.sha && c.sha.toLowerCase() === sha256);
+  });
+  const net = actors.flatMap(p => p.network ?? []).map(c => ({ ts: c.ts, domain: c.domain, ip: c.remote_ip, port: c.remote_port, application: c.application ?? c.proto }));
+  // What the code touched: never its own path or a copy of its own bytes (the same sample reads the
+  // same from any folder), nor a module its host process merely loaded.
+  const loadedPaths = new Set(actors.flatMap(p => (p.modules ?? []).map(m => m.path.toLowerCase())));
+  const touched = [...new Set(actors.flatMap(p => (p.files ?? []).map(f => f.path)))].filter(f => f.toLowerCase() !== lc && !loadedPaths.has(f.toLowerCase()) && factOf(f)?.sha256?.toLowerCase() !== sha256);
+  const wroteRunKey = actors.some(p => (p.registry ?? []).some(r => /\\Run(Once)?(\\|$)/i.test(r.path)));
+  // Size must agree with the logs: the file's own logged size, else the download the writer process
+  // made just before it wrote this file (e.g. 207,872 bytes over HTTP). Otherwise a stable value.
   const writer = inv.processes.find(p => (p.files ?? []).some(f => f.path.toLowerCase() === lc && f.action === "write"));
   const dl = Math.max(0, ...(writer?.network ?? []).map(c => c.bytes ?? 0));
-  const sizeBytes = dl > 4096 ? dl : 24_576 + (fnv("sz|" + sha256) % 900) * 1024;
+  const sizeBytes = facts?.size ?? (dl > 4096 ? dl : 24_576 + (fnv("sz|" + sha256) % 900) * 1024);
 
   return {
-    name, path, sha256, signed: imageProc.signed, signer: imageProc.signed ? "Microsoft Windows" : undefined,
-    sizeBytes, isPe, isDll, exports: [...new Set(exports)], originalFileName: imageProc.originalFileName,
+    name, path, sha256, signed, signer,
+    sizeBytes, isPe, isDll, exports: [...new Set(exports)], originalFileName: imageProc?.originalFileName ?? twin?.originalFileName,
     net, touched, wroteRunKey,
   };
 }
@@ -141,7 +170,9 @@ export function peInfo(s: SampleRef): string {
     `SHA-256:      ${s.sha256}`,
     `Imphash:      ${hex("imp" + imports.join(","), 32)}`,
     `Compiled:     ${compiled}`,
-    `Signature:    ${s.signed ? `signed (${s.signer})` : "UNSIGNED  <- no Authenticode signature"}`,
+    `Signature:    ${s.signed ? "signed" : "UNSIGNED  <- no Authenticode signature"}`,
+    // sigcheck's Publisher line: the logged or well-known signer, else "n/a" (never an empty name).
+    s.signed ? `Publisher:    ${s.signer || UNKNOWN_PUBLISHER}` : "",
     s.originalFileName ? `OriginalName: ${s.originalFileName}${s.originalFileName.toLowerCase() !== s.name.toLowerCase() ? "  <- differs from on-disk name (rename tell)" : ""}` : "",
     "",
     "Sections      VirtAddr    RawSize     Entropy",
@@ -248,13 +279,16 @@ export function capaOutput(s: SampleRef): string {
   ].filter(Boolean).join("\n");
 }
 
+const isIp = (v: string) => /^\d{1,3}(\.\d{1,3}){3}$/.test(v) || /^[0-9a-f:]+:[0-9a-f:]*$/i.test(v);
+
 /** Network indicators worth pivoting on in the SIEM (extraction only, no verdict). */
 export function candidateIocs(s: SampleRef): { value: string; type: "domain" | "ip" }[] {
   const out: { value: string; type: "domain" | "ip" }[] = [];
   const seen = new Set<string>();
   for (const c of s.net) {
     if (c.domain && !seen.has(c.domain)) { seen.add(c.domain); out.push({ value: c.domain, type: "domain" }); }
-    if (c.ip && !seen.has(c.ip)) { seen.add(c.ip); out.push({ value: c.ip, type: "ip" }); }
+    // Only a real address is an IP indicator: a placeholder ("-") or the resolver is not (T3V-005).
+    if (c.ip && isIp(c.ip) && !seen.has(c.ip)) { seen.add(c.ip); out.push({ value: c.ip, type: "ip" }); }
   }
   return out;
 }
@@ -324,7 +358,14 @@ export function labLookup(inv: EdrInvestigation, s: SampleRef, type: "hash" | "i
     // Exactly the call the process panel's "Look up hash" makes, so both always agree.
     const p = inv.processes.find(x => (x.sha256 ?? "").toLowerCase() === value.toLowerCase())
       ?? inv.processes.find(x => (x.path ?? "").toLowerCase() === s.path.toLowerCase());
-    const hint = p && (p.sha256 ?? "").toLowerCase() === value.toLowerCase() ? { signed: p.signed, flagged: flaggedProc(inv, p) } : undefined;
+    // A side-loaded module has no process of its own: its loader's flag and the module's own
+    // signature (from the logs) are the hint, as for a process image (T3V-002).
+    const own0 = value.toLowerCase() === s.sha256.toLowerCase();
+    const sameBytes = (m: { path: string }) => m.path.toLowerCase() === s.path.toLowerCase()
+      || inv.fileFacts?.[m.path.toLowerCase()]?.sha256?.toLowerCase() === value.toLowerCase();
+    const loader = !p && own0 ? inv.processes.find(x => (x.modules ?? []).some(sameBytes)) : undefined;
+    const hint = p && (p.sha256 ?? "").toLowerCase() === value.toLowerCase() ? { signed: p.signed, flagged: flaggedProc(inv, p) }
+      : loader ? { signed: s.signed, flagged: flaggedProc(inv, loader) } : undefined;
     const data = hashIntel(value, { truth: inv.iocTruth, process: hint });
     // The file type and name must agree with the File info view for the collected sample.
     const own = value.toLowerCase() === s.sha256.toLowerCase();

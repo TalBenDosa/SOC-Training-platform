@@ -239,10 +239,13 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
   const dRows: (string | number)[][] = []; const dKeys: string[] = []; const dTimes: (number | null)[] = [];
   for (const p of procs) {
     if (SYSTEM_NAMES.has(p.name.toLowerCase())) continue;
+    // The case already carries the image loads its rows name (T3V-004); a module is listed once, at
+    // the feed instant of its row.
     const own = logged.get(p.pid) ?? [];
-    const withLogged: EdrProcess = own.length ? { ...p, modules: [...(p.modules ?? []), ...own.map(({ atMs, ...m }) => ({ ...m, loadedAt: Number.isFinite(atMs) ? `@${atMs}` : undefined }))] } : p;
+    const ownPaths = new Set(own.map(m => m.path.toLowerCase()));
+    const withLogged: EdrProcess = own.length ? { ...p, modules: [...(p.modules ?? []).filter(m => !ownPaths.has(m.path.toLowerCase())), ...own.map(({ atMs, ...m }) => ({ ...m, loadedAt: Number.isFinite(atMs) ? `@${atMs}` : undefined }))] } : p;
     for (const m of processModules(withLogged) as (EdrModule & { _base?: string; _size?: string })[]) {
-      const at = m.loadedAt?.startsWith("@") ? Number(m.loadedAt.slice(1)) : m.loadedAt && m.loadedAt !== "-" ? clockToMs(m.loadedAt, undefined, snapshotMs) : procTime(p);
+      const at = m.loadedAt?.startsWith("@") ? Number(m.loadedAt.slice(1)) : m.loadedMs !== undefined ? m.loadedMs : m.loadedAt && m.loadedAt !== "-" ? clockToMs(m.loadedAt, undefined, snapshotMs) : procTime(p);
       const name = m.path.split("\\").pop() ?? m.path;
       dRows.push([p.pid, p.name, m._base ?? "", m._size ?? "", name, m.path, at != null ? volTime(at) : "N/A", "Disabled"]);
       dKeys.push(`dll:${p.pid}|${m.path.toLowerCase()}`); dTimes.push(at);

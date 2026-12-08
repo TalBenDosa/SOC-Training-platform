@@ -164,7 +164,10 @@ export function baselineRunKeys(host: EdrInvestigation["host"]): RunKeyEntry[] {
   if (!isServerHost(host)) {
     out.push({ key: RUN_HKLM, name: "RtkAudUService", type: "REG_SZ", data: "\"C:\\Windows\\System32\\DriverStore\\FileRepository\\realtekservice.inf_amd64_3d4a0a1c\\RtkAudUService64.exe\" -background" });
     const u = host.user.split("\\").pop() || "user";
-    out.push({ key: RUN_HKCU, name: "OneDrive", type: "REG_SZ", data: `"C:\\Users\\${u}\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe" /background` });
+    // A per-user Run value needs a signed-in person: a host whose logs name only the machine's own
+    // accounts (a driver load by System) has no profile to point OneDrive into.
+    if (!/^(-|unknown|system|local ?service|network ?service)$/i.test(u))
+      out.push({ key: RUN_HKCU, name: "OneDrive", type: "REG_SZ", data: `"C:\\Users\\${u}\\AppData\\Local\\Microsoft\\OneDrive\\OneDrive.exe" /background` });
   } else {
     out.push({ key: RUN_HKLM, name: "VMware User Process", type: "REG_SZ", data: "\"C:\\Program Files\\VMware\\VMware Tools\\vmtoolsd.exe\" -n vmusr" });
   }
