@@ -163,14 +163,14 @@ export const PACKET_CAPTURE_CLI_AND_DECRYPTION: RoomExperience = {
         columns: ["Link", "Sensor", "Port speed", "Avg load in (Mbps)", "Avg load out (Mbps)"],
         rows: [
           ["Internet edge", "TAP", "1 Gbps", "320", "80"],
-          ["Data-centre core", "SPAN to a 10 Gbps port", "10 Gbps", "2400", "2100"],
+          ["Data center core", "SPAN to a 10 Gbps port", "10 Gbps", "2400", "2100"],
           ["SCADA DMZ", "TAP", "1 Gbps", "12", "4"],
           ["User VLAN 20", "SPAN to a 1 Gbps port", "1 Gbps", "610", "520"],
         ],
         questions: [
           { id: "mbs", q: "Internet edge: combined load of both directions, in MB per second.", hint: "Add in and out, then divide by 8.", answer: ["50"], why: "320 + 80 = 400 Mbps, and 400 / 8 = 50 MB per second." },
           { id: "gbh", q: "At that rate, how many GB does the edge capture write in one hour?", hint: "MB per second x 3600, then / 1000.", answer: ["180"], why: "50 x 3600 = 180,000 MB, which is 180 GB. A day is 4.32 TB, which is why snaplen and filters matter." },
-          { id: "head", q: "Data-centre core: how many Mbps of headroom does the 10 Gbps mirror port have left?", hint: "10,000 minus both directions together.", answer: ["5500", "5,500"], why: "2400 + 2100 = 4500 Mbps mirrored into 10,000 Mbps: 5500 spare. This SPAN is safe at average load." },
+          { id: "head", q: "Data center core: how many Mbps of headroom does the 10 Gbps mirror port have left?", hint: "10,000 minus both directions together.", answer: ["5500", "5,500"], why: "2400 + 2100 = 4500 Mbps mirrored into 10,000 Mbps: 5500 spare. This SPAN is safe at average load." },
           { id: "over", q: "User VLAN 20: by how many Mbps does the mirrored load exceed the 1 Gbps mirror port?", hint: "Both directions together, minus 1000.", answer: ["130"], why: "610 + 520 = 1130 Mbps into a 1000 Mbps port: 130 Mbps of frames dropped silently on average, more at peaks. Use a TAP, or mirror one direction per port." },
         ],
       },
