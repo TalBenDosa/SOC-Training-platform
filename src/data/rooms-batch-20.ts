@@ -24,6 +24,8 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { ENC_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { ENC_DECODE_MISSION } from "@/lib/missions/rooms/encodingEncryptionHashing";
 
 // =============================================================================
 // ROOM 1: encoding-encryption-hashing
@@ -77,9 +79,6 @@ const encodedScheduledTaskEvent: TelemetryEvent = {
   },
   description:
     "A detection rule that flags any -EncodedCommand or -enc usage fired for this scheduled PowerShell run on WKS-IT03, launched by the Task Scheduler service at 02:10 local time.",
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Change ticket CHG-51820 confirms this scheduled task, created by IT's standard packaging process, runs Meridian IT's monthly disk-cleanup and temp-file purge script on workstations; the script is Base64-encoded to survive quoting of its embedded multi-line logic, per IT's standard packaging process.",
   raw: {
     "winlog.event_id": 1,
     "winlog.provider_name": "Microsoft-Windows-Sysmon",
@@ -154,7 +153,9 @@ const encodingRoom: Room = {
         `You will see "powershell.exe -EncodedCommand <base64 blob>" (often shortened to -enc) constantly in this platform's scenarios. PowerShell's -EncodedCommand flag exists as a legitimate feature: it lets a script with awkward characters (quotes, pipes, newlines) travel safely as a single command-line argument without the shell mangling it. Attackers reuse that legitimate feature for two real, practical reasons. First, it survives being passed through layers of shells and schedulers that would otherwise break a script full of quotes and special characters. Second (and this is the one that matters to you as an analyst) it defeats naive, plaintext string-matching detection rules. A rule looking for the literal text "DownloadString" or a known malicious domain name will never match, because those strings only exist in decoded form; encoded, they're an unrecognizable jumble of A-Z/a-z/0-9/+/=. The blob is not hidden from you as an analyst (you can decode it in one click) it's hidden from a rule that never gets the chance to look at the decoded version at all.\n\n` +
         `**How to close one of these alerts**\n\nBecause admins and attackers use the same flag, the flag alone decides nothing. Decode the blob first, then compare it with any change ticket: a ticket explains an encoded command only once the decoded content matches what the ticket describes. Then pick the label. A true positive is a rule firing on real malicious activity. A benign true positive is a rule firing correctly on real activity that was authorized, such as ticketed IT work. A false positive is a rule that misfired on something it was never meant to match.\n\n` +
         `**One PowerShell-specific detail worth memorizing**\n\n` +
-        `PowerShell's -EncodedCommand specifically expects UTF-16LE (Unicode, 2 bytes per character, least-significant byte first) text, Base64-encoded, not plain ASCII. That's why, if you ever decode one by hand a byte at a time, you'll see what looks like a null byte after every readable character: the letter "I" (0x49) is followed by a 0x00 byte, then "E" (0x45), then another 0x00, and so on. That pattern is completely normal for this specific encoding and is not, itself, a sign of anything unusual. It's simply what UTF-16LE text looks like once you're looking at the raw bytes instead of a rendered string.`,
+        `PowerShell's -EncodedCommand specifically expects UTF-16LE (Unicode, 2 bytes per character, least-significant byte first) text, Base64-encoded, not plain ASCII. That's why, if you ever decode one by hand a byte at a time, you'll see what looks like a null byte after every readable character: the letter "I" (0x49) is followed by a 0x00 byte, then "E" (0x45), then another 0x00, and so on. That pattern is completely normal for this specific encoding and is not, itself, a sign of anything unusual. It's simply what UTF-16LE text looks like once you're looking at the raw bytes instead of a rendered string.\n\n` +
+        `**Layers inside the layer**\n\n` +
+        `Attackers often nest a second Base64 string inside the decoded script and decode it only at run time, with code such as [Convert]::FromBase64String($s) followed by [Text.Encoding]::UTF8.GetString(...) and iex. The outer -EncodedCommand layer is always UTF-16LE, because PowerShell defines it; the inner layers use whatever encoding the author's code names, so read that code and decode with the same encoding. Two habits help: expand environment variables you meet in paths ($env:PUBLIC is C:\\Users\\Public, $env:APPDATA is the user's AppData\\Roaming), and keep decoding until you reach plain commands, because the last layer is where the intent is.`,
       codeExample:
         "RECOGNIZING BASE64 ON SIGHT\n" +
         "=======================================================\n" +
@@ -189,41 +190,20 @@ const encodingRoom: Room = {
           "The reading states -EncodedCommand specifically expects UTF-16LE text, Base64-encoded, which is why decoding one by hand shows what looks like a null byte after every readable character.",
       },
     },
-    {
-      type: "flag",
-      id: "enc-f1",
-      prompt:
-        "Decode this Base64 string by hand or with any decoder (CyberChef, an online tool, or a terminal command) and enter the exact plaintext it produces, including punctuation: SGVsbG8sIFNPQyE=",
-      answer: "Hello, SOC!",
-      hint: "Remember from Reading 2: no key, no password, just run the same public rule in reverse. A quick web search for 'base64 decode' plus pasting the string will do it in seconds.",
-      xp: 20,
-    },
-    {
-      type: "question",
-      id: "enc-q1",
-      question:
-        "An EDR detection rule alerts on any process command line that contains the plaintext string 'DownloadString'. An attacker's PowerShell command uses -EncodedCommand and no alert fires, even though the analyst can plainly see the literal text '-EncodedCommand' sitting right there in the process log. Why does encoding defeat this particular rule even though the flag itself isn't hidden at all?",
-      options: [
-        "The rule matched literal text like DownloadString; once Base64-encoded those characters never appear in the command line, though -EncodedCommand stays visible",
-        "-EncodedCommand puts PowerShell in a mode that skips process and script-block logging, so the executed command is never recorded",
-        "-EncodedCommand encrypts the payload under a per-session key, so no inspection rule can read the plaintext content",
-        "-EncodedCommand runs the payload under a different token, so the rule attributes the activity to a trusted system process and exempts it",
-      ],
-      answer: 0,
-      explanation:
-        "This is the exact mechanism from Reading 2: encoding is a public, reversible transformation with no key, so it can't 'hide' anything from a human analyst who bothers to decode it, but it completely defeats a naive rule that only ever inspects the raw, still-encoded text. Windows logs the full command line (including the encoded blob) just fine, encoding involves no key or encryption at all, and -EncodedCommand carries no inherent privilege escalation whatsoever.",
-      xp: 20,
-    },
+    // Signature exercise: decode a real two-layer encoded command (replaces enc-f1 and enc-q1).
+    ENC_DECODE_MISSION,
+    // Verdict fix: decode, then name the covering change ticket before the verdict.
+    ENC_CHANGE_CHECK,
     {
       type: "analyst_choice",
       id: "enc-ac1",
       heading: "Verdict: A Scheduled Task Running Encoded PowerShell at 2 AM",
       scenario:
-        "A detection rule that flags any powershell.exe invocation using -EncodedCommand or -enc fired for this scheduled task run on WKS-IT03. Reading 2 taught that Base64-encoded PowerShell is a favorite technique for defeating naive string-matching detection, so the rule treats every match as worth a look by default. Review the process event and the attached change ticket, and decode the payload, before deciding what this is.",
+        "A detection rule that flags any powershell.exe invocation using -EncodedCommand or -enc fired for this scheduled task run on WKS-IT03. Reading 2 taught that Base64-encoded PowerShell is a favorite technique for defeating naive string-matching detection, so the rule treats every match as worth a look by default. In the previous task you decoded the payload and matched it against IT's change tickets. Use what you found, and the process event, to decide what this is.",
       event: encodedScheduledTaskEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "Decode it first. The Base64 decodes (as UTF-16LE, the way PowerShell encodes -EncodedCommand) to a Get-ChildItem over the Windows Temp folder, a filter for files older than 30 days, Remove-Item, and then cleanmgr.exe /sagerun:1: a temp-file purge plus Disk Cleanup, exactly the monthly job change ticket CHG-51820 describes. Encoding a script is also simply how legitimate deployment tooling safely passes a multi-line, quote-heavy script through a single command-line argument. SCCM packages, scheduled maintenance jobs, and DSC configurations do this routinely, exactly as Reading 2 described. Here the parent process (svchost.exe running the Task Scheduler service), the account (a maintenance service account), the fixed 2 AM schedule, and a confirmed change ticket (CHG-51820) all line up with a documented monthly cleanup job, not an attacker. The encoding itself is not the finding: it never is, on its own. What closes the case is that the decoded content matches the ticket. That makes this a benign true positive: the rule fired correctly on a real encoded PowerShell run, and the ticket plus the decoded content are the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening a rule that must keep firing on encoded commands. Had the same blob decoded to IEX, a download cradle, or anything the ticket does not describe, the ticket would no longer cover it, and the right call would be to escalate.",
+        "Decode it first. The Base64 decodes (as UTF-16LE, the way PowerShell encodes -EncodedCommand) to a Get-ChildItem over the Windows Temp folder, a filter for files older than 30 days, Remove-Item, and then cleanmgr.exe /sagerun:1: a temp-file purge plus Disk Cleanup, exactly the monthly job change ticket CHG-51820 describes (CHG-51807 fits the hosts, account and time too, but it describes a software inventory export, which is not what ran). Encoding a script is also simply how legitimate deployment tooling safely passes a multi-line, quote-heavy script through a single command-line argument. SCCM packages, scheduled maintenance jobs, and DSC configurations do this routinely, exactly as Reading 2 described. Here the parent process (svchost.exe running the Task Scheduler service), the account (a maintenance service account), the fixed 2 AM schedule, and a confirmed change ticket (CHG-51820) all line up with a documented monthly cleanup job, not an attacker. The encoding itself is not the finding: it never is, on its own. What closes the case is that the decoded content matches the ticket. That makes this a benign true positive: the rule fired correctly on a real encoded PowerShell run, and the ticket plus the decoded content are the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening a rule that must keep firing on encoded commands. Had the same blob decoded to IEX, a download cradle, or anything the ticket does not describe, the ticket would no longer cover it, and the right call would be to escalate.",
       fp_trap:
         "It's tempting to treat any -EncodedCommand invocation as automatically malicious, because Reading 2 taught it as a common evasion technique. But encoding a script is also just how you safely pass a multi-line or quote-heavy script through a command line. Plenty of legitimate deployment tooling does this constantly. The signal that actually matters is context: is this parent process, this account, and this timing expected on this host, and does a change ticket account for it? Escalating on the mere presence of the flag, without checking any of that, burns analyst time on findings that belong in a 'known, expected, close with the justification' bucket instead. The opposite trap is just as real: never accept a change ticket for an encoded command without decoding it. The ticket vouches for a cleanup script, not for whatever bytes happen to be on the command line.",
       xp: 30,
