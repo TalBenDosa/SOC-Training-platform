@@ -5041,6 +5041,8 @@ export function ntlmRelayScenarioEvents() {
       hostname: FIN, src_ip: FIN_IP, user_email: NGUYEN, process: explorerFin,
       dns: { query: "finance-archive.nexacorp.com", query_type: "A", rcode: "NXDOMAIN" },
       description: "explorer.exe on WS-FIN-03 requested finance-archive.nexacorp.com and got no answer.",
+      // The same typo as ntlm_01, seen by the endpoint sensor: the user's own mistake, not attacker activity.
+      fp_explanation: "The endpoint's view of the same failed lookup: a user mistyping a share name. The attack starts when another host answers the name and the workstation connects to it.",
       raw: { "crowdstrike.event_simpleName": "DnsRequest" },
     },
     {
