@@ -722,8 +722,8 @@ export interface RoomExperience {
   briefing: string[];
   /** One-line mission statement under the title on the mission board. */
   mission: string;
-  /** Rough time to play the whole operation, shown on the board footer. */
-  estimate: string;
+  /** Rough time to play the whole operation. No longer shown to learners; kept optional for older room files. */
+  estimate?: string;
   /** Per-room tint for the board and the station art (CSS colours). */
   look?: { primary: string; secondary: string; warn: string };
   /** The room's 3D world and board layout. Defaults: shield + cards. */
