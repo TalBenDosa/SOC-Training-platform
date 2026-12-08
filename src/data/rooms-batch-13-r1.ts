@@ -559,7 +559,7 @@ const protocolsMasterclass = {
         "  Issuer:   CN=Microsoft Azure TLS Issuing CA 05\n" +
         "  Valid:    2025-01-15 to 2026-01-15\n" +
         "\n" +
-        "MALICIOUS C2 (self-signed -- red flag):\n" +
+        "MALICIOUS C2 (self-signed: red flag):\n" +
         "  Subject:  CN=update-svc.cdn-delivery-net.com\n" +
         "  Issuer:   CN=update-svc.cdn-delivery-net.com  <-- SAME!\n" +
         "  Valid:    2026-06-01 to 2026-08-01  (short TTL)\n" +
@@ -670,11 +670,11 @@ const protocolsMasterclass = {
         `**Known Attacker Ports**\n\n` +
         `Port 4444 is the default listener port for Metasploit's Meterpreter shells. Port 31337 (spelled "elite" in leet speak) has been used by BackOrifice and many other tools. Any traffic to or from these ports is almost certainly malicious.`,
       codeExample:
-        "PORT REFERENCE TABLE -- ORGANIZED BY RISK LEVEL\n" +
+        "PORT REFERENCE TABLE: ORGANIZED BY RISK LEVEL\n" +
         "=======================================================\n" +
         "CRITICAL RISK (block at perimeter + alert internally)\n" +
         "-------------------------------------------------------\n" +
-        "23    Telnet      Cleartext remote shell -- should not exist\n" +
+        "23    Telnet      Cleartext remote shell: should not exist\n" +
         "445   SMB         EternalBlue, ransomware spread, NTLM relay\n" +
         "4444  Metasploit  Default Meterpreter listener\n" +
         "31337 Backdoor    Legacy malware default (BackOrifice, etc.)\n" +
@@ -682,7 +682,7 @@ const protocolsMasterclass = {
         "=======================================================\n" +
         "HIGH RISK (restrict and monitor closely)\n" +
         "-------------------------------------------------------\n" +
-        "21    FTP         Cleartext file transfer -- use SFTP instead\n" +
+        "21    FTP         Cleartext file transfer: use SFTP instead\n" +
         "22    SSH         Brute force target, lateral movement\n" +
         "135   RPC         DCOM/WMI lateral movement\n" +
         "139   NetBIOS     Legacy SMB, attack surface\n" +
@@ -706,8 +706,8 @@ const protocolsMasterclass = {
         "110   POP3        Email retrieval (legacy)\n" +
         "143   IMAP        Email retrieval\n" +
         "443   HTTPS       Encrypted web (also C2 beacon channel)\n" +
-        "8080  HTTP-alt    Dev servers, proxies -- check if expected\n" +
-        "8443  HTTPS-alt   Dev servers, proxies -- check if expected\n" +
+        "8080  HTTP-alt    Dev servers, proxies: check if expected\n" +
+        "8443  HTTPS-alt   Dev servers, proxies: check if expected\n" +
         "=======================================================",
     },
     // ── Question 3 ────────────────────────────────────────────────────────────
@@ -771,7 +771,7 @@ const protocolsMasterclass = {
         "  14:03:44 GET /video 443 200 2MB\n" +
         "  [gap of 8 minutes]\n" +
         "  14:11:22 GET /login 443 200 8KB\n\n" +
-        "MALWARE BEACON (perfectly regular -- red flag):\n" +
+        "MALWARE BEACON (perfectly regular: red flag):\n" +
         "  14:00:00 POST /update  443 200 256B  <- check-in\n" +
         "  14:01:00 POST /update  443 200 256B  <- check-in\n" +
         "  14:02:00 POST /update  443 200 256B  <- check-in\n" +

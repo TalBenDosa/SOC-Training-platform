@@ -363,10 +363,10 @@ const awsSecurityRoom = {
         "  Effect:    Allow or Deny\n" +
         "  Action:    which API calls this applies to\n" +
         "  Resource:  which specific AWS resource(s)\n" +
-        "  Condition: OPTIONAL -- WHEN the rule applies (e.g.\n" +
+        "  Condition: OPTIONAL, WHEN the rule applies (e.g.\n" +
         "             only from a set source IP, or only if\n" +
         "             MFA is present). Attackers strip these.\n" +
-        "  Principal: OPTIONAL -- on resource-based policies,\n" +
+        "  Principal: OPTIONAL, on resource-based policies,\n" +
         "             WHICH identity the rule applies to\n" +
         "=======================================================\n\n" +
         "IAM USER vs IAM ROLE\n" +
@@ -379,7 +379,7 @@ const awsSecurityRoom = {
         "Typical use     Human or legacy       EC2 instances,\n" +
         "                service account       Lambda, cross-\n" +
         "                                      account access\n" +
-        "Risk if leaked  High -- works until   Lower, but still\n" +
+        "Risk if leaked  High: works until   Lower, but still\n" +
         "                manually revoked      dangerous while\n" +
         "                                      valid\n" +
         "=======================================================\n\n" +
@@ -445,7 +445,7 @@ const awsSecurityRoom = {
         "version account-id interface-id srcaddr dstaddr srcport\n" +
         "dstport protocol packets bytes start end action log-status\n" +
         "\n" +
-        "Example -- REJECTED inbound connection to a database port:\n" +
+        "Example: REJECTED inbound connection to a database port:\n" +
         "2 482915007733 eni-0a1b2c3d 198.51.100.73 10.20.4.30\n" +
         "51422 5432 6 1 40 1781146800 1781146860 REJECT OK\n" +
         "  (unexpected external IP tried reaching Postgres 5432 --\n" +
@@ -463,7 +463,7 @@ const awsSecurityRoom = {
         "4. Attacker copies these into their OWN aws-cli, from\n" +
         "   their OWN external IP address\n" +
         "5. CloudTrail now shows the role's actions coming from\n" +
-        "   an external IP -- a massive red flag, since\n" +
+        "   an external IP: a massive red flag, since\n" +
         "   legitimate EC2-role activity normally originates\n" +
         "   from AWS's own internal address ranges\n" +
         "=======================================================",
@@ -702,12 +702,12 @@ const awsSecurityRoom = {
         "04:02  StopLogging       Primary CloudTrail trail disabled\n" +
         "04:05+ RunInstances      Burst of large/GPU EC2 instances\n" +
         "                         launched in ap-southeast-1\n" +
-        "                         (unused region) -- crypto-mining\n" +
+        "                         (unused region): crypto-mining\n" +
         "=======================================================\n\n" +
         "WHY THIS ORDER MATTERS\n" +
         "=======================================================\n" +
         "Disabling logging BEFORE the expensive/damaging action is\n" +
-        "a premeditated pattern -- almost never a false positive.\n" +
+        "a premeditated pattern: almost never a false positive.\n" +
         "SOC rule of thumb: StopLogging / DeleteTrail / UpdateTrail\n" +
         "= automatic CRITICAL severity, page on-call immediately.\n" +
         "=======================================================",

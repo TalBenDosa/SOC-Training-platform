@@ -139,7 +139,7 @@ const esxiVirtualizationSecurityRoom = {
         "**Guest vs host: the separation that defines this whole room.** A guest VM is a complete, independent operating system (Windows Server, a Linux distribution, whatever the organization runs) with its own users, its own processes, and its own security agents, entirely unaware of the physical host underneath it except through the narrow, virtualized hardware interfaces the hypervisor presents to it. The host (ESXi itself) is a separate, distinct operating system with its own separate set of users, processes, and logs, invisible to anything running inside any of its guests. This separation is not a minor technical detail. It is the entire reason the next reading exists.",
       diagram:
         "flowchart TB\n" +
-        "  VC[vCenter Server -- the management plane\\none console, one auth layer, fleet-wide policy] --> H1[ESXi Host 1]\n" +
+        "  VC[vCenter Server: the management plane\\none console, one auth layer, fleet-wide policy] --> H1[ESXi Host 1]\n" +
         "  VC --> H2[ESXi Host 2]\n" +
         "  VC --> H3[ESXi Host 3]\n" +
         "  H1 --> G1[Guest VM: Windows Server]\n" +
@@ -152,13 +152,13 @@ const esxiVirtualizationSecurityRoom = {
         question: "An administrator changes the same setting on 40 ESXi hosts from one console, in one action. Which component did they most likely use, and how does it relate to those hosts?",
         options: [
           "The DCUI console of one host, which pushes the setting to the other cluster members through their shared VMFS datastore",
-          "vCenter Server, the management plane -- usually its own virtual appliance -- that administers the whole fleet of separate hosts",
+          "vCenter Server, the management plane (usually its own virtual appliance) that administers the whole fleet of separate hosts",
           "vCenter Server, which is the name of the hypervisor itself as installed on each of those 40 physical hosts",
           "A Type 2 hypervisor console on the admin's workstation, which manages the bare-metal hosts as if they were local VMs",
         ],
         answer: 1,
         explanation:
-          "vCenter is the fleet-wide management layer sitting above individual ESXi hosts -- one console, one auth layer, centralized policy -- which is exactly why almost every real administrative action in a vSphere environment is recorded at the vCenter level, not host by host. The DCUI is a single host's local console, and a VMFS datastore holds VM disk files, not a channel for pushing host configuration. vCenter is not another name for the hypervisor: ESXi is the hypervisor on each host, and vCenter is a separate application managing them. A Type 2 hypervisor runs as an app on top of a desktop OS and has nothing to do with managing bare-metal ESXi hosts.",
+          "vCenter is the fleet-wide management layer sitting above individual ESXi hosts (one console, one auth layer, centralized policy) which is exactly why almost every real administrative action in a vSphere environment is recorded at the vCenter level, not host by host. The DCUI is a single host's local console, and a VMFS datastore holds VM disk files, not a channel for pushing host configuration. vCenter is not another name for the hypervisor: ESXi is the hypervisor on each host, and vCenter is a separate application managing them. A Type 2 hypervisor runs as an app on top of a desktop OS and has nothing to do with managing bare-metal ESXi hosts.",
       },
     },
     // ── Reading 2: no EDR on the hypervisor ──────────────────────────────────
@@ -182,13 +182,13 @@ const esxiVirtualizationSecurityRoom = {
         "Ninety-six guest VMs on an ESXi cluster were encrypted by ransomware that ran entirely on the hypervisor. Every guest's EDR sensor reported normally right up until the moment of impact, with no detection raised. What correctly explains this?",
       options: [
         "The attacker stopped each guest's EDR sensor service with stolen administrator credentials shortly before encryption, so no detection could fire during the impact itself",
-        "No supported EDR runs on ESXi itself, and host-layer actions -- enabling a service, opening a shell, running a binary on the datastore -- never touch a guest OS",
+        "No supported EDR runs on ESXi itself, and host-layer actions (enabling a service, opening a shell, running a binary on the datastore) never touch a guest OS",
         "The sensors were running in a passive detection-only mode that suppressed all alerting, so the activity was recorded in the console but never raised as a detection",
         "Guest EDR sensors normally extend visibility to the hypervisor through the VMware Tools channel, and that visibility failed in this case because of a driver bug",
       ],
       answer: 1,
       explanation:
-        "Reading 2 was explicit: this is a visibility gap, not a bypass or a misconfiguration -- there is no supported EDR inside ESXi, and guest sensors see only their own guest. The sensors were never stopped: stopping them with stolen credentials would itself generate distinct sensor-offline or tamper events across 96 guests, which did not happen. Nor was it a detection-only mode hiding alerts: such a mode still records telemetry in the console, yet here there was no guest-side activity to record at all. And guest EDR sensors do not extend into the hypervisor layer through VMware Tools or any other channel, so there was no such visibility for a driver bug to break.",
+        "Reading 2 was explicit: this is a visibility gap, not a bypass or a misconfiguration, there is no supported EDR inside ESXi, and guest sensors see only their own guest. The sensors were never stopped: stopping them with stolen credentials would itself generate distinct sensor-offline or tamper events across 96 guests, which did not happen. Nor was it a detection-only mode hiding alerts: such a mode still records telemetry in the console, yet here there was no guest-side activity to record at all. And guest EDR sensors do not extend into the hypervisor layer through VMware Tools or any other channel, so there was no such visibility for a driver bug to break.",
       xp: 25,
     },
     // ── Reading 3: vSphere permission model ──────────────────────────────────
@@ -204,7 +204,7 @@ const esxiVirtualizationSecurityRoom = {
         "**PermissionAddedEvent: the moment authorization actually happened.** Every time a permission is created, vCenter logs a PermissionAddedEvent naming the affected entity, the principal being granted access, the roleId and roleName, and the propagate flag. This is not a side detail. It is the single event in a vCenter-based investigation that pinpoints exactly when a given account first became capable of the privileged actions that followed. An account that later enables SSH on a host, or powers off a VM, was only ABLE to do either of those things because some earlier PermissionAddedEvent granted it a role carrying the corresponding privilege, and that earlier event is precisely what an investigation needs to find to establish how the actor got there.\n\n" +
         "**Why this matters more than the more visible steps that follow.** An analyst who focuses only on the visible, dramatic actions (SSH being turned on, a VM being stopped) without tracing back to the specific permission grant that authorized them, is investigating symptoms without finding the actual root cause: which account was empowered, over what scope, and by whom.",
       checkpoint: {
-        question: "The Administrator role (roleId -1) is attached to a principal on the cluster FERRY-A -- not on the root folder -- with propagate set to true. What can that principal now administer?",
+        question: "The Administrator role (roleId -1) is attached to a principal on the cluster FERRY-A (not on the root folder) with propagate set to true. What can that principal now administer?",
         options: [
           "Every object in the whole inventory, because the Administrator role carries its privileges globally wherever it is attached",
           "The cluster and every object beneath it, such as its hosts and their VMs, but nothing in other clusters or datacenters",
@@ -213,7 +213,7 @@ const esxiVirtualizationSecurityRoom = {
         ],
         answer: 1,
         explanation:
-          "A permission is a role attached at an entity, and propagate=true cascades it to every child beneath that entity -- current and future. Attached to a cluster, it therefore covers that cluster's hosts and VMs but nothing above or beside it. The role does not apply globally wherever it is attached: the entity sets the scope, which is why the same role at the root Datacenters folder is so much more dangerous. Propagation covers existing children as well as future ones, not only objects added later. And propagation works from any entity in the hierarchy, not only from folders.",
+          "A permission is a role attached at an entity, and propagate=true cascades it to every child beneath that entity: current and future. Attached to a cluster, it therefore covers that cluster's hosts and VMs but nothing above or beside it. The role does not apply globally wherever it is attached: the entity sets the scope, which is why the same role at the root Datacenters folder is so much more dangerous. Propagation covers existing children as well as future ones, not only objects added later. And propagation works from any entity in the hierarchy, not only from folders.",
       },
     },
     // ── Reading 4: vpxd.log ──────────────────────────────────────────────────
@@ -242,14 +242,14 @@ const esxiVirtualizationSecurityRoom = {
           question:
             "vsphere.event.permission.roleId is -1 and vsphere.event.permission.propagate is 'true', attached to the entity 'Datacenters' (a Folder). What does this combination actually grant to VSPHERE.LOCAL\\svc-backup?",
           options: [
-            "Full Administrator privileges over the Datacenters folder and every datacenter, cluster, host and VM beneath it -- effectively the whole environment",
+            "Full Administrator privileges over the Datacenters folder and every datacenter, cluster, host and VM beneath it: effectively the whole environment",
             "Administrator privileges over the Datacenters folder and its direct child datacenters only, since propagation extends one level down the tree",
             "Administrator privileges only over objects created after the grant; hosts and VMs that already exist keep their earlier permissions",
             "Administrator privileges over the folder object only, because permission.group is false and propagation applies only to group principals",
           ],
           answer: 0,
           explanation:
-            "Reading 3 covered this combination: roleId -1 is the built-in Administrator role bundling essentially every privilege, and propagate=true at the very top of the inventory (the Datacenters folder) cascades that full privilege set to everything beneath it -- effectively the entire environment, current and future. Propagation is not limited to one level: it reaches every descendant, down to individual hosts and VMs. It is not limited to newly created objects either; existing children inherit it too. And permission.group=false only says the principal is a single user rather than a group -- it has no bearing on whether the grant propagates.",
+            "Reading 3 covered this combination: roleId -1 is the built-in Administrator role bundling essentially every privilege, and propagate=true at the very top of the inventory (the Datacenters folder) cascades that full privilege set to everything beneath it: effectively the entire environment, current and future. Propagation is not limited to one level: it reaches every descendant, down to individual hosts and VMs. It is not limited to newly created objects either; existing children inherit it too. And permission.group=false only says the principal is a single user rather than a group: it has no bearing on whether the grant propagates.",
           xp: 25,
         },
         {
@@ -263,7 +263,7 @@ const esxiVirtualizationSecurityRoom = {
           ],
           answer: 0,
           explanation:
-            "In a vCenter event, userName (with ipAddress) identifies the session that performed the action, while permission.principal names who the permission was granted to -- so Administrator, from 10.60.9.14, granted the role to svc-backup. The role appears separately in permission.roleName, so the Administrator in userName is the acting account, not a requested role, and svc-backup did not grant itself anything. The direction is not reversed either: the principal field is the recipient, not a service account executing on someone's behalf. And the two fields name two distinct identities; nothing in the event indicates svc-backup authenticated as Administrator -- which is exactly why the granting session needs its own investigation.",
+            "In a vCenter event, userName (with ipAddress) identifies the session that performed the action, while permission.principal names who the permission was granted to: so Administrator, from 10.60.9.14, granted the role to svc-backup. The role appears separately in permission.roleName, so the Administrator in userName is the acting account, not a requested role, and svc-backup did not grant itself anything. The direction is not reversed either: the principal field is the recipient, not a service account executing on someone's behalf. And the two fields name two distinct identities; nothing in the event indicates svc-backup authenticated as Administrator: which is exactly why the granting session needs its own investigation.",
           xp: 25,
         },
         {
@@ -277,7 +277,7 @@ const esxiVirtualizationSecurityRoom = {
           ],
           answer: 0,
           explanation:
-            "This is the root-cause tracing this room emphasizes: establishing how the granting session came to exist, and what the newly-privileged account did next, is what reconstructs the incident. Waiting for a power-off burst is the right signal at the wrong time -- by then the VMs are already stopped, and a root-level Administrator grant at 23:41 is anything but routine. Guest EDR telemetry will not show what svc-backup does at the vCenter or host layer, as Reading 2 established. And deleting the permission without finding how the Administrator session was obtained leaves that access path open and loses sight of whatever svc-backup has already done.",
+            "This is the root-cause tracing this room emphasizes: establishing how the granting session came to exist, and what the newly-privileged account did next, is what reconstructs the incident. Waiting for a power-off burst is the right signal at the wrong time: by then the VMs are already stopped, and a root-level Administrator grant at 23:41 is anything but routine. Guest EDR telemetry will not show what svc-backup does at the vCenter or host layer, as Reading 2 established. And deleting the permission without finding how the Administrator session was obtained leaves that access path open and loses sight of whatever svc-backup has already done.",
           xp: 30,
         },
       ],
@@ -313,13 +313,13 @@ const esxiVirtualizationSecurityRoom = {
         "An account with no prior special access is later observed enabling SSH on a production ESXi host and, minutes after that, powering off a VM. Both actions require specific vSphere privileges the account did not previously hold. What single earlier event should an investigation look for to explain how this became possible?",
       options: [
         "A PermissionAddedEvent granting the account a role with the needed privileges (such as Host.Config.Settings and VirtualMachine.Interact.PowerOff) earlier in the timeline",
-        "A RoleAddedEvent creating a role with those privileges -- creating the role is what makes its privileges available to the account that later uses them",
-        "An esx.audit.ssh.enabled event -- it is the first privileged action recorded and so marks the moment the account acquired host-configuration rights",
-        "A UserLoginSessionEvent for the account -- vSphere establishes an account's effective privileges at first authentication, so the login source explains the access",
+        "A RoleAddedEvent creating a role with those privileges: creating the role is what makes its privileges available to the account that later uses them",
+        "An esx.audit.ssh.enabled event: it is the first privileged action recorded and so marks the moment the account acquired host-configuration rights",
+        "A UserLoginSessionEvent for the account: vSphere establishes an account's effective privileges at first authentication, so the login source explains the access",
       ],
       answer: 0,
       explanation:
-        "Reading 3 was explicit that a role has to be attached as a permission before it grants anything -- a PermissionAddedEvent is the specific, findable event that marks exactly when and how an account became capable of these actions. A RoleAddedEvent is not enough: creating a role grants nothing until it is attached to a principal through a permission. Privileges are not established at login either, so the UserLoginSessionEvent cannot explain the access. And esx.audit.ssh.enabled is a CONSEQUENCE of already having the needed privilege, not the event that granted it -- confusing an action with its authorization is exactly the root-cause-vs-symptom trap Reading 3 warned about.",
+        "Reading 3 was explicit that a role has to be attached as a permission before it grants anything: a PermissionAddedEvent is the specific, findable event that marks exactly when and how an account became capable of these actions. A RoleAddedEvent is not enough: creating a role grants nothing until it is attached to a principal through a permission. Privileges are not established at login either, so the UserLoginSessionEvent cannot explain the access. And esx.audit.ssh.enabled is a CONSEQUENCE of already having the needed privilege, not the event that granted it: confusing an action with its authorization is exactly the root-cause-vs-symptom trap Reading 3 warned about.",
       xp: 25,
     },
     // ── Log Analysis 2: esx.audit.ssh.enabled ────────────────────────────────
@@ -333,16 +333,16 @@ const esxiVirtualizationSecurityRoom = {
       questions: [
         {
           question:
-            "This event's log.file.path is /var/log/vobd.log, on the host sk-esx-05 itself -- a different file, on a different machine, from the vpxd.log event investigated earlier. Why does an analyst need to check this log SEPARATELY from vCenter's own event feed?",
+            "This event's log.file.path is /var/log/vobd.log, on the host sk-esx-05 itself: a different file, on a different machine, from the vpxd.log event investigated earlier. Why does an analyst need to check this log SEPARATELY from vCenter's own event feed?",
           options: [
-            "It is the host's own record that the change actually took effect there, with the on-host time -- a separate source from vCenter's management-plane record",
+            "It is the host's own record that the change actually took effect there, with the on-host time: a separate source from vCenter's management-plane record",
             "It is the host's local replica of vpxd.log, kept so events survive while vCenter is unreachable, so it mainly matters when vCenter is down",
             "It names the vCenter user who requested the change, which vpxd.log does not record for host service starts, so attribution depends on it",
             "It holds a copy of the PermissionAddedEvent pushed to each host, so the authorization chain and the change can be read in one file",
           ],
           answer: 0,
           explanation:
-            "Reading 5 made this distinction directly: vpxd.log shows the vCenter-side authorization chain, while vobd.log on the specific host confirms that the change took effect there, with its own exact timestamp. It is not a replica of vpxd.log -- the two are different files written by different daemons on different machines. Attribution runs the other way round: the vobd entry names no vCenter user (the change ran on the host as vpxuser), and the requesting SSO user comes from the vCenter task in vpxd.log. And permission grants are vCenter objects recorded in vpxd.log only; they are not copied into each host's vobd.log.",
+            "Reading 5 made this distinction directly: vpxd.log shows the vCenter-side authorization chain, while vobd.log on the specific host confirms that the change took effect there, with its own exact timestamp. It is not a replica of vpxd.log: the two are different files written by different daemons on different machines. Attribution runs the other way round: the vobd entry names no vCenter user (the change ran on the host as vpxuser), and the requesting SSO user comes from the vCenter task in vpxd.log. And permission grants are vCenter objects recorded in vpxd.log only; they are not copied into each host's vobd.log.",
           xp: 25,
         },
         {
@@ -356,12 +356,12 @@ const esxiVirtualizationSecurityRoom = {
           ],
           answer: 0,
           explanation:
-            "Reading 5 covered this precisely: the default-off posture is what makes any occurrence a genuine deviation worth flagging, independent of attribution -- unlike a login attempt, which happens constantly and legitimately. It is not proof of an unauthorized party: virtualization teams do enable SSH during planned maintenance, which is exactly why the next task covers a benign case. The event records the service being enabled, not a login -- Reading 6 separates the two, and a shell session only starts when someone actually connects. And the raw vsphere.event.severity is 'info'; the 'critical' rating is the SIEM's own triage severity, not a verdict from ESXi.",
+            "Reading 5 covered this precisely: the default-off posture is what makes any occurrence a genuine deviation worth flagging, independent of attribution, unlike a login attempt, which happens constantly and legitimately. It is not proof of an unauthorized party: virtualization teams do enable SSH during planned maintenance, which is exactly why the next task covers a benign case. The event records the service being enabled, not a login: Reading 6 separates the two, and a shell session only starts when someone actually connects. And the raw vsphere.event.severity is 'info'; the 'critical' rating is the SIEM's own triage severity, not a verdict from ESXi.",
           xp: 25,
         },
         {
           question:
-            "This vobd record names the host and the time but no vCenter user, yet the SIEM attributes it to svc-backup -- the account granted Administrator minutes earlier. Given that the change was pushed through vCenter, how is that attribution properly established?",
+            "This vobd record names the host and the time but no vCenter user, yet the SIEM attributes it to svc-backup: the account granted Administrator minutes earlier. Given that the change was pushed through vCenter, how is that attribution properly established?",
           options: [
             "Match sk-esx-05 and 23:44:52 to the vCenter task that started TSM-SSH, which records the SSO user behind the request",
             "Take the host-side account the change executed as, vpxuser, and treat that account as the actor to investigate",
@@ -370,7 +370,7 @@ const esxiVirtualizationSecurityRoom = {
           ],
           answer: 0,
           explanation:
-            "As Reading 5 noted, a vCenter-pushed change runs on the host as vpxuser, so attribution comes from correlating the host and timestamp with the vCenter task that started TSM-SSH -- that record names the SSO user (here svc-backup), which ties the grant to the action it enabled. vpxuser is vCenter's own agent account on every managed host, so naming it as the actor attributes nothing. shell.log records commands typed in an interactive shell session; a service start requested through vCenter never passes through a shell. And syslog.pid is the process ID of the vobd daemon itself, not of any user session.",
+            "As Reading 5 noted, a vCenter-pushed change runs on the host as vpxuser, so attribution comes from correlating the host and timestamp with the vCenter task that started TSM-SSH: that record names the SSO user (here svc-backup), which ties the grant to the action it enabled. vpxuser is vCenter's own agent account on every managed host, so naming it as the actor attributes nothing. shell.log records commands typed in an interactive shell session; a service start requested through vCenter never passes through a shell. And syslog.pid is the process ID of the vobd daemon itself, not of any user session.",
           xp: 30,
         },
       ],
@@ -385,9 +385,9 @@ const esxiVirtualizationSecurityRoom = {
       event: benignMaintenanceSshEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The event type is identical to the one in the confirmed incident -- SSH being enabled on a host that ships with it off by default -- but the surrounding context is completely different. it_verify_result is 'confirmed', tied to change ticket CHG-77410 authorizing exactly this maintenance activity for this weekend, the acting account (j.marchetti) is a named individual on the virtualization team rather than a generic service account, and the description states the service was disabled again forty minutes later at the end of the scripted update run -- a bounded, accounted-for window rather than an open-ended enablement. That makes this a benign true positive: SSH really was enabled, exactly what the rule targets, and change ticket CHG-77410 is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the SSH-enabled rule that caught the real incident.",
+        "The event type is identical to the one in the confirmed incident (SSH being enabled on a host that ships with it off by default) but the surrounding context is completely different. it_verify_result is 'confirmed', tied to change ticket CHG-77410 authorizing exactly this maintenance activity for this weekend, the acting account (j.marchetti) is a named individual on the virtualization team rather than a generic service account, and the description states the service was disabled again forty minutes later at the end of the scripted update run: a bounded, accounted-for window rather than an open-ended enablement. That makes this a benign true positive: SSH really was enabled, exactly what the rule targets, and change ticket CHG-77410 is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening the SSH-enabled rule that caught the real incident.",
       fp_trap:
-        "esx.audit.ssh.enabled is precisely the event this room has taught you to treat as near-certain evidence of compromise, given ESXi's default-off posture. But real virtualization teams do legitimately enable SSH during planned maintenance windows to run update scripts, exactly as the change ticket here documents. Escalating every SSH-enabled event without checking for a change record and a named individual account, and without noting whether the service was subsequently disabled again, trains a team to drown in noise on the one pattern that most needs real scrutiny when it occurs without that supporting evidence -- exactly as it did in the earlier finding.",
+        "esx.audit.ssh.enabled is precisely the event this room has taught you to treat as near-certain evidence of compromise, given ESXi's default-off posture. But real virtualization teams do legitimately enable SSH during planned maintenance windows to run update scripts, exactly as the change ticket here documents. Escalating every SSH-enabled event without checking for a change record and a named individual account, and without noting whether the service was subsequently disabled again, trains a team to drown in noise on the one pattern that most needs real scrutiny when it occurs without that supporting evidence: exactly as it did in the earlier finding.",
       xp: 30,
     },
     // ── Reading 6: shell.log / vim-cmd ────────────────────────────────────────
@@ -432,7 +432,7 @@ const esxiVirtualizationSecurityRoom = {
         ],
         answer: 0,
         explanation:
-          "This is the mechanical requirement Reading 7 built the whole section around: the exclusive lock exists to prevent corruption, and it applies to any process, malicious or not -- which is exactly why power-off precedes encryption, as a technical precondition. Silencing the guest's EDR is not the reason: Reading 2 established that a guest sensor has no view of the datastore underneath it. Reading 7 also rules out recovery-prevention as the purpose of the power-off -- it is about releasing the lock, not about backups. And VMFS is a clustered filesystem shared by every host in the cluster at once, so there is no single-writer volume to free.",
+          "This is the mechanical requirement Reading 7 built the whole section around: the exclusive lock exists to prevent corruption, and it applies to any process, malicious or not, which is exactly why power-off precedes encryption, as a technical precondition. Silencing the guest's EDR is not the reason: Reading 2 established that a guest sensor has no view of the datastore underneath it. Reading 7 also rules out recovery-prevention as the purpose of the power-off: it is about releasing the lock, not about backups. And VMFS is a clustered filesystem shared by every host in the cluster at once, so there is no single-writer volume to free.",
       },
     },
     // ── Question 3 ───────────────────────────────────────────────────────────
@@ -449,7 +449,7 @@ const esxiVirtualizationSecurityRoom = {
       ],
       answer: 0,
       explanation:
-        "Reading 7 made this point directly: because the power-off step is a separate, earlier, mechanically-required precondition, it is visible before the encryption itself -- a rule watching only for the encryption step throws away that earlier warning window. Nothing can run ON the ESXi host to watch this, but the storage layer underneath it (the array or NAS serving the datastore) sees every file operation regardless of whether the encryptor runs in a guest or on the host -- so host-side encryption is not invisible to it. The weakness is not a datastore-by-datastore coverage gap either. And while VMs do write to their own disk files during normal operation, the rule targets a mass rename/rewrite of many -flat.vmdk files at once, which is a distinguishable shape, not indistinguishable noise; the weakness is timing, not false-positive volume.",
+        "Reading 7 made this point directly: because the power-off step is a separate, earlier, mechanically-required precondition, it is visible before the encryption itself, a rule watching only for the encryption step throws away that earlier warning window. Nothing can run ON the ESXi host to watch this, but the storage layer underneath it (the array or NAS serving the datastore) sees every file operation regardless of whether the encryptor runs in a guest or on the host: so host-side encryption is not invisible to it. The weakness is not a datastore-by-datastore coverage gap either. And while VMs do write to their own disk files during normal operation, the rule targets a mass rename/rewrite of many -flat.vmdk files at once, which is a distinguishable shape, not indistinguishable noise; the weakness is timing, not false-positive volume.",
       xp: 25,
     },
     // ── Reading 8: earliest high-fidelity signal ─────────────────────────────
@@ -473,7 +473,7 @@ const esxiVirtualizationSecurityRoom = {
         ],
         answer: 1,
         explanation:
-          "Reading 3 showed that the grant is what made the later SSH-enable possible, so in this chain it comes earlier -- and a propagating Administrator grant at the very top of the inventory hands over the entire environment, which is a rare, narrow shape rather than everyday activity. That combination of earliness and confidence is what earns it a rule of its own. Routine permission changes do happen in vCenter, but they are not root-level Administrator grants with propagation, so the VPN-login comparison does not hold. The event is not late: PermissionAddedEvent is logged when the permission is created, before the rights are ever used. And precisely because the grant is the moment the account became capable of what followed, alerting on it gives the earliest high-confidence window rather than belonging only to after-the-fact scoping.",
+          "Reading 3 showed that the grant is what made the later SSH-enable possible, so in this chain it comes earlier: and a propagating Administrator grant at the very top of the inventory hands over the entire environment, which is a rare, narrow shape rather than everyday activity. That combination of earliness and confidence is what earns it a rule of its own. Routine permission changes do happen in vCenter, but they are not root-level Administrator grants with propagation, so the VPN-login comparison does not hold. The event is not late: PermissionAddedEvent is logged when the permission is created, before the rights are ever used. And precisely because the grant is the moment the account became capable of what followed, alerting on it gives the earliest high-confidence window rather than belonging only to after-the-fact scoping.",
       },
     },
     // ── Question 4 ───────────────────────────────────────────────────────────
@@ -484,13 +484,13 @@ const esxiVirtualizationSecurityRoom = {
         "Reviewing a full vSphere intrusion timeline for the single best place to build an alerting rule, an analyst is choosing between: (1) the initial VPN login used to reach the management network, (2) the esx.audit.ssh.enabled event, and (3) the burst of guest EDR sensors going offline. Which ranking best reflects this room's earliness-vs-fidelity reasoning?",
       options: [
         "Rule primarily on (2) for its balance of confidence and earliness; treat (1) as weak context given legitimate remote-access noise, and use (3) to confirm and scope",
-        "Rule primarily on (1) -- the VPN login is the earliest point in the chain, so alerting there gives the most response time, and tuning on geography and device can cut its noise to an acceptable level",
-        "Rule primarily on (3) -- simultaneous EDR sensor loss is the highest-confidence signal in the chain and yields almost no false positives, which matters more than earliness for a Tier-1 queue",
-        "Rule on (1) and (3) together -- pairing the earliest signal with the most certain one covers both ends of the chain and makes a dedicated SSH-enable rule redundant",
+        "Rule primarily on (1): the VPN login is the earliest point in the chain, so alerting there gives the most response time, and tuning on geography and device can cut its noise to an acceptable level",
+        "Rule primarily on (3): simultaneous EDR sensor loss is the highest-confidence signal in the chain and yields almost no false positives, which matters more than earliness for a Tier-1 queue",
+        "Rule on (1) and (3) together: pairing the earliest signal with the most certain one covers both ends of the chain and makes a dedicated SSH-enable rule redundant",
       ],
       answer: 0,
       explanation:
-        "This is the direct synthesis of Reading 8's core lesson: neither pure earliness nor pure certainty alone makes the best rule -- the SSH-enable event's combination of both qualities is what earns it the primary role, with the VPN login serving only as weak corroborating context (given how common and low-confidence it is alone) and the EDR-offline burst serving only to confirm and scope an incident that has already progressed past the point where alerting on it could have changed the outcome. Ruling primarily on the VPN login overestimates how far tuning can cut the noise of legitimate remote access; ruling primarily on the EDR-offline burst trades away the response window for certainty; and pairing those two does not make the SSH-enable rule redundant, because neither of them offers its combination of high confidence before any damage.",
+        "This is the direct synthesis of Reading 8's core lesson: neither pure earliness nor pure certainty alone makes the best rule, the SSH-enable event's combination of both qualities is what earns it the primary role, with the VPN login serving only as weak corroborating context (given how common and low-confidence it is alone) and the EDR-offline burst serving only to confirm and scope an incident that has already progressed past the point where alerting on it could have changed the outcome. Ruling primarily on the VPN login overestimates how far tuning can cut the noise of legitimate remote access; ruling primarily on the EDR-offline burst trades away the response window for certainty; and pairing those two does not make the SSH-enable rule redundant, because neither of them offers its combination of high confidence before any damage.",
       xp: 30,
     },
     // ── Matching: term to log source ─────────────────────────────────────────
@@ -508,7 +508,7 @@ const esxiVirtualizationSecurityRoom = {
         { id: "vimcmd", left: "vim-cmd", right: "ESXi's built-in command-line tool for listing and controlling VMs directly, without going through vCenter's graphical interface" },
       ],
       explanation:
-        "Notice how these six artifacts split cleanly across the two log sources this room teaches: vpxd.log (management plane, vCenter-side) versus vobd.log and shell.log (host-local, ESXi-side) -- a real investigation needs both halves to reconstruct the full chain from authorization to action.",
+        "Notice how these six artifacts split cleanly across the two log sources this room teaches: vpxd.log (management plane, vCenter-side) versus vobd.log and shell.log (host-local, ESXi-side), a real investigation needs both halves to reconstruct the full chain from authorization to action.",
       xp: 35,
     },
     // ── Ordering: hypervisor intrusion triage ────────────────────────────────
@@ -516,7 +516,7 @@ const esxiVirtualizationSecurityRoom = {
       type: "ordering" as const,
       id: "esxf-o1",
       heading: "Order the Post-Incident Reconstruction of a vSphere Intrusion",
-      instructions: "The intrusion has been contained and you are writing the post-incident report. Arrange these reconstruction steps so the report follows the attack chain itself -- each step covering the stage that the previous one made possible -- and closes with the check that confirms none of the privileged actions was sanctioned.",
+      instructions: "The intrusion has been contained and you are writing the post-incident report. Arrange these reconstruction steps so the report follows the attack chain itself (each step covering the stage that the previous one made possible) and closes with the check that confirms none of the privileged actions was sanctioned.",
       items: [
         { id: "initial", text: "Identify the initial access vector into the management network (VPN, exposed interface) and the identity it used" },
         { id: "permcheck", text: "Search vpxd.log for the PermissionAddedEvent that explains how the acting account became capable of what followed" },
@@ -527,7 +527,7 @@ const esxiVirtualizationSecurityRoom = {
       ],
       correct_order: ["initial", "permcheck", "hostcheck", "shellcheck", "impactscope", "changecheck"],
       explanation:
-        "The report follows causality: the actor first needed a way into the management network, then a PermissionAddedEvent gave the acting account the rights it used, then those rights enabled SSH on the host (confirmed in vobd.log), the enabled SSH made the interactive session possible (recorded verbatim in shell.log), and that session drove the power-off loop and datastore changes that make up the impact. The change-calendar cross-check closes the report because it is the confirmation applied to the full list of privileged actions just reconstructed. This is a reconstruction order, not a live-response order: during an active intrusion, containment and scoping come first, and the change calendar is often checked early -- in the analyst-choice task, the change ticket is what settles the verdict.",
+        "The report follows causality: the actor first needed a way into the management network, then a PermissionAddedEvent gave the acting account the rights it used, then those rights enabled SSH on the host (confirmed in vobd.log), the enabled SSH made the interactive session possible (recorded verbatim in shell.log), and that session drove the power-off loop and datastore changes that make up the impact. The change-calendar cross-check closes the report because it is the confirmation applied to the full list of privileged actions just reconstructed. This is a reconstruction order, not a live-response order: during an active intrusion, containment and scoping come first, and the change calendar is often checked early, in the analyst-choice task, the change ticket is what settles the verdict.",
       xp: 35,
     },
   ],
