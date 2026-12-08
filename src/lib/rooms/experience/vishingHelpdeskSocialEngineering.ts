@@ -58,7 +58,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
       topic: "Why a call has nothing to inspect · the stages of a help-desk attack · ATT&CK for voice",
       tagline: "Nothing to scan but a person",
       building: "reception",
-      taskIds: ["vish-r0", "vish-r1", "vish-q1", "vish-o1"],
+      taskIds: ["vish-r0", "vish-r1", "vish-q1"],
     },
     {
       id: "casefiles",
@@ -66,7 +66,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
       topic: "Questions a stranger can answer · five public cases · two kinds of call",
       tagline: "Some calls never reach the desk",
       building: "archive",
-      taskIds: ["vish-r2", "vish-r3", "vish-m1", "vish-q2", "vish-f1"],
+      taskIds: ["vish-r2", "vish-r3", "vish-q2"],
     },
     {
       id: "trail",
@@ -82,7 +82,7 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
       topic: "Correlation rules · a ticket that holds up · hardening the desk",
       tagline: "Make the next call fail",
       building: "control",
-      taskIds: ["vish-r6", "vish-r7", "vish-q4"],
+      taskIds: ["vish-r6", "vish-r7", "vish-q4", "vish-mx1"],
     },
     {
       id: "second",
@@ -96,10 +96,8 @@ export const VISHING_HELPDESK_SOCIAL_ENGINEERING: RoomExperience = {
   ],
   personas: {
     "vish-q1": { name: "Marek Oduya", role: "Identity Response Lead", line: "Two steps in this one. Name them properly for the case notes." },
-    "vish-o1": { name: "Marek Oduya", role: "Identity Response Lead", line: "Lay it out for the board, first move to last." },
-    "vish-m1": { name: "Marek Oduya", role: "Identity Response Lead", line: "Four public cases. Keep them straight." },
     "vish-q2": { name: "Marek Oduya", role: "Identity Response Lead", line: "Two calls, two trails. Which log do you open?" },
-    "vish-f1": { name: "Marek Oduya", role: "Identity Response Lead", line: "Give me the ID for the ticket." },
+    "vish-mx1": { name: "Marek Oduya", role: "Identity Response Lead", line: "Thursday's resets. One of them should never have closed. Find it against the standard." },
     "vish-q3": { name: "Marek Oduya", role: "Identity Response Lead", line: "One more fact before I sign this off. Which one?" },
     "vish-q4": { name: "Marek Oduya", role: "Identity Response Lead", line: "The board wants one control with a name on it." },
     "vish-la1": { name: "Marek Oduya", role: "Identity Response Lead", line: "Another company's record. Read it the way you read ours." },
