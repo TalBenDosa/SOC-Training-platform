@@ -13,25 +13,29 @@ const dlpUsbEvent: TelemetryEvent = {
   description:
     "Endpoint DLP flagged a bulk copy of files containing U.S. Social Security Numbers to a removable USB drive",
   raw: {
+    "data.office365.RecordType": 63,
     "data.office365.Operation": "DlpRuleMatch",
     "data.office365.Workload": "Endpoint",
+    "data.office365.UserKey": "DlpAgent",
     "data.office365.PolicyDetails.PolicyName": "PII - U.S. SSN",
     "data.office365.PolicyDetails.PolicyId": "b7e14a2c-9f31-4d88-8e2a-1c3f4a5b6d7e",
     "data.office365.PolicyDetails.Rules.RuleName": "SSN Bulk Copy to Removable Media",
     "data.office365.PolicyDetails.Rules.Actions": "BlockAccess,GenerateAlert",
+    "data.office365.PolicyDetails.Rules.RuleMode": "Enforce",
+    "data.office365.PolicyDetails.Rules.Severity": "High",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.SensitiveInformationTypeName": "U.S. Social Security Number",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Count": "312",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Confidence": "92",
-    "data.office365.ExfiltrationEventType": "RemovableMediaCopy",
-    "data.office365.FileName": "Employee_Master_Records_2024.xlsx",
-    "data.office365.FilePath": "C:\\Users\\s.colb\\Documents\\HR\\Employee_Master_Records_2024.xlsx",
-    "data.office365.SourceFileSize": "4718592",
-    "data.office365.DeviceName": "WS-HR-1142",
+    "data.office365.ObjectId": "C:\\Users\\s.colb\\Documents\\HR\\Employee_Master_Records_2024.xlsx",
     "data.office365.UserId": "s.colb@nexacorp.com",
-    "data.office365.RemovableMedia.DeviceId": "USBSTOR\\DiskSanDisk_Ultra_USB_3.0",
-    "data.office365.RemovableMedia.SerialNumber": "4C531001551122117402",
-    "data.office365.RemovableMedia.VolumeLabel": "SANDISK32",
-    "data.office365.ActionTaken": "Blocked",
+    "data.office365.EndpointMetaData.EndpointOperation": "FileCopiedToRemovableMedia",
+    "data.office365.EndpointMetaData.EnforcementMode": "4",
+    "data.office365.EndpointMetaData.DeviceName": "WS-HR-1142",
+    "data.office365.EndpointMetaData.FileExtension": "xlsx",
+    "data.office365.EndpointMetaData.FileSize": "4718592",
+    "data.office365.EndpointMetaData.RemovableMediaDeviceAttributes.Manufacturer": "SanDisk",
+    "data.office365.EndpointMetaData.RemovableMediaDeviceAttributes.Model": "Ultra USB 3.0",
+    "data.office365.EndpointMetaData.RemovableMediaDeviceAttributes.SerialNumber": "4C531001551122117402",
     "action_result": "blocked",
   },
 };
@@ -50,11 +54,14 @@ const dlpEmailEvent: TelemetryEvent = {
     "Outbound email to a personal Gmail address was blocked after DLP detected an attachment with credit card numbers",
   raw: {
     "data.office365.Operation": "DlpRuleMatch",
+    "data.office365.RecordType": 13,
     "data.office365.Workload": "Exchange",
+    "data.office365.UserKey": "DlpAgent",
     "data.office365.PolicyDetails.PolicyName": "PCI - Credit Card Number - External Send Block",
     "data.office365.PolicyDetails.PolicyId": "e2a9c714-6b58-4a19-9d02-7f8e1b3c4d5f",
     "data.office365.PolicyDetails.Rules.RuleName": "Block CC Numbers to Non-Corp Domain",
-    "data.office365.PolicyDetails.Rules.Actions": "BlockAccess,NotifySender",
+    "data.office365.PolicyDetails.Rules.Actions": "BlockAccess,NotifyUser",
+    "data.office365.PolicyDetails.Rules.RuleMode": "Enforce",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.SensitiveInformationTypeName": "Credit Card Number",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Count": "47",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Confidence": "85",
@@ -62,13 +69,12 @@ const dlpEmailEvent: TelemetryEvent = {
     "data.office365.ExchangeMetaData.From": "m.reyes@nexacorp.com",
     "data.office365.ExchangeMetaData.To": "m.reyes.personal@gmail.com",
     "data.office365.ExchangeMetaData.Subject": "Q3 Chargeback Report - backup copy",
-    "data.office365.ExchangeMetaData.Attachment": "Q3_Chargebacks_RAW.xlsx",
-    "data.office365.ExchangeMetaData.AttachmentSize": "1148392",
-    "data.office365.ExchangeMetaData.MessageId": "<a1b2c3d4-e5f6-7890@nexacorp.com>",
-    "data.office365.ExchangeMetaData.Direction": "Outbound",
-    "data.office365.ActionTaken": "Blocked",
-    "data.office365.JustificationText": "",
-    "data.office365.Override": "false",
+    "data.office365.ExchangeMetaData.Sent": "2024-08-16T09:12:01",
+    "data.office365.ExchangeMetaData.RecipientCount": 1,
+    "data.office365.ExchangeMetaData.MessageID": "<a1b2c3d4-e5f6-7890@nexacorp.com>",
+    "data.office365.ExchangeMetaData.AttachmentDetails.Name": "Q3_Chargebacks_RAW.xlsx",
+    "data.office365.ExchangeMetaData.AttachmentDetails.Size": "1148392",
+    "data.office365.ExceptionInfo": "",
     "action_result": "blocked",
   },
 };
@@ -91,6 +97,7 @@ const dlpFpEvent: TelemetryEvent = {
     "data.office365.PolicyDetails.PolicyName": "PCI - Credit Card Number - External Send Audit",
     "data.office365.PolicyDetails.Rules.RuleName": "Audit Possible CC Numbers",
     "data.office365.PolicyDetails.Rules.Actions": "GenerateAlert",
+    "data.office365.PolicyDetails.Rules.RuleMode": "Enforce",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.SensitiveInformationTypeName": "Credit Card Number",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Count": "18",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Confidence": "62",
@@ -98,10 +105,9 @@ const dlpFpEvent: TelemetryEvent = {
     "data.office365.ExchangeMetaData.From": "k.nassar@nexacorp.com",
     "data.office365.ExchangeMetaData.To": "procurement@logisticspartner-co.com",
     "data.office365.ExchangeMetaData.Subject": "Open Purchase Orders - August Reconciliation",
-    "data.office365.ExchangeMetaData.Attachment": "PO_Reconciliation_Aug2024.csv",
-    "data.office365.ExchangeMetaData.Direction": "Outbound",
-    "data.office365.ActionTaken": "Allowed - Alert Only",
-    "data.office365.JustificationText": "",
+    "data.office365.ExchangeMetaData.RecipientCount": 1,
+    "data.office365.ExchangeMetaData.AttachmentDetails.Name": "PO_Reconciliation_Aug2024.csv",
+    "data.office365.ExceptionInfo": "",
     "action_result": "allowed",
   },
 };
@@ -124,19 +130,19 @@ const dlpDepartingEvent: TelemetryEvent = {
     "data.office365.PolicyDetails.PolicyName": "Customer Data - Cloud Upload Block",
     "data.office365.PolicyDetails.Rules.RuleName": "Bulk Upload to Unsanctioned Cloud App",
     "data.office365.PolicyDetails.Rules.Actions": "GenerateAlert",
+    "data.office365.PolicyDetails.Rules.RuleMode": "Enforce",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.SensitiveInformationTypeName": "Customer Record (Composite: Name+Email+Phone)",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Count": "8420",
     "data.office365.PolicyDetails.Rules.ConditionsMatched.SensitiveInformation.Confidence": "88",
-    "data.office365.ExfiltrationEventType": "CloudUpload",
-    "data.office365.FileName": "CRM_Full_Export_Aug2024.csv",
-    "data.office365.FilePath": "C:\\Users\\d.farrow\\Downloads\\CRM_Full_Export_Aug2024.csv",
-    "data.office365.SourceFileSize": "22548992",
-    "data.office365.DeviceName": "WS-SALES-0387",
+    "data.office365.ObjectId": "C:\\Users\\d.farrow\\Downloads\\CRM_Full_Export_Aug2024.csv",
     "data.office365.UserId": "d.farrow@nexacorp.com",
-    "data.office365.CloudApp.Name": "Dropbox",
-    "data.office365.CloudApp.Category": "Unsanctioned",
-    "data.office365.CloudApp.UploadUrl": "https://www.dropbox.com/upload",
-    "data.office365.ActionTaken": "Allowed - Alert Only",
+    "data.office365.EndpointMetaData.EndpointOperation": "FileUploadedToCloud",
+    "data.office365.EndpointMetaData.EnforcementMode": "1",
+    "data.office365.EndpointMetaData.DeviceName": "WS-SALES-0387",
+    "data.office365.EndpointMetaData.FileExtension": "csv",
+    "data.office365.EndpointMetaData.FileSize": "22548992",
+    "data.office365.EndpointMetaData.Application": "chrome.exe",
+    "data.office365.EndpointMetaData.TargetDomain": "www.dropbox.com",
     "action_result": "allowed",
   },
 };
@@ -205,8 +211,8 @@ const dlpRoom = {
         "DLP is not a single sensor: it is a family of enforcement points deployed across three distinct channels, because sensitive data can leave an organization through three very different paths. Understanding which channel generated an alert tells you immediately what kind of investigation you are about to do.\n\n" +
         "Endpoint DLP runs as an agent on the laptop or desktop itself (in Microsoft Purview this is the Endpoint DLP client baked into the standard Microsoft 365 endpoint agent; other vendors include Symantec DLP Endpoint, Forcepoint, and Digital Guardian). Endpoint DLP is unique because it can see activity that never touches the network at all: copying a file to a USB drive, printing a document, pasting sensitive text into an unauthorized application, taking a screenshot of a screen showing customer records, or dragging a file into a personal cloud-sync folder on disk. Because it lives directly on the device, endpoint DLP is the only channel that can catch 'air-gapped' exfiltration methods like USB copy or printing: no other DLP layer sees those actions.\n\n" +
         "Network DLP inspects traffic as it crosses the network boundary, historically via a dedicated network appliance or proxy inline with outbound traffic, inspecting FTP transfers, unencrypted web uploads, and generic network protocols for sensitive content signatures. Network DLP has become less dominant as more traffic moved to encrypted HTTPS and to cloud SaaS apps the network appliance cannot decrypt without a TLS-inspecting proxy in the path. It is still relevant for legacy protocols (FTP, SMTP relays outside of Exchange Online) and can be paired with a web proxy/CASB doing SSL inspection to give it visibility into HTTPS uploads.\n\n" +
-        "Cloud / Email DLP is where most modern enterprise DLP activity actually lives today, because most exfiltration now happens through SaaS applications the organization already controls: Exchange Online (email), SharePoint and OneDrive (file sharing and sync), Microsoft Teams (chat and file share), and third-party SaaS connected via a CASB (Cloud Access Security Broker) like Microsoft Defender for Cloud Apps. Because these are the organization's own managed cloud services, DLP can inspect content natively: no decryption or inline interception required. Microsoft Purview DLP (the primary example used throughout this room) enforces policies across Exchange, SharePoint, OneDrive, Teams, and the Endpoint client all from a single policy engine, which is why its logs use one unified schema (data.office365.* fields) regardless of which of these workloads generated the event.\n\n" +
-        "A practical takeaway for triage: the Workload field in a Purview DLP log (Endpoint, Exchange, SharePoint, MicrosoftTeams) immediately tells you the channel, and the channel narrows your investigation. An Endpoint / RemovableMediaCopy event means physical media. Check the USB device serial and ask whether this user has a legitimate reason to move data offline. An Exchange event means email. Check the recipient domain first, since internal-to-internal email matching a DLP policy is a very different risk than external send. A SharePoint or Teams event usually means an external share link was created. Check who the share was granted to and whether the link is anonymous/anyone-with-the-link.",
+        "Cloud / Email DLP is where most modern enterprise DLP activity actually lives today, because most exfiltration now happens through SaaS applications the organization already controls: Exchange Online (email), SharePoint and OneDrive (file sharing and sync), Microsoft Teams (chat and file share), and third-party SaaS connected via a CASB (Cloud Access Security Broker) like Microsoft Defender for Cloud Apps. Because these are the organization's own managed cloud services, DLP can inspect content natively: no decryption or inline interception required. Microsoft Purview DLP (the primary example used throughout this room) enforces policies across Exchange, SharePoint, OneDrive, Teams, and the Endpoint client all from a single policy engine, which is why its audit records share one schema regardless of which of these workloads generated the event (in this room shown with the data.office365. prefix your SIEM adds).\n\n" +
+        "A practical takeaway for triage: the Workload field in a Purview DLP log (Endpoint, Exchange, SharePoint, MicrosoftTeams) immediately tells you the channel, and the channel narrows your investigation. An Endpoint event whose operation is a copy to removable media (FileCopiedToRemovableMedia) means physical media. Check the USB device serial and ask whether this user has a legitimate reason to move data offline. An Exchange event means email. Check the recipient domain first, since internal-to-internal email matching a DLP policy is a very different risk than external send. A SharePoint or Teams event usually means an external share link was created. Check who the share was granted to and whether the link is anonymous/anyone-with-the-link.",
       codeExample:
         "THE THREE DLP CHANNELS\n" +
         "========================\n\n" +
@@ -257,7 +263,7 @@ const dlpRoom = {
       content:
         "DLP policies are only as good as the sensitive-data types they are configured to detect. Every major DLP platform ships with a library of built-in classifiers for the most commonly regulated data categories, and understanding these categories helps you interpret an alert's actual business risk the moment you see which sensitive information type matched.\n\n" +
         "PII (Personally Identifiable Information) is the broadest category: names, addresses, dates of birth, national ID numbers, U.S. Social Security Numbers, passport numbers, driver's license numbers. PII is regulated in nearly every jurisdiction (GDPR in the EU, various U.S. state privacy laws, PIPEDA in Canada) and is the single most common DLP match category in most organizations simply because HR, sales, and support teams handle it constantly as part of normal business.\n\n" +
-        "PCI data refers specifically to payment card information regulated under the PCI-DSS standard: primary account numbers (16-digit credit card numbers), CVV codes, and cardholder names in combination with the card number. PCI matches carry heavy compliance weight: a confirmed PCI data leak can trigger mandatory breach notification and card-network fines, which is why PCI policies are very commonly configured to Block rather than merely Audit.\n\n" +
+        "PCI data refers specifically to payment card information regulated under the PCI-DSS standard: primary account numbers (usually 16 digits, 13 to 19 depending on the card brand), CVV codes, and cardholder names in combination with the card number. PCI matches carry heavy compliance weight: a confirmed PCI data leak can trigger mandatory breach notification and card-network fines, which is why PCI policies are very commonly configured to Block rather than merely Audit.\n\n" +
         "PHI (Protected Health Information) covers medical records, diagnosis codes, patient names linked to treatment information, insurance IDs, and prescription data, regulated under HIPAA in the U.S. and equivalent health-privacy laws elsewhere. PHI classifiers often look for a combination of a patient identifier plus a medical term or diagnosis code, since a diagnosis code alone or a name alone is not enough to constitute PHI. DLP engines increasingly require this kind of 'compound evidence' to raise confidence.\n\n" +
         "Source code and intellectual property is a category that is harder to detect with simple pattern matching, because code does not have a fixed format like a credit card number. Detection typically relies on file extension (.py, .java, .cpp, .sql), keyword density (import, function, class, proprietary code comments), or, most reliably, document fingerprinting, where the organization registers specific documents (design documents, templates, or with some vendors actual source files) as a fingerprint baseline and DLP flags any file that substantially reuses that registered content.\n\n" +
         "Secrets and credentials (API keys, private keys, database connection strings, cloud access tokens, passwords in plaintext) are an increasingly important DLP category because a leaked secret can be immediately weaponized by anyone who finds it, unlike a leaked PII record which usually requires further exploitation. Detection uses regex patterns matched to the specific format of well-known key types (AWS access keys begin with AKIA, private key files contain a distinctive -----BEGIN PRIVATE KEY----- header, etc.) combined with file names like .env, .pem, id_rsa, or config files known to store credentials.\n\n" +
@@ -303,7 +309,7 @@ const dlpRoom = {
         "Keyword and proximity matching adds context around a regex match to raise or lower confidence. A 9-digit number alone might be a phone extension, a case number, or an SSN. If that number appears near the words 'Social Security', 'SSN', or 'Employee ID' within a defined proximity window, confidence increases significantly. This is why compound sensitive-info-types (like PHI, which typically requires a patient identifier AND a medical term) are more reliable than single-pattern types.\n\n" +
         "Two related but DIFFERENT methods recognize the organization's own content instead of guessing at a pattern. Document fingerprinting builds a hash-based signature from a registered document, in Microsoft Purview, typically a standard form or template such as a blank patent application or HR intake form, and flags outgoing files that reuse that document's text, even after someone fills the form in. Exact Data Match (EDM) works on structured data instead: the organization uploads a table of real sensitive values (for example, the actual customer database), DLP stores only hashes of each row's values, and an outgoing file matches when it contains those exact values (e.g. a real customer's account number together with that same customer's name). Both are precise but operationally expensive to set up. EDM is what lets DLP say 'this file contains OUR customer records' rather than merely 'this file contains something that looks like a customer record'; fingerprinting is what lets it say 'this is one of OUR standard forms.'\n\n" +
         "Machine learning / trainable classifiers are the newest method, used by Microsoft Purview's trainable classifiers and similar features in other platforms. Instead of a human writing a regex, the classifier is trained on hundreds of sample documents that are confirmed sensitive and hundreds that are confirmed not sensitive (e.g., 'resumes' or 'source code' as a document type), and it learns to recognize the pattern statistically. This helps with data types that have no fixed structure at all, like legal contracts or financial statements.\n\n" +
-        "Whichever method is used, the classifier outputs a confidence score (commonly expressed 0-100 in Purview logs via SensitiveInformation.Confidence, under PolicyDetails.Rules.ConditionsMatched), and most organizations configure policies with a minimum confidence threshold and often a minimum match COUNT before an action fires, for example, 'block only if confidence is 85 or higher AND at least 10 instances are found in the same document', which filters out the single stray number that happens to match a pattern by coincidence. As a SOC analyst, always check both the confidence score and the match count together: a single low-confidence match is a strong false-positive candidate, while a high-confidence match with hundreds of instances (like the 312-SSN USB event you will analyze shortly) is a strong true-positive candidate.",
+        "Whichever method is used, the classifier outputs a confidence score (logged as a number in Purview via SensitiveInformation.Confidence, under PolicyDetails.Rules.ConditionsMatched). Purview groups this into three confidence levels: low (65), medium (75) and high (85); a policy rule chooses which level it acts on, and the logged value is the aggregated confidence of all matches for that type. Most organizations configure policies with a minimum confidence threshold and often a minimum match COUNT before an action fires, for example, 'block only if confidence is 85 or higher AND at least 10 instances are found in the same document', which filters out the single stray number that happens to match a pattern by coincidence. As a SOC analyst, always check both the confidence score and the match count together: a single low-confidence match is a strong false-positive candidate, while a high-confidence match with hundreds of instances (like the 312-SSN USB event you will analyze shortly) is a strong true-positive candidate.",
       codeExample:
         "DLP CLASSIFIER CONFIDENCE MODEL\n" +
         "==================================\n\n" +
@@ -355,11 +361,11 @@ const dlpRoom = {
       heading: "DLP Actions: Audit, Warn/Justify, Block, and Encrypt",
       content:
         "Once a DLP policy matches content, the platform must decide what to actually DO about it. Every major DLP platform offers a small set of standard enforcement actions, and understanding the escalation ladder between them is essential for interpreting how seriously an organization treats a given policy, and for knowing what response options are even available to you as an analyst.\n\n" +
-        "Audit (log only) is the lightest action. The policy match is recorded, an alert may be generated for the SOC/compliance team to review, but the user's action is NOT interrupted: the email sends, the file uploads, the USB copy completes. Audit mode is commonly used when a policy is first deployed (to observe real-world match volume and tune confidence thresholds before enforcing) or for lower-risk data categories where the organization wants visibility without disrupting business workflows. The order-ID false-positive example later in this room used exactly this action: 'Allowed - Alert Only.'\n\n" +
-        "Warn / Justify sits in the middle. The user's action is paused with a pop-up (in Outlook, a policy tip appears before the email sends) informing them that the content appears to match a sensitive-data policy. The user can then choose to cancel the action, or override it, often required to type a business justification ('This is an approved vendor data share, ticket #4471') before the system allows the action to proceed. This creates a paper trail: the JustificationText field in Purview logs captures exactly what the user typed, which is gold for an investigator trying to distinguish a well-meaning override from a suspicious one.\n\n" +
+        "Audit (log only) is the lightest action. The policy match is recorded, an alert may be generated for the SOC/compliance team to review, but the user's action is NOT interrupted: the email sends, the file uploads, the USB copy completes. Audit mode is commonly used when a policy is first deployed (to observe real-world match volume and tune confidence thresholds before enforcing) or for lower-risk data categories where the organization wants visibility without disrupting business workflows. The order-ID false-positive example later in this room used exactly this action: the rule only generated an alert.\n\n" +
+        "Warn / Justify sits in the middle. The user's action is paused with a pop-up (in Outlook, a policy tip appears before the email sends) informing them that the content appears to match a sensitive-data policy. The user can then choose to cancel the action, or override it, often required to type a business justification ('This is an approved vendor data share, ticket #4471') before the system allows the action to proceed. This creates a paper trail: the ExceptionInfo.Justification value in Purview's audit record captures exactly what the user typed (ExceptionInfo also records the override itself and whether the user reported a false positive), which is gold for an investigator trying to distinguish a well-meaning override from a suspicious one.\n\n" +
         "Block is the hardest technical control: the action is stopped outright. The email bounces back to the sender with a non-delivery notice referencing the policy. The USB copy operation fails with a Windows access-denied style error. The cloud upload is rejected. Block is reserved for the highest-risk combinations: a common real-world default is to Block PCI or PHI data leaving to an external/non-corporate domain, while only Auditing or Warning on lower-risk PII patterns internally.\n\n" +
         "Encrypt is a distinct fourth action available on some channels (particularly email): rather than blocking the message outright, the DLP policy automatically applies Microsoft Purview Message Encryption (or an equivalent) to the outbound email, allowing the business communication to proceed but ensuring only the intended, authenticated recipient can open it. This is common for legitimate regulated data that MUST be sent externally as part of business (e.g., sending a signed contract with PII to a partner): the policy adds protection instead of stopping the workflow.\n\n" +
-        "For a SOC analyst, the action taken (visible in the ActionTaken field) is one of the fastest signals for triage priority. A Blocked event means the data did NOT leave: your investigation is about intent and policy tuning, not about active data loss. An Allowed - Alert Only event on a high-value data type means the data DID leave and your investigation is now about consequence, not prevention. This single distinction should shape how urgently you escalate.",
+        "For a SOC analyst, what the rule did is one of the fastest signals for triage priority. Read the rule's Actions: BlockAccess means the activity was stopped; a rule with only GenerateAlert (or a notification) let it through. Endpoint records also carry EndpointMetaData.EnforcementMode: 1 audit, 2 warn with override, 3 warn and bypass, 4 block. A blocked event means the data did NOT leave: your investigation is about intent and policy tuning, not about active data loss. An alert-only event on a high-value data type means the data DID leave and your investigation is now about consequence, not prevention. This single distinction should shape how urgently you escalate.",
       codeExample:
         "DLP ACTION ESCALATION LADDER\n" +
         "===============================\n\n" +
@@ -375,21 +381,21 @@ const dlpRoom = {
         "  - Low-risk           trail                    domain             go out (signed\n" +
         "    PII patterns     - Internal PII          - Secrets/keys       contracts, etc.)\n" +
         "                       moves                   detected\n\n" +
-        "TRIAGE SIGNAL FROM ActionTaken FIELD:\n" +
-        "  \"Blocked\"               -> data did NOT leave. Investigate INTENT / tune policy.\n" +
-        "  \"Allowed - Alert Only\"  -> data DID leave. Investigate CONSEQUENCE, escalate faster.\n" +
-        "  \"Allowed - Overridden\"  -> user saw the warning and chose to proceed anyway.\n" +
-        "                             Check JustificationText immediately.",
+        "TRIAGE SIGNAL FROM THE RULE'S ACTIONS:\n" +
+        "  BlockAccess in Actions          -> data did NOT leave. Investigate INTENT / tune policy.\n" +
+        "  GenerateAlert only (audit)      -> data DID leave. Investigate CONSEQUENCE, escalate faster.\n" +
+        "  ExceptionInfo shows an override -> user saw the warning and chose to proceed anyway.\n" +
+        "                                     Read ExceptionInfo.Justification immediately.",
       checkpoint: {
-        question: "A DLP event shows ActionTaken = 'Allowed - Overridden'. What happened, and which field should you read first?",
+        question: "Purview shows the user overrode a policy tip (ExceptionInfo records an override). What happened, and which value should you read first?",
         options: [
-          "The user saw a policy tip and chose to proceed: read JustificationText",
+          "The user saw a policy tip and chose to proceed: read ExceptionInfo.Justification",
           "The policy was in audit mode, so no tip was shown: read the Confidence score",
           "An admin released the blocked message afterwards: read the PolicyId",
           "The transfer was blocked, then retried successfully: read the device serial",
         ],
         answer: 0,
-        explanation: "'Allowed - Overridden' is the Warn/Justify outcome: the user was paused by a policy tip, chose to override it, and usually had to type a business reason that Purview stores in JustificationText, the first thing to read. Audit mode never shows the user anything and is logged as 'Allowed - Alert Only'. An admin releasing a message is a separate workflow, and a block followed by a retry would appear as a Blocked event plus a separate later event.",
+        explanation: "An override is the Warn/Justify outcome: the user was paused by a policy tip, chose to override it, and usually had to type a business reason that Purview stores in ExceptionInfo.Justification, the first thing to read. Audit mode never shows the user anything, so there is no override to record. An admin releasing a message is a separate workflow, and a block followed by a retry would appear as a Blocked event plus a separate later event.",
       },
     },
     // ── Reading 6 (investigation + insider overlap) ──────────────────────────
@@ -448,12 +454,12 @@ const dlpRoom = {
           ],
           answer: 0,
           explanation:
-            "High confidence (92) means the classifier is very sure each individual match is a genuine SSN (likely reinforced by keyword proximity like 'Employee ID' or 'SSN' column headers). A high count (312) means this is not an isolated coincidence. It strongly suggests a genuine bulk dataset of real employee records, consistent with the file name Employee_Master_Records_2024.xlsx. Together, these are the classic shape of a true positive on a genuinely sensitive bulk-data file. A repeating ID column would normally score low confidence, not 92. Confidence is the classifier's certainty about each match, not a policy setting, and a large file with no SSNs would still count zero matches: read the two fields together, as the reading's confidence-plus-count table does.",
+            "High confidence (92) means the classifier is very sure each individual match is a genuine SSN (likely reinforced by keyword proximity like 'Employee ID' or 'SSN' column headers). A high count (312) means this is not an isolated coincidence. It strongly suggests a genuine bulk dataset of real employee records, consistent with the file name Employee_Master_Records_2024.xlsx. Together, these are the classic shape of a true positive on a genuinely sensitive bulk-data file. A repeating ID column would normally score low confidence, not 92. Confidence is the classifier's certainty about each match, not a policy setting, and a large file with no SSNs would still count zero matches: read the two fields together, as Reading 4 advises.",
           xp: 25,
         },
         {
           question:
-            "The field data.office365.ActionTaken shows \"Blocked\" and data.office365.RemovableMedia.SerialNumber is populated with a specific USB device serial number. What does this tell you about both the outcome AND your next investigative step?",
+            "The rule's Actions include BlockAccess (EnforcementMode 4) and EndpointMetaData.RemovableMediaDeviceAttributes.SerialNumber is populated with a specific USB device serial number. What does this tell you about both the outcome AND your next investigative step?",
           options: [
             "Close as coached: Blocked means no data left, so there is nothing more to check",
             "The copy failed, but the attempt still needs a why, and the serial identifies the drive",
@@ -489,7 +495,7 @@ const dlpRoom = {
       prompt:
         "Look at the USB bulk-copy DLP event analyzed earlier in this room. The asset team needs to find the exact physical drive used in the blocked copy. Which value should you give them? Enter it exactly as shown.",
       answer: "4C531001551122117402",
-      hint: "A volume label can be renamed by anyone, and a device ID names only the make and model.",
+      hint: "A manufacturer and model name fit thousands of drives; one value names this drive alone.",
       xp: 30,
     },
     // ── Log Analysis 2: email to personal Gmail blocked ──────────────────
@@ -537,7 +543,7 @@ const dlpRoom = {
       id: "dlp-ac1",
       heading: "Verdict: A Credit Card Match in a Procurement Spreadsheet",
       scenario:
-        "k.nassar@nexacorp.com, a procurement coordinator, sent a purchase-order reconciliation spreadsheet to procurement@logisticspartner-co.com: a known, existing business partner the company has worked with for three years. Microsoft Purview's DLP flagged the email as a possible Credit Card Number match: 18 instances at 62% confidence, all appearing in a column of 16-digit numbers. The action taken was 'Allowed - Alert Only' since the policy is currently in audit mode for this rule. What is your verdict?",
+        "k.nassar@nexacorp.com, a procurement coordinator, sent a purchase-order reconciliation spreadsheet to procurement@logisticspartner-co.com: a known, existing business partner the company has worked with for three years. Microsoft Purview's DLP flagged the email as a possible Credit Card Number match: 18 instances at 62% confidence, all appearing in a column of 16-digit numbers. The rule's only action is GenerateAlert, since the policy is currently in audit mode for this rule, so the email was delivered. What is your verdict?",
       event: dlpFpEvent,
       correct_verdict: "false_positive",
       explanation:
@@ -552,7 +558,7 @@ const dlpRoom = {
       id: "dlp-ac2",
       heading: "Verdict: Routine Cloud Backup or Insider Threat Exfiltration?",
       scenario:
-        "d.farrow@nexacorp.com, a sales account manager, uploaded a file named CRM_Full_Export_Aug2024.csv containing 8,420 customer records (name, email, phone) to a personal Dropbox account at 10:41 PM: well outside business hours. The DLP policy is currently in audit mode ('Allowed - Alert Only'), so the upload succeeded. The DLP event itself carries no HR data, so you looked the user up separately in the HR system: it shows this employee resigned and is in their notice period, with a termination date of 2024-08-23, two days after this event. What is your verdict?",
+        "d.farrow@nexacorp.com, a sales account manager, uploaded a file named CRM_Full_Export_Aug2024.csv containing 8,420 customer records (name, email, phone) to a personal Dropbox account at 10:41 PM: well outside business hours. The DLP policy is currently in audit mode (EnforcementMode 1, alert only), so the upload succeeded. The DLP event itself carries no HR data, so you looked the user up separately in the HR system: it shows this employee resigned and is in their notice period, with a termination date of 2024-08-23, two days after this event. What is your verdict?",
       event: dlpDepartingEvent,
       correct_verdict: "escalate",
       explanation:
@@ -632,7 +638,7 @@ const dlpRoom = {
       ],
       correct_order: ["content", "destination", "user", "justification", "verdict"],
       explanation:
-        "This is the reading's five-step flow. Content quality comes first because it tells you whether there is a real match worth pursuing. Destination risk then separates routine business flows from personal or unsanctioned destinations. User and behavioral context, including HR red flags, is where DLP meets insider-threat work. Justification and approval are the last check, because a specific, verifiable reason can resolve what otherwise looks suspicious, while its absence raises concern going into the verdict. (ActionTaken (Blocked versus Allowed - Alert Only) sets how urgently you work through these steps rather than being a step of its own.)",
+        "This is the reading's five-step flow. Content quality comes first because it tells you whether there is a real match worth pursuing. Destination risk then separates routine business flows from personal or unsanctioned destinations. User and behavioral context, including HR red flags, is where DLP meets insider-threat work. Justification and approval are the last check, because a specific, verifiable reason can resolve what otherwise looks suspicious, while its absence raises concern going into the verdict. (What the rule did, blocked versus alert only, sets how urgently you work through these steps rather than being a step of its own.)",
       xp: 30,
     },
   ],

@@ -11,7 +11,7 @@ const createSaKeyEvent: TelemetryEvent = {
   user_email: "web-frontend@nexacorp-prod.iam.gserviceaccount.com",
   src_ip: "203.0.113.47",
   geo: { country: "Netherlands", city: "Amsterdam" },
-  description: "A new user-managed JSON private key was minted for the svc-data service account from an unfamiliar external IP, minutes before svc-data escalated itself to Owner",
+  description: "Cloud Audit Logs entry for a CreateServiceAccountKey call in nexacorp-prod",
   mitre_technique: "T1098.001",
   mitre_tactic: "Persistence",
   raw: {
@@ -26,8 +26,8 @@ const createSaKeyEvent: TelemetryEvent = {
     "gcp.audit.request.name": "projects/-/serviceAccounts/svc-data@nexacorp-prod.iam.gserviceaccount.com",
     "gcp.audit.request.private_key_type": "TYPE_GOOGLE_CREDENTIALS_FILE",
     "gcp.audit.request.key_algorithm": "KEY_ALG_RSA_2048",
-    "gcp.audit.response.name": "projects/nexacorp-prod/serviceAccounts/svc-data@nexacorp-prod.iam.gserviceaccount.com/keys/8f3a1c9d2e4b7f60",
-    "gcp.audit.response.key_id": "8f3a1c9d2e4b7f60",
+    "gcp.audit.response.name": "projects/nexacorp-prod/serviceAccounts/svc-data@nexacorp-prod.iam.gserviceaccount.com/keys/8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93",
+    "gcp.audit.response.key_id": "8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93",
     "gcp.audit.response.key_type": "USER_MANAGED",
     "gcp.audit.log_type": "ADMIN_ACTIVITY",
     "gcp.audit.severity": "NOTICE",
@@ -47,7 +47,7 @@ const setIamPolicyEvent: TelemetryEvent = {
   user_email: "svc-data@nexacorp-prod.iam.gserviceaccount.com",
   src_ip: "203.0.113.47",
   geo: { country: "Netherlands", city: "Amsterdam" },
-  description: "A service account meant only for BigQuery reads granted itself the Owner role on the entire production project via SetIamPolicy, moments after being used from an unfamiliar external IP",
+  description: "Cloud Audit Logs entry for a SetIamPolicy call on the nexacorp-prod project",
   mitre_technique: "T1098.003",
   mitre_tactic: "Privilege Escalation",
   raw: {
@@ -113,7 +113,7 @@ const publicBucketExfilEvent: TelemetryEvent = {
   severity: "critical",
   src_ip: "198.51.100.66",
   geo: { country: "Russia", city: "Moscow" },
-  description: "An anonymous internet caller downloaded a customer export file from a Cloud Storage bucket that had been made public, as recorded in the bucket's Cloud Storage usage logs",
+  description: "Cloud Storage usage log record for an object read from a nexacorp-prod bucket",
   mitre_technique: "T1530",
   mitre_tactic: "Collection",
   raw: {
@@ -151,7 +151,7 @@ const benignServiceAccountEvent: TelemetryEvent = {
   hostname: "gke-nexacorp-prod-pool-1-a3f9",
   description: "The svc-cicd service account listed Compute Engine instances in the nexacorp-prod project",
   raw: {
-    "gcp.audit.method_name": "compute.instances.list",
+    "gcp.audit.method_name": "v1.compute.instances.list",
     "gcp.audit.service_name": "compute.googleapis.com",
     "gcp.audit.resource_name": "projects/nexacorp-prod",
     "gcp.audit.authentication_info.principal_email": "svc-cicd@nexacorp-prod.iam.gserviceaccount.com",
@@ -178,7 +178,7 @@ const metadataKeyTheftEvent: TelemetryEvent = {
   user_email: "svc-data@nexacorp-prod.iam.gserviceaccount.com",
   src_ip: "203.0.113.47",
   geo: { country: "Netherlands", city: "Amsterdam" },
-  description: "A new, unauthorized JSON key was created for the svc-data service account minutes before it was used from an external IP address to escalate privileges",
+  description: "Cloud Audit Logs entry for a CreateServiceAccountKey call in nexacorp-prod",
   mitre_technique: "T1552.005",
   mitre_tactic: "Credential Access",
   raw: {
@@ -190,7 +190,7 @@ const metadataKeyTheftEvent: TelemetryEvent = {
     "gcp.audit.request_metadata.caller_supplied_user_agent": "google-api-python-client/2.86.0",
     "gcp.audit.status.code": 0,
     "gcp.audit.status.message": "",
-    "gcp.audit.response.key_id": "8f3a1c9d2e4b7f60",
+    "gcp.audit.response.key_id": "8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93",
     "gcp.audit.response.key_type": "USER_MANAGED",
     "gcp.audit.log_type": "ADMIN_ACTIVITY",
     "gcp.audit.severity": "NOTICE",
@@ -257,7 +257,7 @@ const gcpRoom = {
         "                   +-- Resources (VMs, buckets, etc.)\n" +
         "=======================================================",
       checkpoint: {
-        question: "According to the reading's terminology cheat sheet, what is the closest AWS equivalent to a GCP 'project'?",
+        question: "According to the reading, what is the closest AWS equivalent to a GCP 'project'?",
         options: [
           "AWS Account",
           "AWS Organizations (root)",
@@ -265,7 +265,7 @@ const gcpRoom = {
           "EC2 instance",
         ],
         answer: 0,
-        explanation: "The reading's cheat sheet maps a GCP 'Project' to an 'AWS Account'. It is the boundary a SOC analyst usually investigates within, holding resources, billing, and permissions.",
+        explanation: "The reading maps a GCP 'Project' to an 'AWS Account'. It is the boundary a SOC analyst usually investigates within, holding resources, billing, and permissions.",
       },
     },
 
@@ -279,7 +279,7 @@ const gcpRoom = {
         `**Members, Roles, and Bindings**\n\n` +
         `A **member** (also called a principal) is any identity that can be granted access: a human Google account (like j.smith@nexacorp.com), a **service account**, a Google group, or even the special values allUsers (literally everyone on the internet, authenticated or not) and allAuthenticatedUsers (anyone with any Google account). A **role** is a named collection of **permissions**, for example, roles/storage.objectViewer bundles the permission to read objects in a bucket. GCP has three tiers of roles: **basic roles** (Owner, Editor, Viewer: broad, legacy, and dangerous if overused), **predefined roles** (narrower, service-specific, Google-curated, like roles/storage.objectViewer), and **custom roles** (an organization defines its own exact permission set). A **binding** connects a member to a role on a specific resource. This pairing (member + role + resource) is the fundamental unit you will see inside an IAM policy and inside audit logs, most importantly in the method call SetIamPolicy.\n\n` +
         `**Service Accounts: GCP's Non-Human Identity**\n\n` +
-        `A **service account** is a special kind of account intended for applications and virtual machines rather than people. It has its own email-like identity (usually ending in .iam.gserviceaccount.com) and its own set of granted permissions. This is GCP's closest analog to an AWS IAM role, but with one critical difference: a service account is a **persistent identity**, not something temporarily "assumed." A service account can authenticate in two ways: (1) by being **attached to a resource** (like a Compute Engine VM), in which case the VM can request short-lived credentials from the metadata server, similar to how an EC2 instance profile works; or (2) via a **service account key**, a long-lived JSON credential file that can be downloaded and used from absolutely anywhere on the internet, with no expiration unless manually revoked. This second option is functionally identical in risk to a leaked AWS IAM user access key: if a service account key JSON file is exposed (committed to a public code repository, left in a container image, emailed insecurely), an attacker can use it indefinitely until someone notices and deletes it.\n\n` +
+        `A **service account** is a special kind of account intended for applications and virtual machines rather than people. It has its own email-like identity (usually ending in .iam.gserviceaccount.com) and its own set of granted permissions. This is GCP's closest analog to an AWS IAM role, but with one critical difference: a service account is a **persistent identity**, not something temporarily "assumed." A service account can authenticate in two ways: (1) by being **attached to a resource** (like a Compute Engine VM), in which case the VM can request short-lived credentials from the metadata server, similar to how an EC2 instance profile works; or (2) via a **service account key**, a long-lived JSON credential file that can be downloaded and used from absolutely anywhere on the internet, with no expiration unless manually revoked (newer organizations block key creation by default, and an administrator can set an expiry, but many existing projects still allow keys that never expire). This second option is functionally identical in risk to a leaked AWS IAM user access key: if a service account key JSON file is exposed (committed to a public code repository, left in a container image, emailed insecurely), an attacker can use it indefinitely until someone notices and deletes it.\n\n` +
         `**Why Over-Privileged Service Accounts Are GCP's #1 Real-World Risk**\n\n` +
         `In practice, the single most common GCP misconfiguration security teams find is a service account granted the basic **Editor** or even **Owner** role at the project level (far more access than the application actually needs) simply because it was the fastest way to make something work during development, and nobody ever narrowed it down afterward. Because service accounts don't have the same "this is clearly a human, and humans get MFA-prompted" visibility that user accounts do, over-privileged service accounts often go unnoticed for a very long time, making them an extremely attractive target: compromise one, and you may inherit sweeping project-wide permissions with a single stolen credential.`,
       codeExample:
@@ -329,7 +329,7 @@ const gcpRoom = {
         `**The Four Types of Cloud Audit Logs**\n\n` +
         `GCP splits audit activity into four log types, and knowing which is which is essential for a SOC analyst: **Admin Activity logs** record configuration and metadata changes, creating a VM, changing an IAM policy, creating a service account key. These are ALWAYS enabled and cannot be turned off, similar to AWS management events. **Data Access logs** record who accessed data, reading an object from a Cloud Storage bucket, querying a BigQuery table. Critically, Data Access logs are NOT enabled by default for most services (except for a few, like BigQuery) because of their high volume. This is the exact same visibility gap as AWS S3 data events not being logged by default, and it means a SOC analyst investigating a suspected data download may find no logs at all unless Data Access logging was explicitly turned on in advance. One more blind spot sits on top of that: Cloud Audit Logs never record access to PUBLIC objects (those readable through allUsers or allAuthenticatedUsers), even with Data Access logging on. Anonymous reads are visible only in Cloud Storage usage logs, which must also be enabled per bucket. **System Event logs** record actions GCP itself takes automatically (like automatically restarting a VM after a hardware failure). These are always enabled and rarely security-relevant. **Policy Denied logs** record when a request was blocked by a security policy (like an Organization Policy or VPC Service Controls). These are extremely valuable for spotting an attacker's failed attempts to escalate access or exfiltrate data.\n\n` +
         `**Where Cloud Audit Logs Go**\n\n` +
-        `Cloud Audit Log entries are written into **Cloud Logging** (GCP's centralized logging service) and can be routed via a **log sink** to BigQuery, Cloud Storage, or exported to an external SIEM in near-real time. This is exactly analogous to CloudTrail delivering to an S3 bucket and then a SIEM. Every entry includes a gcp.audit.log_type field telling you which of the four categories it belongs to (ADMIN_ACTIVITY, DATA_ACCESS, SYSTEM_EVENT, or POLICY_DENIED).\n\n` +
+        `Cloud Audit Log entries are written into **Cloud Logging** (GCP's centralized logging service) and can be routed via a **log sink** to BigQuery, Cloud Storage, or exported to an external SIEM in near-real time. This is exactly analogous to CloudTrail delivering to an S3 bucket and then a SIEM. Every entry's logName ends in the stream it belongs to: cloudaudit.googleapis.com%2Factivity, %2Fdata_access, %2Fsystem_event or %2Fpolicy. Most SIEM exports copy that into a log type field, shown in this room as gcp.audit.log_type (ADMIN_ACTIVITY, DATA_ACCESS, SYSTEM_EVENT, POLICY_DENIED).\n\n` +
         `**Security Command Center (SCC): GCP's Built-In Threat Detector**\n\n` +
         `**Security Command Center** is GCP's managed security and risk platform. Think of it as GCP's combined answer to AWS GuardDuty (automated threat detection) and AWS Security Hub (centralized findings and posture management). SCC continuously analyzes Cloud Audit Logs, VPC Flow Logs, and other signals, and automatically raises findings for things like publicly-exposed Cloud Storage buckets, anomalous IAM grants, leaked service account credentials being used, and cryptocurrency-mining process behavior on a Compute Engine VM. Like GuardDuty, SCC findings arrive pre-scored with a severity and category, making them an excellent starting point for triage, but exactly as with GuardDuty, the underlying Cloud Audit Log entries are still where the deep investigation actually happens.\n\n` +
         `**VPC Flow Logs in GCP**\n\n` +
@@ -640,7 +640,7 @@ const gcpRoom = {
       event: benignServiceAccountEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "This is a benign true positive. The rule fired exactly as written: svc-cicd does hold broad compute permissions and really did make this call. What makes it benign is the call itself and where it came from. compute.instances.list is a read-only method that simply enumerates VM instances. It cannot create, modify, or delete anything, and it is one of the most common calls made by deployment tooling, monitoring agents, and CI/CD pipelines to check the current state of infrastructure before or after a deploy. The source IP (10.128.0.14, an internal GKE node private address) and user agent (google-cloud-sdk gcloud/462.0.1) both indicate routine, internal, automated activity, entirely different from the external Tor exit node seen during the actual compromise. gcp.audit.log_type is DATA_ACCESS: read-only configuration calls such as list and get are recorded as Data Access entries (the ADMIN_READ sub-type, enabled in this project), while Admin Activity records only changes, another sign the method carries no write capability. The pipeline documentation (the daily deployment health check from the prod GKE node pool, using gcloud) is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite switching the rule off. A correlation rule that fires purely on 'this service account has broad permissions' (rather than on the specific action taken and its source) will generate significant noise, so the right refinement is a narrow, owned exclusion for this documented read-only health check, not a weaker rule.",
+        "This is a benign true positive. The rule fired exactly as written: svc-cicd does hold broad compute permissions and really did make this call. What makes it benign is the call itself and where it came from. v1.compute.instances.list is a read-only method that simply enumerates VM instances. It cannot create, modify, or delete anything, and it is one of the most common calls made by deployment tooling, monitoring agents, and CI/CD pipelines to check the current state of infrastructure before or after a deploy. The source IP (10.128.0.14, an internal GKE node private address) and user agent (google-cloud-sdk gcloud/462.0.1) both indicate routine, internal, automated activity, entirely different from the external Tor exit node seen during the actual compromise. gcp.audit.log_type is DATA_ACCESS: read-only configuration calls such as list and get are recorded as Data Access entries (the ADMIN_READ sub-type, enabled in this project), while Admin Activity records only changes, another sign the method carries no write capability. The pipeline documentation (the daily deployment health check from the prod GKE node pool, using gcloud) is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite switching the rule off. A correlation rule that fires purely on 'this service account has broad permissions' (rather than on the specific action taken and its source) will generate significant noise, so the right refinement is a narrow, owned exclusion for this documented read-only health check, not a weaker rule.",
       fp_trap:
         "It's tempting to escalate this because svc-cicd, like svc-data in the earlier incident, is a service account with elevated compute permissions, and 'broad permissions + recent incident in the project' can feel like enough reason to treat any of its activity as risky. But permission scope alone is not evidence of compromise: the specific method (read-only list, not a write/IAM operation), the source (a trusted internal IP, not external infrastructure), and the context (routine scheduled automation, not an unusual one-off action) all point to benign activity. Escalating every action from every broadly-permissioned service account, regardless of what the action actually does, leads to alert fatigue and pulls attention away from genuinely dangerous write/IAM operations.",
       xp: 30,
@@ -754,7 +754,7 @@ const gcpRoom = {
       content:
         `The event referenced in the flag question above is the missing link that ties the whole incident timeline together: how did the attacker first get a foothold that let them later call SetIamPolicy from an external Tor IP?\n\n` +
         `**Reconstructing the Attack Chain**\n\n` +
-        `Look closely at the CreateServiceAccountKey event: it was called by web-frontend@nexacorp-prod.iam.gserviceaccount.com, NOT by svc-data itself, but the key it created belongs to svc-data. The entry's resource_name holds only the target account's numeric ID, so read request.name to see which account the key is for. This is the signature of a classic **lateral privilege chain**: the attacker first compromised a public-facing web application (likely via an SSRF vulnerability reaching the Compute Engine metadata server, exactly as described in the earlier reading on metadata-server credential theft, stealing the web-frontend service account's live token). That web-frontend service account, in turn, had been over-permissioned with iam.serviceAccountKeys.create rights on OTHER service accounts in the project: a common but dangerous misconfiguration. Using that stolen token, the attacker minted a brand-new, long-lived JSON key (key_id 8f3a1c9d2e4b7f60) for the far more powerful svc-data service account. From that point forward, the attacker no longer needed the original stolen web-frontend token at all. They now held a standalone, indefinitely-valid credential for svc-data, which is exactly what was used minutes later, from an external Tor IP, to call SetIamPolicy and self-grant roles/owner.\n\n` +
+        `Look closely at the CreateServiceAccountKey event: it was called by web-frontend@nexacorp-prod.iam.gserviceaccount.com, NOT by svc-data itself, but the key it created belongs to svc-data. The entry's resource_name holds only the target account's numeric ID, so read request.name to see which account the key is for. This is the signature of a classic **lateral privilege chain**: the attacker first compromised a public-facing web application (likely via an SSRF vulnerability reaching the Compute Engine metadata server, exactly as described in the earlier reading on metadata-server credential theft, stealing the web-frontend service account's live token). That web-frontend service account, in turn, had been over-permissioned with iam.serviceAccountKeys.create rights on OTHER service accounts in the project: a common but dangerous misconfiguration. Using that stolen token, the attacker minted a brand-new, long-lived JSON key (key_id 8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93) for the far more powerful svc-data service account. From that point forward, the attacker no longer needed the original stolen web-frontend token at all. They now held a standalone, indefinitely-valid credential for svc-data, which is exactly what was used minutes later, from an external Tor IP, to call SetIamPolicy and self-grant roles/owner.\n\n` +
         `**Why This Pattern Is So Dangerous**\n\n` +
         `This chain: compromise a low-value, internet-facing identity via SSRF, then use a narrow-but-overlooked permission (iam.serviceAccountKeys.create) to mint a fresh credential for a higher-value identity. This lets an attacker "cash out" a temporary metadata-server foothold into a permanent, portable credential that works from anywhere, indefinitely. This is precisely why iam.serviceAccountKeys.create should be treated as a highly sensitive permission and restricted to only the humans and automation that genuinely need to mint keys, and why any CreateServiceAccountKey event targeting a DIFFERENT service account than the one making the call deserves immediate scrutiny.\n\n` +
         `**Defensive Best Practices Every SOC Should Verify**\n\n` +
@@ -773,7 +773,7 @@ const gcpRoom = {
         "02:41  CreateServiceAccountKey  Using the stolen token,\n" +
         "       attacker mints a NEW long-lived JSON key for the\n" +
         "       more powerful svc-data service account\n" +
-        "       (key_id: 8f3a1c9d2e4b7f60)\n" +
+        "       (key_id: 8f3a1c9d2e4b7f60a91d3c57e2b04f8d6a1c7e93)\n" +
         "\n" +
         "02:47  SetIamPolicy  Using the freshly minted svc-data key\n" +
         "       from an external Tor IP, attacker grants svc-data\n" +

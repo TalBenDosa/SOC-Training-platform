@@ -369,15 +369,15 @@ For a **service account**, the account name proves nothing: it logs on every nig
       {
         type: "question" as const,
         id: "directory-notes-q1",
-        question: "On DC-LAB1 a 4662 reads `ObjectName: %{4f9c2a1e-7b3d-4e8f-9a6c-1d2e3f4a5b6c}`. Which ldapsearch filter returns that object?",
+        question: "On DC-LAB1 a 4662 reads `ObjectName: %{0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d}`. Which ldapsearch filter returns that object?",
         options: [
-          "(objectGUID=\\1e\\2a\\9c\\4f\\3d\\7b\\8f\\4e\\9a\\6c\\1d\\2e\\3f\\4a\\5b\\6c)",
-          "(objectGUID=\\4f\\9c\\2a\\1e\\7b\\3d\\4e\\8f\\9a\\6c\\1d\\2e\\3f\\4a\\5b\\6c)",
-          "(objectGUID=4f9c2a1e-7b3d-4e8f-9a6c-1d2e3f4a5b6c)",
-          "(objectGUID=*4f9c2a1e*)",
+          "(objectGUID=\\3d\\2c\\1b\\0a\\5f\\4e\\7b\\6a\\8c\\9d\\0e\\1f\\2a\\3b\\4c\\5d)",
+          "(objectGUID=\\0a\\1b\\2c\\3d\\4e\\5f\\6a\\7b\\8c\\9d\\0e\\1f\\2a\\3b\\4c\\5d)",
+          "(objectGUID=0a1b2c3d-4e5f-6a7b-8c9d-0e1f2a3b4c5d)",
+          "(objectGUID=*0a1b2c3d*)",
         ],
         answer: 0,
-        explanation: "objectGUID is 16 bytes, and AD stores the first three groups little-endian: 4f9c2a1e becomes 1e 2a 9c 4f, 7b3d becomes 3d 7b, 4e8f becomes 8f 4e, and the last two groups stay as written. Escaping the bytes in the printed order (the second filter) searches for a different GUID. A GUID string is compared as text against binary bytes and matches nothing over plain LDAP (PowerShell's -Identity accepts it, ldapsearch does not), and substring matching does not apply to a binary attribute.",
+        explanation: "objectGUID is 16 bytes, and AD stores the first three groups little-endian: 0a1b2c3d becomes 3d 2c 1b 0a, 4e5f becomes 5f 4e, 6a7b becomes 7b 6a, and the last two groups stay as written. Escaping the bytes in the printed order (the second filter) searches for a different GUID. A GUID string is compared as text against binary bytes and matches nothing over plain LDAP (PowerShell's -Identity accepts it, ldapsearch does not), and substring matching does not apply to a binary attribute.",
         xp: 30,
       },
       {
@@ -412,8 +412,8 @@ For a **service account**, the account name proves nothing: it logs on every nig
         template:
           "$f = \"(&(objectCategory=person)(|(description=*pass*)(description=*pw*)(description=*kennw*)(description=*mot de passe*)({{attr1}}=*)({{attr2}}=*)))\"\nGet-ADUser {{param}} $f -Properties description, info, comment |\n  Select-Object SamAccountName, Enabled, description, info, comment |\n  Export-Csv \"D:\\Audit\\ad-notes-$(Get-Date -Format yyyyMMdd).csv\" -NoTypeInformation\n\n# registered once, runs as gmsa-adaudit$:\n$t = New-ScheduledTaskTrigger {{freq}} -DaysOfWeek Monday -At 06:00",
         blanks: [
-          { id: "attr1", answers: ["info", "comment"], placeholder: "the Notes attribute" },
-          { id: "attr2", answers: ["comment", "info"], placeholder: "the other free-text attribute" },
+          { id: "attr1", answers: ["info"], placeholder: "the Notes attribute" },
+          { id: "attr2", answers: ["comment"], placeholder: "the other free-text attribute" },
           { id: "param", answers: ["-LDAPFilter"], placeholder: "parameter for a raw LDAP filter" },
           { id: "freq", answers: ["-Weekly"], placeholder: "how often" },
         ],

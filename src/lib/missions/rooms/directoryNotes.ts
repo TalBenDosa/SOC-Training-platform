@@ -33,7 +33,7 @@ export const DN = {
 };
 
 /** The sweep's filter, written by the attacker or rendered by the DC, spaces and case aside. */
-const SWEEP_RE = "re:^\\s*\\(\\s*&\\s*\\(objectcategory=(person|cn=person,cn=schema,cn=configuration,dc=corp,dc=quantumbank,dc=ch)\\)\\s*\\(objectclass=user\\)\\s*\\(\\s*\\|\\s*\\(description=\\*pass\\*\\)\\s*\\(description=\\*pw\\*\\)\\s*\\(info=\\*pass\\*\\)\\s*\\(info=\\*pw\\*\\)\\s*\\(comment=\\*pass\\*\\)\\s*\\(comment=\\*pw\\*\\)\\s*\\)\\s*\\)\\s*$";
+const SWEEP_RE = "re:^\\s*\\(\\s*(&|&amp;)\\s*\\(objectcategory=(person|cn=person,cn=schema,cn=configuration,dc=corp,dc=quantumbank,dc=ch)\\)\\s*\\(objectclass=user\\)\\s*\\(\\s*\\|\\s*\\(description=\\*pass\\*\\)\\s*\\(description=\\*pw\\*\\)\\s*\\(info=\\*pass\\*\\)\\s*\\(info=\\*pw\\*\\)\\s*\\(comment=\\*pass\\*\\)\\s*\\(comment=\\*pw\\*\\)\\s*\\)\\s*\\)\\s*$";
 
 // ─── M1. The sweep ────────────────────────────────────────────────────────────
 

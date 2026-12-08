@@ -148,7 +148,7 @@ export const HTML_SMUGGLING_AND_LOLBINS: RoomExperience = {
         ],
         rounds: [
           { id: "r1", evidence: ["Mail really sent through a compromised marketing account", "An HTML file writes an ISO to disk", "Later stage reloads shellcode, about once an hour, never as a file"], suspect: "nob", why: "Real trusted infrastructure, then a chain ending in memory. EnvyScout was the HTML stage, and the XOR and Base64 were only there so it didn't look like an ISO in transit." },
-          { id: "r2", evidence: ["ISO attachments stopped working as well as they had", "Now an HTML file builds a ZIP that needs a password", "The password is in the email, for the human"], suspect: "qak", why: "A password no scanner has, on a file no gateway saw. QakBot adopted this in June 2022 after internet macros were blocked by default: a commodity family reaching for the same mechanism." },
+          { id: "r2", evidence: ["ISO attachments stopped working as well as they had", "Now an HTML file builds a ZIP that needs a password", "The password is in the email, for the human"], suspect: "qak", why: "A password no scanner has, on a file no gateway saw. QakBot adopted this in mid-2022 after internet macros were blocked by default: a commodity family reaching for the same mechanism." },
           { id: "r3", evidence: ["Tills across a retail chain", "mshta.exe runs VBScript to deploy code"], suspect: "fin", why: "Same trusted binary as plenty of other groups. That's the point: the binary tells you the technique, not the actor." },
         ],
       },
@@ -217,15 +217,15 @@ export const HTML_SMUGGLING_AND_LOLBINS: RoomExperience = {
           },
           {
             id: "two",
-            state: "Now 300 alerts a day. Nearly all of them are installers registering DLLs from a folder called HTTPModule.",
+            state: "Now 300 alerts a day. Nearly all are vendor installers running regsvr32 /i on the DLL they just copied, launched by msiexec.exe.",
             wires: [
               { id: "a", label: "Exclude installer parents such as msiexec.exe and TrustedInstaller.exe" },
-              { id: "b", label: "Exclude every DLL with http in its path" },
+              { id: "b", label: "Exclude every command line that contains /i:" },
               { id: "c", label: "Only run the rule at weekends" },
             ],
             cut: "a",
             hint: "A path can be chosen by an attacker. What else tells you it's an install?",
-            why: "A parent exclusion removes the routine case. Excluding paths with http would hand attackers a free pass: they only need to name a folder that way.",
+            why: "A parent exclusion removes the routine case. Excluding /i: would hand attackers a free pass: Squiblydoo runs through exactly that flag.",
           },
           {
             id: "three",
