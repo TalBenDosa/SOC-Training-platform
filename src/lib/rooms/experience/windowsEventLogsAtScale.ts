@@ -89,7 +89,7 @@ export const WINDOWS_EVENT_LOGS_AT_SCALE: RoomExperience = {
       topic: "EtwEventWrite patching · .NET and channel switches · autologger and session tampering · evidence",
       tagline: "Silence is a record too",
       building: "lab",
-      taskIds: ["wls-r6", "wls-la1", "wls-f1", "wls-ac1"],
+      taskIds: ["wls-r6", "wls-la1", "wls-f1", "wls-chg", "wls-ac1"],
     },
     {
       id: "hunt",

@@ -18,6 +18,7 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { WEBAPP_IDOR_HUNT } from "@/lib/missions/rooms/webappIdorHunt";
 
 // =============================================================================
 // EVENTS
@@ -190,7 +191,7 @@ const webApplicationSecurityRoom: Room = {
   difficulty: "beginner",
   category: "Application Security",
   estimatedMinutes: 60,
-  xp: 355,
+  xp: 335,
   icon: "🌐",
   prerequisites: ["networking-protocols"],
   tasks: [
@@ -334,48 +335,6 @@ const webApplicationSecurityRoom: Room = {
     // ------------------------------------------------------------------
     // Matching — attack class to its log tell
     // ------------------------------------------------------------------
-    {
-      type: "matching",
-      id: "webapp-m1",
-      heading: "Match Each Attack Class to the Evidence It Actually Leaves",
-      instructions:
-        "Match each web attack class to the observable tell that would let you recognize it in telemetry.",
-      pairs: [
-        {
-          id: "sqli",
-          left: "SQL injection (A05:2025 Injection, T1190)",
-          right: "Quote characters and SQL keywords in a parameter, a run of 500 errors from malformed syntax, and the one 200 whose response size is wildly unlike the endpoint's normal output",
-        },
-        {
-          id: "storedxss",
-          left: "Stored cross-site scripting (A05:2025 Injection, T1059.007)",
-          right: "A single unremarkable POST that saves script-shaped text into the application's own data, followed later by that text being served back inside normal responses to other, unrelated users",
-        },
-        {
-          id: "traversal",
-          left: "Path traversal / local file inclusion (A01:2025 Broken Access Control, T1190)",
-          right: "Dot-dot-slash sequences, plain or URL-encoded, in a parameter that names a file, page or template, returning a 200 whose byte count does not match the endpoint's usual payload",
-        },
-        {
-          id: "cmdinj",
-          left: "Command injection / remote code execution (A05:2025 Injection, T1059)",
-          right: "Shell metacharacters in a parameter in the web log, confirmed on the endpoint by the web server's worker process becoming the parent of a command interpreter or scripting host",
-        },
-        {
-          id: "session",
-          left: "Session fixation and weak session tokens (A07:2025 Authentication Failures)",
-          right: "One session identifier presented from two different client addresses in the same window, or a sequence of near-identical token values being submitted in turn",
-        },
-        {
-          id: "idor",
-          left: "Insecure direct object reference (A01:2025 Broken Access Control)",
-          right: "Nothing anomalous in any single request: every one is perfectly well-formed with no payload at all; only the behavioral pattern of one account walking through many record identifiers reveals it",
-        },
-      ],
-      explanation:
-        "Each tell follows directly from where the attack lands on the three-tier path. SQL injection ends at the database, so its evidence is split between the parameter that carried it and the response outcome that shows whether the query ran. Stored XSS is uniquely two-part (an innocuous-looking write, then a delayed read by somebody else) which is exactly why it is worse than reflected XSS and harder to spot. Path traversal resolves against the web server's own filesystem, so the response size gives it away. Command injection's real proof is never in the web log at all; it is the parent-child process relationship on the endpoint. Session flaws show up as one identity appearing in two places at once. And IDOR is the one with no signature whatsoever: every request is textbook-legal, which is precisely why a WAF cannot see it and why only behavior betrays it.",
-      xp: 40,
-    },
 
     // ------------------------------------------------------------------
     // Reading 3b: the rest of the injection family (web injection round, 2026-11-12)
@@ -522,22 +481,7 @@ const webApplicationSecurityRoom: Room = {
     // ------------------------------------------------------------------
     // Question 2 — the WAF's blind spot
     // ------------------------------------------------------------------
-    {
-      type: "question",
-      id: "webapp-q2",
-      question:
-        "A customer logs into Larkfield's portal legitimately, then edits the URL /invoice.aspx?id=88412 to id=88413 and receives another customer's invoice with a 200 response. The WAF logged the request with action ALLOW and terminatingRuleId Default_Action. Why did the WAF not stop it?",
-      options: [
-        "The managed rule groups were not enabled on this web ACL, and switching on the full standard rule set would have blocked a request like this",
-        "The request is well-formed with nothing to match; whether it is theft depends on who owns invoice 88413, which the WAF cannot know",
-        "The WAF skips inspection of requests carrying a valid authenticated session cookie, treating logged-in traffic as trusted by default",
-        "The WAF inspects POST bodies but not query strings, so a GET request carrying id=88413 in its URL passes through uninspected",
-      ],
-      answer: 1,
-      explanation:
-        "This is broken access control (OWASP A01:2025), and it is the canonical example of what a pattern-matching control structurally cannot see: there is no payload, no quote, no dot-dot-slash, nothing anomalous in the request at all. It is byte-for-byte the shape of a legitimate one, and the only thing wrong is who sent it. No rule group would help, because there is nothing to match on; WAFs do not exempt authenticated traffic from inspection; and WAFs inspect query strings routinely, which is exactly how they catch SQL injection in GET parameters. The only thing that catches IDOR is behavioral analysis (one account walking through many record identifiers) or, properly, an authorization check in the application itself.",
-      xp: 25,
-    },
+    WEBAPP_IDOR_HUNT,
 
     // ------------------------------------------------------------------
     // Log Analysis 2 — the WAF record for the same request
@@ -684,47 +628,6 @@ const webApplicationSecurityRoom: Room = {
     // ------------------------------------------------------------------
     // Ordering — the life of one request
     // ------------------------------------------------------------------
-    {
-      type: "ordering",
-      id: "webapp-o1",
-      heading: "Order the Life of a Single Web Request",
-      instructions:
-        "Arrange these steps in the order they actually happen for one request to a proxied web application, from the browser to the database and back.",
-      items: [
-        {
-          id: "build",
-          text: "The browser builds the request (method, path, query string, headers and cookies) and sends it over TLS (the encryption behind HTTPS) to the site's public address",
-        },
-        {
-          id: "waf",
-          text: "The load balancer decrypts the TLS connection, and the WAF attached to it inspects the request, recording the real client IP and an ALLOW or BLOCK decision",
-        },
-        {
-          id: "lb",
-          text: "If the WAF allowed it, the load balancer opens its own separate connection to a backend web server, placing the original client address into an X-Forwarded-For header",
-        },
-        {
-          id: "iis",
-          text: "The web server accepts that connection from the load balancer and hands the request to the application code behind it",
-        },
-        {
-          id: "app",
-          text: "The application code runs, taking the parameter values as input and building a database query or a filesystem path from them",
-        },
-        {
-          id: "db",
-          text: "The database executes whatever query it was handed and returns the resulting rows to the application",
-        },
-        {
-          id: "response",
-          text: "The web server sends the response back out and only then writes the request's single access-log line: scStatus, scBytes, query string, cIP of the load balancer, and no body",
-        },
-      ],
-      correct_order: ["build", "waf", "lb", "iis", "app", "db", "response"],
-      explanation:
-        "This ordering is the whole room in one sequence, and every lesson hangs off a specific step. The client builds the request, so by Reading 2 every part of it is attacker-controlled. The load balancer decrypts the traffic and its attached WAF inspects the request before anything is forwarded, which is why the WAF still sees the real client IP and why its clientIp field is authoritative for attribution. The load balancer's new connection to the backend is the exact moment source visibility is lost, which is why the web server's cIP is Larkfield's own infrastructure rather than the client. The application is where the parameters become instructions, and the database is where an injected query finally executes, which is why the database's own audit log, not the web log, confirms what was actually read. And IIS writes its access-log line once, after the response has been sent: that is why the line can contain the status code and byte count, why those fields describe outcome rather than intent, and why (holding the query string but never the body) it leaves POST-delivered attacks nearly invisible.",
-      xp: 35,
-    },
   ],
 };
 

@@ -20,6 +20,9 @@
 import type { Room } from "@/data/rooms";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { WEB_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { CRED_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { LAT_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 // =============================================================================
 // ROOM 1: credential-attacks-practice
@@ -98,7 +101,7 @@ const rotationEvent: TelemetryEvent = {
   authentication: { method: "Negotiate", result: "Failure", logon_type: 5 },
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change ticket CHG-55210 rotated svc_reportgen's password in the credential vault at 09:11. The reporting service on APP-RPT03 through APP-RPT08 restarts under its watchdog every few minutes and still had the old password stored in its service configuration until the vault push reached each server at 09:22.",
+    "Vault owner: under CHG-55210 the vault rotated svc_reportgen's password at 09:11. The reporting service on APP-RPT03 through APP-RPT08 restarts under its watchdog every few minutes and still had the old password stored in its service configuration until the vault push reached each server at 09:22.",
   description:
     "APP-RPT03 recorded a failed service logon for account svc_reportgen when its reporting service restarted; five other internal application servers recorded similarly-shaped failures for the same account within the same eight-minute window.",
   raw: {
@@ -128,7 +131,7 @@ const credentialAttacksRoom: Room = {
   difficulty: "intermediate",
   category: "Threat Detection",
   estimatedMinutes: 55,
-  xp: 370,
+  xp: 400,
   icon: "🎯",
   prerequisites: ["auth-identity-monitoring"],
   tasks: [
@@ -370,12 +373,13 @@ const credentialAttacksRoom: Room = {
         "Total attempt count is a trap here: Finding A's 60 attempts against ONE account is the brute-force shape, while Finding B's much smaller total of 8 attempts, spread across SIX distinct accounts, matches the spray shape even at low volume, breadth across accounts, not raw count, is what the shape actually depends on. There's no fixed account-count threshold that defines a spray, and TargetUserName distribution matters just as much as source IP.",
       xp: 25,
     },
+    CRED_CHANGE_CHECK,
     {
       type: "analyst_choice",
       id: "cred-ac1",
       heading: "Verdict: A Service Account Failing After a Password Rotation",
       scenario:
-        "A detection rule tuned for repeated 4625 activity fired on account svc_reportgen. Review the event below alongside the change record attached to it.",
+        "A detection rule tuned for repeated 4625 activity fired on account svc_reportgen. You matched the failures to today's rotation in the change calendar. Review the event below, and the vault owner's answer when you verify with IT, then decide.",
       event: rotationEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -491,7 +495,7 @@ const jumpHostEvent: TelemetryEvent = {
   hostname: "SRV-APP11.kestrel.local",
   it_verify_result: "confirmed",
   it_verify_message:
-    "JMP-ITSUPPORT01 is the documented IT administrative jump host. Change ticket CHG-61840 covers a scheduled monitoring-agent redeployment to SRV-APP11 during this window.",
+    "IT operations: JMP-ITSUPPORT01 is the documented administrative jump host, and the KestrelMonitorAgent redeployment under CHG-61840 reached SRV-APP11 at 11:20.",
   description: "SRV-APP11's System log recorded a new service installation. The scenario and the IT verification note describe the session that preceded it.",
   raw: {
     "event.code": "7045",
@@ -514,7 +518,7 @@ const lateralMovementRoom: Room = {
   difficulty: "advanced",
   category: "Threat Detection",
   estimatedMinutes: 65,
-  xp: 370,
+  xp: 400,
   icon: "🧵",
   prerequisites: ["windows-protocols-lateral"],
   tasks: [
@@ -729,12 +733,13 @@ const lateralMovementRoom: Room = {
         "This is the throughline of Reading 2 and Log Analysis 1/2: the mechanism is identical for legitimate remote administration and for an attacker using stolen but genuinely privileged credentials, so the verdict has to come from context that lives outside that mechanism, source host history, tickets, and timing. ServiceName, LogonType and the authentication package don't reliably differ between the two cases at all, since both legitimate tooling and attackers commonly use the same defaults, the same LogonType 3, and NTLM or Kerberos depending only on how the target was addressed.",
       xp: 25,
     },
+    LAT_CHANGE_CHECK,
     {
       type: "analyst_choice",
       id: "lat-ac1",
       heading: "Verdict: The Same Mechanism From the Designated Jump Host",
       scenario:
-        "A detection rule fired on IPC$/svcctl access followed by a new service installation, this time on SRV-APP11, originating from JMP-ITSUPPORT01 and again using sysmgr_svc: the same account as the SRV-FIL02 chain. Review the record, its source and timing, and the IT verification note attached to it, then decide.",
+        "A detection rule fired on IPC$/svcctl access followed by a new service installation, this time on SRV-APP11, originating from JMP-ITSUPPORT01 and again using sysmgr_svc: the same account as the SRV-FIL02 chain. You matched the install to a change record in the calendar. Review the record, its source and timing, and IT's answer when you verify, then decide.",
       event: jumpHostEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -911,7 +916,7 @@ const orbitlineScanEvent: TelemetryEvent = {
   hostname: "WEB-ORB03.orbitline.local",
   src_ip: "203.0.113.190",
   it_verify_result: "confirmed",
-  it_verify_message: "Change record CHG-70119 authorizes Orbitline's quarterly external PCI ASV scan from the Qualys cloud scanner range, window 09:00-12:00 UTC on 14 Jun.",
+  it_verify_message: "PCI program owner: the quarterly ASV scan booked under CHG-70119 ran this morning from the Qualys cloud scanner range 203.0.113.176/28, 09:00-12:00 UTC on 14 Jun.",
   network: { url: "https://www.orbitline.com/products/detail.aspx", domain: "www.orbitline.com", method: "GET", status: 403, user_agent: "Qualys-Scanner/9.5" },
   description:
     "AWS WAF blocked a SQL injection payload from 203.0.113.190. Representative of a sustained burst from this single address across many parameters and endpoints, all carrying the same User-Agent.",
@@ -946,7 +951,7 @@ const webAttacksRoom: Room = {
   difficulty: "advanced",
   category: "Application Security",
   estimatedMinutes: 55,
-  xp: 330,
+  xp: 360,
   icon: "🐚",
   prerequisites: ["networking-protocols", "web-application-security"],
   tasks: [
@@ -1169,11 +1174,12 @@ const webAttacksRoom: Room = {
         "Payload shape alone is exactly what makes these look identical, the real discriminators: an authorized scan comes from the scanner vendor's published, approved addresses (one IP or a whole range), often with a self-identifying User-Agent (many scanning tools announce themselves), backed by a documented change record covering the window; a real attacker's probing comes from addresses nobody registered, uses generic or scripted User-Agents, and has no matching authorization on file. Request rate doesn't separate them: scanners and attack tools are both configurable, and both can run steady or bursty. The terminatingRuleId won't either: an authorized scan sends real SQLi payloads, so it trips the same managed SQLi rule group a real attack does. That's the point of running it. And source country is no discriminator: commercial scanners run from their vendor's cloud ranges, often abroad, while attackers frequently route through infrastructure in the target's own region.",
       xp: 25,
     },
+    WEB_CHANGE_CHECK,
     {
       type: "analyst_choice",
       id: "web-ac1",
       heading: "Verdict: A Scheduled Vulnerability Scan Firing the Same Signatures",
-      scenario: "AWS WAF blocked a sustained burst of SQL injection payloads against multiple Orbitline endpoints from a single source. Review the record below together with the IT verification note attached to it (the change-record lookup for this source and window), then decide.",
+      scenario: "AWS WAF blocked a sustained burst of SQL injection payloads against multiple Orbitline endpoints from a single source. You matched the burst to a change record in the calendar. Now review the record below, and the PCI program owner's answer when you verify with IT, then decide.",
       event: orbitlineScanEvent,
       correct_verdict: "benign_true_positive",
       explanation:

@@ -42,7 +42,7 @@ export const ALERT_TRIAGE: RoomExperience = {
       topic: "What triage is · TP, FP, benign TP, indeterminate · the priority matrix",
       tagline: "Four decisions, one queue",
       building: "control",
-      taskIds: ["alert-triage-r1", "alert-triage-q1"],
+      taskIds: ["alert-triage-r1"],
     },
     {
       id: "steps",
@@ -66,7 +66,7 @@ export const ALERT_TRIAGE: RoomExperience = {
       topic: "A brute-force alert, field by field",
       tagline: "Work the graded alert",
       building: "vault",
-      taskIds: ["alert-triage-la1", "alert-triage-flag1"],
+      taskIds: ["alert-triage-la1"],
     },
     {
       id: "handover",
@@ -74,15 +74,14 @@ export const ALERT_TRIAGE: RoomExperience = {
       topic: "Closing notes and knowing when to hand it up",
       tagline: "Leave the queue clean",
       building: "ticket",
-      taskIds: ["alert-triage-q4", "alert-triage-q5"],
+      taskIds: ["alert-triage-queue"],
       boss: true,
     },
   ],
   personas: {
-    "alert-triage-q1": { name: "Amara Quinn", role: "SOC Shift Lead", line: "A hundred alerts from one host over the weekend. Where do you start?" },
     "alert-triage-q2": { name: "Amara Quinn", role: "SOC Shift Lead", line: "Encoded PowerShell from the IT team's RMM agent, ticket open. Your call." },
     "alert-triage-la1": { name: "Amara Quinn", role: "SOC Shift Lead", line: "347 failures against administrator in five minutes. Read it." },
-    "alert-triage-q5": { name: "Amara Quinn", role: "SOC Shift Lead", line: "Twenty minutes in and you still can't tell. What now?" },
+    "alert-triage-queue": { name: "Siobhan Kerr", role: "SOC Shift Lead, Dunmore Credit Union", line: "Four incidents from the weekend, and they are yours. Every one leaves with a disposition and a reason." },
   },
   briefings: {
     // ── Reading 1: signature mechanic, the Incident Review queue ──

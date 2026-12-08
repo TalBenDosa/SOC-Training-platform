@@ -5,7 +5,7 @@ import type { BriefingLab, RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // TASK ORDER: r1 (case letter) | r2 (mechanics), q1 | r3 (tools), q2 | m1 (who answered) |
-// m2 (the device and who it fooled) | m3 (the relay and the 4624) | m4 (ATT&CK and the finding: boss).
+// m2 (the device and who it fooled) | m3 (the relay and the 4624) | m4 (the hardening change and the finding: boss).
 // The missions ARE the practice: every step is worked on the workstation over the case image
 // ("loud-neighbour", src/lib/missions/machines/loudNeighbour.ts). The two readings that teach
 // carry field labs on a DIFFERENT network (the lab subnet 192.168.88.0/24, the name fileshare-old,
@@ -102,7 +102,7 @@ export const LOUD_NEIGHBOUR: RoomExperience = {
     {
       id: "shut",
       label: "Port Shut",
-      topic: "ATT&CK mapping · the finding · containment and the fixes",
+      topic: "The hardening change · the finding · containment",
       tagline: "Close the port, close the gap",
       building: "ticket",
       taskIds: ["loud-neighbour-m4"],

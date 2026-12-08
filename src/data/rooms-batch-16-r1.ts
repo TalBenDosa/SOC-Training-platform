@@ -1,4 +1,6 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { AZURE_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { AZURE_ROLE_SCOPE } from "@/lib/missions/rooms/azureRoleScope";
 
 // ── Event 1 (log_analysis): over-privileged managed identity used to read Key Vault secrets ──
 const managedIdentityKeyVaultEvent: TelemetryEvent = {
@@ -140,7 +142,7 @@ const azureSecurityRoom = {
   difficulty: "intermediate" as const,
   category: "Cloud Security",
   estimatedMinutes: 100,
-  xp: 425,
+  xp: 485,
   icon: "🔷",
   prerequisites: ["cloud-security-monitoring"],
   tasks: [
@@ -257,22 +259,6 @@ const azureSecurityRoom = {
     },
 
     // ── Question 1 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "azure-q1",
-      question:
-        "A SOC analyst confirms the Azure Activity Log shows a Key Vault's access policy was updated (a control-plane event), but wants to know exactly WHICH secret was read and WHEN. The Activity Log alone does not show this. What is the most likely reason, and what should the analyst do?",
-      options: [
-        "Secret reads are written only to the Entra ID sign-in logs, since vault authentication counts as a sign-in event rather than a resource-access event",
-        "The Activity Log records control-plane operations only; secret-level reads need diagnostic settings enabled on that vault to send audit events to Log Analytics",
-        "Secret reads reach the Activity Log only for the Premium (HSM-backed) tier, so the analyst should first check whether the vault is Standard or Premium",
-        "Data-plane audit records stay on the platform side, so the analyst must request the secret-access history from Microsoft support",
-      ],
-      answer: 1,
-      explanation:
-        "Just as AWS requires explicitly enabling S3 data event logging to see individual GetObject calls, Azure requires diagnostic settings to be configured on a specific resource (here, the Key Vault) to forward detailed data-plane events like individual secret reads into Log Analytics or a SIEM. The Activity Log by itself only captures control-plane (management) actions such as changing an access policy or creating the vault, not what happens to the data inside it. Secret reads are not permanently unavailable (they show up once diagnostic logging is enabled), they don't require a Microsoft support case (the customer can enable this themselves), and they are logged under Key Vault's own diagnostic logs, not Entra ID sign-in logs.",
-      xp: 20,
-    },
 
     // ── Reading 3: Managed identities & service principals ──────────────────
     {
@@ -539,20 +525,6 @@ const azureSecurityRoom = {
     },
 
     // ── Question 6 ────────────────────────────────────────────
-    {
-      "type": "question",
-      "id": "azure-q6",
-      "question": "The security team deletes a network rule that allowed RDP from an outside address. At the top of the next hour the Activity Log shows the same rule written again, with the caller being the managed identity of an Automation account. Two days earlier a service principal created a runbook, a schedule named hourly-health and a jobSchedule in that account from a hosting provider. What should be contained first?",
-      "options": [
-        "The schedule and its runbook in the Automation account, because they re-create the rule every hour",
-        "The network rule, by deleting it again and adding a deny rule above it",
-        "The managed identity, by deleting the Automation account's identity outright before looking at the runbook",
-        "Nothing yet: managed identity callers are Azure platform activity and not under the tenant's control"
-      ],
-      "answer": 0,
-      "explanation": "The rule comes back because a scheduled runbook writes it every hour as the account's managed identity, so the persistence lives in the schedule and the runbook, not in the rule. Deleting the rule again only lasts until the next run. Deleting the identity first would also break the account's legitimate runbooks and destroy context before the runbook is exported as evidence; unlinking the schedule stops the loop cleanly. A managed identity acts on behalf of a resource the tenant owns, here a runbook someone wrote, so its calls are very much in scope.",
-      "xp": 20
-    },
 
     // ── Reading 12: Function App deployment credentials ────────────────────────────────────────────
     {
@@ -701,12 +673,13 @@ const azureSecurityRoom = {
     },
 
     // ── Analyst Choice: scheduled automation service principal benign true positive trap ──────
+    AZURE_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "azure-ac1",
       heading: "Verdict: Is This Service Principal's Storage Key Listing Suspicious?",
       scenario:
-        "A SIEM correlation rule flagged a 'listKeys' action against a production storage account, since storage account keys grant full read/write access to all data in the account. Two records are open beside the alert. NexaCorp's asset register lists 198.51.100.27 as the outbound (egress) address of its Azure automation worker. The change calendar holds standing change CHG0041823, for the nightly backup automation on nexacorpbackupsa, daily at 06:00 UTC. Compare the event below with those records. Is this event suspicious?",
+        "A SIEM correlation rule flagged a 'listKeys' action against a production storage account, since storage account keys grant full read/write access to all data in the account. Two records are open beside the alert. NexaCorp's asset register lists 198.51.100.27 as the outbound (egress) address of its Azure automation worker. In the previous task you matched the call to its standing change in the change calendar. Compare the event below with those records. Is this event suspicious?",
       event: automationServicePrincipalEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -717,53 +690,7 @@ const azureSecurityRoom = {
     },
 
     // ── Matching: Azure concept <-> AWS/GCP equivalent ──────────────────────
-    {
-      type: "matching" as const,
-      id: "azure-m1",
-      heading: "Match Each Azure Concept to Its AWS/GCP Equivalent",
-      instructions:
-        "Match each Azure concept on the left to the closest AWS or GCP equivalent and its role on the right.",
-      pairs: [
-        {
-          id: "subscription",
-          left: "Subscription",
-          right: "Equivalent to an AWS Account or a GCP Project: the basic unit of billing, access management, and the boundary a SOC analyst typically investigates within",
-        },
-        {
-          id: "resourcegroup",
-          left: "Resource Group",
-          right: "A logical container grouping related resources (VMs, storage, networks) by application or environment: AWS/GCP have no single direct equivalent, relying more on tags or naming conventions",
-        },
-        {
-          id: "managedidentity",
-          left: "Managed Identity",
-          right: "Equivalent to an AWS EC2 instance role or a GCP service account attached to a VM. Issues short-lived tokens automatically with no extractable long-term secret",
-        },
-        {
-          id: "serviceprincipal",
-          left: "Service Principal",
-          right: "Equivalent to an AWS IAM user or a GCP service account key. Authenticates with a client secret or certificate that can be leaked and reused from anywhere",
-        },
-        {
-          id: "nsg",
-          left: "Network Security Group (NSG)",
-          right: "Equivalent to an AWS Security Group or a GCP VPC firewall rule: a virtual firewall controlling inbound/outbound traffic to a subnet or network interface",
-        },
-        {
-          id: "activitylog",
-          left: "Azure Activity Log",
-          right: "Equivalent to AWS CloudTrail or GCP Cloud Audit Logs: the control-plane audit trail recording every management operation performed on subscription resources",
-        },
-        {
-          id: "defenderforcloud",
-          left: "Microsoft Defender for Cloud",
-          right: "Equivalent to AWS GuardDuty plus Security Hub, or GCP Security Command Center. Automated posture assessment and threat detection with pre-scored alerts",
-        },
-      ],
-      explanation:
-        "SOC analysts frequently move between AWS, Azure, and GCP tickets in the same shift, and confusing terminology across clouds is a common, costly mistake. Recognizing that a managed identity behaves like an EC2 instance role (no extractable secret) while a service principal behaves like an IAM user or downloaded service-account key (a leakable secret) is exactly the kind of cross-cloud pattern-matching that speeds up triage: the underlying attack techniques (credential theft, privilege escalation, public data exposure, disabled logging) are strikingly similar across all three providers, even when every name is different.",
-      xp: 40,
-    },
+    AZURE_ROLE_SCOPE,
 
     // ── Reading 6: SIEM triage workflow for Azure ────────────────────────────
     {

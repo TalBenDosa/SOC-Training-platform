@@ -65,7 +65,7 @@ export const LATERAL_MOVEMENT_PRACTICE: RoomExperience = {
       topic: "The three verdicts · the trace each technique leaves",
       tagline: "The right word for what you saw",
       building: "office",
-      taskIds: ["lat-ac1", "lat-m1"],
+      taskIds: ["lat-chg", "lat-ac1", "lat-m1"],
     },
     {
       id: "graph",

@@ -8,6 +8,10 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { INTRO_CYBER_TICKET } from "@/lib/missions/rooms/introCyberTicket";
+import { SOC_STRUCT_HANDOVER } from "@/lib/missions/rooms/socStructureHandover";
+import { CKC_EVIDENCE } from "@/lib/missions/rooms/cyberKillChainEvidence";
+import { MITRE_COVERAGE_GAP } from "@/lib/missions/rooms/mitreCoverageGap";
 
 // ---------------------------------------------------------------------------
 // Room 1 — Introduction to Cybersecurity
@@ -70,7 +74,7 @@ const introRoom = {
   difficulty: "beginner" as const,
   category: "Foundations",
   estimatedMinutes: 40,
-  xp: 175,
+  xp: 210,
   icon: "🛡️",
   prerequisites: [],
   tasks: [
@@ -381,24 +385,9 @@ You are about to join one of the most in-demand, dynamic, and impactful professi
     },
 
     // ------------------------------------------------------------------
-    // Question 4 — Additional
+    // Your first ticket: a second alert, worked alone (mission, server-graded)
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "intro-cyber-q4",
-      question:
-        "This course calls the SOC Analyst role the gateway into cybersecurity. What earns it that name?",
-      options: [
-        "It hands out the certification other security teams ask for before hiring",
-        "Its daily work with real attacks and tools feeds most other security careers",
-        "It moves analysts into other security teams automatically after a set term",
-        "It sits above the other security teams, so analysts pick where to go next",
-      ],
-      answer: 1,
-      explanation:
-        "The SOC Analyst role is the most common entry point because it gives exposure to real attacks, real tools and real investigation skills, and most other cybersecurity careers draw on that experience. The reading gives that as the reason. It names no certification, no automatic move to another team and no authority over the other teams.",
-      xp: 15,
-    },
+    INTRO_CYBER_TICKET,
   ],
 };
 
@@ -470,7 +459,7 @@ const socStructureRoom = {
   difficulty: "beginner" as const,
   category: "SOC Operations",
   estimatedMinutes: 38,
-  xp: 150,
+  xp: 165,
   icon: "🏢",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -533,22 +522,6 @@ Think of the SOC as the **nervous system** of an organization's security: consta
     // ------------------------------------------------------------------
     // Question 2
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "soc-struct-q2",
-      question:
-        "MTTD stands for Mean Time to Detect. IBM's Cost of a Data Breach reports have put the average time to identify a breach at roughly how long?",
-      options: [
-        "4 hours: most breaches are detected within a working day",
-        "14 days: about two weeks from intrusion to detection",
-        "~200 days: around seven months from intrusion to detection",
-        "365 days: attackers typically remain undetected for a full year",
-      ],
-      answer: 2,
-      explanation:
-        "IBM's breach-cost reports have put the average around 200 days in recent years, meaning attackers were inside organizations for roughly seven months before being discovered. Other reports measure differently: Mandiant's median dwell time is closer to two weeks. This is a shocking figure that highlights the importance of proactive threat hunting (a T3 function) and tuning SIEM detection rules. A high MTTD means attackers have more time to steal data, move laterally, and cause damage before anyone notices.",
-      xp: 20,
-    },
 
     // ------------------------------------------------------------------
     // Reading 2 — The Tier Model
@@ -624,22 +597,6 @@ This handoff process is critical. Poor handoffs have allowed attackers to operat
     // ------------------------------------------------------------------
     // Question 1
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "soc-struct-q1",
-      question:
-        "Your SIEM raises 40 alerts during an overnight shift. A Tier-1 analyst's first job is to process these alerts. What is the primary activity a T1 analyst performs on each alert?",
-      options: [
-        "Reverse engineer the malware sample linked to each alert",
-        "Triage each alert: decide True Positive or False Positive",
-        "Escalate every alert to Tier-3 so a senior analyst decides",
-        "Tune the SIEM rule behind each alert so it stops firing again",
-      ],
-      answer: 1,
-      explanation:
-        "Triage is the T1 analyst's core function. The word 'triage' comes from medicine (sorting patients by urgency), in a SOC it means quickly assessing each alert to decide whether it represents a real threat or a harmless false positive. T1 analysts follow playbooks to perform this assessment efficiently. Writing new detection rules is a T3/senior analyst task; reverse engineering malware is a specialist task; blindly escalating everything would overwhelm T2/T3.",
-      xp: 20,
-    },
 
     // ------------------------------------------------------------------
     // Question 3
@@ -660,6 +617,7 @@ This handoff process is critical. Poor handoffs have allowed attackers to operat
         "A confirmed outbreak escalated from Tier 1 is Tier-2 work: T2 analysts receive escalations, perform deep-dive investigations, determine scope (how many systems are affected), and implement containment (e.g., isolating infected machines from the network). Tier 1 has already handed the case on, so it does not own it end to end. The SIEM detects; it does not remediate. The SOC Manager oversees team operations but does not personally handle every investigation. If the incident grows into a major, complex one, T3 can lead the response and Incident Response Specialists are called in.",
       xp: 25,
     },
+    SOC_STRUCT_HANDOVER,
 
     // ------------------------------------------------------------------
     // Reading 3 — Tools of the Trade
@@ -752,22 +710,6 @@ That entire sequence (from first email to automated response) might happen in un
     // ------------------------------------------------------------------
     // Question 4 — Additional
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "soc-struct-q4",
-      question:
-        "Which SOC tool would an analyst use to automatically look up a suspicious IP address in threat intelligence databases, quarantine a device, and open a ticket, all without manually clicking through each step?",
-      options: [
-        "SIEM",
-        "EDR",
-        "SOAR",
-        "TIP",
-      ],
-      answer: 2,
-      explanation:
-        "SOAR platforms automate repetitive SOC tasks through 'playbooks': predefined sequences of actions that trigger automatically when certain conditions are met. Instead of an analyst spending 10 minutes manually checking an IP and opening a ticket, the SOAR does it in seconds. This dramatically reduces MTTR (Mean Time to Respond) and frees analysts to focus on tasks that require human judgment. SIEM collects logs; EDR monitors endpoints; TIP provides threat intelligence: none of these automate response actions.",
-      xp: 15,
-    },
     // ------------------------------------------------------------------
     // Log Analysis Task
     // ------------------------------------------------------------------
@@ -890,7 +832,7 @@ const killChainRoom = {
   difficulty: "beginner" as const,
   category: "Threat Detection",
   estimatedMinutes: 42,
-  xp: 160,
+  xp: 165,
   icon: "⛓️",
   prerequisites: ["intro-cybersecurity", "soc-structure"],
   tasks: [
@@ -1063,22 +1005,6 @@ The final stage is when the attacker does what they came to do. Goals vary by at
     // ------------------------------------------------------------------
     // Question 3 — Scenario Based
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "ckc-q3",
-      question:
-        "During a forensic investigation, analysts find that an attacker created a new Windows Scheduled Task called 'WindowsUpdateHelper' that runs a malicious script every time the system starts. The script connects back to an external server. Which Kill Chain stage does this creation of a Scheduled Task represent?",
-      options: [
-        "Stage 2: Weaponization (creating the malicious tool)",
-        "Stage 4: Exploitation (triggering the initial attack)",
-        "Stage 5: Installation (establishing persistence on the system)",
-        "Stage 6: Command and Control (communicating with the attacker's server)",
-      ],
-      answer: 2,
-      explanation:
-        "Creating a Scheduled Task designed to run automatically on system startup is a classic persistence technique. This is Stage 5 (Installation). The attacker is ensuring their malware survives reboots and maintains access even if the user changes their password. The naming ('WindowsUpdateHelper') is deliberate camouflage, making the task look like a legitimate Windows component. Note that the script also connects to an external server, which is Stage 6 (C2), but the *scheduled task creation itself* is the Installation/persistence action.",
-      xp: 25,
-    },
 
     // ------------------------------------------------------------------
     // Reading 3 — Breaking the Chain
@@ -1186,44 +1112,11 @@ The Kill Chain is not the only way to model attacker behavior. Two other importa
     // ------------------------------------------------------------------
     // Ordering Task — Cyber Kill Chain Stages
     // ------------------------------------------------------------------
-    {
-      type: "ordering" as const,
-      id: "ckc-o1",
-      heading: "Order the Cyber Kill Chain",
-      instructions: "Arrange the 7 stages of the Lockheed Martin Cyber Kill Chain in the correct sequence, from the very first attacker action to the final goal. Select an item, then click its numbered slot.",
-      items: [
-        { id: "recon",     text: "Reconnaissance, researching the target: employees, technologies, IP ranges" },
-        { id: "weapon",    text: "Weaponization, building the attack tool: malicious macro, exploit payload" },
-        { id: "delivery",  text: "Delivery, sending the weapon to the target: phishing email, watering hole" },
-        { id: "exploit",   text: "Exploitation, triggering the vulnerability to execute code on the victim" },
-        { id: "install",   text: "Installation, planting a backdoor or RAT to survive reboots" },
-        { id: "c2",        text: "Command and Control: malware beacons out to the attacker for instructions" },
-        { id: "actions",   text: "Actions on Objectives, the attacker achieves their goal: data theft, encryption" },
-      ],
-      correct_order: ["recon", "weapon", "delivery", "exploit", "install", "c2", "actions"],
-      explanation: "The Kill Chain must follow this exact sequence because each stage enables the next. You cannot deliver a weapon before you have built it, and you cannot exfiltrate data before you have C2 communication. This is why defenders focus on early stages, stopping Delivery (blocking the phishing email) prevents all 4 later stages from ever happening. Attackers who are disrupted at Delivery or Exploitation have to re-attempt delivery: they may reuse their reconnaissance and weapon, but this attempt has failed.",
-      xp: 30,
-    },
 
     // ------------------------------------------------------------------
     // Question 4 — Additional
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "ckc-q4",
-      question:
-        "The Cyber Kill Chain is a powerful framework but has acknowledged limitations. Which of the following is a recognized weakness of the Kill Chain model?",
-      options: [
-        "It covers network-borne attacks but cannot describe endpoint malware execution",
-        "It was built around ransomware crews and does not fit espionage-style intrusions",
-        "It models insider threats poorly, since authorized users skip most of the early stages",
-        "It has no Delivery stage, so phishing and drive-by downloads cannot be mapped",
-      ],
-      answer: 2,
-      explanation:
-        "The Cyber Kill Chain's biggest limitation is its poor coverage of insider threats. An employee with legitimate access to systems can skip Stages 1–5 entirely and jump straight to Stage 7 (Actions on Objectives), walking straight to a file server and copying sensitive data, for example. The Kill Chain was designed with external attackers in mind. MITRE ATT&CK and UEBA (User and Entity Behavior Analytics) tools are better suited to detecting insider threats. This limitation is important for SOC analysts to understand so they do not over-rely on any single framework.",
-      xp: 15,
-    },
+    CKC_EVIDENCE,
   ],
 };
 
@@ -1310,7 +1203,7 @@ const mitreAttackRoom = {
   difficulty: "beginner" as const,
   category: "Threat Intelligence",
   estimatedMinutes: 45,
-  xp: 185,
+  xp: 170,
   icon: "🎯",
   prerequisites: ["intro-cybersecurity", "soc-structure", "cyber-kill-chain"],
   tasks: [
@@ -1452,22 +1345,6 @@ Every ATT&CK technique entry at attack.mitre.org contains:
     // ------------------------------------------------------------------
     // Question 1
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "mitre-q1",
-      question:
-        "In ATT&CK terminology, what is the difference between a Tactic and a Technique? Choose the most accurate answer.",
-      options: [
-        "A Tactic is the specific method; a Technique is the broader goal it serves",
-        "A Tactic is the attacker's goal (the 'why'); a Technique is the method (the 'how')",
-        "A Tactic is one threat group's campaign; a Technique is a single step within it",
-        "Tactics use T-numbers (T1566); techniques use TA-numbers (TA0001)",
-      ],
-      answer: 1,
-      explanation:
-        "In ATT&CK, Tactics (TA-numbers such as TA0001, TA0043 or TA0112) represent the attacker's objectives: what they are trying to accomplish at each stage of their operation. Techniques (numbered T1001, T1002, etc.) are the specific methods used to achieve those objectives. Sub-techniques add further specificity. For example, the Tactic might be 'Credential Access' (steal passwords) and the Technique might be 'T1110.003 Password Spraying' (a specific method of stealing passwords). The first option reverses the two terms. A threat group's campaign is described by a group profile, not by a tactic. And the numbering runs the other way: tactics use TA (TA0001), techniques use T (T1566).",
-      xp: 20,
-    },
 
     // ------------------------------------------------------------------
     // Question 2
@@ -1557,22 +1434,7 @@ This is the ATT&CK framework in action: observation → identification → detec
     // ------------------------------------------------------------------
     // Question 3
     // ------------------------------------------------------------------
-    {
-      type: "question" as const,
-      id: "mitre-q3",
-      question:
-        "Your SOC manager wants to improve your team's defenses against APT29, a Russian threat group known to be targeting your industry. Which ATT&CK tool would you use to visualize which of APT29's known techniques are already covered by your detection rules, and which techniques represent blind spots?",
-      options: [
-        "The ATT&CK technique detail pages: read each of APT29's 40+ techniques manually",
-        "ATT&CK Navigator: color-code APT29's techniques against your detection coverage",
-        "The Kill Chain framework: map APT29's activity onto the 7 Kill Chain phases",
-        "ATT&CK Evaluations: read vendor test results from the APT29 emulation round",
-      ],
-      answer: 1,
-      explanation:
-        "ATT&CK Navigator (available free at mitre-attack.github.io/attack-navigator) is specifically designed for this use case. You can load APT29's threat actor profile to see all their known techniques highlighted in the matrix, then overlay your current detection coverage to instantly visualize gaps. This 'coverage map' view is one of the most valuable outputs of ATT&CK Navigator for a SOC team. Reading 40+ technique pages manually would work but is extremely inefficient. That's exactly the problem Navigator solves.",
-      xp: 25,
-    },
+    MITRE_COVERAGE_GAP,
 
     // ------------------------------------------------------------------
     // Log Analysis Task
@@ -1633,41 +1495,6 @@ This is the ATT&CK framework in action: observation → identification → detec
     // ------------------------------------------------------------------
     // Matching Task — MITRE ATT&CK Tactics
     // ------------------------------------------------------------------
-    {
-      type: "matching" as const,
-      id: "mitre-m1",
-      heading: "Match ATT&CK Tactics to Their Definitions",
-      instructions: "ATT&CK organizes attacker techniques into 15 tactics: each representing a goal. Match these 5 tactics to the correct definition.",
-      pairs: [
-        {
-          id: "ia",
-          left: "Initial Access",
-          right: "Gaining the very first foothold in the environment, via phishing, exploiting a public app, or stolen credentials",
-        },
-        {
-          id: "pers",
-          left: "Persistence",
-          right: "Surviving reboots and password resets: scheduled tasks, registry run keys, new admin accounts",
-        },
-        {
-          id: "lm",
-          left: "Lateral Movement",
-          right: "Moving from the initial victim machine to other systems inside the network",
-        },
-        {
-          id: "coll",
-          left: "Collection",
-          right: "Gathering files, emails and other business data that will later be stolen",
-        },
-        {
-          id: "exfil",
-          left: "Exfiltration",
-          right: "Transferring stolen data out of the organization, via cloud storage, email, or DNS tunneling",
-        },
-      ],
-      explanation: "Understanding ATT&CK tactics is how SOC analysts classify what an attacker is doing at each moment. The sequence is intentional: attackers need Initial Access before Lateral Movement, and must complete Collection before Exfiltration. In a SIEM alert, the tactic attached to a technique tells you what phase of the attack you have detected and what is likely to come next. Note that a technique can serve more than one tactic (T1078 Valid Accounts appears under Initial Access, Persistence, Privilege Escalation and Stealth), so the surrounding context tells you which goal it served in this incident.",
-      xp: 30,
-    },
 
     // ------------------------------------------------------------------
     // Question 4 — Additional

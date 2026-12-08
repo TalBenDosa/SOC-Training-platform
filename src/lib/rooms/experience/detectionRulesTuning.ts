@@ -50,7 +50,7 @@ export const DETECTION_RULES_TUNING: RoomExperience = {
       topic: "title, logsource, detection, condition, level, tags",
       tagline: "One rule, any SIEM",
       building: "lab",
-      taskIds: ["det-rules-r2", "det-rules-q3"],
+      taskIds: ["det-rules-r2"],
     },
     {
       id: "tune",
@@ -66,15 +66,15 @@ export const DETECTION_RULES_TUNING: RoomExperience = {
       topic: "Judging one alert · measuring a rule",
       tagline: "Look before you suppress",
       building: "vault",
-      taskIds: ["det-rules-la1", "det-rules-q4"],
+      taskIds: ["det-rules-la1"],
     },
     {
       id: "boss",
       label: "Earn Its Place",
-      topic: "Spray versus guessing · the tuning vocabulary",
+      topic: "Spray versus guessing · tune a noisy Sigma rule and write the note",
       tagline: "Prove the rule and the fix",
       building: "ticket",
-      taskIds: ["det-rules-q5", "det-rules-flag1"],
+      taskIds: ["det-rules-q5", "det-rules-tune"],
       boss: true,
     },
   ],
@@ -83,6 +83,7 @@ export const DETECTION_RULES_TUNING: RoomExperience = {
     "det-rules-q1": { name: "Ilse Brandt", role: "Detection Engineer", line: "The spray rule fires 200 times a day on Monday password-forgetters. Fix it." },
     "det-rules-la1": { name: "Ilse Brandt", role: "Detection Engineer", line: "PowerShell downloading at 02:14 on the WSUS server. Threat or job?" },
     "det-rules-q5": { name: "Ilse Brandt", role: "Detection Engineer", line: "One password, 60 accounts, once each. Name it precisely." },
+    "det-rules-tune": { name: "Ilse Brandt", role: "Detection Engineer", line: "Same rule, sister site, paging every night at 02:14. Make the hole exactly the size of the job." },
   },
   briefings: {
     // ── Reading 1: logic types ──

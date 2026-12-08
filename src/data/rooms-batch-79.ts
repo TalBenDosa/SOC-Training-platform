@@ -20,11 +20,11 @@ export const roomsBatch79 = [
   {
     id: "loud-neighbour",
     title: "Loud Neighbor: Name-Resolution Poisoning on a Warehouse Subnet",
-    description: "Work a real network case on your own analysis workstation: Zeek logs, a packet capture, switch output and Windows logon events from a warehouse office where someone plugged in a laptop that answers every name lookup it hears. Find it with tshark display filters and zeek-cut, name what it answered for, list whose NTLM authentication it collected, prove the one it relayed into a server, map it to ATT&CK and write the containment.",
+    description: "Work a real network case on your own analysis workstation: Zeek logs, a packet capture, switch output and Windows logon events from a warehouse office where someone plugged in a laptop that answers every name lookup it hears. Find it with tshark display filters and zeek-cut, name what it answered for, list whose NTLM authentication it collected, prove the one it relayed into a server, specify the hardening change and write the containment.",
     difficulty: "advanced" as const,
     category: "Network Security",
     estimatedMinutes: 90,
-    xp: 340,
+    xp: 345,
     icon: "📢",
     prerequisites: ["dns-investigation", "windows-event-logs"],
     tasks: [
@@ -54,7 +54,7 @@ Good morning. This one came in through the helpdesk, which is never a good sign.
 3. What it is and exactly where it is plugged in, so the network team can pull it.
 4. Whose credentials reached it.
 5. Whether it used any of them, where, and what it touched.
-6. ATT&CK mapping and a finding with containment the change board can approve at eleven.
+6. The hardening change (Group Policy, SMB signing, and how to prove it worked) and a finding with containment the change board can approve at eleven.
 
 **The evidence** is mounted read-only at /cases/loud-neighbour. Start with README.txt. In short:
 - zeek/: conn, dns, dhcp, http, ntlm, smb_mapping, smb_files and known_hosts logs since midnight.

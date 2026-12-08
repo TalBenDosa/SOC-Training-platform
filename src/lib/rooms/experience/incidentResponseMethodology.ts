@@ -54,7 +54,7 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
       topic: "Event, alert, incident · PICERL and NIST SP 800-61 · IR team roles and RACI",
       tagline: "Is it an incident yet?",
       building: "control",
-      taskIds: ["ir-method-r1", "ir-method-flag1"],
+      taskIds: ["ir-method-r1"],
     },
     {
       id: "spread",
@@ -62,7 +62,7 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
       topic: "Identification · P1 to P4 severity · evidence preservation · chain of custody · short-term and long-term containment",
       tagline: "Keep the evidence, hold the line",
       building: "lab",
-      taskIds: ["ir-method-r2", "ir-method-q3", "ir-method-q1"],
+      taskIds: ["ir-method-r2", "ir-method-q1"],
     },
     {
       id: "clearout",
@@ -70,7 +70,7 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
       topic: "Eradication checklist · persistence · credential resets · rebuild or clean · recovery steps",
       tagline: "One file gone is not gone",
       building: "factory",
-      taskIds: ["ir-method-r3", "ir-method-q4"],
+      taskIds: ["ir-method-r3"],
     },
     {
       id: "restart",
@@ -78,7 +78,7 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
       topic: "What shortcuts cost · clean restore points · re-infection · post-incident review",
       tagline: "Run it again, the wrong way",
       building: "office",
-      taskIds: ["ir-method-q2", "ir-method-q5"],
+      taskIds: ["ir-method-q2"],
     },
     {
       id: "notadrill",
@@ -86,18 +86,15 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
       topic: "A live P1 alert, read field by field",
       tagline: "Cards down",
       building: "ticket",
-      taskIds: ["ir-method-la1"],
+      taskIds: ["ir-method-la1", "ir-method-record"],
       boss: true,
     },
   ],
   personas: {
-    "ir-method-flag1": { name: "Imogen Achieng", role: "Incident Manager", line: "One word for the log, please." },
-    "ir-method-q3": { name: "Imogen Achieng", role: "Incident Manager", line: "The scribe wants this phase in one line." },
     "ir-method-q1": { name: "Imogen Achieng", role: "Incident Manager", line: "New card, and everyone at the table is looking at you." },
-    "ir-method-q4": { name: "Imogen Achieng", role: "Incident Manager", line: "One line of the sheet still needs a name. Which account goes on it?" },
     "ir-method-q2": { name: "Imogen Achieng", role: "Incident Manager", line: "Recovery is on hold until this one is answered." },
-    "ir-method-q5": { name: "Imogen Achieng", role: "Incident Manager", line: "The chair wants this meeting explained before it goes in the diary." },
     "ir-method-la1": { name: "Imogen Achieng", role: "Incident Manager", line: "Cards down. That pager is not part of the exercise." },
+    "ir-method-record": { name: "Imogen Achieng", role: "Incident Manager", line: "The CISO wants it in writing by 15:30. What happened, how far, what we did, what we kept, what is next." },
   },
   briefings: {
     // ── Reading 1: what an incident is, the phases, the team ──
@@ -434,9 +431,6 @@ export const INCIDENT_RESPONSE_METHODOLOGY: RoomExperience = {
         ],
         lesson: "Every phase is paid for by the one after it. Lost RAM makes Eradication bigger. A short look-back poisons Recovery. An open door brings the whole incident back. Missing notes leave the review with nothing to learn from. The shortcut always felt faster at the time.",
       },
-    ],
-    // ── Drill: the post-incident report ──
-    "ir-method-q5": [
       {
         kind: "hotspot",
         title: "Mark Up the Review Draft",

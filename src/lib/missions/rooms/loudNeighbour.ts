@@ -288,48 +288,92 @@ export const LOUD_NEIGHBOUR_M3: MissionTask = {
   ],
 };
 
-// ─── M4. ATT&CK and the finding ───────────────────────────────────────────────
+// ─── M4. The hardening change and the finding ───────────────────────────────────────────────
 
 export const LOUD_NEIGHBOUR_M4: MissionTask = {
   type: "mission",
   id: "loud-neighbour-m4",
-  heading: "Close the Port, Close the Gap: Mapping and the Finding",
+  heading: "Close the Port, Close the Gap: The Hardening Change and the Finding",
   mentor: MENTOR,
   machine: MACHINE,
-  story: "\"The network team is standing by at the switch,\" Katarzyna says. \"Map it, then give me the finding: what happened, who is exposed, what you saw it read, the evidence, and exactly what we do in the next hour and the next week.\"",
-  objective: "Map each behavior to ATT&CK and write the finding with containment.",
+  story: "\"The network team is standing by at the switch,\" Katarzyna says. \"Write the change that closes the gap, then give me the finding: what happened, who is exposed, what you saw it read, the evidence, and exactly what we do in the next hour and the next week.\"",
+  objective: "Specify the hardening change and its proof, then write the finding with containment.",
   steps: [
     {
-      kind: "fields", id: "attack", xp: 30,
-      prompt: "Map the case to MITRE ATT&CK (v19): the technique or sub-technique ID for each behavior.",
+      kind: "fields", id: "harden", xp: 25,
+      prompt: "The change board meets tomorrow. Fill in the hardening change that stops this class of attack, not only this laptop.\n1. Pick the **Group Policy setting** that stops PCs from asking LLMNR.\n2. Pick the setting on **SRV-GL-WMS01** that makes a relayed logon fail.\n3. Pick the check that proves the change worked.",
       fields: [
         {
-          id: "poison", label: "Answering LLMNR, NBT-NS and mDNS to collect and relay NTLM", format: "text", placeholder: "Txxxx.xxx", accept: ["T1557.001"],
-          coach: "Adversary-in-the-Middle has a sub-technique for exactly this.",
+          id: "llmnr", label: "Group Policy setting for LLMNR", format: "choice",
+          options: [
+            "DNS Client > Turn off multicast name resolution: Enabled",
+            "DNS Client > Turn off smart multi-homed name resolution: Enabled",
+            "Windows Defender Firewall: block outbound UDP 53",
+            "Network Connections > Prohibit use of Internet Connection Sharing: Enabled",
+          ],
+          accept: ["DNS Client > Turn off multicast name resolution: Enabled"],
+          coach: "LLMNR is multicast name resolution. Blocking DNS itself would break every name lookup in the building.",
           traps: [
-            { value: "T1557", say: "T1557 is the parent (Adversary-in-the-Middle). Name the sub-technique for name-resolution poisoning and SMB relay." },
-            { value: "T1040", say: "T1040 (Network Sniffing) is capturing traffic passively. This device did not sniff: it answered, and the PCs came to it." },
+            { value: "Windows Defender Firewall: block outbound UDP 53", say: "UDP 53 is ordinary DNS. LLMNR uses UDP 5355; blocking 53 breaks name resolution for every PC and leaves LLMNR on." },
+            { value: "DNS Client > Turn off smart multi-homed name resolution: Enabled", say: "That setting stops a PC from sending DNS out of every adapter at once. Useful, but LLMNR keeps answering." },
           ],
         },
         {
-          id: "device", label: "Plugging an unknown computer into a floor port", format: "text", placeholder: "Txxxx", accept: ["T1200"],
-          coach: "Initial Access has a technique for physical devices added to the network.",
+          id: "signing", label: "Setting on SRV-GL-WMS01 that breaks the relay", format: "choice",
+          options: [
+            "Microsoft network server: Digitally sign communications (always): Enabled",
+            "Microsoft network server: Digitally sign communications (if client agrees): Enabled",
+            "Network security: LAN Manager authentication level: Send NTLMv2 response only",
+            "Microsoft network server: Amount of idle time required before suspending session: 5 minutes",
+          ],
+          accept: ["Microsoft network server: Digitally sign communications (always): Enabled"],
+          coach: "A relay forwards a logon it cannot finish signing, because the session key never reaches the relay. The server has to demand signing.",
+          traps: [
+            { value: "Microsoft network server: Digitally sign communications (if client agrees): Enabled", say: "\"If client agrees\" lets the relay simply not agree. The capture already showed WMS01 offering signing without requiring it." },
+            { value: "Network security: LAN Manager authentication level: Send NTLMv2 response only", say: "j.nowak's relayed logon was already NTLMv2. A relay forwards NTLMv2 just as well; only signing (or Kerberos only) stops it." },
+          ],
         },
         {
-          id: "access", label: "Opening the WMS server's shares with the relayed logon", format: "text", placeholder: "Txxxx.xxx", accept: ["T1021.002"],
-          coach: "Remote Services has a sub-technique for SMB shares.",
-          traps: [{ value: "T1550.002", say: "T1550.002 (Pass the Hash) needs the hash itself. A relay never holds a reusable hash: it forwards one live challenge and response, so the access is plain SMB remote services." }],
-        },
-        {
-          id: "collect", label: "Reading the export files on the share", format: "text", placeholder: "Txxxx", accept: ["T1039"],
-          coach: "Collection has a technique for data taken from network shares.",
-          traps: [{ value: "T1005", say: "T1005 is data from the local system (the attacker's own foothold's disk). These files were read from a network share." }],
+          id: "verify", label: "Check that proves the change worked", format: "choice",
+          options: [
+            "No LLMNR (UDP 5355) or NBT-NS (UDP 137) queries from managed PCs in the next day's capture, and WMS01 negotiates with signing required",
+            "No alert from the poisoning rule for a week",
+            "The laptop is no longer on Gi1/0/23",
+            "j.nowak can log on with the new password",
+          ],
+          accept: ["No LLMNR (UDP 5355) or NBT-NS (UDP 137) queries from managed PCs in the next day's capture, and WMS01 negotiates with signing required"],
+          coach: "Prove the control, not the absence of the attacker.",
+          traps: [
+            { value: "No alert from the poisoning rule for a week", say: "Quiet only means no attacker came back. A PC still asking LLMNR is still exposed; look for the queries themselves." },
+            { value: "The laptop is no longer on Gi1/0/23", say: "That is containment of this device. The change is about every PC that still asks LLMNR and every server that does not require signing." },
+          ],
         },
       ],
-      hint: "One ID per behavior: the poisoning, the device, the SMB access, the collection.",
-      where: "Adversary-in-the-Middle: LLMNR/NBT-NS poisoning and SMB relay. Hardware Additions. Remote Services: SMB/Windows Admin Shares. Data from Network Shared Drive. Look each one up in the ATT&CK library.",
-      worked: "Poisoning and relay **T1557.001**; the device **T1200**; SMB access to SRV-GL-WMS01 **T1021.002**; reading the exports **T1039**.",
-      debrief: "Mapping each behavior on its own points each one at its own control: switch-port security and 802.1X for T1200, turning the protocols off for T1557.001, SMB signing for the relay that became T1021.002, and share permissions plus file auditing for T1039.",
+      hint: "Each control answers one link: the question PCs should not ask, the server that should not accept an unsigned session, and a check that looks at the control itself.",
+      where: "The capture showed which protocols the PCs used to ask and what WMS01 offered in its negotiate response.",
+      worked: "LLMNR: **Turn off multicast name resolution: Enabled** (with NetBIOS over TCP/IP disabled through DHCP or the adapter, and mDNS off). WMS01: **Digitally sign communications (always)**. Proof: no UDP 5355 or 137 queries from managed PCs and WMS01 requiring signing.",
+      debrief: "Each control removes one link of the chain: PCs that stop asking cannot be answered, and a server that requires signing turns any relayed logon into a failed session. The proof looks at the control, because a quiet week only says no attacker came back.",
+    },
+    {
+      kind: "fields", id: "attack", xp: 10,
+      prompt: "Add the **ATT&CK** line of the finding: one ID per behavior (poisoning, the device, the SMB access, reading the files).",
+      fields: [
+        {
+          id: "mapping", label: "ATT&CK line of the finding (poisoning, device, SMB access, files read)", format: "set", item: "text",
+          accept: ["T1557.001", "T1200", "T1021.002", "T1039"],
+          coach: "Four behaviors, four IDs, the most specific one each time.",
+          traps: [
+            { value: "T1557", item: true, say: "T1557 is the parent (Adversary-in-the-Middle). Use the sub-technique for name-resolution poisoning and SMB relay." },
+            { value: "T1040", item: true, say: "T1040 (Network Sniffing) is passive capture. This device answered, and the PCs came to it." },
+            { value: "T1550.002", item: true, say: "Pass the Hash needs the hash itself. A relay forwards one live challenge and response, so the access is plain SMB remote services." },
+            { value: "T1005", item: true, say: "T1005 is data from the local system. These files were read from a network share." },
+          ],
+        },
+      ],
+      hint: "The most specific ID for each of the four behaviors.",
+      where: "The ATT&CK library: Adversary-in-the-Middle, Hardware Additions, Remote Services, and Collection.",
+      worked: "**T1557.001**, **T1200**, **T1021.002**, **T1039**.",
+      debrief: "One line in the finding, so the next analyst and the coverage review can find each behavior and its control: 802.1X for the device, the policy for the poisoning, signing for the relay, share auditing for the files.",
     },
     {
       kind: "report", id: "finding", xp: 40,

@@ -5,8 +5,8 @@ import type { BriefingLab, RoomExperience } from "./types";
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
 // NEW TASK ORDER (the room's own order keeps all six readings first, so it cannot be staged):
-// dns-r1, dns-o1, dns-r2 | dns-r3, dns-q1, dns-r6, dns-la1, dns-qf1 |
-// dns-r4, dns-q2, dns-la2, dns-q3, dns-f1 | dns-r5, dns-m1 | dns-ac1
+// dns-r1, dns-r2 | dns-r3, dns-q1, dns-r6, dns-la1, dns-qf1 |
+// dns-r4, dns-q2, dns-la2, dns-q3 | dns-r5, dns-hunt | dns-ac1
 // r6 sits before la1 because la1 reads Sysmon Event 22 fields; q3 follows la2 because it asks about
 // la2's host; qf1 follows la1 because it says so; m1 needs all the signals; ac1 is the boss.
 //
@@ -76,7 +76,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
       topic: "Stub, recursive and iterative lookups · caching and TTL · record types · DoH and DoT blind spots",
       tagline: "Who keeps asking?",
       building: "control",
-      taskIds: ["dns-r1", "dns-o1", "dns-r2"],
+      taskIds: ["dns-r1", "dns-r2"],
     },
     {
       id: "tunnel",
@@ -92,7 +92,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
       topic: "DGA against CDN randomness · NXDOMAIN rate · domain age · entropy limits",
       tagline: "Block one door, it tries a thousand",
       building: "archive",
-      taskIds: ["dns-r4", "dns-q2", "dns-la2", "dns-q3", "dns-f1"],
+      taskIds: ["dns-r4", "dns-q2", "dns-la2", "dns-q3"],
     },
     {
       id: "flux",
@@ -100,7 +100,7 @@ export const DNS_DEEP_DIVE: RoomExperience = {
       topic: "Fast flux and double flux · sinkholing · every signal side by side",
       tagline: "Turn their door into your tripwire",
       building: "vault",
-      taskIds: ["dns-r5", "dns-m1"],
+      taskIds: ["dns-r5", "dns-hunt"],
     },
     {
       id: "port443",
@@ -113,15 +113,13 @@ export const DNS_DEEP_DIVE: RoomExperience = {
     },
   ],
   personas: {
-    "dns-o1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Put the lookup in the order the packets would." },
     "dns-q1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "One more number before anyone calls this. Which one do you want?" },
     "dns-la1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Read the record and tell me what you're looking at." },
     "dns-qf1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Write it so it still works while I'm asleep." },
     "dns-q2": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Two hosts, two bursts. Talk me through them." },
     "dns-la2": { name: "Oskar Bello", role: "Network Forensics Lead", line: "The resolver flagged this one. What do you make of it?" },
     "dns-q3": { name: "Oskar Bello", role: "Network Forensics Lead", line: "We have the address. What do we pull next?" },
-    "dns-f1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Just the number." },
-    "dns-m1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Six signals. Tell me what each one means." },
+    "dns-hunt": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Every one of them looks random. Behavior decides." },
     "dns-ac1": { name: "Oskar Bello", role: "Network Forensics Lead", line: "Last alert of the night. Your call." },
   },
   briefings: {

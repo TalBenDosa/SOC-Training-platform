@@ -36,6 +36,7 @@
  * notes.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { WLS_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
 
 /** Authoring helper: String.raw keeps Windows paths readable; § stands for a backtick. */
 const md = (s: TemplateStringsArray, ...v: unknown[]) => String.raw(s, ...v).replace(/§/g, "`");
@@ -95,7 +96,7 @@ const logmanDiagEvent: TelemetryEvent = {
   user_title: "Network Engineer",
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change CHG-40917: R. Ishikawa (Network Engineering) is capturing DNS-Client ETW on CVS-PRT-02 for 24 hours to diagnose intermittent name-resolution failures on the print server. Approved 11 Nov 2026, window 12 Nov 10:00 to 13 Nov 10:00.",
+    "R. Ishikawa (Network Engineering), under CHG-40917: I started a 24-hour DNS-Client ETW capture on CVS-PRT-02 at 10:05 to diagnose intermittent name-resolution failures on the print server. Approved 11 Nov 2026, window 12 Nov 10:00 to 13 Nov 10:00.",
   process: {
     name: "logman.exe",
     pid: 5236,
@@ -144,7 +145,7 @@ const windowsEventLogsAtScaleRoom = {
   difficulty: "advanced" as const,
   category: "Log Analysis",
   estimatedMinutes: 110,
-  xp: 375,
+  xp: 405,
   icon: "🗄️",
   prerequisites: ["windows-event-logs", "powershell-for-soc-analyst"],
   tasks: [
@@ -860,12 +861,13 @@ The most robust control is not a signature at all: monitor that each host's impo
       hint: "The provider table in the reading on security providers lists each GUID. Enter the full provider name.",
       xp: 15,
     },
+    WLS_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "wls-ac1",
       heading: "Triage: logman on the Print Server",
       scenario:
-        "Corvane's rule 'ETW session created or changed with logman' fired on CVS-PRT-02. You have just worked an ETW tampering case. Read the command line and the IT verification before choosing a verdict.",
+        "Corvane's rule 'ETW session created or changed with logman' fired on CVS-PRT-02. You have just worked an ETW tampering case, and you matched this session to a change record in the calendar. Read the command line and the engineer's answer when you verify with IT before choosing a verdict.",
       event: logmanDiagEvent,
       correct_verdict: "benign_true_positive",
       explanation:

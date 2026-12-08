@@ -73,10 +73,10 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
     {
       id: "badge",
       label: "Badge Day",
-      topic: "Real-world impact · cybersecurity careers",
-      tagline: "Why this work matters, where a career starts, and your academy badge",
+      topic: "Real-world impact · cybersecurity careers · your first ticket",
+      tagline: "Why this work matters, where a career starts, and the ticket that earns your academy badge",
       building: "office",
-      taskIds: ["intro-cyber-r3", "intro-cyber-q4"],
+      taskIds: ["intro-cyber-r3", "intro-cyber-ticket"],
       boss: true,
     },
   ],
@@ -96,10 +96,10 @@ export const INTRO_CYBERSECURITY: RoomExperience = {
       role: "Senior Analyst",
       line: "This one came in on the training feed. Name the attack the way you would in a ticket.",
     },
-    "intro-cyber-q4": {
+    "intro-cyber-ticket": {
       name: "Daniel Brooks",
       role: "Director, Northport SOC Academy",
-      line: "Good work today. Before I sign your badge: why does this course call your role the gateway?",
+      line: "Before I sign your badge: one real alert, one ticket, filled from the evidence alone.",
     },
   },
   briefings: {
