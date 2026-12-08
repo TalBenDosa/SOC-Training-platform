@@ -25,6 +25,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { RW_MX1, RW_MX2 } from "@/lib/missions/rooms/ransomwareFullLifecycle";
 
 // ===========================================================================
 // ROOM — Ransomware: Full Attack Lifecycle
@@ -238,7 +239,7 @@ const ransomwareLifecycleRoom = {
   difficulty: "advanced" as const,
   category: "Incident Response",
   estimatedMinutes: 105,
-  xp: 620,
+  xp: 640,
   icon: "🔒",
   prerequisites: ["active-directory", "endpoint-security-fundamentals", "persistence-mechanisms"],
   tasks: [
@@ -493,27 +494,6 @@ const ransomwareLifecycleRoom = {
       xp: 5,
     },
     // ── Ordering: full lifecycle sequence ─────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "rw-o1",
-      heading: "Order the Full Ransomware Attack Lifecycle",
-      instructions: "Arrange these nine stages in the typical order this room's readings follow, from foothold to extortion.",
-      items: [
-        { id: "init", text: "Initial Access: a phishing email or an unpatched edge-device vulnerability delivers a foothold" },
-        { id: "exec", text: "Execution: a LOLBin (rundll32.exe, mshta.exe, certutil.exe) runs the first-stage payload" },
-        { id: "persist", text: "Persistence: a scheduled task or Run key ensures the foothold survives a reboot" },
-        { id: "discover", text: "Discovery: AD reconnaissance maps groups, trusts, and privileged accounts" },
-        { id: "cred", text: "Credential Access: LSASS is dumped or DCSync is run to harvest domain-wide credentials" },
-        { id: "lateral", text: "Lateral Movement: PsExec, WMI, or RDP spreads access to additional hosts using the stolen credential" },
-        { id: "evasion", text: "Defense Impairment: with the newly gained privileges, EDR/AV is stopped or excluded on the hosts the affiliate needs, so the bulk transfer and encryptor that follow run unseen" },
-        { id: "exfil", text: "Exfiltration: staged, compressed data is pushed out via rclone or a similar tool, before encryption starts" },
-        { id: "impact", text: "Impact and Extortion: shadow copies are deleted and logs cleared, then the encryptor runs fleet-wide and the ransom note appears, referencing already-published stolen data" },
-      ],
-      correct_order: ["init", "exec", "persist", "discover", "cred", "lateral", "evasion", "exfil", "impact"],
-      explanation:
-        "Each stage depends on what the previous one produced: execution needs the foothold Initial Access delivered; Persistence protects that foothold before the affiliate risks losing it to a reboot; Discovery and Credential Access together are what make fleet-wide Lateral Movement possible in the first place; disabling or excluding EDR needs the privileges the earlier stages won, and it comes before the bulk transfer and the encryptor so that those noisy stages run unseen; shadow-copy deletion (ATT&CK files it as T1490, an Impact technique) and log clearing are deliberately left to the final stage, run shortly before mass file activity begins as Reading 6 describes, because deleting backups early would itself be a loud alarm; and, as Reading 7 covers next, Exfiltration now routinely runs before Impact rather than alongside it, because a well-organized affiliate wants the leverage fully banked before risking the detection an obvious mass-encryption event almost guarantees.",
-      xp: 35,
-    },
     // ── Reading 7: 2025 exfiltration-first model ──────────────────────────────
     {
       type: "reading" as const,
@@ -617,12 +597,13 @@ const ransomwareLifecycleRoom = {
       ],
     },
     // ── Analyst Choice: benign true positive trap: legitimate migration rclone job ────────────
+    RW_MX2,
     {
       type: "analyst_choice" as const,
       id: "rw-ac1",
       heading: "Verdict: An rclone Cloud-Storage Detection on an Archive Server",
       scenario:
-        "During the post-incident retro-hunt, the team re-reviews every older Falcon Exfiltration-to-Cloud-Storage detection: the technique family of the SRV-FILES-04 staging finding confirmed as a true positive earlier in this room. One, from 2 March, fired on SRV-ARCHIVE-02. Before deciding, the analyst opened the config file named by --config in the command line: the sharepoint-nexacorp remote is a OneDrive-type remote bound to the nexacorp.sharepoint.com tenant that NexaCorp IT administers. Review the detection, including the change-management lookup (it_verify) shown under the log, and decide on your verdict for this one.",
+        "During the post-incident retro-hunt, the team re-reviews every older Falcon Exfiltration-to-Cloud-Storage detection: the technique family of the SRV-FILES-04 staging finding confirmed as a true positive earlier in this room. One, from 2 March, fired on SRV-ARCHIVE-02. Before deciding, the analyst opened the config file named by --config in the command line: the sharepoint-nexacorp remote is a OneDrive-type remote bound to the nexacorp.sharepoint.com tenant that NexaCorp IT administers. In the previous task you matched the run to the change register. Review the detection and decide on your verdict for this one.",
       event: migrationRcloneEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -632,26 +613,6 @@ const ransomwareLifecycleRoom = {
       xp: 35,
     },
     // ── Matching: lifecycle stage -> MITRE technique ─────────────────────────
-    {
-      type: "matching" as const,
-      id: "rw-m1",
-      heading: "Match the Ransomware Lifecycle Stage to Its MITRE ATT&CK Technique",
-      instructions: "Match each observed behavior from this room's case to the specific MITRE ATT&CK technique it represents.",
-      pairs: [
-        { id: "phish", left: "A weaponized attachment delivers the first-stage loader", right: "T1566: Phishing" },
-        { id: "edge", left: "Affiliate abuses an unpatched bug in a VPN appliance reachable from the internet", right: "T1190: Exploit Public-Facing Application" },
-        { id: "sched", left: "A schtasks.exe entry re-launches the payload after reboot, and later fires the encryptor fleet-wide", right: "T1053.005: Scheduled Task" },
-        { id: "lsass", left: "rundll32.exe + comsvcs.dll writes a full MiniDump of PID 668 on one workstation", right: "T1003.001: LSASS Memory" },
-        { id: "dcsync", left: "An account that already holds replication rights asks a Domain Controller to replicate every password hash at once", right: "T1003.006: DCSync" },
-        { id: "psexec", left: "PsExec pushes access to additional hosts using a stolen credential", right: "T1021.002: SMB/Windows Admin Shares" },
-        { id: "vss", left: "vssadmin deletes every shadow copy on a host before encryption starts", right: "T1490: Inhibit System Recovery" },
-        { id: "clearlog", left: "wevtutil cl Security runs just before encryption", right: "T1685.005: Clear Windows Event Logs" },
-        { id: "exfil", left: "rclone pushes bulk data to a remote before the ransom note ever appears", right: "T1567.002: Exfiltration to Cloud Storage" },
-      ],
-      explanation:
-        "Notice how many different ATT&CK tactics one ransomware intrusion touches: Initial Access, Persistence, Credential Access, Lateral Movement, Defense Impairment, and Exfiltration all show up before Impact ever fires. This is exactly why treating ransomware as 'one detection at the encryption stage' misses the five or six earlier chances a SOC actually had to stop it.",
-      xp: 35,
-    },
     // ── Reading 8: Impact, extortion, and the full-chain playbook ────────────
     {
       type: "reading" as const,
@@ -760,6 +721,7 @@ const ransomwareLifecycleRoom = {
         "Isolating, scoping, preserving evidence and briefing IR/legal/executives matches Reading 8's playbook directly: contain the still-active spread, scope accurately, preserve evidence, and deliver facts, not a payment decision, to the people actually authorized to make that call. Opening a negotiation channel hands the SOC a decision and a level of external contact it should never have. Hard power-off of everything is disproportionate: powering off hosts destroys volatile evidence (memory, live connections) and the domain controllers needed for recovery, without scoping which hosts were actually affected. Restoring encrypted hosts first gets the order wrong: restoring onto a network where the encryptor is still spreading just feeds it new victims, and stopping the spread to hosts NOT yet encrypted is the highest-value action still available.",
       xp: 30,
     },
+    RW_MX1,
     // ── Flag ───────────────────────────────────────────────────────────────
     {
       type: "flag" as const,

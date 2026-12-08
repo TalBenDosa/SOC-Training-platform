@@ -94,7 +94,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
       topic: "PsExec, WMI and RDP · recovery, tooling and logs under attack · the whole chain in order",
       tagline: "Moving quietly, rack by rack",
       building: "wing",
-      taskIds: ["rw-r5", "rw-q2", "rw-r6", "rw-o1"],
+      taskIds: ["rw-r5", "rw-q2", "rw-r6"],
     },
     {
       id: "loadingdock",
@@ -102,7 +102,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
       topic: "Exfiltration first · staging · cutting a live transfer · telling a real job from a theft · ATT&CK tags",
       tagline: "The data leaves before the note",
       building: "factory",
-      taskIds: ["rw-r7", "rw-la2", "rw-ac1", "rw-m1"],
+      taskIds: ["rw-r7", "rw-la2", "rw-mx2", "rw-ac1"],
     },
     {
       id: "note",
@@ -110,7 +110,7 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
       topic: "How the encryption works · the moment of impact · reading a fleet of hosts · who decides what",
       tagline: "The only part anyone noticed",
       building: "emergency",
-      taskIds: ["rw-r8", "rw-la3", "rw-q3", "rw-f1"],
+      taskIds: ["rw-r8", "rw-la3", "rw-q3", "rw-mx1", "rw-f1"],
       boss: true,
     },
   ],
@@ -118,12 +118,12 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
     "rw-q1": { name: "Elodie Kamau", role: "Incident Commander", line: "What goes at the top of your timeline?" },
     "rw-la1": { name: "Elodie Kamau", role: "Incident Commander", line: "Read all of it, then tell me what it changes." },
     "rw-q2": { name: "Elodie Kamau", role: "Incident Commander", line: "Two servers, nine minutes apart. What am I looking at?" },
-    "rw-o1": { name: "Elodie Kamau", role: "Incident Commander", line: "The board wants the whole story, first page to last." },
     "rw-la2": { name: "Elodie Kamau", role: "Incident Commander", line: "Another host, another hour. Where does it fit?" },
+    "rw-mx2": { name: "Elodie Kamau", role: "Incident Commander", line: "Same tool as the attack. Find the paper before you judge it." },
     "rw-ac1": { name: "Elodie Kamau", role: "Incident Commander", line: "An older detection, from before all this. Your verdict?" },
-    "rw-m1": { name: "Elodie Kamau", role: "Incident Commander", line: "The report needs a tag on every line." },
     "rw-la3": { name: "Elodie Kamau", role: "Incident Commander", line: "Fast, but not blind. Take me through this one host." },
     "rw-q3": { name: "Elodie Kamau", role: "Incident Commander", line: "The bridge call starts in two minutes. What do we do?" },
+    "rw-mx1": { name: "Elodie Kamau", role: "Incident Commander", line: "The executives meet at nine. Give me the timeline, stage by stage." },
     "rw-f1": { name: "Elodie Kamau", role: "Incident Commander", line: "HR is on the phone about a file. I need its name." },
   },
   briefings: {
@@ -843,8 +843,8 @@ export const RANSOMWARE_FULL_LIFECYCLE: RoomExperience = {
         },
       },
     ],
-    // ── Matching: warm-up, the case file with its tags ──
-    "rw-m1": [
+    // ── Worked example before the case timeline: a case file with its tags ──
+    "rw-mx1": [
       {
         kind: "worksheet",
         title: "The Case File, Line by Line",
