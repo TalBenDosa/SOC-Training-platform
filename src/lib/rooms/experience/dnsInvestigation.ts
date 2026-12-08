@@ -49,7 +49,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
       topic: "DGA, tunneling, fast flux, typosquatting, sinkholes",
       tagline: "Every abuse has a tell",
       building: "lab",
-      taskIds: ["dns-r2", "dns-q1", "dns-q3"],
+      taskIds: ["dns-r2", "dns-q1"],
     },
     {
       id: "workflow",
@@ -57,7 +57,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
       topic: "Storm, process, correlation, domain analysis, scope, contain · key metrics",
       tagline: "Know normal before you call alarm",
       building: "office",
-      taskIds: ["dns-r3", "dns-q2"],
+      taskIds: ["dns-r3"],
     },
     {
       id: "storm",
@@ -65,7 +65,7 @@ export const DNS_INVESTIGATION: RoomExperience = {
       topic: "A DNS storm in Sysmon Event 22",
       tagline: "Work the graded storm",
       building: "vault",
-      taskIds: ["dns-la1", "dns-flag1"],
+      taskIds: ["dns-la1", "dns-m1"],
     },
     {
       id: "verdict",
@@ -79,8 +79,6 @@ export const DNS_INVESTIGATION: RoomExperience = {
   ],
   personas: {
     "dns-q1": { name: "Nasrin Tehrani", role: "Threat Hunter", line: "312 lookups, 309 NXDOMAIN, random names. What is it?" },
-    "dns-q3": { name: "Nasrin Tehrani", role: "Threat Hunter", line: "One name, a new address every 90 seconds, all home broadband. Name it." },
-    "dns-q2": { name: "Nasrin Tehrani", role: "Threat Hunter", line: "RuntimeBroker.exe from AppData making hundreds of lookups. Why does the path matter?" },
     "dns-la1": { name: "Nasrin Tehrani", role: "Threat Hunter", line: "A storm from an HR workstation. Read the Sysmon event." },
     "dns-ac1": { name: "Nasrin Tehrani", role: "Threat Hunter", line: "Random-looking subdomains, heavy traffic. What does the evidence support?" },
   },

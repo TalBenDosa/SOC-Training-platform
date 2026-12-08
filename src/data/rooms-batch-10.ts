@@ -1,5 +1,6 @@
 import { VPN_SESSION_SCOPE } from "@/lib/missions/rooms/vpnMonitoring";
 import { FW_WHO_ELSE } from "@/lib/missions/rooms/firewallLogAnalysis";
+import { DNS_ONE_NAME } from "@/lib/missions/rooms/dnsInvestigation";
 
 const rooms = [
   // ─────────────────────────────────────────────
@@ -895,23 +896,6 @@ const rooms = [
         xp: 20,
       },
 
-      // ── Question 3 ──
-      {
-        type: "question",
-        id: "dns-q3",
-        question:
-          "During a DNS investigation you notice that the domain c2.attacker-infra.net resolves to a different IP address every 90 seconds, and the IP addresses belong to residential ISPs in many different countries. What technique does this describe?",
-        options: [
-          "CDN load balancing: large sites rotate their edge-server IPs frequently, so this is expected",
-          "Fast Flux: rapidly changing DNS records across botnet proxies, making the C2 hard to block by IP address",
-          "DNS round-robin: a normal load-spreading technique that cycles through a fixed pool of server IPs",
-          "DNSSEC failure: a broken validation chain returns a different random IP on almost every query",
-        ],
-        answer: 1,
-        explanation:
-          "Fast flux has two defining characteristics: (1) Very rapid IP changes, legitimate CDNs change IPs too, but not every 90 seconds. (2) IPs belonging to residential ISPs in many countries. These are not datacenter IPs hosting servers; they are compromised home computers (botnet nodes) acting as traffic relay proxies. Standard CDN load balancing uses dedicated datacenter IPs that remain stable for hours or days. DNS round-robin changes infrequently. Fast flux is specifically an evasion technique designed to make IP-based blocking ineffective, by the time a security team adds a block rule for the current IP, the attacker has already moved to a different compromised node.",
-        xp: 20,
-      },
 
       // ── Reading 3 ──
       {
@@ -919,26 +903,9 @@ const rooms = [
         id: "dns-r3",
         heading: "DNS Investigation Workflow: From NXDOMAIN Storm to Confirmed Malware",
         content:
-          "You receive an alert: \"NXDOMAIN Storm Detected, workstation WKSTN-DEV-044 queried 487 non-existent domains in the past 5 minutes.\" How do you investigate this efficiently and reach a verdict?\n\n**Step 1: Characterize the storm**\n\nCollect all the NXDOMAIN queries from the alerting machine in the time window:\n- How many unique domains were queried?\n- What is the structure of the domain names? (Random characters? Specific TLDs? Common length?)\n- What time interval separates queries? (Rapid-fire = DGA; slower, data-encoded = tunneling)\n- Are any domains on threat intelligence feeds?\n\nIf the domains look like random strings (xj4k9m2n.com, p8a3c7f1.net, q2r6b4z0.org), this is a strong DGA indicator. If the domains all share the same base domain with long encoded subdomains (abc123def456.exfil.attacker.com), this looks more like DNS tunneling.\n\n**Step 2: Identify the responsible process using Sysmon**\n\nNetwork-level DNS logs tell you the machine's IP but not the specific process. Pivot to Sysmon Event 22 logs for the same machine at the same timestamps:\n- Filter: `event.code: \"22\" AND winlog.computer_name: \"WKSTN-DEV-044\"`\n- Look at `winlog.event_data.Image`: which executable is generating the DNS queries?\n\nRed flags for the Image field:\n- Unexpected location: C:\\Users\\[username]\\AppData\\Roaming\\ or C:\\Temp\\ instead of C:\\Windows\\ or C:\\Program Files\\\n- Masquerading as a legitimate process but in the wrong location: C:\\Users\\bob\\svchost.exe (svchost.exe should only live in C:\\Windows\\System32\\)\n- Unknown executable name with suspicious characteristics\n\n**Step 3: Correlate with other telemetry**\n\nDNS investigation does not happen in isolation. Pivot to:\n- **EDR/Sysmon process creation logs** (Event ID 1): how was the suspicious process launched? What is its parent process? What command line was used?\n- **Firewall logs**: did any connection attempts follow the successful DNS resolution (if any domains resolved)? Did the firewall block them?\n- **AV/EDR**: has the endpoint security solution already flagged this process or file?\n\n**Step 4: Domain analysis**\n\nFor any domains that resolved (NOERROR), investigate the domain:\n- Check VirusTotal for the domain name\n- Check domain registration date (WHOIS): newly registered domains (hours or days old) are more suspicious than established domains\n- Check domain reputation on URLScan.io. What does the website show?\n- Look up the IP addresses the domain resolves to. Are they on threat feeds?\n\n**When the signals conflict**\n\nSometimes the evidence pulls both ways: for example, heavy traffic from a process nobody can explain, but a domain that resolves and is not newly registered, and a host where EDR has flagged nothing. An established domain is not proof of safety, and a clean EDR result only means nothing has been flagged on the host so far, so do not force a verdict. Pass the case to the next tier with what you checked and what is still open, such as the process's command line and parent, and the query types and label lengths across all the traffic.\n\n**Step 5: Scope the infection**\n\nIf one machine has DGA activity, how many others do?\n- Search your DNS logs for queries to the same DGA domains from other machines\n- Search for the same binary hash (from EDR) across your fleet\n- Check if the malware is a known family, if so, look for its known persistence mechanisms, other malware it drops, and known C2 infrastructure\n\n**Step 6: Contain and eradicate**\n\nFor confirmed DGA malware:\n1. Isolate the affected workstation(s) immediately\n2. Add the successfully-resolved malicious domains and IPs to your DNS sinkhole and firewall blocklist\n3. Run full forensic acquisition of the infected system\n4. Search for the malware binary hash across all endpoints using EDR\n5. Identify initial infection vector (check email for phishing, check web proxy for drive-by download, check USB activity)\n6. Eradicate: remove persistence mechanisms, remove malware binary, patch the vulnerability that allowed infection\n7. Recover: restore from clean backup or reimage the machine\n\n**Key metrics for DNS monitoring**\n\nA mature DNS monitoring program tracks:\n- NXDOMAIN rate per host (baseline and alerts on spikes)\n- Domains per host per hour (baseline and alert on spikes)\n- Queries to newly registered domains (less than 30 days old)\n- Queries matching threat intelligence feeds (immediate high-priority alert)\n- Direct queries to external DNS resolvers bypassing your corporate resolver (8.8.8.8, 1.1.1.1 from workstations is suspicious. Malware does this to bypass your DNS monitoring and sinkholes)",
+          "You receive an alert: \"NXDOMAIN Storm Detected, workstation WKSTN-DEV-044 queried 487 non-existent domains in the past 5 minutes.\" How do you investigate this efficiently and reach a verdict?\n\n**Step 1: Characterize the storm**\n\nCollect all the NXDOMAIN queries from the alerting machine in the time window:\n- How many unique domains were queried?\n- What is the structure of the domain names? (Random characters? Specific TLDs? Common length?)\n- What time interval separates queries? (Rapid-fire = DGA; slower, data-encoded = tunneling)\n- Are any domains on threat intelligence feeds?\n\nIf the domains look like random strings (xj4k9m2n.com, p8a3c7f1.net, q2r6b4z0.org), this is a strong DGA indicator. If the domains all share the same base domain with long encoded subdomains (abc123def456.exfil.attacker.com), this looks more like DNS tunneling.\n\n**Step 2: Identify the responsible process using Sysmon**\n\nNetwork-level DNS logs tell you the machine's IP but not the specific process. Pivot to Sysmon Event 22 logs for the same machine at the same timestamps:\n- Filter: `event.code: \"22\" AND winlog.computer_name: \"WKSTN-DEV-044\"`\n- Look at `winlog.event_data.Image`: which executable is generating the DNS queries?\n\nRed flags for the Image field:\n- Unexpected location: C:\\Users\\[username]\\AppData\\Roaming\\ or C:\\Temp\\ instead of C:\\Windows\\ or C:\\Program Files\\\n- Masquerading as a legitimate process but in the wrong location: C:\\Users\\bob\\svchost.exe (svchost.exe should only live in C:\\Windows\\System32\\)\n- Unknown executable name with suspicious characteristics\n\n**Step 3: Correlate with other telemetry**\n\nDNS investigation does not happen in isolation. Pivot to:\n- **EDR/Sysmon process creation logs** (Event ID 1): how was the suspicious process launched? What is its parent process? What command line was used?\n- **Firewall logs**: did any connection attempts follow the successful DNS resolution (if any domains resolved)? Did the firewall block them?\n- **AV/EDR**: has the endpoint security solution already flagged this process or file?\n\n**Step 4: Domain analysis**\n\nFor any domains that resolved (NOERROR), investigate the domain:\n- Check VirusTotal for the domain name\n- Check domain registration date (WHOIS): newly registered domains (hours or days old) are more suspicious than established domains\n- Check domain reputation on URLScan.io. What does the website show?\n- Look up the IP addresses the domain resolves to. Are they on threat feeds?\n\n**When the signals conflict**\n\nSometimes the evidence pulls both ways: for example, heavy traffic from a process nobody can explain, but a domain that resolves and is not newly registered, and a host where EDR has flagged nothing. An established domain is not proof of safety, and a clean EDR result only means nothing has been flagged on the host so far, so do not force a verdict. Pass the case to the next tier with what you checked and what is still open, such as the process's command line and parent, and the query types and label lengths across all the traffic.\n\n**Step 5: Scope the infection**\n\nIf one machine has DGA activity, how many others do?\n- Search your DNS logs for queries to the same DGA domains from other machines\n- Search for the same binary hash (from EDR) across your fleet\n- Check if the malware is a known family, if so, look for its known persistence mechanisms, other malware it drops, and known C2 infrastructure\n\n**Step 6: Contain and eradicate**\n\nFor confirmed DGA malware:\n1. Isolate the affected workstation(s) immediately\n2. Add the successfully-resolved malicious domains and IPs to your DNS sinkhole and firewall blocklist\n3. Run full forensic acquisition of the infected system\n4. Search for the malware binary hash across all endpoints using EDR\n5. Identify initial infection vector (check email for phishing, check web proxy for drive-by download, check USB activity)\n6. Eradicate: remove persistence mechanisms, remove malware binary, patch the vulnerability that allowed infection\n7. Recover: restore from clean backup or reimage the machine\n\n**Key metrics for DNS monitoring**\n\nA mature DNS monitoring program tracks:\n- NXDOMAIN rate per host (baseline and alerts on spikes)\n- Domains per host per hour (baseline and alert on spikes)\n- Queries to newly registered domains (less than 30 days old)\n- Queries matching threat intelligence feeds (immediate high-priority alert)\n- Direct queries to external DNS resolvers bypassing your corporate resolver (8.8.8.8, 1.1.1.1 from workstations is suspicious. Malware does this to bypass your DNS monitoring and sinkholes)\n\n**The one name that answers**\n\nIn a DGA storm, almost every query fails: Sysmon writes QueryStatus 9003 for a name that does not exist and 9501 when the name exists but has no record of the type asked. The attacker registers only one or a few of the day's names, so look for the query with QueryStatus 0: its QueryResults hold the C2 address, the storm usually stops right after it, and a Sysmon Event ID 3 connection from the same ProcessId follows within a second. Event ID 1 for that ProcessId gives the parent process and command line, which lead to how the malware arrived.\n\n**Turning the storm into a detection**\n\nA rule that lists the query names or the dropper's folder catches only this infection: tomorrow's names and folder will differ. Describe what stays the same. Droppers often borrow a Windows system binary's name (svchost.exe, RuntimeBroker.exe, dllhost.exe, lsass.exe, taskhostw.exe, csrss.exe) so they blend into a process list, but they cannot run from that binary's real home, C:\\Windows\\System32 (or C:\\Windows\\SysWOW64 for 32-bit copies). A Sigma rule on the dns_query log source (Sysmon Event ID 22) that fires on those names and filters out those two folders catches every planted copy. A user folder alone is not suspicious (Teams and OneDrive install there), and an NXDOMAIN alone is everyday noise.",
       },
 
-      // ── Question 2 ──
-      {
-        type: "question",
-        id: "dns-q2",
-        question:
-          "Sysmon Event ID 22 shows process C:\\Users\\frank\\AppData\\Roaming\\RuntimeBroker.exe making hundreds of DNS queries. RuntimeBroker.exe is the name of a standard Windows process. What technique does this most likely represent?",
-        options: [
-          "A per-user app in AppData that ships its own helper with the same name",
-          "A Windows servicing change that relocated the binary into the profile",
-          "Masquerading: malware running under the name of a trusted program",
-          "Typosquatting: a lookalike name chosen to fool people into trusting it",
-        ],
-        answer: 2,
-        explanation:
-          "A Windows system binary name running from a user's AppData folder is the masquerading red flag the workflow teaches: the real RuntimeBroker.exe lives in C:\\Windows\\System32\\, the name is chosen to blend into process lists, and the location gives it away. Per-user apps do install into AppData, but they use their own names, not the name of a core Windows process. Windows servicing replaces system binaries inside C:\\Windows, it does not move them into a user profile. Typosquatting is about registered domain names that look almost like trusted ones: nothing here is a domain, and the file name is spelled exactly right.",
-        xp: 20,
-      },
 
       // ── Log Analysis ──
       {
@@ -1005,17 +972,9 @@ const rooms = [
         ],
       },
 
-      // ── Flag ──
-      {
-        type: "flag",
-        id: "dns-flag1",
-        logTask: "dns-la1",
-        prompt:
-          "This is one of the Sysmon Event 22 entries from the DGA storm on WKSTN-HR-033. To count how many names failed across the whole window, you need the exact QueryStatus value Sysmon writes when a domain does not exist. Read it from this record and enter it.",
-        answer: "9003",
-        hint: "Look at the QueryName, then at QueryStatus and QueryResults together: a failed lookup has no answer in QueryResults.",
-        xp: 35,
-      },
+      // Rule 1 production task and signature: the one name that answered, then a Sigma rule for the disguise (replaces q3, q2 and flag1).
+      DNS_ONE_NAME,
+
       // ── Analyst Choice ──
       {
         type: "analyst_choice" as const,
