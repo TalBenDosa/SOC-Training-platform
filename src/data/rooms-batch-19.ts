@@ -15,7 +15,10 @@
  *  4. mfa-attacks-session-hijacking   — T1621, AitM, T1550.004, T1098.005
  */
 
+import { MDF_CHANGE_CHECK } from "@/lib/missions/rooms/g1ChangeChecks";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { VM_VALIDATE } from "@/lib/missions/rooms/vulnerabilityManagement";
+import { MDF_REBUILD, MDF_LIVE_PLAN } from "@/lib/missions/rooms/memoryDiskForensics";
 
 // ===========================================================================
 // ROOM 1 — Vulnerability Management for SOC Analysts
@@ -63,9 +66,6 @@ const vulnFpEvent: TelemetryEvent = {
   event_type: "vulnerability_finding",
   severity: "high",
   hostname: "api-gw02.solvix.com",
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Platform team ran 'rpm -q --changelog httpd' on api-gw02 and confirmed the CVE-2017-15715 fix is present in the installed package (httpd-2.4.6-97.el7_9.4). Red Hat backports security fixes into its own point releases without changing the upstream version string the banner reports.",
   description:
     "An unauthenticated web scan of api-gw02 flagged an eight-year-old Apache HTTP Server vulnerability based on the version string returned in the server banner.",
   raw: {
@@ -98,7 +98,7 @@ const vulnerabilityManagementRoom = {
   difficulty: "intermediate" as const,
   category: "Vulnerability Management",
   estimatedMinutes: 55,
-  xp: 295,
+  xp: 265,
   icon: "🩹",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -150,22 +150,6 @@ const vulnerabilityManagementRoom = {
     },
 
     // ── Question 1 (applied — CVE/CWE/CVSS confusion) ────────────────────
-    {
-      type: "question" as const,
-      id: "vm-q1",
-      question:
-        "A scan report line reads: 'CVE-2024-21762, CWE-787 (Out-of-bounds Write), CVSS 9.8.' A junior analyst writes in the ticket: 'CWE-787 findings are always critical, so I'm closing every other CWE-787 result in the backlog as high priority too.' What is wrong with that reasoning?",
-      options: [
-        "Nothing: a CWE category carries a fixed severity, so every CWE-787 finding in the backlog should be treated as critical",
-        "CWE-787 only names a weakness class (writing past a buffer's bounds); two CWE-787 CVEs can score very differently on CVSS",
-        "CWE-787 is critical only when the CVE is also in KEV; otherwise the whole class should default to medium in the backlog",
-        "The severity is right, but the other CWE-787 rows should be deduplicated against the 9.8 CVE rather than ticketed separately",
-      ],
-      answer: 1,
-      explanation:
-        "CWE is a weakness category, not a severity rating. CWE-787 describes a pattern of coding mistake shared by many unrelated CVEs in many unrelated products, each of which gets its own independent CVSS score based on its own specific exploitability and impact. Assuming every CWE-787 finding is automatically critical would misprioritize a low-severity local-only out-of-bounds write the same as an unauthenticated remote one. The CVE-2024-21762 identifier format is a real, valid CVE number format (CVE-YYYY-NNNNN), and a high CVSS score says nothing about whether a patch exists yet. Those are two unrelated facts.",
-      xp: 25,
-    },
 
     // ── Reading 2: CVSS structure and bands ──────────────────────────────
     {
@@ -426,6 +410,7 @@ const vulnerabilityManagementRoom = {
           "A real risk acceptance has an owner's name on it, an expiration/review date, and a written justification. 'We'll get to it eventually' is not risk acceptance. It's an unmanaged finding sitting in the backlog.",
       },
     },
+    VM_VALIDATE,
 
     // ── Analyst Choice: confirmed false positive ──────────────────────────
     {
@@ -433,34 +418,17 @@ const vulnerabilityManagementRoom = {
       id: "vm-ac1",
       heading: "Verdict: An Eight-Year-Old CVE on a Patched System",
       scenario:
-        "An unauthenticated scan of api-gw02 (an internal API gateway, not internet-facing) flagged CVE-2017-15715 with a CVSS of 8.1 (High), based on the Apache version string in the server's response banner. The platform team was asked to check.",
+        "An unauthenticated scan of api-gw02 (an internal API gateway, not internet-facing) flagged CVE-2017-15715 with a CVSS of 8.1 (High), based on the Apache version string in the server's response banner. You checked the package evidence on this host in the previous task.",
       event: vulnFpEvent,
       correct_verdict: "false_positive",
       explanation:
-        "output shows the banner reads 'Apache/2.4.6 (Red Hat Enterprise Linux)': the version string this plugin uses as its stand-in for the vulnerability. But it_verify_result is confirmed: the platform team checked the installed package's changelog directly (rpm -q --changelog) and found the CVE-2017-15715 fix already present in the installed build, because Red Hat backports security fixes into its own point releases without bumping the version string the banner reports. the scan was unauthenticated, which is exactly the scan method most prone to this specific false-positive pattern, as covered in Reading 4 and Reading 5. plugin.epss_score (0.02) and the absence of any CISA-KNOWN-EXPLOITED xref also don't support urgency even before the false-positive check. So this is a false positive, not a benign true positive: the plugin exists to find a vulnerable Apache, the vulnerability is not there, and the finding itself is wrong. Close it with the changelog evidence and correct the finding (an authenticated rescan or a backport-aware check) rather than accepting a version-banner guess.",
+        "output shows the banner reads 'Apache/2.4.6 (Red Hat Enterprise Linux)': the version string this plugin uses as its stand-in for the vulnerability. But the package evidence you read in the previous task settles it: rpm -q --changelog on api-gw02 lists the CVE-2017-15715 fix in the installed build (httpd-2.4.6-97.el7_9.4), because Red Hat backports security fixes into its own point releases without bumping the version string the banner reports. the scan was unauthenticated, which is exactly the scan method most prone to this specific false-positive pattern, as covered in Reading 4 and Reading 5. plugin.epss_score (0.02) and the absence of any CISA-KNOWN-EXPLOITED xref also don't support urgency even before the false-positive check. So this is a false positive, not a benign true positive: the plugin exists to find a vulnerable Apache, the vulnerability is not there, and the finding itself is wrong. Close it with the changelog evidence and correct the finding (an authenticated rescan or a backport-aware check) rather than accepting a version-banner guess.",
       fp_trap:
         "CVSS 8.1 (High) on a well-known, named CVE is exactly the kind of finding that gets escalated on sight, and it's tempting to open a critical ticket immediately. But the plugin_output field is a version-banner guess, not direct inspection, and this exact pattern (RHEL/CentOS backporting fixes without changing the version string) is one of the single most common sources of false positives from unauthenticated web scans. The lesson from Reading 5 is to verify before escalating: check the package changelog directly, or request an authenticated rescan, rather than opening a ticket purely off a CVSS number and a banner string.",
       xp: 30,
     },
 
     // ── Ordering: vulnerability management lifecycle ──────────────────────
-    {
-      type: "ordering" as const,
-      id: "vm-o1",
-      heading: "Order the Vulnerability Management Lifecycle",
-      instructions: "Arrange these stages in the order of the five-stage cycle this room teaches.",
-      items: [
-        { id: "discover", text: "Discover: scan assets, preferring authenticated scanning wherever credentials can be safely managed" },
-        { id: "prioritize", text: "Prioritize: combine CVSS, EPSS, CISA KEV status, and asset criticality/exposure into an actual priority order" },
-        { id: "remediate", text: "Remediate: patch, apply a compensating control, or formally accept the risk with an owner and a review date" },
-        { id: "verify", text: "Verify: rescan to confirm the vulnerability is actually gone, not just assumed fixed" },
-        { id: "report", text: "Report: measure verified results against KEV due dates and internal SLA targets, and escalate anything stalled" },
-      ],
-      correct_order: ["discover", "prioritize", "remediate", "verify", "report"],
-      explanation:
-        "Skipping straight from discovery to remediation without prioritization is how teams burn their patch capacity on low-urgency findings while a KEV-listed internet-facing issue waits its turn. Skipping verification is how a 'fixed' vulnerability turns out to still be exploitable weeks later because the patch failed to apply or a config rolled back. Deadlines are watched throughout, but the reporting stage comes last because only a verified fix counts as closed. Reporting isn't an afterthought, it's what surfaces the finding that's been stuck in remediation past its deadline before an attacker finds it first.",
-      xp: 35,
-    },
 
     // ── Question 3: SOC vs IT boundary ────────────────────────────────────
     {
@@ -481,25 +449,6 @@ const vulnerabilityManagementRoom = {
     },
 
     // ── Matching: terms ────────────────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "vm-m1",
-      heading: "Match the Vulnerability Management Term to Its Definition",
-      instructions: "Match each term to what it actually measures or does.",
-      pairs: [
-        { id: "cve", left: "CVE", right: "Unique identifier for one specific, publicly disclosed vulnerability instance" },
-        { id: "cwe", left: "CWE", right: "Category describing the general TYPE of software weakness, shared across many unrelated CVEs" },
-        { id: "cvss", left: "CVSS", right: "Numeric 0.0-10.0 score describing how severe a specific CVE is, based on exploitability and impact" },
-        { id: "epss", left: "EPSS", right: "Daily-updated probability (0-100%) that a specific CVE will be exploited in the wild within 30 days" },
-        { id: "kev", left: "CISA KEV Catalog", right: "List of vulnerabilities with CONFIRMED evidence of active in-the-wild exploitation" },
-        { id: "authscan", left: "Authenticated scan", right: "Scanner logs into the host with valid credentials and inspects installed packages/patches directly" },
-        { id: "compcontrol", left: "Compensating control", right: "A mitigation (WAF rule, network segmentation) applied when a vulnerability can't be patched immediately" },
-        { id: "acceptrisk", left: "Accepted risk", right: "A formally documented, time-bound decision by a risk owner not to remediate a known vulnerability" },
-      ],
-      explanation:
-        "Notice how few of these terms actually measure severity: only CVSS does. CVE and CWE are identifiers/categories, EPSS and KEV measure likelihood and confirmation of exploitation rather than technical impact, and the scanning/remediation terms describe process, not score. Confusing what each term measures is exactly how a backlog gets prioritized in the wrong order.",
-      xp: 40,
-    },
 
   ],
 };
@@ -545,9 +494,6 @@ const shadowCopyEvent: TelemetryEvent = {
   event_type: "process_create",
   severity: "medium",
   hostname: "FS-BACKUP-02",
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Change ticket CHG-40217 authorizes the nightly Veeam retention job on FS-BACKUP-02, which prunes shadow copies older than the configured 14-day window every night at 04:00. VeeamAgentSvc.exe is the documented parent process for this scheduled task.",
   process: {
     name: "vssadmin.exe",
     pid: 6120,
@@ -580,7 +526,7 @@ const memoryDiskForensicsRoom = {
   difficulty: "advanced" as const,
   category: "Forensics",
   estimatedMinutes: 65,
-  xp: 315,
+  xp: 345,
   icon: "🔬",
   prerequisites: ["digital-forensics-basics"],
   tasks: [
@@ -669,22 +615,6 @@ const memoryDiskForensicsRoom = {
     },
 
     // ── Question 1 ─────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "mdf-q1",
-      question:
-        "An incident responder images the disk of a suspected-compromised server but skips memory acquisition entirely, reasoning that 'the malware writes its files to disk, so disk imaging should find everything.' Six months later, the case stalls because the C2 domain and decryption key the malware used were never recovered. What went wrong?",
-      options: [
-        "The $UsnJrnl was never parsed: it logs the data written to each file, so it held the config",
-        "The config sat encrypted on disk and was decrypted only in RAM at runtime, so only memory held it",
-        "The C2 domain was in a registry hive, and a disk image does not include the registry hives",
-        "The image was hashed only after it was copied, so the config inside it is no longer usable",
-      ],
-      answer: 1,
-      explanation:
-        "This is the decrypted-strings gap from Reading 2: malware ships encrypted to defeat disk-based analysis and decrypts its configuration, and holds its key, only in memory while running, so once the process ended without a memory capture, both were gone. “The $UsnJrnl logs the data written” misdescribes it: the journal records change events and reason codes, not file contents. “A disk image does not include the registry hives” is false: hives are files on the volume, so a full image already contains them. “Hashed only after copying” is a chain-of-custody weakness, but it cannot make information disappear from the image.",
-      xp: 30,
-    },
 
     // ── Reading 3: Hashing, chain of custody for live acquisition ──────────
     {
@@ -845,6 +775,7 @@ const memoryDiskForensicsRoom = {
         "**Timestomping: covered at the field level in Reading 4.** The practical anti-forensics summary: it convincingly fools any tool or analyst who only checks $STANDARD_INFORMATION, but leaves $FILE_NAME, $UsnJrnl, and $LogFile largely untouched, because forging all of them consistently requires far more sophisticated, direct MFT manipulation than the common consumer tools attempt. A file's true creation time doesn't disappear. It moves to a place most casual review doesn't look.\n\n" +
         "**Shadow-copy deletion: vssadmin delete shadows, or the PowerShell/WMI equivalent.** Windows' Volume Shadow Copy Service periodically creates point-in-time snapshots of a volume, which ransomware operators specifically target and delete (this is MITRE ATT&CK T1490, Inhibit System Recovery) because those shadow copies are exactly what lets a victim recover files without paying, and they can also contain forensically useful older versions of files an attacker has since modified or deleted. Deleting shadow copies genuinely does destroy that specific recovery/forensic source; unlike the previous two techniques, there usually isn't a hidden backup copy of the shadow copies themselves. But the DELETION ACTION is itself a highly visible artifact: the vssadmin.exe (or PowerShell Get-WmiObject Win32_ShadowCopy | Remove-WmiObject, or wmic shadowcopy delete) process execution is exactly the kind of event Sysmon Event ID 1 or EDR process-creation telemetry captures cleanly, complete with the parent process, the command line, and the executing account, which is precisely why this technique, meant to erase evidence, instead functions as one of the highest-confidence indicators of an active ransomware precursor once you know to look for the process itself rather than what it deleted.\n\n" +
         "**A deletion is not always an attack.** Backup retention jobs can delete old shadow copies on a schedule, so before escalating check the parent process, the account, the change record, and how much the command removes: /oldest removes only one volume's oldest copy, which fits retention, while /all wipes every copy on that volume. When a rule fires correctly on real activity that a change record authorizes, the verdict is a benign true positive: nothing misfired, so the analyst closes it citing that record and does not weaken the rule.\n\n" +
+        "**Where execution still shows after a log is cleared.** Three Windows sources record program execution and are not touched by clearing an event log. Prefetch (C:\\Windows\\Prefetch\\NAME-HASH.pf, parsed with a tool such as PECmd) keeps a run count, the last run time and up to seven earlier run times, and the files the program opened in its first seconds. The Amcache hive (C:\\Windows\\AppCompat\\Programs\\Amcache.hve, parsed with AmcacheParser) records the full path, the SHA1 and the version information of executables, so a renamed tool still shows its real ProductName. And the Task Scheduler keeps its own Operational log, where event 106 records a task being registered and event 200 a task action starting: clearing the Security log leaves it alone. The $UsnJrnl then shows which files were deleted, with FileDelete in the update reasons, even after the files are gone.\n\n" +
         "**The pattern across all three:** anti-forensics techniques target one specific evidence source and, in the process of attacking it, almost always create a new artifact in a DIFFERENT source. The investigative discipline is to never treat 'the obvious place is empty' as 'there's no evidence'. It's a prompt to go find where the erasure attempt itself got logged.",
       codeExample:
         "ANTI-FORENSICS: WHAT'S DESTROYED vs WHAT'S LEFT BEHIND\n" +
@@ -881,41 +812,11 @@ const memoryDiskForensicsRoom = {
           "EDR telemetry is usually streamed to the vendor's console as events happen, so clearing local logs does not reach it. “Sysmon writes to a channel of its own” is true and is why Sysmon often survives a Security-only clear, but this attacker cleared every channel, Sysmon's included. “The 1102 entry records the processes” overstates it: 1102 records only who cleared the log and when, which is what tells you where to search. “The $UsnJrnl records command lines” misdescribes it: it survives log clearing, but it logs file-system changes with reason codes, not process command lines.",
       },
     },
+    MDF_REBUILD,
 
     // ── Matching: anti-forensics technique -> residual evidence ────────────
-    {
-      type: "matching" as const,
-      id: "mdf-m1",
-      heading: "Match the Anti-Forensics Technique to What It Still Leaves Behind",
-      instructions: "Match each anti-forensics technique to the residual evidence it creates or leaves untouched.",
-      pairs: [
-        { id: "clearlog", left: "Security log cleared (wevtutil cl Security)", right: "A fresh Event ID 1102 recording who cleared it and when: proof the erasure happened, at a known timestamp" },
-        { id: "timestomp", left: "Timestomping $STANDARD_INFORMATION", right: "The $FILE_NAME attribute and $UsnJrnl entries, rarely touched by common tools, still reflect the real timeline" },
-        { id: "shadowdel", left: "Shadow copy deletion (vssadmin/WMI)", right: "The deletion process itself (command line, parent process, executing account) captured by Sysmon/EDR process telemetry" },
-        { id: "dkom", left: "Hiding a process by unlinking it from the OS process list (DKOM)", right: "The process's EPROCESS structure still in memory, found by a signature scan such as windows.psscan" },
-      ],
-      explanation:
-        "The pattern across every anti-forensics technique: attacking one evidence source almost always creates a new artifact in, or leaves one untouched in, a different source. Clearing a log writes 1102; timestomping $SI leaves $FN and $UsnJrnl; deleting shadow copies leaves the deletion process in EDR telemetry; and a DKOM-hidden process stays findable because psscan searches memory for the structure itself rather than walking the tampered list (Reading 2). Investigative discipline means treating an empty obvious location as a prompt to look elsewhere, not as a dead end.",
-      xp: 40,
-    },
 
     // ── Question 3 (applied) ─────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "mdf-q3",
-      question:
-        "An analyst opens the Security event log on a suspected-compromised host and finds it nearly empty, with a single Event ID 1102 as the newest entry. A colleague says 'the logs are gone, there's nothing more we can do here.' What is the correct next step?",
-      options: [
-        "Agree, with the Security log cleared, the host's logon and process history is lost",
-        "Note the 1102 time and pivot to Sysmon, EDR, network logs and $UsnJrnl around that window",
-        "Re-enable Security auditing and wait for the attacker's next action to be recorded",
-        "Treat the 1102 as log rotation: the log was archived on schedule, so nothing is missing",
-      ],
-      answer: 1,
-      explanation:
-        "Event 1102 is a precise timestamp telling you where to search every OTHER source the attacker did not (or could not) clear. EDR telemetry in particular usually lives off-host and is untouched (Reading 5). “The history is lost” treats the Security log as the only record, which is exactly the dead-end thinking the reading warns against. “Re-enable auditing and wait” is the wrong timing: it gives up on what already happened and lets the attacker keep working. “Treat it as log rotation” misreads the event: 1102 records someone clearing the log, not a scheduled archive, so it is evidence of hiding, not of routine maintenance.",
-      xp: 30,
-    },
 
     // ── Reading 6: The tension — preserving evidence vs containing intrusion ──
     {
@@ -957,39 +858,24 @@ const memoryDiskForensicsRoom = {
         "  isolate first, then dump the isolated host\n" +
         "=======================================================",
     },
+    MDF_LIVE_PLAN,
 
     // ── Ordering: decision sequence during an active intrusion ─────────────
-    {
-      type: "ordering" as const,
-      id: "mdf-o1",
-      heading: "Order the Response When Active Damage Is Detected Mid-Investigation",
-      instructions: "You are mid-forensic-triage on a host when you see it begin encrypting files on a shared drive over the network: every minute it runs, more files on the share are lost. The EDR can network-contain the host, which keeps it powered on with memory intact, and your dump tool is ready. Arrange the correct sequence of actions.",
-      items: [
-        { id: "assess", text: "Confirm what's actively happening (active encryption in progress, not a stale alert) and check whether scope beyond this host is already known" },
-        { id: "quickcapture", text: "Take the memory dump on the contained host (it holds the process list and the injected code); fall back to quick process snapshots only if the dump cannot start" },
-        { id: "isolate", text: "Network-isolate the host (EDR containment or physical disconnection) rather than powering it off, to cut it off from the shared drive and stop the damage while memory stays intact" },
-        { id: "escalate", text: "Escalate to the incident commander / follow the pre-agreed playbook for wider scope, since a single host's containment may not address the full incident" },
-        { id: "continueforensics", text: "Once contained, continue full forensic collection (disk imaging, full timeline) on the now-isolated, powered-on host" },
-      ],
-      correct_order: ["assess", "isolate", "quickcapture", "escalate", "continueforensics"],
-      explanation:
-        "The order matters: assessing first prevents an overreaction to a stale or misunderstood alert; isolating (not powering off) comes next because data is being destroyed right now and the encryption reaches the share over the network, so cutting the network stops it; the dump loses almost nothing by waiting, because network isolation leaves RAM intact, while every minute spent dumping first costs more files on the share; the dump then captures the highest-value volatile evidence from the contained host; escalating ensures a single-host decision doesn't quietly become the entire organization's incident response; and full forensic collection continues afterward on a host that is now both contained and still forensically available, rather than a smoking, powered-off box that took the evidence down with it.",
-      xp: 35,
-    },
 
     // ── Analyst Choice: shadow copy deletion benign true positive ────────────────────────────
+    MDF_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "mdf-ac1",
       heading: "Verdict: A Shadow Copy Deletion on a Backup Server",
       scenario:
-        "A detection rule fired on vssadmin.exe deleting a shadow copy on FS-BACKUP-02: the exact process execution pattern this room just taught you to treat as a strong ransomware precursor (T1490). Review the event below before deciding.",
+        "A detection rule fired on vssadmin.exe deleting a shadow copy on FS-BACKUP-02: the exact process execution pattern this room just taught you to treat as a strong ransomware precursor (T1490). You found the change record that covers it in the previous task. Review the event below with that record in mind before deciding.",
       event: shadowCopyEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "Every technical detail here matches the T1490 pattern from Reading 5: vssadmin.exe deleting a shadow copy is exactly the process-creation signature that indicator is built on, which is why context, not the process name alone, determines the verdict. it_verify_result is confirmed: change ticket CHG-40217 documents this as the nightly Veeam retention job, the parent process is VeeamAgentSvc.exe (the documented backup agent, not explorer.exe or a script host), the executing account is the dedicated svc-veeam-backup service account rather than an interactive user, the command line targets a specific volume with /oldest (a retention operation, not /all which is what ransomware operators typically use to wipe every restore point at once), and the timing (04:00, a routine maintenance window) matches the scheduled job. That makes this a benign true positive: the detection fired correctly on a real shadow-copy deletion, and change ticket CHG-40217 is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening one of the most valuable ransomware-precursor rules; at most, add a narrow, owned exclusion for this exact scoped retention command.",
+        "Every technical detail here matches the T1490 pattern from Reading 5: vssadmin.exe deleting a shadow copy is exactly the process-creation signature that indicator is built on, which is why context, not the process name alone, determines the verdict. The change calendar holds CHG-40217 for this host's nightly Veeam retention job (and CHG-40209, the same job, is for FS-BACKUP-01, so it would not have covered this), the parent process is VeeamAgentSvc.exe (the documented backup agent, not explorer.exe or a script host), the executing account is the dedicated svc-veeam-backup service account rather than an interactive user, the command line targets a specific volume with /oldest (a retention operation, not /all which is what ransomware operators typically use to wipe every restore point at once), and the timing (04:00, a routine maintenance window) matches the scheduled job. That makes this a benign true positive: the detection fired correctly on a real shadow-copy deletion, and change ticket CHG-40217 is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite weakening one of the most valuable ransomware-precursor rules; at most, add a narrow, owned exclusion for this exact scoped retention command.",
       fp_trap:
-        "Reading 5 taught you that shadow-copy deletion is one of the highest-confidence indicators of active ransomware, and it's tempting to escalate the process name and command on sight. But the same mechanism (vssadmin delete shadows) is also exactly how legitimate backup retention policies prune old restore points on a schedule. The differentiators that separate this case from a genuine T1490 finding are the verified change ticket, the known backup-agent parent process, the dedicated service account (not an interactive or unusual account), and the scoped command (/for=D: /oldest, a single volume's oldest copy, not /all, which wipes everything at once and is what ransomware precursors typically use). Escalating purely on 'vssadmin deleted a shadow copy' without checking any of that context burns analyst time on routine backup hygiene.",
+        "Reading 5 taught you that shadow-copy deletion is one of the highest-confidence indicators of active ransomware, and it's tempting to escalate the process name and command on sight. But the same mechanism (vssadmin delete shadows) is also exactly how legitimate backup retention policies prune old restore points on a schedule. The differentiators that separate this case from a genuine T1490 finding are the change record you matched on host, work and window, the known backup-agent parent process, the dedicated service account (not an interactive or unusual account), and the scoped command (/for=D: /oldest, a single volume's oldest copy, not /all, which wipes everything at once and is what ransomware precursors typically use). Escalating purely on 'vssadmin deleted a shadow copy' without checking any of that context burns analyst time on routine backup hygiene.",
       xp: 35,
     },
 

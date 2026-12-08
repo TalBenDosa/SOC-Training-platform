@@ -19,7 +19,10 @@
  */
 
 import type { Room } from "@/data/rooms";
+import { LOGANAT_CHANGE_CHECK } from "@/lib/missions/rooms/g1ChangeChecks";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { LOGANAT_NORMALIZE } from "@/lib/missions/rooms/logEntryAnatomy";
+import { IDBASICS_BURSTS, IDBASICS_CONTAIN } from "@/lib/missions/rooms/identityBasics";
 
 // =============================================================================
 // ROOM 1: log-entry-anatomy
@@ -66,9 +69,6 @@ const fortigateIpsEvent: TelemetryEvent = {
   hostname: "SRV-DB07.meridian.local",
   description:
     "FortiGate's IPS engine logged this signature match on traffic to the DMZ segment.",
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Change ticket CHG-91004 confirms this falls inside the monthly authorized vulnerability-scan window (02:00-04:00), run by the internal Qualys scanner at 10.20.1.50 against the DMZ subnet.",
   raw: {
     date: "2026-03-02",
     time: "02:10:04",
@@ -113,7 +113,7 @@ const logEntryAnatomyRoom: Room = {
   difficulty: "beginner",
   category: "Log Analysis",
   estimatedMinutes: 45,
-  xp: 205,
+  xp: 220,
   icon: "🔎",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -254,22 +254,6 @@ const logEntryAnatomyRoom: Room = {
       },
     },
     // ----- Matching ------------------------------------------------------------
-    {
-      type: "matching",
-      id: "loganat-m1",
-      heading: "Match Each Sample to Its Log Format",
-      instructions: "Match each short log sample to the description of the format it is written in.",
-      pairs: [
-        { id: "syslog", left: "<38>Jun 24 14:32:11 web-02 sshd[2210]: Accepted password for m.ross", right: "A short fixed prefix, then a sentence the process wrote itself" },
-        { id: "kv", left: "srcip=10.10.4.55 dstport=443 action=deny policyid=12", right: "Every fact carries its own short label, in plain readable text" },
-        { id: "json", left: "{\"winlog\":{\"event_data\":{\"TargetUserName\":\"admin\"}}}", right: "Objects inside objects, where a dotted field name is a path" },
-        { id: "csv", left: "#Fields: date time c-ip sc-status (first line), then 2026-06-24 14:32:11 203.0.113.55 200", right: "Plain values whose meaning depends on their column position" },
-        { id: "cef", left: "CEF:0|Fortinet|FortiGate|7.0|0000000013|Traffic Deny|5|src=10.10.4.55 dst=203.0.113.55", right: "A shape a SIEM vendor defined so one parser works across products" },
-      ],
-      explanation:
-        "Each sample carries a distinct, recognizable shape: syslog's priority-code-plus-free-text, key=value's field=value pairs, JSON's nested braces and dotted paths, CSV/W3C's header-defines-the-columns rule, and CEF's fixed pipe-delimited header in front of key=value extensions. Recognizing the shape is the first step to knowing where to look for the five-question fields inside it.",
-      xp: 30,
-    },
     // ----- Reading 5: CSV/W3C and CEF/LEEF --------------------------------------
     {
       type: "reading",
@@ -298,23 +282,6 @@ const logEntryAnatomyRoom: Room = {
       },
     },
     // ----- Ordering ------------------------------------------------------------
-    {
-      type: "ordering",
-      id: "loganat-o1",
-      heading: "Order the Repeatable Method for Reading an Unfamiliar Log",
-      instructions: "You are handed a log format you have never seen before, from a product you don't know. Put these steps in the order Reading 1 recommends.",
-      items: [
-        { id: "step-ts", text: "Find the timestamp: establish when this happened" },
-        { id: "step-who", text: "Find the identity field, who or what triggered it" },
-        { id: "step-what", text: "Find the action/event-type field: what happened" },
-        { id: "step-outcome", text: "Find the outcome field: did it succeed, fail, or get blocked" },
-        { id: "step-extra", text: "Only then look up any additional fields the specific question actually requires" },
-      ],
-      correct_order: ["step-ts", "step-who", "step-what", "step-outcome", "step-extra"],
-      explanation:
-        "This is the five-question method from Reading 1, applied in the order that gets you oriented fastest: timestamp and identity ground you in when and who, action and outcome tell you what happened and how it ended, and only after those four are answered do you go hunting for whatever extra fields your specific investigative question needs, chasing details before you have the basic shape wastes time and invites misreads.",
-      xp: 25,
-    },
     // ----- Reading 6: normalisation ----------------------------------------------
     {
       type: "reading",
@@ -324,7 +291,8 @@ const logEntryAnatomyRoom: Room = {
         `Here is the same fact: a source IP address of 10.10.4.55, as it might appear, completely unedited, in five different real products: srcip in a Fortinet log, source.ip in an Elastic Common Schema-normalized event, id.orig_h in Zeek network monitoring records, c-ip in an older-style IIS log, and IPAddress in a Microsoft Entra ID sign-in log.\n\n` +
         `**Why this happens.** Every vendor designed their own logging schema independently, often years apart, often before any industry-wide convention existed. Nobody sat down and agreed on one name for "the IP address a connection came from" across the entire security industry. Each product just picked something that made sense to its own engineers at the time.\n\n` +
         `**Why this matters to you.** If you had to write five completely different search queries, one per vendor's field name, every time you wanted to check whether a single suspicious IP address touched anything anywhere in your environment, correlation across log sources would be nearly impossible at any real scale. This is exactly the problem a SIEM's normalization layer solves: it maps every vendor's own field name onto one common schema field, so a single query for source.ip: 10.10.4.55 can search across your firewall, your web server, your identity provider, and your network sensor all at once, regardless of what each one originally called that field.\n\n` +
-        `**What this means practically.** When you open raw logs, as this room has done throughout, you will see the vendor's own native field names, because that is literally what the product emits. When you search inside a SIEM, you are almost always querying the normalized names instead. Knowing both matters: you need the normalized name to write a cross-source query, and you need the native name to correctly read a raw log sample, a vendor's documentation, or a support ticket that quotes the product's own field directly.`,
+        `**What this means practically.** When you open raw logs, as this room has done throughout, you will see the vendor's own native field names, because that is literally what the product emits. When you search inside a SIEM, you are almost always querying the normalized names instead. Knowing both matters: you need the normalized name to write a cross-source query, and you need the native name to correctly read a raw log sample, a vendor's documentation, or a support ticket that quotes the product's own field directly.\n\n` +
+        `**Building the normalized row yourself.** Before a timeline can line up, every record becomes one row with the same columns: time in UTC, source, user, action and outcome. Time is where most mistakes happen. A classic BSD syslog line carries no year and no time zone, so you must know the clock of the host that wrote it. A FortiGate line gives date and time in the device's local time with a tz field (tz="-0400" means four hours behind UTC), and its eventtime field counts nanoseconds since 1970 in UTC. Windows stores every event time in UTC, which is why SystemTime ends in Z. Zeek writes ts as epoch seconds or, if configured, as ISO 8601 in UTC. And when a record has no user at all, as a firewall or network sensor record often does, the row says "not in this log": that is a fact about the source, and it tells you to join on the address instead.`,
       diagram:
         "flowchart LR\n" +
         "  A[\"Fortinet FortiGate: srcip = 10.10.4.55\"] --> N[\"Normalized SIEM field: source.ip = 10.10.4.55\"]\n" +
@@ -335,23 +303,8 @@ const logEntryAnatomyRoom: Room = {
         "  N --> Q[\"One query now works across every source: source.ip: 10.10.4.55\"]\n",
       diagramCaption: "Five vendors, one fact, one normalized field",
     },
+    LOGANAT_NORMALIZE,
     // ----- Question 3 ------------------------------------------------------------
-    {
-      type: "question",
-      id: "loganat-q3",
-      question:
-        "A SIEM correlation rule needs to check whether the same IP address appears in both your firewall logs (which use srcip) and your identity provider's sign-in logs (which use IPAddress). What makes this possible without writing two separate field names into the rule?",
-      options: [
-        "Both products must export logs in one vendor-neutral format such as CEF at the source before the SIEM can correlate them",
-        "The SIEM's normalization layer maps srcip and IPAddress onto a common schema field such as source.ip, so one condition matches both",
-        "The SIEM matches on the raw IP value regardless of which field holds it, so field names play no part in correlation",
-        "The identity provider must be configured to log the address in a field named srcip, since correlation needs exact name matches at the source",
-      ],
-      answer: 1,
-      explanation:
-        "This is exactly the normalization concept from Reading 6: the SIEM maps each vendor's native field name onto one shared schema field behind the scenes, so an analyst can write one condition that matches the fact regardless of which product logged it. Nothing needs to be renamed at the source product, and both log types genuinely do carry IP fields: they're just spelled differently.",
-      xp: 15,
-    },
     // ----- Reading 7: severity is a vendor opinion --------------------------------
     {
       type: "reading",
@@ -377,18 +330,19 @@ const logEntryAnatomyRoom: Room = {
       },
     },
     // ----- Analyst choice (benign true positive) -----------------------------------------
+    LOGANAT_CHANGE_CHECK,
     {
       type: "analyst_choice",
       id: "loganat-ac1",
       heading: "Verdict: A 'Critical' IPS Signature Against the DMZ",
       scenario:
-        "A detection dashboard escalates any FortiGate IPS event with severity=critical for immediate review. Review the event below alongside the change-ticket note attached to it.",
+        "A detection dashboard escalates any FortiGate IPS event with severity=critical for immediate review. Review the event below together with the change record you matched in the previous task.",
       event: fortigateIpsEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The signature genuinely matched: attack=SQL.Injection.Generic and action=detected are real, factual fields, not fabricated. But severity=critical is the vendor's static rating for this signature family, not an assessment of this specific occurrence's actual risk. The source, 10.20.1.50, is the organization's own authorized vulnerability scanner, running inside its documented monthly scan window, confirmed by a change ticket. Severity tells you how the vendor classified the pattern in general; it does not tell you whether this particular event is a real attack: that only comes from checking the context underneath it, exactly as Reading 7 taught. Here that context makes it a benign true positive: the signature fired correctly on real SQL injection payloads, sent by an authorized scanner inside its change-ticketed window. Close it citing that ticket; it is not a false positive, because the signature did not misfire, and calling it one would invite tuning out a signature that works.",
+        "The signature genuinely matched: attack=SQL.Injection.Generic and action=detected are real, factual fields, not fabricated. But severity=critical is the vendor's static rating for this signature family, not an assessment of this specific occurrence's actual risk. The source, 10.20.1.50, is the organization's own authorized vulnerability scanner, running inside tonight's monthly scan window, CHG-91004 in the change calendar (last month's CHG-90871 would not have covered it). Severity tells you how the vendor classified the pattern in general; it does not tell you whether this particular event is a real attack: that only comes from checking the context underneath it, exactly as Reading 7 taught. Here that context makes it a benign true positive: the signature fired correctly on real SQL injection payloads, sent by an authorized scanner inside its change-ticketed window. Close it citing that ticket; it is not a false positive, because the signature did not misfire, and calling it one would invite tuning out a signature that works.",
       fp_trap:
-        "severity=critical paired with attack=SQL.Injection.Generic against a host named SRV-DB07 naturally reads as an active attack against a database server, and a student trained to escalate every 'critical' would fire this straight to incident response. But severity in a vendor log describes the signature's default classification, not the specific event's real-world risk. That only comes from context: is the source authorized, is this a known scan window, does IT verification confirm it. Skipping the source and context check and escalating on severity alone is exactly the over-alerting trap Reading 7 warns about.",
+        "severity=critical paired with attack=SQL.Injection.Generic against a host named SRV-DB07 naturally reads as an active attack against a database server, and a student trained to escalate every 'critical' would fire this straight to incident response. But severity in a vendor log describes the signature's default classification, not the specific event's real-world risk. That only comes from context: is the source authorized, is this a known scan window, does a change record for tonight cover it. Skipping the source and context check and escalating on severity alone is exactly the over-alerting trap Reading 7 warns about.",
       xp: 25,
     },
     // ----- Reading 8: absence of evidence -------------------------------------------
@@ -463,15 +417,6 @@ const logEntryAnatomyRoom: Room = {
       ],
     },
     // ----- Flag ------------------------------------------------------------------------
-    {
-      type: "flag",
-      id: "loganat-f1",
-      prompt:
-        "In the log_analysis task, what TCP destination port did the Zeek connection record use? Enter the number only.",
-      answer: "3389",
-      hint: "Destination, not source: which side answered the connection?",
-      xp: 15,
-    },
   ],
 };
 
@@ -535,7 +480,7 @@ const identityBasicsRoom: Room = {
   difficulty: "beginner",
   category: "Identity",
   estimatedMinutes: 45,
-  xp: 205,
+  xp: 190,
   icon: "🔐",
   prerequisites: ["intro-cybersecurity"],
   tasks: [
@@ -578,22 +523,6 @@ const identityBasicsRoom: Room = {
         `**Why this matters for the rest of the room.** Every attack covered from here on targets one specific factor, or targets the gap between two of them. Knowing which category a given credential belongs to is what lets you reason about what stealing it actually gets an attacker, which is exactly Reading 3's subject.`,
     },
     // ----- Question 1 ------------------------------------------------------------
-    {
-      type: "question",
-      id: "idbasics-q1",
-      question:
-        "An application requires a password to log in, and then a second screen asking the user to answer their mother's maiden name before granting access. Does this qualify as multi-factor authentication?",
-      options: [
-        "Yes: two separate prompts were required, so access depended on two independent authentication steps",
-        "No: both are 'something you know', so this is two steps of a single factor",
-        "Yes: a security question is a recovery factor, which counts as a second factor when enforced at login",
-        "No: MFA requires the second step to be a one-time code from SMS or an authenticator app",
-      ],
-      answer: 1,
-      explanation:
-        "Both a password and a security-question answer fall into the 'something you know' category, so this is two steps of the same single factor, not multi-factor authentication: exactly the trap Reading 2 described. Requiring two prompts, or putting them on separate screens, doesn't change which category each one belongs to, and MFA doesn't require any specific technology like a smartphone app. It requires crossing into a second category of proof.",
-      xp: 15,
-    },
     // ----- Reading 3: credentials ---------------------------------------------------
     {
       type: "reading",
@@ -622,22 +551,6 @@ const identityBasicsRoom: Room = {
       },
     },
     // ----- Matching --------------------------------------------------------------------
-    {
-      type: "matching",
-      id: "idbasics-m1",
-      heading: "Match Each Stolen Credential to What the Attacker Gains",
-      instructions: "Match each stolen credential type to what it actually gives an attacker.",
-      pairs: [
-        { id: "password", left: "Attacker steals the plaintext password", right: "Full account takeover wherever that secret is accepted, so it must be changed everywhere it was reused" },
-        { id: "hash", left: "Attacker steals the password HASH (not the password itself)", right: "In older protocols such as NTLM, direct sign-in as the user with nothing to crack first" },
-        { id: "token", left: "Attacker steals a session token/cookie after MFA already succeeded", right: "Instant entry as the logged-in user, no second factor asked, and a reset alone will not end it" },
-        { id: "apikey", left: "Attacker steals a long-lived API key issued to a service account", right: "Scripted access with whatever rights were granted, and no person likely to notice the theft" },
-        { id: "cert", left: "Attacker steals a client certificate together with its private key (for example a .pfx file)", right: "Sign-in as the named holder on any system that trusts the issuer, using the matching private key" },
-      ],
-      explanation:
-        "Each of these follows directly from Reading 3's core point: a credential is anything the system accepts as proof of identity, and what an attacker gains depends entirely on which form they stole and how that specific protocol validates it, a hash, a token, a key, and a certificate each behave differently once stolen, even though all four are 'just' credentials in the broad sense.",
-      xp: 30,
-    },
     // ----- Reading 4: sessions and tokens ------------------------------------------------
     {
       type: "reading",
@@ -701,23 +614,8 @@ const identityBasicsRoom: Room = {
         "  end\n",
       diagramCaption: "Containment order: block sign-in first, reset and revoke back-to-back, review, and hand the account back last",
     },
+    IDBASICS_CONTAIN,
     // ----- Ordering ----------------------------------------------------------------------
-    {
-      type: "ordering",
-      id: "idbasics-o1",
-      heading: "Order the Correct Containment Steps for a Compromised Account",
-      instructions: "An account is confirmed compromised, and the attacker may hold an active session. Put the response steps in the correct order.",
-      items: [
-        { id: "revoke", text: "Block sign-in for the account (disable it) so no new sign-in or token refresh can succeed" },
-        { id: "reset", text: "Reset the compromised account's password and revoke all its active sessions and tokens, back-to-back" },
-        { id: "review", text: "Review what the session accessed, and whether the attacker created anything new (a forwarding rule, a new device, a new app permission)" },
-        { id: "confirm", text: "Re-enable the account and confirm with the user that it is fully back under their sole control" },
-      ],
-      correct_order: ["revoke", "reset", "review", "confirm"],
-      explanation:
-        "This is the order from Reading 5: blocking sign-in first means neither the password nor a refresh token can get the attacker new access while you work; resetting the password and revoking sessions back-to-back then kills the attacker's existing token and makes the old password useless, with no gap in between; reviewing what happened during the compromise catches anything the attacker planted or accessed while inside; and re-enabling the account with the user's confirmation closes the loop. Resetting or revoking on an account that is still enabled leaves a window: a live stolen token, or a fresh sign-in with a known password.",
-      xp: 25,
-    },
     // ----- Reading 6: MFA proves/doesn't -------------------------------------------------
     {
       type: "reading",
@@ -782,22 +680,6 @@ const identityBasicsRoom: Room = {
         `**Why service accounts specifically draw attacker attention.** They are frequently over-privileged relative to what the specific task actually requires, because it's easier to grant broad access once than to scope it precisely and revisit it later. Their passwords are rotated far less often than a human's, sometimes because rotating them risks breaking whatever automated process depends on them, and nobody wants to be the one who breaks production. And they are very often explicitly exempted from MFA enforcement, because MFA assumes an interactive human is present to approve a prompt: an unattended nightly job has nobody to tap "approve." Put those three properties together (broad access, a password that rarely changes, and no second factor standing in the way) and a compromised service account is frequently a more valuable and less-defended target than the human admin account sitting right next to it.`,
     },
     // ----- Question 3 ---------------------------------------------------------------------
-    {
-      type: "question",
-      id: "idbasics-q3",
-      question:
-        "Why do attackers who gain an initial foothold frequently pivot toward compromising a service account rather than continuing to target user accounts?",
-      options: [
-        "Service accounts usually hold standard-user permissions, so attackers favor them to blend in with ordinary user traffic",
-        "Service accounts are often over-privileged, rarely rotated, and frequently exempt from MFA because no human can approve a prompt",
-        "Service accounts cannot authenticate over the network, so compromising one mainly helps with local persistence on a single host",
-        "Service accounts generate no authentication events when used non-interactively, so attackers pivot to them to avoid leaving logs",
-      ],
-      answer: 1,
-      explanation:
-        "This is the combination from Reading 7: broad, rarely-scoped-down access, infrequent password rotation, and frequent MFA exemption together make service accounts an efficient target once an attacker has a foothold. They are frequently over-privileged rather than limited to standard-user rights. They authenticate over the network constantly (that is their whole purpose, a backup job reaching a file share every night) so they are not a local-only foothold. And their logons do generate authentication events like any other account's; the attraction is that those events receive less scrutiny, not that they are missing.",
-      xp: 15,
-    },
     // ----- Reading 8: reading an auth log --------------------------------------------------
     {
       type: "reading",
@@ -876,16 +758,8 @@ const identityBasicsRoom: Room = {
         },
       ],
     },
+    IDBASICS_BURSTS,
     // ----- Flag ------------------------------------------------------------------------------
-    {
-      type: "flag",
-      id: "idbasics-f1",
-      prompt:
-        "Besides containing b.osei's account, you want to block the address behind the guessing at the perimeter and search for other accounts it tried. Using the 4624 record in the log analysis task, enter that address exactly.",
-      answer: "203.0.113.47",
-      hint: "Reading 8 lists the 4624 field that records where a logon attempt came from.",
-      xp: 15,
-    },
   ],
 };
 

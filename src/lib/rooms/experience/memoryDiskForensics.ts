@@ -66,7 +66,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       topic: "Live acquisition · what only memory holds · hashing and custody on a running host",
       tagline: "Touch it once, and write it down",
       building: "lab",
-      taskIds: ["mdf-r1", "mdf-r2", "mdf-q1", "mdf-r3", "mdf-q2"],
+      taskIds: ["mdf-r1", "mdf-r2", "mdf-r3", "mdf-q2"],
     },
     {
       id: "timelines",
@@ -82,7 +82,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       topic: "Cleared logs · timestomping · shadow copy deletion · where each erasure gets recorded",
       tagline: "An empty log is a timestamp",
       building: "vault",
-      taskIds: ["mdf-r5", "mdf-m1", "mdf-q3"],
+      taskIds: ["mdf-r5", "mdf-m2"],
     },
     {
       id: "plug",
@@ -90,7 +90,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       topic: "Preserving evidence against stopping damage · deciding factors · escalation",
       tagline: "Every containment costs something",
       building: "emergency",
-      taskIds: ["mdf-r6", "mdf-o1"],
+      taskIds: ["mdf-r6", "mdf-m3"],
     },
     {
       id: "shadow",
@@ -98,18 +98,16 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
       topic: "Weighing process, account, scope and change records into one verdict",
       tagline: "One more alert before the doors open",
       building: "ticket",
-      taskIds: ["mdf-ac1"],
+      taskIds: ["mdf-chg1", "mdf-ac1"],
       boss: true,
     },
   ],
   personas: {
-    "mdf-q1": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "A case stalled six months in. Tell me where it went wrong." },
     "mdf-q2": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "A colleague has challenged an image. How do you answer?" },
     "mdf-la1": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "Two sets of dates on one record. Read both before you say anything." },
     "mdf-f1": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "The case note needs a number. Work it out from the record." },
-    "mdf-m1": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "Pair these up for the report." },
-    "mdf-q3": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "A colleague has given up on this host. What now?" },
-    "mdf-o1": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "You're mid-triage and the screen has changed. Put your next steps in order." },
+    "mdf-m2": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "A colleague has given up on this host: the log is empty. Show them what the server still remembers." },
+    "mdf-m3": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "The screen just changed. Write me your call, in order, so I can read it to the commander." },
     "mdf-ac1": { name: "Yusra Lindahl", role: "DFIR Analyst", line: "Last alert of the week. Your verdict, with your reasons." },
   },
   briefings: {
@@ -774,7 +772,7 @@ export const MEMORY_DISK_FORENSICS: RoomExperience = {
     ],
 
     // ── Boss warm-up: the decisive signal, on other tools ──
-    "mdf-ac1": [
+    "mdf-chg1": [
       {
         kind: "queue",
         title: "Same Tool, Different Night",

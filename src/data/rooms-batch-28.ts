@@ -16,6 +16,7 @@
  *     (tool severity vs. analyst verdict).
  */
 
+import { EDR_CHANGE_CHECK } from "@/lib/missions/rooms/g1ChangeChecks";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 // ===========================================================================
@@ -123,9 +124,6 @@ const regsvr32DeploymentEvent: TelemetryEvent = {
   user_email: "svc-sccm@nexacorp.com",
   mitre_technique: "T1218.010",
   mitre_tactic: "Stealth",
-  it_verify_result: "confirmed",
-  it_verify_message:
-    "Change ticket CHG0052291 authorizes NexaDeploy's scheduled rollout of ReportViewerCtl.dll during this maintenance window: the module is registered on SRV-DEPLOY-07 first, then pushed to finance-team workstations. svc-sccm is the deployment service account used for all NexaDeploy software pushes.",
   description:
     "Falcon flagged a regsvr32.exe execution on an application deployment server, matching a known System Binary Proxy Execution pattern.",
   process: {
@@ -185,7 +183,7 @@ const edrDetectionInvestigationRoom = {
   difficulty: "advanced" as const,
   category: "Endpoint Security",
   estimatedMinutes: 75,
-  xp: 435,
+  xp: 455,
   icon: "🔎",
   prerequisites: ["endpoint-security-fundamentals", "crowdstrike-falcon"],
   tasks: [
@@ -508,16 +506,17 @@ const edrDetectionInvestigationRoom = {
         "**What comes next.** The analyst_choice task that follows hands you exactly this kind of decision: a technique-based, High-severity detection, plus the surrounding context fields you need to reassess it properly, the same way this reading just walked through.",
     },
     // ── Analyst Choice: TP vs BTP: severity reassessment ─────────────────────
+    EDR_CHANGE_CHECK,
     {
       type: "analyst_choice" as const,
       id: "edr-ac1",
       heading: "Verdict: A High-Severity LOLBin Detection During a Deployment Window",
       scenario:
-        "Falcon fires a High-severity detection on SRV-DEPLOY-07, tagged Tactic: Stealth and Technique: System Binary Proxy Execution, the LOLBin technique family covered earlier in this room. Review the detection before deciding on your verdict.",
+        "Falcon fires a High-severity detection on SRV-DEPLOY-07, tagged Tactic: Stealth and Technique: System Binary Proxy Execution, the LOLBin technique family covered earlier in this room. You matched it to the change calendar in the previous task. Review the detection with that record before deciding on your verdict.",
       event: regsvr32DeploymentEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "crowdstrike.UserName is svc-sccm (crowdstrike.LogonDomain NEXACORP), a known deployment service account, not a human user's account behaving unusually. crowdstrike.CommandLine points at an internal deployment path (C:\\ProgramData\\NexaDeploy\\Modules\\...) rather than a generic Temp or AppData location. crowdstrike.PatternDispositionDescription reads 'Detection, standard detection.', which only tells you the command ran; as in the log analysis task, a disposition says whether the action happened, not whether it was benign, so it neither clears nor condemns this case. What decides it is the IT verification note: change ticket CHG0052291 authorizing exactly this rollout, on this host, during this window. SeverityName 'High' and Tactic 'Stealth' were assigned automatically the instant the regsvr32 pattern matched, Reading 6's exact point, regardless of who ran it or why. The verdict is benign true positive: the detection correctly caught a real regsvr32 proxy execution, and change ticket CHG0052291 is the justification; it is not a false positive, because the rule did its job and calling it a misfire would invite weakening a LOLBin detection that works.",
+        "crowdstrike.UserName is svc-sccm (crowdstrike.LogonDomain NEXACORP), a known deployment service account, not a human user's account behaving unusually. crowdstrike.CommandLine points at an internal deployment path (C:\\ProgramData\\NexaDeploy\\Modules\\...) rather than a generic Temp or AppData location. crowdstrike.PatternDispositionDescription reads 'Detection, standard detection.', which only tells you the command ran; as in the log analysis task, a disposition says whether the action happened, not whether it was benign, so it neither clears nor condemns this case. What decides it is the change record you matched: CHG0052291 authorizes exactly this module, on this host, during this window (the closed pilot CHG0052240 would not have covered it). SeverityName 'High' and Tactic 'Stealth' were assigned automatically the instant the regsvr32 pattern matched, Reading 6's exact point, regardless of who ran it or why. The verdict is benign true positive: the detection correctly caught a real regsvr32 proxy execution, and change ticket CHG0052291 is the justification; it is not a false positive, because the rule did its job and calling it a misfire would invite weakening a LOLBin detection that works.",
       fp_trap:
         "A High-severity System Binary Proxy Execution detection is precisely the kind of alert that gets escalated on reflex, because this room's earlier reading and log analysis task both taught you to take LOLBin patterns and credential-access attempts seriously. But High severity here is the tool's automatic technique-based rating, not a verdict on its own: the service account, the internal (not generic) deployment path and the matching change ticket are the specific fields that separate this case from the log analysis task's genuine credential-access attempt. Escalating every LOLBin detection without checking these fields either buries a SOC in noise on every deployment night, or, just as dangerously, teaches the team to stop reading past the technique name entirely.",
       xp: 35,

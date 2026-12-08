@@ -83,7 +83,7 @@ export const EDR_DETECTION_INVESTIGATION: RoomExperience = {
       topic: "AggregateId · correlated behaviors · severity reassessment · verdicts",
       tagline: "Three tickets, or one story?",
       building: "office",
-      taskIds: ["edr-r5", "edr-q3", "edr-r6", "edr-ac1"],
+      taskIds: ["edr-r5", "edr-q3", "edr-r6", "edr-chg1", "edr-ac1"],
     },
     {
       id: "pivot",
