@@ -42,7 +42,7 @@ export const FIREWALL_NETWORK_SECURITY: RoomExperience = {
       topic: "Packet filter, stateful, NGFW · rules read top to bottom, first match wins",
       tagline: "Ask the firewall which rule a packet would hit",
       building: "control",
-      taskIds: ["fw-r1", "fw-q2"],
+      taskIds: ["fw-r1"],
     },
     {
       id: "zones",
@@ -58,22 +58,21 @@ export const FIREWALL_NETWORK_SECURITY: RoomExperience = {
       topic: "What a DMZ and inter-VLAN rules do when something is already compromised",
       tagline: "Check whether the zones contain a breach",
       building: "vault",
-      taskIds: ["fw-q1", "fw-q3"],
+      taskIds: ["fw-q3"],
     },
     {
       id: "wire",
       label: "Read the Wire",
-      topic: "Firewall log fields · allow is not safe · IDS alerts and scan types",
-      tagline: "Triage firewall logs, then decode a scan alert",
+      topic: "Firewall log fields · allow is not safe · IDS alerts · a least-privilege rule",
+      tagline: "Decode a scan alert, then write the rule a change ticket asks for",
       building: "ticket",
-      taskIds: ["fw-r3", "fw-la1", "fw-f1"],
+      taskIds: ["fw-r3", "fw-la1", "fw-m1"],
       boss: true,
     },
   ],
   personas: {
-    "fw-q1": { name: "Mateo Vidal", role: "Network Security Engineer", line: "Say the portal server in the DMZ falls. What still stands between the attacker and the patient database?" },
-    "fw-q2": { name: "Mateo Vidal", role: "Network Security Engineer", line: "Quick one before you touch the rulebase: stateful versus stateless." },
     "fw-q3": { name: "Mateo Vidal", role: "Network Security Engineer", line: "Ransomware on a workstation, SMB everywhere. How far does it get?" },
+    "fw-m1": { name: "Mateo Vidal", role: "Network Security Engineer", line: "A change request wants any port to a whole VLAN. Write me the rule we should really add." },
   },
   briefings: {
     // ── Reading 1: firewall types and rule order ──

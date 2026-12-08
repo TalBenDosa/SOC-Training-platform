@@ -1,3 +1,8 @@
+import { NET_FUND_SOCKET } from "@/lib/missions/rooms/networkingFundamentals";
+import { NET_PROT_WIRE } from "@/lib/missions/rooms/networkingProtocols";
+import { WIN_FUND_IMPOSTORS } from "@/lib/missions/rooms/windowsFundamentals";
+import { FW_CHANGE_RULE } from "@/lib/missions/rooms/firewallNetworkSecurity";
+
 
 const rooms = [
   // ─────────────────────────────────────────────────────────────────────────────
@@ -11,7 +16,7 @@ const rooms = [
     difficulty: "beginner" as const,
     category: "Network Security" as const,
     estimatedMinutes: 45,
-    xp: 110,
+    xp: 95,
     icon: "🌐",
     prerequisites: [],
     tasks: [
@@ -400,22 +405,6 @@ When you're investigating a security incident, these networking concepts form yo
       },
       {
         type: "question" as const,
-        id: "net-fund-q1",
-        question:
-          "A SOC analyst sees this IP address in a firewall log as the source of an attack: 192.168.45.12. What type of IP address is this?",
-        options: [
-          "A public IP: routable on the internet, so the source is external",
-          "A private IP: RFC 1918 space that does not route on the internet",
-          "A link-local IP: auto-assigned when no DHCP server answered",
-          "A loopback IP: traffic that never leaves the sending host itself",
-        ],
-        answer: 1,
-        explanation:
-          "192.168.45.12 falls within the 192.168.0.0–192.168.255.255 range, which is reserved for private networks. This means the attacker was on the *internal* network, not attacking from the outside. This changes the investigation significantly. It suggests an insider threat or a compromised internal device.",
-        xp: 15,
-      },
-      {
-        type: "question" as const,
         id: "net-fund-q2",
         question:
           "During an incident investigation, you see a workstation making a TCP connection to port 4444 on an external IP. The three-way handshake completed successfully. What does this tell you?",
@@ -428,22 +417,6 @@ When you're investigating a security incident, these networking concepts form yo
         answer: 2,
         explanation:
           "A completed three-way handshake (SYN → SYN-ACK → ACK) means a full TCP connection was established and data could flow in both directions. Port 4444 is commonly used by Metasploit reverse shells. This is a serious finding requiring immediate investigation.",
-        xp: 15,
-      },
-      {
-        type: "question" as const,
-        id: "net-fund-q3",
-        question:
-          "Which OSI layer handles logical addressing and chooses the path that takes data from one LAN to a destination anywhere in the world?",
-        options: [
-          "Layer 2: Data Link",
-          "Layer 3: Network",
-          "Layer 4: Transport",
-          "Layer 7: Application",
-        ],
-        answer: 1,
-        explanation:
-          "Layer 3 (Network layer) handles logical addressing via IP addresses and the routing of packets between different networks. Routers operate at this layer. Layer 2 handles MAC addresses on the same local network, Layer 4 handles TCP/UDP ports, and Layer 7 handles application protocols.",
         xp: 15,
       },
       {
@@ -540,15 +513,7 @@ When you're investigating a security incident, these networking concepts form yo
           },
         ],
       },
-      {
-        type: "flag" as const,
-        id: "net-fund-f1",
-        prompt:
-          "Looking at the firewall log above: the suspicious connection from CORP-WS-0047. What is the exact destination port number that the connection was made to? Enter the port number only.",
-        answer: "4444",
-        hint: "FortiGate names the destination port field dstport.",
-        xp: 25,
-      },
+      NET_FUND_SOCKET,
     ],
   },
 
@@ -778,38 +743,6 @@ ICMP is often allowed through firewalls for diagnostic purposes, which attackers
         },
       },
       {
-        type: "question" as const,
-        id: "net-prot-q2",
-        question:
-          "A SOC analyst sees 847 authentication failure events from external IP 198.51.100.61 against port 3389 on a corporate server over 2 minutes, followed by 1 authentication success. What should the analyst find out first?",
-        options: [
-          "Whether a user has an old saved password that keeps retrying",
-          "Whether the same IP also tried port 22, to see if it is SSH too",
-          "Which account succeeded, and what that session did on the server",
-          "Nothing more: block the IP, since the attack has now finished",
-        ],
-        answer: 2,
-        explanation:
-          "847 failures in 2 minutes from one external IP is automated guessing, and the success at the end means it worked: treat it as an incident. The first thing to learn is which account was compromised and what the attacker did with the session, so you can reset the credential and scope the damage. A user's saved password would retry from their own device, not hundreds of times a minute from an external IP. Checking port 22 is a side question that does not change what you must do here. Blocking the IP and stopping ignores that someone already logged in.",
-        xp: 20,
-      },
-      {
-        type: "question" as const,
-        id: "net-prot-q3",
-        question:
-          "The WannaCry ransomware infected 200,000 computers in 150 countries in 2017. Which protocol vulnerability did it exploit to spread automatically across networks?",
-        options: [
-          "HTTP on port 80: it exploited unpatched IIS web servers",
-          "LDAP on port 389: it abused domain controller queries to spread",
-          "SMB on port 445: it used the EternalBlue exploit (MS17-010)",
-          "RDP on port 3389: it used the BlueKeep exploit (CVE-2019-0708)",
-        ],
-        answer: 2,
-        explanation:
-          "WannaCry used EternalBlue (CVE-2017-0144, also known as MS17-010), a critical vulnerability in Windows SMBv1 on port 445. The exploit was originally developed by the NSA and later leaked by a hacking group called Shadow Brokers. EternalBlue allowed unauthenticated remote code execution, meaning the ransomware could spread machine-to-machine automatically without any user interaction. Microsoft had released a patch (MS17-010) two months earlier, but unpatched systems were devastated.",
-        xp: 15,
-      },
-      {
         type: "reading" as const,
         id: "net-prot-r3",
         heading: "Protocol Security: Which Protocols Are Dangerous and Why",
@@ -965,15 +898,7 @@ These questions form the foundation of network-based threat investigation.`,
           },
         ],
       },
-      {
-        type: "flag" as const,
-        id: "net-prot-f1",
-        prompt:
-          "You want a per-host rule that would have caught CORP-WS-0112 an hour earlier: alert when one host gets a large number of a particular DNS response code in a few minutes. Based on this event and the hourly counts, which response code should the rule count? Enter its name as DNS logs show it.",
-        answer: "NXDOMAIN",
-        hint: "Think about what a resolver answers when malware asks for hundreds of generated names that nobody ever registered.",
-        xp: 25,
-      },
+      NET_PROT_WIRE,
     ],
   },
 
@@ -1072,7 +997,9 @@ Rules are evaluated **top to bottom** and the first matching rule wins. A typica
 3. DENY TCP from any to 10.0.1.50 port 22 (block SSH to web server)
 4. DENY all from any to any (default deny everything else)
 
-The order matters. Rule 3 sits above Rule 4 and explicitly denies SSH; without Rule 3, SSH would still be caught by Rule 4's default deny, but the explicit rule documents intent and can be logged separately.`,
+The order matters. Rule 3 sits above Rule 4 and explicitly denies SSH; without Rule 3, SSH would still be caught by Rule 4's default deny, but the explicit rule documents intent and can be logged separately.
+
+**Least privilege: what a new rule should allow.** When someone asks for a new rule, allow only what the business needs: the narrowest source (the team's subnet, not "any"), the one destination host (not its whole subnet), and only the service the application uses (HTTPS, not "all ports"). NIST SP 800-41 calls this a default-deny policy with narrow exceptions. Then check the position: an allow rule placed below a broader deny that matches the same traffic is never read. "Open everything now and tighten it later" is how wide rules stay forever.`,
         checkpoint: {
           question: "Using the reading's example rule set, an internet host tries to connect to 10.0.1.50 on TCP port 22. Which rule decides what happens?",
           options: [
@@ -1084,22 +1011,6 @@ The order matters. Rule 3 sits above Rule 4 and explicitly denies SSH; without R
           answer: 1,
           explanation: "Rules are read top to bottom and the first match wins. Rules 1 and 2 only match port 443, so they are skipped; Rule 3 (deny any to 10.0.1.50 port 22) is the first match and decides. Rule 4 would only apply if nothing above it matched. Rule 2 allows port 443, not every port on the server. And matching more than one rule is normal: the first match is used, not treated as a conflict.",
         },
-      },
-      {
-        type: "question" as const,
-        id: "fw-q2",
-        question:
-          "What is the key difference between a stateful and a stateless (packet filtering) firewall?",
-        options: [
-          "Stateful firewalls read packet contents; stateless ones check only ports",
-          "Stateless firewalls keep a connection table; stateful ones do not",
-          "Stateful firewalls track connections; stateless ones judge each packet alone",
-          "Stateful firewalls filter by user identity; stateless ones filter by IP",
-        ],
-        answer: 2,
-        explanation:
-          "A stateful firewall keeps a connection state table, so it knows whether a packet belongs to a connection it has seen opened; a stateless packet filter judges every packet on its own headers, which is why a crafted fake “reply” can slip past it. Reading packet contents is deep packet inspection, an NGFW feature, not what “stateful” means. The connection table belongs to the stateful firewall, not the stateless one. Rules by user identity are another NGFW feature.",
-        xp: 15,
       },
       {
         type: "reading" as const,
@@ -1194,22 +1105,6 @@ WAFs sit in front of web applications, either inline (blocking mode) or out-of-b
           answer: 1,
           explanation: "A SPAN port or TAP sends the sensor a copy of the traffic, so the sensor sits outside the traffic path: it can detect and alert (an IDS) but cannot stop the original packets. To block, a sensor must be inline, which is what makes it an IPS. Seeing the same packets is not enough to block them, and fresh signatures improve detection, not the ability to block. A SPAN-fed IDS does analyze and alert in real time.",
         },
-      },
-      {
-        type: "question" as const,
-        id: "fw-q1",
-        question:
-          "A web server in your company's DMZ was compromised by an attacker. Because of proper DMZ architecture, what does the attacker still need to do to reach the internal corporate database?",
-        options: [
-          "Nothing more: servers in the DMZ are trusted members of the internal network",
-          "Get past the external firewall again, since that is the one guarding the database",
-          "Get past a second firewall that separates the DMZ from the internal network",
-          "Wait for a legitimate user to log in to the web server before moving further",
-        ],
-        answer: 2,
-        explanation:
-          "A DMZ sits between two firewalls. The compromised web server is past the external firewall already, but an internal firewall stands between the DMZ and the database, so the attacker must get past it or find something it allows. DMZ servers are deliberately NOT treated as internal. The external firewall only controls internet ↔ DMZ traffic; it is not what guards the database. Waiting for a user to log in is not a requirement: the barrier is the internal firewall, not anyone's session.",
-        xp: 15,
       },
       {
         type: "question" as const,
@@ -1372,15 +1267,7 @@ A **proxy server** acts as an intermediary between clients and servers. Two type
           },
         ],
       },
-      {
-        type: "flag" as const,
-        id: "fw-f1",
-        prompt:
-          "In the port scan event above: an IPS would have stopped this traffic, while an IDS only reports it. Which value shows what this sensor did with the scan? Enter it exactly as logged.",
-        answer: "allowed",
-        hint: "Look in the alert block for the field that records what the sensor did with the traffic.",
-        xp: 25,
-      },
+      FW_CHANGE_RULE,
     ],
   },
 
@@ -1395,7 +1282,7 @@ A **proxy server** acts as an intermediary between clients and servers. Two type
     difficulty: "beginner" as const,
     category: "Endpoint Security" as const,
     estimatedMinutes: 45,
-    xp: 110,
+    xp: 115,
     icon: "🪟",
     prerequisites: ["networking-fundamentals"],
     tasks: [
@@ -1703,38 +1590,7 @@ Every modern Windows system includes **Windows Defender Antivirus** (now called 
 
 For SOC analysts: Windows Defender generates security event logs (Event ID 1116 = malware detected, 1117 = action taken). These feed into SIEM solutions and should be monitored. Attackers frequently attempt to disable Defender before deploying ransomware.`,
       },
-      {
-        type: "question" as const,
-        id: "win-fund-q1",
-        question:
-          "A SOC analyst notices that lsass.exe is running from C:\\Users\\jdoe\\AppData\\Local\\Temp\\lsass.exe instead of C:\\Windows\\System32\\lsass.exe. What does this most likely indicate?",
-        options: [
-          "A Windows Update staging copy: update installers briefly unpack system binaries into user Temp folders",
-          "A masquerading binary: the genuine lsass.exe only ever runs from C:\\Windows\\System32\\",
-          "A per-user instance: Windows starts a separate lsass.exe from each logged-on user's profile",
-          "A Credential Guard helper: it runs an isolated lsass.exe copy from a user-writable path",
-        ],
-        answer: 1,
-        explanation:
-          "The real lsass.exe (Local Security Authority Subsystem Service) always runs from C:\\Windows\\System32\\lsass.exe, always runs as SYSTEM, and there should only be one instance. Finding lsass.exe anywhere else (especially in user-writable directories like %APPDATA% or %TEMP%) is a major red flag indicating malware attempting to blend in with legitimate processes. This is called 'process masquerading.' Attackers target lsass.exe specifically because it stores credential data in memory, making it the target of credential-dumping tools like Mimikatz.",
-        xp: 15,
-      },
-      {
-        type: "question" as const,
-        id: "win-fund-q3",
-        question:
-          "A SOC analyst is investigating a Windows server. They notice a service called 'WindowsSecurityHelper' running from C:\\ProgramData\\wsh\\svchost.exe. What is suspicious about this?",
-        options: [
-          "The name 'WindowsSecurityHelper' isn't a real built-in Windows service, and an invented Microsoft-sounding service name is by itself proof of malware, whatever path its binary happens to run from",
-          "Genuine svchost.exe only ever runs from C:\\Windows\\System32\\, so a file named svchost.exe executing from C:\\ProgramData\\ is masquerading: a trusted name sitting in an untrusted location",
-          "A real svchost.exe hosts several services at once, so one running a single service proves this process has been hollowed out and its in-memory code replaced by the attacker",
-          "C:\\ProgramData\\ is meant only for application configuration data and Windows blocks executables from launching there, so this service could only have started by first disabling that protection",
-        ],
-        answer: 1,
-        explanation:
-          "This is process masquerading: malware naming itself 'svchost.exe' to blend in with the dozens of legitimate svchost.exe processes that Windows runs. The key tell is the path: legitimate svchost.exe ALWAYS runs from C:\\Windows\\System32\\svchost.exe. Any svchost.exe running from another location (C:\\ProgramData\\, C:\\Temp\\, C:\\Users\\, etc.) is almost certainly malware. This is why analysts must always check both the process name AND the full path. Additionally, C:\\ProgramData\\ is world-writable on default Windows installations, making it an attacker favorite for dropping malware.",
-        xp: 15,
-      },
+      WIN_FUND_IMPOSTORS,
       {
         type: "reading" as const,
         id: "win-fund-r4",

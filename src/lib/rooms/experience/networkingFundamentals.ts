@@ -61,36 +61,31 @@ export const NETWORKING_FUNDAMENTALS: RoomExperience = {
     {
       id: "checkpoint",
       label: "Signal Check",
-      topic: "Private IPs · completed handshakes · OSI layers, in real cases",
-      tagline: "Three quick calls from the floor. Answer them the way you would on shift",
+      topic: "A completed handshake, in a real case",
+      tagline: "One quick call from the floor. Answer it the way you would on shift",
       building: "ticket",
-      taskIds: ["net-fund-q1", "net-fund-q2", "net-fund-q3"],
+      taskIds: ["net-fund-q2"],
     },
     {
       id: "alert",
       label: "The 02:47 Connection",
       topic: "Reading a firewall connection log field by field",
-      tagline: "The alert is on your screen. Work it, then pull the one value the ticket needs",
+      tagline: "The alert is on your screen. Work it, then follow it to the program on the host",
       building: "vault",
-      taskIds: ["net-fund-la1", "net-fund-f1"],
+      taskIds: ["net-fund-la1", "net-fund-m1"],
       boss: true,
     },
   ],
   personas: {
-    "net-fund-q1": {
-      name: "Ravi Menon",
-      role: "Network Security Lead",
-      line: "The firewall named this address as the source. Before anyone chases it, tell me where it lives.",
-    },
     "net-fund-q2": {
       name: "Ravi Menon",
       role: "Network Security Lead",
       line: "A workstation, an external host, a finished handshake. Tell me what that means for us.",
     },
-    "net-fund-q3": {
-      name: "Lena Ortiz",
-      role: "Junior Analyst",
-      line: "Settle an argument for me. Which layer is this?",
+    "net-fund-m1": {
+      name: "Ravi Menon",
+      role: "Network Security Lead",
+      line: "The firewall saw the session. Only the host knows which program made it. Go and find it.",
     },
   },
   briefings: {
