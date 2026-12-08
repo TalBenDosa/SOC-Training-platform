@@ -79,7 +79,7 @@ const encodedScheduledTaskEvent: TelemetryEvent = {
     "A detection rule that flags any -EncodedCommand or -enc usage fired for this scheduled PowerShell run on WKS-IT03, launched by the Task Scheduler service at 02:10 local time.",
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change ticket CHG-51820 confirms this scheduled task deploys Meridian IT's monthly disk-cleanup and temp-file purge script to workstations via SCCM; the script is Base64-encoded to survive quoting of its embedded multi-line logic, per IT's standard packaging process.",
+    "Change ticket CHG-51820 confirms this scheduled task, created by IT's standard packaging process, runs Meridian IT's monthly disk-cleanup and temp-file purge script on workstations; the script is Base64-encoded to survive quoting of its embedded multi-line logic, per IT's standard packaging process.",
   raw: {
     "winlog.event_id": 1,
     "winlog.provider_name": "Microsoft-Windows-Sysmon",
@@ -88,7 +88,7 @@ const encodedScheduledTaskEvent: TelemetryEvent = {
       "powershell.exe -NoProfile -WindowStyle Hidden -EncodedCommand RwBlAHQALQBDAGgAaQBsAGQASQB0AGUAbQAgACIAJABlAG4AdgA6AFMAeQBzAHQAZQBtAFIAbwBvAHQAXABUAGUAbQBwACIAIAAtAFIAZQBjAHUAcgBzAGUAIAAtAEYAbwByAGMAZQAgAC0ARQByAHIAbwByAEEAYwB0AGkAbwBuACAAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAgAHwAIABXAGgAZQByAGUALQBPAGIAagBlAGMAdAAgAHsAIAAkAF8ALgBMAGEAcwB0AFcAcgBpAHQAZQBUAGkAbQBlACAALQBsAHQAIAAoAEcAZQB0AC0ARABhAHQAZQApAC4AQQBkAGQARABhAHkAcwAoAC0AMwAwACkAIAB9ACAAfAAgAFIAZQBtAG8AdgBlAC0ASQB0AGUAbQAgAC0AUgBlAGMAdQByAHMAZQAgAC0ARgBvAHIAYwBlACAALQBFAHIAcgBvAHIAQQBjAHQAaQBvAG4AIABTAGkAbABlAG4AdABsAHkAQwBvAG4AdABpAG4AdQBlADsAIABjAGwAZQBhAG4AbQBnAHIALgBlAHgAZQAgAC8AcwBhAGcAZQByAHUAbgA6ADEA",
     "winlog.event_data.ParentImage": "C:\\Windows\\System32\\svchost.exe",
     "winlog.event_data.ParentCommandLine": "svchost.exe -k netsvcs -p -s Schedule",
-    "winlog.event_data.IntegrityLevel": "Medium",
+    "winlog.event_data.IntegrityLevel": "High",
     "winlog.event_data.User": "MERIDIAN\\svc_maint",
     "winlog.event_data.CurrentDirectory": "C:\\Windows\\System32\\",
   },
@@ -120,22 +120,22 @@ const encodingRoom: Room = {
         `An attacker running "powershell -enc <blob>" is not hiding anything from a determined analyst: that blob decodes in one click, with no key, no password, no cracking involved. It defeats a specific, narrower kind of defense: a detection rule that just looks for suspicious *text* in a command line. Meanwhile, a company that says user passwords are "encrypted in our database" is very often wrong in a way that matters: they are almost always hashed, and the difference changes what a breach actually exposes. Both of those sentences will make complete sense to you by the end of this room, and the diagram below is the picture to hold onto while you read the rest of it: two of these operations have a return arrow, and one is a dead end by design.`,
       diagram:
         "flowchart LR\n" +
-        "  subgraph ENC[\"Encoding (Base64 / hex / URL) -- reversible, no key\"]\n" +
+        "  subgraph ENC[\"Encoding (Base64 / hex / URL): reversible, no key\"]\n" +
         "    A1[Plaintext] -->|encode| A2[Encoded text]\n" +
         "    A2 -->|decode| A1\n" +
         "  end\n" +
-        "  subgraph CRY[\"Encryption (AES / RSA) -- reversible, needs a key\"]\n" +
+        "  subgraph CRY[\"Encryption (AES / RSA): reversible, needs a key\"]\n" +
         "    B1[Plaintext] -->|encrypt with key| B2[Ciphertext]\n" +
         "    B2 -->|decrypt with key| B1\n" +
         "  end\n" +
-        "  subgraph HSH[\"Hashing (SHA-256) -- one-way, no key\"]\n" +
+        "  subgraph HSH[\"Hashing (SHA-256): one-way, no key\"]\n" +
         "    C1[Any-length input] -->|hash| C2[Fixed-length digest]\n" +
-        "    C2 --> C3[No function reverses this -- dead end]\n" +
+        "    C2 --> C3[No function reverses this, dead end]\n" +
         "  end",
-      diagramCaption: "Three operations -- only two of them come back",
+      diagramCaption: "Three operations: only two of them come back",
       checkpoint: {
         question:
-          "Which of the three operations (encoding, encryption, hashing) is not reversible at all, by anyone, under any circumstance -- not even with a key?",
+          "Which of the three operations (encoding, encryption, hashing) is not reversible at all, by anyone, under any circumstance, not even with a key?",
         options: ["Encoding", "Encryption", "Hashing", "All three are reversible with the right tool"],
         answer: 2,
         explanation:
@@ -148,7 +148,7 @@ const encodingRoom: Room = {
       heading: "Encoding: Base64, Hex, and URL-Encoding, Not Security",
       content:
         `Encoding exists to solve one narrow problem: some system in the path only accepts a limited set of characters, but you need to send it data (binary bytes, a password with punctuation, a script full of quotes) that doesn't fit that limit. Encoding maps your data onto a safe character set using a fixed, public rule. It never tries to hide anything, and reversing it requires nothing but the same public rule everyone already knows.\n\n` +
-        `**Base64** takes raw bytes and represents them using only 64 printable characters: A-Z, a-z, 0-9, plus + and /, with = used for padding at the end when the input length isn't a clean multiple of 3 bytes. You can recognize it on sight: that specific character set, and a total length that's always a multiple of 4. It's everywhere, email attachments, API tokens, data embedded in URLs or JSON, and command-line arguments that need to survive a shell's quoting rules intact.\n\n` +
+        `**Base64** takes raw bytes and represents them using only 64 printable characters: A-Z, a-z, 0-9, plus + and /, with = used for padding at the end when the input length isn't a clean multiple of 3 bytes. You can recognize it on sight: that specific character set, and a total length that's always a multiple of 4 (when padded; URL-safe forms such as JWTs drop the =). It's everywhere, email attachments, API tokens, data embedded in URLs or JSON, and command-line arguments that need to survive a shell's quoting rules intact.\n\n` +
         `**Hex encoding** represents each byte as two characters from 0-9 and a-f (e.g. a byte value of 255 becomes "ff"). You'll meet it constantly in hashes (a SHA-256 hash is 64 hex characters), MAC addresses, and IPv6 addresses. **URL encoding** (percent-encoding) replaces characters a URL can't safely carry (a space becomes %20, an ampersand inside a parameter becomes %26) so a browser or web server doesn't misread part of your data as part of the URL's own structure.\n\n` +
         `**Why attackers actually use it, and it isn't to defeat cryptography**\n\n` +
         `You will see "powershell.exe -EncodedCommand <base64 blob>" (often shortened to -enc) constantly in this platform's scenarios. PowerShell's -EncodedCommand flag exists as a legitimate feature: it lets a script with awkward characters (quotes, pipes, newlines) travel safely as a single command-line argument without the shell mangling it. Attackers reuse that legitimate feature for two real, practical reasons. First, it survives being passed through layers of shells and schedulers that would otherwise break a script full of quotes and special characters. Second (and this is the one that matters to you as an analyst) it defeats naive, plaintext string-matching detection rules. A rule looking for the literal text "DownloadString" or a known malicious domain name will never match, because those strings only exist in decoded form; encoded, they're an unrecognizable jumble of A-Z/a-z/0-9/+/=. The blob is not hidden from you as an analyst (you can decode it in one click) it's hidden from a rule that never gets the chance to look at the decoded version at all.\n\n` +
@@ -159,11 +159,11 @@ const encodingRoom: Room = {
         "RECOGNIZING BASE64 ON SIGHT\n" +
         "=======================================================\n" +
         "Character set: A-Z a-z 0-9 + /       (= for padding, at the end only)\n" +
-        "Length:        always a multiple of 4\n" +
+        "Length:        a multiple of 4 (when padded)\n" +
         "\n" +
         "SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA=\n" +
-        "-- starts \"SQBFAFgA...\" -- this exact opening is worth recognizing:\n" +
-        "   it decodes (as UTF-16LE) to \"IEX (\" -- PowerShell's Invoke-Expression\n" +
+        "^ starts \"SQBFAFgA...\", an opening worth recognizing:\n" +
+        "   it decodes (as UTF-16LE) to \"IEX (\", PowerShell's Invoke-Expression\n" +
         "\n" +
         "WHY -enc DEFEATS A NAIVE STRING-MATCH RULE\n" +
         "=======================================================\n" +
@@ -171,9 +171,9 @@ const encodingRoom: Room = {
         "Plaintext command:    ...Net.WebClient).DownloadString(...)   <- MATCHES\n" +
         "Encoded command:       powershell -enc RABvAHcAbgBsAG8AYQBkAFMA...\n" +
         "                                        ^ the literal text \"DownloadString\"\n" +
-        "                                          never appears anywhere -- NO MATCH\n" +
+        "                                          never appears anywhere: NO MATCH\n" +
         "=======================================================\n" +
-        "No key. No password. No cracking. Decode it and you see everything --\n" +
+        "No key. No password. No cracking. Decode it and you see everything:\n" +
         "the rule just never got the chance to look at the decoded version.",
       checkpoint: {
         question:
@@ -186,7 +186,7 @@ const encodingRoom: Room = {
         ],
         answer: 2,
         explanation:
-          "The reading states -EncodedCommand specifically expects UTF-16LE text, Base64-encoded -- which is why decoding one by hand shows what looks like a null byte after every readable character.",
+          "The reading states -EncodedCommand specifically expects UTF-16LE text, Base64-encoded, which is why decoding one by hand shows what looks like a null byte after every readable character.",
       },
     },
     {
@@ -245,7 +245,7 @@ const encodingRoom: Room = {
         options: ["16", "32", "64", "It varies with input size"],
         answer: 2,
         explanation:
-          "SHA-256 always produces exactly 256 bits, rendered as 64 hexadecimal characters, whether the input was one byte or an entire disk image -- that fixed length is what the reading calls a feature, not a limitation.",
+          "SHA-256 always produces exactly 256 bits, rendered as 64 hexadecimal characters, whether the input was one byte or an entire disk image. That fixed length is what the reading calls a feature, not a limitation.",
       },
     },
     {
@@ -291,7 +291,7 @@ const encodingRoom: Room = {
         `Everything in the last two readings exists to support four concrete jobs you'll do with hashes on a real shift.\n\n` +
         `**1. File identity and IOC (Indicator of Compromise) matching.** Instead of sending an entire suspicious file to a threat intelligence service (slow, bandwidth-heavy, and a privacy or confidentiality problem if the file contains sensitive company data), you send its hash. The hash travels; the file itself never has to leave your network. If that exact 64-character string is already known and cataloged as malicious somewhere in the world, you get a match back instantly, with nothing about your file's actual contents ever exposed to a third party.\n\n` +
         `**2. Integrity verification.** When you download a large file, the vendor often publishes its expected hash alongside it. You hash your downloaded copy and compare; a mismatch means the file was corrupted or tampered with in transit. Forensics uses this same idea at a higher stakes level: when an investigator acquires a disk image, they hash it immediately (the acquisition hash). Every time that evidence is later accessed or presented, it gets re-hashed and compared to the original. If the two ever disagree, the integrity of the evidence itself is now in question. This is exactly why "chain of custody" in digital forensics leans so heavily on hashing.\n\n` +
-        `**3. Password storage, and why salting exists.** A well-built system never stores your actual password; it stores a hash of it. When you log in, the server hashes what you typed and compares that to the stored hash, if they match, you're in, and the server still never had to keep your actual password anywhere. This means a stolen password database does not hand an attacker your plaintext passwords directly; they'd have to crack each hash by guessing. But there's a catch: if two users independently pick the identical password, and the server just hashes the plain password with nothing else, both users end up with the identical stored hash, visibly revealing that they share a password, and letting an attacker who cracks one password get both for free, or worse, use pre-computed "rainbow tables" (huge pre-built lookup tables mapping common passwords to their hashes) to crack enormous numbers of accounts almost instantly. The fix is a salt: a random, unique value generated per user and combined with the password before hashing. Now two identical passwords produce two completely different stored hashes (the avalanche effect from Reading 4 in action), and pre-computed rainbow tables become useless, because the attacker would need a separate table for every possible salt.\n\n` +
+        `**3. Password storage, and why salting exists.** A well-built system never stores your actual password; it stores a hash of it. When you log in, the server hashes what you typed and compares that to the stored hash, if they match, you're in, and the server still never had to keep your actual password anywhere. This means a stolen password database does not hand an attacker your plaintext passwords directly; they'd have to crack each hash by guessing. But there's a catch: if two users independently pick the identical password, and the server just hashes the plain password with nothing else, both users end up with the identical stored hash, visibly revealing that they share a password, and letting an attacker who cracks one password get both for free, or worse, use pre-computed "rainbow tables" (huge pre-built lookup tables mapping common passwords to their hashes) to crack enormous numbers of accounts almost instantly. The fix is a salt: a random, unique value generated per user and combined with the password before hashing. Now two identical passwords produce two completely different stored hashes (the avalanche effect from Reading 4 in action), and pre-computed rainbow tables become useless, because the attacker would need a separate table for every possible salt. Salting is not enough on its own: fast hashes like SHA-256 can still be guessed billions of times per second on GPUs, so real systems use deliberately slow password hashes such as bcrypt, scrypt, Argon2 or PBKDF2.\n\n` +
         `**4. Deduplication and known-good filtering.** Investigators routinely deal with enormous volumes of files on a compromised host. Reference sets like NIST's NSRL (National Software Reference Library) catalog the hashes of millions of known, legitimate operating-system and application files. Hash every file on the disk, filter out everything matching the known-good set, and you can spend your limited time looking at the much smaller pile of files nobody has already vouched for, instead of manually eyeballing every DLL Windows ships with by default.`,
       diagram:
         "sequenceDiagram\n" +
@@ -300,12 +300,12 @@ const encodingRoom: Room = {
         "  U->>S: Register with password \"Sunshine1!\"\n" +
         "  S->>S: Generate a fresh, random salt unique to this user\n" +
         "  S->>S: Compute hash(password + salt)\n" +
-        "  S->>S: Store [salt, hash] -- the plaintext password is discarded, never stored\n" +
+        "  S->>S: Store [salt, hash], the plaintext password is discarded, never stored\n" +
         "  Note over S: A second user who also picks \"Sunshine1!\" gets a different salt,<br/>so a completely different stored hash\n" +
         "  U->>S: Later: log in with \"Sunshine1!\"\n" +
         "  S->>S: Recompute hash(entered password + stored salt)\n" +
         "  S-->>U: New hash matches stored hash -> access granted",
-      diagramCaption: "Password storage with salting -- the plaintext never touches the database",
+      diagramCaption: "Password storage with salting: the plaintext never touches the database",
       checkpoint: {
         question:
           "What does a salt actually solve in password storage, per Reading 5?",
@@ -317,7 +317,7 @@ const encodingRoom: Room = {
         ],
         answer: 1,
         explanation:
-          "A salt is a random, unique-per-user value combined with the password before hashing, so identical passwords produce different stored hashes and pre-computed rainbow tables become useless -- it doesn't make hashing reversible or replace it with encryption.",
+          "A salt is a random, unique-per-user value combined with the password before hashing, so identical passwords produce different stored hashes and pre-computed rainbow tables become useless. It doesn't make hashing reversible or replace it with encryption.",
       },
     },
     {
@@ -427,7 +427,7 @@ const encodingRoom: Room = {
         `Encryption is the one operation of the three actually designed to keep information confidential. It transforms plaintext into ciphertext using an algorithm and a key, such that recovering the plaintext requires that same key (or, for one entire category of encryption, a mathematically related one). There are two fundamentally different approaches, and almost every secure system you'll investigate uses both together, for a very practical reason.\n\n` +
         `**Symmetric encryption: one shared key, fast.** Both parties use the exact same secret key to encrypt and decrypt. AES (Advanced Encryption Standard) is the algorithm you'll see everywhere. It's fast enough to encrypt large volumes of data in real time, which is exactly what you want once a connection is actually flowing data. Its weakness is pure logistics: both sides need the identical key before they can talk securely, and if that key ever has to travel over the same untrusted network the parties are trying to protect, you've undermined the whole scheme before it started.\n\n` +
         `**Asymmetric encryption: a keypair, slower, but solves key distribution.** Instead of one shared secret, each party has a mathematically linked keypair: a public key, freely shared with anyone, and a private key, kept secret and never transmitted. Data encrypted with the public key can only be decrypted with the matching private key. RSA and ECC (Elliptic Curve Cryptography) are the algorithms you'll see. This elegantly solves the key-distribution problem (the public key doesn't need to be protected at all) but the underlying math is computationally far more expensive, making it impractical for encrypting large volumes of data continuously.\n\n` +
-        `**Why TLS (Transport Layer Security: what makes a connection "https") uses both.** A web browser connecting to a server has never met that server before and has no shared secret with it. So the connection starts with asymmetric encryption purely to solve one problem: safely agreeing on a brand-new, temporary symmetric key without ever sending that key in the clear. Once both sides hold that shared symmetric key, the connection switches entirely to fast symmetric encryption (AES) for the actual data: every page load, every request, every response. This hybrid design gets the best of both: asymmetric encryption's ability to establish trust between strangers, and symmetric encryption's speed for the bulk of the traffic that follows.`,
+        `**Why TLS (Transport Layer Security: what makes a connection "https") uses both.** A web browser connecting to a server has never met that server before and has no shared secret with it. So the connection starts with asymmetric cryptography for two jobs: the server proves its identity with its certificate and a signature, and both sides run an ephemeral key exchange (ECDHE) that lets them compute the same brand-new symmetric key without ever sending it. Once both sides hold that shared symmetric key, the connection switches entirely to fast symmetric encryption (AES) for the actual data: every page load, every request, every response. This hybrid design gets the best of both: asymmetric cryptography's ability to establish trust between strangers, and symmetric encryption's speed for the bulk of the traffic that follows.`,
       diagram:
         "sequenceDiagram\n" +
         "  participant C as Client (browser)\n" +
@@ -441,16 +441,16 @@ const encodingRoom: Room = {
       diagramCaption: "Why TLS uses both: asymmetric to agree a key, symmetric for the actual data",
       checkpoint: {
         question:
-          "Why does TLS start with asymmetric encryption and then switch to symmetric encryption for the actual data?",
+          "Why does TLS start with asymmetric cryptography and then switch to symmetric encryption for the actual data?",
         options: [
           "Asymmetric encryption is used only because it is faster for bulk data",
-          "Asymmetric encryption solves key distribution between strangers, then the connection switches to fast symmetric encryption for the bulk traffic that follows",
+          "Asymmetric cryptography solves key agreement between strangers, then the connection switches to fast symmetric encryption for the bulk traffic that follows",
           "Symmetric encryption is used first to establish trust, then asymmetric encryption takes over for speed",
           "TLS uses only asymmetric encryption throughout the entire connection",
         ],
         answer: 1,
         explanation:
-          "Asymmetric encryption (RSA/ECC) is computationally expensive but solves the problem of agreeing a secret with a stranger; once a shared symmetric key is established, the connection switches to fast AES for all the actual data that follows.",
+          "Asymmetric cryptography (an ECDHE key exchange, plus a certificate signature that proves the server's identity) is computationally expensive but solves the problem of agreeing a secret with a stranger; once a shared symmetric key is established, the connection switches to fast AES for all the actual data that follows.",
       },
     },
     {
@@ -460,7 +460,7 @@ const encodingRoom: Room = {
       content:
         `A common beginner assumption is that encrypted traffic is a total black box to an analyst unless it's decrypted first (via TLS inspection, an intercepting proxy that most enterprises deploy specifically to regain that visibility). That's not actually true, and knowing exactly what's still visible without decryption is what makes an entire category of detection, beacon and command-and-control detection, possible at all.\n\n` +
         `**What is visible in plaintext, even inside an encrypted connection:**\n\n` +
-        `The SNI (Server Name Indication) field, sent as part of the TLS handshake before encryption is established, tells the server which hostname the client is trying to reach, and it travels unencrypted, in the clear, so any network monitoring tool can log exactly which domain a client connected to, encrypted session or not. Under TLS 1.2, the server's certificate presented during the handshake is also unencrypted and shows the domain(s) it's valid for, its issuer, and its validity dates; under TLS 1.3 (now most traffic) the Certificate message is encrypted, so passive monitoring no longer sees it. And when the client uses Encrypted Client Hello (ECH), even the SNI is hidden, then you are left with the destination IP, the fingerprints and the traffic pattern. A JA3 (client-side) or JA3S (server-side) fingerprint, a hash of specific characteristics of how a TLS client or server negotiates the handshake (which cipher suites it offers, in what order, and other parameters), can flag when a particular piece of malware's TLS library behaves distinctly differently from a normal browser, even without reading a single byte of the actual conversation. And regardless of encryption, an analyst can always observe connection metadata: timing (how often does this host talk to this destination, and how regularly), and byte volumes (small, near-identical request and response sizes repeating at fixed intervals is a classic beacon signature, a compromised host "checking in" with its command-and-control server on a schedule).\n\n` +
+        `The SNI (Server Name Indication) field, sent as part of the TLS handshake before encryption is established, tells the server which hostname the client is trying to reach, and it travels unencrypted, in the clear, so any network monitoring tool can log exactly which domain a client connected to, encrypted session or not. Under TLS 1.2, the server's certificate presented during the handshake is also unencrypted and shows the domain(s) it's valid for, its issuer, and its validity dates; under TLS 1.3 (now most traffic) the Certificate message is encrypted, so passive monitoring no longer sees it. And when the client uses Encrypted Client Hello (ECH), even the SNI is hidden, then you are left with the destination IP, the fingerprints and the traffic pattern. A JA3 (client-side) or JA3S (server-side) fingerprint, a hash of specific characteristics of how a TLS client or server negotiates the handshake (which cipher suites it offers, in what order, and other parameters), can flag when a particular piece of malware's TLS library behaves distinctly differently from a normal browser, even without reading a single byte of the actual conversation. JA4 is a newer fingerprint family that replaces JA3 and stays stable when browsers shuffle their extension order. And regardless of encryption, an analyst can always observe connection metadata: timing (how often does this host talk to this destination, and how regularly), and byte volumes (small, near-identical request and response sizes repeating at fixed intervals is a classic beacon signature, a compromised host "checking in" with its command-and-control server on a schedule).\n\n` +
         `**What genuinely stays hidden without decryption:** the actual application data: the HTTP request path and parameters, headers, cookies, the response body, any credentials submitted through the encrypted channel. TLS protects the entire payload, not just part of it; there's no partial-encryption exception for headers versus body.\n\n` +
         `**Why this matters for your day-to-day work:** you do not need to break encryption to build a reasonable initial hypothesis that a host is beaconing to a C2 (command-and-control) server. A workstation making small, byte-identical HTTPS requests to an unfamiliar domain every 60 seconds, with an SNI that doesn't resolve to any business relationship you recognize, and a JA3 fingerprint that doesn't match any known legitimate application on that host, is a strong finding built entirely out of metadata, before any TLS inspection or decryption ever enters the picture.`,
     },
@@ -511,12 +511,10 @@ const crowdstrikeSkewEvent: TelemetryEvent = {
     event_simpleName: "ProcessRollup2",
     ContextTimeStamp: 1781218034.187,
     aid: "6d4429bdd05e2d4423c91ec3fccc6499",
-    ComputerName: "WKS-FIN22",
     UserName: "r.desai",
     FileName: "powershell.exe",
     CommandLine: "powershell.exe -Command Get-Process",
     ParentBaseFileName: "explorer.exe",
-    LocalAddressIP4: "10.40.2.18",
   },
 };
 
@@ -567,8 +565,8 @@ const timelineRoom: Room = {
       content:
         `Every log line you'll ever open has a timestamp, and it will not always be in the same format. Being able to instantly recognize which format you're looking at, without having to guess, is a basic, constant skill, not a one-time thing to memorize and forget.\n\n` +
         `**ISO 8601** is the format most modern SIEMs display by default: 2026-06-11T22:47:14Z. Reading it left to right: year-month-day, a literal "T" separating the date from the time, then hours:minutes:seconds, and finally a timezone indicator. That trailing "Z" stands for "Zulu time," military shorthand for UTC (Coordinated Universal Time: the global time standard with no offset applied, sometimes still casually called GMT). If you instead see a numeric offset like +05:30 or -04:00 at the end, that's telling you the timestamp is already expressed in a specific local zone relative to UTC, not UTC itself: a genuinely different piece of information than a "Z."\n\n` +
-        `**Unix epoch time** counts seconds (or, increasingly, milliseconds) elapsed since January 1, 1970, 00:00:00 UTC: a single, unbroken integer with no separators at all, like 1781218034. You can tell seconds from milliseconds by digit count alone: a current epoch-in-seconds value has 10 digits, while the same instant in milliseconds has 13 (three extra digits for the sub-second precision). Mixing these up is a common, entirely avoidable error, treating a millisecond value as if it were seconds lands you on a date roughly 31,000 years in the future.\n\n` +
-        `**Windows FILETIME** is what you'll encounter inside some low-level Windows artifacts and forensic tooling: a 64-bit number counting 100-nanosecond intervals since January 1, 1601 (not 1970), which is why it looks nothing like an epoch value. It's an 17-to-18-digit integer, dramatically larger than any Unix timestamp you'll see for a current date.\n\n` +
+        `**Unix epoch time** counts seconds (or, increasingly, milliseconds) elapsed since January 1, 1970, 00:00:00 UTC: a single, unbroken integer with no separators at all, like 1781218034. You can tell seconds from milliseconds by digit count alone: a current epoch-in-seconds value has 10 digits, while the same instant in milliseconds has 13 (three extra digits for the sub-second precision). Mixing these up is a common, entirely avoidable error, treating a millisecond value as if it were seconds lands you on a date more than 50,000 years in the future.\n\n` +
+        `**Windows FILETIME** is what you'll encounter inside some low-level Windows artifacts and forensic tooling: a 64-bit number counting 100-nanosecond intervals since January 1, 1601 (not 1970), which is why it looks nothing like an epoch value. It's a 17-to-18-digit integer, dramatically larger than any Unix timestamp you'll see for a current date.\n\n` +
         `**Syslog's classic format** (still common on network devices, Linux systems, and older appliances) looks like "Jun 11 22:47:14" and, notably, carries no year at all. That's a real, practical gap: the format simply predates any expectation that a log file would need to be read years after it was written. When you're working from an old archive or a device whose logs were exported without their ingestion metadata, the year has to be inferred from context: the file's own modification date, surrounding log entries with fuller timestamps, or ingestion records, never simply assumed to be "this year."\n\n` +
         `All four of these can describe the exact same instant. The diagram below shows one moment, expressed three different ways, to make that point visually before the next reading covers the single most important habit for working with any of them.`,
       diagram:
@@ -578,7 +576,7 @@ const timelineRoom: Room = {
         "  T --> EPOCH[\"Unix epoch (seconds): 1781218034\"]\n" +
         "  T --> SYSLOG[\"Syslog (no year): Jun 11 22:47:14\"]\n" +
         "  ISO -.->|\"Z = UTC, zero offset\"| N1[\"Timezone stated explicitly\"]\n" +
-        "  EPOCH -.->|\"seconds since 1970-01-01 UTC\"| N2[\"No timezone field at all -- UTC by convention\"]\n" +
+        "  EPOCH -.->|\"seconds since 1970-01-01 UTC\"| N2[\"No timezone field at all: UTC by convention\"]\n" +
         "  SYSLOG -.->|\"year is not in the line\"| N3[\"Ambiguous without outside context\"]",
       diagramCaption: "One moment, three formats you'll meet in the same investigation",
       checkpoint: {
@@ -603,8 +601,8 @@ const timelineRoom: Room = {
       diagram:
         "flowchart LR\n" +
         "  D[\"Device clock (local timezone)\"] --> L[\"Raw log line\"]\n" +
-        "  L --> ING[\"SIEM ingest -- normalizes and stores in UTC\"]\n" +
-        "  ING --> CON[\"Analyst's console -- renders in THEIR OWN browser timezone\"]\n" +
+        "  L --> ING[\"SIEM ingest: normalizes and stores in UTC\"]\n" +
+        "  ING --> CON[\"Analyst's console: renders in THEIR OWN browser timezone\"]\n" +
         "  CON -.->|\"same stored instant, different displayed text\"| CON2[\"Two analysts in two timezones see two different clock times for the identical event\"]",
       diagramCaption: "Why the raw log and your screen can legitimately disagree",
     },
@@ -644,18 +642,18 @@ const timelineRoom: Room = {
         `**Why "A happened before B" needs real care across sources.** If a Domain Controller logs a logon at 13:58:47 UTC and a firewall, three minutes fast, logs an outbound connection from that same host at 14:02:10 by its own clock, the connection did not actually happen 3 minutes and 23 seconds after the logon; once you correct for the firewall's known 3-minute skew, it's closer to 23 seconds after. Ordering events strictly by their raw, uncorrected timestamps across multiple sources, without ever checking each source's clock health, is exactly how an analyst gets a sequence of events backward, sometimes badly enough to draw the wrong conclusion about what caused what.`,
       diagram:
         "flowchart TB\n" +
-        "  subgraph BEFORE[\"Before normalization -- each source's own uncorrected clock\"]\n" +
+        "  subgraph BEFORE[\"Before normalization: each source's own uncorrected clock\"]\n" +
         "    FW1[\"Firewall: 14:02:10 (clock running ~3 min fast)\"]\n" +
         "    DC1[\"Domain Controller: 13:58:47 (accurately synced)\"]\n" +
         "    EDR1[\"EDR agent: 13:57:02 (clock running ~2 min slow)\"]\n" +
         "  end\n" +
         "  subgraph AFTER[\"After normalizing to UTC and correcting for known skew\"]\n" +
-        "    DC2[\"13:58:47 UTC -- logon\"]\n" +
-        "    EDR2[\"13:59:02 UTC -- process launch\"]\n" +
-        "    FW2[\"13:59:10 UTC -- outbound connection\"]\n" +
+        "    DC2[\"13:58:47 UTC: logon\"]\n" +
+        "    EDR2[\"13:59:02 UTC: process launch\"]\n" +
+        "    FW2[\"13:59:10 UTC: outbound connection\"]\n" +
         "  end\n" +
         "  BEFORE -.->|\"check NTP sync status, correct for skew\"| AFTER",
-      diagramCaption: "Same three events -- wrong order until clock skew is accounted for",
+      diagramCaption: "Same three events: wrong order until clock skew is accounted for",
       checkpoint: {
         question: "A firewall turns out to be three minutes fast. Per Reading 3, what normally keeps a device from drifting like this?",
         options: [
@@ -682,7 +680,7 @@ const timelineRoom: Room = {
         `**The full order.** For a multi-source timeline, work in this sequence: collect the events from every source, confirm each source's clock sync, convert everything to one timezone and apply any skew corrections, sort by the corrected time, scan the result for suspicious gaps, and only then write the story and work out dwell time.`,
       diagram:
         "flowchart LR\n" +
-        "  A[\"First compromise (initial access)\"] -->|\"dwell time -- the gap a SOC is judged on\"| B[\"First detection (alert fires)\"]\n" +
+        "  A[\"First compromise (initial access)\"] -->|\"dwell time: the gap a SOC is judged on\"| B[\"First detection (alert fires)\"]\n" +
         "  B -->|\"response time\"| C[\"Containment\"]",
       diagramCaption: "Dwell time: the gap between compromise and detection",
     },
@@ -770,7 +768,7 @@ const timelineRoom: Room = {
         options: ["4624", "1102", "4768", "4104"],
         answer: 1,
         explanation:
-          "Clearing the Windows Security event log generates event ID 1102 -- a well-known, specific artifact that is itself a meaningful data point often indicating something was deliberately hidden.",
+          "Clearing the Windows Security event log generates event ID 1102, a well-known, specific artifact that is itself a meaningful data point often indicating something was deliberately hidden.",
       },
     },
     {
