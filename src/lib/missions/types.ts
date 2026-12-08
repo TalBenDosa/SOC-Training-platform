@@ -206,6 +206,8 @@ export interface ReportStep {
   kind: "report";
   id: string;
   prompt: string;
+  /** Artifacts shown beside the slots. */
+  artifactIds?: string[];
   slots: {
     id: string;
     label: string;

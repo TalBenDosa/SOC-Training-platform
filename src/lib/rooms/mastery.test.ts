@@ -7,7 +7,7 @@ import { ROOM_PASS_THRESHOLD, retryXp, taskMaxXp } from "./xp";
 import { roomPassScore, taskPassCredit, type GradedAttempt } from "./mastery";
 import { mergeRoomEntry, roomScoreXp } from "./progressMerge";
 
-const room = ROOMS.find(r => r.id === "encoding-encryption-hashing")!;
+const room = ROOMS.find(r => r.id === "siem-fundamentals")!;
 const graded = room.tasks.filter(t => taskMaxXp(t) > 0);
 const att = (task_id: string, correct: boolean, xp: number, question_index: number | null = null): GradedAttempt =>
   ({ task_id, correct, xp_awarded: xp, question_index });

@@ -38,7 +38,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Foundations",
     "estimatedMinutes": 40,
-    "xp": 175,
+    "xp": 210,
     "icon": "🛡️",
     "prerequisites": [],
     "tasks": [
@@ -89,9 +89,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "intro-cyber-q4",
-        "type": "question",
-        "xp": 15
+        "id": "intro-cyber-ticket",
+        "type": "mission",
+        "xp": 50
       }
     ]
   },
@@ -102,7 +102,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "SOC Operations",
     "estimatedMinutes": 38,
-    "xp": 150,
+    "xp": 165,
     "icon": "🏢",
     "prerequisites": [
       "intro-cybersecurity"
@@ -114,24 +114,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "soc-struct-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "soc-struct-r2",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "soc-struct-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "soc-struct-q3",
         "type": "question",
         "xp": 25
+      },
+      {
+        "id": "soc-struct-handover",
+        "type": "mission",
+        "xp": 70
       },
       {
         "id": "soc-struct-r3",
@@ -142,11 +137,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "soc-struct-m1",
         "type": "matching",
         "xp": 25
-      },
-      {
-        "id": "soc-struct-q4",
-        "type": "question",
-        "xp": 15
       },
       {
         "id": "soc-struct-la1",
@@ -163,7 +153,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Threat Detection",
     "estimatedMinutes": 42,
-    "xp": 160,
+    "xp": 165,
     "icon": "⛓️",
     "prerequisites": [
       "intro-cybersecurity",
@@ -186,11 +176,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "ckc-q3",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "ckc-r3",
         "type": "reading",
         "xp": 0
@@ -207,14 +192,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1071.001"
       },
       {
-        "id": "ckc-o1",
-        "type": "ordering",
-        "xp": 30
-      },
-      {
-        "id": "ckc-q4",
-        "type": "question",
-        "xp": 15
+        "id": "ckc-evidence",
+        "type": "mission",
+        "xp": 75
       }
     ]
   },
@@ -225,7 +205,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Threat Intelligence",
     "estimatedMinutes": 45,
-    "xp": 185,
+    "xp": 170,
     "icon": "🎯",
     "prerequisites": [
       "intro-cybersecurity",
@@ -244,11 +224,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "mitre-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "mitre-q2",
         "type": "question",
         "xp": 20
@@ -259,19 +234,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "mitre-q3",
-        "type": "question",
-        "xp": 25
+        "id": "mitre-coverage",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "mitre-la1",
         "type": "log_analysis",
         "xp": 70
-      },
-      {
-        "id": "mitre-m1",
-        "type": "matching",
-        "xp": 30
       },
       {
         "id": "mitre-q4",
@@ -287,7 +257,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Network Security",
     "estimatedMinutes": 45,
-    "xp": 110,
+    "xp": 95,
     "icon": "🌐",
     "prerequisites": [],
     "tasks": [
@@ -307,17 +277,7 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "net-fund-q1",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "net-fund-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "net-fund-q3",
         "type": "question",
         "xp": 15
       },
@@ -327,9 +287,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       },
       {
-        "id": "net-fund-f1",
-        "type": "flag",
-        "xp": 25
+        "id": "net-fund-m1",
+        "type": "mission",
+        "xp": 40
       }
     ]
   },
@@ -357,16 +317,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "net-prot-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "net-prot-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "net-prot-r3",
         "type": "reading",
         "xp": 0
@@ -382,9 +332,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       },
       {
-        "id": "net-prot-f1",
-        "type": "flag",
-        "xp": 25
+        "id": "net-prot-m1",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -407,19 +357,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "fw-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "fw-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "fw-q1",
-        "type": "question",
-        "xp": 15
       },
       {
         "id": "fw-q3",
@@ -438,9 +378,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1595 - Active Scanning"
       },
       {
-        "id": "fw-f1",
-        "type": "flag",
-        "xp": 25
+        "id": "fw-m1",
+        "type": "mission",
+        "xp": 55
       }
     ]
   },
@@ -451,7 +391,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Endpoint Security",
     "estimatedMinutes": 45,
-    "xp": 110,
+    "xp": 115,
     "icon": "🪟",
     "prerequisites": [
       "networking-fundamentals"
@@ -478,14 +418,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "win-fund-q1",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "win-fund-q3",
-        "type": "question",
-        "xp": 15
+        "id": "win-fund-m1",
+        "type": "mission",
+        "xp": 35
       },
       {
         "id": "win-fund-r4",
@@ -512,7 +447,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 50,
-    "xp": 425,
+    "xp": 445,
     "icon": "🏢",
     "prerequisites": [
       "windows-fundamentals",
@@ -602,6 +537,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 35
       },
       {
+        "id": "ad-chg1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "ad-ac1",
         "type": "analyst_choice",
         "xp": 30,
@@ -616,7 +556,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Log Analysis",
     "estimatedMinutes": 50,
-    "xp": 195,
+    "xp": 185,
     "icon": "📋",
     "prerequisites": [
       "windows-fundamentals",
@@ -639,16 +579,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "win-evtlogs-q1",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "win-evtlogs-q4",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "win-evtlogs-q3",
         "type": "question",
         "xp": 35
@@ -665,9 +595,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1110.003"
       },
       {
-        "id": "win-evtlogs-flag1",
-        "type": "flag",
-        "xp": 30
+        "id": "win-evtlogs-m1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -678,7 +608,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Endpoint Security",
     "estimatedMinutes": 45,
-    "xp": 150,
+    "xp": 125,
     "icon": "🐧",
     "prerequisites": [
       "networking-fundamentals"
@@ -695,11 +625,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "linux-fund-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "linux-fund-q2",
         "type": "question",
         "xp": 30
@@ -710,20 +635,15 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "linux-fund-q3",
-        "type": "question",
-        "xp": 30
+        "id": "linux-fund-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "linux-fund-la1",
         "type": "log_analysis",
         "xp": 35,
         "mitreTechnique": "T1548.003"
-      },
-      {
-        "id": "linux-fund-flag1",
-        "type": "flag",
-        "xp": 25
       }
     ]
   },
@@ -734,7 +654,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Log Analysis",
     "estimatedMinutes": 45,
-    "xp": 200,
+    "xp": 140,
     "icon": "🔍",
     "prerequisites": [
       "linux-fundamentals",
@@ -745,11 +665,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "linux-logs-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "linux-logs-q1",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "linux-logs-q2",
@@ -768,24 +683,14 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1110.001"
       },
       {
-        "id": "linux-logs-flag1",
-        "type": "flag",
-        "xp": 20
-      },
-      {
         "id": "linux-logs-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "linux-logs-q3",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "linux-logs-q4",
-        "type": "question",
-        "xp": 35
+        "id": "linux-logs-m1",
+        "type": "mission",
+        "xp": 55
       }
     ]
   },
@@ -813,24 +718,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "log-mgmt-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "log-mgmt-q4",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "log-mgmt-q2",
         "type": "question",
         "xp": 25
       },
       {
-        "id": "log-mgmt-q3",
-        "type": "question",
-        "xp": 20
+        "id": "log-mgmt-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "log-mgmt-r3",
@@ -958,19 +853,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1136.001"
       },
       {
-        "id": "wazuh-flag1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
-        "id": "wazuh-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "wazuh-q3",
-        "type": "question",
-        "xp": 20
+        "id": "wazuh-m1",
+        "type": "mission",
+        "xp": 55
       }
     ]
   },
@@ -1047,7 +932,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SIEM",
     "estimatedMinutes": 50,
-    "xp": 280,
+    "xp": 270,
     "icon": "⚙️",
     "prerequisites": [
       "siem-fundamentals"
@@ -1069,11 +954,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "det-rules-q3",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "det-rules-r3",
         "type": "reading",
         "xp": 0
@@ -1090,19 +970,14 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1059.001"
       },
       {
-        "id": "det-rules-q4",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "det-rules-q5",
         "type": "question",
         "xp": 30
       },
       {
-        "id": "det-rules-flag1",
-        "type": "flag",
-        "xp": 50
+        "id": "det-rules-tune",
+        "type": "mission",
+        "xp": 100
       }
     ]
   },
@@ -1113,7 +988,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SIEM",
     "estimatedMinutes": 45,
-    "xp": 250,
+    "xp": 230,
     "icon": "🔌",
     "prerequisites": [
       "log-management"
@@ -1140,19 +1015,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "log-src-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "log-src-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "log-src-q4",
-        "type": "question",
-        "xp": 30
+        "id": "log-src-health",
+        "type": "mission",
+        "xp": 70
       },
       {
         "id": "log-src-la1",
@@ -1173,7 +1038,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 50,
-    "xp": 280,
+    "xp": 230,
     "icon": "🏢",
     "prerequisites": [
       "siem-fundamentals"
@@ -1190,11 +1055,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "m365-sec-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "m365-sec-r3",
         "type": "reading",
         "xp": 0
@@ -1205,20 +1065,15 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "m365-sec-q3",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "m365-sec-la1",
         "type": "log_analysis",
         "xp": 80,
         "mitreTechnique": "T1114.003"
       },
       {
-        "id": "m365-sec-flag1",
-        "type": "flag",
-        "xp": 50
+        "id": "m365-sec-trace",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "m365-sec-q4",
@@ -1239,7 +1094,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 55,
-    "xp": 280,
+    "xp": 195,
     "icon": "🆔",
     "prerequisites": [
       "active-directory",
@@ -1252,19 +1107,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "entra-q5",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "entra-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "entra-q2",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "entra-q4",
@@ -1272,14 +1117,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
+        "id": "entra-ca-gap",
+        "type": "mission",
+        "xp": 55
+      },
+      {
         "id": "entra-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "entra-q1",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "entra-q3",
@@ -1291,11 +1136,6 @@ export const ROOMS_META: RoomMeta[] = [
         "type": "log_analysis",
         "xp": 80,
         "mitreTechnique": "T1078"
-      },
-      {
-        "id": "entra-flag1",
-        "type": "flag",
-        "xp": 50
       }
     ]
   },
@@ -1306,7 +1146,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 45,
-    "xp": 220,
+    "xp": 210,
     "icon": "📧",
     "prerequisites": [
       "microsoft-365-security"
@@ -1323,24 +1163,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "exch-sec-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "exch-sec-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "exch-sec-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "exch-sec-q3",
-        "type": "question",
-        "xp": 30
+        "id": "exch-mx1",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "exch-sec-la1",
@@ -1362,7 +1192,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 60,
-    "xp": 220,
+    "xp": 180,
     "icon": "💬",
     "prerequisites": [
       "microsoft-365-security"
@@ -1374,19 +1204,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "spt-teams-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "spt-teams-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "spt-teams-q2",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "spt-teams-r3",
@@ -1394,9 +1214,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "spt-teams-q3",
-        "type": "question",
-        "xp": 30
+        "id": "spt-mx1",
+        "type": "mission",
+        "xp": 50
       },
       {
         "id": "spt-teams-la1",
@@ -1418,7 +1238,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Endpoint Security",
     "estimatedMinutes": 45,
-    "xp": 220,
+    "xp": 160,
     "icon": "💻",
     "prerequisites": [
       "windows-fundamentals"
@@ -1430,23 +1250,13 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ep-sec-q1",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "ep-sec-q4",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "ep-sec-r2",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "ep-sec-q3",
-        "type": "question",
+        "id": "ep-sec-mx1",
+        "type": "mission",
         "xp": 25
       },
       {
@@ -1466,9 +1276,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1059.001"
       },
       {
-        "id": "ep-sec-f1",
-        "type": "flag",
-        "xp": 50
+        "id": "ep-sec-mx2",
+        "type": "mission",
+        "xp": 40
       }
     ]
   },
@@ -1479,7 +1289,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Endpoint Security",
     "estimatedMinutes": 55,
-    "xp": 320,
+    "xp": 330,
     "icon": "🛡️",
     "prerequisites": [
       "endpoint-security-fundamentals",
@@ -1494,11 +1304,6 @@ export const ROOMS_META: RoomMeta[] = [
       },
       {
         "id": "def-xdr-q1",
-        "type": "question",
-        "xp": 35
-      },
-      {
-        "id": "def-xdr-q3",
         "type": "question",
         "xp": 35
       },
@@ -1524,9 +1329,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "def-xdr-q2",
-        "type": "question",
-        "xp": 35
+        "id": "def-xdr-mx1",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "def-xdr-q4",
@@ -1548,7 +1353,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Endpoint Security",
     "estimatedMinutes": 50,
-    "xp": 395,
+    "xp": 370,
     "icon": "🦅",
     "prerequisites": [
       "endpoint-security-fundamentals",
@@ -1566,14 +1371,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "cs-falcon-q3",
-        "type": "question",
-        "xp": 35
-      },
-      {
         "id": "cs-falcon-r3",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "cs-falcon-mx1",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "cs-falcon-q1",
@@ -1582,11 +1387,6 @@ export const ROOMS_META: RoomMeta[] = [
       },
       {
         "id": "cs-falcon-q2",
-        "type": "question",
-        "xp": 35
-      },
-      {
-        "id": "cs-falcon-q4",
         "type": "question",
         "xp": 35
       },
@@ -1600,11 +1400,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "cs-falcon-flag1",
         "type": "flag",
         "xp": 40
-      },
-      {
-        "id": "cs-falcon-q5",
-        "type": "question",
-        "xp": 35
       },
       {
         "id": "cs-falcon-ac1",
@@ -1621,7 +1416,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Endpoint Security",
     "estimatedMinutes": 50,
-    "xp": 365,
+    "xp": 305,
     "icon": "🔮",
     "prerequisites": [
       "endpoint-security-fundamentals",
@@ -1632,11 +1427,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "s1-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "s1-q4",
-        "type": "question",
-        "xp": 35
       },
       {
         "id": "s1-r2",
@@ -1659,11 +1449,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 35
       },
       {
-        "id": "s1-q3",
-        "type": "question",
-        "xp": 35
-      },
-      {
         "id": "s1-la1",
         "type": "log_analysis",
         "xp": 150,
@@ -1675,9 +1460,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       },
       {
-        "id": "s1-q5",
-        "type": "question",
-        "xp": 35
+        "id": "s1-mx1",
+        "type": "mission",
+        "xp": 45
       }
     ]
   },
@@ -1688,7 +1473,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Intelligence",
     "estimatedMinutes": 55,
-    "xp": 365,
+    "xp": 385,
     "icon": "🦠",
     "prerequisites": [
       "endpoint-security-fundamentals",
@@ -1721,8 +1506,8 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 35
       },
       {
-        "id": "malware-q2",
-        "type": "question",
+        "id": "mafund-mx1",
+        "type": "mission",
         "xp": 35
       },
       {
@@ -1731,23 +1516,18 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "mafund-mx2",
+        "type": "mission",
+        "xp": 95
+      },
+      {
         "id": "malware-la1",
         "type": "log_analysis",
         "xp": 150,
         "mitreTechnique": "T1566.001"
       },
       {
-        "id": "malware-flag1",
-        "type": "flag",
-        "xp": 40
-      },
-      {
         "id": "malware-q3",
-        "type": "question",
-        "xp": 35
-      },
-      {
-        "id": "malware-q5",
         "type": "question",
         "xp": 35
       }
@@ -1760,7 +1540,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Intelligence",
     "estimatedMinutes": 50,
-    "xp": 365,
+    "xp": 340,
     "icon": "🔎",
     "prerequisites": [
       "malware-analysis-fundamentals",
@@ -1771,16 +1551,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "ioc-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "ioc-q1",
-        "type": "question",
-        "xp": 35
-      },
-      {
-        "id": "ioc-q5",
-        "type": "question",
-        "xp": 35
       },
       {
         "id": "ioc-r2",
@@ -1803,9 +1573,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 35
       },
       {
-        "id": "ioc-q4",
-        "type": "question",
-        "xp": 35
+        "id": "ioc-mx1",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "ioc-la1",
@@ -1827,7 +1597,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Intelligence",
     "estimatedMinutes": 50,
-    "xp": 310,
+    "xp": 250,
     "icon": "🕵️",
     "prerequisites": [
       "mitre-attack",
@@ -1840,24 +1610,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "threat-intel-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "threat-intel-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "threat-intel-q4",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "threat-intel-q5",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "threat-intel-q2",
@@ -1881,9 +1636,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1071.001"
       },
       {
-        "id": "threat-intel-flag1",
-        "type": "flag",
-        "xp": 60
+        "id": "threat-intel-note",
+        "type": "mission",
+        "xp": 90
       }
     ]
   },
@@ -1894,7 +1649,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Intelligence",
     "estimatedMinutes": 45,
-    "xp": 280,
+    "xp": 230,
     "icon": "🔭",
     "prerequisites": [
       "threat-intelligence"
@@ -1911,19 +1666,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "osint-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "osint-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "osint-q1",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "osint-q3",
@@ -1936,14 +1681,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 100
       },
       {
-        "id": "osint-flag1",
-        "type": "flag",
-        "xp": 60
-      },
-      {
         "id": "osint-q4",
         "type": "question",
         "xp": 30
+      },
+      {
+        "id": "osint-infra",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -1954,7 +1699,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 335,
+    "xp": 270,
     "icon": "🚨",
     "prerequisites": [
       "alert-triage"
@@ -1966,19 +1711,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ir-method-flag1",
-        "type": "flag",
-        "xp": 60
-      },
-      {
         "id": "ir-method-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "ir-method-q3",
-        "type": "question",
-        "xp": 35
       },
       {
         "id": "ir-method-q1",
@@ -1991,17 +1726,7 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ir-method-q4",
-        "type": "question",
-        "xp": 35
-      },
-      {
         "id": "ir-method-q2",
-        "type": "question",
-        "xp": 35
-      },
-      {
-        "id": "ir-method-q5",
         "type": "question",
         "xp": 35
       },
@@ -2010,6 +1735,11 @@ export const ROOMS_META: RoomMeta[] = [
         "type": "log_analysis",
         "xp": 100,
         "mitreTechnique": "T1486"
+      },
+      {
+        "id": "ir-method-record",
+        "type": "mission",
+        "xp": 100
       }
     ]
   },
@@ -2020,7 +1750,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 50,
-    "xp": 310,
+    "xp": 250,
     "icon": "⚡",
     "prerequisites": [
       "siem-fundamentals"
@@ -2030,11 +1760,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "alert-triage-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "alert-triage-q1",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "alert-triage-r2",
@@ -2062,19 +1787,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 100
       },
       {
-        "id": "alert-triage-flag1",
-        "type": "flag",
-        "xp": 60
-      },
-      {
-        "id": "alert-triage-q4",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "alert-triage-q5",
-        "type": "question",
-        "xp": 30
+        "id": "alert-triage-queue",
+        "type": "mission",
+        "xp": 90
       }
     ]
   },
@@ -2157,7 +1872,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Intelligence",
     "estimatedMinutes": 60,
-    "xp": 280,
+    "xp": 205,
     "icon": "🎯",
     "prerequisites": [
       "investigation-methodology",
@@ -2175,24 +1890,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "threat-hunt-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "threat-hunt-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "threat-hunt-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "threat-hunt-q4",
-        "type": "question",
-        "xp": 30
+        "id": "threat-hunt-m1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "threat-hunt-q5",
@@ -2209,11 +1914,6 @@ export const ROOMS_META: RoomMeta[] = [
         "type": "log_analysis",
         "xp": 80,
         "mitreTechnique": "T1003.001 - OS Credential Dumping: LSASS Memory"
-      },
-      {
-        "id": "threat-hunt-flag1",
-        "type": "flag",
-        "xp": 50
       }
     ]
   },
@@ -2238,11 +1938,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "dfir-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "dfir-r2",
         "type": "reading",
         "xp": 0
@@ -2256,6 +1951,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "dfir-r3",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "dfir-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "dfir-q4",
@@ -2273,11 +1973,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 50
       },
       {
-        "id": "dfir-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "dfir-q5",
         "type": "question",
         "xp": 30
@@ -2291,7 +1986,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 45,
-    "xp": 210,
+    "xp": 195,
     "icon": "📨",
     "prerequisites": [
       "networking-protocols"
@@ -2308,16 +2003,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "email-sec-q1",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "email-sec-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "email-sec-q4",
         "type": "question",
         "xp": 25
@@ -2328,9 +2013,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "email-sec-q3",
-        "type": "question",
-        "xp": 25
+        "id": "email-sec-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "email-sec-la1",
@@ -2433,7 +2118,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Log Analysis",
     "estimatedMinutes": 35,
-    "xp": 175,
+    "xp": 160,
     "icon": "🔒",
     "prerequisites": [
       "networking-protocols",
@@ -2446,19 +2131,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "vpn-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "vpn-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "vpn-q2",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "vpn-r3",
@@ -2476,9 +2151,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 50
       },
       {
-        "id": "vpn-flag1",
-        "type": "flag",
-        "xp": 35
+        "id": "vpn-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "vpn-ac1",
@@ -2495,7 +2170,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Log Analysis",
     "estimatedMinutes": 40,
-    "xp": 175,
+    "xp": 160,
     "icon": "🧱",
     "prerequisites": [
       "firewall-network-security",
@@ -2508,22 +2183,12 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "fw-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "fw-r2",
         "type": "reading",
         "xp": 0
       },
       {
         "id": "fw-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "fw-q2",
         "type": "question",
         "xp": 20
       },
@@ -2538,9 +2203,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 50
       },
       {
-        "id": "fw-flag1",
-        "type": "flag",
-        "xp": 35
+        "id": "fw-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "fw-ac1",
@@ -2557,7 +2222,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 40,
-    "xp": 175,
+    "xp": 180,
     "icon": "🌐",
     "prerequisites": [
       "networking-protocols",
@@ -2580,19 +2245,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "dns-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "dns-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "dns-q2",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "dns-la1",
@@ -2600,9 +2255,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 50
       },
       {
-        "id": "dns-flag1",
-        "type": "flag",
-        "xp": 35
+        "id": "dns-m1",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "dns-ac1",
@@ -2619,7 +2274,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 45,
-    "xp": 185,
+    "xp": 180,
     "icon": "🔑",
     "prerequisites": [
       "windows-event-logs",
@@ -2648,19 +2303,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "auth-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "auth-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "auth-o1",
-        "type": "ordering",
-        "xp": 30
       },
       {
         "id": "auth-la1",
@@ -2668,9 +2313,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 65
       },
       {
-        "id": "auth-flag1",
-        "type": "flag",
-        "xp": 35
+        "id": "auth-mx1",
+        "type": "mission",
+        "xp": 80
       }
     ]
   },
@@ -2681,7 +2326,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 50,
-    "xp": 270,
+    "xp": 265,
     "icon": "👑",
     "prerequisites": [
       "auth-identity-monitoring"
@@ -2698,22 +2343,12 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "priv-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "priv-r3",
         "type": "reading",
         "xp": 0
       },
       {
         "id": "priv-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "priv-q2",
         "type": "question",
         "xp": 20
       },
@@ -2744,9 +2379,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 50
       },
       {
-        "id": "priv-flag1",
-        "type": "flag",
-        "xp": 40
+        "id": "priv-mx1",
+        "type": "mission",
+        "xp": 75
       },
       {
         "id": "priv-ac1",
@@ -2763,7 +2398,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 55,
-    "xp": 195,
+    "xp": 185,
     "icon": "☁️",
     "prerequisites": [
       "auth-identity-monitoring"
@@ -2775,19 +2410,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "cloud-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "cloud-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "cloud-q1",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "cloud-q2",
@@ -2805,9 +2430,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 60
       },
       {
-        "id": "cloud-flag1",
-        "type": "flag",
-        "xp": 45
+        "id": "cloud-mx1",
+        "type": "mission",
+        "xp": 75
       },
       {
         "id": "cloud-ac1",
@@ -2895,7 +2520,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "SIEM",
     "estimatedMinutes": 50,
-    "xp": 155,
+    "xp": 175,
     "icon": "📐",
     "prerequisites": [
       "siem-fundamentals",
@@ -2908,24 +2533,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ucd-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "ucd-read-2",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "ucd-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "ucd-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "ucd-mx1",
+        "type": "mission",
+        "xp": 100
       },
       {
         "id": "ucd-read-3",
@@ -2951,7 +2566,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 35,
-    "xp": 115,
+    "xp": 135,
     "icon": "📝",
     "prerequisites": [
       "alert-triage",
@@ -2999,10 +2614,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 35
       },
       {
-        "id": "rep-ac1",
-        "type": "analyst_choice",
-        "xp": 30,
-        "mitreTechnique": "T1566.002"
+        "id": "rep-mx1",
+        "type": "mission",
+        "xp": 50
       }
     ]
   },
@@ -3013,7 +2627,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 30,
-    "xp": 115,
+    "xp": 140,
     "icon": "📞",
     "prerequisites": [
       "alert-triage",
@@ -3056,10 +2670,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "cc-ac1",
-        "type": "analyst_choice",
-        "xp": 30,
-        "mitreTechnique": "T1486"
+        "id": "cc-mx1",
+        "type": "mission",
+        "xp": 55
       }
     ]
   },
@@ -3070,7 +2683,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 35,
-    "xp": 130,
+    "xp": 115,
     "icon": "🚨",
     "prerequisites": [
       "alert-triage",
@@ -3093,19 +2706,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "esc-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "esc-read-3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "esc-q3",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "esc-log-1",
@@ -3113,10 +2716,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 45
       },
       {
-        "id": "esc-ac1",
-        "type": "analyst_choice",
-        "xp": 35,
-        "mitreTechnique": "T1486"
+        "id": "esc-mx1",
+        "type": "mission",
+        "xp": 55
       }
     ]
   },
@@ -3127,7 +2729,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Network Security",
     "estimatedMinutes": 75,
-    "xp": 165,
+    "xp": 185,
     "icon": "📡",
     "prerequisites": [
       "networking-fundamentals",
@@ -3185,19 +2787,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "proto-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "proto-r10",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "proto-q2",
-        "type": "question",
-        "xp": 25
+        "id": "proto-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "proto-la1",
@@ -3218,7 +2815,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Network Security",
     "estimatedMinutes": 70,
-    "xp": 170,
+    "xp": 155,
     "icon": "🔥",
     "prerequisites": [
       "networking-protocols",
@@ -3244,11 +2841,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "fw-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "fw-q2",
-        "type": "question",
-        "xp": 25
       },
       {
         "id": "fw-r4",
@@ -3286,20 +2878,15 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "fw-q3",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "fw-la1",
         "type": "log_analysis",
         "xp": 70,
         "mitreTechnique": "T1071.001"
       },
       {
-        "id": "fw-f1",
-        "type": "flag",
-        "xp": 30
+        "id": "fwmc-m1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -3310,7 +2897,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Endpoint Security",
     "estimatedMinutes": 70,
-    "xp": 180,
+    "xp": 175,
     "icon": "🛡️",
     "prerequisites": [
       "endpoint-security-fundamentals"
@@ -3335,16 +2922,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "edr-r4",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "edr-q1",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "edr-q2",
-        "type": "question",
-        "xp": 25
       },
       {
         "id": "edr-r5",
@@ -3377,6 +2954,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "edr-mx1",
+        "type": "mission",
+        "xp": 45
+      },
+      {
         "id": "edr-r10",
         "type": "reading",
         "xp": 0
@@ -3401,7 +2983,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Network Security",
     "estimatedMinutes": 65,
-    "xp": 170,
+    "xp": 185,
     "icon": "🔐",
     "prerequisites": [
       "networking-protocols",
@@ -3422,11 +3004,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "nac-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "nac-q1",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "nac-r4",
@@ -3469,9 +3046,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "nac-q2",
-        "type": "question",
-        "xp": 25
+        "id": "nac-m1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "nac-la1",
@@ -3492,7 +3069,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 85,
-    "xp": 360,
+    "xp": 345,
     "icon": "☁️",
     "prerequisites": [
       "cloud-security-monitoring"
@@ -3509,19 +3086,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aws-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "aws-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "aws-q3",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "aws-r4",
@@ -3532,11 +3099,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aws-q2",
         "type": "question",
         "xp": 25
-      },
-      {
-        "id": "aws-m1",
-        "type": "matching",
-        "xp": 40
       },
       {
         "id": "aws-la1",
@@ -3560,6 +3122,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aws-f1",
         "type": "flag",
         "xp": 25
+      },
+      {
+        "id": "aws-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "aws-r6",
@@ -3605,7 +3172,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "SOC Operations",
     "estimatedMinutes": 55,
-    "xp": 370,
+    "xp": 375,
     "icon": "🧠",
     "prerequisites": [
       "soc-structure"
@@ -3652,6 +3219,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
+        "id": "mind-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "mind-ac1",
         "type": "analyst_choice",
         "xp": 35,
@@ -3668,11 +3240,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "mind-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
         "id": "mind-r6",
         "type": "reading",
         "xp": 0
@@ -3683,9 +3250,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "mind-o1",
-        "type": "ordering",
-        "xp": 40
+        "id": "mind-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -3696,7 +3263,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 90,
-    "xp": 420,
+    "xp": 445,
     "icon": "🕵️",
     "prerequisites": [
       "investigation-methodology",
@@ -3762,20 +3329,25 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "edge-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "edge-ac3",
         "type": "analyst_choice",
         "xp": 30,
         "mitreTechnique": "T1218.010"
       },
       {
-        "id": "edge-f1",
-        "type": "flag",
-        "xp": 25
-      },
-      {
         "id": "edge-ac1",
         "type": "analyst_choice",
         "xp": 30
+      },
+      {
+        "id": "edge-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "edge-q3",
@@ -3792,11 +3364,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "edge-r6",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "edge-m1",
-        "type": "matching",
-        "xp": 35
       }
     ]
   },
@@ -3902,7 +3469,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 84,
-    "xp": 385,
+    "xp": 350,
     "icon": "🌐",
     "prerequisites": [
       "cloud-security-monitoring"
@@ -3932,21 +3499,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "gcp-r4",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "gcp-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "gcp-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "gcp-m1",
-        "type": "matching",
-        "xp": 40
       },
       {
         "id": "gcp-la1",
@@ -3992,6 +3544,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "gcp-mx1",
+        "type": "mission",
+        "xp": 50
+      },
+      {
         "id": "gcp-q4",
         "type": "question",
         "xp": 20
@@ -4020,7 +3577,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 60,
-    "xp": 380,
+    "xp": 350,
     "icon": "⚙️",
     "prerequisites": [
       "siem-fundamentals",
@@ -4033,24 +3590,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "soar-q1",
-        "type": "question",
-        "xp": 30
-      },
-      {
         "id": "soar-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "soar-q2",
-        "type": "question",
-        "xp": 30
-      },
-      {
-        "id": "soar-o1",
-        "type": "ordering",
-        "xp": 40
       },
       {
         "id": "soar-r3",
@@ -4061,11 +3603,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "soar-q3",
         "type": "question",
         "xp": 30
-      },
-      {
-        "id": "soar-m1",
-        "type": "matching",
-        "xp": 40
       },
       {
         "id": "soar-la1",
@@ -4085,15 +3622,20 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "soar-mx1",
+        "type": "mission",
+        "xp": 110
+      },
+      {
+        "id": "soar-chg1",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "soar-ac1",
         "type": "analyst_choice",
         "xp": 40,
         "mitreTechnique": "T1110"
-      },
-      {
-        "id": "soar-flag1",
-        "type": "flag",
-        "xp": 30
       }
     ]
   },
@@ -4171,7 +3713,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 100,
-    "xp": 425,
+    "xp": 485,
     "icon": "🔷",
     "prerequisites": [
       "cloud-security-monitoring"
@@ -4186,11 +3728,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "azure-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "azure-q1",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "azure-r3",
@@ -4243,11 +3780,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "azure-q6",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "azure-r12",
         "type": "reading",
         "xp": 0
@@ -4269,14 +3801,19 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1555.006"
       },
       {
+        "id": "azure-chg",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "azure-ac1",
         "type": "analyst_choice",
         "xp": 30
       },
       {
-        "id": "azure-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "azure-scope",
+        "type": "mission",
+        "xp": 110
       },
       {
         "id": "azure-r6",
@@ -4314,7 +3851,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 65,
-    "xp": 400,
+    "xp": 370,
     "icon": "🔬",
     "prerequisites": [
       "networking-fundamentals",
@@ -4332,11 +3869,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "tcpip-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
         "id": "tcpip-q1",
         "type": "question",
         "xp": 20
@@ -4347,17 +3879,7 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "tcpip-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
         "id": "tcpip-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "tcpip-q3",
         "type": "question",
         "xp": 25
       },
@@ -4392,6 +3914,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "tcpip-mx1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
         "id": "tcpip-la1",
         "type": "log_analysis",
         "xp": 85
@@ -4415,7 +3942,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 65,
-    "xp": 400,
+    "xp": 385,
     "icon": "🧭",
     "prerequisites": [
       "networking-protocols",
@@ -4426,11 +3953,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "dns-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "dns-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "dns-r2",
@@ -4483,19 +4005,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "dns-f1",
-        "type": "flag",
-        "xp": 25
-      },
-      {
         "id": "dns-r5",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "dns-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "dns-hunt",
+        "type": "mission",
+        "xp": 85
       },
       {
         "id": "dns-ac1",
@@ -4511,7 +4028,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 70,
-    "xp": 400,
+    "xp": 370,
     "icon": "🔐",
     "prerequisites": [
       "tcpip-deep-dive"
@@ -4521,11 +4038,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "tls-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "tls-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "tls-r2",
@@ -4573,9 +4085,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "tls-qf1",
-        "type": "query_fill",
-        "xp": 35
+        "id": "tls-sweep1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "tls-r5",
@@ -4588,9 +4100,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "tls-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "tls-chg1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "tls-ac1",
@@ -4606,7 +4118,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 70,
-    "xp": 400,
+    "xp": 315,
     "icon": "🗝️",
     "prerequisites": [
       "active-directory",
@@ -4622,11 +4134,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "winproto-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "winproto-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "winproto-r3",
@@ -4664,11 +4171,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "winproto-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
         "id": "winproto-la1",
         "type": "log_analysis",
         "xp": 80
@@ -4679,14 +4181,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "winproto-la2",
-        "type": "log_analysis",
+        "id": "winproto-mx1",
+        "type": "mission",
         "xp": 80
       },
       {
-        "id": "winproto-qf1",
-        "type": "query_fill",
-        "xp": 35
+        "id": "winproto-chg1",
+        "type": "mission",
+        "xp": 25
       },
       {
         "id": "winproto-ac1",
@@ -4702,7 +4204,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 65,
-    "xp": 405,
+    "xp": 390,
     "icon": "✉️",
     "prerequisites": [
       "email-security",
@@ -4713,11 +4215,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "email-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "email-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "email-r2",
@@ -4760,9 +4257,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "email-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "email-mx1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "email-la1",
@@ -4798,7 +4295,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 70,
-    "xp": 410,
+    "xp": 420,
     "icon": "🕳️",
     "prerequisites": [
       "tcpip-deep-dive",
@@ -4836,9 +4333,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "tunnel-o1",
-        "type": "ordering",
-        "xp": 35
+        "id": "tunnel-mx1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "tunnel-r5",
@@ -4876,9 +4373,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 85
       },
       {
-        "id": "tunnel-qf1",
-        "type": "query_fill",
-        "xp": 35
+        "id": "tunnel-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "tunnel-ac1",
@@ -4894,7 +4391,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Identity",
     "estimatedMinutes": 70,
-    "xp": 390,
+    "xp": 400,
     "icon": "🎫",
     "prerequisites": [
       "active-directory"
@@ -4914,11 +4411,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "krb-q1",
         "type": "question",
         "xp": 20
-      },
-      {
-        "id": "krb-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "krb-r3",
@@ -4971,9 +4463,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "krb-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "krb-mx1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "krb-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "krb-ac1",
@@ -4989,7 +4486,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Endpoint Security",
     "estimatedMinutes": 65,
-    "xp": 310,
+    "xp": 325,
     "icon": "🔓",
     "prerequisites": [
       "windows-fundamentals"
@@ -5046,19 +4543,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "privesc-mx1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "privesc-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "privesc-ac1",
         "type": "analyst_choice",
         "xp": 30
-      },
-      {
-        "id": "privesc-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
-        "id": "privesc-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "privesc-qf1",
@@ -5074,7 +4571,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Endpoint Security",
     "estimatedMinutes": 55,
-    "xp": 275,
+    "xp": 285,
     "icon": "🔁",
     "prerequisites": [
       "windows-fundamentals"
@@ -5136,19 +4633,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "persist-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "persist-ac1",
         "type": "analyst_choice",
         "xp": 30
       },
       {
-        "id": "persist-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
-        "id": "persist-o1",
-        "type": "ordering",
-        "xp": 35
+        "id": "persist-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -5159,7 +4656,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Vulnerability Management",
     "estimatedMinutes": 55,
-    "xp": 295,
+    "xp": 265,
     "icon": "🩹",
     "prerequisites": [
       "intro-cybersecurity"
@@ -5169,11 +4666,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "vm-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "vm-q1",
-        "type": "question",
-        "xp": 25
       },
       {
         "id": "vm-r2",
@@ -5211,24 +4703,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "vm-m2",
+        "type": "mission",
+        "xp": 70
+      },
+      {
         "id": "vm-ac1",
         "type": "analyst_choice",
         "xp": 30
       },
       {
-        "id": "vm-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
         "id": "vm-q3",
         "type": "question",
         "xp": 25
-      },
-      {
-        "id": "vm-m1",
-        "type": "matching",
-        "xp": 40
       }
     ]
   },
@@ -5239,7 +4726,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Forensics",
     "estimatedMinutes": 65,
-    "xp": 315,
+    "xp": 345,
     "icon": "🔬",
     "prerequisites": [
       "digital-forensics-basics"
@@ -5254,11 +4741,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "mdf-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "mdf-q1",
-        "type": "question",
-        "xp": 30
       },
       {
         "id": "mdf-r3",
@@ -5291,14 +4773,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "mdf-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
-        "id": "mdf-q3",
-        "type": "question",
-        "xp": 30
+        "id": "mdf-m2",
+        "type": "mission",
+        "xp": 95
       },
       {
         "id": "mdf-r6",
@@ -5306,9 +4783,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "mdf-o1",
-        "type": "ordering",
-        "xp": 35
+        "id": "mdf-m3",
+        "type": "mission",
+        "xp": 50
+      },
+      {
+        "id": "mdf-chg1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "mdf-ac1",
@@ -5324,7 +4806,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Foundations",
     "estimatedMinutes": 60,
-    "xp": 270,
+    "xp": 290,
     "icon": "🔐",
     "prerequisites": [
       "intro-cybersecurity"
@@ -5341,13 +4823,13 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "enc-f1",
-        "type": "flag",
-        "xp": 20
+        "id": "enc-dec1",
+        "type": "mission",
+        "xp": 40
       },
       {
-        "id": "enc-q1",
-        "type": "question",
+        "id": "enc-chg1",
+        "type": "mission",
         "xp": 20
       },
       {
@@ -5419,7 +4901,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Foundations",
     "estimatedMinutes": 50,
-    "xp": 245,
+    "xp": 225,
     "icon": "🕒",
     "prerequisites": [
       "intro-cybersecurity"
@@ -5441,11 +4923,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "time-f1",
-        "type": "flag",
-        "xp": 20
-      },
-      {
         "id": "time-r3",
         "type": "reading",
         "xp": 0
@@ -5456,9 +4933,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "time-q2",
-        "type": "question",
-        "xp": 20
+        "id": "time-tl1",
+        "type": "mission",
+        "xp": 55
       },
       {
         "id": "time-la1",
@@ -5476,11 +4953,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       },
       {
-        "id": "time-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
         "id": "time-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -5494,7 +4966,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Log Analysis",
     "estimatedMinutes": 45,
-    "xp": 205,
+    "xp": 220,
     "icon": "🔎",
     "prerequisites": [
       "intro-cybersecurity"
@@ -5531,19 +5003,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "loganat-m1",
-        "type": "matching",
-        "xp": 30
-      },
-      {
         "id": "loganat-r5",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "loganat-o1",
-        "type": "ordering",
-        "xp": 25
       },
       {
         "id": "loganat-r6",
@@ -5551,14 +5013,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "loganat-q3",
-        "type": "question",
-        "xp": 15
+        "id": "loganat-m2",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "loganat-r7",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "loganat-chg1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "loganat-ac1",
@@ -5574,11 +5041,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "loganat-la1",
         "type": "log_analysis",
         "xp": 65
-      },
-      {
-        "id": "loganat-f1",
-        "type": "flag",
-        "xp": 15
       }
     ]
   },
@@ -5589,7 +5051,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Identity",
     "estimatedMinutes": 45,
-    "xp": 205,
+    "xp": 190,
     "icon": "🔐",
     "prerequisites": [
       "intro-cybersecurity"
@@ -5606,19 +5068,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "idbasics-q1",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "idbasics-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "idbasics-m1",
-        "type": "matching",
-        "xp": 30
       },
       {
         "id": "idbasics-r4",
@@ -5636,8 +5088,8 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "idbasics-o1",
-        "type": "ordering",
+        "id": "idbasics-m1w",
+        "type": "mission",
         "xp": 25
       },
       {
@@ -5656,11 +5108,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "idbasics-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "idbasics-r8",
         "type": "reading",
         "xp": 0
@@ -5671,9 +5118,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 65
       },
       {
-        "id": "idbasics-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "idbasics-m2",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -5684,7 +5131,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Threat Intelligence",
     "estimatedMinutes": 55,
-    "xp": 290,
+    "xp": 325,
     "icon": "🧬",
     "prerequisites": [
       "intro-cybersecurity"
@@ -5721,11 +5168,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "malware-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "malware-r4",
         "type": "reading",
         "xp": 0
@@ -5751,9 +5193,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "malware-m1",
-        "type": "matching",
-        "xp": 40
+        "id": "malware-mx1",
+        "type": "mission",
+        "xp": 70
       },
       {
         "id": "malware-r7",
@@ -5764,6 +5206,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "malware-q4",
         "type": "question",
         "xp": 20
+      },
+      {
+        "id": "malware-chg1",
+        "type": "mission",
+        "xp": 25
       },
       {
         "id": "malware-ac2",
@@ -5779,7 +5226,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SOC Operations",
     "estimatedMinutes": 50,
-    "xp": 275,
+    "xp": 300,
     "icon": "🎯",
     "prerequisites": [
       "soc-structure",
@@ -5807,16 +5254,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "asset-q2",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "asset-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
         "id": "asset-la1",
         "type": "log_analysis",
         "xp": 80
@@ -5832,14 +5269,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "asset-q3",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "asset-r5",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "asset-chg1",
+        "type": "mission",
+        "xp": 25
       },
       {
         "id": "asset-ac1",
@@ -5857,6 +5294,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "asset-mx1",
+        "type": "mission",
+        "xp": 80
+      },
+      {
         "id": "asset-o1",
         "type": "ordering",
         "xp": 40
@@ -5870,7 +5312,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Foundations",
     "estimatedMinutes": 65,
-    "xp": 280,
+    "xp": 295,
     "icon": "🧭",
     "prerequisites": [
       "soc-structure",
@@ -5938,6 +5380,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "secprod-cc1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "secprod-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -5963,14 +5410,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "secprod-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
-        "id": "secprod-o1",
-        "type": "ordering",
-        "xp": 35
+        "id": "secprod-mx1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -5981,7 +5423,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 55,
-    "xp": 370,
+    "xp": 400,
     "icon": "🎯",
     "prerequisites": [
       "auth-identity-monitoring"
@@ -6028,6 +5470,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "cred-chg",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "cred-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -6051,7 +5498,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 65,
-    "xp": 370,
+    "xp": 400,
     "icon": "🧵",
     "prerequisites": [
       "windows-protocols-lateral"
@@ -6090,6 +5537,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "lat-chg",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "lat-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -6123,7 +5575,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Application Security",
     "estimatedMinutes": 55,
-    "xp": 330,
+    "xp": 360,
     "icon": "🐚",
     "prerequisites": [
       "networking-protocols",
@@ -6168,6 +5620,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "web-chg",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "web-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -6191,7 +5648,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Application Security",
     "estimatedMinutes": 60,
-    "xp": 355,
+    "xp": 335,
     "icon": "🌐",
     "prerequisites": [
       "networking-protocols"
@@ -6218,11 +5675,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "webapp-m1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
         "id": "webapp-r6",
         "type": "reading",
         "xp": 0
@@ -6244,9 +5696,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "webapp-q2",
-        "type": "question",
-        "xp": 25
+        "id": "webapp-idor",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "webapp-la2",
@@ -6268,11 +5720,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "webapp-q3",
         "type": "question",
         "xp": 25
-      },
-      {
-        "id": "webapp-o1",
-        "type": "ordering",
-        "xp": 35
       }
     ]
   },
@@ -6283,7 +5730,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 345,
+    "xp": 285,
     "icon": "📋",
     "prerequisites": [
       "incident-response-methodology"
@@ -6293,11 +5740,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "pbk-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "pbk-o1",
-        "type": "ordering",
-        "xp": 35
       },
       {
         "id": "pbk-r2",
@@ -6316,11 +5758,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "pbk-m1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
         "id": "pbk-la2",
         "type": "log_analysis",
         "xp": 85,
@@ -6333,19 +5770,14 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1078"
       },
       {
-        "id": "pbk-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "pbk-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "pbk-f1",
-        "type": "flag",
-        "xp": 25
+        "id": "pbk-esc1",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -6356,7 +5788,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 55,
-    "xp": 320,
+    "xp": 340,
     "icon": "📬",
     "prerequisites": [
       "identity-basics",
@@ -6414,6 +5846,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "remc-chg1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "remc-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -6447,7 +5884,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 55,
-    "xp": 320,
+    "xp": 340,
     "icon": "📲",
     "prerequisites": [
       "identity-basics",
@@ -6506,6 +5943,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "devreg-chg1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "devreg-ac1",
         "type": "analyst_choice",
         "xp": 30,
@@ -6540,7 +5982,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Endpoint Security",
     "estimatedMinutes": 75,
-    "xp": 435,
+    "xp": 455,
     "icon": "🔎",
     "prerequisites": [
       "endpoint-security-fundamentals",
@@ -6607,6 +6049,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "edr-r6",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "edr-chg1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "edr-ac1",
@@ -6747,7 +6194,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 355,
+    "xp": 380,
     "icon": "📝",
     "prerequisites": [
       "incident-response-methodology"
@@ -6810,6 +6257,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
+        "id": "doc-chg1",
+        "type": "mission",
+        "xp": 25
+      },
+      {
         "id": "doc-ac1",
         "type": "analyst_choice",
         "xp": 35
@@ -6843,7 +6295,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Foundations",
     "estimatedMinutes": 40,
-    "xp": 180,
+    "xp": 150,
     "icon": "⚖️",
     "prerequisites": [
       "intro-cybersecurity"
@@ -6865,14 +6317,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "riskfund-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "riskfund-q3",
-        "type": "question",
-        "xp": 25
+        "id": "riskfund-m3",
+        "type": "mission",
+        "xp": 40
       },
       {
         "id": "riskfund-ac1",
@@ -6881,14 +6328,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1190"
       },
       {
-        "id": "riskfund-m1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
-        "id": "riskfund-f1",
-        "type": "flag",
-        "xp": 30
+        "id": "riskfund-m2",
+        "type": "mission",
+        "xp": 45
       }
     ]
   },
@@ -6899,7 +6341,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Endpoint Security",
     "estimatedMinutes": 55,
-    "xp": 245,
+    "xp": 260,
     "icon": "🛡️",
     "prerequisites": [
       "windows-fundamentals"
@@ -6926,11 +6368,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "ps-soc-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "ps-soc-q3",
         "type": "question",
         "xp": 25
@@ -6946,14 +6383,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 80
       },
       {
-        "id": "ps-soc-match1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
-        "id": "ps-soc-flag1",
-        "type": "flag",
-        "xp": 25
+        "id": "ps-soc-live",
+        "type": "mission",
+        "xp": 100
       }
     ]
   },
@@ -6964,7 +6396,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Threat Detection",
     "estimatedMinutes": 55,
-    "xp": 375,
+    "xp": 395,
     "icon": "🪤",
     "prerequisites": [
       "intro-cybersecurity",
@@ -6984,6 +6416,11 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "mcia-q1",
         "type": "question",
+        "xp": 20
+      },
+      {
+        "id": "mcia-chg1",
+        "type": "mission",
         "xp": 20
       },
       {
@@ -7062,7 +6499,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 105,
-    "xp": 620,
+    "xp": 640,
     "icon": "🔒",
     "prerequisites": [
       "active-directory",
@@ -7117,11 +6554,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "rw-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
         "id": "rw-r7",
         "type": "reading",
         "xp": 0
@@ -7133,15 +6565,15 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1567.002"
       },
       {
+        "id": "rw-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "rw-ac1",
         "type": "analyst_choice",
         "xp": 35,
         "mitreTechnique": "T1567.002"
-      },
-      {
-        "id": "rw-m1",
-        "type": "matching",
-        "xp": 35
       },
       {
         "id": "rw-r8",
@@ -7160,6 +6592,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
+        "id": "rw-mx1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
         "id": "rw-f1",
         "type": "flag",
         "xp": 25
@@ -7173,7 +6610,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 65,
-    "xp": 400,
+    "xp": 330,
     "icon": "💸",
     "prerequisites": [
       "phishing-analysis",
@@ -7207,11 +6644,6 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1078.004"
       },
       {
-        "id": "bec-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "bec-r4",
         "type": "reading",
         "xp": 0
@@ -7223,9 +6655,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1564.008"
       },
       {
-        "id": "bec-m1",
-        "type": "matching",
-        "xp": 30
+        "id": "bec-chg1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "bec-ac1",
@@ -7239,29 +6671,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "bec-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
-        "id": "bec-q3",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "bec-r6",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "bec-q4",
-        "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "bec-f1",
-        "type": "flag",
-        "xp": 20
+        "id": "bec-sum1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -7338,7 +6755,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "beginner",
     "category": "Threat Detection",
     "estimatedMinutes": 60,
-    "xp": 400,
+    "xp": 395,
     "icon": "🍎",
     "prerequisites": [
       "intro-cybersecurity",
@@ -7433,14 +6850,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "macf-m1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
-        "id": "macf-o1",
-        "type": "ordering",
-        "xp": 35
+        "id": "macf-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -7451,7 +6863,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Identity",
     "estimatedMinutes": 60,
-    "xp": 380,
+    "xp": 315,
     "icon": "🔐",
     "prerequisites": [
       "identity-basics",
@@ -7489,11 +6901,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "oktaf-q2",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "oktaf-r6",
         "type": "reading",
         "xp": 0
@@ -7526,24 +6933,9 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1098"
       },
       {
-        "id": "oktaf-m1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
-        "id": "oktaf-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
-        "id": "oktaf-f1",
-        "type": "flag",
-        "xp": 20
-      },
-      {
-        "id": "oktaf-q4",
-        "type": "question",
-        "xp": 25
+        "id": "oktaf-mx1",
+        "type": "mission",
+        "xp": 75
       },
       {
         "id": "oktaf-q5",
@@ -7559,7 +6951,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 60,
-    "xp": 385,
+    "xp": 375,
     "icon": "📨",
     "prerequisites": [
       "email-security",
@@ -7634,16 +7026,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "gwsf-m1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
-        "id": "gwsf-o1",
-        "type": "ordering",
-        "xp": 35
-      },
-      {
         "id": "gwsf-f1",
         "type": "flag",
         "xp": 20
@@ -7657,6 +7039,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "gwsf-q4",
         "type": "question",
         "xp": 30
+      },
+      {
+        "id": "gwsf-mx1",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -7667,7 +7054,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Cloud Security",
     "estimatedMinutes": 65,
-    "xp": 385,
+    "xp": 405,
     "icon": "🖥️",
     "prerequisites": [
       "security-products-behaviour",
@@ -7727,6 +7114,11 @@ export const ROOMS_META: RoomMeta[] = [
         "mitreTechnique": "T1021.004"
       },
       {
+        "id": "esxf-cc1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "esxf-ac1",
         "type": "analyst_choice",
         "xp": 30
@@ -7757,14 +7149,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "esxf-m1",
-        "type": "matching",
-        "xp": 35
-      },
-      {
-        "id": "esxf-o1",
-        "type": "ordering",
-        "xp": 35
+        "id": "esxf-mx1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -7775,7 +7162,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 50,
-    "xp": 130,
+    "xp": 150,
     "icon": "🧠",
     "prerequisites": [
       "email-security",
@@ -7808,11 +7195,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "aisoc-f1",
-        "type": "flag",
-        "xp": 20
-      },
-      {
         "id": "aisoc-r4",
         "type": "reading",
         "xp": 0
@@ -7833,9 +7215,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aisoc-q4",
-        "type": "question",
-        "xp": 15
+        "id": "aisoc-mx1",
+        "type": "mission",
+        "xp": 55
       },
       {
         "id": "aisoc-ac1",
@@ -7851,7 +7233,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 58,
-    "xp": 165,
+    "xp": 160,
     "icon": "🧠",
     "prerequisites": [
       "ai-attacks-soc-detection"
@@ -7863,29 +7245,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aisoc-m1",
-        "type": "matching",
-        "xp": 20
-      },
-      {
         "id": "aisoc-r12",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "aisoc-q8",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "aisoc-r13",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "aisoc-q9",
-        "type": "question",
-        "xp": 15
       },
       {
         "id": "aisoc-r17",
@@ -7928,9 +7295,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "aisoc-q7",
-        "type": "question",
-        "xp": 20
+        "id": "aisoc-mx3",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -7941,7 +7308,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 40,
-    "xp": 150,
+    "xp": 175,
     "icon": "🧠",
     "prerequisites": [
       "ai-attacks-soc-llm-risks"
@@ -7953,14 +7320,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aisoc-q5",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "aisoc-o1",
-        "type": "ordering",
-        "xp": 20
+        "id": "aisoc-mx2",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "aisoc-r9",
@@ -8007,7 +7369,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Identity",
     "estimatedMinutes": 80,
-    "xp": 195,
+    "xp": 215,
     "icon": "🔑",
     "prerequisites": [
       "identity-basics",
@@ -8026,11 +7388,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "mfast-o1",
-        "type": "ordering",
-        "xp": 20
-      },
-      {
         "id": "mfast-r5",
         "type": "reading",
         "xp": 0
@@ -8040,6 +7397,11 @@ export const ROOMS_META: RoomMeta[] = [
         "type": "log_analysis",
         "xp": 30,
         "mitreTechnique": "T1550.004"
+      },
+      {
+        "id": "mfast-mx1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "mfast-r2",
@@ -8088,11 +7450,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "mfast-q4",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "mfast-f1",
         "type": "flag",
         "xp": 15
@@ -8106,7 +7463,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 75,
-    "xp": 250,
+    "xp": 295,
     "icon": "🕵️",
     "prerequisites": [
       "active-directory",
@@ -8193,15 +7550,15 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
+        "id": "disc-mx1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
         "id": "disc-ac1",
         "type": "analyst_choice",
         "xp": 20,
         "mitreTechnique": "T1087.002"
-      },
-      {
-        "id": "disc-m1",
-        "type": "matching",
-        "xp": 25
       },
       {
         "id": "disc-f1",
@@ -8217,7 +7574,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 65,
-    "xp": 385,
+    "xp": 425,
     "icon": "🗝️",
     "prerequisites": [
       "credential-attacks-practice",
@@ -8236,19 +7593,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "uc-q1",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "uc-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "uc-q2",
-        "type": "question",
-        "xp": 25
+        "id": "uc-sweep",
+        "type": "mission",
+        "xp": 100
       },
       {
         "id": "uc-r4",
@@ -8277,6 +7629,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "uc-chg",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "uc-ac1",
         "type": "analyst_choice",
         "xp": 35
@@ -8290,11 +7647,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "uc-q4",
         "type": "question",
         "xp": 25
-      },
-      {
-        "id": "uc-m1",
-        "type": "matching",
-        "xp": 40
       },
       {
         "id": "uc-o1",
@@ -8424,7 +7776,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 65,
-    "xp": 265,
+    "xp": 285,
     "icon": "📦",
     "prerequisites": [
       "dlp-fundamentals",
@@ -8468,11 +7820,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "dsx-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
         "id": "dsx-r5",
         "type": "reading",
         "xp": 0
@@ -8485,16 +7832,6 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "dsx-q3",
         "type": "question",
-        "xp": 25
-      },
-      {
-        "id": "dsx-m1",
-        "type": "matching",
-        "xp": 25
-      },
-      {
-        "id": "dsx-o1",
-        "type": "ordering",
         "xp": 25
       },
       {
@@ -8512,6 +7849,16 @@ export const ROOMS_META: RoomMeta[] = [
         "type": "log_analysis",
         "xp": 40,
         "mitreTechnique": "T1567.002"
+      },
+      {
+        "id": "dsx-mx1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "dsx-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "dsx-ac1",
@@ -8532,7 +7879,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Cloud Security",
     "estimatedMinutes": 60,
-    "xp": 260,
+    "xp": 255,
     "icon": "🔓",
     "prerequisites": [
       "aws-security",
@@ -8556,19 +7903,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "cad-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
         "id": "cad-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "cad-q2",
-        "type": "question",
-        "xp": 20
       },
       {
         "id": "cad-r4",
@@ -8591,11 +7928,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "cad-o1",
-        "type": "ordering",
-        "xp": 25
-      },
-      {
         "id": "cad-r7",
         "type": "reading",
         "xp": 0
@@ -8612,11 +7944,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "cad-m1",
-        "type": "matching",
-        "xp": 25
-      },
-      {
         "id": "cad-q4",
         "type": "question",
         "xp": 25
@@ -8625,6 +7952,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "cad-f1",
         "type": "flag",
         "xp": 15
+      },
+      {
+        "id": "cad-inv1",
+        "type": "mission",
+        "xp": 85
       }
     ]
   },
@@ -8635,7 +7967,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "OT/ICS Security",
     "estimatedMinutes": 75,
-    "xp": 240,
+    "xp": 265,
     "icon": "🏭",
     "prerequisites": [
       "networking-fundamentals",
@@ -8658,16 +7990,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "ot-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "ot-q1",
-        "type": "question",
-        "xp": 20
-      },
-      {
-        "id": "ot-m1",
-        "type": "matching",
-        "xp": 25
       },
       {
         "id": "ot-r3",
@@ -8695,6 +8017,16 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       },
       {
+        "id": "ot-mx1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "ot-cc1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "ot-ac1",
         "type": "analyst_choice",
         "xp": 25
@@ -8718,11 +8050,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "ot-q4",
         "type": "question",
         "xp": 25
-      },
-      {
-        "id": "ot-f1",
-        "type": "flag",
-        "xp": 15
       }
     ]
   },
@@ -8733,7 +8060,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 80,
-    "xp": 275,
+    "xp": 270,
     "icon": "☎️",
     "prerequisites": [
       "phishing-analysis",
@@ -8756,11 +8083,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "vish-o1",
-        "type": "ordering",
-        "xp": 30
-      },
-      {
         "id": "vish-r2",
         "type": "reading",
         "xp": 0
@@ -8771,19 +8093,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "vish-m1",
-        "type": "matching",
-        "xp": 25
-      },
-      {
         "id": "vish-q2",
         "type": "question",
         "xp": 25
-      },
-      {
-        "id": "vish-f1",
-        "type": "flag",
-        "xp": 15
       },
       {
         "id": "vish-r4",
@@ -8814,6 +8126,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "vish-q4",
         "type": "question",
         "xp": 25
+      },
+      {
+        "id": "vish-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "vish-la1",
@@ -9065,7 +8382,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Log Analysis",
     "estimatedMinutes": 45,
-    "xp": 160,
+    "xp": 190,
     "icon": "🧾",
     "prerequisites": [
       "siem-fundamentals"
@@ -9117,11 +8434,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aiua-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "aiua-q3",
         "type": "question",
         "xp": 10
@@ -9132,9 +8444,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "aiua-q4",
-        "type": "question",
-        "xp": 15
+        "id": "aiua-mx1",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -9145,7 +8457,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 60,
-    "xp": 170,
+    "xp": 225,
     "icon": "🔦",
     "prerequisites": [
       "ai-user-activity-monitoring"
@@ -9164,6 +8476,11 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "shai-la1",
         "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "shai-cv1",
+        "type": "mission",
         "xp": 20
       },
       {
@@ -9202,19 +8519,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "shai-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "shai-q3",
         "type": "question",
         "xp": 15
       },
       {
-        "id": "shai-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "shai-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -9225,7 +8537,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 50,
-    "xp": 180,
+    "xp": 205,
     "icon": "📈",
     "prerequisites": [
       "ai-user-activity-monitoring"
@@ -9237,19 +8549,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aianu-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
         "id": "aianu-ac1",
         "type": "analyst_choice",
         "xp": 20
-      },
-      {
-        "id": "aianu-f1",
-        "type": "flag",
-        "xp": 15
       },
       {
         "id": "aianu-ac2",
@@ -9260,6 +8562,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aianu-m1",
         "type": "matching",
         "xp": 15
+      },
+      {
+        "id": "aianu-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "aianu-r2",
@@ -9290,11 +8597,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aianu-q3",
         "type": "question",
         "xp": 15
-      },
-      {
-        "id": "aianu-o1",
-        "type": "ordering",
-        "xp": 15
       }
     ]
   },
@@ -9305,7 +8607,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Cloud Security",
     "estimatedMinutes": 45,
-    "xp": 190,
+    "xp": 225,
     "icon": "🔌",
     "prerequisites": [
       "cloud-security-monitoring"
@@ -9342,9 +8644,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "llmapi-m1",
-        "type": "matching",
-        "xp": 15
+        "id": "llmapi-cv1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "llmapi-ac1",
@@ -9362,24 +8664,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "llmapi-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "llmapi-ac2",
         "type": "analyst_choice",
         "xp": 20
       },
       {
-        "id": "llmapi-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
         "id": "llmapi-q3",
         "type": "question",
         "xp": 15
+      },
+      {
+        "id": "llmapi-mx1",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -9390,7 +8687,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 55,
-    "xp": 175,
+    "xp": 200,
     "icon": "🔑",
     "prerequisites": [
       "llm-api-access-monitoring"
@@ -9427,19 +8724,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "aikey-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "aikey-ac1",
         "type": "analyst_choice",
         "xp": 20
-      },
-      {
-        "id": "aikey-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "aikey-r3",
@@ -9447,19 +8734,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "aikey-mx1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "aikey-cv1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "aikey-ac2",
         "type": "analyst_choice",
         "xp": 25
-      },
-      {
-        "id": "aikey-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
-        "id": "aikey-q3",
-        "type": "question",
-        "xp": 15
       }
     ]
   },
@@ -9470,7 +8757,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 45,
-    "xp": 180,
+    "xp": 200,
     "icon": "🔎",
     "prerequisites": [
       "ai-attacks-soc-detection"
@@ -9527,19 +8814,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "pidet-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
-        "id": "pidet-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "pidet-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "pidet-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -9550,7 +8827,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 60,
-    "xp": 185,
+    "xp": 230,
     "icon": "🤖",
     "prerequisites": [
       "prompt-injection-detection"
@@ -9562,19 +8839,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "agmon-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
         "id": "agmon-la1",
         "type": "log_analysis",
         "xp": 30
-      },
-      {
-        "id": "agmon-ord1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "agmon-r2",
@@ -9592,14 +8859,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "agmon-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "agmon-r3",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "agmon-cv1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "agmon-ac1",
@@ -9620,6 +8887,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "agmon-q3",
         "type": "question",
         "xp": 15
+      },
+      {
+        "id": "agmon-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -9630,7 +8902,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 50,
-    "xp": 175,
+    "xp": 205,
     "icon": "🧰",
     "prerequisites": [
       "ai-agent-activity-monitoring"
@@ -9667,23 +8939,18 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "fcall-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "fcall-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "fcall-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "fcall-la2",
         "type": "log_analysis",
+        "xp": 20
+      },
+      {
+        "id": "fcall-cv1",
+        "type": "mission",
         "xp": 20
       },
       {
@@ -9692,14 +8959,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "fcall-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "fcall-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "fcall-mx1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -9710,7 +8972,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Threat Detection",
     "estimatedMinutes": 50,
-    "xp": 205,
+    "xp": 225,
     "icon": "🔎",
     "prerequisites": [
       "ai-user-activity-monitoring"
@@ -9735,11 +8997,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aidat-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "aidat-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "aidat-ac1",
@@ -9772,19 +9029,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "aidat-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "aidat-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "aidat-q3",
         "type": "question",
         "xp": 15
+      },
+      {
+        "id": "aidat-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -9795,7 +9047,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Data Security",
     "estimatedMinutes": 60,
-    "xp": 180,
+    "xp": 200,
     "icon": "🧪",
     "prerequisites": [
       "dlp-fundamentals",
@@ -9853,19 +9105,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ailk-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "ailk-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
-        "id": "ailk-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "ailk-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -9876,7 +9118,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 60,
-    "xp": 175,
+    "xp": 215,
     "icon": "🗺️",
     "prerequisites": [
       "use-case-development"
@@ -9890,11 +9132,6 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "aiuc-q1",
         "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "aiuc-m1",
-        "type": "matching",
         "xp": 15
       },
       {
@@ -9928,9 +9165,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aiuc-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "aiuc-mx1",
+        "type": "mission",
+        "xp": 70
       },
       {
         "id": "aiuc-ac1",
@@ -9952,11 +9189,11 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "ai-detection-rules",
     "title": "Writing Detection Rules for AI Telemetry",
-    "description": "Join Pellham University's SOC as it writes its first AI detection rules. Complete a single-event Sigma rule, a KQL threshold query and a Sigma sequence rule for Amazon Bedrock logs, choose a threshold from a baseline, judge a fired alert, and work out why one rule never fires.",
+    "description": "Join Pellham University's SOC as it writes its first AI detection rules. Write and test a single-event Sigma rule, complete a KQL threshold query and a Sigma sequence rule for Amazon Bedrock logs, choose a threshold from a baseline, judge a fired alert, and work out why one rule never fires.",
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 60,
-    "xp": 200,
+    "xp": 265,
     "icon": "📐",
     "prerequisites": [
       "ai-threat-use-cases",
@@ -9969,14 +9206,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "airule-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
-        "id": "airule-qf1",
-        "type": "query_fill",
-        "xp": 20
+        "id": "airule-mx1",
+        "type": "mission",
+        "xp": 90
       },
       {
         "id": "airule-la1",
@@ -9999,6 +9231,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
+        "id": "airule-cv1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "airule-ac1",
         "type": "analyst_choice",
         "xp": 25
@@ -10016,11 +9253,6 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "airule-m1",
         "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "airule-o1",
-        "type": "ordering",
         "xp": 15
       },
       {
@@ -10042,7 +9274,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "SIEM",
     "estimatedMinutes": 70,
-    "xp": 195,
+    "xp": 245,
     "icon": "🧩",
     "prerequisites": [
       "log-sources-integration"
@@ -10069,11 +9301,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aisiem-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "aisiem-la1",
         "type": "log_analysis",
         "xp": 30
@@ -10089,6 +9316,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
+        "id": "aisiem-mx1",
+        "type": "mission",
+        "xp": 60
+      },
+      {
         "id": "aisiem-r3",
         "type": "reading",
         "xp": 0
@@ -10099,14 +9331,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "aisiem-cv1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "aisiem-ac2",
         "type": "analyst_choice",
         "xp": 25
-      },
-      {
-        "id": "aisiem-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "aisiem-q3",
@@ -10122,7 +9354,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 180,
+    "xp": 195,
     "icon": "🧭",
     "prerequisites": [
       "investigation-methodology",
@@ -10133,16 +9365,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aiinv-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "aiinv-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
-        "id": "aiinv-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "aiinv-la1",
@@ -10175,11 +9397,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aiinv-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "aiinv-ac1",
         "type": "analyst_choice",
         "xp": 20
@@ -10190,9 +9407,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "aiinv-q3",
-        "type": "question",
-        "xp": 15
+        "id": "aiinv-mx1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -10203,7 +9420,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 195,
+    "xp": 225,
     "icon": "🧯",
     "prerequisites": [
       "incident-response-methodology",
@@ -10221,19 +9438,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "aiir-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "aiir-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "aiir-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "aiir-la1",
@@ -10256,9 +9463,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "aiir-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "aiir-mx1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "aiir-cv1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "aiir-ac2",
@@ -10274,11 +9486,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "aiir-q4",
         "type": "question",
         "xp": 15
-      },
-      {
-        "id": "aiir-q5",
-        "type": "question",
-        "xp": 15
       }
     ]
   },
@@ -10289,7 +9496,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 185,
+    "xp": 190,
     "icon": "🚦",
     "prerequisites": [
       "incident-response-methodology"
@@ -10301,19 +9508,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irlc-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
         "id": "irlc-la1",
         "type": "log_analysis",
         "xp": 30
       },
       {
-        "id": "irlc-q2",
-        "type": "question",
-        "xp": 10
+        "id": "irlc-mx1",
+        "type": "mission",
+        "xp": 50
       },
       {
         "id": "irlc-r2",
@@ -10326,9 +9528,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irlc-q3",
-        "type": "question",
-        "xp": 10
+        "id": "irlc-mx2",
+        "type": "mission",
+        "xp": 15
       },
       {
         "id": "irlc-ac1",
@@ -10341,11 +9543,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irlc-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irlc-ac2",
         "type": "analyst_choice",
         "xp": 25
@@ -10354,11 +9551,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irlc-la2",
         "type": "log_analysis",
         "xp": 20
-      },
-      {
-        "id": "irlc-f1",
-        "type": "flag",
-        "xp": 15
       },
       {
         "id": "irlc-q4",
@@ -10374,7 +9566,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 180,
+    "xp": 200,
     "icon": "📋",
     "prerequisites": [
       "escalation-procedures"
@@ -10401,11 +9593,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irraci-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "irraci-la1",
         "type": "log_analysis",
         "xp": 30
@@ -10416,6 +9603,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "irraci-mx1",
+        "type": "mission",
+        "xp": 50
+      },
+      {
         "id": "irraci-r3",
         "type": "reading",
         "xp": 0
@@ -10424,11 +9616,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irraci-ac2",
         "type": "analyst_choice",
         "xp": 25
-      },
-      {
-        "id": "irraci-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "irraci-q3",
@@ -10454,7 +9641,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 45,
-    "xp": 190,
+    "xp": 205,
     "icon": "🧰",
     "prerequisites": [
       "log-sources-integration",
@@ -10472,14 +9659,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
+        "id": "irready-mx1",
+        "type": "mission",
+        "xp": 15
+      },
+      {
         "id": "irready-ac1",
         "type": "analyst_choice",
         "xp": 20
-      },
-      {
-        "id": "irready-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irready-r2",
@@ -10487,9 +9674,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irready-q2",
-        "type": "question",
-        "xp": 15
+        "id": "irready-mx2",
+        "type": "mission",
+        "xp": 45
       },
       {
         "id": "irready-la1",
@@ -10522,11 +9709,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "irready-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irready-q4",
         "type": "question",
         "xp": 10
@@ -10540,7 +9722,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 180,
+    "xp": 210,
     "icon": "🎲",
     "prerequisites": [
       "incident-response-methodology",
@@ -10568,19 +9750,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irttx-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "irttx-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irttx-la1",
         "type": "log_analysis",
         "xp": 30
+      },
+      {
+        "id": "irttx-mx1",
+        "type": "mission",
+        "xp": 45
+      },
+      {
+        "id": "irttx-mx2",
+        "type": "mission",
+        "xp": 15
       },
       {
         "id": "irttx-ac1",
@@ -10621,7 +9803,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 180,
+    "xp": 200,
     "icon": "🚨",
     "prerequisites": [
       "alert-triage",
@@ -10639,6 +9821,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
+        "id": "irdecl-mx1",
+        "type": "mission",
+        "xp": 15
+      },
+      {
         "id": "irdecl-ac1",
         "type": "analyst_choice",
         "xp": 20
@@ -10654,19 +9841,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irdecl-q2",
-        "type": "question",
-        "xp": 15
+        "id": "irdecl-mx2",
+        "type": "mission",
+        "xp": 50
       },
       {
         "id": "irdecl-la1",
         "type": "log_analysis",
         "xp": 30
-      },
-      {
-        "id": "irdecl-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irdecl-r3",
@@ -10677,11 +9859,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irdecl-la2",
         "type": "log_analysis",
         "xp": 30
-      },
-      {
-        "id": "irdecl-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "irdecl-q3",
@@ -10702,7 +9879,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 40,
-    "xp": 165,
+    "xp": 195,
     "icon": "🧭",
     "prerequisites": [
       "escalation-procedures",
@@ -10713,11 +9890,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "ircmd-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "ircmd-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "ircmd-q1",
@@ -10735,11 +9907,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ircmd-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "ircmd-ac1",
         "type": "analyst_choice",
         "xp": 20
@@ -10750,9 +9917,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
+        "id": "ircmd-mx1",
+        "type": "mission",
+        "xp": 15
+      },
+      {
         "id": "ircmd-ac2",
         "type": "analyst_choice",
         "xp": 25
+      },
+      {
+        "id": "ircmd-mx2",
+        "type": "mission",
+        "xp": 45
       },
       {
         "id": "ircmd-r3",
@@ -10783,7 +9960,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 175,
+    "xp": 195,
     "icon": "📓",
     "prerequisites": [
       "reporting-documentation",
@@ -10796,19 +9973,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irdoc-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "irdoc-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
-        "id": "irdoc-q2",
-        "type": "question",
-        "xp": 10
+        "id": "irdoc-mx1",
+        "type": "mission",
+        "xp": 55
       },
       {
         "id": "irdoc-r2",
@@ -10821,14 +9988,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
+        "id": "irdoc-mx2",
+        "type": "mission",
+        "xp": 15
+      },
+      {
         "id": "irdoc-ac1",
         "type": "analyst_choice",
         "xp": 20
-      },
-      {
-        "id": "irdoc-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "irdoc-r3",
@@ -10869,7 +10036,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 185,
+    "xp": 200,
     "icon": "📥",
     "prerequisites": [
       "alert-triage",
@@ -10887,8 +10054,8 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "irintake-m1",
-        "type": "matching",
+        "id": "irintake-mx1",
+        "type": "mission",
         "xp": 15
       },
       {
@@ -10927,14 +10094,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "irintake-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
-        "id": "irintake-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "irintake-mx2",
+        "type": "mission",
+        "xp": 45
       },
       {
         "id": "irintake-q3",
@@ -10950,7 +10112,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 195,
+    "xp": 210,
     "icon": "🔍",
     "prerequisites": [
       "alert-triage"
@@ -10965,11 +10127,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irfp-q1",
         "type": "question",
         "xp": 10
-      },
-      {
-        "id": "irfp-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irfp-r2",
@@ -10992,9 +10149,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "irfp-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "irfp-mx1",
+        "type": "mission",
+        "xp": 45
       },
       {
         "id": "irfp-r3",
@@ -11035,7 +10192,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 40,
-    "xp": 170,
+    "xp": 190,
     "icon": "🗺️",
     "prerequisites": [
       "investigation-methodology",
@@ -11058,24 +10215,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "ircol-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "ircol-r2",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "ircol-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "ircol-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "ircol-mx1",
+        "type": "mission",
+        "xp": 50
       },
       {
         "id": "ircol-la2",
@@ -11086,6 +10233,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "ircol-r3",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "ircol-mx2",
+        "type": "mission",
+        "xp": 15
       },
       {
         "id": "ircol-ac1",
@@ -11116,7 +10268,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 200,
+    "xp": 235,
     "icon": "🗄️",
     "prerequisites": [
       "ir-case-notes-documentation",
@@ -11134,19 +10286,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "iracq-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "iracq-la1",
         "type": "log_analysis",
         "xp": 30
-      },
-      {
-        "id": "iracq-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "iracq-r2",
@@ -11179,14 +10321,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
+        "id": "iracq-mx1",
+        "type": "mission",
+        "xp": 60
+      },
+      {
+        "id": "iracq-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "iracq-ac1",
         "type": "analyst_choice",
         "xp": 25
-      },
-      {
-        "id": "iracq-q3",
-        "type": "question",
-        "xp": 15
       },
       {
         "id": "iracq-f1",
@@ -11202,7 +10349,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 195,
+    "xp": 200,
     "icon": "🗂️",
     "prerequisites": [
       "windows-event-logs",
@@ -11213,11 +10360,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irevtx-r1",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "irevtx-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irevtx-q1",
@@ -11240,9 +10382,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irevtx-q3",
-        "type": "question",
-        "xp": 15
+        "id": "irevtx-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irevtx-ac1",
@@ -11253,11 +10395,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irevtx-r3",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "irevtx-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "irevtx-la2",
@@ -11275,9 +10412,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "irevtx-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "irevtx-mx1",
+        "type": "mission",
+        "xp": 45
       }
     ]
   },
@@ -11288,7 +10425,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 205,
+    "xp": 220,
     "icon": "🛎️",
     "prerequisites": [
       "windows-event-log-collection"
@@ -11310,6 +10447,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
+        "id": "irsess-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "irsess-ac1",
         "type": "analyst_choice",
         "xp": 20
@@ -11318,11 +10460,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irsess-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "irsess-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irsess-qf1",
@@ -11345,11 +10482,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irsess-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irsess-ac2",
         "type": "analyst_choice",
         "xp": 25
@@ -11360,9 +10492,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irsess-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "irsess-mx1",
+        "type": "mission",
+        "xp": 40
       }
     ]
   },
@@ -11373,7 +10505,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 195,
+    "xp": 220,
     "icon": "🗂️",
     "prerequisites": [
       "active-directory",
@@ -11391,11 +10523,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "iradc-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "iradc-la1",
         "type": "log_analysis",
         "xp": 20
@@ -11409,11 +10536,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "iradc-la2",
         "type": "log_analysis",
         "xp": 30
-      },
-      {
-        "id": "iradc-q2",
-        "type": "question",
-        "xp": 15
       },
       {
         "id": "iradc-f1",
@@ -11431,11 +10553,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "iradc-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "iradc-ac1",
         "type": "analyst_choice",
         "xp": 20
@@ -11449,6 +10566,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "iradc-q4",
         "type": "question",
         "xp": 15
+      },
+      {
+        "id": "iradc-mx1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -11459,7 +10581,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 200,
+    "xp": 260,
     "icon": "🔑",
     "prerequisites": [
       "auth-identity-monitoring",
@@ -11480,11 +10602,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "iracct-la1",
         "type": "log_analysis",
         "xp": 20
-      },
-      {
-        "id": "iracct-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "iracct-r2",
@@ -11517,14 +10634,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
+        "id": "iracct-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "iracct-ac2",
         "type": "analyst_choice",
         "xp": 25
-      },
-      {
-        "id": "iracct-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "iracct-q4",
@@ -11535,6 +10652,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "iracct-f1",
         "type": "flag",
         "xp": 15
+      },
+      {
+        "id": "iracct-mx1",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -11545,7 +10667,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 160,
+    "xp": 195,
     "icon": "🧾",
     "prerequisites": [
       "edr-detection-investigation"
@@ -11562,11 +10684,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "iredr-q2",
-        "type": "question",
-        "xp": 10
-      },
-      {
         "id": "iredr-q3",
         "type": "question",
         "xp": 15
@@ -11575,16 +10692,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "iredr-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "iredr-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "iredr-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "iredr-q4",
@@ -11602,9 +10709,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "iredr-q5",
-        "type": "question",
-        "xp": 10
+        "id": "iredr-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "iredr-ac1",
@@ -11615,6 +10722,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "iredr-f1",
         "type": "flag",
         "xp": 15
+      },
+      {
+        "id": "iredr-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -11625,7 +10737,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 175,
+    "xp": 200,
     "icon": "🧭",
     "prerequisites": [
       "firewall-log-analysis",
@@ -11649,11 +10761,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irnet-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irnet-f1",
         "type": "flag",
         "xp": 15
@@ -11674,29 +10781,24 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "irnet-q2",
-        "type": "question",
-        "xp": 10
-      },
-      {
         "id": "irnet-r3",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "irnet-ac2",
-        "type": "analyst_choice",
+        "id": "irnet-mx1",
+        "type": "mission",
+        "xp": 60
+      },
+      {
+        "id": "irnet-mx2",
+        "type": "mission",
         "xp": 20
       },
       {
-        "id": "irnet-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "irnet-q3",
-        "type": "question",
-        "xp": 15
+        "id": "irnet-ac2",
+        "type": "analyst_choice",
+        "xp": 20
       }
     ]
   },
@@ -11707,7 +10809,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 45,
-    "xp": 175,
+    "xp": 195,
     "icon": "☁️",
     "prerequisites": [
       "entra-id",
@@ -11721,11 +10823,6 @@ export const ROOMS_META: RoomMeta[] = [
       },
       {
         "id": "ircld-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
-        "id": "ircld-q2",
         "type": "question",
         "xp": 10
       },
@@ -11760,19 +10857,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
+        "id": "ircld-mx1",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "ircld-mx2",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "ircld-ac2",
         "type": "analyst_choice",
         "xp": 25
-      },
-      {
-        "id": "ircld-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "ircld-o1",
-        "type": "ordering",
-        "xp": 15
       },
       {
         "id": "ircld-q3",
@@ -11788,7 +10885,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 170,
+    "xp": 205,
     "icon": "🧩",
     "prerequisites": [
       "timestamps-and-timelines",
@@ -11816,11 +10913,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irtl-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "irtl-q2",
         "type": "question",
         "xp": 15
@@ -11841,9 +10933,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irtl-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "irtl-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "irtl-q3",
@@ -11869,7 +10961,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 205,
+    "xp": 225,
     "icon": "🕸️",
     "prerequisites": [
       "lateral-movement-practice",
@@ -11892,19 +10984,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "irscope-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irscope-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "irscope-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irscope-qf1",
@@ -11927,9 +11009,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irscope-q2",
-        "type": "question",
-        "xp": 15
+        "id": "irscope-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irscope-ac2",
@@ -11937,14 +11019,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "irscope-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "irscope-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "irscope-mx1",
+        "type": "mission",
+        "xp": 75
       }
     ]
   },
@@ -11955,7 +11032,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 180,
+    "xp": 205,
     "icon": "🧮",
     "prerequisites": [
       "incident-scoping-and-spread",
@@ -11978,14 +11055,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irimp-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "irimp-r2",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "irimp-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irimp-ac1",
@@ -12008,24 +11085,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irimp-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "irimp-f1",
         "type": "flag",
         "xp": 15
       },
       {
-        "id": "irimp-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
-        "id": "irimp-q4",
-        "type": "question",
-        "xp": 10
+        "id": "irimp-mx1",
+        "type": "mission",
+        "xp": 60
       }
     ]
   },
@@ -12036,7 +11103,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 185,
+    "xp": 240,
     "icon": "⚖️",
     "prerequisites": [
       "impact-data-exposure-assessment",
@@ -12059,9 +11126,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irlegal-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "irlegal-mx2",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irlegal-ac1",
@@ -12069,14 +11136,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
+        "id": "irlegal-mx1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
         "id": "irlegal-r2",
         "type": "reading",
         "xp": 0
-      },
-      {
-        "id": "irlegal-m1",
-        "type": "matching",
-        "xp": 15
       },
       {
         "id": "irlegal-q2",
@@ -12117,7 +11184,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 200,
+    "xp": 235,
     "icon": "🧯",
     "prerequisites": [
       "incident-scoping-and-spread",
@@ -12155,11 +11222,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "ircs-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "ircs-la1",
         "type": "log_analysis",
         "xp": 30
@@ -12170,9 +11232,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "ircs-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "ircs-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "ircs-ac2",
@@ -12185,9 +11247,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "ircs-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "ircs-mx1",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "ircs-q5",
@@ -12203,7 +11265,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 50,
-    "xp": 185,
+    "xp": 220,
     "icon": "🔌",
     "prerequisites": [
       "edr-evidence-collection",
@@ -12216,16 +11278,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irecon-q1",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "irecon-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irecon-q2",
         "type": "question",
         "xp": 15
@@ -12236,9 +11288,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irecon-m1",
-        "type": "matching",
-        "xp": 15
+        "id": "irecon-mx1",
+        "type": "mission",
+        "xp": 60
+      },
+      {
+        "id": "irecon-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irecon-ac1",
@@ -12284,7 +11341,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 45,
-    "xp": 210,
+    "xp": 235,
     "icon": "🔐",
     "prerequisites": [
       "cloud-identity-evidence",
@@ -12337,27 +11394,22 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
+        "id": "iridc-cc1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "iridc-ac1",
         "type": "analyst_choice",
         "xp": 25
       },
       {
-        "id": "iridc-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "iridc-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "iridc-mx1",
+        "type": "mission",
+        "xp": 50
       },
       {
         "id": "iridc-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "iridc-q4",
         "type": "question",
         "xp": 15
       }
@@ -12370,7 +11422,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 185,
+    "xp": 225,
     "icon": "🚧",
     "prerequisites": [
       "network-evidence-attribution",
@@ -12408,11 +11460,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irncon-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
         "id": "irncon-la2",
         "type": "log_analysis",
         "xp": 20
@@ -12428,14 +11475,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irncon-ac2",
-        "type": "analyst_choice",
+        "id": "irncon-cc1",
+        "type": "mission",
         "xp": 20
       },
       {
-        "id": "irncon-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "irncon-ac2",
+        "type": "analyst_choice",
+        "xp": 20
       },
       {
         "id": "irncon-q3",
@@ -12443,9 +11490,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "irncon-q4",
-        "type": "question",
-        "xp": 15
+        "id": "irncon-mx1",
+        "type": "mission",
+        "xp": 65
       }
     ]
   },
@@ -12456,7 +11503,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 210,
+    "xp": 250,
     "icon": "⚖️",
     "prerequisites": [
       "endpoint-containment",
@@ -12495,16 +11542,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 25
       },
       {
-        "id": "irdec-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
-        "id": "irdec-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "irdec-r3",
         "type": "reading",
         "xp": 0
@@ -12515,9 +11552,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
+        "id": "irdec-cc1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "irdec-ac3",
         "type": "analyst_choice",
         "xp": 25
+      },
+      {
+        "id": "irdec-mx1",
+        "type": "mission",
+        "xp": 50
       },
       {
         "id": "irdec-q3",
@@ -12543,7 +11590,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 205,
+    "xp": 225,
     "icon": "🧹",
     "prerequisites": [
       "persistence-mechanisms",
@@ -12566,11 +11613,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irerad-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
         "id": "irerad-r2",
         "type": "reading",
         "xp": 0
@@ -12581,14 +11623,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "irerad-ac1",
-        "type": "analyst_choice",
+        "id": "irerad-cc1",
+        "type": "mission",
         "xp": 20
       },
       {
-        "id": "irerad-q2",
-        "type": "question",
-        "xp": 15
+        "id": "irerad-ac1",
+        "type": "analyst_choice",
+        "xp": 20
       },
       {
         "id": "irerad-qf1",
@@ -12616,9 +11658,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irerad-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "irerad-mx1",
+        "type": "mission",
+        "xp": 45
       }
     ]
   },
@@ -12629,7 +11671,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 205,
+    "xp": 245,
     "icon": "🔑",
     "prerequisites": [
       "kerberos-authentication",
@@ -12652,19 +11694,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irkrb-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irkrb-r2",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "irkrb-q2",
-        "type": "question",
-        "xp": 15
+        "id": "irkrb-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "irkrb-la1",
@@ -12672,14 +11709,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irkrb-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
         "id": "irkrb-r3",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "irkrb-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irkrb-ac1",
@@ -12715,7 +11752,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 175,
+    "xp": 195,
     "icon": "🛒",
     "prerequisites": [
       "eradication-persistence-removal",
@@ -12730,11 +11767,6 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "irrec-q1",
         "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "irrec-o1",
-        "type": "ordering",
         "xp": 15
       },
       {
@@ -12753,19 +11785,19 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
+        "id": "irrec-cc1",
+        "type": "mission",
+        "xp": 20
+      },
+      {
         "id": "irrec-ac1",
         "type": "analyst_choice",
         "xp": 25
       },
       {
-        "id": "irrec-q3",
-        "type": "question",
-        "xp": 15
-      },
-      {
-        "id": "irrec-f1",
-        "type": "flag",
-        "xp": 15
+        "id": "irrec-mx1",
+        "type": "mission",
+        "xp": 45
       },
       {
         "id": "irrec-r3",
@@ -12796,7 +11828,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 205,
+    "xp": 220,
     "icon": "🔭",
     "prerequisites": [
       "recovery-planning-clean-restore"
@@ -12818,11 +11850,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 20
       },
       {
-        "id": "irval-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
         "id": "irval-q2",
         "type": "question",
         "xp": 15
@@ -12838,14 +11865,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 30
       },
       {
-        "id": "irval-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "irval-o1",
-        "type": "ordering",
-        "xp": 15
+        "id": "irval-mx1",
+        "type": "mission",
+        "xp": 40
       },
       {
         "id": "irval-r3",
@@ -12855,6 +11877,11 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "irval-qf1",
         "type": "query_fill",
+        "xp": 20
+      },
+      {
+        "id": "irval-cc1",
+        "type": "mission",
         "xp": 20
       },
       {
@@ -12881,7 +11908,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 195,
+    "xp": 240,
     "icon": "🔍",
     "prerequisites": [
       "incident-report-writing",
@@ -12894,14 +11921,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irrca-q1",
-        "type": "question",
-        "xp": 10
-      },
-      {
         "id": "irrca-la1",
         "type": "log_analysis",
         "xp": 30
+      },
+      {
+        "id": "irrca-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irrca-ac1",
@@ -12924,11 +11951,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irrca-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irrca-ac2",
         "type": "analyst_choice",
         "xp": 25
@@ -12939,9 +11961,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irrca-q2",
-        "type": "question",
-        "xp": 15
+        "id": "irrca-mx1",
+        "type": "mission",
+        "xp": 65
       },
       {
         "id": "irrca-q3",
@@ -12967,7 +11989,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 175,
+    "xp": 170,
     "icon": "📑",
     "prerequisites": [
       "incident-report-writing",
@@ -12985,16 +12007,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "irrpt-m1",
-        "type": "matching",
-        "xp": 15
-      },
-      {
-        "id": "irrpt-q2",
-        "type": "question",
-        "xp": 15
-      },
-      {
         "id": "irrpt-r2",
         "type": "reading",
         "xp": 0
@@ -13003,11 +12015,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "irrpt-la1",
         "type": "log_analysis",
         "xp": 30
-      },
-      {
-        "id": "irrpt-q3",
-        "type": "question",
-        "xp": 15
       },
       {
         "id": "irrpt-ac1",
@@ -13025,14 +12032,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irrpt-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
-        "id": "irrpt-ac2",
-        "type": "analyst_choice",
-        "xp": 25
+        "id": "irrpt-mx1",
+        "type": "mission",
+        "xp": 80
       },
       {
         "id": "irrpt-q4",
@@ -13048,7 +12050,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 180,
+    "xp": 170,
     "icon": "🛬",
     "prerequisites": [
       "incident-report-writing",
@@ -13066,11 +12068,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 10
       },
       {
-        "id": "irpir-o1",
-        "type": "ordering",
-        "xp": 15
-      },
-      {
         "id": "irpir-q2",
         "type": "question",
         "xp": 10
@@ -13081,14 +12078,9 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "irpir-la1",
-        "type": "log_analysis",
-        "xp": 30
-      },
-      {
-        "id": "irpir-q3",
-        "type": "question",
-        "xp": 15
+        "id": "irpir-mx1",
+        "type": "mission",
+        "xp": 45
       },
       {
         "id": "irpir-m1",
@@ -13096,14 +12088,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
-        "id": "irpir-f1",
-        "type": "flag",
-        "xp": 15
-      },
-      {
         "id": "irpir-r3",
         "type": "reading",
         "xp": 0
+      },
+      {
+        "id": "irpir-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "irpir-ac1",
@@ -13216,7 +12208,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "SIEM",
     "estimatedMinutes": 110,
-    "xp": 315,
+    "xp": 335,
     "icon": "🔎",
     "prerequisites": [
       "siem-fundamentals",
@@ -13307,6 +12299,11 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "es-m1",
         "type": "matching",
+        "xp": 20
+      },
+      {
+        "id": "es-cv1",
+        "type": "mission",
         "xp": 20
       },
       {
@@ -13478,7 +12475,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Threat Detection",
     "estimatedMinutes": 110,
-    "xp": 280,
+    "xp": 300,
     "icon": "🧅",
     "prerequisites": [
       "malware-analysis-fundamentals",
@@ -13565,6 +12562,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "hja-qf2",
         "type": "query_fill",
         "xp": 25
+      },
+      {
+        "id": "hja-cc1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "hja-ac1",
@@ -13711,7 +12713,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Log Analysis",
     "estimatedMinutes": 110,
-    "xp": 375,
+    "xp": 405,
     "icon": "🗄️",
     "prerequisites": [
       "windows-event-logs",
@@ -13785,6 +12787,11 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 15
       },
       {
+        "id": "wls-chg",
+        "type": "mission",
+        "xp": 30
+      },
+      {
         "id": "wls-ac1",
         "type": "analyst_choice",
         "xp": 25,
@@ -13829,7 +12836,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Identity",
     "estimatedMinutes": 105,
-    "xp": 380,
+    "xp": 410,
     "icon": "🧩",
     "prerequisites": [
       "active-directory",
@@ -13870,6 +12877,11 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "adw-qf1",
         "type": "query_fill",
+        "xp": 30
+      },
+      {
+        "id": "adw-chg",
+        "type": "mission",
         "xp": 30
       },
       {
@@ -13938,7 +12950,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 100,
-    "xp": 310,
+    "xp": 335,
     "icon": "📡",
     "prerequisites": [
       "tcpip-deep-dive",
@@ -13996,19 +13008,14 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "pcd-q4",
-        "type": "question",
-        "xp": 25
-      },
-      {
         "id": "pcd-r6",
         "type": "reading",
         "xp": 0
       },
       {
-        "id": "pcd-o1",
-        "type": "ordering",
-        "xp": 30
+        "id": "pcd-m2",
+        "type": "mission",
+        "xp": 60
       },
       {
         "id": "pcd-q5",
@@ -14030,6 +13037,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "pcd-f2",
         "type": "flag",
         "xp": 15
+      },
+      {
+        "id": "pcd-chg1",
+        "type": "mission",
+        "xp": 20
       },
       {
         "id": "pcd-ac1",
@@ -14174,7 +13186,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "intermediate",
     "category": "Incident Response",
     "estimatedMinutes": 80,
-    "xp": 335,
+    "xp": 305,
     "icon": "🧊",
     "prerequisites": [
       "linux-log-analysis",
@@ -14214,7 +13226,7 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "cold-bastion-m4",
         "type": "mission",
-        "xp": 110
+        "xp": 80
       }
     ]
   },
@@ -14605,11 +13617,11 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "edge-firewall-drill",
     "title": "Field Drill: The Edge Firewall's Night",
-    "description": "A field drill on one night of raw FortiGate forward-traffic logs from a logistics company's edge firewall. Ten questions in a row, one fact each, answered on your workstation with grep, awk, sed, sort and uniq: the denials, a port sweep, SMB going out, a beacon and a large upload. No reading: this is speed with accuracy on what the firewall room taught.",
+    "description": "A field drill on one night of raw FortiGate forward-traffic logs from a logistics company's edge firewall. Ten questions in a row, one fact each, answered on your workstation with grep, awk, sed, sort and uniq: the denials, a port sweep, SMB going out, a beacon and a large upload. Then one sheet for the morning shift: every address that mattered, sorted into the pile that decides its next step. No reading: this is speed with accuracy on what the firewall room taught.",
     "difficulty": "beginner",
     "category": "Network Security",
     "estimatedMinutes": 35,
-    "xp": 200,
+    "xp": 240,
     "icon": "🧱",
     "prerequisites": [
       "firewall-network-security"
@@ -14644,17 +13656,22 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "edge-firewall-drill-m5",
         "type": "mission",
         "xp": 40
+      },
+      {
+        "id": "edge-firewall-drill-m6",
+        "type": "mission",
+        "xp": 40
       }
     ]
   },
   {
     "id": "logon-trail-drill",
     "title": "Field Drill: A Logon Trail Across Two Servers",
-    "description": "A field drill on the Security event logs of a hospital's remote desktop server and file server. Ten questions in a row, one fact each: parse the .evtx files with EvtxECmd and follow failed logons, the one that worked, its desktop session and the share it opened next. No reading: this is speed with accuracy on 4624, 4625 and logon types.",
+    "description": "A field drill on the Security event logs of a hospital's remote desktop server and file server. Ten questions in a row, one fact each: parse the .evtx files with EvtxECmd and follow failed logons, the one that worked, its desktop session and the share it opened next, then write the whole trail with the logon id that ties each hop to the next. No reading: this is speed with accuracy on 4624, 4625 and logon types.",
     "difficulty": "beginner",
     "category": "Identity",
     "estimatedMinutes": 40,
-    "xp": 200,
+    "xp": 270,
     "icon": "🔑",
     "prerequisites": [
       "identity-basics"
@@ -14689,6 +13706,11 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "logon-trail-drill-m5",
         "type": "mission",
         "xp": 40
+      },
+      {
+        "id": "logon-trail-drill-m6",
+        "type": "mission",
+        "xp": 70
       }
     ]
   },
@@ -14740,11 +13762,11 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "forge-run-keys",
     "title": "Detection Forge: A Sigma Rule for Run Key Persistence",
-    "description": "Write a Sigma rule for Registry Run key persistence and prove it on a forge bench: a purple team's replay of five Run key methods, a day of real look-alikes from OneDrive, Edge, Spotify, installers and IT's own scripts, and a hidden set that punishes a rule fitted to what you can see. Study the Sysmon telemetry, write, tune within a false-positive budget, and sign the rule off.",
+    "description": "Repair the broken production Sigma rule for Registry Run key persistence and prove it on a forge bench: a purple team's replay of five Run key methods, a day of real look-alikes from OneDrive, Edge, Spotify, installers and IT's own scripts, and a hidden set that punishes a rule fitted to what you can see. Study the Sysmon telemetry, repair, tune within a false-positive budget, and open the pull request.",
     "difficulty": "advanced",
     "category": "SIEM",
     "estimatedMinutes": 75,
-    "xp": 430,
+    "xp": 400,
     "icon": "⚒️",
     "prerequisites": [
       "sigma-yara-rule-authoring",
@@ -14777,11 +13799,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       },
       {
-        "id": "forge-run-keys-o1",
-        "type": "ordering",
-        "xp": 30
-      },
-      {
         "id": "forge-run-keys-fx1",
         "type": "mission",
         "xp": 50
@@ -14810,7 +13827,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "SIEM",
     "estimatedMinutes": 75,
-    "xp": 440,
+    "xp": 410,
     "icon": "🔥",
     "prerequisites": [
       "detection-rules-tuning",
@@ -14841,11 +13858,6 @@ export const ROOMS_META: RoomMeta[] = [
         "id": "forge-spray-morning-mt1",
         "type": "matching",
         "xp": 40
-      },
-      {
-        "id": "forge-spray-morning-o1",
-        "type": "ordering",
-        "xp": 30
       },
       {
         "id": "forge-spray-morning-sx1",
@@ -15090,11 +14102,11 @@ export const ROOMS_META: RoomMeta[] = [
   {
     "id": "loud-neighbour",
     "title": "Loud Neighbor: Name-Resolution Poisoning on a Warehouse Subnet",
-    "description": "Work a real network case on your own analysis workstation: Zeek logs, a packet capture, switch output and Windows logon events from a warehouse office where someone plugged in a laptop that answers every name lookup it hears. Find it with tshark display filters and zeek-cut, name what it answered for, list whose NTLM authentication it collected, prove the one it relayed into a server, map it to ATT&CK and write the containment.",
+    "description": "Work a real network case on your own analysis workstation: Zeek logs, a packet capture, switch output and Windows logon events from a warehouse office where someone plugged in a laptop that answers every name lookup it hears. Find it with tshark display filters and zeek-cut, name what it answered for, list whose NTLM authentication it collected, prove the one it relayed into a server, specify the hardening change and write the containment.",
     "difficulty": "advanced",
     "category": "Network Security",
     "estimatedMinutes": 90,
-    "xp": 340,
+    "xp": 345,
     "icon": "📢",
     "prerequisites": [
       "dns-investigation",
@@ -15144,7 +14156,7 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "loud-neighbour-m4",
         "type": "mission",
-        "xp": 70
+        "xp": 75
       }
     ]
   },
@@ -15221,7 +14233,7 @@ export const ROOMS_META: RoomMeta[] = [
     "difficulty": "advanced",
     "category": "Forensics",
     "estimatedMinutes": 110,
-    "xp": 460,
+    "xp": 400,
     "icon": "🗂️",
     "prerequisites": [
       "digital-forensics-basics",
@@ -15269,11 +14281,6 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 0
       },
       {
-        "id": "downloads-folder-mt1",
-        "type": "matching",
-        "xp": 40
-      },
-      {
         "id": "downloads-folder-m3",
         "type": "mission",
         "xp": 75
@@ -15286,12 +14293,7 @@ export const ROOMS_META: RoomMeta[] = [
       {
         "id": "downloads-folder-m5",
         "type": "mission",
-        "xp": 80
-      },
-      {
-        "id": "downloads-folder-o1",
-        "type": "ordering",
-        "xp": 40
+        "xp": 100
       }
     ]
   }

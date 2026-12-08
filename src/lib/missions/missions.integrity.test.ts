@@ -74,7 +74,7 @@ describe("practical missions", () => {
         const ips = [...blob.matchAll(/(?<![\d./])(\d{1,3}(?:\.\d{1,3}){3})(?![\d.])/g)].map(m => m[1]);
         const realIps = [...new Set(ips.filter(ip => !ALLOWED_IP(ip)))];
         const domains = [...blob.matchAll(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|co|uk|ru|cn|info|biz|xyz|top))\b/gi)].map(m => m[1].toLowerCase());
-        const allowedDomain = (d: string) => /(^|\.)(microsoft|windows|live|office|office365|outlook|azure|sharepoint|google|cloudflare)\.com$/.test(d)
+        const allowedDomain = (d: string) => /(^|\.)(microsoft|windows|live|office|office365|outlook|azure|sharepoint|google|cloudflare|googleapis|gserviceaccount|googleusercontent|amazonaws|microsoftonline|onmicrosoft)\.com$/.test(d)
           || /^(kernel32|ntdll|user32|advapi32)\./.test(d);
         const realDomains = [...new Set(domains.filter(d => !allowedDomain(d)))];
         expect({ realIps, realDomains }).toEqual({ realIps: [], realDomains: [] });

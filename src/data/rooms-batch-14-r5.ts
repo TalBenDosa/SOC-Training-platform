@@ -1,4 +1,5 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { GCP_CHAIN } from "@/lib/missions/rooms/gcpSecurity";
 
 // ── Event 0b (log_analysis): unauthorized service-account KEY minted ──────────
 const createSaKeyEvent: TelemetryEvent = {
@@ -75,7 +76,7 @@ const setIamPolicyEvent: TelemetryEvent = {
       {
         "role": "roles/resourcemanager.projectIamAdmin",
         "members": ["serviceAccount:svc-data@nexacorp-prod.iam.gserviceaccount.com"],
-      },
+      }
     ],
     "gcp.audit.response.bindings": [
       {
@@ -93,7 +94,7 @@ const setIamPolicyEvent: TelemetryEvent = {
       {
         "role": "roles/resourcemanager.projectIamAdmin",
         "members": ["serviceAccount:svc-data@nexacorp-prod.iam.gserviceaccount.com"],
-      },
+      }
     ],
     "gcp.project.id": "nexacorp-prod",
     "gcp.resource.type": "project",
@@ -207,7 +208,7 @@ const gcpRoom = {
   difficulty: "intermediate" as const,
   category: "Cloud Security",
   estimatedMinutes: 84,
-  xp: 385,
+  xp: 350,
   icon: "🌐",
   prerequisites: ["cloud-security-monitoring"],
   tasks: [
@@ -262,7 +263,7 @@ const gcpRoom = {
           "AWS Account",
           "AWS Organizations (root)",
           "IAM Role",
-          "EC2 instance",
+          "EC2 instance"
         ],
         answer: 0,
         explanation: "The reading maps a GCP 'Project' to an 'AWS Account'. It is the boundary a SOC analyst usually investigates within, holding resources, billing, and permissions.",
@@ -367,7 +368,7 @@ const gcpRoom = {
           "Policy Denied logs",
           "Admin Activity logs",
           "Data Access logs",
-          "System Event logs",
+          "System Event logs"
         ],
         answer: 0,
         explanation: "Policy Denied logs record requests blocked by a security policy such as an Organization Policy or VPC Service Controls: the reading calls them extremely valuable for spotting an attacker's failed escalation or exfiltration attempts. Admin Activity logs record configuration changes that happened, not a blocked data copy. Data Access logs record reads and writes of data that took place (and are off by default for most services). System Event logs record actions GCP itself takes, such as restarting a VM.",
@@ -384,7 +385,7 @@ const gcpRoom = {
         "Cloud Audit Logs record the storage.objects.get call in full, because Cloud Storage reads sit in the same always-on stream as bucket creation and IAM changes",
         "The storage.objects.get event was very likely not logged, though Admin Activity events like a bucket IAM change still appear, since Data Access logs are off by default",
         "The download is captured only if VPC Flow Logs were enabled on the subnet, since Cloud Storage reads are recorded as network flows rather than audit events",
-        "Security Command Center records the download independently of the audit configuration, because Event Threat Detection reads the storage API directly",
+        "Security Command Center records the download independently of the audit configuration, because Event Threat Detection reads the storage API directly"
       ],
       answer: 1,
       explanation:
@@ -443,84 +444,10 @@ const gcpRoom = {
     },
 
     // ── Question 2 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "gcp-q2",
-      question:
-        "A Compute Engine VM has a service account attached to it. A SOC analyst notices that service account's credentials being used to call GCP APIs from a source IP address in Russia, while the VM itself is confirmed still running normally inside GCP in us-central1. What does this most likely indicate?",
-      options: [
-        "Expected behavior: service account credentials are not bound to a network location, so use from any external IP is by design and needs no follow-up",
-        "The VM's short-lived metadata-server token was likely stolen (e.g. via SSRF) and is being replayed by an attacker from outside GCP",
-        "Cloud NAT or Private Google Access re-sources the VM's API traffic, so a foreign source IP is normal for a workload running in-region",
-        "Workload Identity Federation is mapping an external identity onto the account, a routine configuration that explains the foreign source IP",
-      ],
-      answer: 1,
-      explanation:
-        "A short-lived access token retrieved from a VM's metadata server is meant to be used only by that VM, from inside GCP's own network. Seeing the same service account's token used from an unexpected external IP address is the classic signature of metadata-server credential theft (commonly via SSRF), directly analogous to the AWS IMDS credential-theft pattern, and should be treated as a likely active compromise.",
-      xp: 25,
-    },
 
     // ── Question 3 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "gcp-q3",
-      question:
-        "An attacker controls a low-privilege service account and wants to end up in full control of the whole project. Which Admin Activity method call would record the step that actually gets them there, and so deserves a critical-severity alert when it involves an unexpected member?",
-      options: [
-        "storage.buckets.create, creating a new Cloud Storage bucket in the project",
-        "SetIamPolicy, replacing or modifying a resource's IAM policy bindings",
-        "storage.objects.create, uploading a new object to an existing bucket",
-        "cloudresourcemanager.projects.update, changing a project's name or labels",
-      ],
-      answer: 1,
-      explanation:
-        "SetIamPolicy changes who can do what on a resource. It is the method behind both legitimate administration AND IAM privilege escalation. When it hands a broad role such as roles/owner or roles/editor to a member that should not hold it, it deserves critical-severity review, exactly like AWS's AttachUserPolicy or PutRolePolicy with an admin policy. The other three are also write calls, but none of them changes anyone's permissions: storage.buckets.create and storage.objects.create add storage resources, and projects.update (the near-miss, because it lives in the same Resource Manager service) only edits project metadata such as the name or labels.",
-      xp: 20,
-    },
 
     // ── Matching: GCP service <-> purpose / AWS equivalent ──────────────────
-    {
-      type: "matching" as const,
-      id: "gcp-m1",
-      heading: "Match Each GCP Service or Concept to Its Purpose and AWS Equivalent",
-      instructions:
-        "Match each GCP service or log source on the left to its correct description on the right.",
-      pairs: [
-        {
-          id: "cloudiam",
-          left: "Cloud IAM",
-          right: "Controls who (members) can do what (roles/permissions) on which resource (bindings); the equivalent of AWS IAM",
-        },
-        {
-          id: "serviceaccount",
-          left: "Service Account",
-          right: "A persistent, non-human identity used by applications and VMs; can authenticate via an attached resource or a long-lived downloadable JSON key: the closest GCP equivalent to an AWS IAM role",
-        },
-        {
-          id: "computeengine",
-          left: "Compute Engine",
-          right: "GCP's virtual machine service; each VM can reach the metadata server at 169.254.169.254 to retrieve its service account's live access token: the equivalent of AWS EC2 and IMDS",
-        },
-        {
-          id: "cloudstorage",
-          left: "Cloud Storage",
-          right: "Object storage organized into buckets; a bucket bound to the allUsers member becomes readable by anyone on the internet: the equivalent of AWS S3",
-        },
-        {
-          id: "cloudauditlogs",
-          left: "Cloud Audit Logs",
-          right: "Records every API call made in a project across four log types (Admin Activity, Data Access, System Event, Policy Denied): the equivalent of AWS CloudTrail",
-        },
-        {
-          id: "scc",
-          left: "Security Command Center",
-          right: "Managed threat-detection and posture-management platform that analyzes audit logs and flow logs to raise pre-scored findings: the equivalent of AWS GuardDuty plus Security Hub",
-        },
-      ],
-      explanation:
-        "These six building blocks form the backbone of nearly every GCP security investigation, and each has a direct AWS parallel: Cloud IAM defines the permission boundaries (like AWS IAM), service accounts are GCP's persistent non-human identities (closest to AWS IAM roles, though not temporarily assumed), Compute Engine and Cloud Storage are the most commonly attacked resource types (paralleling EC2 and S3), Cloud Audit Logs is the ground-truth audit trail (paralleling CloudTrail), and Security Command Center is the automated first-pass detector (paralleling GuardDuty and Security Hub combined). Recognizing both the GCP name and its closest AWS analog lets an analyst who already knows one cloud provider ramp up quickly on the other.",
-      xp: 40,
-    },
 
     // ── Log Analysis 1: SetIamPolicy privilege escalation ───────────────────
     {
@@ -538,7 +465,7 @@ const gcpRoom = {
             "roles/editor is the bigger worry, because Editor can rewrite IAM policy while Owner mainly adds billing control",
             "svc-data, meant only for BigQuery reads, granted itself roles/owner: full control, including changing IAM itself",
             "It fits an ETL deploy, since data-pipeline accounts are often given Owner while their jobs are being set up",
-            "The impact stays inside BigQuery, because an account's roles only reach the APIs its job normally calls",
+            "The impact stays inside BigQuery, because an account's roles only reach the APIs its job normally calls"
           ],
           answer: 1,
           explanation:
@@ -552,7 +479,7 @@ const gcpRoom = {
             "status.code 0 means IAM never evaluated the request, so the escalation is still unconfirmed",
             "status.code 0 with no message means the call succeeded: the escalation took effect",
             "status.code 0 means the request was only queued; success shows up in a later audit entry",
-            "It succeeded for the editor binding only; the owner grant would need a second call to apply",
+            "It succeeded for the editor binding only; the owner grant would need a second call to apply"
           ],
           answer: 1,
           explanation:
@@ -566,13 +493,13 @@ const gcpRoom = {
             "Block 203.0.113.47 at the VPC firewall and close it, since every malicious call so far came from that one IP",
             "Disable svc-data's unauthorized key, strip its elevated bindings, then scope everything done since the key appeared",
             "Delete the svc-data service account at once, which also reverses the changes it made while compromised",
-            "Pull svc-data's full audit history first, then remove the bindings once the scope of the attack is clear",
+            "Pull svc-data's full audit history first, then remove the bindings once the scope of the attack is clear"
           ],
           answer: 1,
           explanation:
             "A confirmed escalation to project-wide Owner requires containment first: disable the unauthorized service-account key created six minutes earlier and any others from around that time, remove every elevated binding (roles/owner first, then roles/editor and the project-IAM-admin grant, or the account could simply grant itself Owner again), then pull the full audit history for this identity and IP from the key's creation onward to see everything done with that access, and re-scope the account to its original narrow role. “Block the IP … and close” fails twice: a VPC firewall does not govern calls to Google's public APIs, and the attacker can switch exit nodes or use the minted key from anywhere. “Delete the svc-data service account” does not undo anything it already did and destroys the identity you need to investigate. “Pull the full history first” is the right work at the wrong time: the attacker keeps Owner for as long as the scoping takes.",
           xp: 30,
-        },
+        }
       ],
     },
 
@@ -592,7 +519,7 @@ const gcpRoom = {
             "Every user in NexaCorp's own Google Workspace domain, and nobody outside the organization",
             "Anyone on the internet, signed in or not. Any anonymous caller with the URL could read it",
             "Any signed-in Google account anywhere, so the caller had to hold some Google identity",
-            "Every user and service account that holds at least one IAM role in the nexacorp-prod project",
+            "Every user and service account that holds at least one IAM role in the nexacorp-prod project"
           ],
           answer: 1,
           explanation:
@@ -606,7 +533,7 @@ const gcpRoom = {
             "Usage logs are easier to forge than audit logs, so a finding that rests on a usage log alone should be set aside",
             "Audit logs never record public-object reads; only the usage logs, which are off by default, show this download",
             "The missing DATA_ACCESS entry shows the download never completed, since a successful read is always audited",
-            "Data Access logging was off for this bucket; enabling it would have captured this read and the caller's identity",
+            "Data Access logging was off for this bucket; enabling it would have captured this read and the caller's identity"
           ],
           answer: 1,
           explanation:
@@ -620,13 +547,13 @@ const gcpRoom = {
             "Remove the allUsers binding and close it as remediated, since the public exposure has now been stopped",
             "Remove the allUsers binding, treat it as confirmed customer-data exfiltration, and review all usage-log history",
             "Rename the bucket so its public URL stops resolving, then review who else downloaded the export file",
-            "Leave the binding in place until forensics finish, so any further reads can be watched in the usage logs",
+            "Leave the binding in place until forensics finish, so any further reads can be watched in the usage logs"
           ],
           answer: 1,
           explanation:
             "A read can still be serious data exfiltration when the object holds customer PII, as here. The public binding must come off immediately to stop further exposure; because an anonymous external party completed a download of customer data, this is confirmed exfiltration that triggers incident response and likely breach-notification duties; and the bucket's full usage-log history (audit logs will not show anonymous reads) tells you who else read it while it was public. “Close it as remediated” stops new reads but ignores the data already taken and the other possible readers. “Rename the bucket” is not a fix: the IAM binding, not the name, is what made it public, and the URL change does nothing for the policy. “Leave the binding in place” is right-idea-wrong-time, watching the attacker is not worth exposing more customer data to anyone on the internet.",
           xp: 30,
-        },
+        }
       ],
     },
 
@@ -702,7 +629,7 @@ const gcpRoom = {
           "PERMISSION_DENIED",
           "The call succeeded",
           "NOT_FOUND",
-          "The call is still pending",
+          "The call is still pending"
         ],
         answer: 0,
         explanation: "The reading states that status.code 0 means success, while a non-zero value like 7 commonly means PERMISSION_DENIED (5 commonly means NOT_FOUND): a flood of status.code 7 calls signals an attacker probing for working permissions.",
@@ -725,13 +652,13 @@ const gcpRoom = {
             "Likely routine rotation: pipelines mint fresh user-managed keys on a schedule, so one new key means little",
             "It succeeded, and a USER_MANAGED JSON key is long-lived and works from anywhere: access outliving the session",
             "User-managed keys only work from inside the project's VPC, so the external caller cannot use this new key",
-            "It grants nothing on its own; a key only becomes usable once a matching SetIamPolicy call activates it",
+            "It grants nothing on its own; a key only becomes usable once a matching SetIamPolicy call activates it"
           ],
           answer: 1,
           explanation:
             "CreateServiceAccountKey with status.code 0 succeeded, and a USER_MANAGED key is a downloadable JSON credential with no automatic expiry that authenticates from anywhere. Google discourages user-managed keys precisely because they become long-lived, portable secrets: exactly what an attacker wants for persistence (T1098.001). Minting this key minutes before the Owner escalation is the attacker establishing a foothold that outlives the current session; response.key_id identifies the credential to hunt for and revoke. “Routine rotation” does not fit the evidence: a scheduled rotation would come from the expected automation at its usual time and place, not from an unfamiliar external IP at 02:41. “Only work from inside the project's VPC” is false. That portability is the whole risk. “Activated by SetIamPolicy” confuses two things: a key authenticates as its service account immediately, while SetIamPolicy changes what that account is allowed to do. Note also that the caller in principal_email is not the account named in request.name. Read both fields before the next task.",
           xp: 25,
-        },
+        }
       ],
     },
 
@@ -833,6 +760,7 @@ const gcpRoom = {
     },
 
     // ── Question: actAs escalation ──────────────────────────────────────────
+    GCP_CHAIN,
     {
       type: "question" as const,
       id: "gcp-q4",
@@ -842,7 +770,7 @@ const gcpRoom = {
         "The engineer holds iam.serviceAccounts.actAs on deploy-admin, so the new service runs as deploy-admin and its token can be carried out of it",
         "Cloud Run grants every new service the Owner role on the project for its first hour, so any deployment briefly has admin rights",
         "CreateService copies the deploying user's own roles into the service, so the key was minted with the engineer's rights",
-        "The hosting-provider sign-in bypassed IAM entirely, so the engineer's calls were not checked against any role",
+        "The hosting-provider sign-in bypassed IAM entirely, so the engineer's calls were not checked against any role"
       ],
       answer: 0,
       explanation:
@@ -895,7 +823,7 @@ const gcpRoom = {
         "That list cannot come from Cloud Audit Logs: reads of publicly readable objects are not logged, so the answer is the exposure window and every object in the bucket during it",
         "Pull storage.objects.get from the Data Access log for the window: with Data Access logging on, every download is recorded with the caller's address",
         "Pull the downloads from the Admin Activity log, which records every access to a bucket whose IAM policy changed",
-        "Nothing was exposed, because the binding was removed within an hour and Cloud Storage waits an hour before applying public grants",
+        "Nothing was exposed, because the binding was removed within an hour and Cloud Storage waits an hour before applying public grants"
       ],
       answer: 0,
       explanation:
@@ -962,13 +890,13 @@ const gcpRoom = {
           "Delete the stolen key outright, so it can never authenticate again",
           "Disable the stolen key, so it stops working but stays available to the investigation",
           "Snapshot the project's disks, so evidence is safe before any credential changes",
-          "Rotate every key in the project at once, so no stolen key can be missed",
+          "Rotate every key in the project at once, so no stolen key can be missed"
         ],
         answer: 1,
         explanation:
           "Disabling the specific compromised key stops it from authenticating immediately while preserving it for the investigation. You can still list it, timestamp it, and tie it to specific malicious API calls in your incident report. Deleting the key is irreversible: it cannot be undone if a legitimate workload depended on it, and the key is no longer listable for inspection. Snapshotting disks preserves evidence, but this room's order puts that after disabling and isolating: while you copy disks, the stolen key still works. Rotating every key in the project at once is disruptive, breaks unrelated legitimate workloads, and isn't targeted at the actual compromised credential.",
       },
-    },
+    }
   ],
 };
 
