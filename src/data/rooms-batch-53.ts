@@ -30,6 +30,10 @@ import { IRACQ_MX1, IRACQ_MX2 } from "@/lib/missions/rooms/logEvidenceAcquisitio
 import { IRADC_MX1 } from "@/lib/missions/rooms/adChangeEvidence";
 import { IREVTX_MX1, IREVTX_MX2 } from "@/lib/missions/rooms/windowsEventLogCollection";
 import { IRSESS_MX1, IRSESS_MX2 } from "@/lib/missions/rooms/windowsLogonSessionReconstruction";
+import { IRTL_MX1 } from "@/lib/missions/rooms/crossSourceTimelineCorrelation";
+import { IRSCOPE_MX1, IRSCOPE_MX2 } from "@/lib/missions/rooms/incidentScopingAndSpread";
+import { IRIMP_MX1, IRIMP_MX2 } from "@/lib/missions/rooms/impactDataExposureAssessment";
+import { IRLEGAL_MX1, IRLEGAL_MX2 } from "@/lib/missions/rooms/irLegalHoldAndNotification";
 
 export const roomsBatch53 = [
   {
@@ -2780,7 +2784,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 170,
+    "xp": 205,
     "icon": "🧩",
     "prerequisites": [
       "timestamps-and-timelines",
@@ -2898,46 +2902,6 @@ export const roomsBatch53 = [
           "answer": 0,
           "explanation": "The reading states that the identifier is unique on the same device only between restarts, so the key is the device plus the logon ID. The value stays the same for every process in the session. MDE writes it as an integer, and Windows writes it in hexadecimal. It is recorded for all sessions, not only RDP ones."
         }
-      },
-      {
-        "type": "matching",
-        "id": "irtl-m1",
-        "heading": "Which Field Meets Which",
-        "instructions": "Match each value Nerissa holds to the field in another source that it joins to.",
-        "pairs": [
-          {
-            "id": "p1",
-            "left": "Entra IPAddress 203.0.113.58",
-            "right": "FortiGate SSL VPN remip"
-          },
-          {
-            "id": "p2",
-            "left": "FortiGate tunnelip 10.212.134.37",
-            "right": "4624 IpAddress on MRK-FS02"
-          },
-          {
-            "id": "p3",
-            "left": "4624 TargetUserSid ending 1143",
-            "right": "Graph onPremisesSecurityIdentifier"
-          },
-          {
-            "id": "p4",
-            "left": "Entra UserId 1877134c-...",
-            "right": "MDE AccountObjectId"
-          },
-          {
-            "id": "p5",
-            "left": "MDE LocalIP and LocalPort",
-            "right": "FortiGate srcip and srcport"
-          },
-          {
-            "id": "p6",
-            "left": "MDE network row InitiatingProcessUniqueId",
-            "right": "MDE DeviceProcessEvents ProcessUniqueId"
-          }
-        ],
-        "explanation": "The public address a client used meets remip; the tunnel address meets the IpAddress that internal servers record. The SID meets Graph's onPremisesSecurityIdentifier, and Entra's UserId meets MDE's AccountObjectId, two exact identity bridges. The endpoint's local address and port meet the firewall's source address and port in the five-tuple. A network row reaches its process through InitiatingProcessUniqueId, which equals the ProcessUniqueId of the process row.",
-        "xp": 15
       },
       {
         "type": "question",
@@ -3103,53 +3067,7 @@ export const roomsBatch53 = [
           "explanation": "The reading states that CreatedDateTime is when the sign-in was initiated, while ingestion_time() returns when Log Analytics received the record, so the timeline uses CreatedDateTime. SessionId and CorrelationId are identifiers, not times."
         }
       },
-      {
-        "type": "ordering",
-        "id": "irtl-o1",
-        "heading": "Put Tuesday Night on One Clock",
-        "instructions": "Order these rows by when each event began, in UTC. Convert local times first, and remember which record marks the end of a session.",
-        "items": [
-          {
-            "id": "s3",
-            "text": "FortiGate log ID 13, 10.212.134.37 to MRK-FS02 port 3389: date 2026-11-25, time 00:19:58, tz +0100, duration 5298"
-          },
-          {
-            "id": "s7",
-            "text": "FortiGate tunnel-down for dhaverly: date 2026-11-25, time 00:20:15, tz +0100"
-          },
-          {
-            "id": "s1",
-            "text": "Entra sign-in for declan.haverly from 203.0.113.58: CreatedDateTime 2026-11-23T19:52:10Z"
-          },
-          {
-            "id": "s5",
-            "text": "MDE DeviceProcessEvents on MRK-FS02, 7z.exe by dhaverly: Timestamp 2026-11-24T21:58:12Z"
-          },
-          {
-            "id": "s2",
-            "text": "FortiGate tunnel-up for dhaverly: date 2026-11-24, time 22:47:03, tz +0100"
-          },
-          {
-            "id": "s6",
-            "text": "MDE DeviceNetworkEvents on MRK-FS02, curl.exe to 198.51.100.23: Timestamp 2026-11-24T22:06:44Z"
-          },
-          {
-            "id": "s4",
-            "text": "Security log on MRK-FS02, 4624 LogonType 10 for dhaverly: TimeCreated 2026-11-24T21:51:43Z"
-          }
-        ],
-        "correct_order": [
-          "s1",
-          "s2",
-          "s3",
-          "s4",
-          "s5",
-          "s6",
-          "s7"
-        ],
-        "explanation": "The Entra sign-in on 23 November comes first. The tunnel-up at 22:47:03 local is 21:47:03 UTC. The RDP session record ends at 00:19:58 local, 23:19:58 UTC, and lasted 5298 seconds, so it began at 21:51:40 UTC, three seconds before the 4624 at 21:51:43 that it carried. 7z.exe ran at 21:58:12 and curl.exe connected at 22:06:44. The tunnel-down at 00:20:15 local is 23:20:15 UTC, the last row. Sorting on the written times would put both firewall end records at the bottom and the session's start in the wrong place.",
-        "xp": 15
-      },
+      IRTL_MX1,
       {
         "type": "question",
         "id": "irtl-q3",
@@ -3195,7 +3113,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 205,
+    "xp": 240,
     "icon": "🕸️",
     "prerequisites": [
       "lateral-movement-practice",
@@ -3298,48 +3216,6 @@ export const roomsBatch53 = [
         ]
       },
       {
-        "type": "ordering",
-        "id": "irscope-o1",
-        "heading": "Run the Pivot Loop",
-        "instructions": "Put the steps of Ysolde's pivot loop in the order the reading gives.",
-        "items": [
-          {
-            "id": "c",
-            "text": "Add every result as a new row, marked under investigation"
-          },
-          {
-            "id": "f",
-            "text": "Stop when a full pass finds no new entity and open rows are resolved or named as known unknowns"
-          },
-          {
-            "id": "a",
-            "text": "Write each seed into the register with a status and an evidence reference"
-          },
-          {
-            "id": "e",
-            "text": "Repeat with the entities that this pass added"
-          },
-          {
-            "id": "b",
-            "text": "Ask each new entity the pivot question for its type, across every source"
-          },
-          {
-            "id": "d",
-            "text": "Confirm or clear each under-investigation row with a second, independent fact"
-          }
-        ],
-        "correct_order": [
-          "a",
-          "b",
-          "c",
-          "d",
-          "e",
-          "f"
-        ],
-        "explanation": "The seeds go into the register first, so the starting point is fixed with its evidence. Each new entity is then asked its pivot question across every source, and every result enters as under investigation rather than compromised. A second, independent fact confirms or clears each row. The loop repeats with what the pass added, and it stops only when a full pass finds nothing new and every open row is resolved or written down as a known unknown.",
-        "xp": 15
-      },
-      {
         "type": "reading",
         "id": "irscope-r2",
         "heading": "Sweeps, Fan-Out Hosts and the Records a Hop Leaves",
@@ -3356,46 +3232,6 @@ export const roomsBatch53 = [
           "answer": 1,
           "explanation": "Microsoft notes that SHA256 in DeviceFileEvents is usually not populated, so the SHA1 column is the one that finds the file. No hash depends on the file name, there is no rule tying SHA256 to Microsoft signatures, and no sweep can return a device without a sensor."
         }
-      },
-      {
-        "type": "matching",
-        "id": "irscope-m1",
-        "heading": "Match Each Entity to Its Pivot",
-        "instructions": "Match each entity in Ysolde's register to the pivot or handling the reading gives for it.",
-        "pairs": [
-          {
-            "id": "p1",
-            "left": "The SHA1 of gsyncsvc.exe from the alert",
-            "right": "DeviceFileEvents and DeviceProcessEvents by SHA1 on every device"
-          },
-          {
-            "id": "p2",
-            "left": "WS14's internal address, 10.40.30.14",
-            "right": "DeviceLogonEvents rows whose RemoteIP is that address"
-          },
-          {
-            "id": "p3",
-            "left": "The account adm.quarrie",
-            "right": "4624 and 4769 records for the account on DCs and servers"
-          },
-          {
-            "id": "p4",
-            "left": "SOR-LAB03, a server with no Defender sensor",
-            "right": "Its own Security log, collected directly, settles its status"
-          },
-          {
-            "id": "p5",
-            "left": "A behavior: services launching an unknown binary",
-            "right": "Processes whose parent is services.exe, across the fleet"
-          },
-          {
-            "id": "p6",
-            "left": "SOR-BKP01, the backup server that logs on to every host",
-            "right": "Under investigation until a second fact links it"
-          }
-        ],
-        "explanation": "A hash is swept where files are written and where they run, by SHA1. An internal address is swept as the RemoteIP of logons. An account is followed through 4624 and 4769 on domain controllers and servers. A host with no sensor never appears in a sweep, so its own Security log is collected. A behavior sweep looks for processes whose parent is services.exe. A fan-out host such as a backup server enters as under investigation until a second fact links it to the intrusion.",
-        "xp": 15
       },
       {
         "type": "query_fill",
@@ -3552,25 +3388,12 @@ export const roomsBatch53 = [
           "explanation": "A network logon, type 3, leaves no reusable credentials on the destination, except Kerberos tickets when delegation is enabled. Remote interactive (10), service (5) and batch (4) all keep reusable credentials in the session, and the service and batch passwords are also stored on disk as an LSA secret."
         }
       },
-      {
-        "type": "question",
-        "id": "irscope-q2",
-        "question": "SOR-FS02 has been compromised since 24 Nov 01:51. Its Security log after that time shows logons by adm.fenwyck (type 3), svc_licmon (type 5), svc_backup (type 3) and adm.quarrie (type 10). adm.quarrie is already compromised. Which accounts are newly added as credentials exposed?",
-        "options": [
-          "svc_licmon only, since type 5 keeps credentials and the other two are type 3",
-          "adm.fenwyck and svc_backup, since network logons copy hashes to the server",
-          "All three, since any logon on a compromised server exposes the account used",
-          "None of them, since service accounts are never used by an intruder at all"
-        ],
-        "answer": 0,
-        "explanation": "A service logon (type 5) keeps reusable credentials in the session and its password is also stored on disk as an LSA secret, so svc_licmon goes in as credentials exposed. A network logon (type 3) leaves no reusable credentials unless delegation is enabled, so adm.fenwyck and svc_backup are not added on this evidence. The logon type decides exposure, not the fact that the server is compromised, and service accounts are exactly the ones whose passwords sit on disk.",
-        "xp": 15
-      },
+      IRSCOPE_MX2,
       {
         "type": "analyst_choice",
         "id": "irscope-ac2",
         "heading": "A Network Logon From the Jump Host Into the File Server",
-        "scenario": "At 18:07 UTC on 24 November, Ysolde's hunt \"Logons into scoped hosts from sources not in the register\" returns the record below from SOR-FS02. SOR-JMP01 (10.40.5.10) is Sorrelstone's designated jump host, and its sessions are recorded. Change CHG0052317, approved by Milosz that afternoon, asked infrastructure administrator Tobiah Fenwyck to export the share permissions of SOR-FS02 for the IR team between 18:00 and 19:00 UTC. Tobiah confirms the export on a call to his known number. Sweeps over SOR-JMP01 back to 25 October found no gsyncsvc.exe, no process from it, and no logon from any scoped host or from adm.quarrie or ottoline.rafferty. Choose the verdict.",
+        "scenario": "At 18:07 UTC on 24 November, Ysolde's hunt \"Logons into scoped hosts from sources not in the register\" returns the record below from SOR-FS02. SOR-JMP01 (10.40.5.10) is Sorrelstone's designated jump host, and its sessions are recorded. In the previous task you matched this logon to the change records and the jump host's recording index. Tobiah confirms the work on a call to his known number. Sweeps over SOR-JMP01 back to 25 October found no gsyncsvc.exe, no process from it, and no logon from any scoped host or from adm.quarrie or ottoline.rafferty. Choose the verdict.",
         "event": {
           "id": "evt-irscope-ac2-001",
           "ts": "2026-11-24T18:06:41.552Z",
@@ -3604,29 +3427,7 @@ export const roomsBatch53 = [
         "fp_trap": "Jump hosts touch many servers, so a logon from SOR-JMP01 into a compromised file server looks like the next hop of the intrusion, and an administrator account with IsLocalAdmin true reads as a privileged move. But the hunt fired correctly on real, approved work, and the evidence clears both the jump host and the account: the sweeps over JMP01 are clean, and a network logon leaves no credentials behind.",
         "xp": 25
       },
-      {
-        "type": "question",
-        "id": "irscope-q3",
-        "question": "At 20:00 UTC pass 3 is done. The Security log export from SOR-DC02 is still running, and the device inventory lists 9 survey-office devices as \"Can be onboarded\". Milosz needs the scope statement for the 21:00 containment call. What should Ysolde send?",
-        "options": [
-          "Nothing yet: a scope statement waits until the last open pivot is checked",
-          "A statement as of 20:00 with DC02 under investigation and the 9 as known unknowns",
-          "A statement as of 20:00 that lists DC02 as cleared, as no alert fired on it",
-          "A statement as of 20:00 that omits the 9 devices, as no sweep found them"
-        ],
-        "answer": 1,
-        "explanation": "A scope statement is written at a fixed time and says what is known as of then; it does not wait for the end. DC02 has an open pivot, so it is under investigation, and devices without a sensor are known unknowns that must be named. With those gaps under collection, the honest confidence is medium. Cleared needs named evidence that was checked, which an unfinished export is not, and a sweep cannot find anything on devices it cannot see.",
-        "xp": 15
-      },
-      {
-        "type": "flag",
-        "id": "irscope-f1",
-        "prompt": "Ysolde's register after pass 3. The address 10.40.30.88 was identified from DHCP leases as SOR-SURV-PC03.\n\nHost | Evidence found\nSOR-SURV-PC03 (no sensor; logs collected by hand) | System log 7045: service GSyncSvc installed 20 Nov 22:10, path C:\\Windows\\gsyncsvc.exe\nSOR-GEO-WS14 | gsyncsvc.exe written over SMB on 21 Nov, then run (DeviceProcessEvents)\nSOR-ENG-WS07 | gsyncsvc.exe written over SMB from WS14 by adm.quarrie on 23 Nov, then run\nSOR-PAY01 | LocalSessionManager event 21: Remote Desktop session by adm.quarrie from WS14, 23 Nov\nSOR-FS02 | Service started C:\\Windows\\gsyncsvc.exe (the alert), 24 Nov\nSOR-LAB03 (no sensor; log collected) | 4624 type 3 by adm.quarrie from WS14 and 5145 reads on the Assays share; no new process or service\nSOR-DC02 | 4769 for SOR-DC02$ from WS14; its Security log export is still running\nSOR-BKP01 | Nightly network logons by svc_backup into WS14, FS02 and PAY01; no hash, no process, no logon from scoped hosts or accounts\nSOR-JMP01 | Network logon by adm.fenwyck into FS02 under CHG0052317; sweeps clean\n\nUsing the status definitions from the first reading, how many hosts belong in the compromised status? Type the number.",
-        "answer": "5",
-        "hint": "Count only hosts where the evidence shows the intruder's code ran or the intruder held a session. A ticket request, a share read, routine traffic and an open pivot each belong to another status.",
-        "event": null,
-        "xp": 15
-      }
+      IRSCOPE_MX1,
     ]
   },
   {
@@ -3636,7 +3437,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 180,
+    "xp": 220,
     "icon": "🧮",
     "prerequisites": [
       "incident-scoping-and-spread",
@@ -3753,36 +3554,6 @@ export const roomsBatch53 = [
         ]
       },
       {
-        "type": "matching",
-        "id": "irimp-m1",
-        "heading": "Rate the Evidence",
-        "instructions": "Match each piece of evidence to the strength it gives the matching statement in Ondine's draft finding.",
-        "pairs": [
-          {
-            "id": "p1",
-            "left": "A FileDownloaded record for the export in the intruder's session",
-            "right": "Confirmed"
-          },
-          {
-            "id": "p2",
-            "left": "An archive written on ELM-FS02, then outbound bytes of matching size from it",
-            "right": "Supported"
-          },
-          {
-            "id": "p3",
-            "left": "A share on ELM-FS03 the account could open; that server has no share auditing",
-            "right": "Possible"
-          },
-          {
-            "id": "p4",
-            "left": "An HR site the account could open; its audit records are complete and hold nothing for the account",
-            "right": "Not supported"
-          }
-        ],
-        "explanation": "A record of the act itself, the download, is confirmed. Two sources that fit together only one way, an archive and outbound bytes of the same size from the same server minutes later, are supported. Reach with logs that were never on, as on ELM-FS03, is possible. Reach with logs that were on and complete and hold nothing, as on the HR site, is not supported: the empty result counts because the record would have been written.",
-        "xp": 15
-      },
-      {
         "type": "reading",
         "id": "irimp-r2",
         "heading": "Share Reads and Bytes Out: Measuring What Left ELM-FS02",
@@ -3799,11 +3570,12 @@ export const roomsBatch53 = [
           "explanation": "Use the final close record, logid 0000000013, for each sessionid. Adding sentbyte across every record of a session counts traffic again and reports more than left. A statistics record is written during the session, so the last one misses what came after it, and sentdelta only covers the bytes since the previous statistics record."
         }
       },
+      IRIMP_MX2,
       {
         "type": "analyst_choice",
         "id": "irimp-ac1",
         "heading": "The Bulk Read of the Billing Share",
-        "scenario": "The rule 'Bulk read of the Billing share by one account' fired at 01:12 on this record: 9,371 ReadData events from svc-nasbackup in 26 minutes. Ondine's first draft counted 9,412 accessed files, because its query took every 5145 with ReadData on \\\\*\\Billing between 22:40 and 03:10. 10.40.2.30 is ELM-BKP01, the backup server. Change record CHG0041877 approves a nightly backup of ELM-FS02 at 01:00 under svc-nasbackup, and the same pattern from 10.40.2.30 appears every night since March. j.lowther's reads in the window came from 10.40.12.114 in logon session 0x5d1c27a and cover 41 files. Classify this event.",
+        "scenario": "The rule 'Bulk read of the Billing share by one account' fired at 01:12 on this record: 9,371 ReadData events from svc-nasbackup in 26 minutes. Ondine's first draft counted 9,412 accessed files, because its query took every 5145 with ReadData on \\\\*\\Billing between 22:40 and 03:10. In the previous task you matched the source and the account to the asset list and the change calendar. The same pattern from 10.40.2.30 appears every night since March. j.lowther's reads in the window came from 10.40.12.114 in logon session 0x5d1c27a and cover 41 files. Classify this event.",
         "event": {
           "id": "evt-irimp-ac1-001",
           "ts": "2026-11-18T01:12:44.381Z",
@@ -3960,20 +3732,6 @@ export const roomsBatch53 = [
         }
       },
       {
-        "type": "question",
-        "id": "irimp-q3",
-        "question": "The incident record holds information impact SUSPECTED BUT NOT IDENTIFIED. The evidence now shows patient billing files left Elmstead. Which value should Ondine record?",
-        "options": [
-          "CRITICAL SYSTEMS DATA BREACH, since billing is a critical system",
-          "SUSPECTED BUT NOT IDENTIFIED, until the files appear published",
-          "PRIVACY DATA BREACH, since patient data confidentiality is lost",
-          "NOT RECOVERABLE, since copies that left cannot be called back"
-        ],
-        "answer": 2,
-        "explanation": "CISA defines PRIVACY DATA BREACH as a compromise of the confidentiality of PII or personal health information, which the records now show. CRITICAL SYSTEMS DATA BREACH is about data pertaining to a critical system, not patients' personal data. SUSPECTED BUT NOT IDENTIFIED fits only while there is no direct confirmation, and confirmation now exists. NOT RECOVERABLE is a recoverability value for data that appears published, not an information impact value.",
-        "xp": 15
-      },
-      {
         "type": "flag",
         "id": "irimp-f1",
         "prompt": "The archive bk1118.7z was recovered intact from ELM-FS02. Ondine extracts the MRN column from every file the intruder took, including the export downloaded from SharePoint, and removes duplicates within each set (set, rows, distinct MRNs, of which already in an earlier set):\n\n1. Remittance CSV files (38 files), 18420 rows, 6114 MRNs, first set\n2. Aged-debt workbooks (2 files), 2207 rows, 1980 MRNs, 1655 already counted\n3. Card refund log (1 file), 312 rows, 297 MRNs, 288 already counted\n4. Remittance-Export-2026-10.xlsx (SharePoint download), 5230 rows, 4902 MRNs, 4902 already counted\n\nHow many unique patients are in the exfiltrated data? Type the number as digits only.",
@@ -3982,67 +3740,7 @@ export const roomsBatch53 = [
         "logTask": "irimp-la1",
         "xp": 15
       },
-      {
-        "type": "ordering",
-        "id": "irimp-o1",
-        "heading": "Ondine's Order of Work",
-        "instructions": "Put the steps Ondine follows to build Elmstead's scope and impact finding in order.",
-        "items": [
-          {
-            "id": "s4",
-            "text": "Label each data set accessed, exfiltrated or exposed"
-          },
-          {
-            "id": "s1",
-            "text": "Start from the scope statement's accounts, hosts and window"
-          },
-          {
-            "id": "s6",
-            "text": "Rate the business impact and revise the severity"
-          },
-          {
-            "id": "s3",
-            "text": "Tie staging and outbound byte records to the accessed files"
-          },
-          {
-            "id": "s7",
-            "text": "Write the finding with its confidence and known gaps"
-          },
-          {
-            "id": "s2",
-            "text": "Pull access records per system and keep the intruder's sessions"
-          },
-          {
-            "id": "s5",
-            "text": "Count unique people and data classes per data set"
-          }
-        ],
-        "correct_order": [
-          "s1",
-          "s2",
-          "s3",
-          "s4",
-          "s5",
-          "s6",
-          "s7"
-        ],
-        "explanation": "The scope statement fixes which accounts, hosts and window to search. Access records per system, filtered to the intruder's sessions, give what was opened. Staging and byte records then show what of it left, which is what makes a label possible. Only labeled sets can be counted in people and data classes, and only counted sets can be weighed for business impact and severity. The written finding comes last, with its confidence and gaps.",
-        "xp": 15
-      },
-      {
-        "type": "question",
-        "id": "irimp-q4",
-        "question": "Which sentence can go into Elmstead's scope and impact finding as written?",
-        "options": [
-          "No other patient data was accessed anywhere in the clinics' systems.",
-          "The intruder read all 9,412 files on the Billing share during the night.",
-          "Patient data was exposed during the incident and may have been taken.",
-          "41 Billing share files were read in session 0x5d1c27a and very likely left in two sessions."
-        ],
-        "answer": 3,
-        "explanation": "A finding sentence names the data, the record that proves it and the count, which only the sentence about 41 files in session 0x5d1c27a does. The read is confirmed; the departure is supported, so it carries a likelihood word. 'No other' needs complete logging everywhere, and ELM-FS03 has no share auditing. 9,412 includes the backup account's 9,371 reads. 'Exposed and may have been taken' names no data set, record or count, so a reader cannot tell what the evidence shows.",
-        "xp": 10
-      }
+      IRIMP_MX1,
     ]
   },
   {
@@ -4052,7 +3750,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 185,
+    "xp": 240,
     "icon": "⚖️",
     "prerequisites": [
       "impact-data-exposure-assessment",
@@ -4063,7 +3761,7 @@ export const roomsBatch53 = [
         "type": "reading",
         "id": "irlegal-r1",
         "heading": "Arbel's Hold and the Clocks Running Underneath It",
-        "content": "**The situation.** Arbel Diagnostics runs imaging clinics in Israel and a patient results portal. Some patients live in Germany and France and book scans through the portal. On Monday 23 November 2026 the incident response (IR) team confirmed that a portal service account had been used to export report records. At 11:05 UTC (Coordinated Universal Time) the general counsel, Ilanit Galil, issued legal hold LH-ARB-07. Dorit Shefer leads the response. You are Yarden Tzur, the SOC (security operations center) analyst assigned to preservation.\n\n**Legal hold.** A legal hold is counsel's instruction to stop deleting information that may be needed in a dispute or an investigation. Counsel decides whether a hold exists and what it covers. The Sedona Conference guidance on legal holds says the duty to preserve arises when litigation is reasonably anticipated, and that the same principle applies when an investigation, such as a regulator's inquiry, is reasonably anticipated. The hold notice names custodians, the people who hold relevant information, and data stewards, the people who run the systems. It should also address auto-delete features that must be suspended. That part is yours.\n\n**The clocks.** Systems delete on timers. A retention period is how long a system keeps a record before removing it. At Arbel:\n\n- The Microsoft 365 audit log runs Audit (Standard), which keeps records for 180 days.\n- Portal API (application programming interface) logs land in a Log Analytics table, the store behind Microsoft Sentinel, whose total retention is the 30-day default. Raising it saves only rows still present: Microsoft's documentation says a longer period applies to data already ingested \"and wasn't yet removed\".\n- Microsoft Defender for Endpoint keeps device data for 180 days by default, but advanced hunting queries reach back only 30 days, and there is no hold setting, so keeping it means exporting it early.\n- When a Microsoft 365 account is removed, its mailbox is kept for 30 days and then permanently removed, unless a hold keeps it.\n- Israel's data security regulations require access-control logs of a medium- or high-security database to be kept for at least 24 months (Regulation 10(d)). That is a legal floor, separate from the hold.\n\nTo rank the work, add each source's retention to its oldest relevant record. The earliest resulting date is the first job.\n\n**Mailbox holds.** Litigation Hold covers a whole mailbox. An administrator sets it with the Set-Mailbox cmdlet and the parameter LitigationHoldEnabled set to True. To prove it, run Get-Mailbox for the user and read LitigationHoldEnabled and InPlaceHolds. An eDiscovery hold made in a Microsoft Purview case can take up to 24 hours to take effect.\n\n**The audit trail.** Exchange admin cmdlets land in the unified audit log as record type 1, ExchangeAdmin. Operation is the cmdlet name, Parameters lists each name and value, ObjectId names the object changed, and ExternalAccess false means someone inside the organization ran it. Arbel's rule \"Mailbox hold setting changed\" fires on any Set-Mailbox record that touches LitigationHoldEnabled, in either direction. A firing is not a verdict: check it against the hold notice and the change ticket.\n\n**Arbel's runbook order.** First, counsel confirms the hold and names scope and custodians. Second, the IR lead lists every in-scope system with its deletion date. Third, the earliest deletion is stopped first. Fourth, mailbox holds go on and are verified with Get-Mailbox. Fifth, the notice goes out and acknowledgments are collected. Sixth, holds are re-checked on a schedule until counsel releases them in writing.",
+        "content": "**The situation.** Arbel Diagnostics runs imaging clinics in Israel and a patient results portal. Some patients live in Germany and France and book scans through the portal. On Monday 23 November 2026 the incident response (IR) team confirmed that a portal service account had been used to export report records. At 11:05 UTC (Coordinated Universal Time) the general counsel, Ilanit Galil, issued legal hold LH-ARB-07. Dorit Shefer leads the response. You are Yarden Tzur, the SOC (security operations center) analyst assigned to preservation.\n\n**Legal hold.** A legal hold is counsel's instruction to stop deleting information that may be needed in a dispute or an investigation. Counsel decides whether a hold exists and what it covers. The Sedona Conference guidance on legal holds says the duty to preserve arises when litigation is reasonably anticipated, and that the same principle applies when an investigation, such as a regulator's inquiry, is reasonably anticipated. The hold notice names custodians, the people who hold relevant information, and data stewards, the people who run the systems. It should also address auto-delete features that must be suspended. That part is yours.\n\n**The clocks.** Systems delete on timers. A retention period is how long a system keeps a record before removing it. At Arbel:\n\n- The Microsoft 365 audit log runs Audit (Standard), which keeps records for 180 days.\n- Portal API (application programming interface) logs land in a Log Analytics table, the store behind Microsoft Sentinel, whose total retention is the 30-day default. Raising it saves only rows still present: Microsoft's documentation says a longer period applies to data already ingested \"and wasn't yet removed\".\n- Microsoft Defender for Endpoint keeps device data for 180 days by default, but advanced hunting queries reach back only 30 days, and there is no hold setting, so keeping it means exporting it early.\n- When a Microsoft 365 account is removed, its mailbox is kept for 30 days and then permanently removed, unless a hold keeps it.\n- Israel's data security regulations require access-control logs of a medium- or high-security database to be kept for at least 24 months (Regulation 10(d)). That is a legal floor, separate from the hold.\n\nTo rank the work, add each source's retention to its oldest relevant record. The earliest resulting date is the first job.\n\n**Mailbox holds.** Litigation Hold covers a whole mailbox. An administrator sets it with the Set-Mailbox cmdlet and the parameter LitigationHoldEnabled set to True. To prove it, run Get-Mailbox for the user and read LitigationHoldEnabled and InPlaceHolds. An eDiscovery hold made in a Microsoft Purview case can take up to 24 hours to take effect. LitigationHoldDuration sets how long items are kept after they arrive: Unlimited keeps them until the hold is removed, while a number of days lets older items be deleted once that many days have passed.\n\n**The audit trail.** Exchange admin cmdlets land in the unified audit log as record type 1, ExchangeAdmin. Operation is the cmdlet name, Parameters lists each name and value, ObjectId names the object changed, and ExternalAccess false means someone inside the organization ran it. Arbel's rule \"Mailbox hold setting changed\" fires on any Set-Mailbox record that touches LitigationHoldEnabled, in either direction. A firing is not a verdict: check it against the hold notice and the change ticket.\n\n**Arbel's runbook order.** First, counsel confirms the hold and names scope and custodians. Second, the IR lead lists every in-scope system with its deletion date. Third, the earliest deletion is stopped first. Fourth, mailbox holds go on and are verified with Get-Mailbox. Fifth, the notice goes out and acknowledgments are collected. Sixth, holds are re-checked on a schedule until counsel releases them in writing.",
         "checkpoint": {
           "question": "Which rule sets a minimum keeping period for the access-control logs of Arbel's high-security database?",
           "options": [
@@ -4167,53 +3865,12 @@ export const roomsBatch53 = [
           }
         ]
       },
-      {
-        "type": "ordering",
-        "id": "irlegal-o1",
-        "heading": "Arbel's Hold Runbook",
-        "instructions": "Put the steps of Arbel's legal hold runbook in order, as the first reading sets them out.",
-        "items": [
-          {
-            "id": "s4",
-            "text": "Apply mailbox holds to custodians and verify them with Get-Mailbox"
-          },
-          {
-            "id": "s1",
-            "text": "Counsel confirms the hold and names its scope and custodians"
-          },
-          {
-            "id": "s6",
-            "text": "Re-check the holds on a schedule until counsel releases them"
-          },
-          {
-            "id": "s3",
-            "text": "Stop the earliest deletion first, whatever the system's size"
-          },
-          {
-            "id": "s5",
-            "text": "Send the hold notice and collect acknowledgments"
-          },
-          {
-            "id": "s2",
-            "text": "List every in-scope system with the date it will delete data"
-          }
-        ],
-        "correct_order": [
-          "s1",
-          "s2",
-          "s3",
-          "s4",
-          "s5",
-          "s6"
-        ],
-        "explanation": "Counsel decides first, because the hold and its scope are a legal decision. The IR lead then lists systems and their deletion dates, which shows what to stop first. Mailbox holds follow and are proven with Get-Mailbox. The notice and acknowledgments reach the people involved, and the holds are re-checked until counsel releases them in writing, since a hold that silently lapses is worse than none.",
-        "xp": 15
-      },
+      IRLEGAL_MX2,
       {
         "type": "analyst_choice",
         "id": "irlegal-ac1",
         "heading": "A Hold Change on a Developer's Mailbox",
-        "scenario": "12:15 UTC on 23 November. The rule \"Mailbox hold setting changed\" fires for the record below. Hold notice LH-ARB-07 lists Eden Kasirer, a portal developer, as a custodian and Ofri Nahariel as the messaging data steward. Change ticket CHG0031477, approved by Dorit at 11:40, reads \"Apply Litigation Hold to the 9 custodian mailboxes in LH-ARB-07\". Ofri's note on the ticket at 12:20 lists nine mailboxes done, with Get-Mailbox output pasted for each. Decide how to classify the alert.",
+        "scenario": "12:15 UTC on 23 November. The rule \"Mailbox hold setting changed\" fires for the record below. Hold notice LH-ARB-07 lists Eden Kasirer, a portal developer, as a custodian and Ofri Nahariel as the messaging data steward. In the previous task you matched the record to its change ticket and its approval time. Ofri's note on that ticket at 12:20 lists nine mailboxes done, with Get-Mailbox output pasted for each. Decide how to classify the alert.",
         "event": {
           "id": "evt-irlegal-ac1-001",
           "ts": "2026-11-23T12:14:30.000Z",
@@ -4252,6 +3909,7 @@ export const roomsBatch53 = [
         "explanation": "This is a benign true positive. The rule matched what it targets, a Set-Mailbox record touching LitigationHoldEnabled, and the activity was authorized and recorded: hold notice, approved change ticket and verification all agree. Yarden closes the alert citing LH-ARB-07 and CHG0031477 and adds the record ID to the preservation register. Had the value been False, or had Eden not been in the notice, the same rule firing would have needed escalation.",
         "xp": 20
       },
+      IRLEGAL_MX1,
       {
         "type": "reading",
         "id": "irlegal-r2",
@@ -4268,46 +3926,6 @@ export const roomsBatch53 = [
           "answer": 0,
           "explanation": "The reading explains that health information is information of special sensitivity and that a database with such information about 100,000 people or more is at the high level; Arbel's holds about 380,000. Internet exposure is not the test. The thresholds the reading names are 100,000 people, not ten users, and email addresses of foreign patients are not what sets the level."
         }
-      },
-      {
-        "type": "matching",
-        "id": "irlegal-m1",
-        "heading": "Match Each Rule to Its Clock",
-        "instructions": "Ilanit asks for a one-page clock sheet. Match each rule to its recipient and deadline as the second reading states them.",
-        "pairs": [
-          {
-            "id": "p1",
-            "left": "Israel: severe security incident in a high-level database",
-            "right": "Head of the PPA, immediately, then a report of the steps taken"
-          },
-          {
-            "id": "p2",
-            "left": "GDPR Article 33(1): breach unless it is unlikely to result in a risk",
-            "right": "Supervisory authority, without undue delay and within 72 hours"
-          },
-          {
-            "id": "p3",
-            "left": "GDPR Article 34: breach likely to cause a high risk",
-            "right": "The people affected, without undue delay"
-          },
-          {
-            "id": "p4",
-            "left": "GDPR Article 33(2): a processor learns of a breach",
-            "right": "The controller, without undue delay"
-          },
-          {
-            "id": "p5",
-            "left": "NIS2 Article 23: significant incident",
-            "right": "CSIRT or competent authority, early warning within 24 hours"
-          },
-          {
-            "id": "p6",
-            "left": "SEC Form 8-K Item 1.05: material incident",
-            "right": "Filed within four business days of the materiality determination"
-          }
-        ],
-        "explanation": "The Israeli rule is the shortest: immediate notice to the Head of the Privacy Protection Authority, then a report of steps. GDPR Article 33(1) runs 72 hours from awareness to the supervisory authority, Article 34 goes to the people when the risk is high, and Article 33(2) sends a processor to its controller. NIS2 starts with a 24-hour early warning to the CSIRT or competent authority, and the SEC clock starts at the materiality determination, not at discovery.",
-        "xp": 15
       },
       {
         "type": "question",
