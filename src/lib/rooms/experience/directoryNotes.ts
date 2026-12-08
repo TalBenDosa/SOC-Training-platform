@@ -108,8 +108,8 @@ export const DIRECTORY_NOTES: RoomExperience = {
           example: {
             label: "One entry from a school's directory",
             lines: [
-              "description:: UGFzc3dvcmQ6IFN1bW1lcjIwMjYh",
-              "Decoded: 'Password: Summer2026!'. A secret in a field every user can read.",
+              "description:: TW90IGRlIHBhc3NlOiBFdGUyMDI2ISAoc2FsbGUgZGUgcsOpdW5pb24p",
+              "Decoded: 'Mot de passe: Ete2026! (salle de réunion)'. The é forces base64. A secret in a field every user can read.",
             ],
           },
         },
