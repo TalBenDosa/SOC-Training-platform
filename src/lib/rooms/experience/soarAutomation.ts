@@ -317,8 +317,8 @@ export const SOAR_AUTOMATION: RoomExperience = {
         prompt: "Tuesday's label printers stopped at the Eastgate depot, and the help desk's first notes on the outage contain two claims that are wrong. Open each one and read Freya's correction.",
         artifact: "Help desk notes · label printer outage",
         items: [
-          { id: "l", text: "Service accounts are exempt from lockout", tag: "Myth", tone: "warn", note: "Service accounts are not exempt from lockout. That is the danger: locking one out with repeated failures can stop production." },
-          { id: "m", text: "A wrong-password failure means MFA was bypassed", tag: "Myth", tone: "warn", note: "A wrong-password failure stopped at the password. It never reached MFA, so it says nothing about MFA being bypassed." },
+          { id: "l", text: "Service accounts never expire, so a lockout cannot happen", tag: "Myth", tone: "warn", note: "Password expiry and lockout are separate settings. An account set never to expire can still be locked out by repeated failures, and locking a service account out can stop production." },
+          { id: "m", text: "A failed logon on a service account always means its password leaked", tag: "Myth", tone: "warn", note: "A failure only says the password given was wrong. A guess, an old stored password and a typo all look the same, so a failure alone proves no leak." },
         ],
       },
     ],
