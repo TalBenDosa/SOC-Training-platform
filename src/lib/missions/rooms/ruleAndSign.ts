@@ -414,7 +414,9 @@ export const RULE_AND_SIGN_SIGMA: MissionTask = {
 
 const KQL_REFERENCE = P`DeviceProcessEvents
 | where FolderPath endswith @"\bitsadmin.exe" or ProcessVersionInfoOriginalFileName =~ "bitsadmin.exe"
-| where ProcessCommandLine contains " /transfer " or ProcessCommandLine contains " -transfer " or ProcessCommandLine contains " ` + "–" + P`transfer "
+| where ProcessCommandLine contains " /transfer " or ProcessCommandLine contains " -transfer "
+    or ProcessCommandLine contains " ` + "–" + P`transfer " or ProcessCommandLine contains " ` + "—" + P`transfer "
+    or ProcessCommandLine contains " ` + "―" + P`transfer "
 | where ProcessCommandLine contains "http"
 | project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine, ReportId`;
 
@@ -443,7 +445,7 @@ export const RULE_AND_SIGN_KQL: MissionTask = {
           { ifRowsMoreThan: 7, say: "Some of your rows are bitsadmin doing admin work (list, info, reset, monitor) or PowerShell's own BITS cmdlet. The rule needs bitsadmin and the download switch and a web address, on one event." },
         ],
       },
-      worked: "```\n" + KQL_REFERENCE + "\n```\nEach Sigma block is one `where`. `selection_img` is a list of two maps, so it becomes `or`. `|windash` becomes one `contains` per dash, with the spaces kept so the switch must stand alone; `contains` ignores case like Sigma does. `|all` becomes a second `where` (an `and`). The seven rows are exactly what the Sigma rule fires on.",
+      worked: "```\n" + KQL_REFERENCE + "\n```\nEach Sigma block is one `where`. `selection_img` is a list of two maps, so it becomes `or`. `|windash` becomes one `contains` per dash form it expands to (`/`, `-`, the en dash `–`, the em dash `—` and the horizontal bar `―`), with the spaces kept so the switch must stand alone; `contains` ignores case like Sigma does. `|all` becomes a second `where` (an `and`). The seven rows are exactly what the Sigma rule fires on.",
       debrief: "Converting by hand shows what a pipeline does for you: field names change, modifiers turn into operators, and some modifiers (like `windash`) expand into several. If the two engines disagree on one row, the difference is a mapping mistake you would otherwise have shipped.",
     },
     {
