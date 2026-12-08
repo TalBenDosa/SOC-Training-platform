@@ -45,7 +45,7 @@ export const TCPIP_DEEP_DIVE: RoomExperience = {
       topic: "TCP header and flags · the state machine · RST vs FIN",
       tagline: "A connection has a life story",
       building: "control",
-      taskIds: ["tcpip-r1", "tcpip-r2", "tcpip-o1", "tcpip-q1"],
+      taskIds: ["tcpip-r1", "tcpip-r2", "tcpip-q1"],
     },
     {
       id: "scans",
@@ -53,7 +53,7 @@ export const TCPIP_DEEP_DIVE: RoomExperience = {
       topic: "SYN, FIN, NULL, XMAS, ACK and full-connect scans",
       tagline: "Every scanner has handwriting",
       building: "lab",
-      taskIds: ["tcpip-r3", "tcpip-m1", "tcpip-q2", "tcpip-q3"],
+      taskIds: ["tcpip-r3", "tcpip-q2"],
     },
     {
       id: "finger",
@@ -69,7 +69,7 @@ export const TCPIP_DEEP_DIVE: RoomExperience = {
       topic: "Flow records vs full capture · retransmissions · Wireshark",
       tagline: "Pick the right microscope",
       building: "vault",
-      taskIds: ["tcpip-r5", "tcpip-r6", "tcpip-r7", "tcpip-la1", "tcpip-qf1"],
+      taskIds: ["tcpip-r5", "tcpip-r6", "tcpip-r7", "tcpip-mx1", "tcpip-la1", "tcpip-qf1"],
     },
     {
       id: "verdict",
@@ -84,8 +84,8 @@ export const TCPIP_DEEP_DIVE: RoomExperience = {
   personas: {
     "tcpip-q1": { name: "Anneke Visser", role: "Principal Network Analyst", line: "SYN out, RST,ACK back, nothing more. What did that tell you?" },
     "tcpip-q2": { name: "Anneke Visser", role: "Principal Network Analyst", line: "Hundreds of RSTOS0 in conn.log. Decode it for me." },
-    "tcpip-q3": { name: "Anneke Visser", role: "Principal Network Analyst", line: "A NULL scan against Windows. Why doesn't that trick work there?" },
     "tcpip-la2": { name: "Anneke Visser", role: "Principal Network Analyst", line: "This jump host's TTL just changed. Tell me what that means." },
+    "tcpip-mx1": { name: "Anneke Visser", role: "Principal Network Analyst", line: "Two stories in one capture. Read it packet by packet." },
     "tcpip-la1": { name: "Anneke Visser", role: "Principal Network Analyst", line: "A file server just got swept. Read the flow record." },
     "tcpip-ac1": { name: "Anneke Visser", role: "Principal Network Analyst", line: "Resets every 15 seconds across the farm. Attack, or something else?" },
   },

@@ -324,51 +324,37 @@ export const DOWNLOADS_FOLDER_M4: MissionTask = {
 export const DOWNLOADS_FOLDER_M5: MissionTask = {
   type: "mission",
   id: "downloads-folder-m5",
-  heading: "ATT&CK and the Finding",
+  heading: "The Timeline and the Finding",
   mentor: MENTOR,
   machine: MACHINE,
-  story: "\"Good,\" Priya says. \"Map it and write it up. Payments Operations wants to know by noon whether Martina's laptop can stay on the network while she releases this week's payment run.\"",
-  objective: "Map the behaviors to ATT&CK (v19) and write the finding.",
+  story: "\"Good,\" Priya says. \"Put it in order, map it and write it up. Payments Operations wants to know by noon whether Martina's laptop can stay on the network while she releases this week's payment run.\"",
+  objective: "Build the timeline, then write the finding with its ATT&CK (v19) techniques.",
   steps: [
     {
-      kind: "fields", id: "attack", xp: 35,
-      prompt: "Give the ATT&CK technique or sub-technique ID for each behavior.",
+      kind: "fields", id: "timeline", xp: 30,
+      prompt: "1. Build the case timeline from the journal, the MFT and prefetch, in UTC.\n2. Enter the three times the earlier tasks did not ask for: the download landing under its final name, the extraction, and the reuse of the shortcut's MFT entry.",
       fields: [
         {
-          id: "exec", label: "Martina opened the shortcut from the archive", format: "text", placeholder: "Txxxx.xxx", accept: ["T1204.002"],
-          coach: "User Execution has one sub-technique per lure. A shortcut file is a file.",
-          traps: [
-            { value: "T1204.001", say: "T1204.001 is a malicious link. The link brought her to the download; what ran was a file she opened." },
-            { value: "T1566.002", say: "T1566.002 (Spearphishing Link) is how the lure reached her, Initial Access. The behavior asked about is her running the file." },
-          ],
+          id: "dl", label: "ZIP renamed from .crdownload to its final name (UTC)", format: "utc", placeholder: "yyyy-mm-dd hh:mm", accept: ["2026-11-18 09:38"],
+          coach: "Chrome writes a temporary file first. Find the rename to the ZIP's name in the journal.",
         },
         {
-          id: "proxy", label: "rundll32.exe running the DLL", format: "text", placeholder: "Txxxx.xxx", accept: ["T1218.011"],
-          coach: "System Binary Proxy Execution has a sub-technique for rundll32.",
-          traps: [{ value: "T1218", say: "T1218 is the parent. Name the rundll32 sub-technique." }],
+          id: "ex", label: "Archive extracted (UTC)", format: "utc", placeholder: "yyyy-mm-dd hh:mm", accept: ["2026-11-18 09:40"],
+          coach: "The first FileCreate inside the extracted folder.",
         },
         {
-          id: "hideattr", label: "The DLL's Hidden attribute", format: "text", placeholder: "Txxxx.xxx", accept: ["T1564.001"],
-          coach: "Hide Artifacts has a sub-technique for hidden files and directories.",
-        },
-        {
-          id: "stomp", label: "Changing the dropped program's $SI times", format: "text", placeholder: "Txxxx.xxx", accept: ["T1070.006"],
-          coach: "Indicator Removal has a sub-technique for timestamps.",
-          traps: [{ value: "T1036.005", say: "Matching a legitimate name and folder (OneDrive) is Masquerading, and it applies too. The date change itself is Indicator Removal: Timestomp." }],
-        },
-        {
-          id: "delete", label: "Deleting the archive, folder, shortcut and DLL", format: "text", placeholder: "Txxxx.xxx", accept: ["T1070.004"],
-          coach: "Indicator Removal has a sub-technique for file deletion.",
-          traps: [{ value: "T1485", say: "T1485 (Data Destruction) is destroying data to hurt availability. Removing your own tools is Indicator Removal: File Deletion." }],
+          id: "reuse", label: "Shortcut's MFT entry reused (UTC)", format: "utc", placeholder: "yyyy-mm-dd hh:mm", accept: ["2026-11-18 10:14"],
+          coach: "After the cleanup, a new file takes the shortcut's entry with a higher sequence number.",
+          traps: [{ value: "2026-11-18 10:02", say: "That is the deletion. The reuse comes later, when a cache file takes the freed entry." }],
         },
       ],
-      hint: "One ID per behavior: the user running a file, a signed Windows binary loading the payload, a hidden file, timestamps, deletion.",
-      where: "User Execution: Malicious File. System Binary Proxy Execution: Rundll32. Hide Artifacts: Hidden Files and Directories. Indicator Removal: Timestomp. Indicator Removal: File Deletion.",
-      worked: "**T1204.002** (User Execution: Malicious File), **T1218.011** (System Binary Proxy Execution: Rundll32), **T1564.001** (Hide Artifacts: Hidden Files and Directories), **T1070.006** (Indicator Removal: Timestomp), **T1070.004** (Indicator Removal: File Deletion). Around them: T1566.002 for the emailed link, T1036.007 for the .pdf.lnk double extension, T1036.005 for the OneDrive name and folder, and a Boot or Logon Autostart technique once the registry shows how it starts at logon.",
-      debrief: "In ATT&CK v19, Timestomp and File Deletion sit under Indicator Removal in the Stealth tactic (TA0005). Mapping them separately matters: T1070.006 tells detection engineering to watch $SI changes on executables, T1070.004 tells them to watch for deletions in Downloads right after an execution.",
+      hint: "Sort every record you have used by time. The journal has the download rename and the extraction; the reuse is a new name on an old entry number.",
+      where: "The USN journal output for the renames and creates, filtered to the archive, its folder and the shortcut's entry number.",
+      worked: "09:38:12 the .crdownload is renamed to the ZIP; 09:40:58 extraction; 09:41:22 rundll32 runs the DLL; 09:41:29 OneDriveUpdateCore.exe written, started 09:41:33; 09:58:47 its $SI dates changed; 10:02:51 the delivery is deleted; 10:14:08 a Chrome cache file reuses the shortcut's entry.",
+      debrief: "Twenty-four minutes from download to cleanup, and the only thing left on disk is the dropped program with a false date. The timeline is what shows the date is false: a file cannot be created in June 2025 by a DLL that ran in November 2026.",
     },
     {
-      kind: "report", id: "finding", xp: 45,
+      kind: "report", id: "finding", xp: 70,
       prompt: "The finding for Payments Operations and the incident record, one slot at a time. Short sentences; every claim from the evidence.",
       slots: [
         {
@@ -397,6 +383,17 @@ export const DOWNLOADS_FOLDER_M5: MissionTask = {
           ],
         },
         {
+          id: "attack", label: "Techniques (ATT&CK v19 IDs, one per behavior)", maxWords: 60, placeholder: "Opening the shortcut T..., rundll32 T..., hidden DLL T..., timestomp T..., deletion T...",
+          checks: [
+            { label: "Opening the shortcut: User Execution, Malicious File", anyOf: ["T1204.002"] },
+            { label: "rundll32 running the DLL", anyOf: ["T1218.011"] },
+            { label: "The DLL's Hidden attribute", anyOf: ["T1564.001"] },
+            { label: "The $SI date change", anyOf: ["T1070.006"] },
+            { label: "Deleting the delivery files", anyOf: ["T1070.004"] },
+          ],
+          forbidden: [{ pattern: "re:T1485", say: "T1485 (Data Destruction) is destroying data to hurt availability. Removing your own tools is Indicator Removal: File Deletion." }],
+        },
+        {
           id: "evidence", label: "Evidence (cite the sources)", maxWords: 60, placeholder: "Which artifact proves which part",
           checks: [
             { label: "Cites the $MFT", anyOf: ["$MFT", "MFT"] },
@@ -419,14 +416,15 @@ export const DOWNLOADS_FOLDER_M5: MissionTask = {
           what: "True positive: on FIN-LT-114 the archive INV-20931_HaldenFreight.zip delivered HFStmtView.dll, which dropped OneDriveUpdateCore.exe.",
           how: "An emailed link to haldenfreight-billing.example; the ZIP held a .pdf.lnk shortcut that ran rundll32 with the hidden DLL at 09:41:22 UTC on 18 November.",
           hide: "The dropped program was timestomped to 2025-06-14 at 09:58:47; it was really created at 09:41:29. The download was deleted at 10:02:51.",
+          attack: "T1204.002 opening the .pdf.lnk, T1218.011 rundll32 running the DLL, T1564.001 the hidden DLL, T1070.006 the timestomp, T1070.004 the deletion; around them T1566.002 for the link and T1036.005 for the OneDrive name.",
           evidence: "$MFT (records, SI<FN, Zone.Identifier), the USN journal ($J) for creates, renames, BasicInfoChange and FileDelete, and prefetch via PECmd.",
           actions: "Isolate FIN-LT-114, collect the registry to find the autostart, block both lookalike hosts, hold the payment run for second approval, and reset Martina's credentials.",
         },
       },
       hint: "One slot, one job. The checklist looks for the facts, not for length.",
       where: "Everything is in your earlier answers: the archive and its URL, the shortcut and the DLL, the rundll32 run, the dropped program and its prefetch, the timestomp and the deletion.",
-      worked: "What: True positive: INV-20931_HaldenFreight.zip delivered HFStmtView.dll, which dropped OneDriveUpdateCore.exe on FIN-LT-114.\nHow: Email link to haldenfreight-billing.example; a .pdf.lnk ran rundll32 with the hidden DLL at 09:41:22 UTC, 18 Nov.\nHide: $SI timestomped to 2025-06-14 at 09:58:47 (real creation 09:41:29); download, folder, shortcut and DLL deleted at 10:02:51.\nEvidence: $MFT, USN journal, prefetch (PECmd).\nActions: Isolate, collect the registry and find the autostart, block the hosts, hold the payment run, reset credentials, hunt the hosts and the file name fleet-wide.",
-      debrief: "The program has started at every logon for six days on a laptop that releases supplier payments. Isolation and a hold on payments released from this machine come before eradication; the registry collection tells you how it starts, and a fleet hunt for the lookalike host tells you who else clicked.",
+      worked: "What: True positive: INV-20931_HaldenFreight.zip delivered HFStmtView.dll, which dropped OneDriveUpdateCore.exe on FIN-LT-114.\nHow: Email link to haldenfreight-billing.example; a .pdf.lnk ran rundll32 with the hidden DLL at 09:41:22 UTC, 18 Nov.\nHide: $SI timestomped to 2025-06-14 at 09:58:47 (real creation 09:41:29); download, folder, shortcut and DLL deleted at 10:02:51.\nTechniques: T1204.002, T1218.011, T1564.001, T1070.006, T1070.004 (with T1566.002 and T1036.005 around them).\nEvidence: $MFT, USN journal, prefetch (PECmd).\nActions: Isolate, collect the registry and find the autostart, block the hosts, hold the payment run, reset credentials, hunt the hosts and the file name fleet-wide.",
+      debrief: "Mapping inside the finding, one ID per behavior, is what detection engineering reads: T1070.006 means watch $SI changes on executables, T1070.004 means watch deletions in Downloads right after an execution. The program has started at every logon for six days on a laptop that releases supplier payments. Isolation and a hold on payments released from this machine come before eradication; the registry collection tells you how it starts, and a fleet hunt for the lookalike host tells you who else clicked.",
     },
   ],
 };

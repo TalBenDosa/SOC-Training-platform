@@ -59,7 +59,7 @@ export const ANALYST_MINDSET: RoomExperience = {
       topic: "Baselines · entity-specific normal · first-time-seen",
       tagline: "Measure normal with SIEM searches before you judge",
       building: "control",
-      taskIds: ["mind-r4", "mind-la2", "mind-flag1", "mind-ac1"],
+      taskIds: ["mind-r4", "mind-la2", "mind-flag1", "mind-mx2", "mind-ac1"],
     },
     {
       id: "bias",
@@ -67,7 +67,7 @@ export const ANALYST_MINDSET: RoomExperience = {
       topic: "Confirmation, fatigue, anchoring, tunnel vision, availability, authority",
       tagline: "Catch the bias in real case notes",
       building: "office",
-      taskIds: ["mind-r5", "mind-q1", "mind-m1"],
+      taskIds: ["mind-r5", "mind-q1"],
     },
     {
       id: "close",
@@ -75,7 +75,7 @@ export const ANALYST_MINDSET: RoomExperience = {
       topic: "Labeling statements · silent assumptions · when to dig and when to close",
       tagline: "Clean up a case note before it goes on record",
       building: "ticket",
-      taskIds: ["mind-r6", "mind-q3", "mind-o1"],
+      taskIds: ["mind-r6", "mind-q3", "mind-mx1"],
       boss: true,
     },
   ],
@@ -83,6 +83,8 @@ export const ANALYST_MINDSET: RoomExperience = {
     "mind-q1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Half the queue arrives pre-labeled 'likely benign'. How do you keep that from steering you?" },
     "mind-q2": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "New domain, registered yesterday. You've said 'so what'. Now what?" },
     "mind-q3": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Two lines in a case note. Which one is a fact?" },
+    "mind-mx2": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Open the calendar before you open your mouth. Which entry covers it?" },
+    "mind-mx1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "This note wants to close. Sort the facts from the guesses first." },
     "mind-ac1": { name: "Lena Sorensen", role: "SOC Shift Lead", line: "Encoded PowerShell, HR laptop, 22:47. It looks terrible. Is it?" },
   },
   briefings: {

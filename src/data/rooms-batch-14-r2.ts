@@ -12,6 +12,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { MIND_MX1, MIND_MX2 } from "@/lib/missions/rooms/analystMindset";
 
 // ── Log analysis event 1: the ambiguous 3AM logon ──────────────────────────
 const midnightLogonEvent: TelemetryEvent = {
@@ -112,7 +113,7 @@ const analystMindsetRoom = {
   difficulty: "beginner" as const,
   category: "SOC Operations",
   estimatedMinutes: 55,
-  xp: 370,
+  xp: 375,
   icon: "🧠",
   prerequisites: ["soc-structure"],
   tasks: [
@@ -384,12 +385,13 @@ const analystMindsetRoom = {
       xp: 30,
     },
     // ── Analyst choice: don't jump to conclusions trap ─────────────────────
+    MIND_MX2,
     {
       type: "analyst_choice" as const,
       id: "mind-ac1",
       heading: "Verdict: A Scary-Looking Alert",
       scenario:
-        "22:47 at night. An EDR alert fires as HIGH severity: powershell.exe launched with a Base64-encoded command (-enc) on an HR employee's workstation, outside business hours. Encoded PowerShell commands are a well-known technique attackers use to hide malicious commands from casual log review. Two lookups you have already done: your CyberChef decode of the -enc value (Base64, UTF-16LE) reads Write-Host \"Backup complete\"; the parent binary's signature is valid, signed by Veeam Software Group GmbH. The IT change calendar has an entry: nightly backup job on HR workstations, scheduled daily at 22:45. Before you react to the severity label, walk through WHO launched it, WHAT the decoded command actually says, and WHETHER the timing fits any known schedule. What is your verdict?",
+        "22:47 at night. An EDR alert fires as HIGH severity: powershell.exe launched with a Base64-encoded command (-enc) on an HR employee's workstation, outside business hours. Encoded PowerShell commands are a well-known technique attackers use to hide malicious commands from casual log review. Two lookups you have already done: your CyberChef decode of the -enc value (Base64, UTF-16LE) reads Write-Host \"Backup complete\"; the parent binary's signature is valid, signed by Veeam Software Group GmbH. In the previous task you checked the IT change calendar for this host group and minute. Before you react to the severity label, walk through WHO launched it, WHAT the decoded command actually says, and WHETHER the timing fits any known schedule. What is your verdict?",
       event: analystChoiceEvent,
       correct_verdict: "benign_true_positive" as const,
       explanation:
@@ -445,48 +447,6 @@ const analystMindsetRoom = {
     },
 
     // ── Matching: bias to example ──────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "mind-m1",
-      heading: "Match Each Cognitive Bias to the Scenario That Illustrates It",
-      instructions:
-        "Analysts fall into predictable mental traps. Match each cognitive bias on the left to the SOC scenario on the right that best illustrates it in action.",
-      pairs: [
-        {
-          id: "confirmation",
-          left: "Confirmation bias",
-          right: "An analyst decides early that an alert is 'probably just a scanner' and then reads every subsequent log line in a way that supports that idea, without ever looking for evidence that would contradict it",
-        },
-        {
-          id: "fatigue",
-          left: "Alert fatigue",
-          right: "After closing 150 similar low-priority alerts in a shift, the analyst spends only two seconds glancing at alert #151 before marking it benign, even though it is subtly different from the rest",
-        },
-        {
-          id: "anchoring",
-          left: "Anchoring",
-          right: "The alert arrives pre-labeled 'Likely Benign' by the SIEM's auto-triage rule, and the analyst's read of the raw evidence is subconsciously shaped by that label before they've even looked at it",
-        },
-        {
-          id: "tunnel",
-          left: "Tunnel vision",
-          right: "An analyst finds one compromised laptop, fixes it, and closes the case, without ever checking whether the attacker used those same credentials to touch any other system",
-        },
-        {
-          id: "availability",
-          left: "Availability bias",
-          right: "Because the team handled a ransomware outbreak last week, an unrelated alert this week gets over-weighted toward 'this is probably ransomware too', simply because ransomware is fresh in everyone's mind",
-        },
-        {
-          id: "authority",
-          left: "Authority bias",
-          right: "A junior analyst notices something odd in a case, but since a senior analyst already labeled it 'benign' last week, they don't raise the concern or re-check it themselves",
-        },
-      ],
-      explanation:
-        "Recognizing these biases by NAME is what makes them catchable in the moment. Confirmation bias and anchoring both distort how you READ evidence; alert fatigue and availability bias distort how much ATTENTION and WEIGHT you give an alert; tunnel vision distorts how far you look for SCOPE; and authority bias distorts whether you trust your OWN observations over someone else's prior verdict. The counter-habit for nearly all of them is the same: actively look for the piece of evidence that would prove your current belief wrong, rather than only looking for evidence that confirms it.",
-      xp: 40,
-    },
 
     // ── Reading 6: Fact vs assumption, and when to stop digging ──────────
     {
@@ -542,45 +502,9 @@ const analystMindsetRoom = {
         "'The process was svchost.exe' is directly observable in the log: a fact anyone could confirm from the same data. 'The user probably launched it by accident' is an inference about intent that nobody has verified, so it belongs in the notes as an assumption ('this suggests…'). Writing something down does not make it a fact. An explanation of WHY can still be a guess, however convincing it sounds. And a log entry does not need the user's confirmation to be a fact, demanding that treats verifiable evidence as if it were a claim.",
       xp: 25,
     },
+    MIND_MX1,
 
     // ── Ordering: mental triage steps ────────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "mind-o1",
-      heading: "Order the Mental Steps of Triaging an Ambiguous Alert",
-      instructions:
-        "When an alert lands that is not immediately obvious as benign or malicious, there is a natural mental order to work through it. Arrange these steps from the first thing you should do to the last.",
-      items: [
-        {
-          id: "react",
-          text: "Notice your gut reaction to the alert (e.g. 'this looks scary' or 'this looks routine') and consciously set it aside rather than acting on it immediately",
-        },
-        {
-          id: "framework",
-          text: "Using what the alert and your first quick lookups can tell you, answer the seven framework questions: who, what, where, when, why (innocent explanation first), is this normal for this entity, and blast radius",
-        },
-        {
-          id: "hypothesis",
-          text: "From those answers, and before digging deeper into any further data source, write down at least two competing hypotheses: one benign, one attack",
-        },
-        {
-          id: "predict",
-          text: "For your leading hypothesis, ask 'what would I expect to see next if this is true?' and identify a specific, checkable prediction",
-        },
-        {
-          id: "verify",
-          text: "Go check whether that predicted evidence actually exists, treating the result honestly whether it supports or contradicts your hypothesis",
-        },
-        {
-          id: "decide",
-          text: "Decide whether open questions remain that are answerable (keep digging) or whether the case is sufficiently supported by verified fact (document and close)",
-        },
-      ],
-      correct_order: ["react", "framework", "hypothesis", "predict", "verify", "decide"],
-      explanation:
-        "The mental sequence starts with catching your own instinct so it doesn't drive premature conclusions, then structures your thinking with the seven-question framework, then turns that structured understanding into competing testable hypotheses, then makes a specific prediction from your leading hypothesis, then actually verifies that prediction against real evidence, and only then decides whether to keep digging or close. Skipping straight from 'gut reaction' to 'decide' is exactly how false positives get escalated and real attacks get dismissed.",
-      xp: 40,
-    },
 
   ],
 };

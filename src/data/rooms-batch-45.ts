@@ -37,6 +37,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { DSX_MX1, DSX_MX2 } from "@/lib/missions/rooms/dataStagingExfiltrationChannels";
 
 // ===========================================================================
 // ROOM — Data Staging & Exfiltration Channels
@@ -156,7 +157,7 @@ const dataStagingExfilRoom = {
   "difficulty": "intermediate",
   "category": "Threat Detection",
   "estimatedMinutes": 65,
-  "xp": 265,
+  "xp": 285,
   "icon": "📦",
   "prerequisites": [
     "dlp-fundamentals",
@@ -250,14 +251,6 @@ const dataStagingExfilRoom = {
       "xp": 5
     },
     {
-      "type": "flag" as const,
-      "id": "dsx-f1",
-      "prompt": "Responders later recover the encrypted ClientMatters.rar. The EDR process-creation record of the worked WinRAR command line in the Archive via Utility reading would let them open it. What password does that command line set? Enter it exactly as it appears.",
-      "answer": "M3rid1an!",
-      "hint": "Find the switch that encrypts both the data and the file names. The password follows it directly, with no space.",
-      "xp": 15
-    },
-    {
       "type": "reading" as const,
       "id": "dsx-r5",
       "heading": "T1052.001, Exfiltration Over USB: The Physical Channel",
@@ -305,78 +298,6 @@ const dataStagingExfilRoom = {
       ],
       "answer": 0,
       "explanation": "DNS tunneling under T1048 is exactly this pattern: data encoded into DNS query subdomains, chosen specifically because most network monitoring inspects DNS far less closely than HTTP/S traffic, and because a USB-blocking policy has already closed off the T1052.001 channel this attacker might otherwise have preferred. The T1567.002 answer confuses two things: a cloud-storage upload shows up as HTTPS traffic to the provider, and the scenario states no such traffic exists. T1071.004 is a plausible neighbor (DNS-based C2), but this implant's C2 runs over HTTPS, and the burst follows the archive creation with data-shaped subdomains, which fits exfiltration rather than beaconing. T1041 would mean the data leaves through the existing C2 channel, which here is HTTPS; DNS is a DIFFERENT protocol from that channel, which is exactly what T1048 describes.",
-      "xp": 25
-    },
-    {
-      "type": "matching" as const,
-      "id": "dsx-m1",
-      "heading": "Match Each Technique to Its Real ATT&CK Tactic",
-      "instructions": "Match each technique from this room to the ATT&CK tactic it actually belongs to per MITRE's own classification, not the tactic that feels intuitive.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "T1039: Data from Network Shared Drive",
-          "right": "Collection"
-        },
-        {
-          "id": "p2",
-          "left": "T1074.001, Data Staged: Local Data Staging",
-          "right": "Collection"
-        },
-        {
-          "id": "p3",
-          "left": "T1560.001, Archive Collected Data: Archive via Utility",
-          "right": "Collection"
-        },
-        {
-          "id": "p4",
-          "left": "T1052.001, Exfiltration Over Physical Medium: USB",
-          "right": "Exfiltration"
-        },
-        {
-          "id": "p5",
-          "left": "T1567.002, Exfiltration Over Web Service: Cloud Storage",
-          "right": "Exfiltration"
-        },
-        {
-          "id": "p6",
-          "left": "T1030: Data Transfer Size Limits",
-          "right": "Exfiltration"
-        }
-      ],
-      "explanation": "The pattern this room has taught end to end: reaching for data (T1039), consolidating it locally (T1074.001), and packaging it (T1560.001) are ALL still the Collection tactic (TA0009), nothing has moved off the host at any of those three stages. Only once a technique actually removes data from the compromised system does the tactic become Exfiltration (TA0010), whether that removal is over a physical USB drive (T1052.001), to a cloud storage service (T1567.002), or by evading volume-based detection thresholds with size-limited chunks (T1030). Confusing archiving for exfiltration is one of the most common tactic-mapping mistakes a new analyst makes, precisely because compressing and password-protecting data FEELS like the theft. This room exists specifically to correct that instinct.",
-      "xp": 25
-    },
-    {
-      "type": "ordering" as const,
-      "id": "dsx-o1",
-      "heading": "Order the Chain: Collection to Exfiltration",
-      "instructions": "Place these four stages of this room's ATT&CK chain in the order a real intrusion actually performs them.",
-      "items": [
-        {
-          "id": "step-share",
-          "text": "Read files from a network share the compromised account can legitimately reach (T1039, Collection)"
-        },
-        {
-          "id": "step-stage",
-          "text": "Copy chosen files into one central folder on a compromised host (T1074.001, Collection)"
-        },
-        {
-          "id": "step-archive",
-          "text": "Compress and typically password-protect a set of files with an archive utility (T1560.001, Collection)"
-        },
-        {
-          "id": "step-channel",
-          "text": "Send a file off the host over USB, to cloud storage, or via an alternative protocol (T1052.001 / T1567.002 / T1048, Exfiltration)"
-        }
-      ],
-      "correct_order": [
-        "step-share",
-        "step-stage",
-        "step-archive",
-        "step-channel"
-      ],
-      "explanation": "This is the exact chain this room has walked reading by reading: an attacker must first reach the data (T1039) before they can consolidate it (T1074.001), must consolidate it before there is anything to package (T1560.001), and must package it before there is a single, transportable object to actually move off the host (the Exfiltration-tactic techniques). Each stage depends on the one before it. You cannot archive files that were never staged, and you cannot stage files that were never read from a share in the first place. This is also precisely the order this room's own investigation workflow (in the Legitimate-Backup Trap reading) correlates backward through once an alert fires on any single stage.",
       "xp": 25
     },
     {
@@ -437,11 +358,13 @@ const dataStagingExfilRoom = {
         }
       ]
     },
+    DSX_MX1,
+    DSX_MX2,
     {
       "type": "analyst_choice" as const,
       "id": "dsx-ac1",
       "heading": "Triage: A Large Nightly Transfer From BKP-VEEAM-01",
-      "scenario": "A separate alert fires the same week for another large outbound HTTPS session: this time from the backup server BKP-VEEAM-01, at 02:00, carrying roughly 12.5 GB. The underlying detection rule matches any session exceeding 500MB sent, with no allowance for account type, destination, or historical baseline.",
+      "scenario": "A separate alert fires the same week for another large outbound HTTPS session: this time from the backup server BKP-VEEAM-01, at 02:00, carrying roughly 12.5 GB. The underlying detection rule matches any session exceeding 500MB sent, with no allowance for account type, destination, or historical baseline. In the previous task you matched the session to the change register.",
       "event": veeamBackupEvent,
       "correct_verdict": "benign_true_positive",
       "explanation": "Every discriminator the Legitimate-Backup Trap reading names checks out as legitimate: a dedicated service account (svc-veeam-backup, never a human's own login), a documented change ticket (CHG-2026-1187), six months of an identical recurring schedule at 02:00, and a sanctioned first-party destination, the organization's OWN Azure Blob Storage container, not an unrelated personal or consumer service. IT's answer confirms these facts directly. This is the legitimate-backup shape this room warned about: it looks structurally identical to the attack chain, and the four context checks, not the volume, are what separate it. That makes this a benign true positive: the rule correctly caught a real large outbound transfer, and change ticket CHG-2026-1187 for the nightly backup is the justification you cite when closing it. It is not a false positive, because nothing misfired, and that label would invite raising the threshold until real exfiltration slips under it; the right refinement is a narrow, owned exclusion for this account and destination.",

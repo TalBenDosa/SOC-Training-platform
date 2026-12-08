@@ -74,7 +74,7 @@ export const PERSISTENCE_MECHANISMS: RoomExperience = {
       topic: "Cloud accounts and OAuth consent · why persistence changes the remediation order",
       tagline: "Evict them for good",
       building: "ticket",
-      taskIds: ["persist-r5", "persist-r6", "persist-q3", "persist-ac1", "persist-m1", "persist-o1"],
+      taskIds: ["persist-r5", "persist-r6", "persist-q3", "persist-mx2", "persist-ac1", "persist-mx1"],
       boss: true,
     },
   ],
@@ -83,7 +83,9 @@ export const PERSISTENCE_MECHANISMS: RoomExperience = {
     "persist-q2": { name: "Ines Carvalho", role: "Incident Response Lead", line: "Someone checked four places and called the host clean. Do you agree?" },
     "persist-la1": { name: "Ines Carvalho", role: "Incident Response Lead", line: "An accounts-payable analyst just registered a boot task. Read it with me." },
     "persist-q3": { name: "Ines Carvalho", role: "Incident Response Lead", line: "Password reset in minutes, ticket closed, mail still leaking. What did we miss?" },
+    "persist-mx2": { name: "Ines Carvalho", role: "Incident Response Lead", line: "Before the verdict, find the record. Host, product and hour." },
     "persist-ac1": { name: "Ines Carvalho", role: "Incident Response Lead", line: "A new HKLM Run value on an ops laptop. Threat or rollout?" },
+    "persist-mx1": { name: "Ines Carvalho", role: "Incident Response Lead", line: "One task found. Now find every spare key, then tell me the order." },
   },
   briefings: {
     // ── Reading 1: Run keys and the Startup folder ──

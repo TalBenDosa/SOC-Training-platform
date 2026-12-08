@@ -180,7 +180,9 @@ describe("downloads-folder: the learner's commands give the missions' answers", 
     expect(ok4.ok && ok4.correct).toBe(true);
     const g4 = gradeMissionStep(DOWNLOADS_FOLDER_M4, 0, { values: { when: "09:58:47", how: "Deleted outright: FileDelete|Close with no rename into $Recycle.Bin" } }, 1, 0);
     expect(say(g4, "when")).toMatch(/timestomp/);
-    const g5 = gradeMissionStep(DOWNLOADS_FOLDER_M5, 0, { values: { exec: "T1204.002", proxy: "T1218.011", hideattr: "T1564.001", stomp: "T1070.006", delete: "T1485" } }, 1, 0);
-    expect(say(g5, "delete")).toMatch(/File Deletion/);
+    const g5 = gradeMissionStep(DOWNLOADS_FOLDER_M5, 0, { values: { dl: "09:38", ex: "2026-11-18 09:40", reuse: "2026-11-18 10:02" } }, 1, 0);
+    expect(say(g5, "reuse")).toMatch(/deletion/);
+    const ok5 = gradeMissionStep(DOWNLOADS_FOLDER_M5, 0, { values: { dl: "2026-11-18 09:38:12", ex: "09:40:58", reuse: "10:14" } }, 1, 0);
+    expect(ok5.ok && ok5.correct).toBe(true);
   });
 });

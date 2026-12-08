@@ -15,8 +15,8 @@ import type { RoomExperience } from "./types";
 // TASK ORDER CHANGED. The room puts ac1, m1, o1, qf1 and f1 at the end, so the exchange ordering
 // comes after the attacks, and f1 and qf1 sit far from the log they refer to. New order, for the
 // integrator:
-//   krb-r1, krb-r2, krb-q1, krb-o1 | krb-r3, krb-r4, krb-q2 | krb-r5, krb-la1, krb-f1, krb-qf1 |
-//   krb-r6, krb-la2, krb-q3, krb-m1 | krb-ac1
+//   krb-r1, krb-r2, krb-q1 | krb-r3, krb-r4, krb-q2 | krb-r5, krb-la1, krb-f1, krb-qf1 |
+//   krb-r6, krb-la2, krb-q3, krb-mx1 | krb-mx2, krb-ac1
 //
 // Pass-the-ticket is not in this room's readings (room 34 names it), so the defuse primer
 // teaches it. The readings cover overpass-the-hash, Golden and Silver.
@@ -77,7 +77,7 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
       topic: "The Kerberos exchange · TGT and service ticket · which host logs 4768, 4769, 4771, 4776 and 4624",
       tagline: "Five messages behind one click",
       building: "ticket",
-      taskIds: ["krb-r1", "krb-r2", "krb-q1", "krb-o1"],
+      taskIds: ["krb-r1", "krb-r2", "krb-q1"],
     },
     {
       id: "cipher",
@@ -101,7 +101,7 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
       topic: "Overpass-the-hash · Golden and Silver tickets · which secret to rotate",
       tagline: "What's missing is the evidence",
       building: "archive",
-      taskIds: ["krb-r6", "krb-la2", "krb-q3", "krb-m1"],
+      taskIds: ["krb-r6", "krb-la2", "krb-q3", "krb-mx1"],
     },
     {
       id: "last",
@@ -109,20 +109,20 @@ export const KERBEROS_AUTHENTICATION: RoomExperience = {
       topic: "Weighing spread, rhythm, source and record into one verdict",
       tagline: "A fourth head?",
       building: "emergency",
-      taskIds: ["krb-ac1"],
+      taskIds: ["krb-mx2", "krb-ac1"],
       boss: true,
     },
   ],
   personas: {
     "krb-q1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Somebody searched the logs properly. Now tell me what that search means." },
-    "krb-o1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Put it back in order for me, start to finish." },
     "krb-q2": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "A colleague has made an argument. Test it." },
     "krb-la1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Read the record, then tell me what you see." },
     "krb-f1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Give me the address." },
     "krb-qf1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Write it so it runs without me." },
     "krb-la2": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Somebody noticed this one by accident. Read it on purpose." },
     "krb-q3": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Two entries, one desk. Name each." },
-    "krb-m1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Every signal says something. Pair them up." },
+    "krb-mx1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "Three RC4 rows, three different stories. Read them account by account." },
+    "krb-mx2": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "A pattern is not an approval. Find the exception." },
     "krb-ac1": { name: "Astrid Okonjo", role: "Identity Threat Analyst", line: "The rule fired and the shift wants an answer. Your call." },
   },
   briefings: {

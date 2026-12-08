@@ -11,6 +11,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
+import { TCPIP_MX1 } from "@/lib/missions/rooms/tcpipDeepDive";
 
 // ── Log analysis event 1: SYN scan sweep captured as a NIDS flow record ────
 const synScanEvent: TelemetryEvent = {
@@ -88,7 +89,7 @@ const tcpipDeepDiveRoom = {
   difficulty: "advanced" as const,
   category: "Network Security" as const,
   estimatedMinutes: 65,
-  xp: 400,
+  xp: 370,
   icon: "🔬",
   prerequisites: ["networking-fundamentals", "firewall-network-security"],
   tasks: [
@@ -218,26 +219,6 @@ const tcpipDeepDiveRoom = {
     },
 
     // ── Ordering: TCP handshake + teardown sequence ─────────────────────────
-    {
-      type: "ordering" as const,
-      id: "tcpip-o1",
-      heading: "Order a Complete TCP Session: Handshake, Data, and Graceful Teardown",
-      instructions: "Arrange these events into the correct chronological order for one complete, normal TCP session.",
-      items: [
-        { id: "syn", text: "Client sends SYN (seq=x)" },
-        { id: "synack", text: "Server replies SYN-ACK (seq=y, ack=x+1)" },
-        { id: "ack", text: "Client sends ACK (ack=y+1): connection is now ESTABLISHED" },
-        { id: "data", text: "Both sides exchange application data (PSH/ACK segments)" },
-        { id: "finclient", text: "Client sends FIN,ACK, client has no more data to send" },
-        { id: "ackserver1", text: "Server ACKs the client's FIN" },
-        { id: "finserver", text: "Server sends its own FIN,ACK once it has finished sending" },
-        { id: "ackclient2", text: "Client ACKs the server's FIN: client enters TIME_WAIT" },
-      ],
-      correct_order: ["syn", "synack", "ack", "data", "finclient", "ackserver1", "finserver", "ackclient2"],
-      explanation:
-        "A complete TCP session is the three-way handshake (SYN, SYN-ACK, ACK), followed by whatever application data is exchanged while ESTABLISHED, followed by a four-step graceful teardown: each side independently signals it has no more data (FIN) and the other side acknowledges. The side that sends the final ACK holds the connection in TIME_WAIT briefly to catch any stray delayed packets from the now-closed connection before fully releasing it. Any deviation from this sequence (a FIN or RST appearing before ESTABLISHED, data appearing before the handshake completes) is exactly the kind of anomaly that scan and evasion techniques deliberately produce.",
-      xp: 35,
-    },
 
     // ── Question 1 ────────────────────────────────────────────────────────
     {
@@ -305,47 +286,6 @@ const tcpipDeepDiveRoom = {
     },
 
     // ── Matching: scan technique <-> flags/signature ─────────────────────────
-    {
-      type: "matching" as const,
-      id: "tcpip-m1",
-      heading: "Match Each Scan Technique to Its Flag Pattern and Signature",
-      instructions: "Match each scan/probe technique to what it sends and what makes it recognizable in a flow log.",
-      pairs: [
-        {
-          id: "syn",
-          left: "SYN scan (nmap -sS, half-open)",
-          right: "Opens a handshake, then aborts with RST as soon as an open port answers, so the application never logs a session",
-        },
-        {
-          id: "null",
-          left: "NULL scan",
-          right: "Every flag bit in the header is zero; relies on the RFC 793 quirk where an open port stays silent and a closed port replies RST",
-        },
-        {
-          id: "fin",
-          left: "FIN scan",
-          right: "One flag that normally ends a session, sent with nothing opened before it; silence suggests open, RST suggests closed",
-        },
-        {
-          id: "xmas",
-          left: "XMAS scan",
-          right: "FIN, PSH and URG set in one segment; same RFC 793 silence-versus-RST logic, in a combination no real application sends",
-        },
-        {
-          id: "ack",
-          left: "ACK scan",
-          right: "Cannot tell open from closed; a reply of RST or silence shows which ports a stateful firewall lets through",
-        },
-        {
-          id: "connect",
-          left: "Full connect scan (nmap -sT)",
-          right: "Finishes every step of the handshake before closing; slower and louder in application logs, but needs no raw-socket privileges",
-        },
-      ],
-      explanation:
-        "Every scan technique is defined by the specific flag combination it sends and what that combination is designed to reveal. SYN scans exploit the handshake itself; NULL/FIN/XMAS scans all exploit the same RFC 793 silence-on-open-port rule (and are all similarly unreliable against modern Windows stacks that don't follow it faithfully); ACK scans don't probe port state at all, they probe firewall rule sets; and full connect scans trade stealth for reliability by completing a real connection. Recognizing which flag pattern you're looking at tells you not just 'this is a scan' but which technique and often which tooling produced it.",
-      xp: 40,
-    },
 
     // ── Question 2 ────────────────────────────────────────────────────────
     {
@@ -366,22 +306,6 @@ const tcpipDeepDiveRoom = {
     },
 
     // ── Question 3 ────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "tcpip-q3",
-      question:
-        "An analyst sees a NULL scan (all flags cleared) hitting closed ports on a Windows Server target, but the technique's designers built it to be silent on open ports based on RFC 793 behavior. Why is a NULL/FIN/XMAS scan considered unreliable against modern Windows hosts specifically?",
-      options: [
-        "Windows Defender Firewall drops all unsolicited inbound TCP by default, so every scan type returns silence and open ports cannot be told from closed ones",
-        "Windows stacks typically answer these odd flag combinations with an RST whatever the port state, instead of RFC 793's silence on open ports, destroying the signal",
-        "Windows rate-limits RST replies per source, so after the first few probes closed ports also go silent and read as open ports to the scanner",
-        "Windows requires a SYN flag before processing any TCP segment, so these probes are discarded by the network driver and never reach the connection-state logic",
-      ],
-      answer: 1,
-      explanation:
-        "The RFC 793 behavior these scans depend on (silence on open ports, RST on closed ports for segments without SYN) is followed inconsistently across real-world TCP/IP stack implementations. Windows in particular is well known for replying RST to malformed/flagless segments regardless of the underlying port's actual state, which collapses the open-vs-closed signal the scan is trying to extract. This is exactly why nmap documentation flags these scan types as unreliable against Windows targets specifically, while they remain more useful against many Unix-like TCP/IP stacks that follow the older behavior more faithfully. “Windows Defender Firewall drops all unsolicited inbound TCP” would leave every probe unanswered, but the reading's point is that Windows stacks DO reply, with RST. “Windows rate-limits RST replies” is not the reason the reading gives: the problem is RST on open ports too, not missing RSTs on closed ones. “Windows requires a SYN flag before processing any TCP segment” fails for the same reason: Windows does process flagless segments. It just answers them with RST.",
-      xp: 25,
-    },
 
     // ── Reading 4: fragmentation, TTL, window-size fingerprinting ───────────
     {
@@ -667,6 +591,7 @@ const tcpipDeepDiveRoom = {
           "The capture already exists and the analyst wants to re-narrow it repeatedly, so a display filter is right: it only hides or shows rows and never deletes anything. “Since BPF expressions ... isolate one host more precisely” is not the deciding factor: both syntaxes can isolate a host, and capture filters only act while capturing. “Run against the saved file” is the core misconception: a capture filter works before or during capture and cannot be applied retroactively. “Saved to a new file each time, since clearing one drops the hidden packets” gets the tool right but the reason wrong, clearing a display filter brings every packet back.",
       },
     },
+    TCPIP_MX1,
 
     // ── Log Analysis 1: SYN scan sweep ───────────────────────────────────────
     {

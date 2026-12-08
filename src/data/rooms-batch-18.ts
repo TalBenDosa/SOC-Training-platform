@@ -22,6 +22,9 @@
 import type { Room } from "@/data/rooms";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { PERSIST_MX1, PERSIST_MX2 } from "@/lib/missions/rooms/persistenceMechanisms";
+import { PRIVESC_MX1, PRIVESC_MX2 } from "@/lib/missions/rooms/windowsPrivilegeEscalation";
+import { KRB_MX1, KRB_MX2 } from "@/lib/missions/rooms/kerberosAuthentication";
 
 // =============================================================================
 // ROOM 1: kerberos-authentication
@@ -127,7 +130,7 @@ const kerberosRoom: Room = {
   difficulty: "advanced",
   category: "Identity",
   estimatedMinutes: 70,
-  xp: 390,
+  xp: 400,
   icon: "🎫",
   prerequisites: ["active-directory"],
   tasks: [
@@ -215,24 +218,6 @@ const kerberosRoom: Room = {
       explanation:
         "4768/4769 are written only by the DC acting as KDC, so with every DC searched and auditing confirmed, no KDC issued this ticket: either the session did not use Kerberos (check the file server's own 4624 AuthenticationPackageName for NTLM) or it used a forged ticket that never touched a KDC (Reading 6). “Another DC probably issued it” is normally the right first check in a multi-DC domain, but the stem says every DC was already searched. “Search for 4771” misreads that event: it records a FAILED pre-authentication, not a successful logon. “Search the file server for 4769” is wrong because the service host logs a 4624 when it accepts a ticket; 4769 exists only on the KDC.",
       xp: 20,
-    },
-    {
-      type: "ordering",
-      id: "krb-o1",
-      heading: "Order the Full Kerberos Exchange for a Client Reaching a New Service",
-      instructions: "Arrange the steps in the order they occur for a client with no cached TGT reaching a service for the first time.",
-      items: [
-        { id: "as-req", text: "Client sends AS-REQ: username plus a timestamp encrypted with a key derived from its password" },
-        { id: "as-rep", text: "KDC validates the timestamp, then returns AS-REP: a TGT encrypted with the krbtgt hash, plus a session key encrypted with the client's key" },
-        { id: "tgs-req", text: "Client sends TGS-REQ: presents the TGT and names the SPN of the service it wants to reach" },
-        { id: "tgs-rep", text: "KDC returns TGS-REP: a TGS encrypted with the target service account's own key" },
-        { id: "ap-req", text: "Client sends AP-REQ directly to the service: presents the TGS" },
-        { id: "ap-rep", text: "Service decrypts the TGS with its own key and grants access, without ever contacting the KDC to confirm it" },
-      ],
-      correct_order: ["as-req", "as-rep", "tgs-req", "tgs-rep", "ap-req", "ap-rep"],
-      explanation:
-        "This is the full two-phase exchange from Reading 1: AS-REQ/AS-REP gets the client a reusable TGT, then TGS-REQ/TGS-REP exchanges that TGT for a ticket to one specific service, and finally AP-REQ/AP-REP is where the client actually presents that ticket to the service itself, the one step where the KDC is not involved at all, which is the design fact behind every forged-ticket technique in this room.",
-      xp: 35,
     },
     {
       type: "reading",
@@ -542,29 +527,14 @@ const kerberosRoom: Room = {
         "RC4 encryption alone never determines which attack you're looking at. It's a downgrade signal common to both. The determining factor is the Event ID and precondition: 4769 with high-volume distinct-SPN requests from an account that already holds a TGT is Kerberoasting (Reading 5); 4768 with PreAuthType 0 and no prior authentication is AS-REP roasting, which requires no valid credentials at all. Event ID alone is sufficient to tell them apart. You don't need the source IP for that specific determination.",
       xp: 25,
     },
-    {
-      type: "matching",
-      id: "krb-m1",
-      heading: "Match Each Kerberos Signal to What It Reveals",
-      instructions: "Match each Kerberos log signal to the finding or attack it points to.",
-      pairs: [
-        { id: "4768-preauth0", left: "4768 with PreAuthType: 0", right: "AS-REP Roasting (T1558.004): the account never required proof of a password before the AS-REP was issued" },
-        { id: "4769-burst", left: "4769 for many distinct SPNs from one account in a short window", right: "Kerberoasting (T1558.003): the attacker is harvesting crackable TGS tickets" },
-        { id: "4769-no4768", left: "A 4769 with no corresponding 4768 for the same logon session", right: "Golden Ticket: the TGT was forged offline using the krbtgt hash, so no real AS-REQ/AS-REP ever occurred" },
-        { id: "no-dc-logs-at-all", left: "A service session with no 4768 or 4769 anywhere on any Domain Controller", right: "Possible Silver Ticket: the TGS was forged directly from a stolen service account hash, skipping the DC entirely" },
-        { id: "0x17-tgt", left: "A 4768 issued with RC4 encryption (0x17) in an otherwise AES-only environment", right: "Consistent with overpass-the-hash (T1550.002): an NTLM hash alone cannot derive an AES key, only RC4" },
-        { id: "4776-not-4768", left: "A 4776 (NTLM validation) appearing where Kerberos was expected", right: "The session used NTLM, not Kerberos, at all: a different authentication protocol with its own separate audit trail" },
-      ],
-      explanation:
-        "Each of these pairings comes directly from the precondition and Event ID differences covered in this room: PreAuthType and Event ID (4768 vs 4769) separate AS-REP roasting from Kerberoasting; the presence or absence of a preceding 4768/4769 on the DC at all separates a legitimately issued ticket from a Golden or Silver Ticket forged offline; and RC4 on a TGT specifically (not just a TGS) is a strong overpass-the-hash tell, because AES key derivation needs the actual password, not just its hash.",
-      xp: 40,
-    },
+    KRB_MX1,
+    KRB_MX2,
     {
       type: "analyst_choice",
       id: "krb-ac1",
       heading: "Verdict: A Daily RC4 Ticket Request From a Backup Service Account",
       scenario:
-        "A detection rule tuned to flag any TicketEncryptionType: 0x17 in the environment (which enforces AES-only Kerberos policy for all standard accounts) fired on account svc_nasbackup. Before deciding, you pulled the last 30 days of 4769 events for this account: exactly one TGS request per day, always at about 03:00 (the scheduled backup window), always for the same single SPN cifs/nas02.meridian.local, always from 10.55.2.44, and no requests for any other SPN. Review the event below alongside the change-ticket note attached to it.",
+        "A detection rule tuned to flag any TicketEncryptionType: 0x17 in the environment (which enforces AES-only Kerberos policy for all standard accounts) fired on account svc_nasbackup. Before deciding, you pulled the last 30 days of 4769 events for this account: exactly one TGS request per day, always at about 03:00 (the scheduled backup window), always for the same single SPN cifs/nas02.meridian.local, always from 10.55.2.44, and no requests for any other SPN. In the previous task you matched it to the RC4 exception register. Review the event and classify the alert.",
       event: rc4LegacyBackupEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -666,7 +636,7 @@ const privescRoom: Room = {
   difficulty: "advanced",
   category: "Endpoint Security",
   estimatedMinutes: 65,
-  xp: 310,
+  xp: 325,
   icon: "🔓",
   prerequisites: ["windows-fundamentals"],
   tasks: [
@@ -979,12 +949,14 @@ const privescRoom: Room = {
         "Windows tries each space-delimited candidate in order, and C:\\Program Files\\Meridian.exe is one it attempts before the real agent.exe; because the service runs as LocalSystem, the planted file runs as SYSTEM at the next service start. “Executes ImagePath exactly as written” is true only for quoted paths. “Low risk because writing there needs admin” starts from a true fact, on modern Windows a standard user cannot normally write to the Program Files root, so whoever placed it had admin rights or found a weak folder ACL, but the hijack still turns that into SYSTEM execution plus persistence on every start. “Needs SeImpersonatePrivilege” mixes in the Potato technique; the service itself launches the binary, so no token impersonation is involved.",
       xp: 25,
     },
+    PRIVESC_MX1,
+    PRIVESC_MX2,
     {
       type: "analyst_choice",
       id: "privesc-ac1",
       heading: "Verdict: A Medium-to-High Jump on WKS-FIN08",
       scenario:
-        "A detection rule flagged a Medium-to-High integrity jump on WKS-FIN08: MeridianExpenseInstaller.exe launched at IntegrityLevel: High under r.chukwu's session (r.chukwu is a local administrator in Admin Approval Mode). Pivoting on the host, you find a Sysmon Event 1 for C:\\Windows\\System32\\consent.exe (ParentImage: svchost.exe) in r.chukwu's session at 10:04:58, four seconds before the event below. Sysmon Event 1 does not record code signing, so you also open the file in the EDR's file details: its Authenticode signature is valid and chains to Meridian Trust IT Deployment CA, the company's internal code-signing CA. Review the event and the deployment record attached to it.",
+        "A detection rule flagged a Medium-to-High integrity jump on WKS-FIN08: MeridianExpenseInstaller.exe launched at IntegrityLevel: High under r.chukwu's session (r.chukwu is a local administrator in Admin Approval Mode). Pivoting on the host, you find a Sysmon Event 1 for C:\\Windows\\System32\\consent.exe (ParentImage: svchost.exe) in r.chukwu's session at 10:04:58, four seconds before the event below. Sysmon Event 1 does not record code signing, so you also open the file in the EDR's file details: its Authenticode signature is valid and chains to Meridian Trust IT Deployment CA, the company's internal code-signing CA. In the previous task you matched it to its deployment record. Review the event and classify the alert.",
       event: uacConsentEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -992,41 +964,6 @@ const privescRoom: Room = {
       fp_trap:
         "Reading 5 taught 'an unexplained integrity jump is the fastest triage signal,' which makes it tempting to treat every Medium-to-High jump as worth escalating on sight. But this jump is explained: a consent.exe prompt was launched in the same session seconds before (the UAC bypass techniques in this room specifically avoid triggering consent.exe) and the parent is the user's ordinary explorer.exe, not an auto-elevate binary, the binary is signed by an internal CA, and a deployment ticket independently corroborates it. Escalating this as an incident because 'integrity went up' without checking for a matching consent.exe first is exactly the shortcut this room is trying to train out of you.",
       xp: 30,
-    },
-    {
-      type: "matching",
-      id: "privesc-m1",
-      heading: "Match Each Escalation Technique to Its Signature",
-      instructions: "Match each privilege escalation technique to the artifact or precondition that best identifies it.",
-      pairs: [
-        { id: "fodhelper", left: "fodhelper.exe as parent, IntegrityLevel: High, no consent.exe launched in the session", right: "UAC bypass via registry hijack (T1548.002). Auto-elevate binary reading an attacker-planted HKCU command key" },
-        { id: "lsass-access", left: "GrantedAccess: 0x1FFFFF requested against lsass.exe", right: "PROCESS_ALL_ACCESS: requires SeDebugPrivilege and High/System integrity already held by the requesting process" },
-        { id: "potato", left: "A low-privileged service account holding SeImpersonatePrivilege suddenly executing commands as SYSTEM", right: "Potato-family exploit: coerces a SYSTEM component to authenticate to an attacker-controlled listener, then impersonates that connection" },
-        { id: "unquoted", left: "A SYSTEM-run service's unquoted ImagePath, with a new binary appearing at one of the intermediate space-delimited paths", right: "Unquoted service path abuse: Windows executes the attacker's binary as SYSTEM on the service's next start" },
-        { id: "consent", left: "consent.exe (child of svchost.exe) starting in the same session seconds before a High-integrity process whose parent is explorer.exe", right: "Normal, expected UAC elevation: the exact evidence a bypass technique specifically avoids leaving behind" },
-        { id: "duptoken", left: "DuplicateToken/ImpersonateLoggedOnUser used to act as another logged-on user's identity", right: "Token manipulation (T1134), reusing an already-privileged token instead of escalating integrity directly" },
-      ],
-      explanation:
-        "Each pairing is the specific artifact this room taught you to look for: the presence or absence of consent.exe separates legitimate elevation from a bypass; a granted PROCESS_ALL_ACCESS against LSASS already proves prior elevation occurred; SeImpersonatePrivilege plus a sudden SYSTEM-level action is the Potato fingerprint; and an unquoted path plus a new file at an intermediate location is the classic service-hijack setup.",
-      xp: 40,
-    },
-    {
-      type: "ordering",
-      id: "privesc-o1",
-      heading: "Order the fodhelper UAC Bypass From First Action to Final Execution",
-      instructions: "Arrange the steps of the fodhelper registry-hijack UAC bypass in the order they occur.",
-      items: [
-        { id: "medium-start", text: "Attacker's process starts at Medium integrity, under an account already in the local Administrators group" },
-        { id: "hkcu-write", text: "Attacker writes an arbitrary command to HKCU\\Software\\Classes\\ms-settings\\Shell\\Open\\command: an ordinary, unprivileged registry write to their own hive" },
-        { id: "launch-fodhelper", text: "Attacker launches fodhelper.exe" },
-        { id: "auto-elevate", text: "Windows silently auto-elevates fodhelper.exe to High integrity because it is on the auto-elevate whitelist: no consent.exe prompt is shown" },
-        { id: "handler-read", text: "fodhelper.exe internally invokes the ms-settings handler and reads the hijacked HKCU key instead of the legitimate handler" },
-        { id: "high-exec", text: "The attacker's planted command executes, inheriting fodhelper's High integrity" },
-      ],
-      correct_order: ["medium-start", "hkcu-write", "launch-fodhelper", "auto-elevate", "handler-read", "high-exec"],
-      explanation:
-        "The order matters because the registry write has to happen before fodhelper.exe is launched: the hijack has to already be in place for fodhelper's internal handler lookup to find it. The precondition (already-Medium, already-admin) has to be true from the start, since this technique elevates an existing admin session, not a standard user account.",
-      xp: 35,
     },
     {
       type: "query_fill",
@@ -1131,7 +1068,7 @@ const persistenceRoom: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 55,
-  xp: 275,
+  xp: 285,
   icon: "🔁",
   prerequisites: ["windows-fundamentals"],
   tasks: [
@@ -1494,12 +1431,13 @@ const persistenceRoom: Room = {
         "This is precisely the gap Reading 5 and Reading 6 both warn about: a mailbox forwarding rule doesn't depend on continuing to know the account's password to keep functioning, so resetting the password has no effect on it. The correct remediation has to specifically include reviewing and removing mailbox rules (and revoking OAuth consents/active sessions) as separate steps, not assume the password reset alone was sufficient. A reset does not touch existing rules, so the rule can be the old one. MFA registration controls sign-in, not whether a rule already in the mailbox keeps running. And ordinary users can create inbox and forwarding rules on their own mailbox, which is exactly why attackers with a user's session use them.",
       xp: 25,
     },
+    PERSIST_MX2,
     {
       type: "analyst_choice",
       id: "persist-ac1",
       heading: "Verdict: A VPN Client Registering an Autorun Entry",
       scenario:
-        "A detection rule flagged an HKLM Run key write on WKS-OPS09 shortly after a software deployment window. Review the event and the deployment record attached to it.",
+        "A detection rule flagged an HKLM Run key write on WKS-OPS09 shortly after a software deployment window. In the previous task you matched the write to its deployment record. Review the event and classify the alert.",
       event: legitUpdaterAutorunEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -1508,40 +1446,7 @@ const persistenceRoom: Room = {
         "A Run key write matches the shape of T1547.001 persistence closely enough that it's tempting to treat every instance as suspicious, especially right after other alerts on the same host. But the differentiators taught throughout this room (a signed binary, a path inside the expected Program Files installation folder rather than a temp or public directory, and independent corroboration from a deployment record) are exactly what should separate this from a genuine finding. Escalating every Run key write without checking those three things first would generate far more noise than any SOC can sustainably triage, which is the over-alerting failure mode this room is explicitly trying to train against.",
       xp: 30,
     },
-    {
-      type: "matching",
-      id: "persist-m1",
-      heading: "Match Each Persistence Mechanism to Its Detection Source",
-      instructions: "Match each persistence mechanism to the log source or artifact that reveals it.",
-      pairs: [
-        { id: "runkey", left: "HKCU/HKLM Run or RunOnce key value set", right: "Sysmon Event 13, with TargetObject showing the path and Details the program launched" },
-        { id: "task", left: "Scheduled task registered with /ru SYSTEM", right: "Windows Event ID 4698" },
-        { id: "service", left: "New service installed, auto-start, running as LocalSystem", right: "Windows Event ID 7045" },
-        { id: "bits", left: "BITS job configured with a NotifyCmdLine", right: "Event ID 3 in a client Operational log, plus a verbose all-users listing of transfers" },
-        { id: "wmi", left: "__EventFilter/__EventConsumer/__FilterToConsumerBinding created in the WMI repository", right: "Sysmon Events 19, 20 and 21, missed by sweeps of Run keys, tasks and services" },
-        { id: "oauth", left: "New OAuth app granted delegated mailbox permissions on a compromised account", right: "A review of recent consents in the tenant, since a password reset alone changes nothing here" },
-      ],
-      explanation:
-        "Each pairing reflects a distinct mechanism and its specific detection source from this room: registry-based persistence shows up in Sysmon 13, task/service persistence show up in their own dedicated Windows Event IDs (4698/7045), BITS and WMI persistence deliberately avoid all of the 'usual' locations, and cloud/OAuth persistence is identity-side rather than endpoint-side entirely, which is exactly why it survives a password reset.",
-      xp: 40,
-    },
-    {
-      type: "ordering",
-      id: "persist-o1",
-      heading: "Order the Correct Containment Steps Once Persistence Is Confirmed",
-      instructions: "Arrange the response steps in the correct order for an incident where a persistence mechanism has been confirmed.",
-      items: [
-        { id: "isolate", text: "Isolate the affected host and/or account to stop further damage" },
-        { id: "enumerate", text: "Enumerate every persistence mechanism the attacker may have planted (Run keys, tasks, services, BITS, WMI, cloud accounts, OAuth consents, mailbox rules)" },
-        { id: "remove", text: "Remove or disable each confirmed persistence mechanism" },
-        { id: "reset", text: "Reset compromised credentials and revoke active sessions/tokens" },
-        { id: "rebuild", text: "Rebuild or verify a clean state before returning the host/account to production" },
-      ],
-      correct_order: ["isolate", "enumerate", "remove", "reset", "rebuild"],
-      explanation:
-        "This is the exact order from Reading 6: resetting credentials before finding and removing every persistence mechanism leaves the attacker's non-credential-based ways back in fully intact, a Run key, service, or OAuth consent doesn't care that the password changed. Containment and a full enumeration have to come first, remediation of each specific mechanism next, and only then credential resets and rebuild/verification.",
-      xp: 35,
-    },
+    PERSIST_MX1,
   ],
 };
 
