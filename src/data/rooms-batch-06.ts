@@ -11,6 +11,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { EP_SEC_MX1, EP_SEC_MX2 } from "@/lib/missions/rooms/endpointSecurityFundamentals";
 import { EXCH_MX1 } from "@/lib/missions/rooms/exchangeOnlineSecurity";
 import { SPT_MX1 } from "@/lib/missions/rooms/sharepointTeamsMonitoring";
+import { DEFXDR_MX1 } from "@/lib/missions/rooms/defenderXdr";
 import type { Room, ReadingTask, QuestionTask, LogAnalysisTask, FlagTask, AnalystChoiceTask } from "@/data/rooms";
 
 // ---------------------------------------------------------------------------
@@ -1382,7 +1383,7 @@ const defenderXdr: Room = {
   difficulty: "intermediate",
   category: "Endpoint Security",
   estimatedMinutes: 55,
-  xp: 320,
+  xp: 330,
   icon: "🛡️",
   prerequisites: ["endpoint-security-fundamentals", "microsoft-365-security", "security-products-behaviour"],
   tasks: [
@@ -1488,22 +1489,6 @@ This eliminates the need for physical access to investigate a compromised device
       ],
       answer: 2,
       explanation: "This is the Kerberoasting pattern (T1558.003), and the ticket requests are answered by the domain controllers. **Defender for Identity** runs its sensors on the DCs, so it sees them whatever the client is. That is why it still alerts when the source laptop is unmanaged. Defender for Endpoint needs its agent on the device, and this laptop has none. Defender for Office 365 covers email and collaboration; even if a phishing email started the attack, it does not see Kerberos traffic. Defender for Cloud Apps watches SaaS and cloud activity, while these tickets are issued by on-premises Active Directory, not by Entra ID.",
-      xp: 35,
-    } satisfies QuestionTask,
-
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "def-xdr-q3",
-      question: "You receive a Defender XDR incident containing 12 alerts across 4 devices and 3 user accounts. What is the main advantage of Defender XDR automatically grouping these into one incident rather than 12 separate alerts?",
-      options: [
-        "The incident can be closed as soon as its highest-severity alert is resolved",
-        "Alerts from different products are linked into one attack story with its full scope",
-        "Duplicate detections of one event are merged, so 11 of the alerts can be ignored",
-        "The alerts are ranked, so only the most severe one needs to be investigated"
-      ],
-      answer: 1,
-      explanation: "The value of **XDR correlation** is reconstructing the attack story. A phishing alert (Defender for Office 365), a suspicious logon (Defender for Identity) and PowerShell and PsExec alerts on two devices (MDE) each look moderate alone. Together, in one incident with its graph, they show phishing → credential compromise → lateral movement across 4 devices and 3 accounts. Resolving the most severe alert does not resolve the others: each can be a separate step that needs its own containment. The 12 alerts are related detections, not duplicates of one event, so none can be ignored. Severity ordering helps you choose where to start, but scoping still needs every alert.",
       xp: 35,
     } satisfies QuestionTask,
 
@@ -1809,22 +1794,7 @@ Advanced Hunting queries can be saved as **Custom Detection Rules** that run on 
 
 SOC analysts often track Secure Score as a KPI for endpoint security health.`,
     } satisfies ReadingTask,
-
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "def-xdr-q2",
-      question: "In a KQL Advanced Hunting query, you want to find all PowerShell processes that made outbound network connections to public IPs in the last 24 hours. Which two tables would you join to answer this question?",
-      options: [
-        "AlertEvidence and DeviceNetworkEvents",
-        "DeviceProcessEvents and DeviceNetworkEvents",
-        "DeviceProcessEvents and DeviceLogonEvents",
-        "IdentityLogonEvents and DeviceNetworkEvents"
-      ],
-      answer: 1,
-      explanation: "To tie **which process** to **which connection**, join:\n- **DeviceProcessEvents**: process creation, with the process name (powershell.exe), command line and ProcessId.\n- **DeviceNetworkEvents**: connections, with RemoteIP, RemotePort, RemoteIPType and the InitiatingProcessId of the process that opened them.\nJoin on DeviceId and ProcessId = InitiatingProcessId, as in Query 4. AlertEvidence only holds entities attached to alerts that already fired, so it misses unalerted activity, which is what hunting is for. DeviceLogonEvents records sign-ins, not connections to public IPs. IdentityLogonEvents records authentication against AD/Entra ID, not which process on a device opened a connection.",
-      xp: 35,
-    } satisfies QuestionTask,
+    DEFXDR_MX1,
 
     // ── Question 4 (bonus) ────────────────────────────────────────────────────
     {
