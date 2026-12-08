@@ -27,7 +27,6 @@ const nacPostureEvent: TelemetryEvent = {
     "AuthenticationMethod": "dot1x",
     "AuthenticationIdentityStore": "AD1",
     "IdentityGroup": "Endpoint Identity Groups:Profiled:Workstation",
-    "AD-Groups-Names": "corp.local/Users/Domain Users",
     "EndPointMatchedProfile": "Windows10-Workstation",
     "PostureAssessmentStatus": "NonCompliant",
     "AuthorizationPolicyMatchedRule": "Posture-NonCompliant",

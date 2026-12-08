@@ -41,7 +41,11 @@ const tlsBeaconEvent: TelemetryEvent = {
     "subject": "CN=cdn-assets-static.example",
     "validation_status": "self signed certificate",
     uid: "CkT3a21WqzLr0Fh9pe",
-    conn: { uid: "CkT3a21WqzLr0Fh9pe", duration: 0.891, orig_bytes: 216, resp_bytes: 198 },
+    // conn.log row joined on uid
+    "zeek.conn.uid": "CkT3a21WqzLr0Fh9pe",
+    "zeek.conn.duration": 0.891,
+    "zeek.conn.orig_bytes": 216,
+    "zeek.conn.resp_bytes": 198,
   },
 };
 
