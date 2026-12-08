@@ -1,0 +1,784 @@
+{
+  "use_case": "Network-level C2: protocol tunneling for remote access (tunnel connector and SSH on 443), defender-side telemetry only",
+  "family": "net-c2-tunnel",
+  "stories": [
+    "net-c2-tunnel-connector-rdp-loopback",
+    "net-c2-tunnel-ssh-over-443"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Tunnel with firewall",
+      "url": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/configure-tunnels/tunnel-with-firewall/",
+      "publisher": "Cloudflare",
+      "used_for": "port 7844 TCP/UDP; region1/region2.v2.argotunnel.com and their IPv4 addresses"
+    },
+    {
+      "id": "S2",
+      "title": "Run as a service on Windows",
+      "url": "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/configure-tunnels/local-management/as-a-service/windows/",
+      "publisher": "Cloudflare",
+      "used_for": "service name Cloudflared and its registry key (look-alike service row)"
+    },
+    {
+      "id": "S3",
+      "title": "Protocol Tunneling, T1572",
+      "url": "https://attack.mitre.org/techniques/T1572/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "technique, tactic, procedure examples (ngrok, Plink, SSH), detection strategy DET0538"
+    },
+    {
+      "id": "S4",
+      "title": "Bypassing Network Restrictions Through RDP Tunneling",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/bypassing-network-restrictions-through-rdp-tunneling",
+      "publisher": "Mandiant (Google Cloud)",
+      "used_for": "4624 type 10 with a localhost source as a tunneled logon; LocalSessionManager 21/25"
+    },
+    {
+      "id": "S5",
+      "title": "Innovative tunnelling and forensic tool abuse: IR tales from the field",
+      "url": "https://www.rapid7.com/blog/post/innovative-tunnelling-and-forensic-tool-abuse-ir-tales-from-the-field/",
+      "publisher": "Rapid7",
+      "used_for": "real case: connector carried RDP and SSH after blocked SSH tunnels; install folder; new RDP sessions as detection"
+    },
+    {
+      "id": "S6",
+      "title": "Emergence of Akira ransomware group",
+      "url": "https://www.reconinfosec.com/articles/emergence-of-akira-ransomware-group/",
+      "publisher": "Recon InfoSec",
+      "used_for": "real case: services pointing at renamed connector copies in C:\\ProgramData\\<name>\\<name>.exe"
+    },
+    {
+      "id": "S7",
+      "title": "Windows Potential Cloudflared Tunnel Execution",
+      "url": "https://research.splunk.com/endpoint/2e29b58e-0f5a-42fc-b435-0fdce8862831",
+      "publisher": "Splunk Threat Research",
+      "used_for": "detection of the connector by name or renamed copy; false positives = authorized administrators (look-alike)"
+    },
+    {
+      "id": "S8",
+      "title": "Hackers increasingly abuse Cloudflare Tunnels for stealthy connections",
+      "url": "https://www.bleepingcomputer.com/news/security/hackers-increasingly-abuse-cloudflare-tunnels-for-stealthy-connections/",
+      "publisher": "BleepingComputer (reporting GuidePoint)",
+      "used_for": "port 7844 and DNS-query monitoring as defender advice"
+    },
+    {
+      "id": "S9",
+      "title": "4624(S) An account was successfully logged on",
+      "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624",
+      "publisher": "Microsoft Learn",
+      "used_for": "LogonType 10 RemoteInteractive, IpAddress (::1 or 127.0.0.1 = localhost), WorkstationName, IpPort"
+    },
+    {
+      "id": "S10",
+      "title": "Sysmon",
+      "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+      "publisher": "Microsoft Sysinternals",
+      "used_for": "event 3 network connection and 22 DNS query semantics (not authored as Sysmon rows; EDR rows carry them)"
+    },
+    {
+      "id": "S11",
+      "title": "#StopRansomware / Iran-based cyber actors enabling ransomware (AA24-241A)",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-241a",
+      "publisher": "CISA",
+      "used_for": "real case: tunneling services for outbound access, tagged T1572; initial access through edge devices"
+    },
+    {
+      "id": "S12",
+      "title": "Scattered Spider (AA23-320A)",
+      "url": "https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-320a",
+      "publisher": "CISA",
+      "used_for": "real case: legitimate remote access tunneling tools"
+    },
+    {
+      "id": "S13",
+      "title": "ESXi ransomware: SSH tunneling and defense strategies",
+      "url": "https://www.sygnia.co/blog/esxi-ransomware-ssh-tunneling-defense-strategies/",
+      "publisher": "Sygnia",
+      "used_for": "real case for the solo twin: SSH remote forward bound to 127.0.0.1 as a semi-persistent way in; auth.log shows the logins"
+    },
+    {
+      "id": "S14",
+      "title": "ssh(1)",
+      "url": "https://man.openbsd.org/ssh.1",
+      "publisher": "OpenBSD",
+      "used_for": "remote forwarding listens on loopback by default (why the logins come from 127.0.0.1)"
+    },
+    {
+      "id": "S15",
+      "title": "Masquerading: Rename Legitimate Utilities, T1036.003",
+      "url": "https://attack.mitre.org/techniques/T1036/003/",
+      "publisher": "MITRE ATT&CK",
+      "used_for": "library entry added; tactic Stealth"
+    },
+    {
+      "id": "S16",
+      "title": "Repo schema cards",
+      "url": "docs/log-schemas/windows-security.md, fw-paloalto.md, fw-fortigate.md, host-linux-auditd.md, itsm-servicenow.md, siem-sentinel-securityalert.md",
+      "publisher": "this repo",
+      "used_for": "native field sets; NLA gives type 3 then type 10; 7045 fields; PAN elapsed / session end; FortiGate app vs service"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "nct01",
+      "step": "look-alike: approved change",
+      "source": "servicenow",
+      "operation": "change_request CHG0071344",
+      "doc": "S16",
+      "locator": "itsm-servicenow.md change_request",
+      "fields_checked": [
+        "number",
+        "state",
+        "approval",
+        "start_date",
+        "end_date",
+        "description"
+      ]
+    },
+    {
+      "event_id": "nct02",
+      "step": "look-alike: service Cloudflared",
+      "source": "windows_security",
+      "operation": "7045",
+      "doc": "S2",
+      "locator": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Cloudflared",
+      "fields_checked": [
+        "ServiceName",
+        "ImagePath",
+        "StartType",
+        "AccountName"
+      ]
+    },
+    {
+      "event_id": "nct03",
+      "step": "look-alike: connector process",
+      "source": "edr",
+      "operation": "process created",
+      "doc": "S5",
+      "locator": "C:\\Program Files (x86)\\cloudflared\\cloudflared.exe",
+      "fields_checked": [
+        "FileName",
+        "FolderPath",
+        "SHA256",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "nct04",
+      "step": "look-alike: EDR DNS",
+      "source": "edr",
+      "operation": "DNS query",
+      "doc": "S1",
+      "locator": "region1.v2.argotunnel.com 198.41.192.27",
+      "fields_checked": [
+        "query",
+        "answer",
+        "initiating process"
+      ]
+    },
+    {
+      "event_id": "nct05",
+      "step": "look-alike: DNS server",
+      "source": "dns",
+      "operation": "query response",
+      "doc": "S1",
+      "locator": "region1.v2.argotunnel.com",
+      "fields_checked": [
+        "QNAME",
+        "client",
+        "answer"
+      ]
+    },
+    {
+      "event_id": "nct06",
+      "step": "look-alike: EDR connection",
+      "source": "edr",
+      "operation": "network connection",
+      "doc": "S1",
+      "locator": "port 7844 TCP (http2)",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "protocol",
+        "initiating process"
+      ]
+    },
+    {
+      "event_id": "nct07",
+      "step": "look-alike: firewall session end",
+      "source": "firewall",
+      "operation": "TRAFFIC end",
+      "doc": "S16",
+      "locator": "fw-paloalto.md elapsed, bytes_sent",
+      "fields_checked": [
+        "dst",
+        "dport",
+        "app",
+        "elapsed",
+        "bytes_sent",
+        "bytes_received"
+      ]
+    },
+    {
+      "event_id": "nct10",
+      "step": "1 RDP with the IT account",
+      "source": "windows_security",
+      "operation": "4624 type 10",
+      "doc": "S9",
+      "locator": "Logon type 10 RemoteInteractive",
+      "fields_checked": [
+        "LogonType",
+        "LogonProcessName",
+        "AuthenticationPackageName",
+        "IpAddress",
+        "SubjectUserSid"
+      ]
+    },
+    {
+      "event_id": "nct11",
+      "step": "2 renamed connector written",
+      "source": "edr",
+      "operation": "file created",
+      "doc": "S6",
+      "locator": "renamed copies in C:\\ProgramData\\<name>\\<name>.exe",
+      "fields_checked": [
+        "FolderPath",
+        "SHA256",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "nct12",
+      "step": "3 service SysHealth",
+      "source": "windows_security",
+      "operation": "7045",
+      "doc": "S6",
+      "locator": "services aimed at renamed copies",
+      "fields_checked": [
+        "ServiceName",
+        "ImagePath",
+        "StartType",
+        "AccountName"
+      ]
+    },
+    {
+      "event_id": "nct13",
+      "step": "4 renamed connector runs",
+      "source": "edr",
+      "operation": "process created",
+      "doc": "S15",
+      "locator": "renamed utility",
+      "fields_checked": [
+        "FileName",
+        "FolderPath",
+        "SHA256",
+        "InitiatingProcessFileName",
+        "AccountName"
+      ]
+    },
+    {
+      "event_id": "nct14",
+      "step": "5 EDR DNS to the edge",
+      "source": "edr",
+      "operation": "DNS query",
+      "doc": "S1",
+      "locator": "region2.v2.argotunnel.com 198.41.200.13",
+      "fields_checked": [
+        "query",
+        "answer",
+        "initiating process"
+      ]
+    },
+    {
+      "event_id": "nct15",
+      "step": "5 DNS server lookup",
+      "source": "dns",
+      "operation": "query response",
+      "doc": "S8",
+      "locator": "monitor DNS queries",
+      "fields_checked": [
+        "QNAME",
+        "client",
+        "answer"
+      ]
+    },
+    {
+      "event_id": "nct16",
+      "step": "6 EDR connection to the edge",
+      "source": "edr",
+      "operation": "network connection",
+      "doc": "S1",
+      "locator": "port 7844",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "initiating process"
+      ]
+    },
+    {
+      "event_id": "nct20",
+      "step": "7 NLA logon from loopback",
+      "source": "windows_security",
+      "operation": "4624 type 3",
+      "doc": "S16",
+      "locator": "windows-security.md: NLA gives type 3 then type 10",
+      "fields_checked": [
+        "LogonType",
+        "LogonProcessName",
+        "AuthenticationPackageName",
+        "WorkstationName",
+        "IpAddress"
+      ]
+    },
+    {
+      "event_id": "nct21",
+      "step": "8 RDP logon from loopback",
+      "source": "windows_security",
+      "operation": "4624 type 10",
+      "doc": "S4",
+      "locator": "source IP recorded as a localhost IP may indicate a tunneled logon",
+      "fields_checked": [
+        "LogonType",
+        "IpAddress",
+        "WorkstationName",
+        "SubjectUserSid"
+      ]
+    },
+    {
+      "event_id": "nct22",
+      "step": "9 detection",
+      "source": "sentinel_alert",
+      "operation": "SecurityAlert (scheduled analytic)",
+      "doc": "S4",
+      "locator": "analytic built on the Mandiant indicator",
+      "fields_checked": [
+        "AlertName",
+        "Tactics",
+        "Techniques",
+        "Entities",
+        "StartTime",
+        "EndTime"
+      ]
+    },
+    {
+      "event_id": "nct23",
+      "step": "10 archive",
+      "source": "edr",
+      "operation": "file created",
+      "doc": "S5",
+      "locator": "staging before transfer",
+      "fields_checked": [
+        "FolderPath",
+        "FileSize",
+        "InitiatingProcessFileName"
+      ]
+    },
+    {
+      "event_id": "nct24",
+      "step": "11 tunnel session end",
+      "source": "firewall",
+      "operation": "TRAFFIC end",
+      "doc": "S16",
+      "locator": "fw-paloalto.md log-at-session-end, elapsed",
+      "fields_checked": [
+        "dst",
+        "dport",
+        "app",
+        "elapsed",
+        "bytes_sent"
+      ]
+    },
+    {
+      "event_id": "nst01",
+      "step": "look-alike: vendor support change",
+      "source": "servicenow",
+      "operation": "change_request CHG0058812",
+      "doc": "S16",
+      "locator": "itsm-servicenow.md",
+      "fields_checked": [
+        "number",
+        "approval",
+        "start_date",
+        "end_date",
+        "description"
+      ]
+    },
+    {
+      "event_id": "nst02",
+      "step": "look-alike: ssh client to vendor gateway",
+      "source": "edr",
+      "operation": "network connection",
+      "doc": "S14",
+      "locator": "ssh client",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "process"
+      ]
+    },
+    {
+      "event_id": "nst03",
+      "step": "look-alike: vendor login from loopback",
+      "source": "linux_auditd",
+      "operation": "sshd Accepted publickey",
+      "doc": "S14",
+      "locator": "remote forward listens on loopback",
+      "fields_checked": [
+        "message",
+        "user",
+        "from",
+        "fingerprint"
+      ]
+    },
+    {
+      "event_id": "nst03a",
+      "step": "look-alike: the same analytic on the vendor login (benign positive)",
+      "source": "sentinel_alert",
+      "operation": "SecurityAlert (scheduled analytic)",
+      "doc": "S13",
+      "locator": "auth.log logins through a loopback-bound forward",
+      "fields_checked": [
+        "AlertName",
+        "Entities",
+        "ExtendedProperties",
+        "StartTime",
+        "EndTime"
+      ]
+    },
+    {
+      "event_id": "nst04",
+      "step": "look-alike: firewall session end",
+      "source": "firewall",
+      "operation": "traffic forward close",
+      "doc": "S16",
+      "locator": "fw-fortigate.md duration, sentbyte",
+      "fields_checked": [
+        "dstip",
+        "dstport",
+        "app",
+        "service",
+        "duration",
+        "sentbyte"
+      ]
+    },
+    {
+      "event_id": "nst10",
+      "step": "1 inbound SSH",
+      "source": "firewall",
+      "operation": "traffic forward, inbound",
+      "doc": "S16",
+      "locator": "fw-fortigate.md",
+      "fields_checked": [
+        "srcip",
+        "dstip",
+        "dstport",
+        "app"
+      ]
+    },
+    {
+      "event_id": "nst11",
+      "step": "2 key login from outside",
+      "source": "linux_auditd",
+      "operation": "sshd Accepted publickey",
+      "doc": "S13",
+      "locator": "auth.log records SSH authentication",
+      "fields_checked": [
+        "message",
+        "user",
+        "from",
+        "fingerprint"
+      ]
+    },
+    {
+      "event_id": "nst12",
+      "step": "3 ssh client to relay on 443",
+      "source": "edr",
+      "operation": "network connection",
+      "doc": "S3",
+      "locator": "DET0538 AN1484: unusual connect calls, encrypted traffic on other ports",
+      "fields_checked": [
+        "RemoteIP",
+        "RemotePort",
+        "process"
+      ]
+    },
+    {
+      "event_id": "nst13",
+      "step": "4 login from loopback",
+      "source": "linux_auditd",
+      "operation": "sshd Accepted publickey",
+      "doc": "S13",
+      "locator": "forward bound to 127.0.0.1",
+      "fields_checked": [
+        "message",
+        "from",
+        "fingerprint"
+      ]
+    },
+    {
+      "event_id": "nst13a",
+      "step": "4a detection",
+      "source": "sentinel_alert",
+      "operation": "SecurityAlert (scheduled analytic)",
+      "doc": "S13",
+      "locator": "forward bound to 127.0.0.1; logins recorded in auth.log",
+      "fields_checked": [
+        "AlertName",
+        "Entities",
+        "ExtendedProperties",
+        "StartTime",
+        "EndTime"
+      ]
+    },
+    {
+      "event_id": "nst14",
+      "step": "5 crontab written",
+      "source": "linux_auditd",
+      "operation": "PATH CREATE",
+      "doc": "S16",
+      "locator": "host-linux-auditd.md PATH",
+      "fields_checked": [
+        "name",
+        "mode",
+        "objtype",
+        "key"
+      ]
+    },
+    {
+      "event_id": "nst15",
+      "step": "6 second loopback login",
+      "source": "linux_auditd",
+      "operation": "sshd Accepted publickey",
+      "doc": "S13",
+      "locator": "semi-persistent",
+      "fields_checked": [
+        "message",
+        "from",
+        "fingerprint"
+      ]
+    },
+    {
+      "event_id": "nst16",
+      "step": "7 session end, SSH on 443",
+      "source": "firewall",
+      "operation": "traffic forward close",
+      "doc": "S16",
+      "locator": "fw-fortigate.md app vs service",
+      "fields_checked": [
+        "dstport",
+        "service",
+        "app",
+        "duration",
+        "sentbyte"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1078.002",
+      "name": "Valid Accounts: Domain Accounts",
+      "tactic": "Initial Access",
+      "row": "nct10",
+      "source": "S6"
+    },
+    {
+      "id": "T1105",
+      "name": "Ingress Tool Transfer",
+      "tactic": "Command and Control",
+      "row": "nct11",
+      "source": "S5"
+    },
+    {
+      "id": "T1543.003",
+      "name": "Create or Modify System Process: Windows Service",
+      "tactic": "Persistence",
+      "row": "nct12",
+      "source": "S6"
+    },
+    {
+      "id": "T1036.003",
+      "name": "Masquerading: Rename Legitimate Utilities",
+      "tactic": "Stealth",
+      "row": "nct13",
+      "source": "S15"
+    },
+    {
+      "id": "T1572",
+      "name": "Protocol Tunneling",
+      "tactic": "Command and Control",
+      "row": "nct14, nct15, nct16, nct22, nst12, nst16",
+      "source": "S3"
+    },
+    {
+      "id": "T1021.001",
+      "name": "Remote Services: Remote Desktop Protocol",
+      "tactic": "Lateral Movement",
+      "row": "nct20, nct21",
+      "source": "S4"
+    },
+    {
+      "id": "T1560.001",
+      "name": "Archive Collected Data: Archive via Utility",
+      "tactic": "Collection",
+      "row": "nct23",
+      "source": "S5"
+    },
+    {
+      "id": "T1041",
+      "name": "Exfiltration Over C2 Channel",
+      "tactic": "Exfiltration",
+      "row": "nct24",
+      "source": "S5"
+    },
+    {
+      "id": "T1133",
+      "name": "External Remote Services",
+      "tactic": "Initial Access",
+      "row": "nst10",
+      "source": "S13"
+    },
+    {
+      "id": "T1078.003",
+      "name": "Valid Accounts: Local Accounts",
+      "tactic": "Initial Access",
+      "row": "nst11",
+      "source": "S13"
+    },
+    {
+      "id": "T1021.004",
+      "name": "Remote Services: SSH",
+      "tactic": "Lateral Movement",
+      "row": "nst13, nst15",
+      "source": "S3"
+    },
+    {
+      "id": "T1053.003",
+      "name": "Scheduled Task/Job: Cron",
+      "tactic": "Persistence",
+      "row": "nst14",
+      "source": "S16"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "SHA256 of the renamed copy",
+      "rows": [
+        "nct11",
+        "nct13",
+        "nct14",
+        "nct16"
+      ]
+    },
+    {
+      "value_kind": "renamed image path",
+      "rows": [
+        "nct11",
+        "nct12",
+        "nct13",
+        "nct14",
+        "nct16"
+      ]
+    },
+    {
+      "value_kind": "tunnel edge address 198.41.200.13 / region2.v2.argotunnel.com",
+      "rows": [
+        "nct14",
+        "nct15",
+        "nct16",
+        "nct24"
+      ]
+    },
+    {
+      "value_kind": "source 127.0.0.1 + WorkstationName DESKTOP-7JQ2R4M",
+      "rows": [
+        "nct20",
+        "nct21",
+        "nct22"
+      ]
+    },
+    {
+      "value_kind": "account (IT seat)",
+      "rows": [
+        "nct10",
+        "nct11",
+        "nct20",
+        "nct21",
+        "nct22",
+        "nct23"
+      ]
+    },
+    {
+      "value_kind": "deploy key fingerprint",
+      "rows": [
+        "nst11",
+        "nst13",
+        "nst15"
+      ]
+    },
+    {
+      "value_kind": "relay address",
+      "rows": [
+        "nst12",
+        "nst16"
+      ]
+    },
+    {
+      "value_kind": "outside login address",
+      "rows": [
+        "nst10",
+        "nst11"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "connector configuration and credential",
+      "why": "scope rule: no tool syntax, arguments or tokens; ImagePath and CommandLine are the bare image",
+      "source": "S6"
+    },
+    {
+      "step": "TerminalServices LocalSessionManager 21/25, RemoteConnectionManager 1149",
+      "why": "no native module; the 4624 pair carries the same facts",
+      "source": "S4"
+    },
+    {
+      "step": "how the file entered the RDP session",
+      "why": "clipboard / drive redirection has no network record here; EDR names explorer.exe as writer",
+      "source": "S5"
+    },
+    {
+      "step": "commands in the solo loopback sessions and the crontab line",
+      "why": "scope rule (no EXECVE argv); PATH records the file only",
+      "source": "S16"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "Real service ImagePath of a renamed connector includes its run arguments",
+      "why": "excluded by scope rule",
+      "handled": "left out: ImagePath is the bare image path"
+    },
+    {
+      "item": "Whether the Windows connector binary is Authenticode-signed",
+      "why": "not confirmed in a fetched source",
+      "handled": "left out: no signer fields on either side"
+    },
+    {
+      "item": "PAN-OS / FortiGate App-ID label for the connector's http2 sessions on 7844",
+      "why": "Applipedia entry not read",
+      "handled": "softened to app ssl (TLS identified) on both sides"
+    },
+    {
+      "item": "Connector falling back from QUIC (UDP) to http2 (TCP 7844)",
+      "why": "S1 confirms both transports on 7844; the fallback behaviour itself was not read",
+      "handled": "rows show TCP 7844 only, no claim about UDP"
+    },
+    {
+      "item": "sshd prints the key type (module prints RSA)",
+      "why": "module convention",
+      "handled": "fingerprint value is the pivot; key type not discussed in text"
+    }
+  ]
+}

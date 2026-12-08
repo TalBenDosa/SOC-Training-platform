@@ -116,6 +116,7 @@ import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
 import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
 import { CLOUD_ROUND7_STORIES } from "./cloud-stories/round7";
 import { SOLO_ROUND8_STORIES } from "./solo-round8";
+import { NET_C2_TUNNEL_STORIES } from "./net-stories/net-c2-tunnel";
 import { CORE_STORIES } from "./core-stories";
 import { aiLlmJackingScenarioEvents } from "@/lib/sim/scenario-packs/aiLlmJacking.events";
 import { WEB_ENTRY_STORIES } from "./web-stories/entry";
@@ -1094,6 +1095,8 @@ export const ATTACK_STORIES: AttackStory[] = [
   ...WEB_INJECTION,
   // Team Training only: the single-player dashboard never picks these (pickStoryForCompany).
   ...CORE_STORIES.map(d => ({ ...story(d.id, { title: d.title, events: d.events }, d.complexity, d.companies), teamOnly: true, ...(d.seat ? { seat: d.seat } : {}) })),
+  // Round 9 (2026-12-08): protocol tunneling for remote access, a Team Training and a single-player variant.
+  ...NET_C2_TUNNEL_STORIES.map(aiStory),
 ].filter(s => !EXCLUDED_STORIES.has(s.id)).map(s => (TEAM_ASSIGNED.has(s.id) ? { ...s, teamOnly: true } : s)).map(s => {
   const more = TEAM_WIDER[s.id];
   const own = OWN_SERVERS.has(s.id) ? { ...s, ownServers: true } : s;
