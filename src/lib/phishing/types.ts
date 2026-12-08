@@ -42,6 +42,7 @@ export const INDICATOR_TYPES = {
   generic_greeting:     { family: "Content", label: "Generic greeting where a real sender knows your name" },
   language_errors:      { family: "Content", label: "Spelling, grammar or tone unlike the real sender" },
   brand_inconsistency:  { family: "Content", label: "Branding, footer or signature does not match the real sender" },
+  trusted_host_abuse:   { family: "Web page", label: "Page hosted on a legitimate service the brand does not use (site builder, file share, forms)" },
   unusual_request:      { family: "Content", label: "Request outside the normal process for this sender" },
   too_good:             { family: "Content", label: "Reward, refund or prize that is too good to be true" },
   // Links
@@ -124,7 +125,7 @@ export type Block =
   | { t: "list"; items: Inline[][] }
   | { t: "table"; rows: Inline[][][] }
   /** Web page form. `action` = where the form posts (visible in Tools / page source). */
-  | { t: "form"; spot: string; action: string; fields: { label: string; type: "text" | "email" | "password"; value?: string; spot?: string }[]; submit: string }
+  | { t: "form"; spot: string; action: string; fields: { label: string; type: "text" | "email" | "password"; value?: string; spot?: string }[]; submit: string; submitColor?: string }
   /**
    * A window drawn INSIDE the page (browser-in-the-browser). `url` is the address the fake
    * title bar shows, `secure` the padlock it draws. The page renders it as a floating window;

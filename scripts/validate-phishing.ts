@@ -40,6 +40,8 @@ function spotsOf(c: PhishCase): Map<string, string> {
     else if (b.t === "table") b.rows.forEach(r => r.forEach(inl));
     else if (b.t === "form") { add(b.spot, "form"); b.fields.forEach(f => add(f.spot, f.label)); }
     else if (b.t === "popup") { add(b.spot, "popup"); add(b.urlSpot, "popup url"); blocks(b.body); }
+    else if (b.t === "footerlinks") b.links.forEach(l => add(l.spot, l.text));
+    else if (b.t === "hero") { add(b.spot, "hero"); inl(b.inl); if (b.sub) inl(b.sub); }
     else if ("spot" in b) add(b.spot, b.t);
   });
   const a = c.artifact;

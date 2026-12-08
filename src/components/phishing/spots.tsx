@@ -211,7 +211,7 @@ function BlockView({ b }: { b: Block }) {
               </label>
             );
           })}
-          <span className="block w-full rounded-md bg-[#1f2937] py-2.5 text-center text-[14px] font-semibold text-white">{b.submit}</span>
+          <span className="block w-full rounded-md py-2.5 text-center text-[14px] font-semibold text-white" style={{ backgroundColor: b.submitColor ?? "var(--pm-accent,#1f2937)" }}>{b.submit}</span>
         </form>
       </Spot>
     );
