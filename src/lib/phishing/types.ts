@@ -105,7 +105,16 @@ export type Inline =
 export type Block =
   | { t: "p"; inl: Inline[] }
   | { t: "h"; inl: Inline[] }
-  | { t: "button"; spot: string; text: string; href: string; color?: string }
+  | { t: "button"; spot: string; text: string; href: string; color?: string; textColor?: string; shape?: "rect" | "pill" | "outline"; full?: boolean }
+  /**
+   * A brand wordmark drawn by us in the brand's style (no downloaded logo files). `text`
+   * overrides the word, for look-alikes ("Netfflix", "Fackebook"). `size` in px of the word.
+   */
+  | { t: "brandmark"; spot: string; brand: BrandId; text?: string; size?: number; align?: "left" | "center" }
+  /** A full-width coloured band (hero) with a headline and optional sub line. */
+  | { t: "hero"; spot?: string; bg: string; color: string; inl: Inline[]; sub?: Inline[]; align?: "left" | "center" }
+  /** A row of muted footer links (Help Centre, Privacy, Unsubscribe...). */
+  | { t: "footerlinks"; links: { spot: string; text: string; href: string }[] }
   | { t: "qr"; spot: string; payload: string; caption?: string }
   /** A logo drawn by us (fictional brand), never a real company's logo. */
   | { t: "logo"; spot: string; brand: string; color: string; sub?: string }
@@ -122,6 +131,25 @@ export type Block =
    * the real address bar of the artifact stays the page URL. Added 2026-12-08 for BITB cases.
    */
   | { t: "popup"; spot: string; title: string; url: string; urlSpot: string; secure: boolean; body: Block[] };
+
+/** Brands whose wordmark we can draw (see components/phishing/Brandmark.tsx). */
+export type BrandId =
+  | "netflix" | "google" | "gmail" | "facebook" | "instagram" | "whatsapp" | "microsoft" | "outlook"
+  | "amazon" | "paypal" | "apple" | "dhl" | "fedex" | "ups" | "linkedin" | "docusign" | "dropbox"
+  | "zoom" | "spotify" | "coinbase" | "chase" | "irs" | "usps" | "royalmail" | "booking" | "airbnb" | "x" | "generic";
+
+/** How the message body is painted (a brand's own e-mail template). */
+export interface MailTheme {
+  page: string;        // background around the message card
+  card: string;        // message card background
+  text: string;        // body text colour
+  muted: string;       // footer / small text colour
+  link: string;        // link colour
+  font?: "sans" | "google" | "apple" | "serif" | "system";
+  width?: number;      // card width in px (default 600)
+  border?: boolean;    // a thin border around the card (Google style)
+  headerBar?: string;  // a coloured bar across the top of the card (Facebook, DHL)
+}
 
 export interface Attachment {
   spot: string;
@@ -154,6 +182,10 @@ export interface EmailArtifact {
   /** Mail-client banners (external sender, first-time sender...). */
   clientBanners?: { spot: string; text: string }[];
   body: Block[];
+  /** The brand's template look. Omit for a plain message (internal mail, BEC, personal mail). */
+  theme?: MailTheme;
+  /** Sender avatar in the mail client: a brand mark (like the brand-indicator / BIMI icon) or initials. */
+  avatar?: BrandId;
   attachments?: Attachment[];
   /** Full raw RFC 5322 header block, exactly as "View source" would show it. */
   rawHeaders: string;
@@ -185,6 +217,9 @@ export interface WebArtifact {
   secure: boolean;         // padlock state the browser shows
   tabTitle: string;
   favicon: string;         // one emoji-free letter or short text drawn in a box
+  faviconBrand?: BrandId;  // draw this brand's mark as the favicon instead
+  /** Page background and text colours (a brand's sign-in page). */
+  theme?: { page: string; text: string; font?: MailTheme["font"] };
   body: Block[];
   /** How the analyst reached it: "Link in an email reported by...", "Proxy alert..." */
   arrivedFrom: string;

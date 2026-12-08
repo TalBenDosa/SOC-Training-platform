@@ -10,8 +10,28 @@ import {
   Archive, ChevronLeft, Forward, Lock, MoreHorizontal, Paperclip, Reply, RotateCw, Signal, Star, Trash2,
   TriangleAlert, Wifi, BatteryFull, ShieldAlert, Info, X, ArrowLeft, ArrowRight,
 } from "lucide-react";
-import type { EmailArtifact, SmsArtifact, WebArtifact } from "@/lib/phishing/types";
+import type { EmailArtifact, MailTheme, SmsArtifact, WebArtifact } from "@/lib/phishing/types";
 import { Blocks, Inlines, Spot, SpotContext } from "./spots";
+import { BrandIcon } from "./Brandmark";
+
+const FONTS: Record<NonNullable<MailTheme["font"]>, string> = {
+  sans: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+  google: "'Google Sans', Roboto, Arial, sans-serif",
+  apple: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif",
+  serif: "Georgia, 'Times New Roman', serif",
+  system: "'Segoe UI', 'Segoe UI Web', Tahoma, Arial, sans-serif",
+};
+
+/** CSS variables the body blocks read, so each sender's mail keeps its own look. */
+function themeVars(t: { text: string; muted?: string; link?: string; font?: MailTheme["font"] } | undefined): React.CSSProperties {
+  if (!t) return {};
+  return {
+    ["--pm-text" as string]: t.text, ["--pm-heading" as string]: t.text,
+    ["--pm-muted" as string]: t.muted ?? "#6b7280", ["--pm-link" as string]: t.link ?? "#1a56db",
+    ["--pm-accent" as string]: t.link ?? "#1a56db", ["--pm-rule" as string]: "rgba(0,0,0,0.1)",
+    fontFamily: t.font ? FONTS[t.font] : undefined,
+  } as React.CSSProperties;
+}
 
 function StatusLine({ href }: { href: string | null }) {
   return (
@@ -54,7 +74,9 @@ export function EmailView({ a, company }: { a: EmailArtifact; company: string })
             <Star className="mt-1.5 h-4 w-4 shrink-0 text-[#c4c8d0]" aria-hidden />
           </div>
           <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8ecf3] text-[13px] font-semibold text-[#475569]">{initials(a.fromName)}</span>
+            {a.avatar
+              ? <span className="overflow-hidden rounded-full"><BrandIcon brand={a.avatar} size={40} /></span>
+              : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8ecf3] text-[13px] font-semibold text-[#475569]">{initials(a.fromName)}</span>}
             <div className="min-w-0 flex-1 text-[13px] leading-5 text-[#374151]">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <Spot id={a.fromSpot} label={`From: ${a.fromName} <${a.fromAddress}>`} inline className="px-0.5">
@@ -95,11 +117,23 @@ export function EmailView({ a, company }: { a: EmailArtifact; company: string })
         </div>
 
         {/* Body */}
-        <div className="border-t border-[#eef0f3] bg-[#fbfbfc] px-4 py-6 sm:px-8">
-          <div className="mx-auto max-w-[620px] rounded-lg bg-white px-6 py-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-black/5">
-            <Blocks blocks={a.body} />
+        {a.theme ? (
+          <div className="border-t border-[#eef0f3] px-3 py-8 sm:px-6" style={{ background: a.theme.page }}>
+            <div
+              className="mx-auto overflow-hidden"
+              style={{ maxWidth: a.theme.width ?? 600, background: a.theme.card, border: a.theme.border ? "1px solid rgba(0,0,0,0.12)" : undefined, borderRadius: a.theme.border ? 8 : 0, ...themeVars(a.theme) }}
+            >
+              {a.theme.headerBar && <div aria-hidden style={{ height: 6, background: a.theme.headerBar }} />}
+              <div className="px-7 py-8 sm:px-10"><Blocks blocks={a.body} /></div>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="border-t border-[#eef0f3] bg-[#fbfbfc] px-4 py-6 sm:px-8">
+            <div className="mx-auto max-w-[620px] rounded-lg bg-white px-6 py-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-black/5">
+              <Blocks blocks={a.body} />
+            </div>
+          </div>
+        )}
         <StatusLine href={href} />
       </div>
     </SpotContext.Provider>
@@ -175,7 +209,9 @@ export function WebView({ a }: { a: WebArtifact }) {
             <span className="h-2.5 w-2.5 rounded-full bg-[#c3c8d1]" /><span className="h-2.5 w-2.5 rounded-full bg-[#c3c8d1]" /><span className="h-2.5 w-2.5 rounded-full bg-[#c3c8d1]" />
           </div>
           <div className="flex max-w-[260px] items-center gap-2 rounded-t-lg bg-white px-3 py-1.5 text-[12px] text-[#1f2937]">
-            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#1f2937] text-[8px] font-bold text-white">{a.favicon.slice(0, 2)}</span>
+            {a.faviconBrand
+              ? <BrandIcon brand={a.faviconBrand} size={16} />
+              : <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#1f2937] text-[8px] font-bold text-white">{a.favicon.slice(0, 2)}</span>}
             <span className="truncate">{a.tabTitle}</span>
             <X className="h-3 w-3 shrink-0 text-[#9ca3af]" aria-hidden />
           </div>
@@ -193,7 +229,8 @@ export function WebView({ a }: { a: WebArtifact }) {
           </Spot>
         </div>
         {/* page */}
-        <div className="max-h-[720px] min-h-[460px] overflow-auto border-t border-[#e5e7eb] bg-[#f6f7f9] px-4 py-8">
+        <div className="max-h-[720px] min-h-[460px] overflow-auto border-t border-[#e5e7eb] bg-[#f6f7f9] px-4 py-8"
+          style={a.theme ? { background: a.theme.page, ...themeVars(a.theme) } : undefined}>
           <div className="mx-auto max-w-[440px]"><Blocks blocks={a.body} /></div>
         </div>
         <StatusLine href={href} />

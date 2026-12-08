@@ -7,6 +7,7 @@ import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
 import type { Block, Inline, IndicatorType } from "@/lib/phishing/types";
 import { PseudoQr } from "./PseudoQr";
+import { Wordmark } from "./Brandmark";
 
 export type SpotMark = "hit" | "missed" | "decoy" | "benign" | "bonus";
 
@@ -67,7 +68,7 @@ function plain(inl: Inline[]): string {
   return inl.map(i => (typeof i === "string" ? i : i.text)).join("");
 }
 
-export function Inlines({ inl, linkCls = "text-[#1a56db] underline underline-offset-2" }: { inl: Inline[]; linkCls?: string }) {
+export function Inlines({ inl, linkCls = "text-[color:var(--pm-link,#1a56db)] underline underline-offset-2" }: { inl: Inline[]; linkCls?: string }) {
   return (
     <>
       {inl.map((i, n) => {
@@ -86,7 +87,7 @@ export function Inlines({ inl, linkCls = "text-[#1a56db] underline underline-off
 /** Renders body blocks on a light "paper" surface (email body, web page). */
 export function Blocks({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="space-y-4 text-[14px] leading-relaxed text-[#1f2328]">
+    <div className="space-y-4 text-[14px] leading-relaxed text-[color:var(--pm-text,#1f2328)]">
       {blocks.map((b, n) => <BlockView key={n} b={b} />)}
     </div>
   );
@@ -95,32 +96,65 @@ export function Blocks({ blocks }: { blocks: Block[] }) {
 function BlockView({ b }: { b: Block }) {
   switch (b.t) {
     case "p": return <p><Inlines inl={b.inl} /></p>;
-    case "h": return <h3 className="text-[19px] font-semibold leading-snug text-[#111]"><Inlines inl={b.inl} /></h3>;
-    case "small": return <p className="text-[11.5px] leading-relaxed text-[#6b7280]"><Inlines inl={b.inl} linkCls="text-[#6b7280] underline" /></p>;
-    case "hr": return <hr className="border-[#e5e7eb]" />;
+    case "h": return <h3 className="text-[21px] font-bold leading-snug tracking-[-0.01em] text-[color:var(--pm-heading,#111)]"><Inlines inl={b.inl} /></h3>;
+    case "small": return <p className="text-[11.5px] leading-relaxed text-[color:var(--pm-muted,#6b7280)]"><Inlines inl={b.inl} linkCls="text-[color:var(--pm-muted,#6b7280)] underline" /></p>;
+    case "hr": return <hr className="border-[color:var(--pm-rule,#e5e7eb)]" />;
     case "list": return (
       <ul className="list-disc space-y-1 pl-5">{b.items.map((it, i) => <li key={i}><Inlines inl={it} /></li>)}</ul>
     );
     case "table": return (
       <table className="w-full border-collapse text-[13px]">
         <tbody>{b.rows.map((row, r) => (
-          <tr key={r} className="border-b border-[#eef0f3] last:border-0">
-            {row.map((cell, c) => <td key={c} className={cn("px-2 py-1.5 align-top", c === 0 && "text-[#6b7280]")}><Inlines inl={cell} /></td>)}
+          <tr key={r} className="border-b border-[color:var(--pm-rule,#eef0f3)] last:border-0">
+            {row.map((cell, c) => <td key={c} className={cn("px-2 py-1.5 align-top", c === 0 && "text-[color:var(--pm-muted,#6b7280)]")}><Inlines inl={cell} /></td>)}
           </tr>
         ))}</tbody>
       </table>
     );
-    case "button": return (
-      <div>
-        <Spot id={b.spot} label={`Button: ${b.text}`} href={b.href} inline className="inline-block">
-          <span className="inline-block rounded-md px-6 py-2.5 text-[14px] font-semibold text-white shadow-sm" style={{ backgroundColor: b.color ?? "#1a56db" }}>{b.text}</span>
+    case "button": {
+      const bg = b.color ?? "var(--pm-accent,#1a56db)";
+      const shape = b.shape ?? "rect";
+      return (
+        <div className={b.full ? "block" : undefined}>
+          <Spot id={b.spot} label={`Button: ${b.text}`} href={b.href} inline className={b.full ? "block" : "inline-block"}>
+            <span
+              className={cn("inline-block px-7 py-3 text-center text-[15px] font-semibold", b.full && "block w-full",
+                shape === "pill" ? "rounded-full" : shape === "outline" ? "rounded-md border-2 bg-transparent" : "rounded-[4px]")}
+              style={shape === "outline" ? { borderColor: bg, color: b.textColor ?? bg } : { backgroundColor: bg, color: b.textColor ?? "#fff" }}
+            >{b.text}</span>
+          </Spot>
+        </div>
+      );
+    }
+    case "brandmark": return (
+      <div className={b.align === "center" ? "flex justify-center" : "flex"}>
+        <Spot id={b.spot} label={`Logo: ${b.text ?? b.brand}`} inline className="inline-flex p-0.5">
+          <Wordmark brand={b.brand} text={b.text} size={b.size ?? 28} />
         </Spot>
+      </div>
+    );
+    case "hero": {
+      const inner = (
+        <div className={cn("rounded-md px-6 py-7", b.align === "center" && "text-center")} style={{ background: b.bg, color: b.color }}>
+          <div className="text-[24px] font-bold leading-tight tracking-[-0.015em]"><Inlines inl={b.inl} linkCls="underline" /></div>
+          {b.sub && <div className="mt-2 text-[14.5px] leading-relaxed opacity-90"><Inlines inl={b.sub} linkCls="underline" /></div>}
+        </div>
+      );
+      return b.spot ? <Spot id={b.spot} label="Header banner">{inner}</Spot> : inner;
+    }
+    case "footerlinks": return (
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11.5px]">
+        {b.links.map(l => (
+          <Spot key={l.spot} id={l.spot} label={`Link: ${l.text}`} inline href={l.href}>
+            <span className="text-[color:var(--pm-muted,#6b7280)] underline underline-offset-2">{l.text}</span>
+          </Spot>
+        ))}
       </div>
     );
     case "qr": return (
       <div className="flex flex-col items-start gap-1.5">
         <Spot id={b.spot} label="QR code" inline className="inline-block p-1"><PseudoQr seed={b.payload} /></Spot>
-        {b.caption && <span className="text-[12px] text-[#6b7280]">{b.caption}</span>}
+        {b.caption && <span className="text-[12px] text-[color:var(--pm-muted,#6b7280)]">{b.caption}</span>}
       </div>
     );
     case "logo": return (
