@@ -751,7 +751,7 @@ Text strings change easily; the **instructions** a family uses for its core rout
 
 Alternatives are written with a vertical bar: ( 34 | 80 F1 ) matches either xor al, imm8 (34) or xor cl, imm8 (80 F1), so one rule covers both register choices.
 
-Start from the bytes of a routine, then wildcard everything the author or the compiler controls per build: **keys, lengths, RIP-relative displacements, call targets, jump offsets**. Keep the opcodes and the structure.
+Start from the bytes of a routine, then wildcard everything the author or the compiler controls per build: **keys, lengths, RIP-relative displacements, call targets, jump offsets**. Keep the opcodes and the structure. (A short backward jb inside a fixed loop body can stay exact, as in the example below.)
 
 ${F}yara
 import "pe"
@@ -838,14 +838,14 @@ Write the report so that each indicator says where it came from (static string, 
         id: "mcr-qf1",
         heading: "Write the YARA Rule for the LS-17 Injector",
         language: "yara",
-        context: "The LS-17 injection routine sets up VirtualAllocEx like this in both builds Mateo has: mov r9d, 0x3000 (41 B9 00 30 00 00), mov dword ptr [rsp+0x20], 0x40 (C7 44 24 20 40 00 00 00), mov r8d, <size> (41 B8 then four size bytes; the two low bytes differ between builds), xor edx, edx (33 D2). The injector imports its APIs normally. Complete the rule: the check that the file starts with MZ, the token for a byte that may be anything, and the import of the API that writes into another process's memory.",
+        context: "The LS-17 injection routine sets up VirtualAllocEx like this in both builds Mateo has: mov r9d, 0x3000 (41 B9 00 30 00 00), mov dword ptr [rsp+0x20], 0x40 (C7 44 24 20 40 00 00 00), mov r8d, <size> (41 B8 then four size bytes; the two low bytes differ between builds), xor edx, edx (33 D2). The unpacked payload imports only a few APIs and resolves the rest with GetProcAddress-style lookups, so WriteProcessMemory and VirtualAllocEx never appear in its import table. Complete the rule: the check that the file starts with MZ, the token for a byte that may be anything, and the import the payload relies on to resolve the other APIs at run time.",
         template: "import \"pe\"\n\nrule LS17_Injector\n{\n    strings:\n        $alloc = { 41 B9 00 30 00 00 C7 44 24 20 40 00 00 00 41 B8 {{wc}} ?? 00 00 33 D2 }\n    condition:\n        {{magic}} and\n        pe.imports(\"kernel32.dll\", \"{{api}}\") and\n        $alloc\n}",
         blanks: [
-          { id: "magic", answers: ["uint16(0) == 0x5A4D", "uint16(0)==0x5A4D", "uint16(0) == 0x5a4d", "uint16(0)==0x5a4d"], placeholder: "MZ check at offset 0" },
+          { id: "magic", answers: ["uint16(0) == 0x5A4D", "uint16(0)==0x5A4D", "uint16(0) == 0x5a4d", "uint16(0)==0x5a4d", "uint16(0) ==0x5A4D", "uint16(0)== 0x5A4D", "uint16(0) ==0x5a4d", "uint16(0)== 0x5a4d", "uint16(0) == 23117", "uint16(0)==23117", "uint16(0) ==23117", "uint16(0)== 23117"], placeholder: "MZ check at offset 0" },
           { id: "wc", answers: ["??"], placeholder: "any byte" },
-          { id: "api", answers: ["WriteProcessMemory"], placeholder: "API that writes into another process" },
+          { id: "api", answers: ["GetProcAddress"], placeholder: "API the payload uses to resolve the others at run time" },
         ],
-        explanation: "uint16(0) == 0x5A4D reads the first two bytes little-endian: \"MZ\". ?? matches any byte, so the size's low bytes may change between builds while 41 B8 and the 00 00 high bytes stay. WriteProcessMemory is the API that copies the payload into the target; VirtualAllocEx only reserves memory there and CreateRemoteThread only starts it. A uint32(0) check would read four bytes and never equal 0x5A4D.",
+        explanation: "uint16(0) == 0x5A4D reads the first two bytes little-endian: \"MZ\". ?? matches any byte, so the size's low bytes may change between builds while 41 B8 and the 00 00 high bytes stay. GetProcAddress is imported because everything else is resolved through it; WriteProcessMemory, the API that copies the payload into the target, never appears in the import table, so a pe.imports check on it would make the rule miss this payload. A uint32(0) check would read four bytes and never equal 0x5A4D.",
         xp: 25,
       },
       {
