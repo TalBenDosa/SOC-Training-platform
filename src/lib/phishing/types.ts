@@ -133,10 +133,8 @@ export type Block =
   | { t: "popup"; spot: string; title: string; url: string; urlSpot: string; secure: boolean; body: Block[] };
 
 /** Brands whose wordmark we can draw (see components/phishing/Brandmark.tsx). */
-export type BrandId =
-  | "netflix" | "google" | "gmail" | "facebook" | "instagram" | "whatsapp" | "microsoft" | "outlook"
-  | "amazon" | "paypal" | "apple" | "dhl" | "fedex" | "ups" | "linkedin" | "docusign" | "dropbox"
-  | "zoom" | "spotify" | "coinbase" | "chase" | "irs" | "usps" | "royalmail" | "booking" | "airbnb" | "x" | "generic";
+import type { BrandId } from "./brands";
+export type { BrandId };
 
 /** How the message body is painted (a brand's own e-mail template). */
 export interface MailTheme {
