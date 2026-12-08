@@ -94,12 +94,12 @@ function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   if (!rp) err(c.id, "raw headers have no Return-Path");
   else if (dom(rp) !== au.envelopeDomain.toLowerCase()) err(c.id, `auth.envelopeDomain ${au.envelopeDomain} != Return-Path domain ${dom(rp)}`);
   const sig = h.get("DKIM-Signature");
-  const dTag = sig ? /d=([^;\s]+)/.exec(sig)?.[1]?.toLowerCase() : undefined;
-  const sTag = sig ? /s=([^;\s]+)/.exec(sig)?.[1]?.toLowerCase() : undefined;
+  const dTag = sig ? /\bd=([^;\s]+)/.exec(sig)?.[1]?.toLowerCase() : undefined;
+  const sTag = sig ? /\bs=([^;\s]+)/.exec(sig)?.[1]?.toLowerCase() : undefined;
   if ((dTag ?? "none") !== au.dkimDomain.toLowerCase()) err(c.id, `auth.dkimDomain ${au.dkimDomain} != DKIM-Signature d=${dTag ?? "(none)"}`);
   if (dTag && sTag) {
     const key = c.tools.domains.find(x => x.domain.toLowerCase() === dTag)?.dkim?.find(x => x.selector.toLowerCase() === sTag);
-    if (au.dkimValid && (!key || /p=\s*(;|$)/.test(key.record))) err(c.id, `DKIM marked valid but no usable key at ${sTag}._domainkey.${dTag}`);
+    if (au.dkimValid && (!key || /\bp=\s*(;|$)/.test(key.record))) err(c.id, `DKIM marked valid but no usable key at ${sTag}._domainkey.${dTag}`);
   } else if (au.dkimValid) err(c.id, "DKIM marked valid but there is no signature");
   const spf = spfAuthorises(c, au.envelopeDomain, au.sendingIp);
   if (spf === null) warns.push(`${c.id}: could not resolve SPF for ${au.envelopeDomain} fully (include not in tools.domains); check spfAuthorizes by hand`);
@@ -110,7 +110,7 @@ function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   if (au.dkimDomain === "none" && au.dkimAligned) err(c.id, "auth.dkimAligned true without a signature");
   const pass = (au.spfAuthorizes && au.spfAligned) || (au.dkimValid && au.dkimAligned);
   const dm = c.tools.domains.find(x => x.domain.toLowerCase() === au.fromDomain.toLowerCase() || x.domain.toLowerCase() === fromReg)?.dmarc;
-  const pol = dm ? (/p=(none|quarantine|reject)/i.exec(dm)?.[1]?.toLowerCase() ?? "no record") : "no record";
+  const pol = dm ? (/\bp=(none|quarantine|reject)/i.exec(dm)?.[1]?.toLowerCase() ?? "no record") : "no record";
   if (pol !== au.dmarcPolicy) err(c.id, `auth.dmarcPolicy ${au.dmarcPolicy} != published ${pol}`);
   if (au.dmarcPolicy === "no record" ? au.dmarcPass : pass !== au.dmarcPass) err(c.id, `auth.dmarcPass=${au.dmarcPass} disagrees with SPF/DKIM results and alignment`);
 }
@@ -200,7 +200,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     }
     for (const u of c.tools.urls) {
       const txt = [u.screenshotNote, u.finalTitle, ...(u.httpRequests ?? []).map(r => r.note)].join(" ");
-      if (/(malicious|phishing|verdict|credential harvest|scam)/i.test(txt)) err(c.id, `sandbox report for ${u.url} states a verdict: "${txt.match(/(malicious|phishing|verdict|credential harvest|scam)/i)?.[0]}"`);
+      if (/\b(malicious|phishing|verdict|credential harvest|scam)\b/i.test(txt)) err(c.id, `sandbox report for ${u.url} states a verdict: "${txt.match(/\b(malicious|phishing|verdict|credential harvest|scam)\b/i)?.[0]}"`);
     }
     // No em dashes anywhere in shipped or key text
     const text = JSON.stringify(c) + JSON.stringify(k);
