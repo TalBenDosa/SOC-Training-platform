@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mail, X } from "lucide-react";
-import type { Lookup, PublicPhishReport, StepKey } from "@/lib/team/phish/library";
+import type { Lookup, PublicPhishReport, StepKey } from "@/lib/team/phish/public";
 import { PhishReportWindow, type PhishDecisionInput, type PhishDecisionResult, type PhishReportState } from "./PhishReportWindow";
 
 interface Row { report: PublicPhishReport; arrived_ms: number; checks: { step: StepKey; result: Lookup | null }[]; decision: PhishDecisionResult | null }
@@ -103,7 +103,7 @@ export function T3PhishCenter({ sessionId, meId, show, onOpen, onCount, onError 
       {show && (
         <section aria-label="Reported messages" className="space-y-3">
           <p className="rounded-lg border border-border bg-bg-elevated/40 px-3 py-2 text-[11px] text-slate-400">
-            Users report suspicious email with &quot;Report phishing&quot;. Read each message as the user saw it, run the checks you need, decide what it is and what to do, and answer the user. It sits beside your case work: a few arrive during the shift.
+            Users report suspicious email with &quot;Report phishing&quot;. Read each message as the user saw it, run the checks you need, fill the authentication worksheet, decide what it is with the evidence that proves it, and answer the user. It sits beside your case work: a few arrive during the shift.
           </p>
           {reports.length === 0
             ? <p className="rounded-lg border border-border bg-bg-elevated/40 p-4 text-sm text-slate-400">No reported messages yet. When a user reports one, it pops up here.</p>
