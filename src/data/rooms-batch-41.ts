@@ -594,7 +594,7 @@ const mfaSessionTokenAttacksRoom = {
       type: "flag" as const,
       id: "mfast-f1",
       prompt:
-        "At 15:21 UTC, half an hour after the session replay, Entra ID writes the audit record below: d.okafor consented to Castellan Docs Viewer, an app the tenant has never seen. Her password will be reset within the hour. Which single delegated permission in this consent lets the app keep getting new access tokens after that reset? Enter the scope name exactly as it appears in the record.",
+        "At 15:21 UTC, half an hour after the session replay, Entra ID writes the audit record shown with this task: d.okafor consented to Castellan Docs Viewer, an app the tenant has never seen. Her password will be reset within the hour. Which single delegated permission in this consent lets the app keep getting new access tokens after that reset? Enter the scope name exactly as it appears in the record.",
       answer: "offline_access",
       event: consentGrantEvent,
       hint: "Read the Scope list inside ConsentAction.Permissions. Mail.Read and Files.Read.All say what the app may read; one scope says how long it can keep doing so.",
