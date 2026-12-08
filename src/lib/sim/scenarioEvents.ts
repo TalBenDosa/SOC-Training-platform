@@ -6477,6 +6477,9 @@ export function dnsTunnelingScenarioEvents() {
       raw: {
         "AlertName": "DNS query volume anomaly",
         "AlertSeverity": "High",
+        "ProductName": "Azure Sentinel",
+        "ProviderName": "ASI Scheduled Alerts",
+        "Tactics": "CommandAndControl",
         "alert.rule.id": "DNS-QRY-001",
         "host.name": victimHost,
         "destination.domain": `*.${c2Domain}`,
