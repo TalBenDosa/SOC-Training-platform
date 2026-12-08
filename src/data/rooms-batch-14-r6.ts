@@ -71,7 +71,6 @@ const bruteForceEnrichedEvent: TelemetryEvent = {
     "IP.DetectionEngines": 89,
     "IP.Tags": ["tor-exit-node", "known-scanner"],
     "IP.Geo.Country": "Netherlands",
-    "IP.Geo.Description": "Amsterdam",
     "Account.Username": "svc-backup",
     "Account.Type": "service_account",
     "incident.accountprivileged": "true",
@@ -437,7 +436,7 @@ const soarRoom = {
           question:
             "Based on the enrichment fields now present, does this alert look MORE or LESS likely to be a genuine attack compared to the raw version, and which specific enriched field is most responsible for that shift?",
           options: [
-            "Less likely: the Amsterdam geolocation points to a European data center of the kind backup vendors often use",
+            "Less likely: the Netherlands geolocation points to a European data center of the kind backup vendors often use",
             "More likely: the IP is tagged as a TOR exit node, and svc-backup normally authenticates only from 10.10.5.0/24",
             "More likely: the Netherlands geolocation on its own shows the attempts came from outside the company",
             "About the same: 9/89 means most engines rate the IP clean, so the reputation lookup adds very little"
