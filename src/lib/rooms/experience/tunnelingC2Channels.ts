@@ -669,7 +669,7 @@ export const TUNNELING_C2_CHANNELS: RoomExperience = {
           { id: "plink", label: "plink" },
         ],
         items: [
-          { id: "t1", text: "TLS SNI (the server name in the handshake) ending in .ngrok.io, from a host with no public address", bucket: "ngrok", why: "The SNI shows the provider's own domain. The session is genuine provider traffic, so what matters is which host is making it." },
+          { id: "t1", text: "TLS SNI (the server name in the handshake) connect.ngrok-agent.com, ngrok's agent service, from a host with no public address", bucket: "ngrok", why: "The SNI shows the provider's own agent domain. The session is genuine provider traffic, so what matters is which host is making it." },
           { id: "t2", text: "A web page on a laptop answers on a public HTTPS name, and no inbound rule exists anywhere", bucket: "ngrok", why: "The provider's edge takes the public side and passes it down the connection the client opened." },
           { id: "t3", text: "A single Go binary dropped in ProgramData, with no installer record", bucket: "chisel", why: "One portable file with no dependencies is how this tool arrives. Paths and names change, so behavior counts for more than the file name." },
           { id: "t4", text: "An HTTP GET that upgrades to WebSocket, then one connection held for hours", bucket: "chisel", why: "A tunnel carried over HTTP. The upgrade itself is normal. The hours, and the binary behind them, are the point." },
