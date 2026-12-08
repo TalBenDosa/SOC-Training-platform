@@ -25,6 +25,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { BEC_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { BEC_SUMMARY } from "@/lib/missions/rooms/becInvestigation";
 
 // ===========================================================================
 // ROOM — Business Email Compromise (BEC): End-to-End Investigation
@@ -336,23 +337,6 @@ const becInvestigationRoom = {
         },
       ],
     },
-    // ── Question 2 (applied — don't trust green fields alone) ───────────────
-    {
-      type: "question" as const,
-      id: "bec-q2",
-      question:
-        "You want the other records linked to this replayed sign-in, not just the audit records of one action. Based on Reading 3, which identifier should you pivot on, and why?",
-      options: [
-        "correlationId, because it carries over to every action that follows from one stolen sign-in",
-        "sessionId, because it links every event of one continuous session, across separate actions",
-        "riskLevelDuringSignIn, because filtering on the same risk score surfaces the attacker's other steps",
-        "the source IP on its own, because every attacker action shares one address, so no identifier is needed",
-      ],
-      answer: 1,
-      explanation:
-        "Reading 3 distinguishes the two identifiers: sessionId ties together every event within one continuous authenticated session, so it links the replayed sign-in to other records of that session that carry the identifier. correlationId ties the records of one underlying action, not a whole session. riskLevelDuringSignIn is a score, not an identifier to pivot on. The source IP helps, but it can be shared or rotated and may catch other users' or sessions' traffic, so it is weaker than the precise sessionId link.",
-      xp: 25,
-    },
     // ── Reading 4: inbox rules built for wire fraud ─────────────────────────
     {
       type: "reading" as const,
@@ -439,25 +423,6 @@ const becInvestigationRoom = {
         },
       ],
     },
-    // ── Matching: vectors and fields ─────────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "bec-m1",
-      heading: "Match the BEC Vector or Field to What It Actually Means",
-      instructions: "Match each term to what it indicates in a real investigation.",
-      pairs: [
-        { id: "ato", left: "Account Takeover (ATO)", right: "Attacker obtains a real, working session or valid credentials for the target's own mailbox (via AiTM phishing or stolen infostealer session cookies) and operates the account directly" },
-        { id: "lookalike", left: "Lookalike / cousin domain", right: "A newly registered domain nearly identical to a real one, used to spoof a trusted sender without ever compromising any real mailbox" },
-        { id: "hijack", left: "Thread hijacking", right: "Replying inside a real, already-trusted email conversation from a genuinely compromised mailbox, inheriting that thread's credibility instead of sending a cold new email" },
-        { id: "vec", left: "Vendor Email Compromise (VEC)", right: "The compromised mailbox belongs to a third-party vendor, not the target organization: the fraudulent email authenticates perfectly because it truly originated from the vendor's own compromised systems" },
-        { id: "refresh", left: "incomingTokenType: refreshToken", right: "Sign-in completed with a previously issued token instead of a fresh password-plus-MFA exchange: routine for apps refreshing in the background, suspicious when the device, location or session doesn't fit the user" },
-        { id: "prt", left: "incomingTokenType: primaryRefreshToken", right: "Sign-in completed with a device-bound Primary Refresh Token: normal SSO from an Entra joined or registered device; from a device the user does not own, it means device-level secrets were taken, a deeper compromise than a stolen cookie" },
-        { id: "greenfields", left: "conditionalAccessStatus: success + riskLevelDuringSignIn: none", right: "Both fields can look 'clean' on a genuinely malicious, replayed sign-in: neither reliably catches token replay, so they should never close an investigation by themselves" },
-      ],
-      explanation:
-        "Notice that the four vectors point to completely different places to look for evidence. ATO and thread hijacking live in your own tenant's identity and mail-audit logs, a lookalike domain lives in the message headers of a single email, and VEC lives nowhere in your own telemetry at all. Confusing which vector you're facing wastes time looking for evidence that was never going to exist in that location.",
-      xp: 30,
-    },
     // Verdict fix: the learner names the covering ticket before the verdict.
     BEC_TICKET_CHECK,
     // ── Analyst Choice: legitimate internal forwarding rule ─────────────────
@@ -499,43 +464,6 @@ const becInvestigationRoom = {
           "Reading 5 was explicit: the recovery window is tied to when the funds actually moved, not to when anyone noticed, and it shrinks once the money moves on to a second account, which is why this room's case, surfaced weeks later by the vendor's complaint, usually cannot be recovered. Banks attempt recalls outside business hours too, so timing of day is not the reason. An IC3 report helps and banks often ask for a reference, but it is not a precondition for every recall. And a vendor's later complaint does not reclassify the transfer as authorized.",
       },
     },
-    // ── Ordering: chronological kill-chain reconstruction ───────────────────
-    {
-      type: "ordering" as const,
-      id: "bec-o1",
-      heading: "Reconstruct the Timeline: What Actually Happened, In Order",
-      instructions: "Arrange these events from this investigation in the order they actually occurred, earliest to latest.",
-      items: [
-        { id: "capture", text: "Cookie-stealing malware from a fake document-sharing notification copies p.nair's signed-in browser session, including a token that already carries a satisfied MFA claim" },
-        { id: "replay", text: "A non-interactive sign-in replays the stolen session from Lagos, nine minutes after p.nair's own legitimate interactive sign-in from Denver" },
-        { id: "rule", text: "A New-InboxRule operation moves any message mentioning Cascade Fabrication or wire-related keywords into a rarely-checked folder and marks it read" },
-        { id: "hijack", text: "Using p.nair's own, genuinely compromised mailbox, a reply is sent inside the real, ongoing Cascade Fabrication invoice thread with 'updated' bank details" },
-        { id: "approve", text: "David Okonkwo (CFO), seeing a reply inside a thread he already trusted, approves the payment and Accounts Payable executes the wire" },
-        { id: "diverted", text: "Cascade Fabrication's real accounts team emails asking why payment hasn't arrived: a message the inbox rule quietly diverts and nobody sees for over a week" },
-        { id: "confirmed", text: "A follow-up phone call to Cascade Fabrication, prompted after the missed-payment complaint finally surfaces through another channel, confirms their bank details were never actually changed" },
-      ],
-      correct_order: ["capture", "replay", "rule", "hijack", "approve", "diverted", "confirmed"],
-      explanation:
-        "This is the same story told by every field this room examined, laid end to end: session theft comes before the session can be replayed; the replay comes before the concealment rule that protects it; the concealment rule has to exist before the fraudulent reply is safe to send; the reply has to arrive before it can be approved; and the real vendor's genuine correction (the one fact that would have stopped everything) only surfaces after being quietly suppressed for over a week, which is exactly why this case wasn't caught inside Reading 5's 'golden hours.'",
-      xp: 35,
-    },
-    // ── Question 3 (applied — scoping beyond one confirmed mailbox) ─────────
-    {
-      type: "question" as const,
-      id: "bec-q3",
-      question:
-        "The SOC confirms p.nair's account was compromised, revokes her sessions, resets her credentials, and removes the concealment rule. Should this investigation now be considered closed?",
-      options: [
-        "Yes: once sessions are revoked, credentials reset and the rule removed, the attacker's access is gone and the remaining work is writing up the incident summary",
-        "No: hunt the same source IP or concealment-rule shape across other mailboxes, especially finance-adjacent staff, since BEC campaigns often touch several accounts first",
-        "No: the supplier's own mailbox must also be reset by Meridian's IT team, since a BEC that reaches an invoice thread is always a combined ATO and VEC compromise",
-        "Yes, provided the CFO and Accounts Payable are briefed to verify bank-detail changes out of band from now on, since that process gap was the real root cause",
-      ],
-      answer: 1,
-      explanation:
-        "One confirmed compromised mailbox almost never tells the full story of how widely an attacker probed before settling on p.nair specifically. Scoping, hunting the same IP or rule shape against other finance-adjacent accounts, is standard practice precisely because real campaigns rarely stop at the first mailbox they access. Resetting a vendor's own mailbox isn't Meridian's action to take in this case, since this scenario was ATO and thread hijacking, not VEC.",
-      xp: 25,
-    },
     // ── Reading 6: the full analyst response ─────────────────────────────────
     {
       type: "reading" as const,
@@ -560,37 +488,9 @@ const becInvestigationRoom = {
           "Reading 6's point: the confirmed mailbox is rarely the full extent of a campaign's reconnaissance, so hunting the same IP, ASN, or rule shape against other finance-adjacent accounts is standard. Scoping is incident-driven hunting, not a fixed password-rotation schedule. Inbox rules do not replicate between mailboxes; the attacker would have to create each one. And scoping is not reserved for executive accounts: a finance analyst like p.nair is exactly who attackers target.",
       },
     },
-    // ── Question 4 (applied — parallel financial and technical response) ────
-    {
-      type: "question" as const,
-      id: "bec-q4",
-      question:
-        "Investigators confirm the fraudulent wire was sent roughly six hours ago. Technical containment (session revocation, password reset, rule removal) is underway. Based on Reading 5 and Reading 6, what should happen to the bank-recall notification while that technical work continues?",
-      options: [
-        "It should wait until the technical investigation is complete, so the bank receives one consolidated, accurate account instead of a partial one that may later need correcting",
-        "It should be initiated immediately, in parallel with containment: the recall window runs from the moment funds moved, not from the end of the investigation",
-        "It adds little once the account is contained, since after six hours the funds are normally beyond recall and the bank can only flag the beneficiary account for monitoring",
-        "It should follow the vendor's formal notification, since the bank typically requires Cascade Fabrication's written confirmation that their details were not changed before starting a recall",
-      ],
-      answer: 1,
-      explanation:
-        "Reading 5 was explicit that the recall window is tied to elapsed time since the transfer, not to the technical investigation's progress. At six hours out, delaying the bank call to finish IR steps first can be the difference between a real chance at recovery and none. Reading 6 frames financial and technical response as running in parallel, not strictly sequentially, for exactly this reason.",
-      xp: 25,
-    },
-    // ── Flag ──────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "bec-f1",
-      // Pin the New-InboxRule finding this flag reads. Unpinned, the room falls back
-      // to the nearest preceding log — bec-ac1's legitimate-forward verdict event —
-      // which carries a different ClientIP and acts as a decoy.
-      event: becInboxRuleEvent,
-      prompt:
-        "Your team adds a second inbox rule on p.nair's mailbox, ordered after the concealment rule, to flag messages mentioning cascadefab.com. It never fires on those messages. Using the New-InboxRule finding, enter the name of the parameter that explains why.",
-      answer: "StopProcessingRules",
-      hint: "Most of these parameters act on the message itself.",
-      xp: 20,
-    },
+
+      // Rule 1 production task: rebuild the timeline from the records and write the incident summary (replaces q2, m1, o1, q3, q4 and f1).
+      BEC_SUMMARY,
   ],
 };
 

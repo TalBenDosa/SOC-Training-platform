@@ -53,7 +53,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
       topic: "Entra ID sign-in fields · token replay · impossible travel · session pivots",
       tagline: "Same account, twenty-seven minutes on",
       building: "control",
-      taskIds: ["bec-r3", "bec-la1", "bec-q2"],
+      taskIds: ["bec-r3", "bec-la1"],
     },
     {
       id: "rule",
@@ -61,7 +61,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
       topic: "Inbox rule levers · IP and time correlation · vectors and fields · verdicts on ordinary rules",
       tagline: "What did Erin never see?",
       building: "archive",
-      taskIds: ["bec-r4", "bec-la2", "bec-m1", "bec-chg1", "bec-ac1"],
+      taskIds: ["bec-r4", "bec-la2", "bec-chg1", "bec-ac1"],
     },
     {
       id: "timeline",
@@ -69,7 +69,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
       topic: "Timeline reconstruction · the recall window · out-of-band checks · scoping",
       tagline: "Start at the end, walk back",
       building: "lab",
-      taskIds: ["bec-r5", "bec-o1", "bec-q3"],
+      taskIds: ["bec-r5"],
     },
     {
       id: "clock",
@@ -77,21 +77,16 @@ export const BEC_INVESTIGATION: RoomExperience = {
       topic: "Containment · notification and reporting · the written summary",
       tagline: "The first hour",
       building: "vault",
-      taskIds: ["bec-r6", "bec-q4", "bec-f1"],
+      taskIds: ["bec-r6", "bec-sum1"],
       boss: true,
     },
   ],
   personas: {
+    "bec-sum1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "The bank asks one question first: when did the money leave?" },
     "bec-q1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "A case from a colleague's file. Which foothold fits?" },
     "bec-la1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "Read the whole record before you tell me anything." },
-    "bec-q2": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "One record is not enough. What do you search on?" },
     "bec-la2": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "Next record from the same mailbox. Walk me through it." },
-    "bec-m1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "Get the terms straight before the bank asks you about them." },
     "bec-ac1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "Another alert in the queue. Your verdict." },
-    "bec-o1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "Put it in order. Someone will ask." },
-    "bec-q3": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "Finance wants a status for this one. What do I tell them?" },
-    "bec-q4": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "The controller is on the line about the bank. What's the answer?" },
-    "bec-f1": { name: "Oluchi Svensson", role: "Fraud Investigations Lead", line: "One value for the report. Copy it exactly." },
   },
   briefings: {
     // ── Reading 1: what BEC is ──
@@ -545,7 +540,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
       },
     ],
     // ── Scoping drill ──
-    "bec-q3": [
+    "bec-sum1": [
       {
         kind: "deduce",
         title: "Who Else Did They Touch?",
