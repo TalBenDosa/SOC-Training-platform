@@ -24,7 +24,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
-import { BEC_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { BEC_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
 import { BEC_SUMMARY } from "@/lib/missions/rooms/becInvestigation";
 
 // ===========================================================================

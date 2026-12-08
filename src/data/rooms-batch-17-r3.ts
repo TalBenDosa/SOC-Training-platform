@@ -10,7 +10,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
-import { TLS_ASSET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { TLS_ASSET_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
 import { TLS_FINGERPRINT_SWEEP } from "@/lib/missions/rooms/tlsEncryptedTraffic";
 
 // ── Log analysis event 1: TLS beacon session (metadata only, no decryption) ─

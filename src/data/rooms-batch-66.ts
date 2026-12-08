@@ -31,7 +31,7 @@
  * graded answer. Linux auditd records use the Elastic auditd field names listed for
  * "linux-auditd" in scripts/log-field-registry.json.
  */
-import { PCD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { PCD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
 import { PCD_DECRYPT } from "@/lib/missions/rooms/packetCaptureCliAndDecryption";
 
 const L = (...lines: string[]) => lines.join("\n");

@@ -18,7 +18,7 @@
 
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { KQL_PRIMER } from "@/data/kqlPrimer";
-import { REMC_TICKET_CHECK, DEVREG_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { REMC_TICKET_CHECK, DEVREG_TICKET_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
 
 // ===========================================================================
 // ROOM 1 — Remote Email Collection & Malicious Inbox Rules (T1114.002)

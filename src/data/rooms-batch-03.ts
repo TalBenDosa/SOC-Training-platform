@@ -15,7 +15,7 @@ import type {
   FlagTask,
   AnalystChoiceTask,
 } from "@/data/rooms";
-import { AD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { AD_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
 import { LINUX_FUND_PERSISTENCE } from "@/lib/missions/rooms/linuxFundamentals";
 import { WIN_EVT_ESCALATION } from "@/lib/missions/rooms/windowsEventLogs";
 import { LINUX_LOGS_GOT_IN } from "@/lib/missions/rooms/linuxLogAnalysis";

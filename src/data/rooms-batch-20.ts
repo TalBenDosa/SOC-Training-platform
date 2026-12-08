@@ -24,7 +24,7 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
-import { ENC_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecks";
+import { ENC_CHANGE_CHECK } from "@/lib/missions/rooms/changeCalendarChecksG6";
 import { ENC_DECODE_MISSION } from "@/lib/missions/rooms/encodingEncryptionHashing";
 import { TIME_FIVE_CLOCKS } from "@/lib/missions/rooms/timestampsAndTimelines";
 
