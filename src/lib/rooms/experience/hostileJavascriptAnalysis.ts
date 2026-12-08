@@ -99,7 +99,7 @@ export const HOSTILE_JAVASCRIPT_ANALYSIS: RoomExperience = {
       topic: "Indicators, patterns, behavior · YARA with base64 and counts · Sigma with endswith and contains|all · CSP",
       tagline: "Catch the next build",
       building: "ticket",
-      taskIds: ["hja-r6", "hja-qf1", "hja-qf2", "hja-ac1", "hja-ac2", "hja-wr1"],
+      taskIds: ["hja-r6", "hja-qf1", "hja-qf2", "hja-cc1", "hja-ac1", "hja-ac2", "hja-wr1"],
       boss: true,
     },
   ],
