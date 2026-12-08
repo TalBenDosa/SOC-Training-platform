@@ -1,0 +1,594 @@
+{
+  "use_case": "Departing employee data theft (insider, team only)",
+  "family": "insider-departing-employee",
+  "stories": [
+    "insider-leaver-supplier-contracts"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Audit log activities (Microsoft Purview)",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-log-activities",
+      "publisher": "Microsoft",
+      "used_for": "FileSyncDownloadedFull, FileDownloaded, Send operation names and meanings"
+    },
+    {
+      "id": "S2",
+      "title": "Office 365 Management Activity API schema",
+      "url": "https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema",
+      "publisher": "Microsoft",
+      "used_for": "Common schema, RecordType enum (6, 2, 13), SharePoint file op fields, Exchange mailbox Item fields, DLP schema (PolicyDetails, Rules, ConditionsMatched, SensitiveInformation, ExchangeMetaData)"
+    },
+    {
+      "id": "S3",
+      "title": "Manage mailbox auditing",
+      "url": "https://learn.microsoft.com/en-us/purview/audit-mailboxes",
+      "publisher": "Microsoft",
+      "used_for": "Send is audited by default for owner and admin sign-ins"
+    },
+    {
+      "id": "S4",
+      "title": "Insider Risk Management policy templates",
+      "url": "https://learn.microsoft.com/en-us/purview/insider-risk-management-policy-templates",
+      "publisher": "Microsoft",
+      "used_for": "Data theft by departing users: SharePoint downloads, personal cloud storage and messaging near resignation; HR connector trigger"
+    },
+    {
+      "id": "S5",
+      "title": "Set up a connector to import HR data",
+      "url": "https://learn.microsoft.com/en-us/purview/import-hr-data",
+      "publisher": "Microsoft",
+      "used_for": "Employee resignation data: ResignationDate, LastWorkingDate"
+    },
+    {
+      "id": "S6",
+      "title": "Elastic o365 audit pipeline test fixtures (real records)",
+      "url": "https://github.com/elastic/integrations/tree/main/packages/o365/data_stream/audit/_dev/test/pipeline",
+      "publisher": "Elastic",
+      "used_for": "Real DlpRuleMatch Exchange record (RuleMode Enable, Actions BlockAccess/NotifyUser/GenerateIncidentReport, ObjectId = MessageID, ExchangeMetaData.Sent one second before CreationTime), FileUploaded record shape, Exchange item record (Item.Attachments 'name (sizeb)', no recipients)"
+    },
+    {
+      "id": "S7",
+      "title": "Splunk detection: O365 DLP Rule Triggered",
+      "url": "https://research.splunk.com/cloud/63a8a537-36fd-4aac-a3ea-1a96afd2c871/",
+      "publisher": "Splunk",
+      "used_for": "Field paths ExchangeMetaData.To{}, PolicyDetails{}.Rules{}.RuleName, SensitiveInformationTypeName; mapping to T1048 and T1567"
+    },
+    {
+      "id": "S8",
+      "title": "T1048 Exfiltration Over Alternative Protocol",
+      "url": "https://attack.mitre.org/techniques/T1048/",
+      "publisher": "MITRE",
+      "used_for": "SMTP named as an alternate protocol; Exchange named"
+    },
+    {
+      "id": "S9",
+      "title": "T1567.002 Exfiltration to Cloud Storage",
+      "url": "https://attack.mitre.org/techniques/T1567/002/",
+      "publisher": "MITRE",
+      "used_for": "Cloud storage exfiltration; detection: archive then upload, outbound volume to storage services"
+    },
+    {
+      "id": "S10",
+      "title": "T1213.002 Sharepoint",
+      "url": "https://attack.mitre.org/techniques/T1213/002/",
+      "publisher": "MITRE",
+      "used_for": "SharePoint as a collection source; bulk access analytic"
+    },
+    {
+      "id": "S11",
+      "title": "T1560.001 Archive via Utility",
+      "url": "https://attack.mitre.org/techniques/T1560/001/",
+      "publisher": "MITRE",
+      "used_for": "Archiving before exfiltration; parent T1560 used because the built-in Windows zip is not a separate utility"
+    },
+    {
+      "id": "S12",
+      "title": "Google Drive API: upload file data",
+      "url": "https://developers.google.com/workspace/drive/api/guides/manage-uploads",
+      "publisher": "Google",
+      "used_for": "Upload endpoints (www.googleapis.com/upload/drive/v3/files) and methods: not visible to a non-decrypting firewall, so left out"
+    },
+    {
+      "id": "S13",
+      "title": "PAN-OS traffic log fields",
+      "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/monitoring/use-syslog-for-monitoring/syslog-field-descriptions/traffic-log-fields",
+      "publisher": "Palo Alto Networks",
+      "used_for": "subtype end, bytes_sent, bytes_received, elapsed, app, srcuser, session_end_reason, category"
+    },
+    {
+      "id": "S14",
+      "title": "DeviceProcessEvents table (Defender XDR advanced hunting)",
+      "url": "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceprocessevents-table",
+      "publisher": "Microsoft",
+      "used_for": "Account and InitiatingProcess column names used by the Defender file event (with repo card edr-defender-endpoint.md for DeviceFileEvents)"
+    },
+    {
+      "id": "S15",
+      "title": "Proofpoint Data Loss Landscape report press release (UK)",
+      "url": "https://www.proofpoint.com/uk/newsroom/press-releases/proofpoints-inaugural-data-loss-landscape-report-reveals-careless-employees",
+      "publisher": "Proofpoint",
+      "used_for": "87% of anomalous file exfiltration in cloud tenants by departing employees; 1% of users cause 88% of data loss events"
+    },
+    {
+      "id": "S16",
+      "title": "Data exfiltration caused by departing employee at law firm",
+      "url": "https://www.proofpoint.com/us/blog/insider-threat-management/data-exfiltration-caused-by-departing-employee-at-law-firm",
+      "publisher": "Proofpoint",
+      "used_for": "Departing employee mailed sensitive attachments to a personal account on the last day; detected by email DLP"
+    },
+    {
+      "id": "S17",
+      "title": "Anthony Levandowski (Waymo v. Uber, US v. Levandowski)",
+      "url": "https://en.wikipedia.org/wiki/Anthony_Levandowski",
+      "publisher": "Wikipedia (citing court records)",
+      "used_for": "9.7 GB of project files downloaded to a laptop before leaving; settlement, guilty plea, 18-month sentence"
+    },
+    {
+      "id": "S18",
+      "title": "Former Google engineer charged with stealing AI trade secrets",
+      "url": "https://www.techtarget.com/searchsecurity/news/366572637/Former-Google-engineer-charged-with-stealing-AI-trade-secrets",
+      "publisher": "TechTarget",
+      "used_for": "Files uploaded from the company network to personal cloud accounts; uploads to a personal Google Drive weeks before resigning; DLP missed the method"
+    },
+    {
+      "id": "S19",
+      "title": "DLP still doesn't work: Proofpoint sues former employee",
+      "url": "https://www.csoonline.com/article/3635755/dlp-still-doesn-t-work-proofpoint-sues-former-employee.html",
+      "publisher": "CSO Online (Code42 BrandPost)",
+      "used_for": "Departing employee took sales documents on USB to a competitor; discovered months later; civil suit"
+    },
+    {
+      "id": "S20",
+      "title": "Detecting and identifying insider threats",
+      "url": "https://www.cisa.gov/topics/physical-security/insider-threat-mitigation/detecting-and-identifying-insider-threats",
+      "publisher": "CISA",
+      "used_for": "Insider acts are deliberate, detection needs human and technical elements"
+    }
+  ],
+  "rows": [
+    {
+      "event_id": "r9lv01",
+      "step": "context: resignation",
+      "source": "workday",
+      "operation": "Resign (Worker_Resignation_Submitted)",
+      "doc": "S5",
+      "locator": "native module src/lib/logs/native/sources/workday.ts (activity log columns requestTime, systemAccount, taskDisplayName, activityAction, target); S5 'Employee resignation ... ResignationDate, LastWorkingDate'",
+      "fields_checked": [
+        "requestTime",
+        "systemAccount",
+        "taskId",
+        "taskDisplayName",
+        "activityAction",
+        "deviceType",
+        "sessionId",
+        "target.descriptor",
+        "target.id",
+        "target.href"
+      ]
+    },
+    {
+      "event_id": "r9lv02",
+      "step": "look-alike: approved audit sync",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "'User downloaded a file to their computer from a SharePoint document library or OneDrive using OneDrive sync app (OneDrive.exe)'; fields S2 SharePoint base and file operation schema, S6 real FileUploaded record, card collab-m365.md S7",
+      "fields_checked": [
+        "CreationTime",
+        "Id",
+        "Operation",
+        "OrganizationId",
+        "RecordType",
+        "UserKey",
+        "UserType",
+        "Version",
+        "Workload",
+        "ClientIP",
+        "ObjectId",
+        "UserId",
+        "CorrelationId",
+        "EventSource",
+        "ItemType",
+        "ListId",
+        "ListItemUniqueId",
+        "Site",
+        "UserAgent",
+        "WebId",
+        "GeoLocation",
+        "IsManagedDevice",
+        "SourceFileExtension",
+        "SourceFileName",
+        "SiteUrl",
+        "SourceRelativeUrl"
+      ]
+    },
+    {
+      "event_id": "r9lv03",
+      "step": "look-alike: approved audit sync",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "'User downloaded a file to their computer from a SharePoint document library or OneDrive using OneDrive sync app (OneDrive.exe)'; fields S2 SharePoint base and file operation schema, S6 real FileUploaded record, card collab-m365.md S7",
+      "fields_checked": [
+        "CreationTime",
+        "Id",
+        "Operation",
+        "OrganizationId",
+        "RecordType",
+        "UserKey",
+        "UserType",
+        "Version",
+        "Workload",
+        "ClientIP",
+        "ObjectId",
+        "UserId",
+        "CorrelationId",
+        "EventSource",
+        "ItemType",
+        "ListId",
+        "ListItemUniqueId",
+        "Site",
+        "UserAgent",
+        "WebId",
+        "GeoLocation",
+        "IsManagedDevice",
+        "SourceFileExtension",
+        "SourceFileName",
+        "SiteUrl",
+        "SourceRelativeUrl"
+      ]
+    },
+    {
+      "event_id": "r9lv04",
+      "step": "look-alike: colleague mails supplier",
+      "source": "m365 (RecordType 2)",
+      "operation": "Send",
+      "doc": "S3",
+      "locator": "Send: 'The user sends an email message, replies to an email message, or forwards an email message', audited by default for Owner; Item fields S2 Exchange mailbox schema and S6 real record (Attachments 'name (Nb)', no recipients)",
+      "fields_checked": [
+        "Operation",
+        "RecordType",
+        "ResultStatus",
+        "UserKey",
+        "UserType",
+        "Workload",
+        "ClientIP",
+        "ClientIPAddress",
+        "ClientInfoString",
+        "LogonType",
+        "MailboxOwnerUPN",
+        "MailboxOwnerSid",
+        "SessionId",
+        "Item.Subject",
+        "Item.Attachments",
+        "Item.InternetMessageId",
+        "Item.ParentFolder.Path"
+      ]
+    },
+    {
+      "event_id": "r9lv05",
+      "step": "look-alike: DLP match to supplier",
+      "source": "m365 DLP (RecordType 13)",
+      "operation": "DlpRuleMatch",
+      "doc": "S2",
+      "locator": "DLP schema: PolicyDetails, Rules (RuleId, RuleName, Actions, Severity, RuleMode, ConditionsMatched), SensitiveInformation (Confidence, Count, SensitiveType, SensitiveInformationTypeName, UniqueCount), ExchangeMetaData (MessageID, From, To, CC, BCC, Subject, Sent, RecipientCount); values RuleMode 'Enable', Actions vocabulary and ObjectId = MessageID from S6",
+      "fields_checked": [
+        "Operation",
+        "RecordType",
+        "UserKey",
+        "UserType",
+        "Workload",
+        "ObjectId",
+        "UserId",
+        "IncidentId",
+        "PolicyDetails[].PolicyName",
+        "PolicyDetails[].Rules[].RuleName",
+        "PolicyDetails[].Rules[].Actions",
+        "PolicyDetails[].Rules[].Severity",
+        "PolicyDetails[].Rules[].RuleMode",
+        "ConditionsMatched.SensitiveInformation[]",
+        "SensitiveInfoDetectionIsIncluded",
+        "ExchangeMetaData.*"
+      ]
+    },
+    {
+      "event_id": "r9lv06",
+      "step": "collection: library sync (Supplier_Rate_Cards_2027.xlsx)",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "as r9lv02; same field set as the look-alike",
+      "fields_checked": [
+        "same as r9lv02"
+      ]
+    },
+    {
+      "event_id": "r9lv07",
+      "step": "collection: library sync (IT_Services_Tender_2026_Bid_Evaluation.xlsx)",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "as r9lv02; same field set as the look-alike",
+      "fields_checked": [
+        "same as r9lv02"
+      ]
+    },
+    {
+      "event_id": "r9lv08",
+      "step": "collection: library sync (Preferred_Supplier_Pricing_Schedule.xlsx)",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "as r9lv02; same field set as the look-alike",
+      "fields_checked": [
+        "same as r9lv02"
+      ]
+    },
+    {
+      "event_id": "r9lv09",
+      "step": "collection: library sync (Facilities_Contract_Renewals_Tracker.xlsx)",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "as r9lv02; same field set as the look-alike",
+      "fields_checked": [
+        "same as r9lv02"
+      ]
+    },
+    {
+      "event_id": "r9lv10",
+      "step": "collection: library sync (Negotiation_Playbook_FY27.docx)",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "as r9lv02; same field set as the look-alike",
+      "fields_checked": [
+        "same as r9lv02"
+      ]
+    },
+    {
+      "event_id": "r9lv11",
+      "step": "collection: library sync (Supplier_Scorecards_Q3.xlsx)",
+      "source": "m365 (RecordType 6)",
+      "operation": "FileSyncDownloadedFull",
+      "doc": "S1",
+      "locator": "as r9lv02; same field set as the look-alike",
+      "fields_checked": [
+        "same as r9lv02"
+      ]
+    },
+    {
+      "event_id": "r9lv12",
+      "step": "collection: zip on desktop",
+      "source": "edr (mde DeviceFileEvents / sentinelone File Creation / sysmon 11 for Sophos)",
+      "operation": "FileCreated",
+      "doc": "S14",
+      "locator": "repo card docs/log-schemas/edr-defender-endpoint.md DeviceFileEvents (ActionType FileCreated, FolderPath, FileSize, InitiatingProcess*); S14 column semantics",
+      "fields_checked": [
+        "ActionType",
+        "FileName",
+        "FolderPath",
+        "FileSize",
+        "SHA256",
+        "InitiatingProcessFileName",
+        "InitiatingProcessAccountName",
+        "InitiatingProcessIntegrityLevel",
+        "DeviceName"
+      ]
+    },
+    {
+      "event_id": "r9lv13",
+      "step": "exfiltration: session to Google Drive",
+      "source": "firewall (paloalto TRAFFIC end / checkpoint / cisco_ftd 430003)",
+      "operation": "TRAFFIC end",
+      "doc": "S13",
+      "locator": "'Subtype ... start, end, drop, and deny'; bytes_sent 'client-to-server direction'; srcuser; app; category; elapsed; plus repo card docs/log-schemas/fw-paloalto.md, fw-checkpoint.md, fw-cisco.md",
+      "fields_checked": [
+        "type",
+        "subtype",
+        "src",
+        "dst",
+        "natsrc",
+        "srcuser",
+        "app",
+        "bytes_sent",
+        "bytes_received",
+        "elapsed",
+        "category",
+        "session_end_reason",
+        "action"
+      ]
+    },
+    {
+      "event_id": "r9lv14",
+      "step": "exfiltration: mail to personal address",
+      "source": "m365 (RecordType 2)",
+      "operation": "Send",
+      "doc": "S3",
+      "locator": "as r9lv04; same field set",
+      "fields_checked": [
+        "same as r9lv04"
+      ]
+    },
+    {
+      "event_id": "r9lv15",
+      "step": "detection: DLP rule match (Tier-1 trigger)",
+      "source": "m365 DLP (RecordType 13)",
+      "operation": "DlpRuleMatch",
+      "doc": "S2",
+      "locator": "as r9lv05; same field set",
+      "fields_checked": [
+        "same as r9lv05"
+      ]
+    }
+  ],
+  "mitre": [
+    {
+      "id": "T1213.002",
+      "name": "Data from Information Repositories: Sharepoint",
+      "tactic": "Collection",
+      "row": "r9lv06..r9lv11",
+      "source": "S10"
+    },
+    {
+      "id": "T1560",
+      "name": "Archive Collected Data",
+      "tactic": "Collection",
+      "row": "r9lv12",
+      "source": "S11"
+    },
+    {
+      "id": "T1567.002",
+      "name": "Exfiltration Over Web Service: Exfiltration to Cloud Storage",
+      "tactic": "Exfiltration",
+      "row": "r9lv13",
+      "source": "S9"
+    },
+    {
+      "id": "T1048",
+      "name": "Exfiltration Over Alternative Protocol",
+      "tactic": "Exfiltration",
+      "row": "r9lv14, r9lv15",
+      "source": "S8"
+    }
+  ],
+  "pivots": [
+    {
+      "value_kind": "leaver UPN (re-homed to the finance seat)",
+      "rows": [
+        "r9lv01",
+        "r9lv06",
+        "r9lv07",
+        "r9lv08",
+        "r9lv09",
+        "r9lv10",
+        "r9lv11",
+        "r9lv12",
+        "r9lv13",
+        "r9lv14",
+        "r9lv15"
+      ]
+    },
+    {
+      "value_kind": "finance desk host",
+      "rows": [
+        "r9lv12",
+        "r9lv13"
+      ]
+    },
+    {
+      "value_kind": "library SiteUrl + sync client UserAgent",
+      "rows": [
+        "r9lv02",
+        "r9lv03",
+        "r9lv06",
+        "r9lv07",
+        "r9lv08",
+        "r9lv09",
+        "r9lv10",
+        "r9lv11"
+      ]
+    },
+    {
+      "value_kind": "attachment name = synced file name",
+      "rows": [
+        "r9lv06",
+        "r9lv10",
+        "r9lv14"
+      ]
+    },
+    {
+      "value_kind": "Message-ID (leaver)",
+      "rows": [
+        "r9lv14",
+        "r9lv15"
+      ]
+    },
+    {
+      "value_kind": "Message-ID (colleague)",
+      "rows": [
+        "r9lv04",
+        "r9lv05"
+      ]
+    },
+    {
+      "value_kind": "archive size vs bytes sent",
+      "rows": [
+        "r9lv12",
+        "r9lv13"
+      ]
+    }
+  ],
+  "not_logged": [
+    {
+      "step": "files inside the archive and the Drive upload content",
+      "why": "no TLS decryption; firewall logs host, app and bytes only; Endpoint DLP cloud-upload audit not deployed in this stack",
+      "source": "S13, S12"
+    },
+    {
+      "step": "recipient on the Send record",
+      "why": "Exchange mailbox audit Item carries subject, attachments, Message-ID, folder, not recipients",
+      "source": "S2, S6"
+    },
+    {
+      "step": "message body and file contents",
+      "why": "no audit source records content; SensitiveInfoDetectionIsIncluded false",
+      "source": "S2"
+    },
+    {
+      "step": "reason for leaving, new employer",
+      "why": "HR knowledge, not a log; answered by Verify with IT",
+      "source": "S5"
+    }
+  ],
+  "registry_additions": [],
+  "unverified": [
+    {
+      "item": "UserKey/UserId on DLP records",
+      "why": "S2 says UserKey is always 'DlpAgent'; the real record in S6 has UserId 'DlpAgent' and a numeric UserKey. The native module follows S2 (UserKey DlpAgent, UserId = the sender).",
+      "handled": "left as the module renders it; reported, not changed (shared module)"
+    },
+    {
+      "item": "ExchangeMetaData.Sent equal to the DLP CreationTime",
+      "why": "the module derives Sent from the DLP row time; the real record has Sent one second before CreationTime",
+      "handled": "DLP row authored one second after the Send row, so Sent is within one second of the Send record"
+    },
+    {
+      "item": "Custom sensitive information type 'Supplier Contract Reference'",
+      "why": "customer-defined SIT names are free text; no built-in SIT fits supplier contracts",
+      "handled": "kept as a custom SIT name; SensitiveType GUID generated by the module"
+    },
+    {
+      "item": "Palo Alto App-ID 'google-drive-web' and Check Point/FTD application names",
+      "why": "taken from the repo's shared firewall application table (firewall-shared.ts), not re-verified on Applipedia in this run",
+      "handled": "kept (repo convention); no new value introduced"
+    },
+    {
+      "item": "Attachment byte sizes in Item.Attachments",
+      "why": "generated by the native module",
+      "handled": "left; no claim in any description depends on them"
+    },
+    {
+      "item": "Workday activity log field names",
+      "why": "no Workday public documentation fetched (login wall); field names come from the existing native module, which cites the REST resource and connector schemas",
+      "handled": "no new Workday field introduced"
+    }
+  ],
+  "address_notes": [
+    {
+      "rows": [
+        "r9lv04",
+        "r9lv14"
+      ],
+      "note": "Send rows carry the office NAT egress (OFFICE_EGRESS, re-homed per company via officeEgress): Exchange Online sees the egress, never the desk's LAN address, and the record's ClientIP / ClientIPAddress prints that same address."
+    },
+    {
+      "rows": [
+        "r9lv05",
+        "r9lv15"
+      ],
+      "note": "DLP rule match rows carry no address: the DLP schema (S2) has no client address field, so the row has none either."
+    }
+  ]
+}

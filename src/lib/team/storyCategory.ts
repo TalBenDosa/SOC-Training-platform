@@ -51,6 +51,7 @@ const BY_ID: Record<string, StoryCategory> = {
 
   "insider": "insider", "nexacorp-chain-c": "insider", "medcore-chain-b": "insider",
   "globallogis-chain-c": "insider", "quantumbank-chain-c": "insider",
+  "insider-leaver-supplier-contracts": "insider",
 
   "aws-key-leak-s3-exfil": "cloud", "k8s-pod-escape": "cloud", "supply-chain": "cloud",
   "rs-cicd-pipeline-poisoning": "cloud", "rs-terraform-iac-backdoor": "cloud", "rocketstack-chain-b": "cloud",
