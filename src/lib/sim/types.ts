@@ -19,6 +19,8 @@ export type LogSource =
   | "exchange" | "sharepoint" | "teams" | "email_gateway"
   // Security tooling
   | "dlp" | "ueba" | "threat_intel" | "db_monitor" | "siem" | "soar"
+  // Vulnerability scanners (Tenable, Qualys) and offline forensic tooling (memory and disk analysis)
+  | "vuln_scanner" | "forensics"
   // Business systems / infrastructure (non-security sources that still
   // surface in an investigation — HR lifecycle events, source-control /
   // CI audit trails, hypervisor management planes, infra monitoring)
@@ -56,7 +58,12 @@ export type EventType =
   | "kerberos_tgt" | "kerberos_tgs" | "audit_log_cleared"
   | "mfa_disabled" | "policy_modification" | "privileged_operation"
   | "ssh_login" | "ssh_failed" | "sudo_command"
-  | "db_failed" | "k8s_pod_create" | "k8s_pod_delete" | "k8s_exec" | "k8s_rbac";
+  | "db_failed" | "k8s_pod_create" | "k8s_pod_delete" | "k8s_exec" | "k8s_rbac"
+  | "create_remote_thread"
+  | "siem_alert"
+  | "vulnerability_finding"
+  | "artifact_collection" | "memory_analysis"
+  | "app_consent" | "saas_activity";
 
 export interface TelemetryEvent {
   id: string;

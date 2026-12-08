@@ -24,9 +24,9 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 const vulnScanEvent: TelemetryEvent = {
   id: "evt-vulnmgmt-la1-001",
   ts: "2026-06-02T03:14:00.000Z",
-  source: "edr",
+  source: "vuln_scanner",
   vendor: "Tenable.io",
-  event_type: "edr_alert",
+  event_type: "vulnerability_finding",
   severity: "critical",
   hostname: "portal-web03.solvix.com",
   description:
@@ -58,9 +58,9 @@ const vulnScanEvent: TelemetryEvent = {
 const vulnFpEvent: TelemetryEvent = {
   id: "evt-vulnmgmt-ac1-001",
   ts: "2026-06-02T03:41:00.000Z",
-  source: "edr",
+  source: "vuln_scanner",
   vendor: "Tenable.io",
-  event_type: "edr_alert",
+  event_type: "vulnerability_finding",
   severity: "high",
   hostname: "api-gw02.solvix.com",
   it_verify_result: "confirmed",
@@ -511,9 +511,9 @@ const vulnerabilityManagementRoom = {
 const mftTimestompEvent: TelemetryEvent = {
   id: "evt-mdf-la1-001",
   ts: "2026-04-19T02:11:07.000Z",
-  source: "edr",
+  source: "forensics",
   vendor: "Velociraptor",
-  event_type: "file_modify",
+  event_type: "artifact_collection",
   severity: "high",
   hostname: "HOST-ACCT-19",
   description:

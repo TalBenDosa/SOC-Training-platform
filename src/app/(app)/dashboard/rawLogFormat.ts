@@ -135,7 +135,7 @@ function toWinXml(event: LiveEvent): string {
   };
   const SYSMON_EVENT_ID: Partial<Record<string, string>> = {
     process_create: "1", net_connection: "3", file_create: "11",
-    registry_set: "13", registry_delete: "13", dns_query: "22",
+    registry_set: "13", registry_delete: "13", dns_query: "22", create_remote_thread: "8",
   };
   const eventId = str("winlog.event_id") ??
     (isSysmon ? SYSMON_EVENT_ID[event.event_type] ?? "1" : SECURITY_EVENT_ID[event.event_type] ?? "4688");

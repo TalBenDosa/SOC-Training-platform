@@ -877,8 +877,8 @@ By combining memory forensics (what was running), disk forensics (what files exi
       event: {
         id: "dfir-la1-evt-001",
         ts: "2025-06-24T15:40:12.000Z",
-        source: "edr",
-        event_type: "process_create",
+        source: "forensics",
+        event_type: "memory_analysis",
         severity: "informational",
         hostname: "HOST-FINANCE-03",
         description: "windows.pslist row from the HOST-FINANCE-03 memory image (captured 2025-06-24 15:02 UTC), analyzed offline",

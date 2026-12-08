@@ -112,7 +112,7 @@ export const roomsBatch53 = [
         "event": {
           "id": "evt-iracq-la1-001",
           "ts": "2026-11-12T09:31:22.418Z",
-          "source": "edr",
+          "source": "forensics",
           "vendor": "Velociraptor",
           "event_type": "file_copy",
           "severity": "informational",

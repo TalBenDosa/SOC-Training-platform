@@ -34,7 +34,7 @@ const VALID_SOURCES = new Set([
   "ad","okta","iam","mfa",
   "o365","gws","cloudtrail","cloud_azure","cloud_gcp",
   "exchange","sharepoint","teams","email_gateway",
-  "dlp","ueba","threat_intel","db_monitor","siem","soar",
+  "dlp","ueba","threat_intel","db_monitor","siem","soar","vuln_scanner","forensics",
   "hr","vcs","virtualization","infra_monitor",
   "k8s_audit",
 ]);

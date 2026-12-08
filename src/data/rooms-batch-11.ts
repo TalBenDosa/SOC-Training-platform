@@ -1042,7 +1042,7 @@ const rooms = [
           vendor: "Microsoft Sentinel",
           ts: "2026-06-24T06:43:19.007Z",
           source: "siem",
-          event_type: "auth_failure",
+          event_type: "siem_alert",
           hostname: "SIEM-CORP-PROD",
           severity: "high",
           raw: {

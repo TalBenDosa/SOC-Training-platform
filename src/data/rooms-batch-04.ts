@@ -702,7 +702,7 @@ Good rule tuning is an ongoing process, not a one-time task. A mature SOC has a 
         id: "siem-fund-evt-001",
         ts: "2025-06-24T11:47:02Z",
         source: "siem",
-        event_type: "ids_signature",
+        event_type: "siem_alert",
         severity: "high",
         src_ip: "203.0.113.45",
         description:

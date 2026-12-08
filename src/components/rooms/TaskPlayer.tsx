@@ -214,6 +214,8 @@ const SOURCE_COLORS: Record<string, { border: string; bg: string; text: string; 
   vcs:              { border: "border-slate-500/40",   bg: "bg-slate-500/10",   text: "text-slate-300",   label: "Version Control"  },
   virtualization:   { border: "border-zinc-500/40",    bg: "bg-zinc-500/10",    text: "text-zinc-300",    label: "Virtualization"   },
   infra_monitor:    { border: "border-gray-500/40",    bg: "bg-gray-500/10",    text: "text-gray-300",    label: "Infra Monitor"    },
+  vuln_scanner:     { border: "border-amber-500/40",   bg: "bg-amber-500/10",   text: "text-amber-400",   label: "Vulnerability Scanner" },
+  forensics:        { border: "border-cyan-500/40",    bg: "bg-cyan-500/10",    text: "text-cyan-400",    label: "Forensics"        },
   k8s_audit:        { border: "border-blue-500/40",    bg: "bg-blue-500/10",    text: "text-blue-400",    label: "Kubernetes"       },
   // Neutral fallback for any source without a dedicated entry
   log:              { border: "border-slate-500/40",   bg: "bg-slate-500/10",   text: "text-slate-300",   label: "Log"              },

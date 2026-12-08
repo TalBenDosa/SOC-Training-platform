@@ -647,7 +647,7 @@ export const roomsBatch51 = [
           "ts": "2026-11-13T14:07:33.000Z",
           "source": "iam",
           "vendor": "Microsoft Entra ID",
-          "event_type": "role_assignment",
+          "event_type": "app_consent",
           "severity": "medium",
           "description": "Entra audit record in the ApplicationManagement category.",
           "user": {
@@ -931,7 +931,7 @@ export const roomsBatch51 = [
           "ts": "2026-11-17T07:38:52.000Z",
           "source": "siem",
           "vendor": "Anthropic Claude Enterprise",
-          "event_type": "cloud_storage_access",
+          "event_type": "saas_activity",
           "severity": "low",
           "src_ip": "192.0.2.118",
           "user_title": "Paralegal",
@@ -979,7 +979,7 @@ export const roomsBatch51 = [
           "ts": "2026-11-17T13:24:09.000Z",
           "source": "siem",
           "vendor": "Anthropic Claude Enterprise",
-          "event_type": "cloud_storage_access",
+          "event_type": "saas_activity",
           "severity": "low",
           "src_ip": "198.51.100.24",
           "user_title": "Paralegal",
@@ -1154,7 +1154,7 @@ export const roomsBatch51 = [
           "ts": "2026-11-17T22:27:41.000Z",
           "source": "siem",
           "vendor": "Anthropic Claude Enterprise",
-          "event_type": "cloud_api_call",
+          "event_type": "saas_activity",
           "severity": "medium",
           "src_ip": "203.0.113.77",
           "user_title": "Paralegal",
@@ -4812,7 +4812,7 @@ export const roomsBatch51 = [
             "aws.cloudtrail.resources": [
               {
                 "type": "AWS::Bedrock::Model",
-                "ARN": "arn:aws:bedrock:eu-west-1::foundation-model/anthropic.claude-sonnet-4-20250514-v1:0"
+                "ARN": "arn:aws:bedrock:eu-west-1::foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0"
               }
             ]
           }

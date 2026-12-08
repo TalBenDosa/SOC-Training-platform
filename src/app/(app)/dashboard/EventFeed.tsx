@@ -91,6 +91,8 @@ const SOURCE_LABEL: Record<string, string> = {
   email_gateway:    "Email Gateway",
   waf:              "WAF",
   web_server:       "Web",
+  vuln_scanner:     "Vulnerability Scanner",
+  forensics:        "Forensics",
   db_monitor:       "Database (DAM)",
   iam:              "IAM",
   siem:             "SIEM",
