@@ -1,3 +1,4 @@
+import { FWMC_RULE_REVIEW } from "@/lib/missions/rooms/firewallMasterclass";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 const fwC2Event: TelemetryEvent = {
@@ -250,23 +251,6 @@ const firewallMasterclass = {
         `════════════════════════════════════════════════════════════════`,
     },
 
-    // ── Question 2 ────────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "fw-q2",
-      question:
-        "A network team replaces an edge ACL, which let any external host reach internal high ports (1024–65535) so that web replies could get back in, with a stateful firewall. What is the main SECURITY gain?",
-      options: [
-        "Payloads arriving on high ports are now scanned, so malware in replies is caught",
-        "Inbound packets get in only if they match a session an inside host opened",
-        "Applications can be named in policy, so the high-port rule can list allowed apps",
-        "Every reply is re-checked against the full rule base before it is forwarded",
-      ],
-      answer: 1,
-      explanation:
-        "The old high-port rule was a gaping hole: any outsider could send packets to internal ports 1024–65535. A stateful firewall keeps a connection state table, so return traffic is admitted only when it matches an entry created by an inside host's permitted request, and unsolicited packets (such as a SYN-ACK nobody asked for) are dropped. “Payloads are now scanned” describes DPI/IPS. Stateful inspection still works at L3/L4 and does not read content. “Applications can be named in policy” is NGFW App-ID, a later generation. “Every reply is re-checked against the full rule base” is the opposite of how it works: packets matching an established entry are forwarded without re-evaluating the rules.",
-      xp: 25,
-    },
 
     // ── Reading 4 ─────────────────────────────────────────────────────────────
     {
@@ -423,7 +407,7 @@ const firewallMasterclass = {
         `**Best practices for rule base hygiene**\n\n` +
         `A well-maintained rule base follows several principles. Most specific rules come first: a rule allowing one specific host takes precedence over a rule allowing a whole subnet. Rules should have justification comments or ticket numbers explaining why they exist. Every rule should log at minimum at session end, with critical deny rules logging immediately. Unused rules should be audited and removed quarterly. Firewall rules accumulate over years and become security debt. Overly broad rules like "allow TCP any any" should be replaced with specific application or port restrictions. Rules referencing decommissioned servers or expired projects are particularly dangerous because they may create unexpected access paths that no one monitors.\n\n` +
         `**Reading a rule in an investigation**\n\n` +
-        `As a SOC analyst, you will frequently need to look up why a connection was allowed or denied. Find the policyname or rule_name field in the firewall log. Pull the policy configuration and read the rule. Ask: Is this rule intentionally broad? Is the destination address group maintained? Is the application or port restriction appropriate? Does this rule have logging enabled? The answers to these questions frequently reveal either a misconfiguration or a legitimate business need you were not aware of.`,
+        `As a SOC analyst, you will frequently need to look up why a connection was allowed or denied. Find the policyname or rule_name field in the firewall log. Pull the policy configuration and read the rule. Ask: Is this rule intentionally broad? Is the destination address group maintained? Is the application or port restriction appropriate? Does this rule have logging enabled? The answers to these questions frequently reveal either a misconfiguration or a legitimate business need you were not aware of.\n\n**Reviewing a whole rule base.** Firewalls such as FortiGate evaluate policies in sequence order (the order in the list, not the policy ID) and the first policy whose interfaces, source, destination and service all match decides the session. The policy list also shows each policy's hit count and when it was last used. Two findings come straight from those columns: a deny with 0 hits sitting under a broad accept is shadowed and protects nothing, and a temporary rule still taking hits long after its change record expired is a rule someone forgot. Policies with logging disabled (logtraffic disable) leave no traffic log at all, so a session they accept can only be seen by another sensor. A review ends in a change request: what to change, what might depend on it, and how to verify the result (FortiGate's policy lookup tests which policy a given session would hit).`,
       codeExample:
         `REALISTIC 10-RULE FORTIGATE POLICY (AS FOUND: CONTAINS AN ORDERING BUG)\n` +
         `════════════════════════════════════════════════════════════════\n` +
@@ -749,23 +733,6 @@ const firewallMasterclass = {
       },
     },
 
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "fw-q3",
-      question:
-        "FortiGate logs show workstation 10.0.7.21 opening an HTTPS session to 203.0.113.77 every 300 seconds (±2 s) for three days, including nights and a weekend when nobody was logged on. Every session sends 410–415 bytes and receives 290–296 bytes. What is the most likely explanation?",
-      options: [
-        "A browser tab left open, auto-refreshing a web dashboard every five minutes",
-        "A cloud file-sync client uploading a large file in fixed five-minute chunks",
-        "C2 beaconing: an implant checking in on a timer with small, uniform sessions",
-        "A media player refilling its playback buffer with short, regular requests",
-      ],
-      answer: 2,
-      explanation:
-        "Machine-precise timing that continues with no user present, combined with tiny, near-identical byte counts in both directions, is the classic beaconing pattern described in Reading 10. “Auto-refreshing dashboard” matches the timer, but a page refresh pulls kilobytes to megabytes of content each time, not ~300 bytes. “File-sync uploading a large file” would show large and growing sentbyte values, not ~410 bytes per session. “Media player refilling its buffer” would receive far more than it sends (streaming is dominated by large downloads) and would not run for three days unattended.",
-      xp: 25,
-    },
 
     // ── Log Analysis ──────────────────────────────────────────────────────────
     {
@@ -821,16 +788,9 @@ const firewallMasterclass = {
       ],
     },
 
-    // ── Flag Task ─────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "fw-f1",
-      prompt:
-        "Scoping the beacon: assume each of the 15 sessions in this sequence moved exactly the same byte counts as the sample event above. How many bytes in total did WS-DEV-09 send to the external server across the whole sequence? Answer with digits only (no commas or units).",
-      answer: "15360",
-      hint: "Decide which byte field is counted from the workstation's side, then scale it to the whole sequence.",
-      xp: 30,
-    },
+    // Signature exercise: rule base review and change request (replaces fw-q2, fw-q3 and fw-f1).
+    FWMC_RULE_REVIEW,
+
   ],
 };
 
