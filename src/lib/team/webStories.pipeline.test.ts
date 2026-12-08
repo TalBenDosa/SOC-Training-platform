@@ -295,6 +295,17 @@ describe("one incident agrees across products", () => {
     }
   });
 
+  it("the SSRF story's instance role was delivered by IMDSv1, the only kind a GET-only SSRF can read", () => {
+    const def = DEFS.find(d => d.id === "web-ssrf-cloud-metadata")!;
+    for (const c of COMPANIES.filter(x => stackFor(x).cloud === "aws_cloudtrail")) {
+      const rows = buildTeamTimeline(c, "hard", `imds-${c}`, def.id).filter(e => new Set(def.events.map(x => x.id)).has(authoredId(e)));
+      const sessions = rows.map(e => nativeView(e.body as unknown as TelemetryEvent, c)?.log.record as Record<string, any> | undefined)
+        .filter(r => r?.userIdentity?.sessionContext?.sessionIssuer?.userName === "app-web-instance-role");
+      expect(sessions.length, c).toBeGreaterThanOrEqual(4);
+      for (const r of sessions) expect(r!.userIdentity.sessionContext.ec2RoleDelivery, c).toBe("1.0");
+    }
+  });
+
   it("a named organization's rows carry its own name, never the template's", () => {
     const tenant = parseTenant("acme-labs") as Tenant;
     for (const def of DEFS.filter(d => !needsCloudTrail(d.events))) {
