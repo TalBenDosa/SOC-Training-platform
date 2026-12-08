@@ -669,10 +669,10 @@ const useCases: UseCase[] = [
     id: "aws_cloudtrail.bedrock_abuse",
     title: "Bedrock model access expanded by a service key (LLMjacking)",
     sourceId: "aws_cloudtrail", severity: "high", mitre: ["T1078.004"],
-    description: "PutFoundationModelEntitlement / CreateFoundationModelAgreement / PutUseCaseForModelAccess on bedrock.amazonaws.com - console-style model-access actions issued by an automation key, the self-service step of LLMjacking before mass InvokeModel.",
-    logic: "SPL: eventSource=bedrock.amazonaws.com eventName IN (PutFoundationModelEntitlement,CreateFoundationModelAgreement,PutUseCaseForModelAccess)",
-    match: { all: [{ field: "eventSource", op: "eq", value: "bedrock.amazonaws.com" }, { field: "eventName", op: "in", value: ["PutFoundationModelEntitlement", "CreateFoundationModelAgreement", "PutUseCaseForModelAccess"] }] },
-    falsePositives: ["A platform engineer enabling a new Bedrock model through the console (SSO session, browser user agent) rather than a scripted key."],
+    description: "PutUseCaseForModelAccess (the one-time Anthropic use-case form) or CreateFoundationModelAgreement (accepting a model offer) on bedrock.amazonaws.com, issued by an automation key - the self-service step of LLMjacking before mass InvokeModel. Since Oct 2025 most serverless models are enabled by default and subscribe on first invocation, so also watch a service key whose first InvokeModel on a new model follows GetFoundationModelAvailability.",
+    logic: "SPL: eventSource=bedrock.amazonaws.com eventName IN (CreateFoundationModelAgreement,PutUseCaseForModelAccess)",
+    match: { all: [{ field: "eventSource", op: "eq", value: "bedrock.amazonaws.com" }, { field: "eventName", op: "in", value: ["CreateFoundationModelAgreement", "PutUseCaseForModelAccess"] }] },
+    falsePositives: ["A platform engineer accepting a new Bedrock model offer or filling in the Anthropic use-case form from an SSO session under a change ticket, rather than a long-term service key."],
   },
 ];
 

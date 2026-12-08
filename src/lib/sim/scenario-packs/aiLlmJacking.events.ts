@@ -55,6 +55,9 @@ export function aiLlmJackingScenarioEvents() {
   const respArn = `arn:aws:sts::${awsAccount}:assumed-role/${respRole}/${resp.sess}`;
   const respAsia = "ASIAXQ7PL2SN6EXAMPLE";
   const chromeUa = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36";
+  // Since Oct 2025 Bedrock has no console "Model access" request in commercial Regions; an offer is accepted
+  // with ListFoundationModelAgreementOffers + CreateFoundationModelAgreement (AWS CLI 2.27.42 or later).
+  const platformCliUa = "aws-cli/2.31.18 md/awscrt#0.28.1 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython m/b,Z,E cfg/retry-mode#standard md/installer#exe md/prompt#off md/command#bedrock.create-foundation-model-agreement";
 
   // ── The operator's infrastructure (hosting-provider addresses) ─────────────
   const ipA = "203.0.113.43";             // probe, enablement, logged call, delete, us-east-2 burst
@@ -300,7 +303,7 @@ export function aiLlmJackingScenarioEvents() {
           "servicenow.opened_at": "2026-09-21 09:12:40", "servicenow.sys_created_on": "2026-09-21 09:12:40",
           "servicenow.opened_by": eng.email, "servicenow.assigned_to": eng.email, "servicenow.requested_for": eng.email,
           "servicenow.priority": "3 - Moderate", "servicenow.impact": "3 - Low",
-          "servicenow.description": "Enable Anthropic Claude Sonnet 4 model access in Amazon Bedrock (us-east-1) for the wealth-research assistant pilot. Console change by Cloud Platform Engineering inside the approved window.",
+          "servicenow.description": "Enable Anthropic Claude Sonnet 4 in Amazon Bedrock (us-east-1) for the wealth-research assistant pilot: accept the model offer with ListFoundationModelAgreementOffers and CreateFoundationModelAgreement from the AWS CLI on an SSO session. Change by Cloud Platform Engineering inside the approved window.",
           "event.provider": "ServiceNow", "event.module": "servicenow", "event.dataset": "servicenow.event",
           "event.created": after(tTicket, 1), "log.level": "info",
         },
@@ -310,12 +313,12 @@ export function aiLlmJackingScenarioEvents() {
       expected_verdict: "informational",
     },
 
-    // 3. THE FALSE-POSITIVE TRAP, the platform team enables a model through the console.
+    // 3. THE FALSE-POSITIVE TRAP, the platform team accepts a model offer from the AWS CLI on its SSO session.
     {
       ...cloudTrailEvent({
-        companyId: cx, id: "aiw1_lj_03", ts: tPlatform, eventName: "PutFoundationModelEntitlement", eventSource: BEDROCK, srcIp: corpEgressIp,
+        companyId: cx, id: "aiw1_lj_03", ts: tPlatform, eventName: "CreateFoundationModelAgreement", eventSource: BEDROCK, srcIp: corpEgressIp,
         region: pilotRegion, accountId: awsAccount, actorType: "AssumedRole", sessionIssuerName: ssoRole, arn: ssoArn, accessKeyId: asia,
-        userAgent: chromeUa, userTitle: "Platform Engineer", readOnly: false, managementEvent: true, severity: "medium",
+        userAgent: platformCliUa, userTitle: "Platform Engineer", readOnly: false, managementEvent: true, severity: "medium",
         geo: { country: "Switzerland", city: "Zurich" },
         extra: {
           "aws.cloudtrail.requestParameters.modelId": modelPilot,
@@ -323,13 +326,13 @@ export function aiLlmJackingScenarioEvents() {
           "aws.cloudtrail.userIdentity.sessionContext.attributes.mfaAuthenticated": "true",
           "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": "2026-09-22T08:02:11Z",
           "aws.cloudtrail.tlsDetails.clientProvidedHostHeader": hostMgmt(pilotRegion),
-          "aws.cloudtrail.requestID": uuid("platform-entitlement"),
+          "aws.cloudtrail.requestID": uuid("platform-agreement"),
         },
-        description: "PutFoundationModelEntitlement (bedrock.amazonaws.com) for anthropic.claude-sonnet-4-20250514-v1:0 in us-east-1 by t.wagner through the AWSReservedSSO_PlatformAdmin role - ASIA session key, MFA-authenticated session, Chrome user agent, sourced from 203.0.113.32.",
+        description: "CreateFoundationModelAgreement (bedrock.amazonaws.com) for anthropic.claude-sonnet-4-20250514-v1:0 in us-east-1 by t.wagner through the AWSReservedSSO_PlatformAdmin role - ASIA session key, MFA-authenticated session, AWS CLI user agent, sourced from 203.0.113.32.",
       }),
       expected_verdict: "fp",
       fp_explanation:
-        "This is the control the whole case is measured against. Elastic's 'AWS Bedrock Foundation Model Access Enabled or Entitlement Granted' rule fires on this record exactly as it fires on the operator's later call: same API (PutFoundationModelEntitlement), same region (us-east-1), same vendor family (Anthropic). Everything around the API name points the other way. The caller is an SSO-issued assumed role (userIdentity.type AssumedRole, session issuer AWSReservedSSO_PlatformAdmin, session name t.wagner@quantumbank.ch) using a short-lived ASIA key with mfaAuthenticated true; the request came from the corporate Zurich egress address with a Chrome user agent, which is what the Bedrock console produces; and it lands inside the approved window of change CHG0048117, for the very model that ticket names (Claude Sonnet 4). The operator's call, by contrast, is a long-term AKIA key on an IAM user, a Boto3 script agent, a hosting-provider address, an Opus model no ticket names, and it sits inside a probe-then-delete sequence. An analyst who alerts on 'entitlement granted' alone will escalate this and be wrong; the discriminator is the credential class and its context, and no single field decides it because a user agent can be forged.",
+        "This is the control the whole case is measured against. Elastic's 'AWS Bedrock Foundation Model Access Enabled or Entitlement Granted' rule fires on this record exactly as it fires on the operator's later call: same API (CreateFoundationModelAgreement, the call that accepts a model offer), same region (us-east-1), same vendor family (Anthropic). Everything around the API name points the other way. The caller is an SSO-issued assumed role (userIdentity.type AssumedRole, session issuer AWSReservedSSO_PlatformAdmin, session name t.wagner@quantumbank.ch) using a short-lived ASIA key with mfaAuthenticated true; the request came from the corporate Zurich egress address with the AWS CLI user agent the platform team uses on its SSO sessions; and it lands inside the approved window of change CHG0048117, for the very model that ticket names (Claude Sonnet 4). The operator's call, by contrast, is a long-term AKIA key on an IAM user, a Boto3 script agent, a hosting-provider address, an Opus model no ticket names, and it sits inside a probe-then-delete sequence. An analyst who alerts on 'model access enabled' alone will escalate this and be wrong; the discriminator is the credential class and its context, and no single field decides it because a user agent can be forged.",
     },
 
     // 19. PROVENANCE, the push that published the commit (GitHub organization audit log, streamed to the SIEM).
@@ -377,7 +380,7 @@ export function aiLlmJackingScenarioEvents() {
       id: "aiw1_lj_06", ts: J(2 * MIN, "lj06"), eventName: "GetFoundationModelAvailability", srcIp: ipA, region: pilotRegion,
       userAgent: boto3Ua, readOnly: true, mitre: "T1526", tactic: "Discovery", severity: "medium",
       extra: atkExtra("lj06", hostMgmt(pilotRegion), { "aws.cloudtrail.requestParameters.modelId": modelBase }),
-      description: "GetFoundationModelAvailability for anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43, a call the Bedrock console makes for a human, here issued by an AKIA key.",
+      description: "GetFoundationModelAvailability for anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43: the call that reports whether the account has an agreement, an entitlement and Region access for a model, issued here by an AKIA key with a Boto3 agent.",
     }),
 
     // 7. THE PROBE, a malformed InvokeModel answered with ValidationException (T1526).
@@ -392,24 +395,25 @@ export function aiLlmJackingScenarioEvents() {
       description: "InvokeModel on anthropic.claude-v2 in us-east-1 by the svc-build-release access key from 203.0.113.43 returned errorCode ValidationException (max_tokens_to_sample: range: 1..1,000,000), about three minutes after the same key read the logging configuration.",
     }),
 
-    // 8-10. MODEL ENABLEMENT, the three calls the console runs for a human (T1098).
+    // 8-10. MODEL ENABLEMENT, the documented programmatic path to model access (T1098): the Anthropic
+    // use-case form, the offer lookup, and the agreement that accepts the offer.
     ct({
       id: "aiw1_lj_08", ts: J(5 * MIN, "lj08"), eventName: "PutUseCaseForModelAccess", srcIp: ipA, region: pilotRegion,
       userAgent: boto3Ua, readOnly: false, mitre: "T1098", tactic: "Persistence", severity: "high",
       extra: atkExtra("lj08", hostMgmt(pilotRegion)),
-      description: "PutUseCaseForModelAccess in us-east-1 by the svc-build-release access key from 203.0.113.43, the model-access use-case form Anthropic models require, submitted by an AKIA key with a Boto3 agent.",
+      description: "PutUseCaseForModelAccess in us-east-1 by the svc-build-release access key from 203.0.113.43: the one-time Anthropic use-case form, submitted by an AKIA key with a Boto3 agent although the platform team's own Claude pilot means the account had already filled it in.",
     }),
     ct({
-      id: "aiw1_lj_09", ts: J(6 * MIN, "lj09"), eventName: "CreateFoundationModelAgreement", srcIp: ipA, region: pilotRegion,
-      userAgent: boto3Ua, readOnly: false, mitre: "T1098", tactic: "Persistence", severity: "high",
+      id: "aiw1_lj_09", ts: J(6 * MIN, "lj09"), eventName: "ListFoundationModelAgreementOffers", srcIp: ipA, region: pilotRegion,
+      userAgent: boto3Ua, readOnly: true, mitre: "T1526", tactic: "Discovery", severity: "medium",
       extra: atkExtra("lj09", hostMgmt(pilotRegion), { "aws.cloudtrail.requestParameters.modelId": modelBase }),
-      description: "CreateFoundationModelAgreement for anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43.",
+      description: "ListFoundationModelAgreementOffers for anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43, the lookup that returns the offer token an agreement needs.",
     }),
     ct({
-      id: "aiw1_lj_10", ts: J(7 * MIN, "lj10"), eventName: "PutFoundationModelEntitlement", srcIp: ipA, region: pilotRegion,
+      id: "aiw1_lj_10", ts: J(7 * MIN, "lj10"), eventName: "CreateFoundationModelAgreement", srcIp: ipA, region: pilotRegion,
       userAgent: boto3Ua, readOnly: false, mitre: "T1098", tactic: "Persistence", severity: "high",
       extra: atkExtra("lj10", hostMgmt(pilotRegion), { "aws.cloudtrail.requestParameters.modelId": modelBase }),
-      description: "PutFoundationModelEntitlement for anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43, the same API as the platform team's entitlement on 22 Sep, for a different model.",
+      description: "CreateFoundationModelAgreement for anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43, the same API as the platform team's agreement on 22 Sep, for a different model.",
     }),
 
     // 11. THE FIRST REAL CALL - Converse on the newly enabled model (T1496.004). Its request id is the join key.
@@ -422,7 +426,7 @@ export function aiLlmJackingScenarioEvents() {
         "aws.cloudtrail.tlsDetails.clientProvidedHostHeader": hostRuntime(pilotRegion),
         "aws.cloudtrail.requestParameters.modelId": modelProfile,
       },
-      description: "Converse on us.anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43 with a Python aiohttp user agent, about two minutes after the entitlement call; CloudTrail records the caller and the model but no prompt text.",
+      description: "Converse on us.anthropic.claude-opus-4-20250514-v1:0 in us-east-1 by the svc-build-release access key from 203.0.113.43 with a Python aiohttp user agent, about two minutes after the agreement call; CloudTrail records the caller and the model but no prompt text.",
     }),
 
     // 12. THE CONTENT SOURCE, the invocation log written for that request (before logging is deleted).
@@ -446,12 +450,13 @@ export function aiLlmJackingScenarioEvents() {
   ];
 
   events.push(
-    // 20. MODEL ENABLEMENT, region two, model access is granted per region, so the burst regions need their own entitlement (T1098).
+    // 20. REGION CHECK, region two. The agreement is account-wide (a model subscribed in one Region is available in
+    // every Region that offers it), so the key only confirms the model is reachable in the burst Region (T1526).
     ct({
-      id: "aiw1_lj_20", ts: J(13 * MIN, "lj20"), eventName: "PutFoundationModelEntitlement", srcIp: ipA, region: "us-west-2",
-      userAgent: boto3Ua, readOnly: false, mitre: "T1098", tactic: "Persistence", severity: "high",
+      id: "aiw1_lj_20", ts: J(13 * MIN, "lj20"), eventName: "GetFoundationModelAvailability", srcIp: ipA, region: "us-west-2",
+      userAgent: boto3Ua, readOnly: true, mitre: "T1526", tactic: "Discovery", severity: "medium",
       extra: atkExtra("lj20", hostMgmt("us-west-2"), { "aws.cloudtrail.requestParameters.modelId": modelBase }),
-      description: "PutFoundationModelEntitlement for anthropic.claude-opus-4-20250514-v1:0 in us-west-2 by the svc-build-release access key from 203.0.113.43, shortly after the logging delete and before the first us-west-2 inference call.",
+      description: "GetFoundationModelAvailability for anthropic.claude-opus-4-20250514-v1:0 in us-west-2 by the svc-build-release access key from 203.0.113.43, shortly after the logging delete and before the first us-west-2 inference call.",
     }),
 
     // 14. THE BURST, region two: a streaming call from a second hosting address (T1496.004).
@@ -462,12 +467,12 @@ export function aiLlmJackingScenarioEvents() {
       description: "InvokeModelWithResponseStream on us.anthropic.claude-opus-4-20250514-v1:0 in us-west-2 by the svc-build-release access key from 203.0.113.77 (Amsterdam, hosting-provider address) with a Python aiohttp user agent, a region the account's Bedrock pilot does not use; the first record of a continuous stream of similar calls.",
     }),
 
-    // 21. MODEL ENABLEMENT, region three (T1098).
+    // 21. REGION CHECK, region three (T1526).
     ct({
-      id: "aiw1_lj_21", ts: J(16 * MIN, "lj21"), eventName: "PutFoundationModelEntitlement", srcIp: ipA, region: "us-east-2",
-      userAgent: boto3Ua, readOnly: false, mitre: "T1098", tactic: "Persistence", severity: "high",
+      id: "aiw1_lj_21", ts: J(16 * MIN, "lj21"), eventName: "GetFoundationModelAvailability", srcIp: ipA, region: "us-east-2",
+      userAgent: boto3Ua, readOnly: true, mitre: "T1526", tactic: "Discovery", severity: "medium",
       extra: atkExtra("lj21", hostMgmt("us-east-2"), { "aws.cloudtrail.requestParameters.modelId": modelBase }),
-      description: "PutFoundationModelEntitlement for anthropic.claude-opus-4-20250514-v1:0 in us-east-2 by the svc-build-release access key from 203.0.113.43, shortly before the first us-east-2 call.",
+      description: "GetFoundationModelAvailability for anthropic.claude-opus-4-20250514-v1:0 in us-east-2 by the svc-build-release access key from 203.0.113.43, shortly before the first us-east-2 call.",
     }),
 
     // 15. THE BURST, region three (T1496.004).
@@ -576,8 +581,8 @@ export function aiLlmJackingScenarioEvents() {
     expected_verdict: "informational",
   });
 
-  // THE BURST, as CloudTrail records it: the inference calls keep coming in the two regions where the key was
-  // entitled, from the same two hosting addresses, until the key is set to Inactive. (A sample of the stream.)
+  // THE BURST, as CloudTrail records it: the inference calls keep coming in the two burst regions the key
+  // checked, from the same two hosting addresses, until the key is set to Inactive. (A sample of the stream.)
   const burstWest = [21, 32, 44, 57, 70, 84, 93];
   const burstEast = [26, 38, 51, 65, 79, 92, 96];
   burstWest.forEach((m, i) => events.push(ct({

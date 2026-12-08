@@ -7,7 +7,7 @@
  *  1. ai-portal-assistant-injection-{azure,aws}  (core) direct prompt injection against a
  *     customer-facing assistant whose guardrail only reports: its tool reads other customers'
  *     records and the response carries them out. OWASP LLM01, LLM02, LLM06, LLM07. ATLAS
- *     AML.T0051.000, AML.T0054, AML.T0056, AML.T0053, AML.T0057.
+ *     AML.T0051.000, AML.T0054, AML.T0085.003, AML.T0053, AML.T0085.001.
  *  2. ai-agent-prod-delete-{azure,aws}  (core) a coding agent running with a broad identity
  *     deletes a production database during a change freeze. Replit / SaaStr (Jul 2025, AI
  *     Incident Database 1152). OWASP LLM06, ASI02, ASI03. ATLAS AML.T0101.
