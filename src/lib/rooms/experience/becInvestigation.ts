@@ -223,7 +223,7 @@ export const BEC_INVESTIGATION: RoomExperience = {
           title: "Reading a Sign-In Record",
           points: [
             "**isInteractive:** `true` means a person typed or approved something at that moment. `false` means a token was presented with nobody involved.",
-            "**incomingTokenType:** what was presented. `none` is a fresh sign-in, `refreshToken` is a token issued earlier, and `primaryRefreshToken` (PRT) is bound to one device, so using it takes that device's secrets, not just a browser cookie.",
+            "**incomingTokenType:** what was presented. `none` is a fresh sign-in, `refreshToken` is a token issued earlier, and `primaryRefreshToken` (PRT) is bound to one device. Both are everyday values on a company laptop; they matter when the device, place or session does not fit the user, and a PRT used from someone else's device means that device's secrets were taken.",
             "**authenticationMethod:** how the requirement was met. A named method such as `Mobile app notification` means a multi-factor authentication (MFA) prompt went out. `Previously satisfied` means an MFA claim already inside the token met it.",
             "**sessionId** stays the same across one continuous authenticated session, so it links everything done under it. **correlationId** groups the records of one underlying action.",
             "**conditionalAccessStatus** says whether the policies were met by what was presented. **riskLevelDuringSignIn** is the risk score at that moment.",
@@ -323,9 +323,9 @@ export const BEC_INVESTIGATION: RoomExperience = {
           { key: "Parameters.FromAddressContainsWords", value: "steelnews.example", label: "Condition", note: "Which mail the rule acts on. SubjectOrBodyContainsWords does the same job with words in the message." },
           { key: "Parameters.MoveToFolder", value: "Newsletters", label: "Action", note: "Moves a match to a folder. The message stays in the mailbox." },
           { key: "Parameters.MarkAsRead", value: "True", label: "Action", note: "Marks a match as read on arrival, so no unread count appears for it." },
-          { key: "Parameters.StopProcessingRules", value: "True", label: "Rule order", note: "Rules further down the list do not run on a matched message." },
+          { key: "Parameters.Priority", value: "2", label: "Rule order", note: "Rules run in priority order, lowest number first." },
         ],
-        summary: "Nothing in this record is a verdict: these levers file newsletters every day. Other levers work differently: ForwardTo shows the mailbox owner as sender, RedirectTo keeps the original sender, and both leave a copy unless the rule also deletes or moves it. DeleteMessage removes the message. The three levers here send nothing anywhere, so outbound monitoring stays quiet. What a rule means depends on what it points at, which folder it uses and who made it.",
+        summary: "Nothing in this record is a verdict: these levers file newsletters every day. Other levers work differently: ForwardTo shows the mailbox owner as sender, RedirectTo keeps the original sender, and both leave a copy unless the rule also deletes or moves it. DeleteMessage removes the message. The levers here send nothing anywhere, so outbound monitoring stays quiet. What a rule means depends on what it points at, which folder it uses and who made it.",
       },
       {
         kind: "trace",
