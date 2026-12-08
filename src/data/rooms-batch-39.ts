@@ -17,6 +17,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { ESXF_CC1, ESXF_MX1 } from "@/lib/missions/rooms/g3Esxi";
 
 // ===========================================================================
 // ROOM — ESXi & Virtualization Security
@@ -121,7 +122,7 @@ const esxiVirtualizationSecurityRoom = {
   difficulty: "advanced" as const,
   category: "Cloud Security",
   estimatedMinutes: 65,
-  xp: 385,
+  xp: 405,
   icon: "🖥️",
   prerequisites: ["security-products-behaviour", "linux-fundamentals"],
   tasks: [
@@ -376,12 +377,13 @@ const esxiVirtualizationSecurityRoom = {
       ],
     },
     // ── Analyst Choice: benign maintenance SSH ────────────────────────────────
+    ESXF_CC1,
     {
       type: "analyst_choice" as const,
       id: "esxf-ac1",
       heading: "Verdict: SSH Enabled at 02:10 on a Saturday",
       scenario:
-        "An automated rule flags every esx.audit.ssh.enabled event for review, exactly the pattern this room has taught you to treat as high-confidence. The event below fired on Saturday 11 July, eight days before the incident investigated above, on a different host in a different cluster. Matching the host and timestamp to vCenter's task list attributes the TSM-SSH start to j.marchetti, whom the identity directory lists as a named member of the virtualization team. Review it before deciding how to handle it.",
+        "An automated rule flags every esx.audit.ssh.enabled event for review, exactly the pattern this room has taught you to treat as high-confidence. The event below fired on Saturday 11 July, eight days before the incident investigated above, on a different host in a different cluster. vCenter's task list attributes the TSM-SSH start to j.marchetti, a named member of the virtualization team, and in the task before this one you matched it against the change calendar. Decide how to handle it.",
       event: benignMaintenanceSshEvent,
       correct_verdict: "benign_true_positive",
       explanation:
@@ -493,43 +495,9 @@ const esxiVirtualizationSecurityRoom = {
         "This is the direct synthesis of Reading 8's core lesson: neither pure earliness nor pure certainty alone makes the best rule, the SSH-enable event's combination of both qualities is what earns it the primary role, with the VPN login serving only as weak corroborating context (given how common and low-confidence it is alone) and the EDR-offline burst serving only to confirm and scope an incident that has already progressed past the point where alerting on it could have changed the outcome. Ruling primarily on the VPN login overestimates how far tuning can cut the noise of legitimate remote access; ruling primarily on the EDR-offline burst trades away the response window for certainty; and pairing those two does not make the SSH-enable rule redundant, because neither of them offers its combination of high confidence before any damage.",
       xp: 30,
     },
+    ESXF_MX1,
     // ── Matching: term to log source ─────────────────────────────────────────
-    {
-      type: "matching" as const,
-      id: "esxf-m1",
-      heading: "Match the Term to What It Actually Records",
-      instructions: "Match each vSphere/ESXi artifact to what it records and where it lives.",
-      pairs: [
-        { id: "vpxd", left: "vpxd.log", right: "The vCenter Server daemon's own log, recording management-plane events like logins and PermissionAddedEvent" },
-        { id: "vobd", left: "vobd.log", right: "A host-local log on a specific ESXi host, recording esx.audit.* events such as SSH being enabled" },
-        { id: "shelllog", left: "shell.log", right: "The verbatim record of every command run in an interactive ESXi shell session, including vim-cmd calls" },
-        { id: "permadd", left: "PermissionAddedEvent", right: "The vCenter event marking exactly when a role was attached to a principal at a specific entity, with or without propagation" },
-        { id: "sshenabled", left: "esx.audit.ssh.enabled", right: "A host-level event flagging that SSH, off by default on ESXi, has just been turned on" },
-        { id: "vimcmd", left: "vim-cmd", right: "ESXi's built-in command-line tool for listing and controlling VMs directly, without going through vCenter's graphical interface" },
-      ],
-      explanation:
-        "Notice how these six artifacts split cleanly across the two log sources this room teaches: vpxd.log (management plane, vCenter-side) versus vobd.log and shell.log (host-local, ESXi-side), a real investigation needs both halves to reconstruct the full chain from authorization to action.",
-      xp: 35,
-    },
     // ── Ordering: hypervisor intrusion triage ────────────────────────────────
-    {
-      type: "ordering" as const,
-      id: "esxf-o1",
-      heading: "Order the Post-Incident Reconstruction of a vSphere Intrusion",
-      instructions: "The intrusion has been contained and you are writing the post-incident report. Arrange these reconstruction steps so the report follows the attack chain itself (each step covering the stage that the previous one made possible) and closes with the check that confirms none of the privileged actions was sanctioned.",
-      items: [
-        { id: "initial", text: "Identify the initial access vector into the management network (VPN, exposed interface) and the identity it used" },
-        { id: "permcheck", text: "Search vpxd.log for the PermissionAddedEvent that explains how the acting account became capable of what followed" },
-        { id: "hostcheck", text: "Search the affected ESXi host's own vobd.log for esx.audit.* events confirming what configuration changes actually took effect, and when" },
-        { id: "shellcheck", text: "Pull shell.log from any host where an interactive session occurred, to get the verbatim command record" },
-        { id: "impactscope", text: "Scope impact through vCenter's VmPoweredOffEvent records and any datastore-level file changes" },
-        { id: "changecheck", text: "Cross-check every privileged action found against the change-management calendar before finalizing the report's verdict" },
-      ],
-      correct_order: ["initial", "permcheck", "hostcheck", "shellcheck", "impactscope", "changecheck"],
-      explanation:
-        "The report follows causality: the actor first needed a way into the management network, then a PermissionAddedEvent gave the acting account the rights it used, then those rights enabled SSH on the host (confirmed in vobd.log), the enabled SSH made the interactive session possible (recorded verbatim in shell.log), and that session drove the power-off loop and datastore changes that make up the impact. The change-calendar cross-check closes the report because it is the confirmation applied to the full list of privileged actions just reconstructed. This is a reconstruction order, not a live-response order: during an active intrusion, containment and scoping come first, and the change calendar is often checked early, in the analyst-choice task, the change ticket is what settles the verdict.",
-      xp: 35,
-    },
   ],
 };
 
