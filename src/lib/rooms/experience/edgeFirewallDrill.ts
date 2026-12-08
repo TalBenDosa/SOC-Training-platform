@@ -35,6 +35,6 @@ export const EDGE_FIREWALL_DRILL: RoomExperience = {
     { id: "sweep", label: "The Sweep", topic: "Distinct dstport · retries · client-rst on an open port", tagline: "How wide, and what answered?", building: "archive", taskIds: ["edge-firewall-drill-m2"] },
     { id: "smb", label: "SMB Going Out", topic: "srcintfrole=\"lan\" · dstport=445 · policy 7", tagline: "Who talks SMB to the internet?", building: "vault", taskIds: ["edge-firewall-drill-m3"] },
     { id: "caller", label: "The Steady Caller", topic: "tcp/8443 · a ten-minute rhythm · srcname", tagline: "What calls out like a clock?", building: "control", taskIds: ["edge-firewall-drill-m4"] },
-    { id: "send", label: "The Big Send", topic: "sentbyte · sed -E and sort -nr · leaving out the scheduled backup", tagline: "Where did the gigabytes go?", building: "ticket", taskIds: ["edge-firewall-drill-m5"], boss: true },
+    { id: "send", label: "The Big Send", topic: "sentbyte · sed -E and sort -nr · leaving out the scheduled backup", tagline: "Where did the gigabytes go? Then sort the whole night", building: "ticket", taskIds: ["edge-firewall-drill-m5", "edge-firewall-drill-m6"], boss: true },
   ],
 };

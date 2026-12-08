@@ -35,6 +35,6 @@ export const LOGON_TRAIL_DRILL: RoomExperience = {
     { id: "guesser", label: "The Guesser", topic: "Distinct names · WorkstationName", tagline: "How many names, which machine?", building: "archive", taskIds: ["logon-trail-drill-m2"] },
     { id: "wayin", label: "The Way In", topic: "4624 after the failures · two logons, seconds apart", tagline: "Which account opened?", building: "vault", taskIds: ["logon-trail-drill-m3"] },
     { id: "session", label: "The Session", topic: "TargetLogonId · 4647 and 4634", tagline: "When did it end?", building: "control", taskIds: ["logon-trail-drill-m4"] },
-    { id: "hop", label: "The Next Hop", topic: "The file server's 4624 · 5140 share access", tagline: "Where did it go next?", building: "ticket", taskIds: ["logon-trail-drill-m5"], boss: true },
+    { id: "hop", label: "The Next Hop", topic: "The file server's 4624 · 5140 share access", tagline: "Where did it go next? Then write the whole trail", building: "ticket", taskIds: ["logon-trail-drill-m5", "logon-trail-drill-m6"], boss: true },
   ],
 };
