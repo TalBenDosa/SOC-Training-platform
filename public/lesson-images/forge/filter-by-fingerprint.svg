@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" role="img" aria-label="Three ways to silence a look-alike Run value. A value-name filter hides an attacker who names a value after real software. A folder-wide filter hides anything placed in that folder. A fingerprint filter needs the key, the folder and the software's own switch together, so only the real software is excluded. Below, the forge's three test sets and the false-positive budget.">
+  <title>Filter a look-alike by its whole fingerprint, not by a name or a folder</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .badp { fill: #1a1220; stroke: #f87171; stroke-width: 1; }
+      .goodp { fill: #0d1a17; stroke: #34d399; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+      .val { fill: #e2e8f0; }
+      .key { fill: #7dd3fc; }
+      .fail { fill: #f87171; font-weight: 700; font-size: 11.5px; }
+      .pass { fill: #34d399; font-weight: 700; font-size: 11.5px; }
+      .note { fill: #94a3b8; font-size: 11px; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="520"/>
+  <text class="ui head" x="24" y="30">TUNING A LOOK-ALIKE: THREE FILTERS, ONE THAT HOLDS</text>
+
+  <rect class="panel" x="24" y="46" width="892" height="58" rx="6"/>
+  <text class="ui col" x="38" y="66">THE LOOK-ALIKE (A WIX BURN INSTALLER RESUMING AFTER A RESTART, EXAMPLE HOST WS-31)</text>
+  <text class="mono" x="40" y="88"><tspan class="key">HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\RunOnce\{2b4d...}  </tspan><tspan class="val">"C:\ProgramData\Package Cache\{2b4d...}\tool-setup.exe" /burn.runonce</tspan></text>
+
+  <rect class="badp" x="24" y="120" width="290" height="190" rx="6"/>
+  <text class="ui fail" x="38" y="142">BY VALUE NAME</text>
+  <text class="mono" x="38" y="166"><tspan class="key">TargetObject|endswith:</tspan></text>
+  <text class="mono" x="38" y="182"><tspan class="val">  '\RunOnce\{2b4d...}'</tspan></text>
+  <text class="ui note" x="38" y="212">The writer picks the name. Every other</text>
+  <text class="ui note" x="38" y="228">installer has another GUID, and an attacker</text>
+  <text class="ui note" x="38" y="244">can copy a name you allowed.</text>
+  <text class="ui fail" x="38" y="280">Misses the next install, hides a copy.</text>
+
+  <rect class="badp" x="325" y="120" width="290" height="190" rx="6"/>
+  <text class="ui fail" x="339" y="142">BY FOLDER</text>
+  <text class="mono" x="339" y="166"><tspan class="key">Details|contains:</tspan></text>
+  <text class="mono" x="339" y="182"><tspan class="val">  '\ProgramData\Package Cache\'</tspan></text>
+  <text class="ui note" x="339" y="212">ProgramData is writable by every user.</text>
+  <text class="ui note" x="339" y="228">Anything dropped under Package Cache</text>
+  <text class="ui note" x="339" y="244">now runs at logon unseen.</text>
+  <text class="ui fail" x="339" y="280">Hides an attacker's file in that folder.</text>
+
+  <rect class="goodp" x="626" y="120" width="290" height="190" rx="6"/>
+  <text class="ui pass" x="640" y="142">BY FINGERPRINT</text>
+  <text class="mono" x="640" y="166"><tspan class="key">TargetObject|contains:</tspan><tspan class="val"> '\RunOnce\'</tspan></text>
+  <text class="mono" x="640" y="182"><tspan class="key">Details|contains|all:</tspan></text>
+  <text class="mono" x="640" y="198"><tspan class="val">  - ':\ProgramData\Package Cache\{'</tspan></text>
+  <text class="mono" x="640" y="214"><tspan class="val">  - '" /burn.runonce'</tspan></text>
+  <text class="ui note" x="640" y="240">Key, folder and the installer's own</text>
+  <text class="ui note" x="640" y="256">switch, all on one event (one block).</text>
+  <text class="ui pass" x="640" y="280">Only the real resume is excluded.</text>
+
+  <rect class="panel" x="24" y="326" width="892" height="170" rx="6"/>
+  <text class="ui col" x="38" y="346">THE FORGE BENCH: THREE SETS, ONE BUDGET</text>
+  <rect class="badp" x="40" y="360" width="270" height="110" rx="6"/>
+  <text class="ui fail" x="54" y="382">THE REPLAY (malicious)</text>
+  <text class="ui note" x="54" y="402">Recorded attack events.</text>
+  <text class="ui note" x="54" y="418">Every one must match.</text>
+  <text class="ui note" x="54" y="434">One miss and the rule fails.</text>
+  <rect class="goodp" x="330" y="360" width="270" height="110" rx="6"/>
+  <text class="ui pass" x="344" y="382">THE NOISE DAY (clean)</text>
+  <text class="ui note" x="344" y="402">Ordinary writes and look-alikes.</text>
+  <text class="ui note" x="344" y="418">Each match is a false hit.</text>
+  <text class="ui note" x="344" y="434">You can see and run it.</text>
+  <rect class="panel" x="620" y="360" width="280" height="110" rx="6"/>
+  <text class="ui head" x="634" y="382">THE HIDDEN SET</text>
+  <text class="ui note" x="634" y="402">More variants and more look-alikes,</text>
+  <text class="ui note" x="634" y="418">server-only. A rule fitted to what</text>
+  <text class="ui note" x="634" y="434">you see fails here. False hits here</text>
+  <text class="ui note" x="634" y="450">count against the same budget.</text>
+</svg>

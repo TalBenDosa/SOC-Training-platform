@@ -15,6 +15,8 @@ const CONSOLE_ROOMS = new Set([
   "hostile-javascript-analysis",
   // Command-line rooms by nature: Get-WinEvent/wevtutil, and tcpdump/tshark.
   "windows-event-logs-at-scale", "packet-capture-cli-and-decryption",
+  // Case rooms worked on a Linux analysis workstation: reading raw mail headers and CloudTrail JSON with the shell is the skill.
+  "remittance-thread", "statement-run",
 ]);
 /**
  * Rooms built after the lab expert review (2026-11-24): judgement labs run with no clock and no

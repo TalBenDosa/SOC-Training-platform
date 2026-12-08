@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="A remediation timeline for host WS-17: the first collection, the gap until containment, the cleanup with its events, the silence afterwards, and the last sighting of the old domain">
+  <title>Proving a fix: removal event, silence, last sighting, and the gap</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .lbl   { fill: #e2e8f0; font-size: 12px; font-weight: 700; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .dim   { fill: #64748b; }
+      .key   { fill: #7dd3fc; }
+      .amb   { fill: #fbbf24; }
+      .grn   { fill: #34d399; }
+      .ros   { fill: #fb7185; }
+      .axis  { stroke: #475569; stroke-width: 1.2; }
+      .row   { stroke: #1e293b; stroke-width: 1; }
+      .gap   { fill: #fbbf24; fill-opacity: .10; stroke: #fbbf24; stroke-width: 1; stroke-dasharray: 5 4; }
+      .chip  { fill: #0a1020; stroke: #22d3ee; stroke-width: 1.1; }
+      .chipg { fill: #0a1020; stroke: #34d399; stroke-width: 1.1; }
+      .chipr { fill: #0a1020; stroke: #fb7185; stroke-width: 1.1; }
+      .quiet { stroke: #34d399; stroke-width: 1.6; stroke-dasharray: 2 5; fill: none; }
+      .beat  { stroke: #fb7185; stroke-width: 1.4; }
+      .box   { fill: #0a1020; stroke: #334155; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="560"/>
+  <text class="ui head" x="24" y="30">PROVING A FIX ON WS-17 (ALL TIMES UTC)</text>
+
+  <!-- time axis -->
+  <line class="axis" x1="150" y1="92" x2="930" y2="92"/>
+  <text class="ui note" x="150" y="80">Wed 08:00</text>
+  <text class="ui note" x="282" y="80">09:00</text>
+  <text class="ui note" x="512" y="80">11:30</text>
+  <text class="ui note" x="642" y="80">13:00</text>
+  <text class="ui note" x="860" y="80">Thursday</text>
+  <line class="axis" x1="290" y1="86" x2="290" y2="98"/>
+  <line class="axis" x1="520" y1="86" x2="520" y2="98"/>
+  <line class="axis" x1="650" y1="86" x2="650" y2="98"/>
+
+  <!-- the gap -->
+  <rect class="gap" x="290" y="104" width="230" height="300" rx="4"/>
+  <text class="ui lbl amb" x="300" y="124">THE GAP</text>
+  <text class="ui note" x="300" y="141">channel still up, nobody watching,</text>
+  <text class="ui note" x="300" y="156">not in the first collection</text>
+
+  <!-- row labels -->
+  <text class="ui lbl" x="24" y="196">Response</text>
+  <text class="ui lbl" x="24" y="256">Security</text>
+  <text class="ui lbl" x="24" y="316">TaskScheduler</text>
+  <text class="ui lbl" x="24" y="376">Sysmon DNS</text>
+  <line class="row" x1="140" y1="216" x2="930" y2="216"/>
+  <line class="row" x1="140" y1="276" x2="930" y2="276"/>
+  <line class="row" x1="140" y1="336" x2="930" y2="336"/>
+
+  <!-- response row -->
+  <rect class="chip" x="232" y="176" width="116" height="30" rx="4"/>
+  <text class="ui lbl key" x="242" y="196">09:00 collection</text>
+  <rect class="chip" x="462" y="176" width="116" height="30" rx="4"/>
+  <text class="ui lbl key" x="472" y="196">11:30 contained</text>
+  <rect class="chip" x="600" y="176" width="150" height="30" rx="4"/>
+  <text class="ui lbl key" x="610" y="196">13:00 cleanup (4104)</text>
+
+  <!-- security row -->
+  <rect class="chipg" x="640" y="236" width="130" height="30" rx="4"/>
+  <text class="mono grn" x="650" y="255">4699 task deleted</text>
+  <path class="quiet" d="M780,251 L925,251"/>
+  <text class="ui note" x="790" y="242">no 4698 for it again</text>
+
+  <!-- task scheduler row -->
+  <line class="beat" x1="200" y1="306" x2="200" y2="326"/>
+  <text class="mono dim" x="168" y="300">119/200</text>
+  <rect class="chipg" x="660" y="296" width="110" height="30" rx="4"/>
+  <text class="mono grn" x="670" y="315">141 deleted</text>
+  <path class="quiet" d="M780,311 L925,311"/>
+  <text class="ui note" x="790" y="302">silence, log runs to Thu</text>
+
+  <!-- sysmon dns row: beacon until just before containment -->
+  <g class="beat">
+    <line x1="170" y1="364" x2="170" y2="390"/><line x1="214" y1="364" x2="214" y2="390"/><line x1="258" y1="364" x2="258" y2="390"/>
+    <line x1="302" y1="364" x2="302" y2="390"/><line x1="346" y1="364" x2="346" y2="390"/><line x1="390" y1="364" x2="390" y2="390"/>
+    <line x1="434" y1="364" x2="434" y2="390"/><line x1="478" y1="364" x2="478" y2="390"/><line x1="511" y1="364" x2="511" y2="390"/>
+  </g>
+  <rect class="chipr" x="440" y="396" width="150" height="26" rx="4"/>
+  <text class="mono ros" x="450" y="413">last sighting 11:28</text>
+  <path class="quiet" d="M530,377 L925,377"/>
+  <text class="ui note" x="700" y="368">no query for the old name</text>
+
+  <!-- legend -->
+  <rect class="box" x="24" y="446" width="290" height="92" rx="6"/>
+  <text class="ui lbl grn" x="38" y="470">1. The removal event</text>
+  <text class="ui note" x="38" y="490">4699 holds the deleted task's whole XML;</text>
+  <text class="ui note" x="38" y="506">141 is the scheduler's own record.</text>
+  <text class="ui note" x="38" y="522">Files a script deletes show only in 4104.</text>
+
+  <rect class="box" x="334" y="446" width="290" height="92" rx="6"/>
+  <text class="ui lbl grn" x="348" y="470">2. Silence where the log records</text>
+  <text class="ui note" x="348" y="490">The log must cover the time, the config</text>
+  <text class="ui note" x="348" y="506">must record that event, and the search</text>
+  <text class="ui note" x="348" y="522">must match how the value is written.</text>
+
+  <rect class="box" x="644" y="446" width="290" height="92" rx="6"/>
+  <text class="ui lbl ros" x="658" y="470">3. The last sighting</text>
+  <text class="ui note" x="658" y="490">When the old indicator really stopped,</text>
+  <text class="ui note" x="658" y="506">next to what the response did. Then</text>
+  <text class="ui note" x="658" y="522">search the gap for anything new.</text>
+</svg>

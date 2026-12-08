@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 540" role="img" aria-label="Three sources seen as grids of accounts against attempts. A password spray: one source, many accounts, one or two wrong-password attempts each, almost no success. An office on a reset morning: many accounts fail with 50133 and 50126, and nearly all then get in. A mobile carrier address: phones of reset users fail with 50133 and 50173 and sign in later elsewhere. A table maps ResultType codes to what produces them.">
+  <title>Spray, office and phone mast on a reset morning: three shapes in the sign-in log</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .val { fill: #e2e8f0; }
+      .key { fill: #7dd3fc; }
+      .f { fill: #f87171; }
+      .s { fill: #34d399; }
+      .t { fill: #a78bfa; }
+      .l { fill: #fbbf24; }
+      .e { fill: #1e2d4a; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="540"/>
+  <text class="ui head" x="24" y="30">ONE ROW PER ACCOUNT, ONE CELL PER ATTEMPT, OVER ONE DAY (EXAMPLE DATA, NOT THE CASE)</text>
+
+  <rect class="panel" x="24" y="46" width="290" height="300" rx="6"/>
+  <text class="ui col" x="38" y="66">PASSWORD SPRAY, ONE ADDRESS</text>
+  <g>
+    <rect class="f" x="40" y="80" width="12" height="12"/><rect class="f" x="40" y="96" width="12" height="12"/>
+    <rect class="f" x="40" y="112" width="12" height="12"/><rect class="f" x="40" y="128" width="12" height="12"/>
+    <rect class="f" x="40" y="144" width="12" height="12"/><rect class="s" x="40" y="160" width="12" height="12"/>
+    <rect class="f" x="40" y="176" width="12" height="12"/><rect class="f" x="40" y="192" width="12" height="12"/>
+    <rect class="l" x="40" y="208" width="12" height="12"/><rect class="f" x="40" y="224" width="12" height="12"/>
+    <rect class="f" x="40" y="240" width="12" height="12"/><rect class="l" x="40" y="256" width="12" height="12"/>
+  </g>
+  <text class="ui note" x="66" y="92">12+ accounts, 1 attempt each</text>
+  <text class="ui note" x="66" y="108">(or 2: two passwords per round)</text>
+  <text class="ui note" x="66" y="172">one guess worked: 1 of 12 got in</text>
+  <text class="ui note" x="66" y="220">50053: locked, or the source</text>
+  <text class="ui note" x="66" y="236">address was refused</text>
+  <text class="ui val" x="38" y="300">Wide and shallow.</text>
+  <text class="ui note" x="38" y="318">Many accounts, few tries, almost</text>
+  <text class="ui note" x="38" y="334">nothing turns into a sign-in.</text>
+
+  <rect class="panel" x="325" y="46" width="290" height="300" rx="6"/>
+  <text class="ui col" x="339" y="66">OFFICE EGRESS, RESET MORNING</text>
+  <g>
+    <rect class="t" x="341" y="80" width="12" height="12"/><rect class="f" x="357" y="80" width="12" height="12"/><rect class="f" x="373" y="80" width="12" height="12"/><rect class="s" x="389" y="80" width="12" height="12"/>
+    <rect class="t" x="341" y="96" width="12" height="12"/><rect class="s" x="357" y="96" width="12" height="12"/>
+    <rect class="t" x="341" y="112" width="12" height="12"/><rect class="f" x="357" y="112" width="12" height="12"/><rect class="s" x="373" y="112" width="12" height="12"/>
+    <rect class="t" x="341" y="128" width="12" height="12"/><rect class="f" x="357" y="128" width="12" height="12"/><rect class="s" x="373" y="128" width="12" height="12"/>
+    <rect class="t" x="341" y="144" width="12" height="12"/><rect class="s" x="357" y="144" width="12" height="12"/>
+    <rect class="t" x="341" y="160" width="12" height="12"/><rect class="f" x="357" y="160" width="12" height="12"/><rect class="f" x="373" y="160" width="12" height="12"/><rect class="s" x="389" y="160" width="12" height="12"/>
+    <rect class="t" x="341" y="176" width="12" height="12"/><rect class="s" x="357" y="176" width="12" height="12"/>
+  </g>
+  <text class="ui note" x="420" y="92">session rejected, old password</text>
+  <text class="ui note" x="420" y="108">typed, then the new one works</text>
+  <text class="ui val" x="339" y="300">Wide, then green.</text>
+  <text class="ui note" x="339" y="318">As many accounts fail as in a spray,</text>
+  <text class="ui note" x="339" y="334">but almost every one then gets in.</text>
+
+  <rect class="panel" x="626" y="46" width="290" height="300" rx="6"/>
+  <text class="ui col" x="640" y="66">MOBILE CARRIER ADDRESS</text>
+  <g>
+    <rect class="t" x="642" y="80" width="12" height="12"/><rect class="t" x="658" y="80" width="12" height="12"/>
+    <rect class="t" x="642" y="96" width="12" height="12"/>
+    <rect class="t" x="642" y="112" width="12" height="12"/><rect class="t" x="658" y="112" width="12" height="12"/>
+    <rect class="t" x="642" y="128" width="12" height="12"/><rect class="s" x="658" y="128" width="12" height="12"/>
+    <rect class="t" x="642" y="144" width="12" height="12"/>
+    <rect class="t" x="642" y="160" width="12" height="12"/><rect class="t" x="658" y="160" width="12" height="12"/>
+    <rect class="t" x="642" y="176" width="12" height="12"/>
+  </g>
+  <text class="ui note" x="690" y="92">phones asked to sign in again</text>
+  <text class="ui note" x="690" y="108">after their owners' resets</text>
+  <text class="ui note" x="690" y="124">(their token refreshes fail with</text>
+  <text class="ui note" x="690" y="140">50173 in the non-interactive log)</text>
+  <text class="ui val" x="640" y="300">Wide, and not green either.</text>
+  <text class="ui note" x="640" y="318">It looks like a spray by breadth and</text>
+  <text class="ui note" x="640" y="334">success. Read the codes: no guesses.</text>
+
+  <rect class="panel" x="24" y="362" width="892" height="156" rx="6"/>
+  <text class="ui col" x="38" y="382">LEGEND: WHAT EACH RESULTTYPE MEANS FOR A SPRAY DETECTION</text>
+  <rect class="f" x="40" y="396" width="12" height="12"/><text class="mono" x="60" y="407"><tspan class="key">50126 </tspan><tspan class="val">wrong user name or password: a guess. Counts.</tspan></text>
+  <rect class="l" x="40" y="416" width="12" height="12"/><text class="mono" x="60" y="427"><tspan class="key">50053 </tspan><tspan class="val">account locked, or sign-in from a refused address: part of the spray. Counts.</tspan></text>
+  <rect class="t" x="40" y="436" width="12" height="12"/><text class="mono" x="60" y="447"><tspan class="key">50133 / 50173 </tspan><tspan class="val">session or refresh token revoked by a password change: the reset, not a guess.</tspan></text>
+  <rect class="s" x="40" y="456" width="12" height="12"/><text class="mono" x="60" y="467"><tspan class="key">0 </tspan><tspan class="val">success. In a spray, the one that matters most.</tspan></text>
+  <text class="ui note" x="40" y="500">Breadth finds the spray; the success ratio removes the offices; the codes remove the phones.</text>
+</svg>

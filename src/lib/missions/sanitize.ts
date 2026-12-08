@@ -8,7 +8,7 @@ import { stringCorpusCounts } from "./grade";
 import { buildSample, extractStrings } from "./yara/samples";
 import type { ConsoleStep, FieldsStep, IocStep, KqlStep, MissionField, MissionTask, ReportStep, RuleStep, StepWithXp, StringsStep } from "./types";
 
-type Common = { xp: number; hint: string; where: string };
+type Common = { xp: number; hint: string; where: string; try?: string[] };
 
 /** One line of the strings view, with the corpus vote: in how many known-bad and goodware files it appears. */
 export interface StringRow { offset: number; enc: "ascii" | "wide"; value: string; bad: number; good: number }
@@ -26,7 +26,7 @@ export type SanitizedStep =
 export type SanitizedMissionTask = Omit<MissionTask, "steps"> & { steps: SanitizedStep[] };
 
 function sanitizeStep(s: StepWithXp, task: MissionTask): SanitizedStep {
-  const common: Common = { xp: s.xp, hint: s.hint, where: s.where };
+  const common: Common = { xp: s.xp, hint: s.hint, where: s.where, ...(s.try ? { try: s.try } : {}) };
   switch (s.kind) {
     case "kql": {
       const { answer: _a, worked: _w, debrief: _d, solution: _s, ...rest } = s;

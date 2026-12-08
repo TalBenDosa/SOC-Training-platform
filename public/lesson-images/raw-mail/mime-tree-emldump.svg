@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 960 600" role="img" aria-label="A raw message delivered by Exchange Online, read three ways. Left: the text of the .eml with its header block, then boundary lines that open and close each part. Middle: the same message as a tree, multipart mixed holding multipart related, which holds multipart alternative with a plain and an HTML body plus an inline logo, and then an attachment. Right: emldump's list, one numbered line per part, M for a container, the decoded length, the type and the file name. Below: quoted-printable and base64 decoded back to the bytes a user would save.">
+  <title>One raw message: the text, the MIME tree and emldump's list</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .box   { fill: #0f1a30; stroke: #2b3b5c; stroke-width: 1; }
+      .leaf  { fill: #10231b; stroke: #22c55e; stroke-width: 1; }
+      .attb  { fill: #2a1512; stroke: #f87171; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+      .key   { fill: #7dd3fc; }
+      .val   { fill: #e2e8f0; }
+      .dim   { fill: #64748b; }
+      .bnd   { fill: #fbbf24; }
+      .ok    { fill: #86efac; }
+      .bad   { fill: #f87171; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .tag   { fill: #e2e8f0; font-size: 11px; }
+      .flow  { stroke: #22d3ee; stroke-width: 1.3; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="600"/>
+  <text class="ui head" x="24" y="30">ONE RAW MESSAGE, THREE VIEWS: THE TEXT, THE TREE, EMLDUMP</text>
+
+  <!-- left: the raw text -->
+  <rect class="panel" x="24" y="44" width="300" height="400" rx="6"/>
+  <text class="ui col" x="38" y="64">1. THE .EML AS TEXT (EXCHANGE ONLINE)</text>
+  <text class="mono key" x="38" y="86">Received:<tspan class="val"> from ... by ...</tspan></text>
+  <text class="mono key" x="38" y="101">From:<tspan class="val"> Rolf Brandt &lt;r.brandt@...&gt;</tspan></text>
+  <text class="mono key" x="38" y="116">Content-Type:<tspan class="val"> multipart/mixed;</tspan></text>
+  <text class="mono val" x="38" y="131">  boundary="<tspan class="bnd">_005_..._</tspan>"</text>
+  <text class="mono dim" x="38" y="148">(empty line: headers end)</text>
+  <text class="mono bnd" x="38" y="166">--_005_..._</text>
+  <text class="mono val" x="50" y="181">Content-Type: multipart/related</text>
+  <text class="mono bnd" x="50" y="196">--_004_..._</text>
+  <text class="mono val" x="62" y="211">Content-Type: multipart/alternative</text>
+  <text class="mono bnd" x="62" y="226">--_000_..._</text>
+  <text class="mono val" x="74" y="241">text/plain  quoted-printable</text>
+  <text class="mono bnd" x="62" y="256">--_000_..._</text>
+  <text class="mono val" x="74" y="271">text/html   quoted-printable</text>
+  <text class="mono bnd" x="62" y="286">--_000_..._--</text>
+  <text class="mono bnd" x="50" y="301">--_004_..._</text>
+  <text class="mono val" x="62" y="316">image/png  base64  Content-ID</text>
+  <text class="mono bnd" x="50" y="331">--_004_..._--</text>
+  <text class="mono bnd" x="38" y="346">--_005_..._</text>
+  <text class="mono val" x="50" y="361">text/html; name="Rechnung_2211.htm"</text>
+  <text class="mono val" x="50" y="376">Content-Disposition: attachment;</text>
+  <text class="mono val" x="50" y="391">  size=3652  base64</text>
+  <text class="mono bnd" x="38" y="406">--_005_..._--</text>
+  <text class="ui note" x="38" y="430">"--" opens a part, "--" at both ends closes it.</text>
+
+  <!-- middle: the tree -->
+  <rect class="panel" x="340" y="44" width="290" height="400" rx="6"/>
+  <text class="ui col" x="354" y="64">2. THE MIME TREE</text>
+  <rect class="box" x="360" y="80" width="250" height="30" rx="4"/>
+  <text class="ui tag" x="372" y="100">multipart/mixed  (the message)</text>
+  <rect class="box" x="380" y="126" width="230" height="30" rx="4"/>
+  <text class="ui tag" x="392" y="146">multipart/related</text>
+  <rect class="box" x="400" y="172" width="210" height="30" rx="4"/>
+  <text class="ui tag" x="412" y="192">multipart/alternative</text>
+  <rect class="leaf" x="420" y="218" width="190" height="30" rx="4"/>
+  <text class="ui tag" x="432" y="238">text/plain body</text>
+  <rect class="leaf" x="420" y="260" width="190" height="30" rx="4"/>
+  <text class="ui tag" x="432" y="280">text/html body (shown)</text>
+  <rect class="leaf" x="400" y="306" width="210" height="30" rx="4"/>
+  <text class="ui tag" x="412" y="326">image/png  inline logo</text>
+  <rect class="attb" x="380" y="352" width="230" height="30" rx="4"/>
+  <text class="ui tag" x="392" y="372">text/html  attachment</text>
+  <path class="flow" d="M368,110 L368,141 L380,141"/>
+  <path class="flow" d="M388,156 L388,187 L400,187"/>
+  <path class="flow" d="M408,202 L408,233 L420,233 M408,233 L408,275 L420,275"/>
+  <path class="flow" d="M388,187 L388,321 L400,321"/>
+  <path class="flow" d="M368,141 L368,367 L380,367"/>
+  <text class="ui note" x="354" y="408">Depth first: a container, then</text>
+  <text class="ui note" x="354" y="424">everything inside it, then the next.</text>
+
+  <!-- right: emldump -->
+  <rect class="panel" x="646" y="44" width="290" height="400" rx="6"/>
+  <text class="ui col" x="660" y="64">3. EMLDUMP.PY MSG.EML</text>
+  <text class="mono val" x="660" y="100">1: M         multipart/mixed</text>
+  <text class="mono val" x="660" y="146">2: M         multipart/related</text>
+  <text class="mono val" x="660" y="192">3: M         multipart/alternative</text>
+  <text class="mono ok" x="660" y="238">4:       912 text/plain</text>
+  <text class="mono ok" x="660" y="280">5:      2210 text/html</text>
+  <text class="mono ok" x="660" y="326">6:      6604 image/png (image001.png)</text>
+  <text class="mono bad" x="660" y="372">7:      3388 text/html (Rechnung_2211.htm)</text>
+  <path class="flow" d="M612,95 L652,95" marker-end="url(#arr)"/>
+  <path class="flow" d="M612,367 L652,367" marker-end="url(#arr)"/>
+  <text class="ui note" x="660" y="396">M = container, no payload, no length.</text>
+  <text class="ui note" x="660" y="412">Length = DECODED bytes.</text>
+  <text class="ui note" x="660" y="428"><tspan class="bad">-s text/html</tspan> picks part 5, not 7.</text>
+
+  <!-- bottom: decoding -->
+  <rect class="panel" x="24" y="458" width="912" height="122" rx="6"/>
+  <text class="ui col" x="38" y="478">4. WHAT THE TRANSFER ENCODING HIDES, AND WHAT -d GIVES BACK</text>
+  <text class="mono dim" x="38" y="500">quoted-printable in the file:</text>
+  <text class="mono val" x="230" y="500">&lt;a href<tspan class="bnd">=3D</tspan>"https://eur02.safelinks.protection.outlook.com/?url<tspan class="bnd">=3D</tspan>https%3A%2F%2Fpor<tspan class="bnd">=</tspan></text>
+  <text class="mono dim" x="38" y="516">emldump.py -s 5 -d:</text>
+  <text class="mono ok" x="230" y="516">&lt;a href=&quot;https://eur02.safelinks.protection.outlook.com/?url=https%3A%2F%2Fportal...</text>
+  <text class="mono dim" x="38" y="540">base64 in the file:</text>
+  <text class="mono val" x="230" y="540">PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImRlIj4KPGhlYWQ+CjxtZXRhIGNoYXJzZXQ9InV0Zi04...</text>
+  <text class="mono dim" x="38" y="556">emldump.py -s 7 -d:</text>
+  <text class="mono ok" x="230" y="556">&lt;!DOCTYPE html&gt; &lt;html lang="de"&gt; &lt;head&gt; &lt;meta charset="utf-8"&gt; ...</text>
+  <text class="ui note" x="38" y="574">Search and hash the decoded bytes: =3D, soft breaks (= at a line end) and base64 hide every string from grep.</text>
+</svg>

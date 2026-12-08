@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="An ldapsearch command against lab.example with its options labelled, and the output it produces with each part labelled: header, friendly name, dn, a text value, a folded line, a base64 info value decoded, objectGUID with its byte order, a search reference and the result block">
+  <title>Anatomy of an ldapsearch answer from Active Directory</title>
+  <defs>
+    <style>
+      .bg   { fill: #0b0f1e; }
+      .box  { fill: #0a1020; stroke: #334155; stroke-width: 1; }
+      .cmd  { fill: #0a1020; stroke: #22d3ee; stroke-width: 1.2; }
+      .ui   { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .txt  { fill: #cbd5e1; }
+      .dim  { fill: #64748b; }
+      .key  { fill: #7dd3fc; }
+      .amb  { fill: #fbbf24; }
+      .lav  { fill: #c4b5fd; }
+      .grn  { fill: #86efac; }
+      .red  { fill: #fca5a5; }
+      .lab  { fill: #e2e8f0; font-size: 11.5px; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 10.5px; }
+      .ln   { stroke: #475569; stroke-width: 1; fill: none; }
+      .hl   { fill: #fbbf24; fill-opacity: .08; stroke: #fbbf24; stroke-width: .8; stroke-dasharray: 3 2; }
+      .hlv  { fill: #c4b5fd; fill-opacity: .08; stroke: #c4b5fd; stroke-width: .8; stroke-dasharray: 3 2; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="600"/>
+  <text class="ui head" x="24" y="30">LDAPSEARCH AGAINST ACTIVE DIRECTORY, LINE BY LINE (LAB.EXAMPLE)</text>
+
+  <!-- the command -->
+  <rect class="cmd" x="24" y="44" width="912" height="58" rx="6"/>
+  <text class="mono" x="38" y="66"><tspan class="dim">$ </tspan><tspan class="txt">ldapsearch </tspan><tspan class="key">-x</tspan><tspan class="txt"> </tspan><tspan class="key">-H</tspan><tspan class="txt"> ldap://dc-lab1.lab.example </tspan><tspan class="key">-D</tspan><tspan class="txt"> k.wolf@lab.example </tspan><tspan class="key">-y</tspan><tspan class="txt"> ~/.pw </tspan><tspan class="key">-b</tspan><tspan class="txt"> 'DC=lab,DC=example' </tspan><tspan class="key">-s</tspan><tspan class="txt"> sub</tspan></text>
+  <text class="mono" x="38" y="86"><tspan class="txt">           </tspan><tspan class="amb">'(sAMAccountName=k.wolf)'</tspan><tspan class="txt"> </tspan><tspan class="grn">description info objectGUID</tspan></text>
+  <text class="ui note" x="600" y="86">-x simple bind · -y whole file is the password</text>
+
+  <!-- the output -->
+  <rect class="box" x="24" y="116" width="560" height="468" rx="6"/>
+  <text class="mono dim" x="38" y="138"># extended LDIF</text>
+  <text class="mono dim" x="38" y="154">#</text>
+  <text class="mono dim" x="38" y="170"># LDAPv3</text>
+  <text class="mono dim" x="38" y="186"># base &lt;DC=lab,DC=example&gt; with scope subtree</text>
+  <text class="mono dim" x="38" y="202"># filter: (sAMAccountName=k.wolf)</text>
+  <text class="mono dim" x="38" y="218"># requesting: description info objectGUID</text>
+  <text class="mono dim" x="38" y="234">#</text>
+
+  <text class="mono dim" x="38" y="258"># Kai Wolf, Sales, lab.example</text>
+  <text class="mono" x="38" y="274"><tspan class="key">dn:</tspan><tspan class="txt"> CN=Kai Wolf,OU=Sales,DC=lab,DC=example</tspan></text>
+  <rect class="hl" x="32" y="282" width="546" height="34" rx="3"/>
+  <text class="mono" x="38" y="295"><tspan class="key">description:</tspan><tspan class="txt"> Key account manager, Basel and Bern regions, works Mon to Thu fro</tspan></text>
+  <text class="mono" x="38" y="311"><tspan class="amb"> </tspan><tspan class="txt">m home on Fridays</tspan></text>
+  <rect class="hlv" x="32" y="320" width="546" height="20" rx="3"/>
+  <text class="mono" x="38" y="334"><tspan class="key">info</tspan><tspan class="lav">::</tspan><tspan class="txt"> QmVyZWljaDogTcO8bmNoZW5zdGVpbg==</tspan></text>
+  <rect class="hlv" x="32" y="344" width="546" height="20" rx="3"/>
+  <text class="mono" x="38" y="358"><tspan class="key">objectGUID</tspan><tspan class="lav">::</tspan><tspan class="txt"> HiqcTz17j06abB0uP0pbbA==</tspan></text>
+
+  <text class="mono dim" x="38" y="388"># search reference</text>
+  <text class="mono" x="38" y="404"><tspan class="key">ref:</tspan><tspan class="dim"> ldap://ForestDnsZones.lab.example/DC=ForestD...</tspan></text>
+
+  <text class="mono dim" x="38" y="430"># search result</text>
+  <text class="mono txt" x="38" y="446">search: 2</text>
+  <text class="mono" x="38" y="462"><tspan class="txt">result: </tspan><tspan class="grn">0 Success</tspan></text>
+  <text class="mono dim" x="38" y="486"># numResponses: 3</text>
+  <text class="mono dim" x="38" y="502"># numEntries: 1</text>
+  <text class="mono dim" x="38" y="518"># numReferences: 1</text>
+  <text class="ui note" x="38" y="552">-LLL removes the header, the # lines and the result block;</text>
+  <text class="ui note" x="38" y="568">references then print as "# refldap://..." comment lines.</text>
+
+  <!-- the labels -->
+  <path class="ln" d="M584 186 H612"/>
+  <text class="ui lab" x="618" y="176">1  Header: check base, scope, filter</text>
+  <text class="ui note" x="618" y="192">(default) appears when BASE came from ldaprc</text>
+
+  <path class="ln" d="M584 266 H612"/>
+  <text class="ui lab" x="618" y="256">2  Friendly name, then the real dn</text>
+  <text class="ui note" x="618" y="272">the # line is a comment, never data</text>
+
+  <path class="ln" d="M584 300 H612"/>
+  <text class="ui lab amb" x="618" y="296">3  Folded at 78 columns</text>
+  <text class="ui note" x="618" y="312">a leading space continues the value: "f" + "rom"</text>
+
+  <path class="ln" d="M584 330 H612"/>
+  <text class="ui lab lav" x="618" y="332">4  Two colons: base64</text>
+  <text class="ui note" x="618" y="348">base64 -d gives "Bereich: Münchenstein";</text>
+  <text class="ui note" x="618" y="362">the ü forced the encoding, so grep sees nothing</text>
+
+  <path class="ln" d="M584 354 H600 V392 H612"/>
+  <text class="ui lab lav" x="618" y="390">5  objectGUID: 16 bytes</text>
+  <text class="mono" x="618" y="408"><tspan class="lav">1e 2a 9c 4f</tspan><tspan class="dim"> | </tspan><tspan class="lav">3d 7b</tspan><tspan class="dim"> | </tspan><tspan class="lav">8f 4e</tspan><tspan class="dim"> | </tspan><tspan class="txt">9a 6c 1d 2e ...</tspan></text>
+  <text class="mono" x="618" y="426"><tspan class="txt">4f9c2a1e-7b3d-4e8f-9a6c-1d2e3f4a5b6c</tspan></text>
+  <text class="ui note" x="618" y="444">first three groups reversed, the rest as written</text>
+
+  <path class="ln" d="M584 398 H600 V476 H612"/>
+  <text class="ui lab" x="618" y="474">6  A reference is not an entry</text>
+  <text class="ui note" x="618" y="490">AD points at its DNS and configuration partitions</text>
+
+  <path class="ln" d="M584 458 H596 V530 H612"/>
+  <text class="ui lab grn" x="618" y="528">7  Result: 0 Success, exit status 0</text>
+  <text class="ui note" x="618" y="544">1 + 000004DC: not bound · 32 + 0000208D: no such base</text>
+  <text class="ui note" x="618" y="560">49 + data 52e: wrong password · -7: bad filter</text>
+</svg>

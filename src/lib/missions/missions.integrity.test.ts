@@ -14,6 +14,7 @@ const { sanitizeMission } = await import("./sanitize");
 const { solutionFor } = await import("./solution");
 const { runMissionQuery, cellKey } = await import("./kqlCompare");
 const { getDataset } = await import("./datasets");
+const { getMachine } = await import("./machines");
 import type { MissionTask } from "./types";
 
 const missions: { roomId: string; task: MissionTask }[] = ROOMS.flatMap(r =>
@@ -78,6 +79,12 @@ describe("practical missions", () => {
         const realDomains = [...new Set(domains.filter(d => !allowedDomain(d)))];
         expect({ realIps, realDomains }).toEqual({ realIps: [], realDomains: [] });
       });
+
+      if (task.machine) {
+        it("its analysis workstation image exists", () => {
+          expect(getMachine(task.machine!)).not.toBeNull();
+        });
+      }
 
       it("no em dashes", () => {
         const ds = task.dataset ? getDataset(task.dataset) : null;

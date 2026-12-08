@@ -3661,6 +3661,7 @@
         "Zeek NSM"
       ],
       "exactFields": [
+        "ip_proto",
         "certificate.not_valid_after",
         "certificate.not_valid_before",
         "certificate.serial",

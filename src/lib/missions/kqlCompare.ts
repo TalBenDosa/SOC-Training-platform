@@ -124,6 +124,8 @@ function compareOnce(spec: KqlAnswerSpec, learner: { columns: KqlColumn[]; rows:
     for (const c of learner.columns) {
       const got = new Set(flatKeys(learner.rows, c.name, tol).filter(v => v !== "∅"));
       if (sameSet([...got], [...want])) return { pass: true };
+      // Detection Forge: every reference value, plus at most `fpBudget` others.
+      if (spec.fpBudget !== undefined && [...want].every(v => got.has(v)) && got.size - want.size <= spec.fpBudget) return { pass: true };
       const overlap = [...got].filter(v => want.has(v)).length;
       if (!best || overlap > best.overlap || (overlap === best.overlap && Math.abs(got.size - want.size) < Math.abs(best.size - want.size))) {
         best = {
@@ -206,7 +208,9 @@ export function gradeKql(spec: KqlAnswerSpec, query: string, visible: MissionDat
       pass: false, overfit: true, learnerRows: mine.rows.length,
       feedback: [
         ...(trap ? [trap.say] : []),
-        "Right on this copy of the data, wrong on the second copy the check also uses. There, the same attack reaches other people, hosts or amounts. Keep the values the case hands you (the address, the laptop, the click time) and drop any filter that names the answer itself, such as the account, host or address the question asks you to find.",
+        spec.fpBudget !== undefined
+          ? "Right on today's data, wrong on the hidden day: the check also runs your query on a second day of sign-ins with other sources and other noise. There it either missed an attack source or raised more false positives than the budget allows. A threshold or a value fitted to what you can see is the usual cause."
+          : "Right on this copy of the data, wrong on the second copy the check also uses. There, the same attack reaches other people, hosts or amounts. Keep the values the case hands you (the address, the laptop, the click time) and drop any filter that names the answer itself, such as the account, host or address the question asks you to find.",
       ],
     };
   }
@@ -235,7 +239,10 @@ export function gradeKql(spec: KqlAnswerSpec, query: string, visible: MissionDat
     } else {
       feedback.push(`Your result holds ${f.learnerRows} distinct value${s(f.learnerRows)} where the answer has ${f.expectedRows}.`);
     }
-    if (f.extras.length) feedback.push(`These should not be in it: ${f.extras.join(", ")}. Look at what makes them different from the rest.`);
+    if (spec.fpBudget !== undefined) {
+      feedback.push(`The false-positive budget allows ${spec.fpBudget} value${s(spec.fpBudget)} beyond the attack, and every attack value must be there.`);
+      if (f.extras.length) feedback.push(`Among your values, these are not the attack: ${f.extras.join(", ")}. Read their rows: what makes them look like it, and what does not?`);
+    } else if (f.extras.length) feedback.push(`These should not be in it: ${f.extras.join(", ")}. Look at what makes them different from the rest.`);
   } else {
     const f = onVisible as Extract<Compare, { pass: false }>;
     if (f.learnerRows !== f.expectedRows) feedback.push(`Your result has ${f.learnerRows} row${f.learnerRows === 1 ? "" : "s"}; the answer has ${f.expectedRows}.`);

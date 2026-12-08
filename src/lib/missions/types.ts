@@ -108,6 +108,11 @@ export interface KqlAnswerSpec {
   distinct?: boolean;
   /** Absolute tolerance for numeric cells. */
   tolerance?: number;
+  /**
+   * "values" mode only (Detection Forge): the learner's values must hold EVERY reference value and
+   * may hold at most this many others, on each dataset. State the budget in the step's prompt.
+   */
+  fpBudget?: number;
   /** Coaching on recognisable mistakes, checked in order on a wrong answer. */
   traps?: { ifQuery?: string; ifRowsMoreThan?: number; ifRowsFewerThan?: number; ifEmpty?: boolean; say: string }[];
 }
@@ -179,6 +184,11 @@ export interface RuleStep {
   prompt: string;
   language: "yara" | "sigma";
   starter: string;
+  /**
+   * Detection Forge: the most clean files or events the rule may match, visible and hidden together.
+   * Every malicious one must still match. Shipped (the bench shows it). Absent means 0.
+   */
+  fpBudget?: number;
   /** SERVER-ONLY. Extra files/events that punish over-fitting (more builds, more goodware). */
   hidden: { samples?: MissionSample[]; events?: MissionEvent[] };
 }
@@ -269,6 +279,11 @@ export type StepWithXp = MissionStep & {
   hint: string;
   /** H2: where to look. Shipped; shown on request after H1. Using it lowers this step's XP to 60%. */
   where: string;
+  /**
+   * Shipped. Starter commands for the mission's analysis workstation (MissionTask.machine), shown as
+   * chips that type the command into the prompt; the learner still presses Enter. Ways in, never answers.
+   */
+  try?: string[];
   /** SERVER-ONLY. The worked answer, released after 3 wrong checks of this step (or once it passes). */
   worked: string;
   /** SERVER-ONLY. What this step taught, shown once it passes or the worked answer is out. */
@@ -302,6 +317,13 @@ export interface MissionTask {
    * what the learner did to an incident in one mission is still there in the next.
    */
   console?: string;
+  /**
+   * Id of the room's analysis workstation image in src/lib/missions/machines: evidence files the
+   * simulated Linux shell (src/lib/machine) runs over in the browser. Fetched once from
+   * /api/missions/machines/<id> when the bench first opens; a fields step shows the terminal beside
+   * its form. One per room, so the shell (cwd, history, /tmp) carries on from mission to mission.
+   */
+  machine?: string;
   artifacts?: MissionArtifact[];
   samples?: MissionSample[];
   events?: MissionEvent[];

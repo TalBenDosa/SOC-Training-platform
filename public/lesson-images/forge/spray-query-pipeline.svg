@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-label="The shape of a KQL spray detection read as a pipeline with row counts at each stage on an example tenant: 2,410 sign-in rows, summarized into 61 source addresses with two distinct counts each, 5 addresses above the breadth threshold, and 2 left after the success condition. The conditions themselves are left as placeholders. Notes explain dcountif, why the ratio is not zero, and how the result is checked against a hidden day and a false-positive budget.">
+  <title>The spray query as a pipeline: rows, sources, breadth, ratio</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .stage { fill: #0f172a; stroke: #22d3ee; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+      .key { fill: #7dd3fc; }
+      .val { fill: #e2e8f0; }
+      .count { fill: #fbbf24; font-weight: 700; font-size: 13px; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .flow { stroke: #22d3ee; stroke-width: 1.3; fill: none; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="940" height="500"/>
+  <text class="ui head" x="24" y="30">THE SPRAY DETECTION, STAGE BY STAGE (EXAMPLE TENANT, NOT THE CASE)</text>
+
+  <rect class="stage" x="24" y="50" width="560" height="44" rx="6"/>
+  <text class="mono" x="38" y="77"><tspan class="key">SigninLogs</tspan></text>
+  <text class="ui count" x="600" y="77">2,410 rows</text>
+  <path class="flow" d="M 300 94 L 300 112" marker-end="url(#arr)"/>
+
+  <rect class="stage" x="24" y="114" width="560" height="78" rx="6"/>
+  <text class="mono" x="38" y="136"><tspan class="key">| summarize </tspan><tspan class="val">Targeted = dcountif(UserPrincipalName,</tspan></text>
+  <text class="mono" x="38" y="154"><tspan class="val">              &lt;the attempt was a failed guess&gt;),</tspan></text>
+  <text class="mono" x="38" y="172"><tspan class="val">            GotIn = dcountif(UserPrincipalName, ResultType == "0") </tspan><tspan class="key">by </tspan><tspan class="val">IPAddress</tspan></text>
+  <text class="ui count" x="600" y="158">61 addresses</text>
+  <path class="flow" d="M 300 192 L 300 210" marker-end="url(#arr)"/>
+
+  <rect class="stage" x="24" y="212" width="560" height="44" rx="6"/>
+  <text class="mono" x="38" y="239"><tspan class="key">| where </tspan><tspan class="val">Targeted &gt;= &lt;breadth from the use case&gt;</tspan></text>
+  <text class="ui count" x="600" y="239">5 addresses</text>
+  <path class="flow" d="M 300 256 L 300 274" marker-end="url(#arr)"/>
+
+  <rect class="stage" x="24" y="276" width="560" height="44" rx="6"/>
+  <text class="mono" x="38" y="303"><tspan class="key">| where </tspan><tspan class="val">&lt;few of the targeted accounts got in&gt;</tspan></text>
+  <text class="ui count" x="600" y="303">2 addresses</text>
+
+  <text class="ui note" x="720" y="77">every interactive sign-in of the day</text>
+  <text class="ui note" x="720" y="150">two distinct counts per source,</text>
+  <text class="ui note" x="720" y="166">in one pass over the table</text>
+  <text class="ui note" x="720" y="239">breadth: offices, VPN, sprays</text>
+  <text class="ui note" x="720" y="303">ratio: only the sprays are left</text>
+
+  <rect class="panel" x="24" y="340" width="892" height="140" rx="6"/>
+  <text class="ui col" x="38" y="360">WHY EACH CHOICE</text>
+  <text class="ui note" x="38" y="382">dcountif counts distinct accounts that meet a condition: one guess per account and fifty retries by one phone both count once.</text>
+  <text class="ui note" x="38" y="402">GotIn is compared with Targeted, never required to be 0: a spray that guesses one password right leaves a success behind.</text>
+  <text class="ui note" x="38" y="422">The thresholds come from the use case, not from the sources you can see: a hidden day with slower sprays checks them.</text>
+  <text class="ui note" x="38" y="442">The forge passes the query when its address column holds every spray source and no more than the stated budget of others,</text>
+  <text class="ui note" x="38" y="458">on the visible day and on the hidden one.</text>
+</svg>

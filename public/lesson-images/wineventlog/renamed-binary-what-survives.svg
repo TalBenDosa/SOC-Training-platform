@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 580" role="img" aria-label="Two Sysmon process-creation cards for host WS-17: NorthBeam's agent in Program Files and the same file renamed and moved to ProgramData. Changed fields are marked amber, unchanged fields green, and a strip below shows which Sysmon events each copy produces under a config that logs module loads and connections only under C:\Users">
+  <title>What a rename and a move change, and what the sensor still sees</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .card  { fill: #0a1020; stroke: #22d3ee; stroke-width: 1.2; }
+      .card2 { fill: #0a1020; stroke: #fbbf24; stroke-width: 1.2; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name  { fill: #e2e8f0; font-size: 12px; font-weight: 700; }
+      .key   { fill: #7dd3fc; }
+      .val   { fill: #cbd5e1; }
+      .chg   { fill: #fbbf24; }
+      .same  { fill: #34d399; }
+      .dim   { fill: #475569; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .link  { stroke: #34d399; stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+      .ev    { fill: #0a1020; stroke: #34d399; stroke-width: 1.1; }
+      .evoff { fill: #0b0f1e; stroke: #334155; stroke-width: 1; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="580"/>
+  <text class="ui head" x="24" y="30">ONE PROGRAM, TWO NAMES, ON WS-17 (SYSMON EVENT 1)</text>
+
+  <!-- left card -->
+  <rect class="card" x="24" y="50" width="420" height="250" rx="6"/>
+  <text class="ui name" x="38" y="74">Installed copy</text>
+  <text class="mono" x="38" y="98"><tspan class="key">Image            </tspan><tspan class="val">C:\Program Files\NorthBeam\nbsupport.exe</tspan></text>
+  <text class="mono" x="38" y="118"><tspan class="key">CommandLine      </tspan><tspan class="val">"...\nbsupport.exe" --service</tspan></text>
+  <text class="mono" x="38" y="138"><tspan class="key">CurrentDirectory </tspan><tspan class="val">C:\Windows\system32\</tspan></text>
+  <text class="mono" x="38" y="168"><tspan class="key">OriginalFileName </tspan><tspan class="val">nbsupport.exe</tspan></text>
+  <text class="mono" x="38" y="188"><tspan class="key">Description      </tspan><tspan class="val">NorthBeam Support Agent</tspan></text>
+  <text class="mono" x="38" y="208"><tspan class="key">Company          </tspan><tspan class="val">NorthBeam Software</tspan></text>
+  <text class="mono" x="38" y="228"><tspan class="key">FileVersion      </tspan><tspan class="val">5.2.0.311</tspan></text>
+  <text class="mono" x="38" y="248"><tspan class="key">Hashes           </tspan><tspan class="val">...SHA256=4E1C...A90B...</tspan></text>
+  <text class="mono" x="38" y="276"><tspan class="key">ParentImage      </tspan><tspan class="val">C:\Windows\System32\services.exe</tspan></text>
+
+  <!-- right card -->
+  <rect class="card2" x="516" y="50" width="420" height="250" rx="6"/>
+  <text class="ui name" x="530" y="74">Renamed and moved copy</text>
+  <text class="mono" x="530" y="98"><tspan class="key">Image            </tspan><tspan class="chg">C:\ProgramData\SystemHost\svcmgr.exe</tspan></text>
+  <text class="mono" x="530" y="118"><tspan class="key">CommandLine      </tspan><tspan class="chg">"...\svcmgr.exe" --service</tspan></text>
+  <text class="mono" x="530" y="138"><tspan class="key">CurrentDirectory </tspan><tspan class="val">C:\Windows\system32\</tspan></text>
+  <text class="mono" x="530" y="168"><tspan class="key">OriginalFileName </tspan><tspan class="same">nbsupport.exe</tspan></text>
+  <text class="mono" x="530" y="188"><tspan class="key">Description      </tspan><tspan class="same">NorthBeam Support Agent</tspan></text>
+  <text class="mono" x="530" y="208"><tspan class="key">Company          </tspan><tspan class="same">NorthBeam Software</tspan></text>
+  <text class="mono" x="530" y="228"><tspan class="key">FileVersion      </tspan><tspan class="same">5.2.0.311</tspan></text>
+  <text class="mono" x="530" y="248"><tspan class="key">Hashes           </tspan><tspan class="same">...SHA256=4E1C...A90B...</tspan></text>
+  <text class="mono" x="530" y="276"><tspan class="key">ParentImage      </tspan><tspan class="chg">C:\Windows\explorer.exe</tspan></text>
+
+  <!-- links for unchanged fields -->
+  <path class="link" d="M444,165 L516,165"/>
+  <path class="link" d="M444,185 L516,185"/>
+  <path class="link" d="M444,205 L516,205"/>
+  <path class="link" d="M444,225 L516,225"/>
+  <path class="link" d="M444,245 L516,245"/>
+  <text class="ui note" x="452" y="152">same</text>
+
+  <text class="ui note" x="24" y="324"><tspan class="chg">Amber</tspan>: changed by the rename and the move. <tspan class="same">Green</tspan>: compiled into the file or computed from its bytes, unchanged.</text>
+
+  <!-- event strip -->
+  <text class="ui head" x="24" y="366">WHAT SYSMON WRITES FOR EACH COPY</text>
+  <text class="ui note" x="24" y="386">Config: ImageLoad and NetworkConnect onmatch="include", Image begin with C:\Users\  (a user-profile copy of the same program, for comparison)</text>
+
+  <text class="ui name" x="24" y="424">Copy under C:\Users\kim\...</text>
+  <rect class="ev" x="270" y="406" width="140" height="28" rx="4"/><text class="mono same" x="280" y="424">1  process create</text>
+  <rect class="ev" x="420" y="406" width="140" height="28" rx="4"/><text class="mono same" x="430" y="424">7  image loaded</text>
+  <rect class="ev" x="570" y="406" width="140" height="28" rx="4"/><text class="mono same" x="580" y="424">3  network conn.</text>
+  <rect class="ev" x="720" y="406" width="140" height="28" rx="4"/><text class="mono same" x="730" y="424">22 DNS query</text>
+
+  <text class="ui name" x="24" y="474">Copy in C:\ProgramData\...</text>
+  <rect class="ev" x="270" y="456" width="140" height="28" rx="4"/><text class="mono same" x="280" y="474">1  process create</text>
+  <rect class="evoff" x="420" y="456" width="140" height="28" rx="4"/><text class="mono dim" x="430" y="474">7  not logged</text>
+  <rect class="evoff" x="570" y="456" width="140" height="28" rx="4"/><text class="mono dim" x="580" y="474">3  not logged</text>
+  <rect class="ev" x="720" y="456" width="140" height="28" rx="4"/><text class="mono same" x="730" y="474">22 DNS query</text>
+
+  <text class="ui note" x="24" y="520">The program still loads its DLLs and still connects. The sensor was told not to look outside C:\Users,</text>
+  <text class="ui note" x="24" y="538">so any rule on events 7 or 3 has nothing to match. Ask "not done, or not logged?" before you write "did not".</text>
+</svg>

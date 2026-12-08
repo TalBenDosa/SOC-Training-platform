@@ -9,6 +9,7 @@
  * No timers, no lives.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { CheckCircle2, ChevronRight, Lightbulb, MapPin, BookOpenCheck, Lock, CircleDot, Send, Briefcase } from "lucide-react";
 import { ApiError, userMessageFor } from "@/lib/http/apiError";
 import type { SanitizedMissionTask, SanitizedStep } from "@/lib/missions/sanitize";
@@ -26,6 +27,12 @@ import { ConsoleBench } from "./ConsoleBench";
 import { useMissionConsole } from "./useMissionConsole";
 import { KIND_LABEL, captureMission } from "./caseFile";
 import { loadCaseMission, saveCaseMission } from "./caseFileStore";
+
+// The analysis workstation (a shell over an evidence image) loads only in missions that have one.
+const MachineBench = dynamic(() => import("./MachineBench").then(m => m.MachineBench), {
+  ssr: false,
+  loading: () => <p className="rounded-xl border border-border bg-bg-panel/40 p-4 text-sm text-slate-400">Loading the analysis workstation...</p>,
+});
 
 type Submit = (roomId: string, taskId: string, body: unknown) => Promise<{ correct: boolean; xpEarned: number; reveal: Record<string, unknown> }>;
 
@@ -206,7 +213,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
   const slotVerdicts = Array.isArray(reveal.slots) ? reveal.slots as { id: string; ok: boolean; missing: string[]; flagged: string[]; tooLong: boolean; words: number }[] : undefined;
   const pickVerdicts = Array.isArray(reveal.picks) ? reveal.picks as { value: string; ok: boolean; good: number; bad: number; inSample: boolean }[] : undefined;
   const iocVerdict = reveal.iocs as { found: number; total: number; missing: string[]; flagged: { value: string; say: string }[] } | undefined;
-  const ruleVerdict = reveal.rule as { visibleWrong: string[]; hiddenMissed: { name: string; note?: string }[]; hiddenFalse: { name: string; note?: string }[]; hiddenTotal: number; unit?: "event"; fieldWarnings?: string[] } | undefined;
+  const ruleVerdict = reveal.rule as { visibleWrong: string[]; hiddenMissed: { name: string; note?: string }[]; hiddenFalse: { name: string; note?: string }[]; hiddenTotal: number; falseHits?: number; budget?: number; unit?: "event"; fieldWarnings?: string[] } | undefined;
   const unitBad = ruleVerdict?.unit === "event" ? "malicious event" : "malicious file";
   const unitGood = ruleVerdict?.unit === "event" ? "benign event" : "clean file";
   const ready = (() => {
@@ -278,6 +285,9 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                       {ruleVerdict.fieldWarnings?.map((w, i) => <li key={`fw${i}`} className="text-neon-amber">{w}</li>)}
                       {ruleVerdict.hiddenMissed.map(h => <li key={h.name}>Missed a hidden {unitBad}{h.note ? `: ${h.note}` : ""}.</li>)}
                       {ruleVerdict.hiddenFalse.map(h => <li key={h.name}>Matched a hidden {unitGood}{h.note ? `: ${h.note}` : ""}.</li>)}
+                      {step.kind === "rule" && step.fpBudget !== undefined && typeof ruleVerdict.falseHits === "number" && ruleVerdict.falseHits > (ruleVerdict.budget ?? 0) && (
+                        <li>{ruleVerdict.falseHits} false hits in all, visible and hidden; the budget is {ruleVerdict.budget}.</li>
+                      )}
                     </ul>
                   )}
                 </div>
@@ -378,6 +388,10 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
                   ? <p className="text-sm text-neon-amber">{dataset.error} <button type="button" className="underline" onClick={dataset.retry}>Try again</button></p>
                   : <p className="text-sm text-slate-400">Loading the case data...</p>
             )}
+            {step.kind === "fields" && task.machine && (
+              // The facts come from the evidence: the workstation sits above the form, one shell session per room.
+              <MachineBench machineId={task.machine} suggestions={step.try} />
+            )}
             {step.kind === "fields" && (
               <FieldsBench fields={step.fields} values={st.draft.values ?? {}} onChange={v => setDraft({ values: v })} verdicts={fieldVerdicts} disabled={busy || !canCheck} />
             )}
@@ -399,7 +413,7 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
               <StringsBench view={step.view} totals={step.totals} picks={st.draft.picks ?? []} onPicks={p => setDraft({ picks: p })} verdicts={pickVerdicts} disabled={busy || !canCheck} />
             )}
             {step.kind === "rule" && (
-              <RuleBench key={step.id} language={step.language} source={st.draft.source ?? ""} onSource={s => setDraft({ source: s })} samples={task.samples} events={task.events} hiddenCount={step.hiddenCount} disabled={busy} />
+              <RuleBench key={step.id} language={step.language} source={st.draft.source ?? ""} onSource={s => setDraft({ source: s })} samples={task.samples} events={task.events} hiddenCount={step.hiddenCount} fpBudget={step.fpBudget} disabled={busy} />
             )}
             {step.kind === "console" && (
               <ConsoleBench key={step.id} step={step} stepNo={active + 1} handle={consoleH} values={st.draft.values ?? {}} onValues={v => setDraft({ values: v })}
@@ -407,6 +421,12 @@ export function MissionPlayer({ roomId, task, onComplete, isCompleted, onRecord,
             )}
             {step.kind === "report" && (
               <ReportBench slots={step.slots} values={st.draft.slots ?? {}} onChange={v => setDraft({ slots: v })} verdicts={slotVerdicts} disabled={busy || !canCheck} />
+            )}
+            {step.kind === "report" && task.machine && (
+              <details className="rounded-lg border border-border bg-bg-panel/40 p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-slate-200">Open the analysis workstation to check a fact (not graded)</summary>
+                <div className="mt-3"><MachineBench machineId={task.machine} suggestions={step.try} /></div>
+              </details>
             )}
 
             {controls}

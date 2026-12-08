@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="How windows.malfind selects a memory region and the four triage checks that decide whether a hit is injected code or a known false positive">
+  <title>From a malfind hit to a verdict</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .gate  { fill: #0d1528; stroke: #7dd3fc; stroke-width: 1.3; }
+      .check { fill: #10182c; stroke: #a5b4fc; stroke-width: 1.2; }
+      .fp    { fill: #0c1f1a; stroke: #34d399; stroke-width: 1.5; }
+      .inj   { fill: #2a0f16; stroke: #f87171; stroke-width: 1.6; }
+      .skip  { fill: #141a2a; stroke: #475569; stroke-width: 1; stroke-dasharray: 4 4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name  { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .val   { fill: #e2e8f0; }
+      .dim   { fill: #94a3b8; }
+      .ok    { fill: #86efac; font-weight: 700; }
+      .no    { fill: #fca5a5; font-weight: 700; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .flow  { stroke: #4b6a9b; stroke-width: 1.5; fill: none; }
+      .out   { stroke: #475569; stroke-width: 1.2; fill: none; stroke-dasharray: 4 4; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="600"/>
+  <text class="ui head" x="24" y="32">FROM A MALFIND HIT TO A VERDICT</text>
+
+  <!-- the three gates -->
+  <rect class="panel" x="24" y="48" width="912" height="150" rx="6"/>
+  <text class="ui col" x="40" y="70">WHAT MALFIND TESTS, FOR EVERY VAD OF EVERY PROCESS</text>
+
+  <rect class="gate" x="40" y="84" width="260" height="70" rx="4"/>
+  <text class="ui name" x="54" y="106">1  Execute and write?</text>
+  <text class="mono dim" x="54" y="126">VAD protection, as created:</text>
+  <text class="mono val" x="54" y="142">PAGE_EXECUTE_READWRITE</text>
+  <path class="flow" d="M300 119 L340 119"/>
+
+  <rect class="gate" x="340" y="84" width="270" height="70" rx="4"/>
+  <text class="ui name" x="354" y="106">2  Private, or odd mapping?</text>
+  <text class="mono dim" x="354" y="126">Tag VadS, PrivateMemory 1</text>
+  <text class="mono dim" x="354" y="142">or mapped, not EXECUTE_WRITECOPY</text>
+  <path class="flow" d="M610 119 L650 119"/>
+
+  <rect class="gate" x="650" y="84" width="270" height="70" rx="4"/>
+  <text class="ui name" x="664" y="106">3  Anything in it?</text>
+  <text class="mono dim" x="664" y="126">all-zero regions are skipped</text>
+  <text class="mono val" x="664" y="142">print 64 bytes + disassembly</text>
+
+  <rect class="skip" x="40" y="164" width="880" height="24" rx="3"/>
+  <text class="ui note" x="52" y="180">Missed by design: memory allocated RW and changed to RX later, wiped headers, paged-out pages, code in a mapped section with normal protection.</text>
+
+  <path class="flow" d="M480 198 L480 222"/>
+
+  <!-- the four questions -->
+  <rect class="panel" x="24" y="222" width="912" height="232" rx="6"/>
+  <text class="ui col" x="40" y="244">THE TRIAGE BENCH: FOUR QUESTIONS FOR EVERY HIT</text>
+
+  <rect class="check" x="40" y="258" width="210" height="182" rx="4"/>
+  <text class="ui name" x="52" y="280">What are the bytes?</text>
+  <text class="mono val" x="52" y="302">4d 5a ... "MZ"</text>
+  <text class="mono dim" x="52" y="318">  a whole PE image</text>
+  <text class="mono val" x="52" y="342">mov rax, gs:[0x60]</text>
+  <text class="mono dim" x="52" y="358">  shellcode finding the PEB</text>
+  <text class="mono val" x="52" y="382">movabs r10 / jmp rax</text>
+  <text class="mono dim" x="52" y="398">  JIT call stubs</text>
+  <text class="mono val" x="52" y="422">push rbp / sub rsp</text>
+  <text class="mono dim" x="52" y="436">  an ordinary method</text>
+
+  <rect class="check" x="264" y="258" width="210" height="182" rx="4"/>
+  <text class="ui name" x="276" y="280">Does it make code?</text>
+  <text class="mono dim" x="276" y="302">dlllist --pid N</text>
+  <text class="mono val" x="276" y="326">clr.dll, clrjit.dll</text>
+  <text class="mono dim" x="276" y="342">  .NET</text>
+  <text class="mono val" x="276" y="366">--type=renderer</text>
+  <text class="mono dim" x="276" y="382">  a browser engine</text>
+  <text class="mono val" x="276" y="406">jvm.dll</text>
+  <text class="mono dim" x="276" y="422">  Java</text>
+
+  <rect class="check" x="488" y="258" width="210" height="182" rx="4"/>
+  <text class="ui name" x="500" y="280">Does the process fit?</text>
+  <text class="mono dim" x="500" y="302">pstree: path, parent</text>
+  <text class="mono dim" x="500" y="322">cmdline: arguments</text>
+  <text class="mono dim" x="500" y="342">getsids: whose token</text>
+  <text class="mono dim" x="500" y="362">svcscan: a real service?</text>
+  <text class="ui note" x="500" y="392">A signed updater under</text>
+  <text class="ui note" x="500" y="408">services.exe is not a svchost</text>
+  <text class="ui note" x="500" y="424">started by Word.</text>
+
+  <rect class="check" x="712" y="258" width="208" height="182" rx="4"/>
+  <text class="ui name" x="724" y="280">Is it a module?</text>
+  <text class="mono dim" x="724" y="302">compare Start VPN with</text>
+  <text class="mono dim" x="724" y="318">dlllist Base + Size</text>
+  <text class="ui note" x="724" y="350">Covered: the loader</text>
+  <text class="ui note" x="724" y="366">put it there.</text>
+  <text class="ui note" x="724" y="396">Not covered: nothing</text>
+  <text class="ui note" x="724" y="412">Windows loaded explains</text>
+  <text class="ui note" x="724" y="428">this code.</text>
+
+  <path class="flow" d="M300 454 L300 478"/>
+  <path class="flow" d="M660 454 L660 478"/>
+
+  <!-- outcomes -->
+  <rect class="fp" x="40" y="478" width="420" height="104" rx="5"/>
+  <text class="ui ok" x="56" y="502">KNOWN FALSE POSITIVE</text>
+  <text class="ui val" x="56" y="526" font-size="12">JIT code or stubs, the runtime loaded, the process fits.</text>
+  <text class="ui val" x="56" y="546" font-size="12">Record it in the case with the evidence that clears it,</text>
+  <text class="ui val" x="56" y="566" font-size="12">so the next analyst does not chase it.</text>
+
+  <rect class="inj" x="500" y="478" width="420" height="104" rx="5"/>
+  <text class="ui no" x="516" y="502">INJECTED CODE</text>
+  <text class="ui val" x="516" y="526" font-size="12">A PE or shellcode in private RWX memory, no module,</text>
+  <text class="ui val" x="516" y="546" font-size="12">a process that breaks its own rules. Prove it, then follow</text>
+  <text class="ui val" x="516" y="566" font-size="12">it: netscan, filescan, the registry.</text>
+</svg>

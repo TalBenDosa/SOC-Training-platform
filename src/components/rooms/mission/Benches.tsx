@@ -148,8 +148,10 @@ export function StringsBench({ view, totals, picks, onPicks, verdicts, disabled 
 
 type RunRow = { name: string; label: "bad" | "good"; matched: boolean; detail: string; note?: string };
 
-export function RuleBench({ language, source, onSource, samples, events, hiddenCount, disabled }: {
+export function RuleBench({ language, source, onSource, samples, events, hiddenCount, fpBudget, disabled }: {
   language: "yara" | "sigma";
+  /** Detection Forge: the most clean items the rule may match, visible and hidden together. */
+  fpBudget?: number;
   source: string;
   onSource: (s: string) => void;
   samples?: MissionSample[];
@@ -235,13 +237,13 @@ export function RuleBench({ language, source, onSource, samples, events, hiddenC
           className="inline-flex items-center gap-1.5 rounded-md border border-cyber-500/50 bg-cyber-500/15 px-3 py-1.5 text-sm font-semibold text-cyber-200 hover:bg-cyber-500/25 disabled:opacity-50">
           <Play className="h-3.5 w-3.5" aria-hidden /> Run on the test set
         </button>
-        <span className="text-xs text-slate-500">The check also runs your rule on {hiddenCount} {language === "yara" ? "files" : "events"} you cannot see.</span>
+        <span className="text-xs text-slate-500">The check also runs your rule on {hiddenCount} {language === "yara" ? "files" : "events"} you cannot see.{fpBudget !== undefined && ` It must catch every malicious one and may match at most ${fpBudget} clean one${fpBudget === 1 ? "" : "s"} in all.`}</span>
       </div>
       {error && <p className="rounded-md border border-severity-high/40 bg-severity-high/10 px-3 py-2 font-mono text-xs text-severity-high">line {error.line}: {error.message}</p>}
       {warnings.length > 0 && <ul className="text-xs text-neon-amber">{warnings.map((w, i) => <li key={i}>Warning: {w}</li>)}</ul>}
       {rows && (
         <div className="space-y-1.5">
-          <p className="text-xs text-slate-300">Caught {caught} of {bad} malicious. {falseHits === 0 ? "No false hits." : <span className="text-severity-high">{falseHits} false hit{falseHits === 1 ? "" : "s"} on clean files.</span>}</p>
+          <p className="text-xs text-slate-300">Caught {caught} of {bad} malicious. {falseHits === 0 ? "No false hits." : <span className={fpBudget !== undefined && falseHits <= fpBudget ? "text-neon-amber" : "text-severity-high"}>{falseHits} false hit{falseHits === 1 ? "" : "s"} on clean {language === "yara" ? "files" : "events"}.</span>}{fpBudget !== undefined && <> Budget: {fpBudget} false hit{fpBudget === 1 ? "" : "s"}, here and on the hidden set together.</>}</p>
           <div className="overflow-auto rounded-lg border border-border">
             <table className="min-w-full border-collapse text-[12px]">
               <thead className="bg-bg-elevated text-slate-300">

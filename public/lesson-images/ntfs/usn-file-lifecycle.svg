@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 960 600" role="img" aria-label="The life of one download on host BRK-LT-07 as the USN journal records it, left to right: the browser creates a temporary .crdownload file and writes it, renames it to the final name, writes its Zone.Identifier stream, then two ways the file can go: moved to the Recycle Bin as a rename into $Recycle.Bin with a $I file beside it, or deleted outright with a single FileDelete record. Below, the MFT record's entry and sequence numbers at each stage: in use with sequence 4, free with sequence 5 after the delete, and reused by a new file that keeps sequence 5">
+  <title>One download's life in the USN journal, and its MFT record underneath</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .step  { fill: #0f1a2e; stroke: #7dd3fc; stroke-width: 1.1; }
+      .bin   { fill: #13182e; stroke: #a78bfa; stroke-width: 1.1; }
+      .del   { fill: #1d1222; stroke: #fb7185; stroke-width: 1.2; }
+      .rec   { fill: #0f1b24; stroke: #34d399; stroke-width: 1.1; }
+      .free  { fill: #1a1b22; stroke: #64748b; stroke-width: 1.1; stroke-dasharray: 4 3; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .t     { fill: #e2e8f0; }
+      .r     { fill: #7dd3fc; }
+      .p     { fill: #c4b5fd; }
+      .x     { fill: #fda4af; }
+      .g     { fill: #6ee7b7; }
+      .dim   { fill: #64748b; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .arrow { stroke: #475569; stroke-width: 1.2; fill: none; }
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="600"/>
+  <text class="ui head" x="24" y="30">ONE DOWNLOAD IN THE USN JOURNAL ($Extend\$UsnJrnl:$J)</text>
+  <text class="ui note" x="24" y="48">Host BRK-LT-07, Downloads\report.zip, entry 51220. Each box lists UpdateReasons in the order the records were written.</text>
+
+  <!-- 1 create -->
+  <rect class="step" x="24" y="66" width="210" height="150" rx="6"/>
+  <text class="ui col" x="36" y="84">1  THE BROWSER WRITES</text>
+  <text class="mono" x="36" y="104"><tspan class="t">Unconfirmed 50117.crdownload</tspan></text>
+  <text class="mono" x="36" y="126"><tspan class="r">FileCreate</tspan></text>
+  <text class="mono" x="36" y="144"><tspan class="r">DataExtend|FileCreate</tspan></text>
+  <text class="mono" x="36" y="162"><tspan class="r">DataExtend|FileCreate|Close</tspan></text>
+  <text class="mono" x="36" y="190"><tspan class="dim">reasons add up until</tspan></text>
+  <text class="mono" x="36" y="204"><tspan class="dim">the handle closes</tspan></text>
+
+  <!-- 2 rename -->
+  <rect class="step" x="252" y="66" width="210" height="150" rx="6"/>
+  <text class="ui col" x="264" y="84">2  RENAMED WHEN COMPLETE</text>
+  <text class="mono" x="264" y="106"><tspan class="r">RenameOldName  </tspan><tspan class="dim">old name</tspan></text>
+  <text class="mono" x="264" y="124"><tspan class="r">RenameNewName  </tspan><tspan class="dim">report.zip</tspan></text>
+  <text class="mono" x="264" y="142"><tspan class="r">RenameNewName|Close</tspan></text>
+  <text class="mono" x="264" y="170"><tspan class="dim">same entry and sequence:</tspan></text>
+  <text class="mono" x="264" y="184"><tspan class="dim">one file, two names</tspan></text>
+
+  <!-- 3 MOTW -->
+  <rect class="step" x="480" y="66" width="210" height="150" rx="6"/>
+  <text class="ui col" x="492" y="84">3  MARK OF THE WEB</text>
+  <text class="mono" x="492" y="106"><tspan class="p">StreamChange</tspan></text>
+  <text class="mono" x="492" y="124"><tspan class="p">NamedDataExtend|StreamChange</tspan></text>
+  <text class="mono" x="492" y="142"><tspan class="p">NamedDataExtend|StreamChange|</tspan></text>
+  <text class="mono" x="492" y="156"><tspan class="p">Close</tspan></text>
+  <text class="mono" x="492" y="184"><tspan class="dim">Zone.Identifier written</tspan></text>
+  <text class="mono" x="492" y="198"><tspan class="dim">as a named $DATA stream</tspan></text>
+
+  <!-- 4 basic info -->
+  <rect class="step" x="708" y="66" width="228" height="150" rx="6"/>
+  <text class="ui col" x="720" y="84">4  TIMES OR ATTRIBUTES SET</text>
+  <text class="mono" x="720" y="106"><tspan class="r">BasicInfoChange</tspan></text>
+  <text class="mono" x="720" y="124"><tspan class="r">BasicInfoChange|Close</tspan></text>
+  <text class="mono" x="720" y="152"><tspan class="dim">normal after an extractor or</tspan></text>
+  <text class="mono" x="720" y="166"><tspan class="dim">installer sets times; alone on</tspan></text>
+  <text class="mono" x="720" y="180"><tspan class="dim">a program nobody updated, it is</tspan></text>
+  <text class="mono" x="720" y="194"><tspan class="dim">the timestamp of a timestomp</tspan></text>
+
+  <path class="arrow" d="M234 141 H250" marker-end="url(#a)"/>
+  <path class="arrow" d="M462 141 H478" marker-end="url(#a)"/>
+  <path class="arrow" d="M690 141 H706" marker-end="url(#a)"/>
+
+  <!-- two ways out -->
+  <path class="arrow" d="M300 216 V262" marker-end="url(#a)"/>
+  <path class="arrow" d="M660 216 V262" marker-end="url(#a)"/>
+
+  <rect class="bin" x="24" y="266" width="440" height="134" rx="6"/>
+  <text class="ui col" x="36" y="284">5a  "DELETE" IN EXPLORER: THE RECYCLE BIN</text>
+  <text class="mono" x="36" y="306"><tspan class="p">RenameOldName       </tspan><tspan class="t">report.zip       </tspan><tspan class="dim">parent: Downloads</tspan></text>
+  <text class="mono" x="36" y="324"><tspan class="p">RenameNewName       </tspan><tspan class="t">$R7KD2QX.zip     </tspan><tspan class="dim">parent: $Recycle.Bin\SID</tspan></text>
+  <text class="mono" x="36" y="342"><tspan class="p">FileCreate ... Close</tspan><tspan class="t"> $I7KD2QX.zip     </tspan><tspan class="dim">original path and time</tspan></text>
+  <text class="mono" x="36" y="370"><tspan class="dim">no FileDelete: the file still exists, under a new name.</tspan></text>
+  <text class="mono" x="36" y="386"><tspan class="dim">Emptying the bin later gives FileDelete|Close for both.</tspan></text>
+
+  <rect class="del" x="496" y="266" width="440" height="134" rx="6"/>
+  <text class="ui col" x="508" y="284">5b  SHIFT+DELETE, del, Remove-Item, A SCRIPT</text>
+  <text class="mono" x="508" y="306"><tspan class="x">FileDelete|Close    </tspan><tspan class="t">report.zip</tspan></text>
+  <text class="mono" x="508" y="334"><tspan class="dim">one record, no rename, nothing in $Recycle.Bin.</tspan></text>
+  <text class="mono" x="508" y="350"><tspan class="dim">A folder's files go first, then the folder:</tspan></text>
+  <text class="mono" x="508" y="366"><tspan class="dim">milliseconds apart when a tool does it.</tspan></text>
+  <text class="mono" x="508" y="386"><tspan class="dim">The record's time is the deletion time.</tspan></text>
+
+  <!-- MFT lane -->
+  <rect class="panel" x="24" y="424" width="912" height="160" rx="6"/>
+  <text class="ui col" x="36" y="444">THE SAME ENTRY IN $MFT</text>
+
+  <rect class="rec" x="40" y="460" width="260" height="96" rx="6"/>
+  <text class="mono" x="52" y="480"><tspan class="g">51220-4  InUse True</tspan></text>
+  <text class="mono" x="52" y="498"><tspan class="t">report.zip, HasAds True</tspan></text>
+  <text class="mono" x="52" y="516"><tspan class="dim">journal records say 51220-4</tspan></text>
+  <text class="mono" x="52" y="540"><tspan class="dim">while the file exists</tspan></text>
+
+  <rect class="free" x="348" y="460" width="260" height="96" rx="6"/>
+  <text class="mono" x="360" y="480"><tspan class="x">51220-5  InUse False</tspan></text>
+  <text class="mono" x="360" y="498"><tspan class="t">report.zip, stream and all</tspan></text>
+  <text class="mono" x="360" y="516"><tspan class="dim">NTFS adds 1 to the sequence</tspan></text>
+  <text class="mono" x="360" y="532"><tspan class="dim">when it frees the record;</tspan></text>
+  <text class="mono" x="360" y="548"><tspan class="dim">the attributes stay readable</tspan></text>
+
+  <rect class="rec" x="656" y="460" width="264" height="96" rx="6"/>
+  <text class="mono" x="668" y="480"><tspan class="g">51220-5  InUse True</tspan></text>
+  <text class="mono" x="668" y="498"><tspan class="t">f_0031c2 (a cache file)</tspan></text>
+  <text class="mono" x="668" y="516"><tspan class="dim">reused: the old name is now</tspan></text>
+  <text class="mono" x="668" y="532"><tspan class="dim">only in the journal (51220-4)</tspan></text>
+
+  <path class="arrow" d="M300 508 H346" marker-end="url(#a)"/>
+  <path class="arrow" d="M608 508 H654" marker-end="url(#a)"/>
+  <text class="ui note" x="306" y="500">5b</text>
+  <text class="ui note" x="612" y="500">reuse</text>
+  <text class="ui note" x="36" y="576">Join the two sources on entry number; read the journal's sequence as "the file at that moment".</text>
+</svg>

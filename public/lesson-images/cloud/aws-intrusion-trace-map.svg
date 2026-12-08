@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="A map of where one AWS intrusion leaves its traces, drawn for an example account 111122223333 with home region eu-central-2. On the left, five numbered steps of the attack: a leaked long-term access key starting AKIA is first used from an unknown address with the caller's CLI set to us-east-1; IAM discovery calls are denied; the key assumes a role and receives a temporary key starting ASIA; the role session downloads objects from a bucket; the key creates a second long-term key for the same user. In the middle, three stores: the trail's us-east-1 folder, which holds global IAM calls and anything sent to us-east-1; the trail's eu-central-2 folder, which holds the regional STS and S3 management calls; and the bucket's server access log. Arrows show that steps one, two and five land in the us-east-1 folder, step three in the eu-central-2 folder, and step four only in the server access log, because the trail records management events and has no data-event selectors. A strip at the bottom shows the chain of identifiers an analyst follows: the AKIA key in userIdentity, the roleSessionName and the ASIA key in the AssumeRole response, the assumed-role ARN with the session name in the requester field of the S3 log, and the new AKIA key in the CreateAccessKey response.">
+  <title>Where one AWS intrusion leaves its traces: two trail folders and a bucket log</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .card  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .east  { fill: #10182c; stroke: #a78bfa; stroke-width: 1.4; }
+      .home  { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.4; }
+      .s3    { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .step  { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .txt   { fill: #cbd5e1; font-size: 11px; }
+      .dim   { fill: #64748b; font-size: 10.5px; }
+      .num   { fill: #0b0f1e; font-size: 11px; font-weight: 800; }
+      .dot   { fill: #e2e8f0; }
+      .pv    { fill: #a78bfa; }
+      .pb    { fill: #7dd3fc; }
+      .py    { fill: #fbbf24; }
+      .val   { fill: #e2e8f0; }
+      .lv    { stroke: #a78bfa; stroke-width: 1.4; fill: none; }
+      .lb    { stroke: #7dd3fc; stroke-width: 1.4; fill: none; }
+      .ly    { stroke: #fbbf24; stroke-width: 1.4; fill: none; }
+      .gap   { stroke: #f87171; stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+      .red   { fill: #f87171; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="620"/>
+  <text class="ui head" x="24" y="30">ONE INTRUSION, THREE PLACES TO READ IT  ·  EXAMPLE ACCOUNT 111122223333, HOME eu-central-2</text>
+
+  <!-- the steps -->
+  <rect class="panel" x="24" y="46" width="372" height="400" rx="6"/>
+  <text class="ui col" x="40" y="68">WHAT THE INTRUDER DOES, IN ORDER</text>
+
+  <g>
+    <rect class="card" x="40" y="80" width="340" height="62" rx="4"/>
+    <circle class="dot" cx="58" cy="98" r="10"/><text class="ui num" x="54.5" y="102">1</text>
+    <text class="ui step" x="76" y="102">A leaked AKIA key is used from an unknown host</text>
+    <text class="ui txt" x="76" y="120">GetCallerIdentity, ListBuckets. The caller's CLI is</text>
+    <text class="ui txt" x="76" y="134">set to us-east-1, not to your region.</text>
+  </g>
+  <g>
+    <rect class="card" x="40" y="152" width="340" height="56" rx="4"/>
+    <circle class="dot" cx="58" cy="170" r="10"/><text class="ui num" x="54.5" y="174">2</text>
+    <text class="ui step" x="76" y="174">Discovery, mostly denied</text>
+    <text class="ui txt" x="76" y="192">iam:ListUsers, ListRoles: errorCode AccessDenied.</text>
+  </g>
+  <g>
+    <rect class="card" x="40" y="218" width="340" height="62" rx="4"/>
+    <circle class="dot" cx="58" cy="236" r="10"/><text class="ui num" x="54.5" y="240">3</text>
+    <text class="ui step" x="76" y="240">AssumeRole in the home region</text>
+    <text class="ui txt" x="76" y="258">A role session and a temporary ASIA key, named</text>
+    <text class="ui txt" x="76" y="272">by the caller: roleSessionName.</text>
+  </g>
+  <g>
+    <rect class="card" x="40" y="290" width="340" height="62" rx="4"/>
+    <circle class="dot" cx="58" cy="308" r="10"/><text class="ui num" x="54.5" y="312">4</text>
+    <text class="ui step" x="76" y="312">The role session downloads a prefix</text>
+    <text class="ui txt" x="76" y="330">ListObjectsV2, then one GetObject per file:</text>
+    <text class="ui txt" x="76" y="344">S3 data events.</text>
+  </g>
+  <g>
+    <rect class="card" x="40" y="362" width="340" height="70" rx="4"/>
+    <circle class="dot" cx="58" cy="380" r="10"/><text class="ui num" x="54.5" y="384">5</text>
+    <text class="ui step" x="76" y="384">A second long-term key for the same user</text>
+    <text class="ui txt" x="76" y="402">iam:CreateAccessKey. The response holds the new</text>
+    <text class="ui txt" x="76" y="416">key id; the secret is never logged.</text>
+  </g>
+
+  <!-- the stores -->
+  <rect class="east" x="520" y="60" width="416" height="112" rx="6"/>
+  <text class="ui col pv" x="536" y="82">TRAIL FOLDER  ·  CloudTrail/us-east-1/</text>
+  <text class="ui txt" x="536" y="102">Global services (IAM) and every call sent to us-east-1.</text>
+  <text class="mono val" x="536" y="124">"eventSource": "iam.amazonaws.com"</text>
+  <text class="mono val" x="536" y="142">"awsRegion": "us-east-1"</text>
+  <text class="ui dim" x="536" y="162">Steps 1, 2 and 5 land here.</text>
+
+  <rect class="home" x="520" y="190" width="416" height="112" rx="6"/>
+  <text class="ui col pb" x="536" y="212">TRAIL FOLDER  ·  CloudTrail/eu-central-2/</text>
+  <text class="ui txt" x="536" y="232">Regional management calls: STS, S3 bucket-level, EC2, SSM.</text>
+  <text class="mono val" x="536" y="254">"eventName": "AssumeRole", "readOnly": true</text>
+  <text class="mono val" x="536" y="272">"roleSessionName": "botocore-session-..."</text>
+  <text class="ui dim" x="536" y="292">Step 3 lands here.</text>
+
+  <rect class="s3" x="520" y="320" width="416" height="126" rx="6"/>
+  <text class="ui col py" x="536" y="342">BUCKET SERVER ACCESS LOG  ·  one line per request</text>
+  <text class="ui txt" x="536" y="362">Every GET, PUT and LIST on the bucket, best-effort, late.</text>
+  <text class="mono val" x="536" y="384">REST.GET.OBJECT claims/2026-02/c-0193.pdf 200</text>
+  <text class="mono val" x="536" y="402">arn:aws:sts::...:assumed-role/ROLE/SESSION</text>
+  <text class="ui dim" x="536" y="422">Step 4 lands here, and only here.</text>
+  <text class="ui red" x="536" y="438">No GetObject in the trail: management events only.</text>
+
+  <!-- arrows -->
+  <path class="lv" d="M380 108 C 440 108, 460 110, 520 110"/>
+  <path class="lv" d="M380 180 C 450 180, 460 130, 520 128"/>
+  <path class="lv" d="M380 398 C 470 398, 470 150, 520 150"/>
+  <path class="lb" d="M380 250 C 440 250, 460 246, 520 246"/>
+  <path class="ly" d="M380 320 C 440 320, 470 372, 520 372"/>
+  <path class="gap" d="M450 320 L 450 300"/>
+
+  <!-- identifier chain -->
+  <rect class="panel" x="24" y="466" width="912" height="134" rx="6"/>
+  <text class="ui col" x="40" y="488">THE CHAIN OF IDENTIFIERS YOU FOLLOW FROM ONE SOURCE TO THE NEXT</text>
+  <rect class="card" x="40" y="500" width="196" height="84" rx="4"/>
+  <text class="ui col" x="52" y="520">TRAIL: EVERY CALL</text>
+  <text class="mono val" x="52" y="542">userIdentity</text>
+  <text class="mono val" x="52" y="558">  .accessKeyId AKIA...</text>
+  <text class="ui dim" x="52" y="576">who, from where, which tool</text>
+  <rect class="card" x="262" y="500" width="208" height="84" rx="4"/>
+  <text class="ui col" x="274" y="520">TRAIL: AssumeRole</text>
+  <text class="mono val" x="274" y="542">roleSessionName</text>
+  <text class="mono val" x="274" y="558">credentials.accessKeyId ASIA...</text>
+  <text class="ui dim" x="274" y="576">the session name is the pivot</text>
+  <rect class="card" x="496" y="500" width="208" height="84" rx="4"/>
+  <text class="ui col" x="508" y="520">S3 LOG: REQUESTER</text>
+  <text class="mono val" x="508" y="542">assumed-role/ROLE/</text>
+  <text class="mono val" x="508" y="558">  SESSION</text>
+  <text class="ui dim" x="508" y="576">which objects, how many bytes</text>
+  <rect class="card" x="730" y="500" width="190" height="84" rx="4"/>
+  <text class="ui col" x="742" y="520">TRAIL: CreateAccessKey</text>
+  <text class="mono val" x="742" y="542">responseElements</text>
+  <text class="mono val" x="742" y="558">  .accessKey.accessKeyId</text>
+  <text class="ui dim" x="742" y="576">the key that outlives the first</text>
+  <path class="lb" d="M236 542 L 262 542"/>
+  <path class="ly" d="M470 542 L 496 542"/>
+  <path class="lv" d="M704 542 L 730 542"/>
+</svg>

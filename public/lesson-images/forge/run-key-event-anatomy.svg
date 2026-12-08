@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" role="img" aria-label="Anatomy of a Sysmon Event ID 13 for a Run key: Image answers who wrote the value, TargetObject answers where (hive, key, value name), Details answers what will run, with the four Details formats and the six autostart key paths">
+  <title>A Run key write as Sysmon records it: who, where, what</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+      .head { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col { fill: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+      .key { fill: #7dd3fc; }
+      .val { fill: #e2e8f0; }
+      .dim { fill: #64748b; }
+      .who { fill: #fbbf24; font-weight: 700; }
+      .where { fill: #a78bfa; font-weight: 700; }
+      .what { fill: #34d399; font-weight: 700; }
+      .note { fill: #94a3b8; font-size: 11px; }
+      .warn { fill: #fbbf24; font-size: 11px; font-weight: 600; }
+      .lineWho { stroke: #fbbf24; stroke-width: 1.3; fill: none; }
+      .lineWhere { stroke: #a78bfa; stroke-width: 1.3; fill: none; }
+      .lineWhat { stroke: #34d399; stroke-width: 1.3; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="940" height="560"/>
+  <text class="ui head" x="24" y="30">SYSMON EVENT ID 13 ON A RUN KEY: WHO WROTE IT, WHERE, AND WHAT WILL RUN</text>
+
+  <rect class="panel" x="24" y="46" width="560" height="250" rx="6"/>
+  <text class="ui col" x="38" y="66">REGISTRY VALUE SET (EXAMPLE HOST WS-31, NOT THE CASE)</text>
+  <text class="mono" x="40" y="92"><tspan class="key">RuleName: </tspan><tspan class="dim">-</tspan></text>
+  <text class="mono" x="40" y="112"><tspan class="key">EventType: </tspan><tspan class="val">SetValue</tspan></text>
+  <text class="mono" x="40" y="132"><tspan class="key">UtcTime: </tspan><tspan class="val">2026-10-02 08:41:17.204</tspan></text>
+  <text class="mono" x="40" y="152"><tspan class="key">ProcessGuid: </tspan><tspan class="val">{5e0a7c31-9b2f-66f1-3a04-000000002200}</tspan></text>
+  <text class="mono" x="40" y="172"><tspan class="key">ProcessId: </tspan><tspan class="val">7712</tspan></text>
+  <text class="mono" x="40" y="192"><tspan class="key">Image: </tspan><tspan class="val">C:\Windows\System32\reg.exe</tspan></text>
+  <text class="mono" x="40" y="212"><tspan class="key">TargetObject: </tspan><tspan class="val">HKU\S-1-5-21-...-1310\Software\Microsoft\</tspan></text>
+  <text class="mono" x="40" y="228"><tspan class="val">   Windows\CurrentVersion\Run\</tspan><tspan class="where">CloudHelper</tspan></text>
+  <text class="mono" x="40" y="248"><tspan class="key">Details: </tspan><tspan class="val">mshta.exe "C:\Users\Public\h.hta"</tspan></text>
+  <text class="mono" x="40" y="268"><tspan class="key">User: </tspan><tspan class="val">CORP\r.ito</tspan></text>
+
+  <path class="lineWho" d="M 300 188 L 610 96"/>
+  <path class="lineWhere" d="M 470 208 L 610 186"/>
+  <path class="lineWhat" d="M 330 244 L 610 270"/>
+
+  <rect class="panel" x="610" y="62" width="306" height="62" rx="6"/>
+  <text class="ui who" x="624" y="84">WHO: Image</text>
+  <text class="ui note" x="624" y="102">The process that wrote the value.</text>
+  <text class="ui note" x="624" y="117">Not the program that will start.</text>
+
+  <rect class="panel" x="610" y="140" width="306" height="80" rx="6"/>
+  <text class="ui where" x="624" y="162">WHERE: TargetObject</text>
+  <text class="ui note" x="624" y="180">Hive, then key, then the value name last.</text>
+  <text class="ui note" x="624" y="196">HKU\SID is that user's HKCU. The name</text>
+  <text class="ui note" x="624" y="211">is chosen by the writer: never trust it.</text>
+
+  <rect class="panel" x="610" y="236" width="306" height="80" rx="6"/>
+  <text class="ui what" x="624" y="258">WHAT: Details</text>
+  <text class="ui note" x="624" y="276">The data: the command that runs at the</text>
+  <text class="ui note" x="624" y="292">next logon. Launcher plus target, or a</text>
+  <text class="ui note" x="624" y="307">path to the writer's own file.</text>
+
+  <rect class="panel" x="24" y="314" width="440" height="222" rx="6"/>
+  <text class="ui col" x="38" y="334">AUTOSTART KEYS UNDER ...\Microsoft\Windows\CurrentVersion</text>
+  <text class="mono" x="40" y="360"><tspan class="val">HKLM\SOFTWARE\...\Run</tspan><tspan class="dim">        every user, admin to write</tspan></text>
+  <text class="mono" x="40" y="380"><tspan class="val">HKLM\SOFTWARE\...\RunOnce</tspan><tspan class="dim">    once, then deleted</tspan></text>
+  <text class="mono" x="40" y="400"><tspan class="val">HKLM\SOFTWARE\WOW6432Node\...\Run</tspan><tspan class="dim">  32-bit view</tspan></text>
+  <text class="mono" x="40" y="420"><tspan class="val">HKU\SID\Software\...\Run</tspan><tspan class="dim">     one user, no admin</tspan></text>
+  <text class="mono" x="40" y="440"><tspan class="val">HKU\SID\Software\...\RunOnce</tspan></text>
+  <text class="mono" x="40" y="460"><tspan class="val">...\Policies\Explorer\Run</tspan><tspan class="dim">    policy Run, HKLM or HKU</tspan></text>
+  <text class="ui warn" x="40" y="490">A rule on the key alone fires on every program</text>
+  <text class="ui warn" x="40" y="506">that starts with Windows: OneDrive, Edge, Spotify.</text>
+  <text class="ui note" x="40" y="524">The key says where. Image and Details say whether it matters.</text>
+
+  <rect class="panel" x="480" y="334" width="436" height="202" rx="6"/>
+  <text class="ui col" x="494" y="354">HOW DETAILS PRINTS THE DATA</text>
+  <text class="mono" x="496" y="380"><tspan class="key">REG_SZ        </tspan><tspan class="val">the text as written</tspan></text>
+  <text class="mono" x="496" y="400"><tspan class="key">REG_EXPAND_SZ </tspan><tspan class="val">%PUBLIC%\x.exe (not expanded)</tspan></text>
+  <text class="mono" x="496" y="420"><tspan class="key">REG_DWORD     </tspan><tspan class="val">DWORD (0x00000001)</tspan></text>
+  <text class="mono" x="496" y="440"><tspan class="key">REG_BINARY    </tspan><tspan class="val">Binary Data</tspan></text>
+  <text class="mono" x="496" y="460"><tspan class="key">empty string  </tspan><tspan class="val">(Empty)</tspan></text>
+  <text class="ui warn" x="496" y="490">Match both spellings of a folder:</text>
+  <text class="ui note" x="496" y="508">\Users\Public\ and %PUBLIC%, \ProgramData\ and %ProgramData%,</text>
+  <text class="ui note" x="496" y="524">\AppData\Local\Temp\ and %TEMP%.</text>
+</svg>

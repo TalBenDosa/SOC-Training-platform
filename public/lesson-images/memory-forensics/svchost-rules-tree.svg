@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" role="img" aria-label="A genuine svchost.exe branch under services.exe beside an injected svchost.exe at the root of the tree, with the six svchost rules checked for each">
+  <title>The svchost.exe rules: a genuine service host and one that only borrows the name</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .node  { fill: #0d1528; stroke: #3b5b8c; stroke-width: 1.2; }
+      .good  { fill: #0c1f1a; stroke: #34d399; stroke-width: 1.4; }
+      .bad   { fill: #2a0f16; stroke: #f87171; stroke-width: 1.6; }
+      .ghost { fill: #141a2a; stroke: #94a3b8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name  { fill: #f1f5f9; font-size: 12.5px; font-weight: 700; }
+      .val   { fill: #e2e8f0; }
+      .dim   { fill: #94a3b8; }
+      .ok    { fill: #86efac; font-weight: 700; }
+      .no    { fill: #fca5a5; font-weight: 700; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .edge  { stroke: #4b6a9b; stroke-width: 1.4; fill: none; }
+      .edgeg { stroke: #94a3b8; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="620"/>
+  <text class="ui head" x="24" y="32">SIX RULES EVERY SVCHOST.EXE MUST PASS</text>
+  <text class="ui note" x="24" y="52">windows.pstree draws a process under its parent. A process whose parent is gone is drawn at the root.</text>
+
+  <!-- left: the genuine branch -->
+  <rect class="panel" x="24" y="68" width="440" height="330" rx="6"/>
+  <text class="ui col" x="40" y="90">A GENUINE SERVICE HOST</text>
+
+  <rect class="node" x="44" y="104" width="150" height="34" rx="4"/>
+  <text class="ui name" x="56" y="126">wininit.exe</text>
+  <path class="edge" d="M118 138 L118 156"/>
+  <rect class="node" x="44" y="156" width="150" height="34" rx="4"/>
+  <text class="ui name" x="56" y="178">services.exe</text>
+  <text class="ui note" x="206" y="178">the Service Control Manager</text>
+  <path class="edge" d="M118 190 L118 212 L140 212"/>
+
+  <rect class="good" x="140" y="198" width="306" height="182" rx="4"/>
+  <text class="ui name" x="154" y="220">svchost.exe</text>
+  <text class="mono val" x="154" y="242">C:\WINDOWS\system32\svchost.exe</text>
+  <text class="mono val" x="154" y="258">  -k netsvcs -p -s Schedule</text>
+  <text class="mono dim" x="154" y="282">parent   services.exe</text>
+  <text class="mono dim" x="154" y="298">session  0</text>
+  <text class="mono dim" x="154" y="314">token    S-1-5-18 Local System</text>
+  <text class="mono dim" x="154" y="330">svcscan  Schedule  PID = this PID</text>
+  <text class="mono dim" x="154" y="346">dlllist  c:\windows\system32\schedsvc.dll</text>
+  <text class="ui ok" x="154" y="368">6 of 6 rules pass</text>
+
+  <!-- right: the impostor -->
+  <rect class="panel" x="496" y="68" width="440" height="330" rx="6"/>
+  <text class="ui col" x="512" y="90">A PROCESS THAT BORROWS THE NAME</text>
+
+  <rect class="ghost" x="516" y="104" width="190" height="50" rx="4"/>
+  <text class="ui name" x="528" y="125">loader (exited)</text>
+  <text class="ui note" x="528" y="143">only psscan still finds it</text>
+  <path class="edgeg" d="M611 154 L611 196"/>
+  <text class="ui note" x="622" y="180">PPID points here: not in pslist</text>
+
+  <rect class="bad" x="516" y="198" width="402" height="182" rx="4"/>
+  <text class="ui name" x="530" y="220">svchost.exe   (a root of the tree)</text>
+  <text class="mono val" x="530" y="242">C:\Windows\System32\svchost.exe</text>
+  <text class="mono val" x="530" y="258">  -k netsvcs -s (a name no service has)</text>
+  <text class="mono dim" x="530" y="282">parent   not services.exe</text>
+  <text class="mono dim" x="530" y="298">session  1</text>
+  <text class="mono dim" x="530" y="314">token    a user, Medium integrity</text>
+  <text class="mono dim" x="530" y="330">svcscan  no row with this PID</text>
+  <text class="mono dim" x="530" y="346">dlllist  no service DLL</text>
+  <text class="ui no" x="530" y="368">fails 5 of 6: only the path is right</text>
+
+  <!-- the rules table -->
+  <rect class="panel" x="24" y="414" width="912" height="190" rx="6"/>
+  <text class="ui col" x="40" y="436">RULE</text>
+  <text class="ui col" x="330" y="436">WHERE YOU READ IT</text>
+  <text class="ui col" x="640" y="436">GENUINE</text>
+  <text class="ui col" x="760" y="436">BORROWED</text>
+
+  <text class="ui val" x="40" y="462" font-size="12">1  Image is System32\svchost.exe</text>
+  <text class="mono dim" x="330" y="462">pstree Audit / Path</text>
+  <text class="ui ok" x="640" y="462">yes</text><text class="ui ok" x="760" y="462">yes</text>
+
+  <text class="ui val" x="40" y="486" font-size="12">2  Parent is services.exe</text>
+  <text class="mono dim" x="330" y="486">pslist PPID, pstree</text>
+  <text class="ui ok" x="640" y="486">yes</text><text class="ui no" x="760" y="486">no</text>
+
+  <text class="ui val" x="40" y="510" font-size="12">3  -k group -p [-s Service]</text>
+  <text class="mono dim" x="330" y="510">cmdline</text>
+  <text class="ui ok" x="640" y="510">yes</text><text class="ui no" x="760" y="510">no</text>
+
+  <text class="ui val" x="40" y="534" font-size="12">4  Session 0, a service account</text>
+  <text class="mono dim" x="330" y="534">pslist SessionId, getsids</text>
+  <text class="ui ok" x="640" y="534">yes</text><text class="ui no" x="760" y="534">no</text>
+
+  <text class="ui val" x="40" y="558" font-size="12">5  Its services carry its PID</text>
+  <text class="mono dim" x="330" y="558">svcscan</text>
+  <text class="ui ok" x="640" y="558">yes</text><text class="ui no" x="760" y="558">no</text>
+
+  <text class="ui val" x="40" y="582" font-size="12">6  The service DLL is loaded</text>
+  <text class="mono dim" x="330" y="582">dlllist</text>
+  <text class="ui ok" x="640" y="582">yes</text><text class="ui no" x="760" y="582">no</text>
+
+  <text class="ui note" x="40" y="600">Exception to rule 4: per-user services (-k UnistackSvcGroup, names ending _xxxxx) run as the user in session 1, and still pass 2, 5 and 6.</text>
+</svg>

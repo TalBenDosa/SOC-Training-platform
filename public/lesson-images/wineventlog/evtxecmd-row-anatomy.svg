@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="A Sysmon process creation event from host WS-17 and the EvtxECmd CSV row it becomes: the Sysmon 1 map sends each field to a map column, and Payload keeps every field as JSON">
+  <title>One Sysmon event, one EvtxECmd row: what the map puts where</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .hot   { fill: #0d1a2c; stroke: #22d3ee; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #64748b; font-size: 10px; font-weight: 600; letter-spacing: .08em; }
+      .key   { fill: #7dd3fc; }
+      .val   { fill: #e2e8f0; }
+      .dim   { fill: #64748b; }
+      .csv   { fill: #fbbf24; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .warn  { fill: #fbbf24; font-size: 11px; font-weight: 600; }
+      .flow  { stroke: #22d3ee; stroke-width: 1.1; fill: none; opacity: .85; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="960" height="560"/>
+  <text class="ui head" x="24" y="30">ONE EVENT, ONE ROW: SYSMON 1 THROUGH THE EVTXECMD MAP</text>
+
+  <!-- the event -->
+  <rect class="panel" x="24" y="46" width="410" height="372" rx="6"/>
+  <text class="ui col" x="38" y="66">THE EVENT (Microsoft-Windows-Sysmon/Operational, ID 1)</text>
+  <text class="mono" x="40" y="92"><tspan class="key">TimeCreated </tspan><tspan class="val">2026-03-04 10:12:40.6134021</tspan></text>
+  <text class="mono" x="40" y="112"><tspan class="key">Execution   </tspan><tspan class="dim">ProcessID=2900 (Sysmon64)</tspan></text>
+  <text class="mono" x="40" y="138"><tspan class="dim">EventData:</tspan></text>
+  <text class="mono" x="52" y="160"><tspan class="key">UtcTime          </tspan><tspan class="val">2026-03-04 10:12:40.611</tspan></text>
+  <text class="mono" x="52" y="182"><tspan class="key">ProcessId        </tspan><tspan class="val">7712</tspan></text>
+  <text class="mono" x="52" y="204"><tspan class="key">ProcessGuid      </tspan><tspan class="val">{9c2e41d0-7a11-...-4e00}</tspan></text>
+  <text class="mono" x="52" y="226"><tspan class="key">Image            </tspan><tspan class="val">C:\Users\kim\...\viewer_setup.tmp</tspan></text>
+  <text class="mono" x="52" y="248"><tspan class="key">CommandLine      </tspan><tspan class="val">"...viewer_setup.tmp" /SL5=...</tspan></text>
+  <text class="mono" x="52" y="270"><tspan class="key">User             </tspan><tspan class="val">LAB\kim</tspan></text>
+  <text class="mono" x="52" y="292"><tspan class="key">Hashes           </tspan><tspan class="val">SHA1=..,MD5=..,SHA256=..,IMPHASH=..</tspan></text>
+  <text class="mono" x="52" y="314"><tspan class="key">ParentImage      </tspan><tspan class="val">C:\Users\kim\Downloads\viewer_setup.exe</tspan></text>
+  <text class="mono" x="52" y="336"><tspan class="key">ParentProcessGuid</tspan><tspan class="val"> {9c2e41d0-7a11-...-4d00}</tspan></text>
+  <text class="mono" x="52" y="358"><tspan class="key">ParentCommandLine</tspan><tspan class="val"> "...viewer_setup.exe"</tspan></text>
+  <text class="mono" x="52" y="380"><tspan class="dim">IntegrityLevel, CurrentDirectory, LogonId, ... (more)</tspan></text>
+  <text class="mono" x="52" y="402"><tspan class="dim">every field also goes to Payload as JSON</tspan></text>
+
+  <!-- the row -->
+  <rect class="panel" x="540" y="46" width="396" height="372" rx="6"/>
+  <text class="ui col" x="554" y="66">THE CSV COLUMNS IT FILLS</text>
+  <text class="mono" x="556" y="92"><tspan class="csv">TimeCreated     </tspan><tspan class="val">from the System block, UTC</tspan></text>
+  <text class="mono" x="556" y="112"><tspan class="csv">ProcessId       </tspan><tspan class="val">2900: the WRITER (Sysmon)</tspan></text>
+  <text class="mono" x="556" y="138"><tspan class="csv">MapDescription  </tspan><tspan class="val">Process creation</tspan></text>
+  <rect class="hot" x="550" y="150" width="376" height="20" rx="3"/>
+  <text class="mono" x="556" y="164"><tspan class="csv">PayloadData1    </tspan><tspan class="val">ProcessID: 7712, ProcessGUID: {..}</tspan></text>
+  <text class="mono" x="556" y="190"><tspan class="csv">UserName        </tspan><tspan class="val">LAB\kim</tspan></text>
+  <text class="mono" x="556" y="216"><tspan class="csv">ExecutableInfo  </tspan><tspan class="val">the CommandLine</tspan></text>
+  <text class="mono" x="556" y="242"><tspan class="csv">PayloadData3    </tspan><tspan class="val">the Hashes</tspan></text>
+  <text class="mono" x="556" y="268"><tspan class="csv">PayloadData4    </tspan><tspan class="val">ParentProcess: ...viewer_setup.exe</tspan></text>
+  <text class="mono" x="556" y="294"><tspan class="csv">PayloadData5    </tspan><tspan class="val">ParentProcessID, ParentProcessGUID</tspan></text>
+  <text class="mono" x="556" y="320"><tspan class="csv">PayloadData6    </tspan><tspan class="val">ParentCommandLine: ...</tspan></text>
+  <text class="mono" x="556" y="346"><tspan class="csv">PayloadData2    </tspan><tspan class="val">RuleName: -</tspan></text>
+  <rect class="hot" x="550" y="364" width="376" height="42" rx="3"/>
+  <text class="mono" x="556" y="380"><tspan class="csv">Payload         </tspan><tspan class="val">{"EventData":{"Data":[</tspan></text>
+  <text class="mono" x="556" y="398"><tspan class="val">                {"@Name":"UtcTime","#text":...},...]}}</tspan></text>
+
+  <!-- the map arrows -->
+  <path class="flow" d="M 300 182 C 430 182, 440 160, 548 160" marker-end="url(#arr)"/>
+  <path class="flow" d="M 300 204 C 430 204, 440 162, 548 162" marker-end="url(#arr)"/>
+  <path class="flow" d="M 300 270 C 430 270, 450 186, 548 186" marker-end="url(#arr)"/>
+  <path class="flow" d="M 420 248 C 470 248, 480 212, 548 212" marker-end="url(#arr)"/>
+  <path class="flow" d="M 420 292 C 480 292, 490 238, 548 238" marker-end="url(#arr)"/>
+  <path class="flow" d="M 420 314 C 480 314, 500 264, 548 264" marker-end="url(#arr)"/>
+  <path class="flow" d="M 420 336 C 480 336, 500 290, 548 290" marker-end="url(#arr)"/>
+  <path class="flow" d="M 420 358 C 480 358, 500 316, 548 316" marker-end="url(#arr)"/>
+  <text class="ui note" x="446" y="138">the Sysmon 1 map</text>
+
+  <!-- notes -->
+  <rect class="panel" x="24" y="436" width="912" height="104" rx="6"/>
+  <text class="ui col" x="38" y="456">WHAT TO REMEMBER</text>
+  <text class="ui note" x="38" y="478">Each channel and event ID has its own map. Another ID fills the same columns with other fields (Sysmon 3: DestinationIp in PayloadData6, no port).</text>
+  <text class="ui note" x="38" y="498">MapDescription is the map author's label. TaskScheduler 129 reads "Scheduled Task created" but means "launched a process". Trust EventId.</text>
+  <text class="ui warn" x="38" y="518">GUIDs: EvtxECmd writes {9c2e41d0-...} in lower case with braces; Chainsaw and Hayabusa print 9C2E41D0-... Pivot with grep -i, no braces.</text>
+</svg>

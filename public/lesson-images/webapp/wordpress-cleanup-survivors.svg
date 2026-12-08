@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="A diagram of what a standard WordPress cleanup resets and what it leaves, on an example site. In the middle, the site is drawn as three stores side by side: files on disk, the database, and credentials. Five cleanup actions are listed at the top with an arrow to what each one resets: rotating the keys and salts in wp-config.php invalidates every login cookie; resetting passwords replaces the account passwords; deleting an account removes that account with its sessions and its own application passwords; removing a crontab stops the scheduled job; restoring a file replaces that file. At the bottom, five things those actions do not reach are listed under the store they live in: application passwords on other accounts in the usermeta table, Custom HTML widgets and other settings in the options table, WP-Cron events in the cron option, must-use plugins and drop-in files under wp-content, and administrator accounts nobody checked. A note says that application passwords are hashed without the salts, so rotating the salts does not touch them.">
+  <title>What a WordPress cleanup resets, and what it leaves behind</title>
+  <defs>
+    <style>
+      .bg { fill: #0b0f1e; }
+      .box { fill: #0f172a; stroke: #334155; stroke-width: 1.5; }
+      .good { fill: #052e1f; stroke: #34d399; stroke-width: 1.5; }
+      .left { fill: #2a1206; stroke: #fb923c; stroke-width: 1.5; }
+      .h { font: 700 17px ui-sans-serif, system-ui, sans-serif; fill: #f8fafc; }
+      .s { font: 600 14px ui-sans-serif, system-ui, sans-serif; fill: #e2e8f0; }
+      .t { font: 13px ui-sans-serif, system-ui, sans-serif; fill: #cbd5e1; }
+      .m { font: 12px ui-monospace, Menlo, Consolas, monospace; fill: #93c5fd; }
+      .k { font: 700 13px ui-sans-serif, system-ui, sans-serif; fill: #34d399; }
+      .w { font: 700 13px ui-sans-serif, system-ui, sans-serif; fill: #fb923c; }
+      .line { stroke: #64748b; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+  <rect class="bg" width="960" height="600"/>
+  <text class="h" x="30" y="36">A cleaned WordPress site (example: harbourfest.example)</text>
+
+  <text class="k" x="30" y="72">WHAT THE USUAL CLEANUP RESETS</text>
+  <rect class="good" x="30" y="84" width="900" height="120" rx="10"/>
+  <text class="t" x="48" y="110">Rotate the 8 keys and salts in wp-config.php</text>
+  <text class="t" x="520" y="110">every login cookie stops working</text>
+  <text class="t" x="48" y="134">Reset the administrators' passwords</text>
+  <text class="t" x="520" y="134">the old account passwords stop working</text>
+  <text class="t" x="48" y="158">Delete the intruder's account</text>
+  <text class="t" x="520" y="158">that account, its sessions, its own application passwords</text>
+  <text class="t" x="48" y="182">Remove the crontab, restore the changed files</text>
+  <text class="t" x="520" y="182">the scheduled job, the files you restored</text>
+  <path class="line" d="M440 105 h60 M440 129 h60 M440 153 h60 M440 177 h60"/>
+
+  <rect class="box" x="30" y="226" width="290" height="110" rx="10"/>
+  <text class="s" x="48" y="252">Files on disk</text>
+  <text class="m" x="48" y="276">wp-content/themes, plugins</text>
+  <text class="m" x="48" y="296">wp-content/mu-plugins</text>
+  <text class="m" x="48" y="316">wp-content/*.php drop-ins</text>
+  <rect class="box" x="335" y="226" width="290" height="110" rx="10"/>
+  <text class="s" x="353" y="252">The database</text>
+  <text class="m" x="353" y="276">wp_users, wp_usermeta</text>
+  <text class="m" x="353" y="296">wp_options (settings, widgets,</text>
+  <text class="m" x="353" y="316">the cron option)</text>
+  <rect class="box" x="640" y="226" width="290" height="110" rx="10"/>
+  <text class="s" x="658" y="252">Credentials</text>
+  <text class="m" x="658" y="276">login cookies (signed with salts)</text>
+  <text class="m" x="658" y="296">account passwords</text>
+  <text class="m" x="658" y="316">application passwords</text>
+
+  <text class="w" x="30" y="370">WHAT IT DOES NOT REACH</text>
+  <rect class="left" x="30" y="382" width="900" height="150" rx="10"/>
+  <text class="t" x="48" y="408">Application passwords on OTHER accounts</text>
+  <text class="m" x="520" y="408">wp_usermeta: _application_passwords</text>
+  <text class="t" x="48" y="434">Custom HTML widgets and other stored content</text>
+  <text class="m" x="520" y="434">wp_options: sidebars_widgets, widget_custom_html</text>
+  <text class="t" x="48" y="460">WP-Cron events that call attacker code</text>
+  <text class="m" x="520" y="460">wp_options: cron</text>
+  <text class="t" x="48" y="486">Must-use plugins and drop-ins</text>
+  <text class="m" x="520" y="486">wp-content/mu-plugins, object-cache.php</text>
+  <text class="t" x="48" y="512">Administrators nobody compared with a known list</text>
+  <text class="m" x="520" y="512">wp user list --role=administrator</text>
+
+  <text class="t" x="30" y="566">Application passwords are hashed with a fixed key (wp_fast_hash), not with the salts:</text>
+  <text class="t" x="30" y="586">a salt rotation and a password reset leave every one of them working until it is revoked.</text>
+</svg>

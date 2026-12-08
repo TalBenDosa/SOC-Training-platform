@@ -76,6 +76,20 @@ import { roomsBatch64 } from "./rooms-batch-64";
 import { roomsBatch65 } from "./rooms-batch-65";
 import { roomsBatch66 } from "./rooms-batch-66";
 import { roomsBatch67 } from "./rooms-batch-67";
+import { roomsBatch56 } from "./rooms-batch-56";
+import { roomsBatch57 } from "./rooms-batch-57";
+import { roomsBatch58 } from "./rooms-batch-58";
+import { roomsBatch59 } from "./rooms-batch-59";
+import { roomsBatch68 } from "./rooms-batch-68";
+import { roomsBatch69 } from "./rooms-batch-69";
+import { roomsBatch70 } from "./rooms-batch-70";
+import { roomsBatch71 } from "./rooms-batch-71";
+import { roomsBatch72 } from "./rooms-batch-72";
+import { roomsBatch73 } from "./rooms-batch-73";
+import { roomsBatch78 } from "./rooms-batch-78";
+import { roomsBatch79 } from "./rooms-batch-79";
+import { roomsBatch80 } from "./rooms-batch-80";
+import { roomsBatch81 } from "./rooms-batch-81";
 
 import roomsBatch01 from "@/data/rooms-batch-01";
 import roomsBatch02 from "@/data/rooms-batch-02";
@@ -379,4 +393,18 @@ export const ROOMS: Room[] = [
   ...cast(roomsBatch65), // ad-weak-spots
   ...cast(roomsBatch66), // packet-capture-cli-and-decryption
   ...cast(roomsBatch67), // network-anomaly-recognition
+  ...cast(roomsBatch56), // cold-bastion
+  ...cast(roomsBatch57), // paste-trap
+  ...cast(roomsBatch58), // plugin-night
+  ...cast(roomsBatch59), // directory-notes
+  ...cast(roomsBatch68), // quiet-installer-returns
+  ...cast(roomsBatch69), // plugin-night-day-after
+  ...cast(roomsBatch70), // edge-firewall-drill, logon-trail-drill, siem-queue-drill
+  ...cast(roomsBatch71), // forge-run-keys, forge-spray-morning
+  ...cast(roomsBatch72), // remittance-thread
+  ...cast(roomsBatch73), // statement-run
+  ...cast(roomsBatch78), // quiet-installer
+  ...cast(roomsBatch79), // loud-neighbour
+  ...cast(roomsBatch80), // second-svchost
+  ...cast(roomsBatch81), // downloads-folder
 ];

@@ -238,6 +238,34 @@ function checkIncident(e: ConsoleExpect, snap: ConsoleSnapshot | null, number: s
   return out;
 }
 
+// ─── Rule steps ───────────────────────────────────────────────────────────────
+
+type RuleRun = { name: string; label: "bad" | "good"; note?: string; matched: boolean };
+
+/**
+ * A rule passes when it matches every malicious file or event (visible and hidden) and matches
+ * at most `budget` clean ones, visible and hidden together (0 when the step states no budget).
+ * Clean hits inside the budget are not listed as wrong; over the budget, every one is.
+ */
+export function ruleVerdict(vis: RuleRun[], hid: RuleRun[], budget = 0) {
+  const missed = (r: RuleRun) => r.label === "bad" && !r.matched;
+  const falseHit = (r: RuleRun) => r.label === "good" && r.matched;
+  const falseHits = vis.filter(falseHit).length + hid.filter(falseHit).length;
+  const over = falseHits > budget;
+  const correct = !vis.some(missed) && !hid.some(missed) && !over;
+  return {
+    correct,
+    reveal: {
+      visibleWrong: vis.filter(r => missed(r) || (over && falseHit(r))).map(r => r.name),
+      hiddenMissed: hid.filter(missed).map(r => ({ name: r.name, note: r.note })),
+      hiddenFalse: over ? hid.filter(falseHit).map(r => ({ name: r.name, note: r.note })) : [],
+      hiddenTotal: hid.length,
+      falseHits,
+      budget,
+    },
+  };
+}
+
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the answer shape depends on the step kind and is narrowed per case
@@ -342,16 +370,9 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
           const built = buildSample(s.spec);
           return { name: s.name, label: s.label, note: s.note, matched: scanYara(compiled.rules, built.bytes, built.filesize).matched };
         };
-        const vis = visible.map(run);
-        const hid = hidden.map(run);
-        const wrong = (r: { label: string; matched: boolean }) => (r.label === "bad") !== r.matched;
-        correct = !vis.some(wrong) && !hid.some(wrong);
-        reveal.rule = {
-          visibleWrong: vis.filter(wrong).map(r => r.name),
-          hiddenMissed: hid.filter(r => r.label === "bad" && !r.matched).map(r => ({ name: r.name, note: r.note })),
-          hiddenFalse: hid.filter(r => r.label === "good" && r.matched).map(r => ({ name: r.name, note: r.note })),
-          hiddenTotal: hid.length,
-        };
+        const v = ruleVerdict(visible.map(run), hidden.map(run), step.fpBudget);
+        correct = v.correct;
+        reveal.rule = v.reveal;
       } else {
         const parsed = parseSigma(source);
         if (!parsed.ok) {
@@ -359,15 +380,10 @@ export function gradeMissionStep(task: MissionTask, stepIndex: number, answer: a
           return fail(`Your rule did not parse: line ${parsed.error.line}: ${parsed.error.message}${tip ? `. ${tip}` : ""}`, 422);
         }
         const run = (e: { id: string; label: "bad" | "good"; note?: string; fields: Record<string, unknown> }) => ({ id: e.id, label: e.label, note: e.note, matched: matchSigma(parsed.rule, e.fields).matched });
-        const vis = (task.events ?? []).map(run);
-        const hid = (step.hidden.events ?? []).map(run);
-        const wrong = (r: { label: string; matched: boolean }) => (r.label === "bad") !== r.matched;
-        correct = !vis.some(wrong) && !hid.some(wrong);
+        const v = ruleVerdict((task.events ?? []).map(run).map(r => ({ ...r, name: r.id })), (step.hidden.events ?? []).map(run).map(r => ({ ...r, name: r.id })), step.fpBudget);
+        correct = v.correct;
         reveal.rule = {
-          visibleWrong: vis.filter(wrong).map(r => r.id),
-          hiddenMissed: hid.filter(r => r.label === "bad" && !r.matched).map(r => ({ name: r.id, note: r.note })),
-          hiddenFalse: hid.filter(r => r.label === "good" && r.matched).map(r => ({ name: r.id, note: r.note })),
-          hiddenTotal: hid.length,
+          ...v.reveal,
           unit: "event",
           warnings: parsed.warnings,
           fieldWarnings: sigmaFieldWarnings(parsed.rule.searches.flatMap(x => x.fields), task.events ?? [], source),

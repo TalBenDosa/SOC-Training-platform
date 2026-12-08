@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 960 640" role="img" aria-label="One 1024-byte MFT FILE record from host BRK-LT-07, attribute by attribute: the header with the entry and sequence numbers and the in-use flag, STANDARD_INFORMATION with four timestamps anyone can set, FILE_NAME with four timestamps only the kernel writes, the unnamed DATA attribute holding data runs, and a named DATA attribute holding the Zone.Identifier text; on the right, the MFTECmd CSV columns each part becomes">
+  <title>Inside one MFT record: the attributes and the MFTECmd columns they become</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .si    { fill: #101a2e; stroke: #fbbf24; stroke-width: 1.2; }
+      .fn    { fill: #0f1c2a; stroke: #34d399; stroke-width: 1.2; }
+      .data  { fill: #111a30; stroke: #7dd3fc; stroke-width: 1.2; }
+      .ads   { fill: #161a33; stroke: #c4b5fd; stroke-width: 1.2; }
+      .hdr   { fill: #0f172a; stroke: #64748b; stroke-width: 1.2; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .key   { fill: #7dd3fc; }
+      .val   { fill: #e2e8f0; }
+      .dim   { fill: #64748b; }
+      .gold  { fill: #fbbf24; }
+      .green { fill: #34d399; }
+      .lilac { fill: #c4b5fd; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .warn  { fill: #fbbf24; font-size: 11px; font-weight: 600; }
+      .flow  { stroke: #475569; stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="640"/>
+  <text class="ui head" x="24" y="30">ONE FILE RECORD (1024 BYTES) IN $MFT, AND WHAT MFTECMD MAKES OF IT</text>
+  <text class="ui note" x="24" y="48">Host BRK-LT-07, entry 88412: C:\Users\j.osei\AppData\Local\Vendor\helper.exe, copied there by a script that also changed its dates</text>
+
+  <!-- header -->
+  <rect class="hdr" x="24" y="62" width="520" height="70" rx="6"/>
+  <text class="ui col" x="38" y="80">RECORD HEADER</text>
+  <text class="mono" x="40" y="100"><tspan class="key">Signature </tspan><tspan class="val">FILE0   </tspan><tspan class="key">Entry </tspan><tspan class="val">88412   </tspan><tspan class="key">Sequence </tspan><tspan class="val">5</tspan></text>
+  <text class="mono" x="40" y="120"><tspan class="key">Flags </tspan><tspan class="val">InUse   </tspan><tspan class="key">Link count </tspan><tspan class="val">1   </tspan><tspan class="key">$LogFile LSN </tspan><tspan class="val">0x2F8A11C0D4</tspan></text>
+
+  <!-- SI -->
+  <rect class="si" x="24" y="142" width="520" height="122" rx="6"/>
+  <text class="ui col" x="38" y="160">0x10  $STANDARD_INFORMATION   <tspan class="gold">set by any program with write access (SetFileTime)</tspan></text>
+  <text class="mono" x="40" y="182"><tspan class="key">Created (B)        </tspan><tspan class="val">2023-02-07 11:20:00.0000000</tspan></text>
+  <text class="mono" x="40" y="200"><tspan class="key">Modified (M)       </tspan><tspan class="val">2023-02-07 11:20:00.0000000</tspan></text>
+  <text class="mono" x="40" y="218"><tspan class="key">Record changed (C) </tspan><tspan class="val">2026-03-11 14:07:52.5503318</tspan><tspan class="gold">  the moment of the change</tspan></text>
+  <text class="mono" x="40" y="236"><tspan class="key">Accessed (A)       </tspan><tspan class="val">2023-02-07 11:20:00.0000000</tspan></text>
+  <text class="mono" x="40" y="254"><tspan class="key">Flags </tspan><tspan class="val">Archive   </tspan><tspan class="key">USN </tspan><tspan class="val">0x7C01A2B8   </tspan><tspan class="key">Security id </tspan><tspan class="val">0xA33</tspan></text>
+
+  <!-- FN -->
+  <rect class="fn" x="24" y="274" width="520" height="122" rx="6"/>
+  <text class="ui col" x="38" y="292">0x30  $FILE_NAME (Win32 name, and a second one for the 8.3 name)   <tspan class="green">kernel only</tspan></text>
+  <text class="mono" x="40" y="314"><tspan class="key">Name </tspan><tspan class="val">helper.exe   </tspan><tspan class="key">Parent </tspan><tspan class="val">88390-2   </tspan><tspan class="key">Name type </tspan><tspan class="val">Windows</tspan></text>
+  <text class="mono" x="40" y="334"><tspan class="key">Created  </tspan><tspan class="val">2026-03-11 14:07:31.1840226</tspan><tspan class="green">  set when the file was made</tspan></text>
+  <text class="mono" x="40" y="352"><tspan class="key">Modified </tspan><tspan class="val">2026-03-11 14:07:31.1840226</tspan></text>
+  <text class="mono" x="40" y="370"><tspan class="key">Changed  </tspan><tspan class="val">2026-03-11 14:07:31.1840226</tspan></text>
+  <text class="mono" x="40" y="388"><tspan class="key">Accessed </tspan><tspan class="val">2026-03-11 14:07:31.1840226</tspan><tspan class="dim">  (updated on rename or move only)</tspan></text>
+
+  <!-- DATA -->
+  <rect class="data" x="24" y="406" width="520" height="76" rx="6"/>
+  <text class="ui col" x="38" y="424">0x80  $DATA (unnamed): the file's content</text>
+  <text class="mono" x="40" y="446"><tspan class="key">Non-resident  </tspan><tspan class="val">Actual size 412,672     </tspan><tspan class="key">Run </tspan><tspan class="val">0x2C04A0 -&gt; 0x65 clusters</tspan></text>
+  <text class="mono" x="40" y="466"><tspan class="dim">Small files (up to about 700 bytes) stay resident, inside this record</tspan></text>
+
+  <!-- ADS -->
+  <rect class="ads" x="24" y="492" width="520" height="106" rx="6"/>
+  <text class="ui col" x="38" y="510">0x80  $DATA named "Zone.Identifier": an alternate data stream, resident</text>
+  <text class="mono" x="40" y="532"><tspan class="lilac">[ZoneTransfer]</tspan></text>
+  <text class="mono" x="40" y="550"><tspan class="lilac">ZoneId=3</tspan><tspan class="dim">   (3 = Internet)</tspan></text>
+  <text class="mono" x="40" y="568"><tspan class="lilac">ReferrerUrl=https://portal.vendor.example/get</tspan></text>
+  <text class="mono" x="40" y="586"><tspan class="lilac">HostUrl=https://cdn.vendor.example/helper.zip</tspan></text>
+  <text class="mono" x="40" y="620"><tspan class="dim">End of attributes: 0xFFFFFFFF</tspan></text>
+
+  <!-- CSV columns -->
+  <rect class="panel" x="572" y="62" width="364" height="526" rx="6"/>
+  <text class="ui col" x="586" y="82">MFTECMD CSV COLUMNS</text>
+  <text class="mono" x="590" y="106"><tspan class="val">EntryNumber, SequenceNumber, InUse</tspan></text>
+  <text class="mono" x="590" y="124"><tspan class="dim">free record: InUse False, Sequence + 1</tspan></text>
+  <path class="flow" d="M544 97 H580"/>
+
+  <text class="mono" x="590" y="160"><tspan class="gold">Created0x10  LastModified0x10</tspan></text>
+  <text class="mono" x="590" y="178"><tspan class="gold">LastRecordChange0x10  LastAccess0x10</tspan></text>
+  <text class="mono" x="590" y="196"><tspan class="val">SiFlags  UpdateSequenceNumber  SecurityId</tspan></text>
+  <path class="flow" d="M544 200 H580"/>
+
+  <text class="mono" x="590" y="300"><tspan class="green">Created0x30  LastModified0x30 ...</tspan></text>
+  <text class="mono" x="590" y="318"><tspan class="dim">empty unless different from 0x10 (--at: all)</tspan></text>
+  <text class="mono" x="590" y="336"><tspan class="val">FileName  ParentPath  NameType</tspan></text>
+  <path class="flow" d="M544 320 H580"/>
+
+  <text class="mono" x="590" y="232"><tspan class="warn">SI&lt;FN     True  0x10 created is earlier</tspan></text>
+  <text class="mono" x="590" y="250"><tspan class="warn">uSecZeros True  .000 milliseconds</tspan></text>
+  <text class="mono" x="590" y="268"><tspan class="warn">Copied    False 0x10 modified before created</tspan></text>
+
+  <text class="mono" x="590" y="440"><tspan class="val">FileSize  Extension  IsDirectory</tspan></text>
+  <path class="flow" d="M544 444 H580"/>
+
+  <text class="mono" x="590" y="510"><tspan class="lilac">a second row: helper.exe:Zone.Identifier</tspan></text>
+  <text class="mono" x="590" y="528"><tspan class="val">IsAds True, FileSize = stream size</tspan></text>
+  <text class="mono" x="590" y="546"><tspan class="val">ZoneIdContents = the text, line breaks</tspan></text>
+  <text class="mono" x="590" y="564"><tspan class="val">and all (one field over several lines)</tspan></text>
+  <text class="mono" x="590" y="582"><tspan class="dim">main row: HasAds True</tspan></text>
+  <path class="flow" d="M544 540 H580"/>
+
+  <text class="ui note" x="572" y="612">The record outlives the file: deleted, it keeps every attribute</text>
+  <text class="ui note" x="572" y="628">until NTFS hands the entry to a new file.</text>
+</svg>

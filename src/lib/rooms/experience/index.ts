@@ -133,6 +133,23 @@ import { WINDOWS_EVENT_LOGS_AT_SCALE } from "./windowsEventLogsAtScale";
 import { AD_WEAK_SPOTS } from "./adWeakSpots";
 import { PACKET_CAPTURE_CLI_AND_DECRYPTION } from "./packetCaptureCliAndDecryption";
 import { NETWORK_ANOMALY_RECOGNITION } from "./networkAnomalyRecognition";
+import { COLD_BASTION } from "./coldBastion";
+import { QUIET_INSTALLER } from "./quietInstaller";
+import { LOUD_NEIGHBOUR } from "./loudNeighbour";
+import { SECOND_SVCHOST } from "./secondSvchost";
+import { DOWNLOADS_FOLDER } from "./downloadsFolder";
+import { PASTE_TRAP } from "./pasteTrap";
+import { PLUGIN_NIGHT } from "./pluginNight";
+import { DIRECTORY_NOTES } from "./directoryNotes";
+import { QUIET_INSTALLER_RETURNS } from "./quietInstallerReturns";
+import { PLUGIN_NIGHT_DAY_AFTER } from "./pluginNightDayAfter";
+import { REMITTANCE_THREAD } from "./remittanceThread";
+import { STATEMENT_RUN } from "./statementRun";
+import { EDGE_FIREWALL_DRILL } from "./edgeFirewallDrill";
+import { LOGON_TRAIL_DRILL } from "./logonTrailDrill";
+import { SIEM_QUEUE_DRILL } from "./siemQueueDrill";
+import { FORGE_RUN_KEYS } from "./forgeRunKeys";
+import { FORGE_SPRAY_MORNING } from "./forgeSprayMorning";
 
 export type { RoomExperience, Station, Persona, MechanicId, ThemeId, BuildingKind, BriefingLab, StoryClip, SceneId, LayoutId, XrayIcon, EvidenceScreen } from "./types";
 
@@ -272,6 +289,23 @@ const EXPERIENCES: Record<string, RoomExperience> = {
   [AD_WEAK_SPOTS.roomId]: AD_WEAK_SPOTS,
   [PACKET_CAPTURE_CLI_AND_DECRYPTION.roomId]: PACKET_CAPTURE_CLI_AND_DECRYPTION,
   [NETWORK_ANOMALY_RECOGNITION.roomId]: NETWORK_ANOMALY_RECOGNITION,
+  [COLD_BASTION.roomId]: COLD_BASTION,
+  [QUIET_INSTALLER.roomId]: QUIET_INSTALLER,
+  [LOUD_NEIGHBOUR.roomId]: LOUD_NEIGHBOUR,
+  [SECOND_SVCHOST.roomId]: SECOND_SVCHOST,
+  [DOWNLOADS_FOLDER.roomId]: DOWNLOADS_FOLDER,
+  [PASTE_TRAP.roomId]: PASTE_TRAP,
+  [PLUGIN_NIGHT.roomId]: PLUGIN_NIGHT,
+  [DIRECTORY_NOTES.roomId]: DIRECTORY_NOTES,
+  [QUIET_INSTALLER_RETURNS.roomId]: QUIET_INSTALLER_RETURNS,
+  [PLUGIN_NIGHT_DAY_AFTER.roomId]: PLUGIN_NIGHT_DAY_AFTER,
+  [REMITTANCE_THREAD.roomId]: REMITTANCE_THREAD,
+  [STATEMENT_RUN.roomId]: STATEMENT_RUN,
+  [EDGE_FIREWALL_DRILL.roomId]: EDGE_FIREWALL_DRILL,
+  [LOGON_TRAIL_DRILL.roomId]: LOGON_TRAIL_DRILL,
+  [SIEM_QUEUE_DRILL.roomId]: SIEM_QUEUE_DRILL,
+  [FORGE_RUN_KEYS.roomId]: FORGE_RUN_KEYS,
+  [FORGE_SPRAY_MORNING.roomId]: FORGE_SPRAY_MORNING,
 };
 
 /**

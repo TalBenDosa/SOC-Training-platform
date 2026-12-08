@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Two panels. The top panel follows one shell pipeline over CloudTrail files from an example account, stage by stage: zcat turns the gzip-compressed delivery files into JSON text, one object per file with a Records array; jq's .Records[] turns each file into its individual events; select keeps the events whose userIdentity.accessKeyId equals one key; an array of eventTime, awsRegion, eventName, sourceIPAddress and errorCode with a default of a dash is turned into a tab-separated line by @tsv, printed raw with -r; sort puts the lines in time order across files and regions. Under each stage, a small sample of what flows out of it. The bottom panel splits one S3 server access log line into its awk fields: field 1 bucket owner, 2 bucket, 3 and 4 the time in brackets, 5 remote IP, 6 requester, 7 request ID, 8 operation, 9 key, 10 to 12 the quoted request line, 13 HTTP status, 14 error code, 15 bytes sent, 16 object size, 17 total time, 18 turn-around time, 19 referer, and 20 onward the user agent, which contains spaces, followed by version ID, host ID, signature version, cipher suite, authentication type, host header, TLS version, access point ARN, aclRequired and source region.">
+  <title>A jq pipeline over CloudTrail files, and the awk fields of an S3 server access log line</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .card  { fill: #0d1528; stroke: #263a5e; stroke-width: 1; }
+      .stage { fill: #0c1a2a; stroke: #7dd3fc; stroke-width: 1.3; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .small { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .cmd   { fill: #7dd3fc; }
+      .val   { fill: #e2e8f0; }
+      .dim   { fill: #64748b; }
+      .txt   { fill: #cbd5e1; font-size: 11px; }
+      .fld   { fill: #fbbf24; font-size: 10px; font-weight: 700; }
+      .hi    { fill: #fbbf24; }
+      .seg   { fill: #13203a; stroke: #334155; stroke-width: 1; }
+      .segh  { fill: #1a1708; stroke: #fbbf24; stroke-width: 1.2; }
+      .arrow { stroke: #475569; stroke-width: 1.4; fill: none; }
+      .warn  { fill: #f87171; font-size: 10.5px; font-weight: 700; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="960" height="600"/>
+  <text class="ui head" x="24" y="30">FROM DELIVERY FILES TO ONE KEY'S TIMELINE, AND HOW TO SPLIT AN S3 ACCESS LOG LINE</text>
+
+  <rect class="panel" x="24" y="46" width="912" height="262" rx="6"/>
+  <text class="ui col" x="40" y="68">THE PIPELINE, STAGE BY STAGE (EXAMPLE ACCOUNT 111122223333)</text>
+  <text class="mono cmd" x="40" y="92">zcat */2026/02/*/*.json.gz | jq -r '.Records[] | select(.userIdentity.accessKeyId=="AKIA...")</text>
+  <text class="mono cmd" x="40" y="108">    | [.eventTime, .awsRegion, .eventName, .sourceIPAddress, (.errorCode // "-")] | @tsv' | sort</text>
+
+  <rect class="stage" x="40" y="124" width="160" height="166" rx="4"/>
+  <text class="ui col" x="52" y="144">zcat</text>
+  <text class="ui txt" x="52" y="162">gzip off; one JSON</text>
+  <text class="ui txt" x="52" y="176">object per file</text>
+  <text class="small val" x="52" y="200">{"Records":[{...},</text>
+  <text class="small val" x="52" y="214"> {...},{...}]}</text>
+  <text class="small val" x="52" y="228">{"Records":[...]}</text>
+  <text class="ui dim" x="52" y="276">jq cannot read .gz</text>
+
+  <rect class="stage" x="214" y="124" width="160" height="166" rx="4"/>
+  <text class="ui col" x="226" y="144">.Records[]</text>
+  <text class="ui txt" x="226" y="162">one output per event,</text>
+  <text class="ui txt" x="226" y="176">all files in a stream</text>
+  <text class="small val" x="226" y="200">{"eventVersion":...</text>
+  <text class="small val" x="226" y="214">{"eventVersion":...</text>
+  <text class="small val" x="226" y="228">{"eventVersion":...</text>
+
+  <rect class="stage" x="388" y="124" width="160" height="166" rx="4"/>
+  <text class="ui col" x="400" y="144">select(...)</text>
+  <text class="ui txt" x="400" y="162">keeps an event when</text>
+  <text class="ui txt" x="400" y="176">the test is true</text>
+  <text class="small val" x="400" y="200">== exact match</text>
+  <text class="small val" x="400" y="214">test("^AKIA") regex</text>
+  <text class="small val" x="400" y="228">.errorCode (present?)</text>
+  <text class="ui dim" x="400" y="276">a missing field is null</text>
+
+  <rect class="stage" x="562" y="124" width="190" height="166" rx="4"/>
+  <text class="ui col" x="574" y="144">[...] | @tsv  (with -r)</text>
+  <text class="ui txt" x="574" y="162">one tab-separated</text>
+  <text class="ui txt" x="574" y="176">line per event</text>
+  <text class="small val" x="574" y="200">2026-02-03T01:12:09Z</text>
+  <text class="small val" x="574" y="214">  us-east-1  ListUsers</text>
+  <text class="small val" x="574" y="228">  192.0.2.7  AccessDenied</text>
+  <text class="ui dim" x="574" y="276">// "-" fills a missing field</text>
+
+  <rect class="stage" x="766" y="124" width="154" height="166" rx="4"/>
+  <text class="ui col" x="778" y="144">sort</text>
+  <text class="ui txt" x="778" y="162">ISO times sort as</text>
+  <text class="ui txt" x="778" y="176">text: one timeline</text>
+  <text class="ui txt" x="778" y="190">across regions</text>
+  <text class="ui dim" x="778" y="276">files are not in order</text>
+
+  <path class="arrow" d="M200 206 L 214 206"/>
+  <path class="arrow" d="M374 206 L 388 206"/>
+  <path class="arrow" d="M548 206 L 562 206"/>
+  <path class="arrow" d="M752 206 L 766 206"/>
+
+  <!-- S3 access log fields -->
+  <rect class="panel" x="24" y="322" width="912" height="258" rx="6"/>
+  <text class="ui col" x="40" y="344">ONE S3 SERVER ACCESS LOG LINE, SPLIT ON SPACES (awk '{print $N}')</text>
+
+  <rect class="seg" x="40" y="356" width="94" height="44" rx="3"/><text class="ui fld" x="48" y="372">$1</text><text class="small val" x="48" y="390">79a59df9...</text>
+  <rect class="seg" x="138" y="356" width="96" height="44" rx="3"/><text class="ui fld" x="146" y="372">$2</text><text class="small val" x="146" y="390">tf-claims</text>
+  <rect class="segh" x="238" y="356" width="150" height="44" rx="3"/><text class="ui fld" x="246" y="372">$3 $4</text><text class="small val" x="246" y="390">[03/Feb/2026:01:20:44</text>
+  <rect class="segh" x="392" y="356" width="88" height="44" rx="3"/><text class="ui fld" x="400" y="372">$5</text><text class="small val" x="400" y="390">192.0.2.7</text>
+  <rect class="segh" x="484" y="356" width="232" height="44" rx="3"/><text class="ui fld" x="492" y="372">$6  requester</text><text class="small val" x="492" y="390">arn:aws:sts::...:assumed-role/R/S</text>
+  <rect class="seg" x="720" y="356" width="90" height="44" rx="3"/><text class="ui fld" x="728" y="372">$7</text><text class="small val" x="728" y="390">3E57427F...</text>
+  <rect class="segh" x="814" y="356" width="106" height="44" rx="3"/><text class="ui fld" x="822" y="372">$8</text><text class="small val" x="822" y="390">REST.GET.OBJECT</text>
+
+  <rect class="segh" x="40" y="408" width="168" height="44" rx="3"/><text class="ui fld" x="48" y="424">$9  key</text><text class="small val" x="48" y="442">claims/2026-02/c-0193.pdf</text>
+  <rect class="seg" x="212" y="408" width="176" height="44" rx="3"/><text class="ui fld" x="220" y="424">$10 $11 $12</text><text class="small val" x="220" y="442">"GET /claims/... HTTP/1.1"</text>
+  <rect class="segh" x="392" y="408" width="60" height="44" rx="3"/><text class="ui fld" x="400" y="424">$13</text><text class="small val" x="400" y="442">200</text>
+  <rect class="segh" x="456" y="408" width="98" height="44" rx="3"/><text class="ui fld" x="464" y="424">$14</text><text class="small val" x="464" y="442">- / AccessDenied</text>
+  <rect class="segh" x="558" y="408" width="76" height="44" rx="3"/><text class="ui fld" x="566" y="424">$15</text><text class="small val" x="566" y="442">bytes sent</text>
+  <rect class="seg" x="638" y="408" width="76" height="44" rx="3"/><text class="ui fld" x="646" y="424">$16</text><text class="small val" x="646" y="442">object size</text>
+  <rect class="seg" x="718" y="408" width="98" height="44" rx="3"/><text class="ui fld" x="726" y="424">$17 $18</text><text class="small val" x="726" y="442">total, turn-around</text>
+  <rect class="seg" x="820" y="408" width="100" height="44" rx="3"/><text class="ui fld" x="828" y="424">$19</text><text class="small val" x="828" y="442">"-" referer</text>
+
+  <rect class="seg" x="40" y="460" width="300" height="44" rx="3"/><text class="ui fld" x="48" y="476">$20 ...  user agent (has spaces)</text><text class="small val" x="48" y="494">"aws-cli/2.x ... md/command#s3.sync"</text>
+  <rect class="seg" x="344" y="460" width="576" height="44" rx="3"/><text class="ui fld" x="352" y="476">then: version id, host id, SigV4, cipher, AuthHeader, host header, TLS version,</text><text class="ui fld" x="352" y="494">access point ARN, aclRequired, source region (count them from the END: $NF is source region)</text>
+
+  <text class="ui txt" x="40" y="530">Status is $13, not "a 403 somewhere on the line": grep ' 403 ' also matches a total time of 403 ms.</text>
+  <text class="ui txt" x="40" y="548">Bytes for a GET are $15; sum them with awk '$8=="REST.GET.OBJECT" {b+=$15} END {print b}'.</text>
+  <text class="ui warn" x="40" y="568">Fields after the user agent move with its word count: never number them from the left.</text>
+</svg>

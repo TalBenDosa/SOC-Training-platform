@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 660" role="img" aria-label="A diagram of a WordPress site on nginx and PHP-FPM, on an example site. On the left, the site's folder tree: the WordPress root with wp-config.php, wp-admin, wp-includes and wp-content, and inside wp-content the plugins, themes and uploads folders. Five numbered steps of a typical compromise are drawn against the tree: 1, a vulnerable plugin route stores a file in uploads; 2, the file is a PHP web shell that is then requested with POST; 3, the shell's commands create an administrator in the database; 4, the administrator edits a theme file in the theme file editor; 5, a crontab for the web server user restores the shell. A right-hand column lists the trace each step leaves: a 201 to the plugin route in the access log, POST requests to a .php file under uploads, user_registered and session_tokens in the database, a theme-editor.php request, then two wp_scrape_key loopbacks from the server itself and the admin-ajax.php POST of the save, and a crontab file with CRON lines in syslog and auth.log.">
+  <title>WordPress on nginx: where a plugin compromise lands, and the trace each step leaves</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .dir   { fill: #e2e8f0; }
+      .dim   { fill: #64748b; }
+      .note  { fill: #94a3b8; font-size: 10.5px; }
+      .hot   { fill: #fca5a5; }
+      .warm  { fill: #fcd34d; }
+      .cool  { fill: #7dd3fc; }
+      .tree  { stroke: #334155; stroke-width: 1; fill: none; }
+      .step  { fill: #1f0d12; stroke: #f87171; stroke-width: 1.4; }
+      .num   { fill: #fecaca; font-size: 11px; font-weight: 700; }
+      .card  { fill: #0d1528; stroke: #263a5e; stroke-width: 1.2; }
+      .ctitle{ fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .trace { fill: #e2e8f0; }
+      .arrow { stroke: #f87171; stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+    </style>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker>
+  </defs>
+
+  <rect class="bg" width="960" height="660"/>
+  <text class="ui head" x="24" y="30">A PLUGIN COMPROMISE ON WORDPRESS + NGINX (EXAMPLE SITE events.example)</text>
+
+  <!-- left: the tree -->
+  <rect class="panel" x="24" y="44" width="420" height="596" rx="6"/>
+  <text class="ui col" x="40" y="66">THE SITE ON DISK: /var/www/events (owner www-data)</text>
+
+  <g class="mono">
+    <text class="dir" x="44" y="94">/var/www/events/</text>
+    <path class="tree" d="M52 100 V 206"/>
+    <path class="tree" d="M52 116 H 66 M52 138 H 66 M52 160 H 66 M52 182 H 66 M52 206 H 66"/>
+    <text class="warm" x="72" y="120">wp-config.php</text><text class="ui note" x="196" y="120">DB name, user, PASSWORD, salts</text>
+    <text class="dir" x="72" y="142">wp-login.php</text><text class="ui note" x="196" y="142">the login form (POST = log in)</text>
+    <text class="dir" x="72" y="164">wp-admin/</text><text class="ui note" x="196" y="164">admin-ajax.php, theme-editor.php</text>
+    <text class="dim" x="72" y="186">wp-includes/</text><text class="ui note" x="196" y="186">core code, version.php</text>
+
+    <path class="tree" d="M80 214 V 396"/>
+    <text class="dir" x="72" y="210">wp-content/</text>
+    <path class="tree" d="M80 216 H 94 M80 300 H 94 M80 396 H 94"/>
+    <text class="dir" x="100" y="220">plugins/</text>
+    <text class="hot" x="116" y="240">forms-plugin/</text><text class="ui note" x="236" y="240">register_rest_route(...)</text>
+    <text class="dim" x="116" y="258">seo-plugin/  mail-plugin/</text>
+    <text class="dir" x="100" y="304">themes/</text>
+    <text class="dir" x="116" y="324">events-theme/</text>
+    <text class="dim" x="132" y="342">header.php  footer.php</text>
+    <text class="hot" x="132" y="360">functions.php</text><text class="ui note" x="236" y="360">runs on every request</text>
+    <text class="dir" x="100" y="400">uploads/</text><text class="ui note" x="180" y="400">media: images, PDFs. Writable by PHP.</text>
+    <text class="dim" x="116" y="420">2026/03/hero.webp  photo.jpg</text>
+    <text class="hot" x="116" y="440">forms/2026/03/thumb-x.php</text>
+  </g>
+  <text class="ui note" x="44" y="500">Nothing under uploads/ should ever run as code.</text>
+  <text class="ui note" x="44" y="516">nginx runs any *.php it is asked for unless a rule says otherwise:</text>
+  <text class="mono cool" x="44" y="536">location ~* ^/wp-content/uploads/.*\.php$ { deny all; }</text>
+
+  <text class="ui col" x="44" y="572">OUTSIDE THE WEB ROOT</text>
+  <text class="mono dir" x="44" y="594">/var/spool/cron/crontabs/www-data</text>
+  <text class="ui note" x="290" y="594">per-user crontab</text>
+  <text class="mono dir" x="44" y="616">MariaDB: wp_users, wp_usermeta, wp_options</text>
+
+  <!-- step badges on the tree -->
+  <g class="ui">
+    <circle class="step" cx="420" cy="236" r="11"/><text class="num" x="416" y="240">1</text>
+    <circle class="step" cx="420" cy="436" r="11"/><text class="num" x="416" y="440">2</text>
+    <circle class="step" cx="420" cy="612" r="11"/><text class="num" x="416" y="616">3</text>
+    <circle class="step" cx="420" cy="356" r="11"/><text class="num" x="416" y="360">4</text>
+    <circle class="step" cx="420" cy="590" r="11"/><text class="num" x="416" y="594">5</text>
+  </g>
+  <path class="arrow" d="M300 246 C 340 300, 330 400, 300 430" marker-end="url(#pa)"/>
+
+  <!-- right: traces -->
+  <rect class="panel" x="460" y="44" width="476" height="596" rx="6"/>
+  <text class="ui col" x="476" y="66">STEP AND THE TRACE IT LEAVES</text>
+
+  <g class="ui">
+    <rect class="card" x="476" y="80" width="444" height="96" rx="5"/>
+    <text class="ctitle" x="490" y="100">1  A public plugin route stores a file</text>
+    <text class="mono trace" x="490" y="122">"POST /wp-json/forms/v1/upload ..." 201</text>
+    <text class="note" x="490" y="142">access.log. permission_callback __return_true = no login needed.</text>
+    <text class="note" x="490" y="160">Failed tries show as 400, 403, 413, 415 on the same route.</text>
+
+    <rect class="card" x="476" y="188" width="444" height="96" rx="5"/>
+    <text class="ctitle" x="490" y="208">2  The file is a PHP web shell</text>
+    <text class="mono trace" x="490" y="230">"POST /wp-content/uploads/.../thumb-x.php?c=id" 200</text>
+    <text class="note" x="490" y="250">A .php under uploads, POSTed by one or two addresses only.</text>
+    <text class="note" x="490" y="268">PHP warnings and FPM timeouts in error.log name its path.</text>
+
+    <rect class="card" x="476" y="296" width="444" height="96" rx="5"/>
+    <text class="ctitle" x="490" y="316">3  Its commands create an administrator</text>
+    <text class="mono trace" x="490" y="338">wp user list --role=administrator</text>
+    <text class="note" x="490" y="358">user_registered (UTC) in wp_users; session_tokens in wp_usermeta</text>
+    <text class="note" x="490" y="376">keep each login's time, IP and browser. No bash history.</text>
+
+    <rect class="card" x="476" y="404" width="444" height="114" rx="5"/>
+    <text class="ctitle" x="490" y="424">4  The administrator edits a theme file</text>
+    <text class="mono trace" x="490" y="446">GET /wp-admin/theme-editor.php?file=functions.php</text>
+    <text class="mono trace" x="490" y="464">GET ...wp_scrape_key=... x2 (editor, home) from the server</text>
+    <text class="mono trace" x="490" y="482">POST /wp-admin/admin-ajax.php   (the save, logged after)</text>
+    <text class="note" x="490" y="502">stat: ctime moves even if mtime is set back with touch -r.</text>
+
+    <rect class="card" x="476" y="530" width="444" height="96" rx="5"/>
+    <text class="ctitle" x="490" y="550">5  A crontab restores the shell</text>
+    <text class="mono trace" x="490" y="572">*/15 * * * * curl ... -o .../thumb-x.php</text>
+    <text class="note" x="490" y="592">syslog: crontab REPLACE, then CRON CMD; auth.log: www-data</text>
+    <text class="note" x="490" y="610">cron sessions. Remove it BEFORE deleting the shell.</text>
+  </g>
+</svg>

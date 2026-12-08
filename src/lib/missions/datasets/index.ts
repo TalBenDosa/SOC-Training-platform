@@ -12,6 +12,8 @@ import { CLEAR_SKY } from "./clearSky";
 import { LOOSE_THREAD } from "./looseThread";
 import { NIGHT_SHIFT } from "./nightShift";
 import { RULE_AND_SIGN } from "./ruleAndSign";
+import { FORGE_SPRAY_MORNING } from "./forgeSprayMorning";
+import { SIEM_QUEUE_DRILL } from "./siemQueueDrill";
 
 export interface DatasetEntry { visible: () => MissionDataset; shadow: () => MissionDataset }
 
@@ -20,6 +22,8 @@ const REGISTRY: Record<string, DatasetEntry> = {
   "loose-thread": LOOSE_THREAD,
   "night-shift": NIGHT_SHIFT,
   "rule-and-sign": RULE_AND_SIGN,
+  "forge-spray-morning": FORGE_SPRAY_MORNING,
+  "siem-queue-drill": SIEM_QUEUE_DRILL,
 };
 
 const built = new Map<string, { visible: MissionDataset; shadow: MissionDataset }>();

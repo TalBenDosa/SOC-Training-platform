@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" role="img" aria-label="A sequence diagram of name-resolution poisoning on an example lab subnet: a PC asks DNS for a mistyped name and gets NXDOMAIN, asks the whole subnet over LLMNR, NBT-NS and mDNS, an impostor answers with its own address, the PC sends NTLM authentication to it, and the impostor either keeps the response for offline cracking or relays it live to a server that does not require SMB signing. A right-hand column lists the trace each step leaves in Zeek, in the capture and in the Windows Security log.">
+  <title>Name-resolution poisoning: the lookup, the false answer, the NTLM bait, and the trace each step leaves</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .panel { fill: #0a1020; stroke: #1e2d4a; stroke-width: 1; }
+      .life  { stroke: #334155; stroke-width: 1.2; stroke-dasharray: 3 5; }
+      .box   { fill: #0d1528; stroke: #263a5e; stroke-width: 1.2; }
+      .boxr  { fill: #1f0d12; stroke: #f87171; stroke-width: 1.4; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .col   { fill: #94a3b8; font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .name  { fill: #f1f5f9; font-size: 12px; font-weight: 700; }
+      .sub   { fill: #94a3b8; font-size: 10.5px; }
+      .ok    { stroke: #7dd3fc; stroke-width: 1.6; fill: none; }
+      .bad   { stroke: #f87171; stroke-width: 1.8; fill: none; }
+      .mc    { stroke: #fbbf24; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; }
+      .tok   { fill: #7dd3fc; }
+      .tbad  { fill: #fca5a5; }
+      .tmc   { fill: #fcd34d; }
+      .step  { fill: #0b0f1e; stroke: #475569; stroke-width: 1; }
+      .num   { fill: #e2e8f0; font-size: 11px; font-weight: 700; }
+      .trace { fill: #e2e8f0; }
+      .dim   { fill: #64748b; }
+      .key   { fill: #94a3b8; }
+    </style>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#7dd3fc"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f87171"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker>
+  </defs>
+
+  <rect class="bg" width="960" height="640"/>
+  <text class="ui head" x="24" y="30">NAME-RESOLUTION POISONING, STEP BY STEP (EXAMPLE LAB SUBNET 192.168.88.0/24)</text>
+
+  <!-- left: the sequence -->
+  <rect class="panel" x="24" y="44" width="592" height="576" rx="6"/>
+  <text class="ui col" x="40" y="66">WHAT HAPPENS ON THE WIRE</text>
+
+  <rect class="box" x="40" y="78" width="120" height="44" rx="4"/>
+  <text class="ui name" x="52" y="97">PC-10</text>
+  <text class="ui sub" x="52" y="113">192.168.88.10</text>
+  <rect class="box" x="186" y="78" width="120" height="44" rx="4"/>
+  <text class="ui name" x="198" y="97">DNS server</text>
+  <text class="ui sub" x="198" y="113">192.168.88.2</text>
+  <rect class="boxr" x="332" y="78" width="120" height="44" rx="4"/>
+  <text class="ui name" x="344" y="97">Impostor</text>
+  <text class="ui sub" x="344" y="113">192.168.88.99</text>
+  <rect class="box" x="478" y="78" width="120" height="44" rx="4"/>
+  <text class="ui name" x="490" y="97">FILE-07</text>
+  <text class="ui sub" x="490" y="113">no SMB signing</text>
+
+  <line class="life" x1="100" y1="122" x2="100" y2="604"/>
+  <line class="life" x1="246" y1="122" x2="246" y2="604"/>
+  <line class="life" x1="392" y1="122" x2="392" y2="604"/>
+  <line class="life" x1="538" y1="122" x2="538" y2="604"/>
+
+  <!-- 1 DNS -->
+  <circle class="step" cx="56" cy="150" r="10"/><text class="ui num" x="52" y="154">1</text>
+  <line class="ok" x1="100" y1="146" x2="244" y2="146" marker-end="url(#a1)"/>
+  <text class="mono tok" x="108" y="140">A fileshare-old.lab.local?</text>
+  <line class="ok" x1="244" y1="170" x2="102" y2="170" marker-end="url(#a1)"/>
+  <text class="mono tok" x="118" y="186">NXDOMAIN: no such name</text>
+
+  <!-- 2 multicast / broadcast -->
+  <circle class="step" cx="56" cy="222" r="10"/><text class="ui num" x="52" y="226">2</text>
+  <line class="mc" x1="100" y1="216" x2="596" y2="216" marker-end="url(#a3)"/>
+  <text class="mono tmc" x="108" y="208">LLMNR 224.0.0.252:5355  "fileshare-old?"</text>
+  <text class="mono tmc" x="108" y="236">NBT-NS 192.168.88.255:137  FILESHARE-OLD&lt;00&gt;</text>
+  <text class="mono tmc" x="108" y="252">mDNS 224.0.0.251:5353  fileshare-old.local</text>
+
+  <!-- 3 false answer -->
+  <circle class="step" cx="56" cy="292" r="10"/><text class="ui num" x="52" y="296">3</text>
+  <line class="bad" x1="390" y1="288" x2="102" y2="288" marker-end="url(#a2)"/>
+  <text class="mono tbad" x="112" y="280">"fileshare-old is 192.168.88.99"</text>
+  <text class="ui sub" x="112" y="306">only the impostor answers; owners stay silent</text>
+
+  <!-- 4 NTLM -->
+  <circle class="step" cx="56" cy="350" r="10"/><text class="ui num" x="52" y="354">4</text>
+  <line class="ok" x1="100" y1="344" x2="390" y2="344" marker-end="url(#a1)"/>
+  <text class="mono tok" x="108" y="338">SMB 445 or HTTP 80: NTLM NEGOTIATE</text>
+  <line class="bad" x1="390" y1="368" x2="102" y2="368" marker-end="url(#a2)"/>
+  <text class="mono tbad" x="132" y="384">CHALLENGE (8 random bytes)</text>
+  <line class="ok" x1="100" y1="404" x2="390" y2="404" marker-end="url(#a1)"/>
+  <text class="mono tok" x="108" y="398">AUTHENTICATE: LAB\p.example, PC-10,</text>
+  <text class="mono tok" x="108" y="420">NTLMv2 response to that challenge</text>
+
+  <!-- 5a offline / 5b relay -->
+  <circle class="step" cx="56" cy="466" r="10"/><text class="ui num" x="52" y="470">5</text>
+  <text class="ui sub" x="76" y="462">either keep it ...</text>
+  <rect class="boxr" x="300" y="448" width="184" height="30" rx="4"/>
+  <text class="ui sub" x="310" y="467">crack it offline (weak passwords fall)</text>
+  <text class="ui sub" x="76" y="506">... or relay it, live, in step 4:</text>
+  <line class="bad" x1="394" y1="520" x2="536" y2="520" marker-end="url(#a2)"/>
+  <text class="mono tbad" x="400" y="514">same NEGOTIATE</text>
+  <line class="ok" x1="536" y1="540" x2="396" y2="540" marker-end="url(#a1)"/>
+  <text class="mono tok" x="404" y="556">server's CHALLENGE</text>
+  <line class="bad" x1="394" y1="574" x2="536" y2="574" marker-end="url(#a2)"/>
+  <text class="mono tbad" x="400" y="590">PC-10's AUTHENTICATE</text>
+  <text class="ui sub" x="76" y="580">FILE-07 logs on "PC-10" from .99</text>
+
+  <!-- right: traces -->
+  <rect class="panel" x="632" y="44" width="304" height="576" rx="6"/>
+  <text class="ui col" x="648" y="66">WHAT EACH STEP LEAVES</text>
+
+  <text class="ui num" x="648" y="96">1  Zeek dns.log</text>
+  <text class="mono key" x="648" y="114">query fileshare-old.lab.local</text>
+  <text class="mono trace" x="648" y="130">rcode_name NXDOMAIN</text>
+
+  <text class="ui num" x="648" y="166">2  dns.log, no answer</text>
+  <text class="mono key" x="648" y="184">id.resp_h 224.0.0.252  p 5355</text>
+  <text class="mono key" x="648" y="200">qtype_name NIMLOC  query FILESHARE-OLD</text>
+  <text class="mono trace" x="648" y="216">answers -   (normal: nobody owns it)</text>
+
+  <text class="ui num" x="648" y="254">3  the tell</text>
+  <text class="mono key" x="648" y="272">tshark: ip.src 192.168.88.99</text>
+  <text class="mono trace" x="648" y="288">dns.a / nbns.addr = its own IP</text>
+  <text class="mono key" x="648" y="304">dns.log: id.resp_h .99 p 5355</text>
+  <text class="mono trace" x="648" y="320">answers 192.168.88.99</text>
+
+  <text class="ui num" x="648" y="358">4  the bait taken</text>
+  <text class="mono key" x="648" y="376">ntlmssp.messagetype 0x00000003</text>
+  <text class="mono trace" x="648" y="392">ntlmssp.auth.username p.example</text>
+  <text class="mono key" x="648" y="408">ntlm.log: SMB only, not HTTP</text>
+  <text class="mono key" x="648" y="424">http.log: GET /wpad.dat 401</text>
+
+  <text class="ui num" x="648" y="462">5  the relayed logon</text>
+  <text class="mono key" x="648" y="480">FILE-07 Security 4624, type 3</text>
+  <text class="mono trace" x="648" y="496">Workstation Name: PC-10</text>
+  <text class="mono tbad" x="648" y="512">Source Network Address: .99</text>
+  <text class="mono key" x="648" y="528">DC 4776: workstation, no address</text>
+  <text class="mono key" x="648" y="544">ntlm.log: orig .99, success T</text>
+
+  <text class="ui sub" x="648" y="584">Name and address disagree: that</text>
+  <text class="ui sub" x="648" y="600">mismatch is the relay's signature.</text>
+</svg>

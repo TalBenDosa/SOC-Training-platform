@@ -14169,5 +14169,1133 @@ export const ROOMS_META: RoomMeta[] = [
         "xp": 40
       }
     ]
+  },
+  {
+    "id": "cold-bastion",
+    "title": "Cold Bastion: Investigating an SSH Spray on a Linux Jump Host",
+    "description": "Work a real Linux case on your own analysis workstation: a terminal over the triage collection from a hospital's SSH jump host. Separate a password spray from internet noise with grep, awk, sort and uniq, find the password that worked, rebuild the session from wtmp, follow the sudo path to root and find every way back in the attacker left.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 80,
+    "xp": 335,
+    "icon": "🧊",
+    "prerequisites": [
+      "linux-log-analysis",
+      "persistence-mechanisms"
+    ],
+    "tasks": [
+      {
+        "id": "cold-bastion-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "cold-bastion-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "cold-bastion-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "cold-bastion-m1",
+        "type": "mission",
+        "xp": 60
+      },
+      {
+        "id": "cold-bastion-m2",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "cold-bastion-m3",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "cold-bastion-m4",
+        "type": "mission",
+        "xp": 110
+      }
+    ]
+  },
+  {
+    "id": "paste-trap",
+    "title": "The Paste Trap: A Fake Human Check, Decoded on the Bench",
+    "description": "Work a fake \"verify you are human\" case end to end on an analysis workstation: find the script injected into a supplier's page, peel its string array, hex escapes, Base64 and charCode arithmetic by hand with js-beautify and a decode recipe, prove the pasted command and its minute from RunMRU with RegRipper, and read the hidden PowerShell stages from script block logging.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 110,
+    "xp": 555,
+    "icon": "📋",
+    "prerequisites": [
+      "commodity-initial-access",
+      "hostile-javascript-analysis",
+      "quiet-installer"
+    ],
+    "tasks": [
+      {
+        "id": "paste-trap-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "paste-trap-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "paste-trap-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "paste-trap-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "paste-trap-m1",
+        "type": "mission",
+        "xp": 55
+      },
+      {
+        "id": "paste-trap-m2",
+        "type": "mission",
+        "xp": 85
+      },
+      {
+        "id": "paste-trap-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "paste-trap-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "paste-trap-m3",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "paste-trap-m4",
+        "type": "mission",
+        "xp": 120
+      },
+      {
+        "id": "paste-trap-m5",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "paste-trap-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "plugin-night",
+    "title": "Plugin Night: A WordPress Compromise from the Access Log to the Crontab",
+    "description": "Work a real web-server case on your own analysis workstation: a marketing WordPress site on nginx and PHP-FPM that began sending search visitors to a spam shop overnight. Triage twenty thousand access-log lines with grep, awk, sort and uniq, separate the one upload that worked from the scanners that failed, find the web shell by its request pattern, decode the commands run through it, catch a timestomped theme file by its ctime, name the rogue administrator with WP-CLI and remove the crontab that keeps putting the shell back.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 95,
+    "xp": 460,
+    "icon": "🔌",
+    "prerequisites": [
+      "web-attacks-practice",
+      "linux-log-analysis"
+    ],
+    "tasks": [
+      {
+        "id": "plugin-night-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "plugin-night-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "plugin-night-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "plugin-night-m1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "plugin-night-m2",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "plugin-night-m3",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "plugin-night-m4",
+        "type": "mission",
+        "xp": 110
+      },
+      {
+        "id": "plugin-night-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "directory-notes",
+    "title": "Directory Notes: Passwords in Active Directory Attributes, From the Sweep to the Logon",
+    "description": "Work an Active Directory case end to end: a phished clerk's session searched the directory for passwords people had typed into attributes, and one of them worked. Query a domain controller snapshot with ldapsearch and real LDAP filters, read the DC's own record of the search in event 1644, tie a decoy account's SACL (4662) to the same session, follow the stolen service-account password through 4648, Kerberos and 4624 to a file server and a SQL server, and find every other secret the directory still holds.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 110,
+    "xp": 575,
+    "icon": "📇",
+    "prerequisites": [
+      "ad-weak-spots",
+      "quiet-installer"
+    ],
+    "tasks": [
+      {
+        "id": "directory-notes-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "directory-notes-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "directory-notes-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "directory-notes-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "directory-notes-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "directory-notes-m1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "directory-notes-m2",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "directory-notes-m3",
+        "type": "mission",
+        "xp": 85
+      },
+      {
+        "id": "directory-notes-m4",
+        "type": "mission",
+        "xp": 85
+      },
+      {
+        "id": "directory-notes-m5",
+        "type": "mission",
+        "xp": 115
+      },
+      {
+        "id": "directory-notes-qf1",
+        "type": "query_fill",
+        "xp": 30
+      },
+      {
+        "id": "directory-notes-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "quiet-installer-returns",
+    "title": "The Day After: The Quiet Installer Comes Back",
+    "description": "A sequel case on the same RocketStack laptop, the first morning after the quiet-installer case was closed. Start from your own handover note, prove from the event logs that Friday's cleanup held, then find how the attacker got back in anyway, and why the telemetry and all but one of Friday's detections stayed quiet. Write the rule that survives the attacker's next change, and send the follow-up to the incident manager.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 95,
+    "xp": 515,
+    "icon": "🔁",
+    "prerequisites": [
+      "quiet-installer"
+    ],
+    "tasks": [
+      {
+        "id": "quiet-installer-returns-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "quiet-installer-returns-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "quiet-installer-returns-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "quiet-installer-returns-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "quiet-installer-returns-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "quiet-installer-returns-m1",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "quiet-installer-returns-m2",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "quiet-installer-returns-m3",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "quiet-installer-returns-m4",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "quiet-installer-returns-m5",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "quiet-installer-returns-m6",
+        "type": "mission",
+        "xp": 90
+      },
+      {
+        "id": "quiet-installer-returns-m7",
+        "type": "mission",
+        "xp": 50
+      },
+      {
+        "id": "quiet-installer-returns-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "plugin-night-day-after",
+    "title": "The Day After Plugin Night: The Key the Cleanup Missed",
+    "description": "The sequel to Plugin Night. The morning after you closed the WordPress case, a customer's phone lands on a pharmacy again. With your own handover note and a second collection from the same server, prove which remediation steps held, find the application password the attacker made before the cleanup, show how they changed the site without touching a single file, and explain why each of yesterday's detections stayed silent. Then write the follow-up note to the incident manager.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 90,
+    "xp": 505,
+    "icon": "🔑",
+    "prerequisites": [
+      "plugin-night"
+    ],
+    "tasks": [
+      {
+        "id": "plugin-night-day-after-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-day-after-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-day-after-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "plugin-night-day-after-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-day-after-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "plugin-night-day-after-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "plugin-night-day-after-q3",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "plugin-night-day-after-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "plugin-night-day-after-m1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "plugin-night-day-after-m2",
+        "type": "mission",
+        "xp": 110
+      },
+      {
+        "id": "plugin-night-day-after-m3",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "plugin-night-day-after-m4",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "plugin-night-day-after-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "edge-firewall-drill",
+    "title": "Field Drill: The Edge Firewall's Night",
+    "description": "A field drill on one night of raw FortiGate forward-traffic logs from a logistics company's edge firewall. Ten questions in a row, one fact each, answered on your workstation with grep, awk, sed, sort and uniq: the denials, a port sweep, SMB going out, a beacon and a large upload. No reading: this is speed with accuracy on what the firewall room taught.",
+    "difficulty": "beginner",
+    "category": "Network Security",
+    "estimatedMinutes": 35,
+    "xp": 200,
+    "icon": "🧱",
+    "prerequisites": [
+      "firewall-network-security"
+    ],
+    "tasks": [
+      {
+        "id": "edge-firewall-drill-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "edge-firewall-drill-m1",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "edge-firewall-drill-m2",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "edge-firewall-drill-m3",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "edge-firewall-drill-m4",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "edge-firewall-drill-m5",
+        "type": "mission",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "logon-trail-drill",
+    "title": "Field Drill: A Logon Trail Across Two Servers",
+    "description": "A field drill on the Security event logs of a hospital's remote desktop server and file server. Ten questions in a row, one fact each: parse the .evtx files with EvtxECmd and follow failed logons, the one that worked, its desktop session and the share it opened next. No reading: this is speed with accuracy on 4624, 4625 and logon types.",
+    "difficulty": "beginner",
+    "category": "Identity",
+    "estimatedMinutes": 40,
+    "xp": 200,
+    "icon": "🔑",
+    "prerequisites": [
+      "identity-basics"
+    ],
+    "tasks": [
+      {
+        "id": "logon-trail-drill-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "logon-trail-drill-m1",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "logon-trail-drill-m2",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "logon-trail-drill-m3",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "logon-trail-drill-m4",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "logon-trail-drill-m5",
+        "type": "mission",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "siem-queue-drill",
+    "title": "Field Drill: Monday's SIEM Queue",
+    "description": "A field drill in a Microsoft Sentinel workspace after a weekend of alerts. Ten questions in a row, one fact each, answered with KQL over SecurityIncident, SecurityAlert and SigninLogs: what is still untouched, what to pick first, the spray behind it, and the noisiest rule for the tuning meeting. No reading: this is speed with accuracy on the SIEM queue and the queries the SIEM room taught.",
+    "difficulty": "intermediate",
+    "category": "SIEM",
+    "estimatedMinutes": 35,
+    "xp": 200,
+    "icon": "📥",
+    "prerequisites": [
+      "siem-fundamentals"
+    ],
+    "tasks": [
+      {
+        "id": "siem-queue-drill-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "siem-queue-drill-m1",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "siem-queue-drill-m2",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "siem-queue-drill-m3",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "siem-queue-drill-m4",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "siem-queue-drill-m5",
+        "type": "mission",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "forge-run-keys",
+    "title": "Detection Forge: A Sigma Rule for Run Key Persistence",
+    "description": "Write a Sigma rule for Registry Run key persistence and prove it on a forge bench: a purple team's replay of five Run key methods, a day of real look-alikes from OneDrive, Edge, Spotify, installers and IT's own scripts, and a hidden set that punishes a rule fitted to what you can see. Study the Sysmon telemetry, write, tune within a false-positive budget, and sign the rule off.",
+    "difficulty": "advanced",
+    "category": "SIEM",
+    "estimatedMinutes": 75,
+    "xp": 430,
+    "icon": "⚒️",
+    "prerequisites": [
+      "sigma-yara-rule-authoring",
+      "persistence-mechanisms"
+    ],
+    "tasks": [
+      {
+        "id": "forge-run-keys-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "forge-run-keys-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "forge-run-keys-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "forge-run-keys-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "forge-run-keys-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "forge-run-keys-o1",
+        "type": "ordering",
+        "xp": 30
+      },
+      {
+        "id": "forge-run-keys-fx1",
+        "type": "mission",
+        "xp": 50
+      },
+      {
+        "id": "forge-run-keys-fx2",
+        "type": "mission",
+        "xp": 100
+      },
+      {
+        "id": "forge-run-keys-fx3",
+        "type": "mission",
+        "xp": 120
+      },
+      {
+        "id": "forge-run-keys-fx4",
+        "type": "mission",
+        "xp": 60
+      }
+    ]
+  },
+  {
+    "id": "forge-spray-morning",
+    "title": "Detection Forge: Catching a Password Spray on a Reset Morning",
+    "description": "Write a KQL detection for password spraying over Entra ID sign-in logs and prove it on the noisiest day of the month: the helpdesk resets 64 passwords while the purple team replays a spray. Study the replay, turn the team's use case into a query, tune it to a false-positive budget of zero, and pass a hidden second day with slower and stranger sprays.",
+    "difficulty": "advanced",
+    "category": "SIEM",
+    "estimatedMinutes": 75,
+    "xp": 440,
+    "icon": "🔥",
+    "prerequisites": [
+      "detection-rules-tuning",
+      "auth-identity-monitoring"
+    ],
+    "tasks": [
+      {
+        "id": "forge-spray-morning-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "forge-spray-morning-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "forge-spray-morning-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "forge-spray-morning-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "forge-spray-morning-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "forge-spray-morning-o1",
+        "type": "ordering",
+        "xp": 30
+      },
+      {
+        "id": "forge-spray-morning-sx1",
+        "type": "mission",
+        "xp": 60
+      },
+      {
+        "id": "forge-spray-morning-sx2",
+        "type": "mission",
+        "xp": 100
+      },
+      {
+        "id": "forge-spray-morning-sx3",
+        "type": "mission",
+        "xp": 120
+      },
+      {
+        "id": "forge-spray-morning-sx4",
+        "type": "mission",
+        "xp": 60
+      }
+    ]
+  },
+  {
+    "id": "remittance-thread",
+    "title": "The Remittance Thread: A Raw Message and a Mailbox, Taken Apart on the Bench",
+    "description": "Work a supplier-fraud phish end to end from the raw message: read the Received chain to the hop your own mail service wrote, take the MIME tree apart with emldump.py and hash the HTML attachment it hides, follow In-Reply-To into an exported mailbox to prove the sender held the real thread, unwrap Safe Links and pivot on the Network Message ID into the click data.",
+    "difficulty": "advanced",
+    "category": "Incident Response",
+    "estimatedMinutes": 105,
+    "xp": 540,
+    "icon": "📨",
+    "prerequisites": [
+      "phishing-analysis",
+      "email-protocols-forensics"
+    ],
+    "tasks": [
+      {
+        "id": "remittance-thread-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "remittance-thread-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "remittance-thread-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "remittance-thread-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "remittance-thread-m1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "remittance-thread-m2",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "remittance-thread-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "remittance-thread-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "remittance-thread-m3",
+        "type": "mission",
+        "xp": 105
+      },
+      {
+        "id": "remittance-thread-m4",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "remittance-thread-m5",
+        "type": "mission",
+        "xp": 85
+      },
+      {
+        "id": "remittance-thread-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "statement-run",
+    "title": "Statement Run: An AWS Account Incident from CloudTrail and S3 Access Logs",
+    "description": "Work a realistic AWS case on your own analysis workstation: a CI access key leaked in a contractor's public repository, and a bank's client statements bucket. Read the trail's delivery files with zcat and jq across two region folders, follow the key from its first foreign call through denied discovery to a role session, catch the second key it created, prove from the S3 server access log what each session downloaded, and show that the ticket marked contained was only half closed.",
+    "difficulty": "advanced",
+    "category": "Cloud Security",
+    "estimatedMinutes": 100,
+    "xp": 495,
+    "icon": "🧾",
+    "prerequisites": [
+      "aws-security"
+    ],
+    "tasks": [
+      {
+        "id": "statement-run-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "statement-run-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "statement-run-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "statement-run-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "statement-run-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "statement-run-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "statement-run-m1",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "statement-run-m2",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "statement-run-m3",
+        "type": "mission",
+        "xp": 100
+      },
+      {
+        "id": "statement-run-m4",
+        "type": "mission",
+        "xp": 110
+      },
+      {
+        "id": "statement-run-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "quiet-installer",
+    "title": "The Quiet Installer: A Trojanized Download in a Laptop's Event Logs",
+    "description": "Work a Windows endpoint case from its event logs alone: a developer installed a free PDF converter from an ad, and the laptop started calling out. Read the EvtxECmd CSV, hunt with Chainsaw and Sigma, build a Hayabusa timeline, pivot by ProcessGuid from the download to a side-loaded DLL, a hidden scheduled task and a steady beacon, and find what Defender's \"remediated\" missed.",
+    "difficulty": "intermediate",
+    "category": "Incident Response",
+    "estimatedMinutes": 100,
+    "xp": 450,
+    "icon": "📦",
+    "prerequisites": [
+      "windows-event-logs",
+      "persistence-mechanisms",
+      "cold-bastion"
+    ],
+    "tasks": [
+      {
+        "id": "quiet-installer-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "quiet-installer-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "quiet-installer-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "quiet-installer-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "quiet-installer-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "quiet-installer-m1",
+        "type": "mission",
+        "xp": 35
+      },
+      {
+        "id": "quiet-installer-m2",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "quiet-installer-m3",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "quiet-installer-m4",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "quiet-installer-m5",
+        "type": "mission",
+        "xp": 120
+      },
+      {
+        "id": "quiet-installer-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
+  },
+  {
+    "id": "loud-neighbour",
+    "title": "Loud Neighbor: Name-Resolution Poisoning on a Warehouse Subnet",
+    "description": "Work a real network case on your own analysis workstation: Zeek logs, a packet capture, switch output and Windows logon events from a warehouse office where someone plugged in a laptop that answers every name lookup it hears. Find it with tshark display filters and zeek-cut, name what it answered for, list whose NTLM authentication it collected, prove the one it relayed into a server, map it to ATT&CK and write the containment.",
+    "difficulty": "advanced",
+    "category": "Network Security",
+    "estimatedMinutes": 90,
+    "xp": 340,
+    "icon": "📢",
+    "prerequisites": [
+      "dns-investigation",
+      "windows-event-logs"
+    ],
+    "tasks": [
+      {
+        "id": "loud-neighbour-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "loud-neighbour-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "loud-neighbour-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "loud-neighbour-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "loud-neighbour-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "loud-neighbour-m1",
+        "type": "mission",
+        "xp": 65
+      },
+      {
+        "id": "loud-neighbour-m2",
+        "type": "mission",
+        "xp": 70
+      },
+      {
+        "id": "loud-neighbour-m3",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "loud-neighbour-m4",
+        "type": "mission",
+        "xp": 70
+      }
+    ]
+  },
+  {
+    "id": "second-svchost",
+    "title": "Second Svchost: Memory Forensics on a Treasury Workstation",
+    "description": "Work a real memory case on your own analysis workstation with Volatility 3: find the svchost.exe that breaks every rule, follow its missing parent back to what the user opened, prove the reflectively loaded DLL with malfind and dlllist, clear malfind's false positive, tie the process to a beacon in netscan, and find the loader and the Run value that bring it back.",
+    "difficulty": "advanced",
+    "category": "Forensics",
+    "estimatedMinutes": 95,
+    "xp": 445,
+    "icon": "🧠",
+    "prerequisites": [
+      "digital-forensics-basics",
+      "memory-disk-forensics"
+    ],
+    "tasks": [
+      {
+        "id": "second-svchost-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "second-svchost-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "second-svchost-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "second-svchost-m1",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "second-svchost-m2",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "second-svchost-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "second-svchost-q2",
+        "type": "matching",
+        "xp": 30
+      },
+      {
+        "id": "second-svchost-m3",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "second-svchost-m4",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "second-svchost-m5",
+        "type": "mission",
+        "xp": 80
+      }
+    ]
+  },
+  {
+    "id": "downloads-folder",
+    "title": "The Downloads Folder: Deleted Files and a Borrowed Date in NTFS Metadata",
+    "description": "Work a Windows case from file-system metadata alone: a finance clerk opened an invoice ZIP from a lookalike portal, something ran, and then the files vanished. Parse the $MFT and the USN journal with MFTECmd and prefetch with PECmd, recover the download and its Mark of the Web from a deleted record, name a shortcut whose record was reused, prove execution, time the cleanup and catch a timestomp by comparing $STANDARD_INFORMATION with $FILE_NAME.",
+    "difficulty": "advanced",
+    "category": "Forensics",
+    "estimatedMinutes": 110,
+    "xp": 460,
+    "icon": "🗂️",
+    "prerequisites": [
+      "digital-forensics-basics",
+      "quiet-installer"
+    ],
+    "tasks": [
+      {
+        "id": "downloads-folder-r1",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "downloads-folder-r2",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "downloads-folder-q1",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "downloads-folder-m1",
+        "type": "mission",
+        "xp": 40
+      },
+      {
+        "id": "downloads-folder-r3",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "downloads-folder-q2",
+        "type": "question",
+        "xp": 30
+      },
+      {
+        "id": "downloads-folder-m2",
+        "type": "mission",
+        "xp": 45
+      },
+      {
+        "id": "downloads-folder-r4",
+        "type": "reading",
+        "xp": 0
+      },
+      {
+        "id": "downloads-folder-mt1",
+        "type": "matching",
+        "xp": 40
+      },
+      {
+        "id": "downloads-folder-m3",
+        "type": "mission",
+        "xp": 75
+      },
+      {
+        "id": "downloads-folder-m4",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "downloads-folder-m5",
+        "type": "mission",
+        "xp": 80
+      },
+      {
+        "id": "downloads-folder-o1",
+        "type": "ordering",
+        "xp": 40
+      }
+    ]
   }
 ];

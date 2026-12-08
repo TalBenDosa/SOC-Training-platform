@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="A process tree on host WS-17 linked by ProcessGuid, with module, DNS and network events hanging off one process, and links out to Security 4698 and TaskScheduler 129 by ProcessId and time">
+  <title>The ProcessGuid pivot: up, down, across and out</title>
+  <defs>
+    <style>
+      .bg    { fill: #0b0f1e; }
+      .proc  { fill: #0a1020; stroke: #22d3ee; stroke-width: 1.2; }
+      .side  { fill: #0a1020; stroke: #a78bfa; stroke-width: 1; }
+      .ext   { fill: #120f1d; stroke: #fbbf24; stroke-width: 1; stroke-dasharray: 4 3; }
+      .ui    { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+      .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+      .head  { fill: #cbd5e1; font-size: 12px; font-weight: 700; letter-spacing: .12em; }
+      .name  { fill: #e2e8f0; font-size: 12px; font-weight: 700; }
+      .key   { fill: #7dd3fc; }
+      .val   { fill: #cbd5e1; }
+      .dim   { fill: #64748b; }
+      .lav   { fill: #c4b5fd; }
+      .amb   { fill: #fbbf24; }
+      .note  { fill: #94a3b8; font-size: 11px; }
+      .up    { stroke: #22d3ee; stroke-width: 1.3; fill: none; }
+      .across{ stroke: #a78bfa; stroke-width: 1.1; fill: none; }
+      .out   { stroke: #fbbf24; stroke-width: 1.1; fill: none; stroke-dasharray: 4 3; }
+    </style>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#22d3ee"/></marker>
+  </defs>
+
+  <rect class="bg" width="960" height="560"/>
+  <text class="ui head" x="24" y="30">THE PROCESSGUID PIVOT ON WS-17</text>
+
+  <!-- the tree, top to bottom -->
+  <rect class="proc" x="40" y="52" width="300" height="56" rx="6"/>
+  <text class="ui name" x="54" y="74">explorer.exe</text>
+  <text class="mono" x="54" y="96"><tspan class="key">ProcessGuid </tspan><tspan class="val">9C2E41D0-...-0300</tspan></text>
+
+  <rect class="proc" x="40" y="148" width="300" height="70" rx="6"/>
+  <text class="ui name" x="54" y="170">viewer_setup.exe <tspan class="dim" font-weight="400">(Sysmon 1)</tspan></text>
+  <text class="mono" x="54" y="190"><tspan class="key">ProcessGuid       </tspan><tspan class="val">...-4D00</tspan></text>
+  <text class="mono" x="54" y="208"><tspan class="key">ParentProcessGuid </tspan><tspan class="val">...-0300</tspan></text>
+
+  <rect class="proc" x="40" y="258" width="300" height="70" rx="6"/>
+  <text class="ui name" x="54" y="280">viewer_setup.tmp <tspan class="dim" font-weight="400">(Sysmon 1)</tspan></text>
+  <text class="mono" x="54" y="300"><tspan class="key">ProcessGuid </tspan><tspan class="val">...-4E00   </tspan><tspan class="key">ProcessId </tspan><tspan class="val">7712</tspan></text>
+  <text class="mono" x="54" y="318"><tspan class="key">ParentProcessGuid </tspan><tspan class="val">...-4D00</tspan></text>
+
+  <rect class="proc" x="40" y="368" width="300" height="70" rx="6"/>
+  <text class="ui name" x="54" y="390">helper.exe <tspan class="dim" font-weight="400">(Sysmon 1, 10:12)</tspan></text>
+  <text class="mono" x="54" y="410"><tspan class="key">ProcessGuid </tspan><tspan class="val">...-5100</tspan></text>
+  <text class="mono" x="54" y="428"><tspan class="key">ParentProcessGuid </tspan><tspan class="val">...-4E00</tspan></text>
+
+  <path class="up" d="M 190 148 L 190 112" marker-end="url(#a1)"/>
+  <path class="up" d="M 190 258 L 190 222" marker-end="url(#a1)"/>
+  <path class="up" d="M 190 368 L 190 332" marker-end="url(#a1)"/>
+  <text class="ui note" x="200" y="134">up: ParentProcessGuid</text>
+  <text class="ui note" x="200" y="244">down: who has me as parent?</text>
+
+  <!-- across: same GUID, other Sysmon events -->
+  <rect class="side" x="420" y="320" width="250" height="44" rx="6"/>
+  <text class="mono" x="432" y="338"><tspan class="lav">Sysmon 7 </tspan><tspan class="val">ImageLoaded ...\dbghelp.dll</tspan></text>
+  <text class="mono" x="432" y="356"><tspan class="val">Signed: false    </tspan><tspan class="dim">ProcessGuid ...-5100</tspan></text>
+  <rect class="side" x="420" y="374" width="250" height="44" rx="6"/>
+  <text class="mono" x="432" y="392"><tspan class="lav">Sysmon 22 </tspan><tspan class="val">sync.lab-cdn.example  x64</tspan></text>
+  <text class="mono" x="432" y="410"><tspan class="dim">ProcessGuid ...-5100</tspan></text>
+  <rect class="side" x="420" y="428" width="250" height="44" rx="6"/>
+  <text class="mono" x="432" y="446"><tspan class="lav">Sysmon 3 </tspan><tspan class="val">198.51.100.7:443  x64</tspan></text>
+  <text class="mono" x="432" y="464"><tspan class="dim">ProcessGuid ...-5100</tspan></text>
+  <path class="across" d="M 340 400 C 380 400, 380 342, 418 342"/>
+  <path class="across" d="M 340 404 C 380 404, 390 396, 418 396"/>
+  <path class="across" d="M 340 408 C 380 408, 380 450, 418 450"/>
+  <text class="ui note" x="430" y="490">across: every event with the same ProcessGuid</text>
+
+  <!-- out: other channels by ProcessId and time -->
+  <rect class="ext" x="420" y="210" width="310" height="70" rx="6"/>
+  <text class="mono" x="432" y="230"><tspan class="amb">Security 4698 </tspan><tspan class="val">task \Upd registered</tspan></text>
+  <text class="mono" x="432" y="248"><tspan class="key">ClientProcessId </tspan><tspan class="val">7712   10:12:52</tspan></text>
+  <text class="mono" x="432" y="266"><tspan class="dim">= the .tmp's ProcessId, same minute</tspan></text>
+  <path class="out" d="M 340 300 C 380 300, 380 248, 418 248"/>
+
+  <rect class="ext" x="420" y="60" width="310" height="70" rx="6"/>
+  <text class="mono" x="432" y="80"><tspan class="amb">TaskScheduler 129 </tspan><tspan class="val">next morning 07:41</tspan></text>
+  <text class="mono" x="432" y="98"><tspan class="key">ProcessID </tspan><tspan class="val">9120</tspan></text>
+  <text class="mono" x="432" y="116"><tspan class="dim">= Sysmon 1 helper.exe, parent svchost (Schedule)</tspan></text>
+
+  <rect class="proc" x="760" y="60" width="180" height="70" rx="6"/>
+  <text class="ui name" x="772" y="82">helper.exe</text>
+  <text class="mono" x="772" y="102"><tspan class="key">ProcessId </tspan><tspan class="val">9120</tspan></text>
+  <text class="mono" x="772" y="120"><tspan class="dim">new ProcessGuid</tspan></text>
+  <path class="out" d="M 730 95 L 758 95"/>
+
+  <text class="ui note" x="760" y="160">out: other channels</text>
+  <text class="ui note" x="760" y="178">carry a ProcessId,</text>
+  <text class="ui note" x="760" y="196">never the GUID: match</text>
+  <text class="ui note" x="760" y="214">on ProcessId AND time,</text>
+  <text class="ui note" x="760" y="232">because ProcessIds</text>
+  <text class="ui note" x="760" y="250">are reused.</text>
+
+  <text class="ui note" x="24" y="530">Every Sysmon event of one process carries its ProcessGuid; a restart gives the same program a new GUID and a new ProcessId.</text>
+</svg>
