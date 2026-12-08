@@ -1,5 +1,6 @@
 import { AUTH_MX1 } from "@/lib/missions/rooms/authIdentityMonitoring";
 import { CLOUD_MX1 } from "@/lib/missions/rooms/cloudSecurityMonitoring";
+import { PRIV_MX1 } from "@/lib/missions/rooms/privilegedAccessMonitoring";
 
 const rooms = [
   // ─────────────────────────────────────────────────────────────
@@ -210,7 +211,7 @@ const rooms = [
     difficulty: "advanced",
     category: "Threat Detection",
     estimatedMinutes: 50,
-    xp: 270,
+    xp: 265,
     icon: "👑",
     prerequisites: ["auth-identity-monitoring"],
     tasks: [
@@ -236,23 +237,6 @@ const rooms = [
         heading: "Key Windows Events for Privileged Activity Detection",
         content:
           "**Analogy:** A high-security vault doesn't just have a lock. It has a camera, a visitor log, a guard who signs people in and out, and an alarm on the door. Windows privileged access events are that multi-layer record: every privilege grant, every group change, every special logon is written down.\n\nHere are the critical event IDs every SOC analyst must know for privileged access monitoring:\n\n**Event 4672: Special Logon (Admin Rights Granted):**\nThis event fires every time a user logs on with administrator-equivalent privileges. The `PrivilegeList` field lists every elevated privilege right their token carries. Key fields: `SubjectUserName` (who logged on), `SubjectLogonId` (their session ID, links to 4624), `PrivilegeList` (list of special privileges). Normal: your Domain Admin logging on from their admin workstation generates this. Abnormal: a service account (`svc-` prefix) generating 4672 with dangerous privileges like `SeDebugPrivilege`, or any 4672 at an unusual time.\n\n**Event 4728: A member was added to a security-enabled global group:**\n**Event 4732: A member was added to a security-enabled local group:**\n**Event 4756: A member was added to a security-enabled universal group:**\nAll three record group membership changes. The critical version: `Domain Admins`, `Enterprise Admins`, `Administrators` as the target group. Any addition to these groups should be a change-ticket in your organization, if no ticket exists, treat it as unauthorized until someone proves otherwise. Field to watch: `MemberSid` (who was added) and `TargetUserName` (name of the group).\n\n**Event 4673: Sensitive Privilege Use:**\nFires when a process actually *uses* a sensitive privilege (SeDebugPrivilege, SeBackupPrivilege, etc.), not just holds it. This is noisier than 4672 (fires per-use, not per-logon) but can catch active abuse. Look for process names that shouldn't be using these privileges: `cmd.exe`, `powershell.exe`, or unknown executables using `SeDebugPrivilege` is very suspicious. Two caveats: use of SeBackupPrivilege and SeRestorePrivilege is only audited when the \"Audit: Audit the use of Backup and Restore privilege\" policy is enabled (off by default, because it is extremely noisy), and many environments don't enable Sensitive Privilege Use auditing at all. For the classic debug-privilege abuse, a tool opening LSASS memory, the practical detection is process-access telemetry: Sysmon Event 10 (ProcessAccess) with `TargetImage` = `lsass.exe`, or your EDR's LSASS-access alerts.\n\n**Event 4688 / Sysmon Event 1: Process Creation:**\nAttackers use tools like `PsExec` (legitimate remote admin tool, heavily abused) and `wmic.exe` to move laterally and execute commands as SYSTEM. PsExec generates an Event 7045 (service installed) on the target machine when it creates its remote service. Watch for `psexec` in process command lines and for 7045 services named `PSEXESVC` (PsExec's default) or with random names (Impacket's psexec, or PsExec run with -r).\n\n**LSASS access patterns (Sysmon Event 10: Process Access):**\nLSASS.EXE is the Windows process that holds credential material (password hashes, Kerberos tickets) in memory. Normally only a short list of processes opens LSASS: Windows system components and security tools such as antivirus and EDR agents, which detections filter out so everything else stands out. Mimikatz and similar tools access LSASS with `GrantedAccess = 0x1FFFFF` (full access) or `0x1010` (read virtual memory). Sysmon's Event 10 records which process opened which handle to LSASS, and with what access rights. This is one of the most reliable detections for credential dumping.\n\n**PAM (Privileged Access Management) Solutions:**\nIn mature organizations, privileged accounts are managed by PAM vaults: systems like **CyberArk** or **BeyondTrust** that:\n- Store admin passwords in an encrypted vault (analysts never know the actual password)\n- Require checkout with a reason before granting access\n- Rotate passwords automatically after each use\n- Record every keystroke and command during privileged sessions\n\nPAM logs to monitor: vault checkout events (who checked out which account, when, and with what justification), session recordings reviewed post-incident, and any attempt to access a privileged account *outside* the PAM vault (bypassing controls). **Just-in-time (JIT) access** is a modern pattern where an account only receives admin privileges for the duration it's needed: a 2-hour window rather than permanent membership.\n\nA service account checking out a Domain Admin credential from the PAM vault with no associated change ticket is an immediate escalation trigger.",
-      },
-      // ── Question 3 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "priv-q3",
-        question:
-          "What is the PRIMARY security purpose of a PAM (Privileged Access Management) vault solution like CyberArk?",
-        options: [
-          "To keep a shared, encrypted store of admin passwords that administrators look up and type in when needed",
-          "To hold privileged credentials so admins never learn them, with justified checkout, session recording and rotation",
-          "To make admin rights temporary by adding accounts to Domain Admins for a fixed window, then removing them",
-          "To detect credential dumping by alerting whenever a non-system process opens a handle to LSASS",
-        ],
-        answer: 1,
-        explanation:
-          "The reading lists the PAM vault's functions: encrypted storage where analysts never know the password, checkout with a reason, rotation after each use and recording of every privileged session. “A shared, encrypted store ... administrators look up and type in” is a plain password manager: the human learns the password and can reuse it, which PAM is designed to prevent. “Make admin rights temporary” describes just-in-time (JIT) access, a related pattern the reading treats separately. “Detect credential dumping” is LSASS-access telemetry (Sysmon Event 10 / EDR), not a vault.",
-        xp: 20,
       },
       // ── Reading 3 ──────────────────────────────────────────────
       {
@@ -289,23 +273,6 @@ const rooms = [
         answer: 1,
         explanation:
           "GrantedAccess 0x1FFFFF is PROCESS_ALL_ACCESS, and the reading names it as the classic Mimikatz access mask against LSASS. “A Windows Defender scan” is wrong because legitimate system processes that touch LSASS use far narrower masks, and the source here is powershell.exe, not a Defender binary. “Session administration in PowerShell” is wrong: listing logged-on users uses query APIs, not a handle into LSASS memory. “A VSS backup snapshot” works at the volume level and does not open process memory at all.",
-        xp: 20,
-      },
-      // ── Question 2 ──────────────────────────────────────────────
-      {
-        type: "question",
-        id: "priv-q2",
-        question:
-          "In the reading's Step 6, the attacker sets up persistence with a brand-new backdoor identity placed in Domain Admins. Which pair of DC events should your correlation rule join to catch that step?",
-        options: [
-          "4720 (user account created) + 4732 (member added to a security-enabled local group)",
-          "4720 (user account created) + 4728 (member added to a security-enabled global group)",
-          "4672 (special logon) + 4728 (member added to a security-enabled global group)",
-          "4662 (directory service access) + 4756 (member added to a security-enabled universal group)",
-        ],
-        answer: 1,
-        explanation:
-          "Step 6 generates 4720 for the new account and 4728, because Domain Admins is a global group. “4720 + 4732” picks the local-group event, which covers groups like a server's local Administrators, not Domain Admins. “4672 + 4728” swaps creation for a special logon: 4672 only appears once the new account logs on, so it misses the creation itself. “4662 + 4756” pairs the DCSync-style directory-access event with the universal-group event. Neither records creating a user or adding it to Domain Admins.",
         xp: 20,
       },
       // ── Reading 4 — Privilege abuse beyond Windows: xp_cmdshell ──
@@ -492,17 +459,7 @@ const rooms = [
           },
         ],
       },
-      // ── Flag ───────────────────────────────────────────────────
-      {
-        type: "flag",
-        id: "priv-flag1", logTask: "priv-la1",
-        prompt:
-          "In the svc-backup special-logon event on DC01, you now want the matching 4624 logon event to see which machine this session came from. Enter the exact value you would search for in DC01's logon events to tie them to this 4672.",
-        answer: "0x7F4A21C",
-        hint: "A 4672 and the 4624 that started the same session share one identifier. The “Key Windows Events” reading names the 4672 field that carries it.",
-        xp: 40,
-      },
-
+    PRIV_MX1,
       // ── Analyst Choice — Privileged Access ──────────────────────
       {
         type: "analyst_choice" as const,

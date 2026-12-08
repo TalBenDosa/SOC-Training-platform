@@ -55,7 +55,7 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
       topic: "Domain, machine and service accounts · privilege rights · key Windows events · PAM vaults",
       tagline: "Every key signed out",
       building: "vault",
-      taskIds: ["priv-r1", "priv-r2", "priv-q3"],
+      taskIds: ["priv-r1", "priv-r2"],
     },
     {
       id: "climb",
@@ -63,7 +63,7 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
       topic: "The privilege escalation kill chain · LSASS access · persistence",
       tagline: "From one login to every door",
       building: "lab",
-      taskIds: ["priv-r3", "priv-q1", "priv-q2"],
+      taskIds: ["priv-r3", "priv-q1"],
     },
     {
       id: "unvaulted",
@@ -79,18 +79,16 @@ export const PRIVILEGED_ACCESS_MONITORING: RoomExperience = {
       topic: "Permitted and authorized · reconciling check-outs against logons · what earns a page · the verdict",
       tagline: "The vault said yes. Did anyone else?",
       building: "control",
-      taskIds: ["priv-r1b", "priv-la1", "priv-flag1", "priv-ac1"],
+      taskIds: ["priv-r1b", "priv-la1", "priv-mx1", "priv-ac1"],
       boss: true,
     },
   ],
   personas: {
-    "priv-q3": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "The auditor always opens with this one. What is the vault actually for?" },
     "priv-q1": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "One record, one handle. Tell me what you're looking at." },
-    "priv-q2": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "I want this step caught by a rule, not by luck." },
     "priv-la2": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "This file came over from a peer bank's team. Read the record before the alert title." },
     "priv-flag2": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "Give me the exact word from the evidence." },
     "priv-la1": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "Another peer bank's file. Read the event field by field." },
-    "priv-flag1": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "Give me the value I search on." },
+    "priv-mx1": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "Permitted, all of them. Show me which were authorized." },
     "priv-ac1": { name: "Wanjiru Castellan", role: "PAM Security Lead", line: "Your call, and you'll be the one explaining it to the auditor." },
   },
   briefings: {
