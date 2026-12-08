@@ -8,6 +8,7 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { EP_SEC_MX1, EP_SEC_MX2 } from "@/lib/missions/rooms/endpointSecurityFundamentals";
 import type { Room, ReadingTask, QuestionTask, LogAnalysisTask, FlagTask, AnalystChoiceTask } from "@/data/rooms";
 
 // ---------------------------------------------------------------------------
@@ -1110,7 +1111,7 @@ const endpointSecurityFundamentals: Room = {
   difficulty: "beginner",
   category: "Endpoint Security",
   estimatedMinutes: 45,
-  xp: 220,
+  xp: 160,
   icon: "💻",
   prerequisites: ["windows-fundamentals"],
   tasks: [
@@ -1202,38 +1203,6 @@ Instead of having separate tools for each domain that analysts must correlate ma
       },
     } satisfies ReadingTask,
 
-    // ── Question 1 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "ep-sec-q1",
-      question: "What is the fundamental difference between traditional signature-based antivirus and EDR (Endpoint Detection & Response)?",
-      options: [
-        "Traditional AV is a cloud-only service with no device software, while EDR runs wholly locally with no cloud console",
-        "Traditional AV matches files against known-bad signatures; EDR records endpoint activity and detects behavior for hunting",
-        "EDR works only on Windows because it relies on ETW, so AV remains the only option for Linux and macOS",
-        "Traditional AV can isolate a host on demand, whereas EDR is passive alerting with no containment"
-      ],
-      answer: 1,
-      explanation: "The key difference is **scope and approach**. Traditional AV relies on known-bad **signatures**. It cannot detect new malware it has never seen before. EDR continuously records all endpoint telemetry (processes, files, network connections, registry changes) and applies **behavioral analysis** to detect threats regardless of whether they have known signatures. EDR also provides **visibility** for investigation (process trees, command lines, timelines) and **response** capabilities (host isolation, remote shell) that traditional AV completely lacks.",
-      xp: 25,
-    } satisfies QuestionTask,
-
-    // ── Question 4 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "ep-sec-q4",
-      question: "What does XDR (Extended Detection & Response) add compared to EDR (Endpoint Detection & Response)?",
-      options: [
-        "XDR is the same endpoint-only telemetry as EDR behind a nicer incident dashboard",
-        "XDR extends beyond the endpoint to network, identity, email and cloud data, correlated in one platform",
-        "XDR replaces EDR's behavioral detection with a much larger signature database",
-        "XDR is the mobile-device tier of EDR, covering iOS and Android handsets"
-      ],
-      answer: 1,
-      explanation: "The 'X' in **XDR** stands for 'Extended'. It extends detection and response **across multiple security domains** beyond just the endpoint. While EDR sees only what happens on a single device, XDR correlates telemetry from endpoints, network traffic, identity systems (Active Directory, Entra ID), email (Exchange, phishing), and cloud workloads (AWS, Azure). This cross-domain correlation allows XDR to detect multi-stage attacks that would appear as disconnected, low-confidence signals in isolated tools. Microsoft Defender XDR, CrowdStrike Falcon XDR, and SentinelOne Singularity XDR are current examples.",
-      xp: 25,
-    } satisfies QuestionTask,
-
     // ── Reading 2: EDR Deep Dive ───────────────────────────────────────────────
     {
       type: "reading",
@@ -1262,6 +1231,10 @@ explorer.exe (PID 1824)  ← User's desktop shell (normal)
 \`\`\`
 
 This chain tells an incredibly clear story: **a Word document was opened from Outlook, the document ran a macro that spawned cmd.exe, which then ran a malicious PowerShell command**. This is the classic "malicious Office macro" attack chain. Without a process tree, you'd just see a PowerShell alert with no context.
+
+**Know What Normal Looks Like**
+
+A tree is only suspicious against a baseline, and core Windows processes always have the same parents. \`services.exe\` starts every real \`svchost.exe\`, which runs from \`C:\\Windows\\System32\` with a \`-k\` service-group argument. \`wininit.exe\` starts \`lsass.exe\` and \`services.exe\` at boot, and \`lsass.exe\` (which handles sign-ins and secrets) starts no shells: a \`cmd.exe\` or \`powershell.exe\` under it means code is running inside it. \`explorer.exe\` is the user's desktop, so programs a user opens hang under it, but a \`svchost.exe\` under \`explorer.exe\`, or one running from a Temp folder, is a program borrowing a trusted name. Office applications that start \`cmd.exe\`, \`powershell.exe\` or \`mshta.exe\` (the HTML application host, which runs script from a file or a URL) are the classic document attack. For each process in a tree ask two questions: is this its normal parent, and are these normal arguments and a normal path?
 
 **EDR Telemetry Data Types**
 
@@ -1315,22 +1288,7 @@ EDR detects threats *after* they start. **Endpoint hardening** reduces the attac
           "Host Isolation cuts the machine off from everything on the network, even internal servers, and the internet goes with it. Only the EDR management channel stays alive, because analysts still have to investigate and remediate remotely. Cutting that channel too would leave nobody able to reach the device without touching it.",
       },
     } satisfies ReadingTask,
-
-    // ── Question 3 ────────────────────────────────────────────────────────────
-    {
-      type: "question",
-      id: "ep-sec-q3",
-      question: "A user's laptop is confirmed to be infected with malware that is actively spreading to other machines on the network. What is the most important immediate EDR response action?",
-      options: [
-        "Delete the malware file from disk, which also terminates the running instance",
-        "Run a full antivirus scan of the laptop before touching the network",
-        "Network-isolate the host with EDR to stop further lateral movement",
-        "Reboot the laptop so the malware is cleared from memory"
-      ],
-      answer: 2,
-      explanation: "**Host isolation** (also called network isolation or containment) is the single most important immediate action when a host is actively spreading malware. Isolation cuts the device off from all network communication (except the EDR management channel), preventing the malware from reaching additional hosts, communicating with a command-and-control server, or exfiltrating data. Deleting the malware file and rebooting are secondary steps that come after containment. A full AV scan is also secondary and may miss fileless malware.\n\nNote what makes this an easy call: it is a **user's laptop**, and the spread is **confirmed and active**. Both halves matter. Change either one: a production database server instead of a laptop, or a single suspicious process instead of confirmed spreading, and the calculation shifts, because isolation is an outage you are deliberately causing. Reading 2 covers the questions to ask first when the asset is business-critical.",
-      xp: 25,
-    } satisfies QuestionTask,
+    EP_SEC_MX1,
 
     // ── Reading 3: Reading EDR Alerts ─────────────────────────────────────────
     {
@@ -1499,16 +1457,7 @@ Based on your analysis:
         },
       ],
     } satisfies LogAnalysisTask,
-
-    // ── Flag Task ─────────────────────────────────────────────────────────────
-    {
-      type: "flag",
-      id: "ep-sec-f1",
-      prompt: "Look at the CrowdStrike alert log above. Falcon killed the process, but your ticket still has to say what the script actually did, and from this alert alone, you can't. One of the flags in the PowerShell command line is the reason. Enter that flag exactly as it appears in the command line (the flag only, without the value that follows it).",
-      answer: "-Enc",
-      hint: "Read the crowdstrike.CommandLine field flag by flag. Most of the flags change HOW PowerShell runs (profile, prompts, window, policy); only one changes whether a human can READ what it ran. The 'Common PowerShell Flags' table in the reading maps each short form to its meaning.",
-      xp: 50,
-    } satisfies FlagTask,
+    EP_SEC_MX2,
 
   ],
 };
