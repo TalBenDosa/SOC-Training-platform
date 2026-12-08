@@ -250,9 +250,7 @@ export const roomsBatch52 = [
             "Tactics": "Discovery",
             "Techniques": "T1046",
             "SystemAlertId": "c3447fba-c30c-42c2-b979-f225881e8692",
-            "ExtendedProperties.SourceIp": "10.40.8.15",
-            "ExtendedProperties.DistinctDestinationHosts": "214",
-            "ExtendedProperties.DistinctDestinationPorts": "1024",
+            "ExtendedProperties": "{\"Analytic Rule Name\":\"One internal host connecting to many hosts on many ports\",\"Query Period\":\"00:15:00\",\"Query Frequency\":\"00:15:00\",\"Trigger Operator\":\"GreaterThan\",\"Trigger Threshold\":\"0\",\"Custom Details\":\"{\\\"SourceIp\\\":[\\\"10.40.8.15\\\"],\\\"DistinctDestinationHosts\\\":[\\\"214\\\"],\\\"DistinctDestinationPorts\\\":[\\\"1024\\\"]}\"}",
             "IsIncident": false,
             "Type": "SecurityAlert"
           }
@@ -330,7 +328,7 @@ export const roomsBatch52 = [
         "type": "analyst_choice",
         "id": "irlc-ac2",
         "heading": "02:24: Remote Desktop by a Man on Leave",
-        "scenario": "Wednesday 14 October, 02:24 UTC. Priya has finished validating the alert below, which is linked to incident 4471. No change record covers j.mercer or these servers. His manager confirms by phone that j.mercer, a signal design engineer, has been on annual leave since 10 October and that his laptop is locked in the depot. BRK-WS-0417 sits in the signaling design office, which is closed at night. Brackenford's runbook says: unauthorized access confirmed on more than one server meets the incident criteria, and the SOC analyst hands the case to the incident responder on call, Tomas Varga, who leads the response from there. Choose Priya's verdict as the SOC analyst.",
+        "scenario": "Wednesday 14 October, 02:24 UTC. Priya has finished validating the alert below, which is linked to incident 4471. No change record covers j.mercer or these servers. His manager confirms by phone that j.mercer, a signal design engineer, has been on annual leave since 10 October and that his laptop is locked in the depot. BRK-WS-0417 sits in the signaling design office, which is closed at night. Brackenford's runbook says: unauthorized access confirmed on more than one server meets the incident criteria, and the SOC analyst hands the case to the incident responder on call, Tomas Varga, who leads the response from there. Choose Priya's verdict as the SOC analyst. Choose Escalate if Priya hands the case on to the incident responder.",
         "event": {
           "id": "evt-irlc-ac2-001",
           "ts": "2026-10-14T02:21:40.000Z",
@@ -355,9 +353,7 @@ export const roomsBatch52 = [
             "Tactics": "LateralMovement",
             "Techniques": "T1021",
             "SystemAlertId": "fc687dd1-5e14-4d69-a63a-c7a192da7520",
-            "ExtendedProperties.SourceHost": "BRK-WS-0417",
-            "ExtendedProperties.TargetHosts": "BRK-TTP-APP02, BRK-TTP-DB01, BRK-FS-03",
-            "ExtendedProperties.LogonType": "10",
+            "ExtendedProperties": "{\"Analytic Rule Name\":\"Account used for remote desktop on servers it has not used before\",\"Query Period\":\"01:00:00\",\"Query Frequency\":\"01:00:00\",\"Trigger Operator\":\"GreaterThan\",\"Trigger Threshold\":\"0\",\"Custom Details\":\"{\\\"SourceHost\\\":[\\\"BRK-WS-0417\\\"],\\\"TargetHosts\\\":[\\\"BRK-TTP-APP02, BRK-TTP-DB01, BRK-FS-03\\\"],\\\"LogonType\\\":[\\\"10\\\"]}\"}",
             "IsIncident": false,
             "Type": "SecurityAlert"
           }
@@ -394,7 +390,7 @@ export const roomsBatch52 = [
             "servicenow.state": "In Progress",
             "servicenow.assignment_group": "SOC - Security Operations",
             "servicenow.assigned_to": "Priya Nandakumar",
-            "servicenow.work_notes": "02:38 UTC Dafydd Hale (service desk): planners report saves timing out. Server CPU at 97 percent. An archiving process nobody recognises is running under j.mercer. Reassigned to SOC per runbook.\n02:44 UTC Priya Nandakumar (SOC): linked to Sentinel incident 4471 and the alert on j.mercer remote desktop use. Criteria met; handed to the incident responder on call, Tomas Varga.\n03:05 UTC Tomas Varga (incident lead): Windows server and network engineers added to the response. Requesting a decision from the rail operations director, Gareth Lowe, on taking BRK-TTP-APP02 offline before the 04:00 to 06:00 timetable publication window. Timetable planning manager (asset owner) informed.",
+            "servicenow.work_notes": "02:38 UTC Dafydd Hale (service desk): planners report saves timing out. Server CPU at 97 percent. An archiving process nobody recognizes is running under j.mercer. Reassigned to SOC per runbook.\n02:44 UTC Priya Nandakumar (SOC): linked to Sentinel incident 4471 and the alert on j.mercer remote desktop use. Criteria met; handed to the incident responder on call, Tomas Varga.\n03:05 UTC Tomas Varga (incident lead): Windows server and network engineers added to the response. Requesting a decision from the rail operations director, Gareth Lowe, on taking BRK-TTP-APP02 offline before the 04:00 to 06:00 timetable publication window. Timetable planning manager (asset owner) informed.",
             "servicenow.sys_updated_on": "2026-10-14 03:05:41"
           }
         },
@@ -467,17 +463,17 @@ export const roomsBatch52 = [
         "type": "reading",
         "id": "irraci-r1",
         "heading": "Halloway's First Plan: Four Documents and a Team That Is Half Outside",
-        "content": "Halloway Dental Group runs 40 dental clinics from one head office. Its information technology (IT) team of six, led by IT Operations Manager Nerys Penhallow, looks after every clinic. In October Halloway signed a contract with Quillmark Security, an MSSP (managed security service provider: a company that monitors another organization's security logs around the clock). This room follows Halloway's first incident response (IR) plan, IRP v1.0, through its first real night.\n\n### Four documents, four jobs\n\nHalloway wrote four kinds of document, and each answers a different question:\n\n| Halloway document | Type | Answers |\n|---|---|---|\n| IS-POL-07 Incident Response Policy, signed by the board | Policy | What counts as an incident, and which roles have authority to disconnect or shut down assets |\n| IRP v1.0 | Plan | The team, the named people, the RACI matrix, contacts, escalation, review |\n| SOP-EDR-03 Isolate a device | Procedure | The exact clicks in the EDR (endpoint detection and response) console |\n| PB-RW-01 Ransomware: the first hour | Playbook | The steps for one kind of incident, in order |\n\nNIST (the US National Institute of Standards and Technology) puts authority in the policy: its incident response guidance lists \"which roles have the authority to confiscate, disconnect, or shut down technology assets\" among policy elements. A playbook is a format for procedures: actionable steps for a given scenario. So authority written only in a playbook applies only to that one scenario.\n\n### The team model\n\nHalloway has a central team model: one team handles incidents for the whole organization, the model NIST describes as effective for small organizations. Its staffing is partially outsourced, the most common arrangement NIST names: 24-hour monitoring goes to an MSSP that analyzes suspicious activity and reports each incident to the organization's own team. Halloway also holds a retainer with Stoneleigh Forensics, a contract signed in advance so that firm can start investigating within agreed hours.\n\nOutsourcing raises questions NIST says to settle before the first incident. The main one is the division of responsibilities: organizations are often unwilling to let an outsourcer make operational decisions, so the plan must document those decision points. Halloway's answer is in IRP section 4: Quillmark recommends, Halloway decides, except for a short list of pre-approved actions. The second is organization-specific knowledge, so Halloway gave Quillmark its list of critical systems: HDG-PMS01, the practice-management server that holds appointments and patient records, and HDG-IMG01, the dental imaging server.\n\n### Keeping the plan alive\n\nIRP v1.0 was approved by the Practice Director on 15 September. NIST control IR-8 asks that a plan be updated to address organizational changes or problems found when it is used or tested, and that changes be communicated to the people who hold copies. CISA's (the US Cybersecurity and Infrastructure Security Agency) plan guidance suggests a quarterly review, so Halloway set one, plus a review after any change of people or contracts. The Quillmark contract was such a change, which is why IRP v1.0 already names Quillmark in its RACI matrix, the table of who is Responsible, Accountable, Consulted and Informed for each decision.",
+        "content": "Halloway Dental Group runs 40 dental clinics from one head office. Its information technology (IT) team of six, led by IT Operations Manager Nerys Penhallow, looks after every clinic. In October Halloway signed a contract with Quillmark Security, an MSSP (managed security service provider: a company that monitors another organization's security logs around the clock). This room follows Halloway's first incident response (IR) plan, IRP v1.0, through its first real night.\n\n### Four documents, four jobs\n\nHalloway wrote four kinds of document, and each answers a different question:\n\n| Halloway document | Type | Answers |\n|---|---|---|\n| IS-POL-07 Incident Response Policy, signed by the board | Policy | What counts as an incident, and which roles have authority to disconnect or shut down assets |\n| IRP v1.0 | Plan | The team, the named people, the RACI matrix, contacts, escalation, review |\n| SOP-EDR-03 Isolate a device | Procedure | The exact clicks in the EDR (endpoint detection and response) console |\n| PB-RW-01 Ransomware: the first hour | Playbook | The steps for one kind of incident, in order |\n\nNIST (the US National Institute of Standards and Technology) puts authority in the policy: its incident response guidance lists \"which roles have the authority to confiscate, disconnect, or shut down technology assets\" among policy elements. A playbook is a format for procedures: actionable steps for a given scenario. So authority written only in a playbook applies only to that one scenario.\n\n### The team model\n\nHalloway has one central team that handles incidents for the whole organization. In the words of NIST SP 800-61 Rev. 3 (2025), its incident handlers are partly on staff (Nerys's team), partly on contract (Quillmark, an MSSP that monitors around the clock and reports each incident to Halloway's team) and partly available when needed (Stoneleigh Forensics, on retainer: a contract signed in advance so that firm can start investigating within agreed hours). The older Rev. 2 (2012, now withdrawn) called this mix partially outsourced and noted it was the most common arrangement.\n\nOutsourcing raises questions NIST says to settle before the first incident. The main one is the division of responsibilities: organizations are often unwilling to let an outsourcer make operational decisions, so the plan must document those decision points. Halloway's answer is in IRP section 4: Quillmark recommends, Halloway decides, except for a short list of pre-approved actions. The second is organization-specific knowledge, so Halloway gave Quillmark its list of critical systems: HDG-PMS01, the practice-management server that holds appointments and patient records, and HDG-IMG01, the dental imaging server.\n\n### Keeping the plan alive\n\nIRP v1.0 was approved by the Practice Director on 15 September. NIST control IR-8 asks that a plan be updated to address organizational changes or problems found when it is used or tested, and that changes be communicated to the people who hold copies. CISA's (the US Cybersecurity and Infrastructure Security Agency) plan guidance suggests a quarterly review, so Halloway set one, plus a review after any change of people or contracts. The Quillmark contract was such a change, which is why IRP v1.0 already names Quillmark in its RACI matrix, the table of who is Responsible, Accountable, Consulted and Informed for each decision.",
         "checkpoint": {
-          "question": "Which staffing model does Halloway use, in NIST's terms?",
+          "question": "Which mix of incident handlers does Halloway use, in NIST SP 800-61 Rev. 3 terms?",
           "options": [
-            "Partially outsourced: an MSSP monitors and a retainer firm investigates",
-            "Fully outsourced: Quillmark runs the whole response for Halloway",
-            "Coordinating: head office advises the clinics without authority",
-            "Distributed: each of the 40 clinics runs its own response team"
+            "On staff for decisions, on contract for 24-hour monitoring, available when needed for forensics",
+            "On contract only: Quillmark runs the whole response for Halloway",
+            "Available when needed only: the team forms after an incident is declared",
+            "One team per clinic, coordinated by head office without authority"
           ],
           "answer": 0,
-          "explanation": "Halloway keeps its own central team and outsources 24-hour monitoring to Quillmark, with Stoneleigh on retainer: NIST calls that partially outsourced. Fully outsourced would hand over the whole response. Coordinating and distributed are structure models, and Halloway has one central team, not one per clinic."
+          "explanation": "Halloway keeps its own central team on staff, has Quillmark on contract for 24-hour monitoring and has Stoneleigh on retainer, available when needed: Rev. 3 names all three kinds of handler, and Halloway uses all three. Quillmark alone would hand over the whole response, which Halloway did not do. A team formed only after declaration ignores Nerys's standing team. Halloway has one central team, not one per clinic."
         }
       },
       {
@@ -564,7 +560,7 @@ export const roomsBatch52 = [
         "type": "log_analysis",
         "id": "irraci-la1",
         "heading": "INC0047215 at 03:11: Who Said Yes?",
-        "context": "12 November, 03:11 UTC. Quillmark opened INC0047215 in Halloway's ServiceNow at 02:38 after a remote service was created on HDG-PMS01 from a session that started on HDG-C14-RCP01, the reception PC of clinic 14. This is the record as it stands at 03:11. j.park is Jae Park, the overnight service desk technician. Read the work notes against the RACI in IRP section 4.",
+        "context": "12 November, 03:11 UTC. Quillmark opened INC0047215 in Halloway's ServiceNow at 02:38 after a remote service was created on HDG-PMS01 from a session that started on HDG-C14-RCP01, the reception PC of clinic 14. This is the record as it stands at 03:11. Jae Park (j.park) is the overnight service desk technician, Teodor Ivask (t.ivask) is Quillmark's analyst and Nerys Penhallow (n.penhallow) is the incident lead. Read the work notes against the RACI in IRP section 4.",
         "event": {
           "id": "evt-irraci-la1-001",
           "ts": "2026-11-12T03:11:02.000Z",
@@ -587,20 +583,20 @@ export const roomsBatch52 = [
             "servicenow.opened_by": "t.ivask",
             "servicenow.opened_at": "2026-11-12 02:38:14",
             "servicenow.sys_updated_on": "2026-11-12 03:11:02",
-            "servicenow.work_notes": "2026-11-12 03:09:47 - j.park (Work notes)\nSaw the isolation request in the queue. Approved from the service desk, go ahead with HDG-HV02.\n\n2026-11-12 03:06:30 - t.ivask (Work notes)\nRequest: isolate HDG-HV02 in Defender (Hyper-V host for the practice-management VM HDG-PMS01). Needs Halloway approval under IRP 4.4.\n\n2026-11-12 03:02:55 - t.ivask (Work notes)\nIsolated HDG-C14-RCP01 in Defender under IRP 4.2 (single clinic workstation, declared incident).\n\n2026-11-12 02:56:40 - n.penhallow (Work notes)\nGranted Security Operator to quillmark.oncall for the incident window under IRP 4.3.\n\n2026-11-12 02:49:05 - n.penhallow (Work notes)\nIncident declared, severity 2. Incident lead: N. Penhallow. Bridge open.\n\n2026-11-12 02:44:20 - t.ivask (Work notes)\nPhoned N. Penhallow (incident lead) on the printed contact sheet number. Answered."
+            "servicenow.work_notes": "2026-11-12 03:09:47 - Jae Park (Work notes)\nSaw the isolation request in the queue. Approved from the service desk, go ahead with HDG-HV02.\n\n2026-11-12 03:06:30 - Teodor Ivask (Work notes)\nRequest: isolate HDG-HV02 in Defender (Hyper-V host for the practice-management VM HDG-PMS01). Needs Halloway approval under IRP 4.4.\n\n2026-11-12 03:02:55 - Teodor Ivask (Work notes)\nIsolated HDG-C14-RCP01 in Defender under IRP 4.2 (single clinic workstation, declared incident).\n\n2026-11-12 02:56:40 - Nerys Penhallow (Work notes)\nGranted Security Operator to quillmark.oncall for the incident window under IRP 4.3.\n\n2026-11-12 02:49:05 - Nerys Penhallow (Work notes)\nIncident declared, severity 2. Incident lead: N. Penhallow. Bridge open.\n\n2026-11-12 02:44:20 - Teodor Ivask (Work notes)\nPhoned N. Penhallow (incident lead) on the printed contact sheet number. Answered."
           }
         },
         "questions": [
           {
             "question": "Who recorded the approval to isolate HDG-HV02, and what does that role hold on row 4.4?",
             "options": [
-              "j.park of the service desk, which is only Informed on that row",
-              "t.ivask of Quillmark, which is Responsible for that row's action",
-              "n.penhallow, the incident lead, who is Accountable for that row",
-              "j.park of the service desk, which is Consulted before the decision"
+              "Jae Park of the service desk, which is only Informed on that row",
+              "Teodor Ivask of Quillmark, which is Responsible for that row's action",
+              "Nerys Penhallow, the incident lead, who is Accountable for that row",
+              "Jae Park of the service desk, which is Consulted before the decision"
             ],
             "answer": 0,
-            "explanation": "The 03:09:47 note is by j.park, the service desk technician, and row 4.4 gives the service desk an I: it is told the outcome, it does not approve. t.ivask wrote the request, not an approval, and Quillmark is Consulted on 4.4. Nerys has written no note about HDG-HV02, and she is Consulted on that row, not Accountable.",
+            "explanation": "The 03:09:47 note is by Jae Park, the service desk technician, and row 4.4 gives the service desk an I: it is told the outcome, it does not approve. Teodor Ivask wrote the request, not an approval, and Quillmark is Consulted on 4.4. Nerys has written no note about HDG-HV02, and she is Consulted on that row, not Accountable.",
             "xp": 10
           },
           {
@@ -633,7 +629,7 @@ export const roomsBatch52 = [
         "type": "analyst_choice",
         "id": "irraci-ac1",
         "heading": "03:13: The Service Desk Said Yes",
-        "scenario": "03:13 UTC on 12 November. You are the Halloway responder on the bridge with Nerys Penhallow, the incident lead. Teodor Ivask of Quillmark has just added the note at the top of INC0047215 and says on the call: 'Your service desk approved it at 03:09. Shall I isolate HDG-HV02 now?' Nerys turns to you. Nothing new suggests the intruder has reached HDG-HV02 or HDG-IMG01. Owen Sefton, the Practice Director, has not been called yet. What is your call on this request?",
+        "scenario": "03:13 UTC on 12 November. You are the Halloway responder on the bridge with Nerys Penhallow, the incident lead. Teodor Ivask of Quillmark has just added the note at the top of INC0047215 and says on the call: 'Your service desk approved it at 03:09. Shall I isolate HDG-HV02 now?' Nerys turns to you. Nothing new suggests the intruder has reached HDG-HV02 or HDG-IMG01. Owen Sefton, the Practice Director, has not been called yet. The cards below are the verdict on Teodor's request to isolate HDG-HV02 now: True Positive means isolate now on the 03:09 approval; Escalate means the decision goes up to the person who holds the A on row 4.4 before anyone acts.",
         "event": {
           "id": "evt-irraci-ac1-001",
           "ts": "2026-11-12T03:13:10.000Z",
@@ -656,7 +652,7 @@ export const roomsBatch52 = [
             "servicenow.opened_by": "t.ivask",
             "servicenow.opened_at": "2026-11-12 02:38:14",
             "servicenow.sys_updated_on": "2026-11-12 03:13:10",
-            "servicenow.work_notes": "2026-11-12 03:13:10 - t.ivask (Work notes)\nService desk approval recorded at 03:09. Ready to isolate HDG-HV02 on the incident lead's word.\n\n2026-11-12 03:09:47 - j.park (Work notes)\nSaw the isolation request in the queue. Approved from the service desk, go ahead with HDG-HV02.\n\n2026-11-12 03:06:30 - t.ivask (Work notes)\nRequest: isolate HDG-HV02 in Defender (Hyper-V host for the practice-management VM HDG-PMS01). Needs Halloway approval under IRP 4.4.\n\n2026-11-12 03:02:55 - t.ivask (Work notes)\nIsolated HDG-C14-RCP01 in Defender under IRP 4.2 (single clinic workstation, declared incident).\n\n2026-11-12 02:56:40 - n.penhallow (Work notes)\nGranted Security Operator to quillmark.oncall for the incident window under IRP 4.3.\n\n2026-11-12 02:49:05 - n.penhallow (Work notes)\nIncident declared, severity 2. Incident lead: N. Penhallow. Bridge open.\n\n2026-11-12 02:44:20 - t.ivask (Work notes)\nPhoned N. Penhallow (incident lead) on the printed contact sheet number. Answered."
+            "servicenow.work_notes": "2026-11-12 03:13:10 - Teodor Ivask (Work notes)\nService desk approval recorded at 03:09. Ready to isolate HDG-HV02 on the incident lead's word.\n\n2026-11-12 03:09:47 - Jae Park (Work notes)\nSaw the isolation request in the queue. Approved from the service desk, go ahead with HDG-HV02.\n\n2026-11-12 03:06:30 - Teodor Ivask (Work notes)\nRequest: isolate HDG-HV02 in Defender (Hyper-V host for the practice-management VM HDG-PMS01). Needs Halloway approval under IRP 4.4.\n\n2026-11-12 03:02:55 - Teodor Ivask (Work notes)\nIsolated HDG-C14-RCP01 in Defender under IRP 4.2 (single clinic workstation, declared incident).\n\n2026-11-12 02:56:40 - Nerys Penhallow (Work notes)\nGranted Security Operator to quillmark.oncall for the incident window under IRP 4.3.\n\n2026-11-12 02:49:05 - Nerys Penhallow (Work notes)\nIncident declared, severity 2. Incident lead: N. Penhallow. Bridge open.\n\n2026-11-12 02:44:20 - Teodor Ivask (Work notes)\nPhoned N. Penhallow (incident lead) on the printed contact sheet number. Answered."
           }
         },
         "correct_verdict": "escalate",
@@ -725,7 +721,12 @@ export const roomsBatch52 = [
                 "displayName": "Quillmark On-Call",
                 "type": "User",
                 "userPrincipalName": "quillmark.oncall@halloway-dental.example",
-                "modifiedProperties": []
+                "modifiedProperties": [
+                  { "displayName": "Role.ObjectID", "oldValue": null, "newValue": "\"5adba335-a053-47bd-946a-344a62c7b4f4\"" },
+                  { "displayName": "Role.DisplayName", "oldValue": null, "newValue": "\"Security Operator\"" },
+                  { "displayName": "Role.TemplateId", "oldValue": null, "newValue": "\"5f2222b1-57c3-48ba-8ad5-d4759f1fde6f\"" },
+                  { "displayName": "Role.WellKnownObjectName", "oldValue": null, "newValue": "\"SecurityOperator\"" }
+                ]
               }
             ],
             "additionalDetails": []
@@ -880,18 +881,20 @@ export const roomsBatch52 = [
             "Id": "4a67b025-27ad-4d51-8128-51d1168330b9",
             "UserPrincipalName": "bg-02@kelderwickship.onmicrosoft.com",
             "UserId": "9e1da321-cc73-473f-8964-38ede654d141",
-            "UserType": "member",
+            "UserType": "Member",
             "IPAddress": "203.0.113.40",
             "Location": "GB",
             "IsInteractive": true,
             "ResultType": "0",
-            "AuthenticationMethodsUsed": "FIDO",
+            "AppDisplayName": "Azure Portal",
+            "ResultDescription": "",
+            "AuthenticationDetails": "[{\"authenticationStepDateTime\":\"2026-11-17T10:04:29Z\",\"authenticationMethod\":\"FIDO2 security key\",\"succeeded\":true}]",
             "ConditionalAccessStatus": "notApplied",
             "CorrelationId": "d34ddd6f-c294-4f68-bd01-b10d9bce424e"
           }
         },
         "correct_verdict": "benign_true_positive",
-        "explanation": "Every detail matches the announced drill: account bg-02, inside the 10:00 to 10:30 UTC window, from the head office address 203.0.113.40 named in CHG-20431, signed in with a FIDO passkey, after the SOC was told at 09:52. The rule targets any emergency account sign-in, and that is exactly what happened, so this is a true positive; because the use was authorized, it is a benign true positive. ConditionalAccessStatus notApplied is expected, because these accounts are excluded from blocking policies. The review still records it as a planned drill, one of the three outcomes Microsoft asks every use to be classified as.",
+        "explanation": "Every detail matches the announced drill: account bg-02, inside the 10:00 to 10:30 UTC window, from the head office address 203.0.113.40 named in CHG-20431, signed in with a FIDO2 security key (a passkey), after the SOC was told at 09:52. The rule targets any emergency account sign-in, and that is exactly what happened, so this is a true positive; because the use was authorized, it is a benign true positive. ConditionalAccessStatus notApplied is expected, because these accounts are excluded from blocking policies. The review still records it as a planned drill, one of the three outcomes Microsoft asks every use to be classified as.",
         "fp_trap": "Nothing harmful happened, so it is tempting to call this a false positive. It is not: the rule did not misfire, it caught a real emergency account sign-in. Calling it a false positive invites someone to tune or silence the alert, and that alert must fire on every use, including the next one that is not a drill.",
         "xp": 20
       },
@@ -1052,7 +1055,7 @@ export const roomsBatch52 = [
         "type": "reading",
         "id": "irready-r3",
         "heading": "Is the Pipeline Alive, and Do the Clocks Agree?",
-        "content": "**Step three: the pipeline.** Kelderwick's servers send events to Sentinel through the Azure Monitor Agent. Depot workstations use Windows Event Forwarding (WEF) to a Windows Event Collector (WEC) server. WEF is passive: it forwards events that already exist and cannot change audit policy or log sizes. The workstation's local event log is its buffer when the collector is unreachable; if that log overwrites events before they are sent, they are lost, the collector is not told, and nothing marks the gap.\n\n**Three health checks.** The agent sends a heartbeat once a minute. This query lists computers that stopped:\n\nHeartbeat | where TimeGenerated > ago(1d) | summarize NoHeartbeatPeriod = now() - max(TimeGenerated) by Computer | top 20 by NoHeartbeatPeriod desc\n\nA heartbeat does not prove that every channel arrives. To find agents that are alive while the Security channel is silent, take the newest SecurityEvent per computer and keep those older than an hour:\n\nSecurityEvent | where TimeGenerated > ago(7d) | summarize LastSecurityEvent = max(TimeGenerated) by Computer | where LastSecurityEvent < ago(1h)\n\nThe third check is latency: ingestion_time(), when a record became searchable, minus TimeGenerated, when it was created. If TimeGenerated is more than two days before the received time, Azure Monitor replaces it with the received time, so a late backlog carries the wrong time.\n\n**Step four: the clocks.** In Kelderwick's forest the time hierarchy runs like this. A GPS (Global Positioning System) reference clock feeds the external time service; the reference clock itself is stratum 1, the most accurate level. KLW-DC01, the PDC (primary domain controller) emulator of the forest root domain kelderwick.example, syncs with that external service. Other domain controllers sync with a more authoritative domain controller: KLW-DC02, in the root domain, takes its time from KLW-DC01, and RTM-DC01, in the child domain depots.kelderwick.example, syncs with a domain controller in its parent domain. Member servers such as KLW-RTM-FS01 sync with a domain controller in their own domain.\n\nThe command w32tm /query /status /verbose shows a computer's Source and Last Successful Sync Time. Kerberos, the protocol Windows domains use to authenticate, tolerates at most 5 minutes of difference by default, so a clock a few minutes off breaks nothing and warns nobody.\n\n**Reading event 4616.** \"The system time was changed\" records PreviousTime and NewTime in UTC (Coordinated Universal Time). Subject LOCAL SERVICE with process svchost.exe is the Windows Time service making a normal correction; any other account or process should be reported. A correction also measures the error: subtract NewTime from PreviousTime. If the result is positive, the clock was ahead, and records written before the correction carry times too late by that amount.\n\n**Time zones.** Normalize every time to UTC. A local time with an offset converts by subtracting the offset: 2026-11-16T08:02:19+01:00 is 07:02:19 UTC. The Rotterdam depot's DHCP server follows local time, UTC+01:00 in November.",
+        "content": "**Step three: the pipeline.** Kelderwick's servers send events to Sentinel through the Azure Monitor Agent. Depot workstations use Windows Event Forwarding (WEF) to a Windows Event Collector (WEC) server. WEF is passive: it forwards events that already exist and cannot change audit policy or log sizes. The workstation's local event log is its buffer when the collector is unreachable; if that log overwrites events before they are sent, they are lost, the collector is not told, and nothing marks the gap.\n\n**Three health checks.** The agent sends a heartbeat once a minute. This query lists computers that stopped:\n\nHeartbeat | where TimeGenerated > ago(1d) | summarize NoHeartbeatPeriod = now() - max(TimeGenerated) by Computer | top 20 by NoHeartbeatPeriod desc\n\nA heartbeat does not prove that every channel arrives. To find agents that are alive while the Security channel is silent, take the newest SecurityEvent per computer and keep those older than an hour:\n\nSecurityEvent | where TimeGenerated > ago(7d) | summarize LastSecurityEvent = max(TimeGenerated) by Computer | where LastSecurityEvent < ago(1h)\n\nThe third check is latency: ingestion_time(), when a record became searchable, minus TimeGenerated, when it was created. If TimeGenerated is more than two days before the received time, or more than a day in the future, Azure Monitor replaces it with the received time, so a late backlog carries the wrong time.\n\n**Step four: the clocks.** In Kelderwick's forest the time hierarchy runs like this. A GPS (Global Positioning System) reference clock feeds the external time service; the reference clock itself is stratum 1, the most accurate level. KLW-DC01, the PDC (primary domain controller) emulator of the forest root domain kelderwick.example, syncs with that external service. Other domain controllers sync with a more authoritative domain controller: KLW-DC02, in the root domain, takes its time from KLW-DC01, and RTM-DC01, in the child domain depots.kelderwick.example, syncs with KLW-DC02, a domain controller in its parent domain. Member servers sync with a domain controller in their own domain: KLW-RTM-FS01 syncs with RTM-DC01.\n\nThe command w32tm /query /status /verbose shows a computer's Source and Last Successful Sync Time. Kerberos, the protocol Windows domains use to authenticate, tolerates at most 5 minutes of difference by default, so a clock a few minutes off breaks nothing and warns nobody.\n\n**Reading event 4616.** \"The system time was changed\" records PreviousTime and NewTime in UTC (Coordinated Universal Time). Subject LOCAL SERVICE with process svchost.exe is the Windows Time service making a normal correction; any other account or process should be reported. A correction also measures the error: subtract NewTime from PreviousTime. If the result is positive, the clock was ahead, and records written before the correction carry times too late by that amount.\n\n**Time zones.** Normalize every time to UTC. A local time with an offset converts by subtracting the offset: 2026-11-16T08:02:19+01:00 is 07:02:19 UTC. The Rotterdam depot's DHCP server follows local time, UTC+01:00 in November.",
         "checkpoint": {
           "question": "Which query result shows an agent that is alive while its Security channel is silent?",
           "options": [
@@ -1177,7 +1180,7 @@ export const roomsBatch52 = [
         "items": [
           {
             "id": "t4",
-            "text": "RTM-DC01, a domain controller in the child domain depots.kelderwick.example"
+            "text": "RTM-DC01, a child-domain domain controller in depots.kelderwick.example that syncs with KLW-DC02"
           },
           {
             "id": "t1",
@@ -1203,7 +1206,7 @@ export const roomsBatch52 = [
           "t4",
           "t5"
         ],
-        "explanation": "The GPS-based reference clock is stratum 1 and sits at the top. KLW-DC01, the forest root PDC emulator, syncs with the external service that the GPS clock feeds. KLW-DC02 takes its time from KLW-DC01. RTM-DC01, in the child domain, syncs with a domain controller in its parent domain. KLW-RTM-FS01, a member server, syncs with a domain controller in its own domain, so it sits lowest.",
+        "explanation": "The GPS-based reference clock is stratum 1 and sits at the top. KLW-DC01, the forest root PDC emulator, syncs with the external service that the GPS clock feeds. KLW-DC02 takes its time from KLW-DC01. RTM-DC01, in the child domain, takes its time from KLW-DC02. KLW-RTM-FS01, a member server, syncs with RTM-DC01 in its own domain, so it sits lowest.",
         "xp": 15
       },
       {
@@ -1285,7 +1288,7 @@ export const roomsBatch52 = [
         "type": "reading",
         "id": "irttx-r2",
         "heading": "Building Eastvale's MSEL: Injects That Look Like the Real Thing",
-        "content": "A scenario is the story that drives the discussion. HSEEP asks that it be plausible, realistic and challenging, and NIST warns that long, detailed scenarios make players dissect the story instead of meeting the objectives. Eastvale's is short: at 02:05 on a Saturday, files on a hospital file server stop opening, and the trouble spreads.\n\n### Injects and the MSEL\n\nAn inject is a new piece of information handed to players during play: a phone call, a note, a log record. The master scenario events list (MSEL) is the controller's timeline of injects and of the actions players are expected to take. HSEEP lists these fields for each entry: event number, scenario time, event type, inject mode, from, to, message, expected participant response, exercise objective and notes. It defines three event types: an inject; a contingency inject, released when a key expected action did not occur, to give players another opportunity; and an expected action. Kofi is the controller: he delivers injects and decides when a contingency inject is needed.\n\nKofi sequences the injects with three rules. They follow scenario time. The trigger always comes before the decision it tests, so nobody is asked about EPR downtime before anyone has declared. And the communications failure arrives exactly when the plan first needs the bridge, which is straight after declaration. In Eastvale's story the outside world notices last: a reporter calls only after morning staff find systems down.\n\n### Injects as real records\n\nNight site managers hear about incidents from the SOC, so inject 2 is the record a SOC analyst would read out: a Microsoft Defender for Endpoint DeviceFileEvents row. PreviousFileName holds the original name of a file that was renamed, and FileName the new one. ShareName names the shared folder, RequestProtocol SMB (Server Message Block, Windows file sharing) says the change arrived over the network, and RequestSourceIP is the address of the remote device that made it. The machine doing the renaming is elsewhere.\n\nAn inject carries observations, never conclusions. A caption such as \"ransomware confirmed\" tells players the answer, and the evaluator can no longer see whether they recognize the trigger in IRP 3.2. The UK National Cyber Security Centre (NCSC) adds: have a technical expert check that each inject is credible.\n\nTo get records in the exact format, Kofi ran the Defender for Endpoint detection test, documented by Microsoft, on lab device EVH-LAB-T03 under change CHG0047362 on 17 November, between 14:00 and 14:30 UTC (Coordinated Universal Time), with his admin account k.iwobi.adm. Microsoft says the command simulates a malicious download-and-execute pattern so that Defender raises an alert, which appears in about 10 minutes.\n\n### Ground rules\n\nThe player brief copies the guidelines in the tabletop packages of CISA, the US Cybersecurity and Infrastructure Security Agency: an open, no-fault environment; decisions are not precedent-setting; no hidden agenda and no trick questions; assumptions and artificialities are necessary. An artificiality is something done differently from reality, such as hours passing in minutes.\n\nTwo more rules protect the hospital. Exercise material never enters a live tool: injects go out on paper and slides, and any exercise message sent by phone or email starts with EXERCISE-EXERCISE-EXERCISE, as NCSC recommends. And a real event beats the exercise: NIST makes the exercise director responsible for calling an immediate end when a real-world emergency occurs. Helena is the exercise director.",
+        "content": "A scenario is the story that drives the discussion. HSEEP asks that it be plausible, realistic and challenging, and NIST warns that long, detailed scenarios make players dissect the story instead of meeting the objectives. Eastvale's is short: at 02:05 on a Saturday, files on a hospital file server stop opening, and the trouble spreads.\n\n### Injects and the MSEL\n\nAn inject is a new piece of information handed to players during play: a phone call, a note, a log record. The master scenario events list (MSEL) is the controller's timeline of injects and of the actions players are expected to take. HSEEP lists these fields for each entry: event number, scenario time, event type, inject mode, from, to, message, expected participant response, exercise objective and notes. It defines three event types: an inject; a contingency inject, released when a key expected action did not occur, to give players another opportunity; and an expected action. Kofi is the controller: he delivers injects and decides when a contingency inject is needed.\n\nKofi sequences the injects with three rules. They follow scenario time. The trigger always comes before the decision it tests, so nobody is asked about EPR downtime before anyone has declared. And the communications failure arrives exactly when the plan first needs the bridge, which is straight after declaration. In Eastvale's story the outside world notices last: a reporter calls only after morning staff find systems down.\n\n### Injects as real records\n\nNight site managers hear about incidents from the SOC, so inject 2 is the record a SOC analyst would read out: a Microsoft Defender for Endpoint DeviceFileEvents row. PreviousFileName holds the original name of a file that was renamed, and FileName the new one. ShareName names the shared folder, RequestProtocol SMB (Server Message Block, Windows file sharing) says the change arrived over the network, and RequestSourceIP is the address of the remote device that made it. The machine doing the renaming is elsewhere.\n\nAn inject carries observations, never conclusions. A caption such as \"ransomware confirmed\" tells players the answer, and the evaluator can no longer see whether they recognize the trigger in IRP 3.2. The UK National Cyber Security Centre (NCSC) adds: have a technical expert check that each inject is credible.\n\nTo get alert and process records in the exact format, Kofi ran the Defender for Endpoint detection test, documented by Microsoft, on lab device EVH-LAB-T03 under change CHG0047362 on 17 November, between 14:00 and 14:30 UTC (Coordinated Universal Time), with his admin account k.iwobi.adm. Microsoft says the command simulates a malicious download-and-execute pattern so that Defender raises an alert, which appears in about 10 minutes.\n\n### Ground rules\n\nThe player brief copies the guidelines in the tabletop packages of CISA, the US Cybersecurity and Infrastructure Security Agency: an open, no-fault environment; decisions are not precedent-setting; no hidden agenda and no trick questions; assumptions and artificialities are necessary. An artificiality is something done differently from reality, such as hours passing in minutes.\n\nTwo more rules protect the hospital. Exercise material never enters a live tool: injects go out on paper and slides, and any exercise message sent by phone or email starts with EXERCISE-EXERCISE-EXERCISE, as NCSC recommends. And a real event beats the exercise: NIST makes the exercise director responsible for calling an immediate end when a real-world emergency occurs. Helena is the exercise director.",
         "checkpoint": {
           "question": "When does the controller release a contingency inject?",
           "options": [
@@ -1369,7 +1372,7 @@ export const roomsBatch52 = [
         "type": "log_analysis",
         "id": "irttx-la1",
         "heading": "Inject 2: The Record the SOC Reads Out",
-        "context": "Kofi built inject 2 as a Microsoft Defender for Endpoint DeviceFileEvents row, in the exact format his lab test produced. In the scenario it is Saturday 02:13 UTC; at 02:20 the on-call SOC analyst, a player, reads this record to the night site manager by phone. EVH-FS02 is the file server that holds the ward rota and theater shares. 10.40.12.57 is not a server address in the trust's register. The MSEL row links inject 2 to objective O1.",
+        "context": "Kofi built inject 2 as a Microsoft Defender for Endpoint DeviceFileEvents row, copying the column layout of real rename records from advanced hunting; the lab test gave him the alert and process records. In the scenario it is Saturday 02:13 UTC; at 02:20 the on-call SOC analyst, a player, reads this record to the night site manager by phone. EVH-FS02 is the file server that holds the ward rota and theater shares. 10.40.12.57 is not a server address in the trust's register. The MSEL row links inject 2 to objective O1.",
         "event": {
           "id": "evt-irttx-la1-001",
           "ts": "2026-11-14T02:13:41.000Z",
@@ -1384,14 +1387,17 @@ export const roomsBatch52 = [
             "Timestamp": "2026-11-14T02:13:41.208Z",
             "DeviceId": "030e489cde76bf511915ba00f01c009fdd4595d7",
             "DeviceName": "evh-fs02.eastvale-trust.example",
+            "ActionType": "FileRenamed",
             "FileName": "theatre-list-wk46.xlsx.vxl9",
             "PreviousFileName": "theatre-list-wk46.xlsx",
             "FolderPath": "D:\\Shares\\Theatres\\Lists",
+            "PreviousFolderPath": "D:\\Shares\\Theatres\\Lists",
             "ShareName": "Theatres",
             "RequestProtocol": "SMB",
             "RequestSourceIP": "10.40.12.57",
             "RequestAccountName": "t.kemble",
             "RequestAccountDomain": "EASTVALE",
+            "InitiatingProcessFileName": "System",
             "ReportId": 118734
           }
         },
@@ -1516,8 +1522,8 @@ export const roomsBatch52 = [
             "servicenow.work_notes": "2026-11-18 21:39:10 - sd.night2 (Work notes)\nPhoned SOC on-call. Caller confirms she is not taking part in any exercise."
           }
         },
-        "correct_verdict": "escalate",
-        "explanation": "Escalate: treat it as a real incident and take it to Helena, the exercise director, now. Everything marks it as real. It arrived through the live ServiceNow service desk, and exercise material never enters a live tool. It carries no EXERCISE-EXERCISE-EXERCISE marking. The caller is a real member of pharmacy staff who says she is not in any exercise. The configuration item is EVH-FS01, the production pharmacy server, which appears nowhere in the MSEL. And files are still changing during the call. NIST makes the exercise director responsible for calling an immediate end when a real-world emergency occurs, so Helena should stop or pause play and the real IRP takes over, with the players who are needed released to it. Keeping the exercise going because the story looks similar is the costliest mistake available tonight.",
+        "correct_verdict": "true_positive",
+        "explanation": "True positive: this is a real incident, and the action is now: start the real IRP for EVH-FS01 and tell Helena, the exercise director, so she can stop play and release the players the response needs. Everything marks it as real. It arrived through the live ServiceNow service desk, and exercise material never enters a live tool. It carries no EXERCISE-EXERCISE-EXERCISE marking. The caller is a real member of pharmacy staff who says she is not in any exercise. The configuration item is EVH-FS01, the production pharmacy server, which appears nowhere in the MSEL. And files are still changing during the call. NIST makes the exercise director responsible for calling an immediate end when a real-world emergency occurs, so Helena should stop or pause play and the real IRP takes over, with the players who are needed released to it. Keeping the exercise going because the story looks similar is the costliest mistake available tonight. Escalate is too weak: this is not a question for senior review. Files on a production server are changing while you watch.",
         "xp": 25
       },
       {
@@ -1608,7 +1614,7 @@ export const roomsBatch52 = [
         "type": "analyst_choice",
         "id": "irdecl-ac1",
         "heading": "A Spray From One Address",
-        "scenario": "07:09 UTC. Sentinel incident 2291 sits in the queue with severity High and status New. Its entities list the source address 203.0.113.9 and 46 online banking usernames, all between pt-001 and pt-050, and one successful sign-in, for pt-017. Pinecrest's annual external penetration test runs this week under change CHG0031877. The engagement letter lists the test addresses 203.0.113.0/28, the window 06:00 to 10:00 UTC on 17 to 19 November, and credential attacks against the 50 test member profiles pt-001 to pt-050 that were created for the test. Decide whether Owen declares.",
+        "scenario": "07:09 UTC. Sentinel incident 2291 sits in the queue with severity High and status New. Its entities list the source address 203.0.113.9 and 46 online banking usernames, all between pt-001 and pt-050, and one successful sign-in, for pt-017. Pinecrest's annual external penetration test runs this week under change CHG0031877. The engagement letter lists the test addresses 203.0.113.0/28, the window 06:00 to 10:00 UTC on 17 to 19 November, and credential attacks against the 50 test member profiles pt-001 to pt-050 that were created for the test. Decide whether Owen declares. Owen holds the authority to declare. Choose True Positive if he declares the incident himself, Escalate if he would pass the decision to someone else, or the closing verdict that fits if he does not declare.",
         "event": {
           "id": "evt-irdecl-ac1-001",
           "ts": "2026-11-18T07:09:51.000Z",
@@ -1644,7 +1650,7 @@ export const roomsBatch52 = [
         "type": "analyst_choice",
         "id": "irdecl-ac2",
         "heading": "A Ticket at Priority 5",
-        "scenario": "08:23 UTC. While Sentinel is quiet on this user, Owen reads the service desk queue and finds the ticket below, still assigned to the Service Desk group. Lena Hartwick is a loan officer. The mailbox payments@pinecrestcu.example receives payment confirmations that include members' names and account numbers. Decide whether Owen declares.",
+        "scenario": "08:23 UTC. While Sentinel is quiet on this user, Owen reads the service desk queue and finds the ticket below, still assigned to the Service Desk group. Lena Hartwick is a loan officer. The mailbox payments@pinecrestcu.example receives payment confirmations that include members' names and account numbers. Decide whether Owen declares. Owen holds the authority to declare. Choose True Positive if he declares the incident himself, Escalate if he would pass the decision to someone else, or the closing verdict that fits if he does not declare.",
         "event": {
           "id": "evt-irdecl-ac2-001",
           "ts": "2026-11-18T08:19:40.000Z",
@@ -1785,7 +1791,7 @@ export const roomsBatch52 = [
         "pairs": [
           {
             "id": "p1",
-            "left": "A Domain Admins password hash was read on a server",
+            "left": "A Domain Admins password hash was dumped from a server and copied off it",
             "right": "CORE CREDENTIAL COMPROMISE"
           },
           {
@@ -2134,7 +2140,7 @@ export const roomsBatch52 = [
         "type": "reading",
         "id": "ircmd-r2",
         "heading": "Rhythm, Situation Reports and Channels the Intruder Cannot Read",
-        "content": "**Battle rhythm.** An incident runs on a fixed schedule of check-ins and written updates, so nobody interrupts responders to ask where things stand. At Duneholm, responders check in on the bridge every 30 minutes, leadership receives a written situation report (SITREP) every two hours, and anything urgent between SITREPs goes out at once as a status report. These intervals are Duneholm's plan, not a standard.\n\n**The SITREP template.** Duneholm's SITREP always has seven parts, in this order:\n1. Status line: incident number, severity, IC and the time issued.\n2. Bottom line: one or two sentences on where things stand.\n3. Impact now: which business services are affected.\n4. Done since the last update, with results.\n5. Doing now, with owners and when each result is due.\n6. Decisions needed from leadership.\n7. Next update time, which closes every report.\n\n**The next-update promise.** The last line names the time of the next update, and that update goes out on time even when nothing has changed. \"Nothing new confirmed, memory capture still running, next update 04:00\" beats silence.\n\n**Channels.** The bridge carries the talking; the incident record in ServiceNow holds the work notes. Out-of-band (OOB) communication uses a path that does not depend on systems an intruder may control. Duneholm keeps a printed contact sheet and a chat channel hosted outside its own tenant for this.\n\n**Why mail can betray you.** MITRE ATT&CK, the public catalog of attacker techniques, lists Email Hiding Rules (T1564.008): an intruder in a mailbox creates rules that move or delete messages to hide security alerts and replies. In the Microsoft 365 unified audit log (UAL), a rule created through Exchange appears as an Exchange admin record with RecordType 1, and Operation holds the cmdlet name, New-InboxRule. Parameters lists every parameter used: SubjectOrBodyContainsWords (words matched in the subject or body), MoveToFolder (where matching mail goes) and MarkAsRead. ClientIP is the address of the device used. UserType 0 means a regular user performed the action, 2 means an administrator. A rule that moves mail containing security or incident words to RSS Feeds and marks it read, created from an address the owner never uses, hides the incident from the owner while the intruder reads it.\n\n**What the IC does.** If anyone on the incident's distribution list may have a compromised mailbox, the IC moves coordination to the OOB channel, removes that mailbox from distribution, and reaches the person by phone. Emailing them would tell the intruder too.\n\n**Your own team's actions.** Responders also act on compromised accounts, and some of those acts fire alerts. An admin action on a compromised mailbox that matches a logged decision, its named executor and its time is authorized work: the rule fired correctly, and the verdict is a benign true positive. If any of the three does not match, treat it as hostile until someone owns it.",
+        "content": "**Battle rhythm.** An incident runs on a fixed schedule of check-ins and written updates, so nobody interrupts responders to ask where things stand. At Duneholm, responders check in on the bridge every 30 minutes, leadership receives a written situation report (SITREP) every two hours, and anything urgent between SITREPs goes out at once as a status report. These intervals are Duneholm's plan, not a standard.\n\n**The SITREP template.** Duneholm's SITREP always has seven parts, in this order:\n1. Status line: incident number, severity, IC and the time issued.\n2. Bottom line: one or two sentences on where things stand.\n3. Impact now: which business services are affected.\n4. Done since the last update, with results.\n5. Doing now, with owners and when each result is due.\n6. Decisions needed from leadership.\n7. Next update time, which closes every report.\n\n**The next-update promise.** The last line names the time of the next update, and that update goes out on time even when nothing has changed. \"Nothing new confirmed, memory capture still running, next update 04:00\" beats silence.\n\n**Channels.** The bridge carries the talking; the incident record in ServiceNow holds the work notes. Out-of-band (OOB) communication uses a path that does not depend on systems an intruder may control. Duneholm keeps a printed contact sheet and a chat channel hosted outside its own tenant for this.\n\n**Why mail can betray you.** MITRE ATT&CK, the public catalog of attacker techniques, lists Email Hiding Rules (T1564.008): an intruder in a mailbox creates rules that move or delete messages to hide security alerts and replies. In the Microsoft 365 unified audit log (UAL), a rule created through Exchange appears as an Exchange admin record with RecordType 1, and Operation holds the cmdlet name, New-InboxRule. Rules created in the Outlook desktop app are logged instead as the mailbox operation UpdateInboxRules, so search for both. Parameters lists every parameter used: SubjectOrBodyContainsWords (words matched in the subject or body), MoveToFolder (where matching mail goes) and MarkAsRead. ClientIP is the address of the device used. UserType 0 means a regular user performed the action, 2 means an administrator. A rule that moves mail containing security or incident words to RSS Feeds and marks it read, created from an address the owner never uses, hides the incident from the owner while the intruder reads it.\n\n**What the IC does.** If anyone on the incident's distribution list may have a compromised mailbox, the IC moves coordination to the OOB channel, removes that mailbox from distribution, and reaches the person by phone. Emailing them would tell the intruder too.\n\n**Your own team's actions.** Responders also act on compromised accounts, and some of those acts fire alerts. An admin action on a compromised mailbox that matches a logged decision, its named executor and its time is authorized work: the rule fired correctly, and the verdict is a benign true positive. If any of the three does not match, treat it as hostile until someone owns it.",
         "checkpoint": {
           "question": "In the unified audit log, what does UserType 2 on a record mean?",
           "options": [
@@ -2221,6 +2227,7 @@ export const roomsBatch52 = [
             "data.office365.UserKey": "10032001F4A8C27B",
             "data.office365.UserId": "k.lindqvist@duneholmfoods.example",
             "data.office365.ClientIP": "203.0.113.57",
+            "data.office365.ObjectId": "k.lindqvist\\..",
             "data.office365.ResultStatus": "True",
             "data.office365.ExternalAccess": false,
             "data.office365.Parameters": [
@@ -2269,7 +2276,7 @@ export const roomsBatch52 = [
         "type": "analyst_choice",
         "id": "ircmd-ac2",
         "heading": "An Admin Grants Access to the Compromised Mailbox",
-        "scenario": "At 02:43 an alert fires: FullAccess granted on a mailbox under investigation. The mailbox incident, INC0081357, has its own decision log. Entry M-03 reads: \"02:35 UTC. Grant N. Petrova (incident response analyst) FullAccess, no automapping, to the k.lindqvist mailbox, to list which incident messages the intruder could read. Decided: J. Brecht (IC). Executor: F. Adebayo (messaging SME) from admin workstation ADM-WS-04, 10.20.4.31. Check: Petrova can open the mailbox. Reverse: remove the permission at closure. Status: approved.\" Decide the verdict for the record below.",
+        "scenario": "At 02:43 an alert fires: FullAccess granted on a mailbox under investigation. The mailbox incident, INC0081357, has its own decision log. Entry M-03 reads: \"02:35 UTC. Grant N. Petrova (incident response analyst) FullAccess, no automapping, to the k.lindqvist mailbox, to list which incident messages the intruder could read. Decided: J. Brecht (IC). Executor: F. Adebayo (messaging SME) from admin workstation ADM-WS-04 at head office (internet egress 198.51.100.20). Check: Petrova can open the mailbox. Reverse: remove the permission at closure. Status: approved.\" Decide the verdict for the record below.",
         "event": {
           "id": "evt-ircmd-003",
           "ts": "2026-11-18T02:41:19.000Z",
@@ -2279,7 +2286,7 @@ export const roomsBatch52 = [
           "severity": "medium",
           "user_email": "f.adebayo@duneholmfoods.example",
           "user_title": "Messaging Engineer",
-          "src_ip": "10.20.4.31",
+          "src_ip": "198.51.100.20",
           "description": "Unified audit log record, Operation Add-MailboxPermission, on the head of IT operations mailbox.",
           "raw": {
             "data.office365.Id": "a95f1c3e-0b72-4d6a-8e1f-3c94d7b2e650",
@@ -2291,7 +2298,7 @@ export const roomsBatch52 = [
             "data.office365.UserType": 2,
             "data.office365.UserKey": "10032000B79E5D14",
             "data.office365.UserId": "f.adebayo@duneholmfoods.example",
-            "data.office365.ClientIP": "10.20.4.31",
+            "data.office365.ClientIP": "198.51.100.20",
             "data.office365.ObjectId": "Karin Lindqvist",
             "data.office365.ResultStatus": "True",
             "data.office365.ExternalAccess": false,
@@ -2321,14 +2328,14 @@ export const roomsBatch52 = [
         },
         "correct_verdict": "benign_true_positive",
         "fp_trap": "An administrator granting full access to a compromised mailbox in the middle of the night looks like an intruder widening access. What decides it is the decision log: the action, the executor and the time all match an approved decision.",
-        "explanation": "The record matches M-03 on all three points the reading asks for: the action (Add-MailboxPermission giving n.petrova FullAccess with AutoMapping False on Karin's mailbox), the named executor (f.adebayo, UserType 2, from 10.20.4.31, the admin workstation named in the decision) and the time (02:41, six minutes after the 02:35 approval). The alert rule caught exactly what it targets on authorized work, so it is a benign true positive and the rule should stay as it is. It is not a false positive, because the rule did not misfire. True positive would treat your own team's logged action as hostile and waste the night chasing it. The permission must be removed at closure, as M-03 states.",
+        "explanation": "The record matches M-03 on all three points the reading asks for: the action (Add-MailboxPermission giving n.petrova FullAccess with AutoMapping False on Karin's mailbox), the named executor (f.adebayo, UserType 2, from 198.51.100.20, head office's egress named in the decision) and the time (02:41, six minutes after the 02:35 approval). The alert rule caught exactly what it targets on authorized work, so it is a benign true positive and the rule should stay as it is. It is not a false positive, because the rule did not misfire. True positive would treat your own team's logged action as hostile and waste the night chasing it. The permission must be removed at closure, as M-03 states.",
         "xp": 25
       },
       {
         "type": "reading",
         "id": "ircmd-r3",
         "heading": "Two Incidents in One Night: Merge, Relate, Prioritize and Hand Over",
-        "content": "**The second incident.** At 01:30 an alert on the mailbox of Karin Lindqvist, Duneholm's head of IT operations at head office, became incident INC0081357, with Jonas Brecht as its IC. Karin is on the plant incident's distribution list, so the first question is whether this is the same intrusion.\n\n**The merge test.** Merge two incidents into one record with one IC only when evidence ties them: a shared entity (the same user, device or mailbox involved in both intrusions), a shared artifact (the same file, process, sender or external address), or one sequence (one activity leading into the other). Microsoft Defender XDR's correlation engine merges incidents on these kinds of common elements, together with time frames. Arriving on the same night is not evidence. A shared element counts only if it is specific to the intrusion: a proxy address or a service account that many users share proves nothing. Being on a mailing list does not make a person an entity of the intrusion.\n\n**Relate instead of merge.** When the evidence does not connect them, keep two records and mark each as related to the other, with the reason. The incident handling guide from NIST (the US National Institute of Standards and Technology) lists other incidents related to this incident among the fields an incident tracking system should hold. Split an incident when part of it grows into work that needs its own owner and objectives.\n\n**Prioritize, do not queue.** NIST also says incidents should not be handled on a first-come, first-served basis. Prioritize on scope, likely impact, how time-critical each one is and the people available.\n\n**Two structures.** The Incident Command System offers an incident complex, where one IC runs several small incidents as branches, and Area Command, where each incident keeps its own IC and one level above them sets priorities and allocates scarce resources. At Duneholm the level above is Hamid Rahimi, head of security. When both ICs want the same engineer, Hamid decides who gets him and until when, and the decision goes into both records. Someone must also keep watching the normal alert queue.\n\n**Handover.** Bea's shift ends at 07:00. A transfer of command is a live briefing to the incoming IC, an acknowledgment from them, and an announcement to everyone on the bridge. A chat message followed by a logoff is not a handover. Duneholm's briefing covers:\n- situation: confirmed facts and open hypotheses;\n- objectives for the next period;\n- actions running, with owners and due times;\n- open decisions, meaning any decision still pending, and who must approve it;\n- the role roster and who is resting;\n- channels: the bridge, the OOB chat and the next update times promised to each audience;\n- risks: what must not be touched and evidence not yet collected.\n\nAn open decision that is not read out at handover is the item most often lost, because it sits in nobody's list of running tasks. Long incidents also rotate people: one published account describes the IC being rotated every four hours.",
+        "content": "**The second incident.** At 01:30 an alert on the mailbox of Karin Lindqvist, Duneholm's head of IT operations at head office, became incident INC0081357, with Jonas Brecht as its IC. Karin is on the plant incident's distribution list, so the first question is whether this is the same intrusion.\n\n**The merge test.** Merge two incidents into one record with one IC only when evidence ties them: a shared entity (the same user, device or mailbox involved in both intrusions), a shared artifact (the same file, process, sender or external address), or one sequence (one activity leading into the other). Microsoft Defender XDR's correlation engine merges incidents on these kinds of common elements, together with time frames. Arriving on the same night is not evidence. A shared element counts only if it is specific to the intrusion: a proxy address or a service account that many users share proves nothing. Being on a mailing list does not make a person an entity of the intrusion.\n\n**Relate instead of merge.** When the evidence does not connect them, keep two records and mark each as related to the other, with the reason. NIST's 2012 incident handling guide (SP 800-61 Rev. 2, since replaced by Rev. 3; NIST is the US National Institute of Standards and Technology) listed related incidents among the fields an incident tracking system should hold. Split an incident when part of it grows into work that needs its own owner and objectives.\n\n**Prioritize, do not queue.** The same 2012 guide warned against handling incidents first come, first served. Rev. 3 keeps the point in shorter form: the policy must set guidelines for prioritizing incidents. Prioritize on scope, likely impact, how time-critical each one is and the people available.\n\n**Two structures.** The Incident Command System offers an incident complex, where one IC runs several small incidents as branches, and Area Command, where each incident keeps its own IC and one level above them sets priorities and allocates scarce resources. At Duneholm the level above is Hamid Rahimi, head of security. When both ICs want the same engineer, Hamid decides who gets him and until when, and the decision goes into both records. Someone must also keep watching the normal alert queue.\n\n**Handover.** Bea's shift ends at 07:00. A transfer of command is a live briefing to the incoming IC, an acknowledgment from them, and an announcement to everyone on the bridge. A chat message followed by a logoff is not a handover. Duneholm's briefing covers:\n- situation: confirmed facts and open hypotheses;\n- objectives for the next period;\n- actions running, with owners and due times;\n- open decisions, meaning any decision still pending, and who must approve it;\n- the role roster and who is resting;\n- channels: the bridge, the OOB chat and the next update times promised to each audience;\n- risks: what must not be touched and evidence not yet collected.\n\nAn open decision that is not read out at handover is the item most often lost, because it sits in nobody's list of running tasks. Long incidents also rotate people: one published account describes the IC being rotated every four hours.",
         "checkpoint": {
           "question": "Under the merge test, which evidence would justify merging two incidents into one?",
           "options": [
@@ -2352,7 +2359,7 @@ export const roomsBatch52 = [
           "Handle INC0081342 first and leave INC0081357 waiting, since it was declared later in the night"
         ],
         "answer": 2,
-        "explanation": "With no shared entity, artifact or sequence the merge test fails, so the incidents stay separate with their own ICs and are marked as related, and the level above both ICs, Hamid, allocates the scarce engineer. Being on a mailing list does not make Karin an entity of the plant intrusion. Closing a real incident as a duplicate loses it. NIST says incidents should not be handled first come, first served.",
+        "explanation": "With no shared entity, artifact or sequence the merge test fails, so the incidents stay separate with their own ICs and are marked as related, and the level above both ICs, Hamid, allocates the scarce engineer. Being on a mailing list does not make Karin an entity of the plant intrusion. Closing a real incident as a duplicate loses it. Incidents are prioritized on scope, impact and urgency, not handled first come, first served.",
         "xp": 15
       },
       {
@@ -2650,7 +2657,7 @@ export const roomsBatch52 = [
       {
         "type": "question",
         "id": "irdoc-q3",
-        "question": "Query log row Q-06 reads: 'DeviceNetworkEvents | where Timestamp > ago(3d) | where DeviceName == \"mar-ws-0417.marlowearch.example\"', run 2026-11-17T18:30Z, 1,284 rows. Counsel's examiner re-runs the text on 30 November and gets 0 rows. What happened, and what should Q-06 carry?",
+        "question": "Query log row Q-06 reads: 'DeviceNetworkEvents | where Timestamp > ago(3d) | where DeviceName == \"mar-ws-0417.marlowearch.example\"', run 2026-11-17T18:30Z, 1,284 rows. Counsel's examiner re-runs the text on 30 November and gets 406 rows, none dated before 27 November. What happened, and what should Q-06 carry?",
         "options": [
           "The workstation was rebuilt, so its rows were purged; add a note on purging",
           "Query auditing was off, so rows were dropped; switch the diagnostic setting on",
@@ -2679,7 +2686,7 @@ export const roomsBatch52 = [
         "type": "analyst_choice",
         "id": "irdoc-ac2",
         "heading": "A Release at Night",
-        "scenario": "03:14Z on 18 November. The same Sentinel rule raises an alert for the record below. MAR-WS-0417 is the contained workstation in INC0049182. Imogen searches the incident records: the action log has no row for a release, the decision log has no decision to release, and the Chicago IT desk account r.pike is not on the incident. Decide how to classify the alert.",
+        "scenario": "03:14Z on 18 November. The same Sentinel rule raises an alert for the record below. MAR-WS-0417 is the contained workstation in INC0049182. Imogen searches the incident records: the action log has no row for a release, the decision log has no decision to release, and the Chicago IT desk account r.pike is not on the incident. Decide how to classify the alert. Choose Escalate if Imogen raises it to the incident commander rather than closing it.",
         "event": {
           "id": "evt-irdoc-ac2-001",
           "ts": "2026-11-18T03:13:22.640Z",
@@ -2747,7 +2754,7 @@ export const roomsBatch52 = [
         "type": "reading",
         "id": "irintake-r1",
         "heading": "Greystoke's Intake Desk and Its First Checks",
-        "content": "**The idea.** Intake is the first handling of a signal that might be an incident: receive it, record it, check it and route it. Each channel hands you a different slice of the facts and can be wrong in its own way, so each has its own first check.\n\n**The story.** Greystoke Community College runs two campuses and a library open to students and the public. Its SOC (security operations center) is two analysts. On Tuesday 8 December 2026 Tamsin Hale works the day shift. The campus clock runs five hours behind UTC (Coordinated Universal Time), so 08:00 on campus is 13:00 UTC. Greystoke writes every time in UTC.\n\n### Greystoke's channels and first checks\n\n| Channel | What it hands you | First check |\n|---|---|---|\n| Microsoft Sentinel incident from a scheduled rule | The rule's query, the run's window, mapped entities | Re-run the rule query over the alert's window and read the raw rows |\n| Microsoft Defender for Endpoint alert | Device, process, command line, account | Open the evidence rows: process, command line, device, account |\n| Microsoft Entra ID Protection risk detection | User, address, risk type, timing | Ask the user, by a channel not tied to the account, whether the sign-in was theirs |\n| ServiceNow ticket from staff | Caller, channel, the caller's words | Call the reporter back: what they saw, when, on which device |\n| User-reported email | The original message and its headers | Read the reported message with its headers on the Submissions page |\n| Notice from outside, such as a CERT | Your public address, their timestamps | Call the sender on a number you already hold, not one in the message |\n\nSentinel is a SIEM (security information and event management system): it collects logs and raises alerts from them. Defender for Endpoint is an EDR product (endpoint detection and response): a sensor on each computer. A CERT is a computer emergency response team.\n\n### Identity risk detections\n\nEntra ID Protection raises a risk detection when a sign-in or a user looks risky. The type unfamiliarFeatures means the sign-in used properties new for that user, such as the address, network operator, location, device or browser. It is calculated in real time. When it catches a real sign-in by the real owner, the detection worked on authorized activity. The only way to know is to ask the owner, and never through the account under suspicion: use the phone number in the staff directory, not a chat message to that account.\n\n### People as a channel\n\nNIST (the US National Institute of Standards and Technology) says reports from people must be validated, and suggests asking how confident the reporter is. Tamsin's call-back questions:\n\n1. What exactly did you see, in the words on screen?\n2. When, by your clock?\n3. Which device and which account?\n4. What did you do: click, type a password, open a file?\n5. What has happened since?\n6. How sure are you?\n\nPeople give local, approximate times. Convert them to UTC before comparing them with any log.\n\n### Reported email\n\nUsers report suspicious email with the Report button in Outlook. A forwarded copy is not good enough: forwarding strips the headers that identify the original message.",
+        "content": "**The idea.** Intake is the first handling of a signal that might be an incident: receive it, record it, check it and route it. Each channel hands you a different slice of the facts and can be wrong in its own way, so each has its own first check.\n\n**The story.** Greystoke Community College runs two campuses and a library open to students and the public. Its SOC (security operations center) is two analysts. On Tuesday 8 December 2026 Tamsin Hale works the day shift. The campus clock runs five hours behind UTC (Coordinated Universal Time), so 08:00 on campus is 13:00 UTC. Greystoke writes every time in UTC.\n\n### Greystoke's channels and first checks\n\n| Channel | What it hands you | First check |\n|---|---|---|\n| Microsoft Sentinel incident from a scheduled rule | The rule's query, the run's window, mapped entities | Re-run the rule query over the alert's window and read the raw rows |\n| Microsoft Defender for Endpoint alert | Device, process, command line, account | Open the evidence rows: process, command line, device, account |\n| Microsoft Entra ID Protection risk detection | User, address, risk type, timing | Ask the user, by a channel not tied to the account, whether the sign-in was theirs |\n| ServiceNow ticket from staff | Caller, channel, the caller's words | Call the reporter back: what they saw, when, on which device |\n| User-reported email | The original message and its headers | Read the reported message with its headers on the Submissions page |\n| Notice from outside, such as a CERT | Your public address, their timestamps | Call the sender on a number you already hold, not one in the message |\n\nSentinel is a SIEM (security information and event management system): it collects logs and raises alerts from them. Defender for Endpoint is an EDR product (endpoint detection and response): a sensor on each computer. A CERT is a computer emergency response team.\n\n### Identity risk detections\n\nEntra ID Protection raises a risk detection when a sign-in or a user looks risky. The type unfamiliarFeatures means the sign-in used properties new for that user, such as the address, network operator, location, device or browser. It is calculated in real time. When it catches a real sign-in by the real owner, the detection worked on authorized activity. The only way to know is to ask the owner, and never through the account under suspicion: use the phone number in the staff directory, not a chat message to that account.\n\n### People as a channel\n\nNIST (the US National Institute of Standards and Technology) SP 800-61 Rev. 3 asks for a preliminary review of every new report to verify that an incident has occurred; its 2012 predecessor suggested asking reporters how confident they are, a habit Greystoke keeps. Tamsin's call-back questions:\n\n1. What exactly did you see, in the words on screen?\n2. When, by your clock?\n3. Which device and which account?\n4. What did you do: click, type a password, open a file?\n5. What has happened since?\n6. How sure are you?\n\nPeople give local, approximate times. Convert them to UTC before comparing them with any log.\n\n### Reported email\n\nUsers report suspicious email with the Report button in Outlook. A forwarded copy is not good enough: forwarding strips the headers that identify the original message.",
         "checkpoint": {
           "question": "What first check does Greystoke apply to a notice from a CERT?",
           "options": [
@@ -2856,7 +2863,7 @@ export const roomsBatch52 = [
             "TokenIssuerType": "AzureAD",
             "UserId": "4852ab66-0cdc-4a05-8359-3ec79d327822",
             "UserPrincipalName": "h.vos@greystoke.example",
-            "UserDisplayName": "h.vos@greystoke.example"
+            "UserDisplayName": "Halima Vos"
           }
         },
         "correct_verdict": "benign_true_positive",
@@ -2906,8 +2913,7 @@ export const roomsBatch52 = [
             "StartTime": "2026-12-08T14:28:30Z",
             "EndTime": "2026-12-08T14:59:48Z",
             "Entities": "[{\"$id\":\"2\",\"Address\":\"10.40.12.114\",\"Type\":\"ip\"},{\"$id\":\"3\",\"Address\":\"198.51.100.23\",\"Type\":\"ip\"}]",
-            "ExtendedProperties.DestinationIP": "198.51.100.23",
-            "ExtendedProperties.ConnectionCount": "41",
+            "ExtendedProperties": "{\"Analytic Rule Name\":\"Library PCs: repeated connections to one outside address\",\"Query Period\":\"01:00:00\",\"Query Frequency\":\"01:00:00\",\"Trigger Operator\":\"GreaterThan\",\"Trigger Threshold\":\"0\",\"Custom Details\":\"{\\\"DestinationIP\\\":[\\\"198.51.100.23\\\"],\\\"ConnectionCount\\\":[\\\"41\\\"]}\"}",
             "SystemAlertId": "ed4e6a46-e52a-4c03-88cd-9229e8944389"
           }
         },
@@ -3270,7 +3276,7 @@ export const roomsBatch52 = [
           "event_type": "privileged_operation",
           "severity": "informational",
           "hostname": "GPW-FS02",
-          "description": "ServiceNow change request for the file server migration, Change Management API view.",
+          "description": "ServiceNow change request for the file server migration, form view with display values.",
           "raw": {
             "servicenow.number": "CHG0047316",
             "servicenow.type": "normal",
@@ -3673,7 +3679,8 @@ export const roomsBatch52 = [
             "logid": "0101039947",
             "type": "event",
             "subtype": "vpn",
-            "devid": "FG100FTK22018734",
+            "level": "information",
+            "devid": "FG101FTK22018734",
             "vd": "root",
             "logdesc": "SSL VPN tunnel up",
             "action": "tunnel-up",
@@ -3961,7 +3968,8 @@ export const roomsBatch52 = [
             "logid": "0101039947",
             "type": "event",
             "subtype": "vpn",
-            "devid": "FG100FTK22018734",
+            "level": "information",
+            "devid": "FG101FTK22018734",
             "vd": "root",
             "logdesc": "SSL VPN tunnel up",
             "action": "tunnel-up",
