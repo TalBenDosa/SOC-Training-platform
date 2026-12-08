@@ -12,6 +12,10 @@
  */
 
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { ALERT_TRIAGE_QUEUE } from "@/lib/missions/rooms/alertTriageQueue";
+import { IR_METHOD_FIRST_HOUR } from "@/lib/missions/rooms/irMethodFirstHour";
+import { THREAT_INTEL_NOTE } from "@/lib/missions/rooms/threatIntelNote";
+import { OSINT_INFRA_MAP } from "@/lib/missions/rooms/osintInfraMap";
 
 // ---------------------------------------------------------------------------
 // Room 1 — Threat Intelligence Fundamentals
@@ -25,7 +29,7 @@ const threatIntelligence = {
   difficulty: "intermediate" as const,
   category: "Threat Intelligence",
   estimatedMinutes: 50,
-  xp: 310,
+  xp: 250,
   icon: "🕵️",
   prerequisites: ["mitre-attack", "ioc-analysis"],
   tasks: [
@@ -88,20 +92,6 @@ Think of it like a restaurant kitchen: ingredients (raw data) → prep cook (pro
     },
 
     // ── Question 1 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "threat-intel-q1",
-      question: "The board is setting next year's security budget and asks the CISO: “Which kinds of attackers are likely to come after a company like ours, why, and what would it cost us?” Which CTI product answers that question?",
-      options: [
-        "Technical intelligence: the current blocklist of IPs, domains and hashes tied to those groups",
-        "Tactical intelligence: the ATT&CK techniques those groups use, mapped to our detection coverage",
-        "Strategic intelligence: a non-technical view of likely actors, their motives and the business risk",
-        "Operational intelligence: details of the campaign those groups are running against our sector now",
-      ],
-      answer: 2,
-      explanation: "The question is about likely adversaries, their motives and business impact for a budget decision: strategic intelligence, written for the CISO and board without IPs or hashes. A blocklist of IPs and hashes is technical intelligence for firewalls and the SIEM, and it goes stale in days. An ATT&CK-to-coverage map is tactical intelligence for detection engineers: useful, but it does not tell the board why or at what cost. Details of one current campaign are operational intelligence for SOC managers and IR teams preparing playbooks, not a year-long risk view.",
-      xp: 30,
-    },
 
     // ── Reading 2: Threat Actors, APT Naming & CTI Platforms ────────────────
     {
@@ -186,36 +176,8 @@ Together, STIX/TAXII enable automated, machine-readable threat intelligence shar
     },
 
     // ── Question 4 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "threat-intel-q4",
-      question: "A partner CERT invites your SOC to its MISP community. Which description of what you would be joining is accurate?",
-      options: [
-        "A paid commercial feed: the vendor's analysts curate IOCs and you consume them read-only",
-        "An open-source platform where members share IOCs as events and attributes with partners",
-        "The transport protocol that carries STIX bundles from one organization's platform to another",
-        "A sector-membership body, like FS-ISAC, that admits only organizations from one industry",
-      ],
-      answer: 1,
-      explanation: "MISP is an open-source threat-intelligence sharing platform: organizations create “events” made up of “attributes” (individual IOCs) and share them with trusted partners, CERTs and ISACs, and members can contribute as well as consume. A curated, read-only paid feed describes commercial services such as Recorded Future or Mandiant Advantage. The protocol that carries STIX data between platforms is TAXII, not MISP. An ISAC is a sector-based sharing group; ISACs often run MISP instances, but MISP itself is the software, not a membership body limited to one industry.",
-      xp: 30,
-    },
 
     // ── Question 5 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "threat-intel-q5",
-      question: "Your company is a hospital. Leadership wants early warning when ransomware crews start hitting OTHER hospitals (what the attackers did and which indicators to watch) shared by sector peers under agreed sharing rules. Which source is built for that?",
-      options: [
-        "AlienVault OTX community pulses",
-        "The CISA KEV vulnerability catalog",
-        "H-ISAC member sharing channels",
-        "Abuse.ch Feodo Tracker C2 lists",
-      ],
-      answer: 2,
-      explanation: "An ISAC is where organizations in the same sector share threat intelligence with each other, and H-ISAC is the healthcare one: hospitals sharing ransomware indicators and what they saw. AlienVault OTX is a useful community feed, but contributors come from anywhere and it is not a peer group of hospitals working under agreed sharing rules. CISA KEV lists CVEs known to be exploited; it tells you what to patch, not what is hitting other hospitals this week. Feodo Tracker lists banking-trojan C2 servers: real indicators, but not sector early warning.",
-      xp: 30,
-    },
     // ── Question 2 ──────────────────────────────────────────────────────────
     {
       type: "question" as const,
@@ -383,14 +345,7 @@ This is called the **detect → learn → improve** loop, and CTI is the fuel th
     },
 
     // ── Flag Task ────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "threat-intel-flag1",
-      prompt: `Your detection engineers want to pull the technique profile of the actor behind the IOC alert above straight from MITRE ATT&CK, and their tooling looks groups up by ATT&CK ID, not by name. Identify the actor from the alert's enrichment, then enter that group's MITRE ATT&CK Group ID (format: G####).`,
-      answer: "G0016",
-      hint: "Two steps: find which actor the enrichment fields attribute the indicator to, then recall how Reading 2 says ATT&CK identifies a group, as opposed to the names vendors use.",
-      xp: 60,
-    },
+    THREAT_INTEL_NOTE,
 
   ],
 };
@@ -407,7 +362,7 @@ const osintFundamentals = {
   difficulty: "intermediate" as const,
   category: "Threat Intelligence",
   estimatedMinutes: 45,
-  xp: 280,
+  xp: 230,
   icon: "🔭",
   prerequisites: ["threat-intelligence"],
   tasks: [
@@ -555,20 +510,6 @@ A curated, constantly updated directory of OSINT tools organized by category. Wh
     },
 
     // ── Question 2 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "osint-q2",
-      question: "A phishing server presents the common name `CN=login.secure-banking-portal.net`. You search Censys for every other IP presenting that name. What is this investigation technique called?",
-      options: [
-        "Passive DNS pivoting",
-        "Certificate pivoting",
-        "WHOIS pivoting",
-        "Active scanning",
-      ],
-      answer: 1,
-      explanation: "Searching Censys for other IPs that present the same certificate CN is certificate pivoting: attackers often reuse one certificate across their servers, so a single phishing domain can reveal the wider infrastructure. Passive DNS pivoting is a different, also valid technique, but it starts from an IP's resolution history, not from a certificate attribute. WHOIS pivoting starts from shared registration details such as a contact email, as in the Maltego example. Nothing here is active: Censys has already scanned and indexed the certificates, so your search sends no packets to the attacker.",
-      xp: 30,
-    },
 
     // ── Reading 3: Passive vs Active OSINT & OPSEC ───────────────────────────
     {
@@ -642,20 +583,6 @@ Only after exhausting passive research would an analyst consider any active step
     },
 
     // ── Question 1 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "osint-q1",
-      question: "A SOC analyst receives an alert for an outbound connection to an unfamiliar IP address. What is the FIRST OSINT step to take?",
-      options: [
-        "Port-scan the IP from a SOC jump host to see which services it is running now",
-        "Submit the IP to a Public URLScan scan to see what its web service serves",
-        "Look the IP up in Shodan and VirusTotal for existing ownership and reputation data",
-        "Block the IP and close the alert, since blocking makes looking it up unnecessary",
-      ],
-      answer: 2,
-      explanation: "Start with passive OSINT: Shodan and VirusTotal have already collected data on the IP, so your lookup sends nothing to it and gives you ownership, services and reputation in seconds. A port scan is active OSINT: it touches the target and shows up in its logs, whichever host it comes from, and is a last resort once passive sources are exhausted. A URLScan submission is active by proxy, because URLScan fetches the target live, and a Public scan also publishes the result where the actor can see it. Blocking without looking leaves the real question unanswered: what on the laptop made the connection, and is the host compromised?",
-      xp: 30,
-    },
 
     // ── Question 3 ──────────────────────────────────────────────────────────
     {
@@ -735,14 +662,6 @@ Only after exhausting passive research would an analyst consider any active step
     },
 
     // ── Flag Task ────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "osint-flag1",
-      prompt: `You want to run a certificate pivot on the server in the log above, searching Censys for other servers that present the same TLS certificate name. Real relays usually present random certificate names, so in the field this pivot often finds nothing; practice it on this record anyway. Find the certificate in the Shodan host record and enter the domain you would search for, without the "*." wildcard.`,
-      answer: "onion-router.example",
-      hint: "Only one field in the record describes the server's TLS certificate: the common name (CN) of the certificate subject on port 443.",
-      xp: 60,
-    },
 
     // ── Question 4 ──────────────────────────────────────────────────────────
     {
@@ -759,6 +678,7 @@ Only after exhausting passive research would an analyst consider any active step
       explanation: "Searching VirusTotal for a hash only reads what is already in its database: no packet reaches the actor, and the actor learns nothing. A Private URLScan stops the result being published, but URLScan still fetches the URL live, so the actor's server sees a request: active by proxy. Uploading the file makes the sample visible to other VirusTotal subscribers, and actors watch for their own samples, so it can reveal your investigation even though no packet reaches their server. A VM behind a VPN is good OPSEC for active work, but it is still active: the actor's server logs your visit, just from a different IP.",
       xp: 30,
     },
+    OSINT_INFRA_MAP,
   ],
 };
 
@@ -774,7 +694,7 @@ const incidentResponseMethodology = {
   difficulty: "intermediate" as const,
   category: "Incident Response",
   estimatedMinutes: 55,
-  xp: 335,
+  xp: 270,
   icon: "🚨",
   prerequisites: ["alert-triage"],
   tasks: [
@@ -872,14 +792,6 @@ The **RACI matrix** (Responsible, Accountable, Consulted, Informed) defines who 
     },
 
     // ── Flag Task ────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "ir-method-flag1",
-      prompt: `In the PICERL incident response framework, which phase involves isolating an infected server from the network to prevent the attacker from spreading to additional systems? Enter the single word phase name.`,
-      answer: "Containment",
-      hint: "It is the third phase of PICERL. Think of it like stopping a fire from spreading to adjacent buildings before you put it out.",
-      xp: 60,
-    },
 
     // ── Reading 2: Identification & Containment ──────────────────────────────
     {
@@ -971,20 +883,6 @@ While technical teams are containing the incident, the communications lead must 
     },
 
     // ── Question 3 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "ir-method-q3",
-      question: "What does the 'Identification' phase of PICERL focus on?",
-      options: [
-        "Removing all malware and backdoors from compromised systems",
-        "Determining whether an incident has occurred, how it happened, and the full scope of compromise",
-        "Restoring systems from clean backups and reconnecting them to the network",
-        "Writing the post-incident report and identifying lessons learned",
-      ],
-      answer: 1,
-      explanation: "Identification (the I in PICERL) is about detection and scoping: confirm this is a real incident (not a false positive), determine the initial attack vector (how they got in), and map the full blast radius (which systems are affected). Without thorough identification, containment will be incomplete because you will miss compromised systems. Removing malware is Eradication. Restoring systems is Recovery. Post-incident review is Lessons Learned.",
-      xp: 35,
-    },
 
     // ── Question 1 ──────────────────────────────────────────────────────────
     {
@@ -1068,20 +966,6 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
     },
 
     // ── Question 4 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "ir-method-q4",
-      question: "Your IR team has completed eradication of a compromised domain controller. The attacker had Domain Admin access. What is the specific Active Directory account whose password you MUST reset (twice) to invalidate ALL existing Kerberos tickets in the domain?",
-      options: [
-        "The Administrator account",
-        "The Guest account",
-        "The KRBTGT account",
-        "The Schema Admin account",
-      ],
-      answer: 2,
-      explanation: "The KRBTGT account is the Kerberos Ticket Granting Ticket service account. Its password is used to sign all Kerberos tickets in the domain. If an attacker has domain admin access, they can create 'Golden Tickets': forged Kerberos tickets signed with the KRBTGT hash that allow indefinite access. The account keeps its previous password as valid, so tickets signed with the old key survive a single reset. Resetting the KRBTGT password twice, with a wait between the two resets, is what invalidates ALL existing Kerberos tickets across the domain and forces re-authentication. This is a mandatory step after any domain controller compromise.",
-      xp: 35,
-    },
 
     // ── Question 2 ──────────────────────────────────────────────────────────
     {
@@ -1100,20 +984,6 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
     },
 
     // ── Question 5 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "ir-method-q5",
-      question: "What is the purpose of a post-incident Lessons Learned meeting, and when should it be held?",
-      options: [
-        "To find which analyst missed the initial alert and decide corrective action; held within a month",
-        "To analyze the timeline, root cause and detection gaps and agree improvements; held within days of resolution",
-        "To brief leadership and legal on regulatory notification duties; held during the active incident",
-        "To review the company's financial losses from the incident; held by the finance team only",
-      ],
-      answer: 1,
-      explanation: "A Lessons Learned meeting is a blameless, factual review: what happened, why it happened, what the timeline was, why detection took as long as it did, and what specific changes will prevent recurrence. It should happen within days of resolution while memories and logs are fresh. It produces concrete action items with owners and deadlines. It is NOT a blame session, assigning blame creates a culture where people hide incidents rather than reporting them. The CISO, IR lead, technical analysts, communications, and affected business owners should all attend.",
-      xp: 35,
-    },
     // ── Log Analysis: P1 Ransomware Alert ────────────────────────────────────
     {
       type: "log_analysis" as const,
@@ -1168,6 +1038,7 @@ Break chain of custody, and the evidence may be inadmissible in court.`,
         },
       ],
     },
+    IR_METHOD_FIRST_HOUR,
 
   ],
 };
@@ -1184,7 +1055,7 @@ const alertTriage = {
   difficulty: "intermediate" as const,
   category: "SOC Operations",
   estimatedMinutes: 50,
-  xp: 310,
+  xp: 250,
   icon: "⚡",
   prerequisites: ["siem-fundamentals"],
   tasks: [
@@ -1256,20 +1127,6 @@ A "medium" severity alert on a domain controller with a service account is highe
     },
 
     // ── Question 1 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "alert-triage-q1",
-      question: "You open your alert queue Monday morning and see 100 alerts from the same host (WORKSTATION-KLEE) all fired over the weekend. What should you do FIRST?",
-      options: [
-        "Work through the 100 alerts one at a time, in arrival order, so none is missed",
-        "Isolate WORKSTATION-KLEE at once, then begin reading the alerts in the queue",
-        "Sample a few alerts, then pivot on the host to see which rules and patterns repeat",
-        "Open the highest-severity alert, then close the other 99 as its duplicates",
-      ],
-      answer: 2,
-      explanation: "With many alerts from one host, find the pattern before diving into individual alerts. Open two or three representative samples (same rule? same source? same timing?) and pivot in the SIEM on all alerts for WORKSTATION-KLEE in the last 7 days. That shows whether it is one rule firing over and over, such as a service account retrying a stale password, or several different alert types that together point to an active attack. Going one by one in arrival order is the analysis-paralysis trap: hours on a cluster that one pivot could explain. Isolating before you know what the alerts are is the right tool at the wrong time: it may cut off a user over a noisy rule. The highest-severity alert is a good place to start, but closing the rest unread as duplicates could throw away the different alert types that reveal an attack.",
-      xp: 30,
-    },
 
     // ── Reading 2: The 5-Step Triage Methodology ─────────────────────────────
     {
@@ -1534,46 +1391,11 @@ Good documentation protects you, helps your colleagues understand past alerts, a
     },
 
     // ── Flag Task ────────────────────────────────────────────────────────────
-    {
-      type: "flag" as const,
-      id: "alert-triage-flag1",
-      prompt: `Your escalation ticket for the brute-force alert above needs the precise MITRE ATT&CK sub-technique of Brute Force (T1110). Work out the attack's shape from the raw fields (how many accounts were targeted, and how many attempts were made against them) and enter the matching sub-technique ID (format: T####.###).`,
-      answer: "T1110.001",
-      hint: "Compare the number of distinct target accounts with the attempt count, then use the Brute Force sub-technique list in Reading 3.",
-      xp: 60,
-    },
 
     // ── Question 4 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "alert-triage-q4",
-      question: "When writing triage documentation to close an alert as a False Positive, which information is MOST important to include?",
-      options: [
-        "The alert ID, closure time and verdict: the SIEM already keeps all the evidence",
-        "What triggered, what you checked, why it is benign, and whether the rule needs a tune",
-        "The ticket numbers of earlier alerts from this rule that were also closed as FPs",
-        "The full raw log pasted into the ticket, so reviewers can re-derive the verdict",
-      ],
-      answer: 1,
-      explanation: "A False Positive closure note needs your reasoning, not just the outcome: what triggered, which logs and tools you checked, the specific evidence that makes it benign, and a tuning recommendation if the pattern will recur. That protects you if the call is questioned, helps colleagues who meet the pattern again, and gives detection engineers what they need to fix the rule. ID, time and verdict alone record the decision, not why it was right. Earlier FP closures from the same rule show history, but a pattern of past closures is not evidence that this alert is benign. Pasting the raw log keeps the evidence but leaves every reviewer to redo your analysis: the note must say what the evidence means.",
-      xp: 30,
-    },
 
     // ── Question 5 ──────────────────────────────────────────────────────────
-    {
-      type: "question" as const,
-      id: "alert-triage-q5",
-      question: "A Tier-1 analyst has spent 20 minutes triaging an alert involving an internal server making unusual external connections. The analyst cannot determine whether it is legitimate software behavior or malware. The server hosts the company's main customer database. What should the analyst do?",
-      options: [
-        "Close it as a False Positive, since 20 minutes of triage found no confirmed attack",
-        "Keep investigating alone until the cause is certain, to avoid a needless escalation",
-        "Escalate to Tier-2 as Indeterminate, documenting findings and the crown-jewel asset",
-        "Isolate the database server now, then close the alert as a contained True Positive",
-      ],
-      answer: 2,
-      explanation: "When you cannot reach a confident determination, and especially on a crown-jewel asset like the main customer database, escalate as Indeterminate and include everything you found so Tier-2 does not repeat your work. The reading's guideline is to escalate once you have spent 15+ minutes without a determination. Not finding proof of an attack is not proof of benign activity, so closing it as a False Positive turns uncertainty into a verdict. Investigating alone for hours is the analysis-paralysis failure mode; escalating an uncertain crown-jewel alert is exactly what escalation is for. Isolating the customer database on an unconfirmed alert could take the business offline, and calling it a contained True Positive claims a verdict you do not have. Containment decisions on an asset like this belong with Tier-2/IR.",
-      xp: 30,
-    },
+    ALERT_TRIAGE_QUEUE,
   ],
 };
 

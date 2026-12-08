@@ -57,7 +57,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
       topic: "Shodan, Censys, URLScan.io, WHOIS, DNSDumpster, Maltego · search operators",
       tagline: "Ask where the answer is already stored",
       building: "lab",
-      taskIds: ["osint-r2", "osint-q2"],
+      taskIds: ["osint-r2"],
     },
     {
       id: "line",
@@ -65,7 +65,7 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
       topic: "Passive and active OSINT · active by proxy · analyst OPSEC · scan visibility · hashes and uploads",
       tagline: "Reading is fine. Touching is not.",
       building: "control",
-      taskIds: ["osint-r3", "osint-q1", "osint-q3"],
+      taskIds: ["osint-r3", "osint-q3"],
     },
     {
       id: "readonly",
@@ -73,16 +73,14 @@ export const OSINT_FUNDAMENTALS: RoomExperience = {
       topic: "Reading a scanner record · the next step from public data alone",
       tagline: "One alert, and no packets of yours",
       building: "ticket",
-      taskIds: ["osint-la1", "osint-flag1", "osint-q4"],
+      taskIds: ["osint-la1", "osint-q4", "osint-infra"],
       boss: true,
     },
   ],
   personas: {
-    "osint-q2": { name: "Maren Abiodun", role: "OSINT Analyst", line: "You just ran that search. What's it called when you write it up?" },
-    "osint-q1": { name: "Maren Abiodun", role: "OSINT Analyst", line: "An address nobody here knows. Walk me through your first move." },
     "osint-q3": { name: "Maren Abiodun", role: "OSINT Analyst", line: "You want to see that page. Tell me how you'll run it." },
     "osint-la1": { name: "Maren Abiodun", role: "OSINT Analyst", line: "The enrichment came back. Read it to me." },
-    "osint-flag1": { name: "Maren Abiodun", role: "OSINT Analyst", line: "Give me the exact string you'd search for." },
+    "osint-infra": { name: "Maren Abiodun", role: "OSINT Analyst", line: "One reported link. Find the rest of the operation without touching it." },
     "osint-q4": { name: "Maren Abiodun", role: "OSINT Analyst", line: "Four options on the desk. Which one holds up?" },
   },
   briefings: {

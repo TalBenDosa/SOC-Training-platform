@@ -48,7 +48,7 @@ export const THREAT_INTELLIGENCE: RoomExperience = {
       topic: "Information and intelligence · the intelligence lifecycle · the four types of CTI",
       tagline: "Who asked, and what will they decide?",
       building: "office",
-      taskIds: ["threat-intel-r1", "threat-intel-q1"],
+      taskIds: ["threat-intel-r1"],
     },
     {
       id: "collection",
@@ -56,7 +56,7 @@ export const THREAT_INTELLIGENCE: RoomExperience = {
       topic: "Threat actor categories · ISACs · MISP · open and commercial feeds · STIX and TAXII",
       tagline: "Ask the source that can answer",
       building: "archive",
-      taskIds: ["threat-intel-r2", "threat-intel-q4", "threat-intel-q5"],
+      taskIds: ["threat-intel-r2"],
     },
     {
       id: "diamond",
@@ -80,18 +80,15 @@ export const THREAT_INTELLIGENCE: RoomExperience = {
       topic: "Validating an IOC match · containing a live channel · finding an ATT&CK Group ID",
       tagline: "The feed matched. Now prove it.",
       building: "ticket",
-      taskIds: ["threat-intel-la1", "threat-intel-flag1"],
+      taskIds: ["threat-intel-la1", "threat-intel-note"],
       boss: true,
     },
   ],
   personas: {
-    "threat-intel-q1": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "This one came down from the top floor. Think about who is reading it." },
-    "threat-intel-q4": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "An invitation just arrived. Tell me what it actually is." },
-    "threat-intel-q5": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "Leadership wants early warning. Where do you send them?" },
     "threat-intel-q2": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "Two reports, and the platform wants a decision. Your call." },
     "threat-intel-q3": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "It came with a label. Read the label before you touch it." },
     "threat-intel-la1": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "Priority 1, on your screen. Walk me through it." },
-    "threat-intel-flag1": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "The detection engineers need a lookup key, not a name." },
+    "threat-intel-note": { name: "Callista Nwosu", role: "Threat Intel Lead", line: "A TLP:AMBER report just landed. Is it aimed at us, has it touched us, and what do we do?" },
   },
   briefings: {
     // ── Reading 1: from a question to a product ──
