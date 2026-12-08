@@ -63,7 +63,7 @@ export const FORGE_SPRAY_STUDY: MissionTask = {
         },
         {
           id: "locked", label: "A few replay attempts did not get 50126. Which ResultType did they get?", format: "text", placeholder: "a code",
-          accept: ["50053"],
+          accept: ["50053", "re:^(aadsts)?50053\\b"],
           coach: "Summarize the replay's rows by ResultType: one code is the wrong password, one is success, and one is neither.",
         },
         {
@@ -73,7 +73,7 @@ export const FORGE_SPRAY_STUDY: MissionTask = {
         },
         {
           id: "token", label: "Which ResultType carries the failed token refreshes in AADNonInteractiveUserSignInLogs?", format: "text", placeholder: "a code",
-          accept: ["50173"],
+          accept: ["50173", "re:^(aadsts)?50173\\b"],
           coach: "Summarize AADNonInteractiveUserSignInLogs by ResultType and ignore \"0\".",
         },
       ],
@@ -131,7 +131,7 @@ export const FORGE_SPRAY_TUNE: MissionTask = {
       focusTables: ["SigninLogs"],
       starter: SPRAY_ANY_FAILURE,
       hint: "Read the carrier address's rows: what did those twelve accounts actually fail with? A password spray fails on passwords.",
-      where: "50133 means the session was rejected because the password changed: it is the reset itself, not a guess. Count only the codes a password guess produces: 50126 (wrong password) and 50053 (locked, or the address was blocked). Keep 50053: on the hidden day one spray is answered mostly with it.",
+      where: "50133 means the session was rejected because the password changed: it is the reset itself, not a guess. Count only the codes a password guess produces: 50126 (wrong password) and 50053 (locked, or the address was blocked), plus 50034 if your user list has names that do not exist. Keep 50053: on the hidden day one spray is answered mostly with it.",
       answer: {
         reference: [REFERENCE],
         mode: "values", keys: ["IPAddress"], fpBudget: 0,
@@ -188,7 +188,7 @@ export const FORGE_SPRAY_SIGNOFF: MissionTask = {
       ],
       hint: "Four parts: the codes and the two thresholds, the reset codes left out, the spray shape the rule cannot see, the account and the sub-technique.",
       where: "The tuned query holds the codes and the thresholds; the study step found the account; the readings name the spray shapes one source address cannot show.",
-      worked: `- **Fires on:** one source address where 10 or more accounts failed with 50126 or 50053 in the day and fewer than one in five of the accounts got in from that address.\n- **Ignores:** 50133 and 50173. A password reset revokes sessions and refresh tokens, so every device of a reset user fails with them; they are not guesses.\n- **Cannot see:** a spray spread over many addresses (a proxy pool), each touching fewer than 10 accounts, or one slower than a day. That needs a per-account view or Entra ID Protection's password spray detection.\n- **Follow-up:** ${FORGE_SPRAY_FACTS.weak.split("@")[0]} accepted the replay's password: reset it, move it off single factor. ATT&CK T1110.003, Password Spraying.`,
+      worked: `- **Fires on:** one source address where 10 or more accounts failed with 50126 or 50053 in the day and fewer than one in five of the accounts got in from that address.\n- **Ignores:** 50133 (a session rejected after the reset): a password reset revokes sessions, so every device of a reset user fails with it; it is not a guess. 50173, the revoked refresh token, is in the non-interactive log, which the rule does not read.\n- **Cannot see:** a spray spread over many addresses (a proxy pool), each touching fewer than 10 accounts, or one slower than a day. That needs a per-account view or Entra ID Protection's password spray detection.\n- **Follow-up:** ${FORGE_SPRAY_FACTS.weak.split("@")[0]} accepted the replay's password: reset it, move it off single factor. ATT&CK T1110.003, Password Spraying.`,
       debrief: "A sign-off note that names its own blind spot is the one the next engineer trusts: it says what the rule promises and where the next rule has to start.",
       solution: { slots: {
         logic: "One address where 10 or more accounts failed with 50126 or 50053 and few of them got in from there.",
