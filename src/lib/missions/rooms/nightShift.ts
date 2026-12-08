@@ -899,6 +899,15 @@ export const NIGHT_SHIFT_M7: MissionTask = {
           ],
         },
         {
+          id: "bkp_dc", label: "KC-BKP01 and KC-DC01", format: "choice",
+          options: ["Rebuild KC-BKP01 from a known-good image and restore its Veeam configuration from the offsite copy; on KC-DC01 confirm the IFM folder is gone, sweep it, and either rebuild it as a new DC or keep it with a signed reason", "Keep both as they are: the sweep found nothing new on them", "Rebuild both domain controllers and the backup server before anything else"],
+          accept: ["Rebuild KC-BKP01 from a known-good image and restore its Veeam configuration from the offsite copy; on KC-DC01 confirm the IFM folder is gone, sweep it, and either rebuild it as a new DC or keep it with a signed reason"],
+          traps: [
+            { value: "Keep both as they are: the sweep found nothing new on them", say: "You can only remove what you found. kc.support ran a script on KC-BKP01 that read Veeam's stored credentials, and the actor logged on to KC-DC01 as a domain admin. Nothing new found is not proof of clean." },
+            { value: "Rebuild both domain controllers and the backup server before anything else", say: "Rebuilding both DCs first stops logons at both plants and gains nothing the admin and KRBTGT resets do not. Rebuild the backup server; decide KC-DC01 after its sweep." },
+          ],
+        },
+        {
           id: "restore_point", label: "The newest restore point that predates the actor, for SUP01's application data", format: "choice",
           options: ["RP-1105", "RP-1108", "RP-1109", "RP-1110", "RP-1111"], accept: ["RP-1109"],
           traps: [
@@ -924,7 +933,7 @@ export const NIGHT_SHIFT_M7: MissionTask = {
       ],
       hint: "What did the actor take? Every key. What can they come back with? Any key you have not changed.",
       where: "The restore point table, the Kerberos policy, and the persistence sweep result.",
-      worked: "KRBTGT: **yes**, **twice, with replication and at least 10 hours between**. Order: **actor-held accounts and every Domain Admin, then service accounts with their owners, then KRBTGT twice, then every user in waves**. **Rebuild** SUP01 and FS02 from known-good images. Restore point **RP-1109** (Monday 01:00, before 01:58). Recovery: **identity and the VPN fix first, then KC-BKP01, KC-FS02, KC-P2-SUP01 with the plant's sign-off, then a 30-day watch**.",
+      worked: "KRBTGT: **yes**, **twice, with replication and at least 10 hours between**. Order: **actor-held accounts and every Domain Admin, then service accounts with their owners, then KRBTGT twice, then every user in waves**. **Rebuild** SUP01 and FS02 from known-good images. **Rebuild KC-BKP01** and restore its Veeam configuration from the offsite copy; sweep **KC-DC01** and rebuild it or keep it with a signed reason. Restore point **RP-1109** (Monday 01:00, before 01:58). Recovery: **identity and the VPN fix first, then KC-BKP01, KC-FS02, KC-P2-SUP01 with the plant's sign-off, then a 30-day watch**.",
       debrief: "Eradication follows the scope. Recovery follows dependencies: identity before the hosts that rely on it, and backups proven clean before anything is restored from them.",
     },
     {
@@ -971,13 +980,13 @@ export const NIGHT_SHIFT_M7: MissionTask = {
       ],
       solution: {
         slots: {
-          eradication: "Remove the AnyDesk service from SUP01 and disable kc.support, keeping both as evidence. Reset the actor-held accounts and every Domain Admin first. Take svc_sqlbak out of Domain Admins, move it to a gMSA and remove its RC4 setting; rotate Veeam's stored accounts. Reset KRBTGT twice, with replication to KC-DC02 and at least 10 hours between. Then reset every user account in waves. Rebuild SUP01 and FS02 from known-good images. Turn on MFA for the field-service VPN portal or retire it.",
+          eradication: "Remove the AnyDesk service from SUP01 and disable kc.support, keeping both as evidence. Reset the actor-held accounts and every Domain Admin first. Take svc_sqlbak out of Domain Admins, move it to a gMSA and remove its RC4 setting; rotate Veeam's stored accounts. Reset KRBTGT twice, with replication to KC-DC02 and at least 10 hours between. Then reset every user account in waves. Rebuild SUP01, FS02 and KC-BKP01 from known-good images, KC-BKP01 with its Veeam configuration from the offsite copy. Sweep KC-DC01 and record a signed decision to rebuild or keep it. Turn on MFA for the field-service VPN portal or retire it.",
           recovery: "Identity first: accounts and KRBTGT done, MFA on the VPN. Then KC-BKP01 with new Veeam credentials and checked restore points, then KC-FS02, then KC-P2-SUP01 from RP-1109, taken before 01:58 on 9 Nov, back to the line with the Plant 2 operations manager's sign-off. Validate each host: sensor reporting, no new logon of the actor's accounts, no AnyDesk. Then a 30-day watch on the three accounts and the VPN.",
         },
       },
       hint: "Eradication: persistence, keys, the service account, every user, rebuilds, the entry point. Recovery: order, clean point, sign-off, validation, watch.",
       where: "Your decisions in the last step, the restore point table, the Kerberos policy and the sweep result.",
-      worked: "Eradication: \"Remove AnyDesk and disable kc.support (kept as evidence). Reset actor-held accounts and every Domain Admin first; take svc_sqlbak out of Domain Admins, move it to a gMSA and drop its RC4 setting; rotate Veeam's stored accounts. Reset KRBTGT twice, with replication and at least 10 hours between. Reset every user account in waves. Rebuild SUP01 and FS02 from known-good images. MFA on the field-service VPN portal, or retire it.\"\nRecovery: \"Identity first. Then KC-BKP01 with new Veeam credentials, then KC-FS02, then KC-P2-SUP01 from RP-1109 (taken before 01:58 on 9 Nov) with the Plant 2 operations manager's sign-off. Validate each host: sensor reporting, no new logon, no AnyDesk. Then a 30-day watch.\"",
+      worked: "Eradication: \"Remove AnyDesk and disable kc.support (kept as evidence). Reset actor-held accounts and every Domain Admin first; take svc_sqlbak out of Domain Admins, move it to a gMSA and drop its RC4 setting; rotate Veeam's stored accounts. Reset KRBTGT twice, with replication and at least 10 hours between. Reset every user account in waves. Rebuild SUP01, FS02 and KC-BKP01 from known-good images (KC-BKP01 with its Veeam configuration from the offsite copy); sweep KC-DC01 and record a signed decision to rebuild or keep it. MFA on the field-service VPN portal, or retire it.\"\nRecovery: \"Identity first. Then KC-BKP01 with new Veeam credentials, then KC-FS02, then KC-P2-SUP01 from RP-1109 (taken before 01:58 on 9 Nov) with the Plant 2 operations manager's sign-off. Validate each host: sensor reporting, no new logon, no AnyDesk. Then a 30-day watch.\"",
       debrief: "Eradication removes what the scope found and every key the actor could hold. Recovery brings systems back in the order they depend on each other, and proves each one before the next.",
     },
   ],
@@ -1063,7 +1072,7 @@ export const NIGHT_SHIFT_M8: MissionTask = {
       ],
       solution: {
         slots: {
-          summary: "An intrusion at Kittering: an outsider used a stolen engineer's VPN password and took about 35.1 GB, customer engineering programs and payroll files. It was stopped before encryption. The incident is contained, eradication is complete and recovery is under way. Directors' decisions are needed on notification and remediation.",
+          summary: "An intrusion at Kittering: an outsider used a stolen engineer's VPN password and took about 35.1 GB, customer engineering programs and payroll files. It was stopped before encryption. The incident is contained, the actor's accounts and the domain's master key have been reset, and the remaining password resets and rebuilds are under way. Directors' decisions are needed on notification and remediation.",
           timeline: "First access 01:58 UTC on 9 Nov: a password spray on the field-service VPN portal, which had no MFA, succeeded for m.hesketh. At 02:31 the actor used Kerberoasting to get svc_sqlbak, a domain admin. On 10 Nov they returned, created kc.support, copied the AD database and dumped LSASS. Exfiltration ran 00:41 to 03:52 on 11 Nov. Contributing factors: the field-service portal without MFA; spray incident 7298 closed as benign, with no night cover; a service account with domain admin rights and an RC4 setting.",
           impact: "Customer engineering programs and HR payroll files left Kittering: payroll is staff personal data, including bank details. Every domain password was exposed through the AD database copy. Operations: Plant 2 dashboards were down during isolation and one night's backup was paused. Known unknown: which files were in the archives; we know it at folder level only.",
           recs: "1. MFA on all VPN and remote access, owner IT infrastructure lead, by 30 Nov. 2. Move service accounts to a gMSA and remove them from Domain Admins, owner IT infrastructure lead, within 30 days. 3. Out of hours monitoring through an MDR service, owner IT security lead, by Q1. 4. Exfiltration rule on total bytes per host, owner IT security lead, within two weeks. 5. Closure needs a second review of the success events, owner IT security lead, now.",
