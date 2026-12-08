@@ -165,7 +165,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
       topic: "Deepfake voice and video vishing · the Arup case · identity verification as a process · responding to a suspected call",
       tagline: "It sounds exactly like Rosalind",
       building: "reception",
-      taskIds: ["aisoc-r8", "aisoc-q5", "aisoc-o1"],
+      taskIds: ["aisoc-r8", "aisoc-mx2"],
     },
     {
       id: "lurefactory",
@@ -194,8 +194,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
     },
   ],
   personas: {
-    "aisoc-q5": { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst", line: "Another finance team sent this one over. What would you put in front of it?" },
-    "aisoc-o1": { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst", line: "Nothing has gone yet. Walk me through what happens now." },
+    "aisoc-mx2": { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst", line: "The payment is drafted, not sent. Prove from the records who was on that call." },
     "aisoc-q6": { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst", line: "Two analysts disagree about this message. Settle it." },
     "aisoc-ac2": { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst", line: "The rule fired on this one. Tell me what you'd call it." },
     "aisoc-la1": { name: "Ilkay Bhatt", role: "Fraud and Social Engineering Analyst", line: "A contact at another firm shared this record. Read it field by field." },
@@ -364,7 +363,7 @@ export const AI_ATTACKS_SOC_SOCIAL: RoomExperience = {
       },
     ],
     // ── Ordering: the response after a suspected call ──
-    "aisoc-o1": [
+    "aisoc-mx2": [
       {
         kind: "sequence",
         title: "What Happens After You Hang Up",

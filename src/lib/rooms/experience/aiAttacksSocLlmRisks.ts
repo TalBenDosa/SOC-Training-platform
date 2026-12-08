@@ -51,7 +51,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
       topic: "The rest of the OWASP Top 10 for LLM Applications · reading an agent's logs end to end",
       tagline: "Nobody sent the memo",
       building: "office",
-      taskIds: ["aisoc-r7", "aisoc-m1"],
+      taskIds: ["aisoc-r7"],
     },
     {
       id: "toolbelt",
@@ -59,7 +59,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
       topic: "Excessive Agency and its three root causes · Improper Output Handling · agents and malware that take orders from a model",
       tagline: "What it holds, and who trusts its words",
       building: "control",
-      taskIds: ["aisoc-r12", "aisoc-q8", "aisoc-r13", "aisoc-q9", "aisoc-r17", "aisoc-q13"],
+      taskIds: ["aisoc-r12", "aisoc-r13", "aisoc-r17", "aisoc-q13"],
     },
     {
       id: "meter",
@@ -83,19 +83,16 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
       topic: "Choosing the design decision that holds when the attacker adapts",
       tagline: "One decision before go-live",
       building: "ticket",
-      taskIds: ["aisoc-q7"],
+      taskIds: ["aisoc-mx3"],
       boss: true,
     },
   ],
   personas: {
-    "aisoc-m1": { name: "Anselm Okoro", role: "AI Security Lead", line: "The partners will read these names. Get each one right." },
-    "aisoc-q8": { name: "Anselm Okoro", role: "AI Security Lead", line: "Engineering wants one root cause on the ticket. Which is it?" },
-    "aisoc-q9": { name: "Anselm Okoro", role: "AI Security Lead", line: "Classify it, and tell me where the defect lives." },
     "aisoc-q13": { name: "Anselm Okoro", role: "AI Security Lead", line: "Read the parent chain before you name it. Who started the agent?" },
     "aisoc-q10": { name: "Anselm Okoro", role: "AI Security Lead", line: "Finance is asking. What happened, and what do we put in place?" },
     "aisoc-q11": { name: "Anselm Okoro", role: "AI Security Lead", line: "Name the technique, then tell me what the SOC should take from it." },
     "aisoc-q12": { name: "Anselm Okoro", role: "AI Security Lead", line: "Name the technique, and tell me why the classifier stayed quiet." },
-    "aisoc-q7": { name: "Anselm Okoro", role: "AI Security Lead", line: "Picture a new agent and a blank page. One design decision. Which?" },
+    "aisoc-mx3": { name: "Anselm Okoro", role: "AI Security Lead", line: "Nothing goes live until you sign it. Read the job first, then everything it holds." },
   },
   briefings: {
     // ── Reading 1: the OWASP list, and the incident in the logs ──
@@ -534,7 +531,7 @@ export const AI_ATTACKS_SOC_LLM_RISKS: RoomExperience = {
       },
     ],
     // ── Boss warm-up: which change holds ──
-    "aisoc-q7": [
+    "aisoc-mx3": [
       {
         kind: "simulate",
         title: "Replay It With One Change",
