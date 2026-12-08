@@ -34,6 +34,7 @@
 
 import type { Room } from "@/data/rooms";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { DOC_CHG1 } from "@/lib/missions/rooms/incidentReportWriting";
 
 // ===========================================================================
 // ROOM 1 — The 7-Step Analyst Investigation Workflow
@@ -668,9 +669,9 @@ const docLegitimateAdminEvent: TelemetryEvent = {
   authentication: { method: "Password", result: "Success" },
   it_verify_result: "confirmed",
   it_verify_message:
-    "Change ticket CHG-2291 authorizes d.whitfield (IT infrastructure) to perform a scheduled patch deployment against AP-SRV14 and two other servers between 01:30 and 04:00 on 2026-06-03. IPAddress matches the corporate VPN's registered static address.",
+    "IT confirms d.whitfield is an IT infrastructure administrator who runs patch waves on the AP servers this week, and that IPAddress matches the corporate VPN's registered static address. Which change record, if any, covers this night is in the change calendar.",
   description:
-    "Entra ID recorded an interactive sign-in for d.whitfield@solstice-actuarial.example during the overnight maintenance window associated with change ticket CHG-2291.",
+    "Entra ID recorded an interactive sign-in for d.whitfield@solstice-actuarial.example to the Azure Portal at 02:10 UTC, on the night the scheduled task was found.",
   raw: {
     "OperationName": "Sign-in activity",
     "Category": "SignInLogs",
@@ -699,7 +700,7 @@ const writingIncidentReportRoom: Room = {
   difficulty: "intermediate",
   category: "Incident Response",
   estimatedMinutes: 60,
-  xp: 355,
+  xp: 380,
   icon: "📝",
   prerequisites: ["incident-response-methodology"],
   tasks: [
@@ -978,6 +979,7 @@ const writingIncidentReportRoom: Room = {
       xp: 20,
     },
     // -----------------------------------------------------------------------
+    DOC_CHG1,
     {
       type: "analyst_choice",
       id: "doc-ac1",
@@ -987,9 +989,9 @@ const writingIncidentReportRoom: Room = {
       event: docLegitimateAdminEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "This sign-in should not appear in the report as a finding or an IOC. it_verify_result is confirmed, tied explicitly to change ticket CHG-2291 authorizing d.whitfield to perform a scheduled patch deployment against AP-SRV14 during exactly this window. The IPAddress matches the corporate VPN's registered static address, ConditionalAccessStatus reads success with multiFactorAuthentication satisfied, the device is both compliant and managed, and RiskLevelDuringSignIn is none. Every field that would support escalation instead supports a routine, ticketed maintenance action. In verdict terms this is a benign true positive: the sign-in really happened and is exactly the kind of admin activity your review is meant to surface, but CHG-2291 authorizes it, and that ticket is the justification you record. It is not a false positive, because nothing misfired, and the report can note it as verified, authorized activity rather than as a finding. Writing this up as a second foothold would put a false finding into a document meant to be defensible, and once a reviewer catches one unverifiable or wrong claim in a report, they reasonably start questioning every other claim in it too.",
+        "This sign-in should not appear in the report as a finding or an IOC. Change record CHG-2291, which you matched, authorizes d.whitfield to run the second patch wave against AP-SRV14 and two other servers through the Azure Portal from 01:30 to 04:00 on 2026-06-03, exactly this window (CHG-2288 was the same work the night before, so it would not have covered it). The IPAddress matches the corporate VPN's registered static address, ConditionalAccessStatus reads success with multiFactorAuthentication satisfied, the device is both compliant and managed, and RiskLevelDuringSignIn is none. Every field that would support escalation instead supports a routine, ticketed maintenance action. In verdict terms this is a benign true positive: the sign-in really happened and is exactly the kind of admin activity your review is meant to surface, but CHG-2291 authorizes it, and that ticket is the justification you record. It is not a false positive, because nothing misfired, and the report can note it as verified, authorized activity rather than as a finding. Writing this up as a second foothold would put a false finding into a document meant to be defensible, and once a reviewer catches one unverifiable or wrong claim in a report, they reasonably start questioning every other claim in it too.",
       fp_trap:
-        "An admin account authenticating at an odd hour, on the very night a persistence mechanism was found on the exact same server, is precisely the coincidence that should raise your guard, and the instinct to write it up as a related finding is not unreasonable on its face. But 'looks related' is not the same as 'is confirmed related,' and this room's whole point about defensibility is that a report's credibility depends on verifying before writing, not writing and hoping it holds up. The it_verify_result and it_verify_message fields exist precisely so this verification step doesn't rely on you personally happening to know about CHG-2291. They are the record that this was checked. Skipping that check and including the finding anyway is the exact mistake a defensible report process is built to prevent.",
+        "An admin account authenticating at an odd hour, on the very night a persistence mechanism was found on the exact same server, is precisely the coincidence that should raise your guard, and the instinct to write it up as a related finding is not unreasonable on its face. But 'looks related' is not the same as 'is confirmed related,' and this room's whole point about defensibility is that a report's credibility depends on verifying before writing, not writing and hoping it holds up. Matching the sign-in against the change calendar, by account, date and time, is the record that this was checked, and citing CHG-2291 lets the reader check it too. Skipping that check and including the finding anyway is the exact mistake a defensible report process is built to prevent.",
       xp: 35,
     },
     // -----------------------------------------------------------------------
