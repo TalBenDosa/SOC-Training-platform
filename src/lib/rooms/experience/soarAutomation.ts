@@ -11,8 +11,8 @@ import type { RoomExperience } from "./types";
 // Game mix: defuse + duel + tune.
 //
 // New task order (the room lists every reading first, and la2 and ac1 need r3 and r4 before them):
-// soar-r1, soar-q1, soar-r2, soar-q2, soar-o1 | soar-r3, soar-q3, soar-m1 |
-// soar-la1, soar-la2, soar-r4 | soar-ac1, soar-flag1
+// soar-r1, soar-r2 | soar-r3, soar-q3 |
+// soar-la1, soar-la2, soar-r4, soar-mx1 | soar-chg1, soar-ac1
 //
 // Lab data differs from the graded tasks: the order lab is an EDR malware playbook, never the
 // phishing report (o1); the raw alert is a disabled leaver's account over Remote Desktop, never
@@ -54,7 +54,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
       topic: "SOAR vs SIEM · orchestration, automation, response · playbooks · enrichment lookups",
       tagline: "What actually ran on Monday?",
       building: "control",
-      taskIds: ["soar-r1", "soar-q1", "soar-r2", "soar-q2", "soar-o1"],
+      taskIds: ["soar-r1", "soar-r2"],
     },
     {
       id: "gate",
@@ -62,7 +62,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
       topic: "Containment actions · confidence and blast radius · human in the loop",
       tagline: "The bot can. Should it?",
       building: "vault",
-      taskIds: ["soar-r3", "soar-q3", "soar-m1"],
+      taskIds: ["soar-r3", "soar-q3"],
     },
     {
       id: "dial",
@@ -70,7 +70,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
       topic: "Raw vs enriched alerts · case management · auto-triage · MTTR · over-automation",
       tagline: "Drown the analysts or trust the bot",
       building: "lab",
-      taskIds: ["soar-la1", "soar-la2", "soar-r4"],
+      taskIds: ["soar-la1", "soar-la2", "soar-r4", "soar-mx1"],
     },
     {
       id: "trust",
@@ -78,20 +78,17 @@ export const SOAR_AUTOMATION: RoomExperience = {
       topic: "Reading the enrichment behind a recommended action, and citing the cause",
       tagline: "It is asking for your approval",
       building: "ticket",
-      taskIds: ["soar-ac1", "soar-flag1"],
+      taskIds: ["soar-chg1", "soar-ac1"],
       boss: true,
     },
   ],
   personas: {
-    "soar-q1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "The board keeps asking what we bought. Give me the one-line answer." },
-    "soar-q2": { name: "Freya Dlamini", role: "SOAR Engineer", line: "What do we call this step on the review slide?" },
-    "soar-o1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "Lay the run out for the review, first step to last." },
     "soar-q3": { name: "Freya Dlamini", role: "SOAR Engineer", line: "The CFO wants to know why we buy speed and then make it wait." },
-    "soar-m1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "Half the review board has never seen a playbook. Match these up for them." },
     "soar-la1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "This is the alert as it arrived, nothing added." },
     "soar-la2": { name: "Freya Dlamini", role: "SOAR Engineer", line: "Same alert, after the playbook finished its work." },
     "soar-ac1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "It has a recommendation waiting. Your name goes on the decision." },
-    "soar-flag1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "The case record needs one reference from you." },
+    "soar-mx1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "It is waiting for a human. Read the run before you press anything." },
+    "soar-chg1": { name: "Freya Dlamini", role: "SOAR Engineer", line: "Who owns it is not why it broke. Find the change that fits." },
   },
   briefings: {
     // ── Reading 1: what SOAR is, and what it is not ──
@@ -602,7 +599,7 @@ export const SOAR_AUTOMATION: RoomExperience = {
     ],
 
     // ── Flag warm-up: who owns it is not why it broke ──
-    "soar-flag1": [
+    "soar-chg1": [
       {
         kind: "trace",
         title: "Which Record Explains Why?",
