@@ -24,7 +24,7 @@ export const roomsBatch56 = [
     difficulty: "intermediate" as const,
     category: "Incident Response",
     estimatedMinutes: 80,
-    xp: 335,
+    xp: 305,
     icon: "🧊",
     prerequisites: ["linux-log-analysis", "persistence-mechanisms"],
     tasks: [
