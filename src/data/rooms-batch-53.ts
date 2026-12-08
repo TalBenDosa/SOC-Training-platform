@@ -716,7 +716,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 55,
-    "xp": 235,
+    "xp": 220,
     "icon": "🛎️",
     "prerequisites": [
       "windows-event-log-collection"
@@ -3113,7 +3113,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 240,
+    "xp": 225,
     "icon": "🕸️",
     "prerequisites": [
       "lateral-movement-practice",
@@ -3437,7 +3437,7 @@ export const roomsBatch53 = [
     "difficulty": "advanced",
     "category": "Incident Response",
     "estimatedMinutes": 60,
-    "xp": 220,
+    "xp": 205,
     "icon": "🧮",
     "prerequisites": [
       "incident-scoping-and-spread",
