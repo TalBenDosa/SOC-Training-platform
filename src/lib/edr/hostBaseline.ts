@@ -151,11 +151,11 @@ export function buildHostBaseline(inv: Pick<EdrInvestigation, "host" | "processe
 
 export interface RunKeyEntry { key: string; name: string; type: string; data: string; malicious?: boolean }
 export interface TaskEntry { name: string; next: string; status: string; action?: string; author?: string; malicious?: boolean }
-export interface ServiceEntry { name: string; display: string; state: "RUNNING" | "STOPPED"; start: string; binPath: string; account: string; malicious?: boolean }
+export interface ServiceEntry { name: string; display: string; state: "RUNNING" | "STOPPED"; start: string; binPath: string; account: string; kind?: "kernel" | "filesys" | "own" | "share"; malicious?: boolean }
 export interface WmiEntry { filter: string; query: string; consumer: string; command: string; malicious?: boolean }
 
 export const RUN_HKLM = "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run";
-export const RUN_HKCU = "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run";
+export const RUN_HKCU = "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
 export function baselineRunKeys(host: EdrInvestigation["host"]): RunKeyEntry[] {
   const out: RunKeyEntry[] = [

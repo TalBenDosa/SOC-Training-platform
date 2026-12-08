@@ -20,8 +20,9 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { EdrInvestigation, EdrModule, EdrProcess } from "@/lib/edr/investigations";
-import { buildInvestigationFromStory } from "@/lib/edr/fromLiveStory";
-import { hostProcesses, hostAutostarts } from "@/lib/edr/rtr";
+import { buildInvestigationFromStory, regTypeOf } from "@/lib/edr/fromLiveStory";
+import { canonicalKey, SERVICE_DLL } from "@/lib/edr/registry";
+import { hostProcesses, hostAutostarts, asepCategory, serviceTypeOf } from "@/lib/edr/rtr";
 import { processModules } from "@/lib/edr/modules";
 import { isLinuxHost } from "@/lib/edr/hostBaseline";
 import { hostKey } from "@/lib/team/format";
@@ -52,6 +53,35 @@ export interface EvidenceView { evidenceId: string; kind: EvidenceKind; host: st
 function hash(s: string): number { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const hex = (n: number, w = 4) => n.toString(16).padStart(w, "0");
 const offset = (seed: string) => `0x${hex(0xb20c, 4)}${hex(hash(seed) >>> 0, 8)}`;
+// A hive (_CMHIVE) sits page aligned in kernel paged pool.
+const hiveOffset = (seed: string) => `0x${hex(0xb20c, 4)}${hex((hash(seed) & 0xfffff000) >>> 0, 8)}`;
+
+/**
+ * T3V-012: printkey's Key column is the hive's own name followed by the path inside the hive
+ * (printkey.py key_iterator joins hive.get_name() and the node names; CMHIVE.get_name() takes
+ * FileFullPath, else FileUserName, else HiveRootPath). HKLM\SOFTWARE is the SOFTWARE hive file,
+ * HKLM\SYSTEM is \REGISTRY\MACHINE\SYSTEM with CurrentControlSet resolved to ControlSet001 (a
+ * link, not a stored key), HKCU is the user's ntuser.dat and HKCU\Software\Classes his UsrClass.dat.
+ * The exact hive name strings per Windows build are unverified in this run.
+ */
+export function volHivePath(canonical: string, profile: string): { hive: string; key: string } {
+  const parts = canonical.split("\\");
+  const root = parts[0].toUpperCase();
+  const join = (hive: string, rest: string[]) => ({ hive, key: [hive, ...rest].join("\\") });
+  if (root === "HKEY_LOCAL_MACHINE") {
+    const h = (parts[1] ?? "").toUpperCase();
+    const rest = parts.slice(2);
+    if (h === "SYSTEM") return join("\\REGISTRY\\MACHINE\\SYSTEM", rest.map(s => /^currentcontrolset$/i.test(s) ? "ControlSet001" : s));
+    if (h === "SOFTWARE" || h === "SAM" || h === "SECURITY") return join(`\\SystemRoot\\System32\\Config\\${h}`, rest);
+    return join(`\\REGISTRY\\MACHINE\\${h}`, rest);
+  }
+  if (root === "HKEY_CURRENT_USER") {
+    if (/^software$/i.test(parts[1] ?? "") && /^classes$/i.test(parts[2] ?? ""))
+      return join(`\\??\\C:\\Users\\${profile}\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat`, parts.slice(3));
+    return join(`\\??\\C:\\Users\\${profile}\\ntuser.dat`, parts.slice(1));
+  }
+  return { hive: root, key: canonical };
+}
 const isInternal = (ip: string) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|127\.|0\.0\.0\.0)/.test(ip);
 // One clock for every view: the viewer's local time, like the rest of the room.
 const hhmmss = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour12: false });
@@ -310,35 +340,52 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
   type RegRow = { at: number | null; key: string; name: string; type: string; data: string };
   // Every value the host has (its normal Run entries and every value its logs show being written),
   // the written ones stamped with the time of their log.
-  const regs: RegRow[] = auto.runKeys.map(k => ({ at: k.malicious ? registryWriteTime(hostRows, k.name, k.data) : null, key: k.key, name: k.name, type: k.type, data: k.data }));
+  // T3V-012: one canonical spelling per key, so the baseline and the story's values meet in one key.
+  const regs: RegRow[] = auto.runKeys.map(k => ({ at: k.malicious ? registryWriteTime(hostRows, k.name, k.data) : null, key: canonicalKey(k.key), name: k.name, type: k.type, data: k.data }));
   const seenReg = new Set(regs.map(g => `${g.key.toLowerCase()}|${g.name.toLowerCase()}`));
   for (const p of procs) for (const op of p.registry ?? []) {
     if (op.action === "DeleteValue") continue;
     const i = op.path.lastIndexOf("\\");
-    const key = (i > 0 ? op.path.slice(0, i) : op.path).replace(/^HKCU(?=\\)/i, "HKEY_CURRENT_USER").replace(/^HKLM(?=\\)/i, "HKEY_LOCAL_MACHINE");
+    const key = canonicalKey(i > 0 ? op.path.slice(0, i) : op.path);
     const name = op.action === "CreateKey" ? "(Default)" : i > 0 ? op.path.slice(i + 1) : "(Default)";
     if (seenReg.has(`${key.toLowerCase()}|${name.toLowerCase()}`)) continue;
-    regs.push({ at: clockToMs(op.ts, undefined, snapshotMs), key, name, type: /^\d+$/.test(op.details ?? "") ? "REG_DWORD" : "REG_SZ", data: op.details ?? "" });
+    seenReg.add(`${key.toLowerCase()}|${name.toLowerCase()}`);
+    const typed = regTypeOf({}, key, name, op.details ?? "");
+    regs.push({ at: clockToMs(op.ts, undefined, snapshotMs), key, name, type: typed.type, data: typed.data });
   }
   regs.sort((a, b) => a.key.localeCompare(b.key) || (a.at ?? 0) - (b.at ?? 0));
-  const boot = snapshotMs - 3 * 86_400_000 - (hash(`${id}:boot`) % 86_400_000);
+  const boot = snapshotMs - 3 * 86_400_000 - (hash(`${inv.host.name}:boot`) % 86_400_000);
+  // A registry value has no timestamp of its own: printkey prints the KEY's LastWriteTime on every
+  // value row of that key, and a write to any value moves it (printkey.py key_iterator).
+  const keyWrite = new Map<string, number>();
+  for (const g of regs) if (g.at != null) keyWrite.set(g.key.toLowerCase(), Math.max(keyWrite.get(g.key.toLowerCase()) ?? 0, g.at));
+  const profile = (inv.host.user.split("\\").pop() ?? "").split("@")[0] || "user";
+  const hp = (k: string) => volHivePath(k, profile);
+  // printkey shows REG_DWORD data as a number.
+  const volData = (g: RegRow) => (g.type === "REG_DWORD" || g.type === "REG_QWORD") && /^0x[0-9a-f]+$/i.test(g.data) ? String(Number(g.data)) : g.data;
   const printkey: ToolTable = {
-    plugin: "windows.registry.printkey", label: "registry", command: `vol -f ${id}.raw windows.registry.printkey --key "Software\\Microsoft\\Windows\\CurrentVersion\\Run"  (and every key written on this host)`,
+    plugin: "windows.registry.printkey", label: "registry", command: `vol -f ${id}.raw windows.registry.printkey --key "Microsoft\\Windows\\CurrentVersion\\Run"  (and every key written on this host)`,
     columns: ["Last Write Time", "Hive Offset", "Type", "Key", "Name", "Data", "Volatile"],
-    rows: regs.map(g => [volTime(g.at ?? boot), offset(`${id}:hive:${g.key.split("\\")[0]}`), g.type, g.key, g.name, g.data, "False"]),
+    rows: regs.map(g => [volTime(keyWrite.get(g.key.toLowerCase()) ?? boot), hiveOffset(`${inv.host.name}:hive:${hp(g.key).hive}`), g.type, hp(g.key).key, g.name, volData(g), "False"]),
     refs: regs.map((_, i) => ref("printkey", i)), times: regs.map(g => g.at), keys: regs.map(g => `reg:${g.key.toLowerCase()}|${g.name.toLowerCase()}`),
-    notes: ["Times are UTC, as Volatility prints them. A value written during the shift carries the time of its registry log in the feed; the rest were last written when the host booted."],
+    notes: ["Times are UTC, as Volatility prints them. A registry value has no time of its own: every value row carries its key's Last Write Time, which moves when any value in the key is written."],
   };
 
   // svcscan: the services the service manager holds in memory.
   const svcs = auto.services;
   const svcscan: ToolTable = {
     plugin: "windows.svcscan", label: "svcscan", command: `vol -f ${id}.raw windows.svcscan`,
-    columns: ["Offset", "Order", "PID", "Start", "State", "Type", "Name", "Display", "Binary"],
+    // svcscan.py columns; a service record's PID and running Binary are N/A unless it runs, and a
+    // driver's Binary is its driver object (\Driver\<name>), never a process (T3V-014).
+    columns: ["Offset", "Order", "PID", "Start", "State", "Type", "Name", "Display", "Binary", "Binary (Registry)", "Dll"],
     rows: svcs.map((v, i) => {
+      const t = serviceTypeOf(v);
+      const running = v.state === "RUNNING";
       const bin = v.binPath.replace(/^"|"$/g, "").split(/\s+-|"\s/)[0].toLowerCase();
-      const pid = v.state === "RUNNING" ? (procs.find(p => p.path && bin.endsWith(p.path.toLowerCase().split("\\").pop() ?? "#") && !/svchost/i.test(p.name))?.pid ?? "N/A") : "N/A";
-      return [offset(`${id}:svc:${v.name}`), 100 + i * 7 + (hash(v.name) % 7), pid, v.start === "AUTO_START" ? "SERVICE_AUTO_START" : "SERVICE_DEMAND_START", v.state === "RUNNING" ? "SERVICE_RUNNING" : "SERVICE_STOPPED", /svchost/i.test(v.binPath) ? "SERVICE_WIN32_SHARE_PROCESS" : "SERVICE_WIN32_OWN_PROCESS", v.name, v.display, v.binPath];
+      const pid = running && !t.driver ? (procs.find(p => p.path && bin.endsWith(p.path.toLowerCase().split("\\").pop() ?? "#") && !/svchost/i.test(p.name))?.pid ?? "N/A") : "N/A";
+      const start = `SERVICE_${/^(BOOT|SYSTEM|AUTO|DEMAND)_START$|^DISABLED$/.test(v.start) ? v.start : "DEMAND_START"}`;
+      const runningBin = !running ? "N/A" : t.driver ? `\\Driver\\${v.name}` : v.binPath;
+      return [offset(`${inv.host.name}:svc:${v.name}`), 100 + i * 7 + (hash(v.name) % 7), pid, start, running ? "SERVICE_RUNNING" : "SERVICE_STOPPED", t.vol, v.name, v.display, runningBin, v.binPath, SERVICE_DLL[v.name.toLowerCase()] ?? "N/A"];
     }),
     refs: svcs.map((_, i) => ref("svcscan", i)), times: svcs.map(() => null), keys: svcs.map(v => `svc:${v.name.toLowerCase()}`),
     notes: ["A service whose binary sits outside Windows and Program Files, or runs a script or an encoded command, deserves a second look."],
@@ -396,9 +443,10 @@ function triageTables(inv: EdrInvestigation | null, hostRows: FeedRow[], host: s
   if (inv) {
     const a = hostAutostarts(inv);
     const rows: (string | number)[][] = [
-      ...a.runKeys.map(r => ["Run key", r.name, r.key, r.data]),
+      // Launch points only: a policy or settings value is not an autostart (T3V-013).
+      ...a.runKeys.flatMap(r => { const cat = asepCategory(r.key, r.name); return cat ? [[cat, r.name, canonicalKey(r.key), r.data]] : []; }),
       ...a.tasks.map(t => ["Scheduled task", t.name, `\\Microsoft\\Windows\\Tasks (${t.status})`, t.action ?? "(action not captured)"]),
-      ...a.services.map(s => ["Service", s.name, `${s.start} · ${s.account}`, s.binPath]),
+      ...a.services.map(s => { const t = serviceTypeOf(s); return [t.driver ? "Driver" : "Service", s.name, [s.start, t.sc, s.account].filter(Boolean).join(" · "), s.binPath]; }),
       ...a.wmi.map(w => ["WMI subscription", w.filter, w.consumer, w.command]),
     ];
     out.push({ plugin: "autoruns", label: "Autoruns", command: `velociraptor artifacts collect Windows.Sys.StartupItems,Windows.System.TaskScheduler,Windows.System.Services,Windows.Persistence.PermanentWMIEvents -- host ${host}`,

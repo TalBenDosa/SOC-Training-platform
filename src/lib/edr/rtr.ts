@@ -67,13 +67,45 @@ function services(inv: EdrInvestigation): ServiceEntry[] {
   const out = baselineServices(inv.host, inv.edrAgent);
   for (const s of inv.persistence?.services ?? []) {
     if (out.some(x => x.name.toLowerCase() === s.name.toLowerCase())) continue;
-    out.push({ name: s.name, display: s.name, state: s.running === false ? "STOPPED" : "RUNNING", start: s.start ?? "DEMAND_START", binPath: s.binPath, account: s.account ?? "LocalSystem", malicious: true });
+    out.push({ name: s.name, display: s.name, state: s.running === false ? "STOPPED" : "RUNNING", start: s.start ?? "DEMAND_START", binPath: s.binPath, account: s.account ?? "LocalSystem", kind: s.kind, malicious: true });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function wmi(inv: EdrInvestigation): WmiEntry[] {
   return [...baselineWmi(), ...(inv.persistence?.wmi ?? []).map(w => ({ filter: w.filter, query: w.query ?? "(not captured)", consumer: w.consumer, command: w.command, malicious: true }))];
+}
+
+/**
+ * T3V-013: the autostart category of a registry value, or null when the key is a setting and not
+ * a launch point (a Defender policy, an LSA or WDigest switch). Only launch points belong in an
+ * autoruns listing; every written value still reads in `reg query` and printkey.
+ */
+export function asepCategory(key: string, name: string): string | null {
+  let k = key.replace(/\\+$/, "");
+  // Sysmon's TargetObject ends with the value name.
+  if (name && k.toLowerCase().endsWith(`\\${name.toLowerCase()}`)) k = k.slice(0, -(name.length + 1));
+  if (/\\Microsoft\\Windows\\CurrentVersion\\(Run|RunOnce|RunOnceEx|RunServices|RunServicesOnce|Policies\\Explorer\\Run)$/i.test(k)) return "Run key";
+  if (/\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon$/i.test(k) && /^(Shell|Userinit|Taskman|AppSetup)$/i.test(name)) return "Winlogon";
+  if (/\\Image File Execution Options\\[^\\]+$/i.test(k) && /^(Debugger|GlobalFlag)$/i.test(name)) return "Image hijack";
+  if (/\\Microsoft\\Windows NT\\CurrentVersion\\Windows$/i.test(k) && /^AppInit_DLLs$/i.test(name)) return "AppInit";
+  if (/\\Control\\Session Manager$/i.test(k) && /^BootExecute$/i.test(name)) return "Boot execute";
+  if (/\\Explorer\\Shell Folders$|\\Explorer\\User Shell Folders$/i.test(k) && /^Startup$/i.test(name)) return "Startup folder";
+  if (/\\Classes\\CLSID\\\{[^}]+\}\\InprocServer32$/i.test(k)) return "COM hijack";
+  return null;
+}
+
+const START_CODES: Record<string, number> = { BOOT_START: 0, SYSTEM_START: 1, AUTO_START: 2, DEMAND_START: 3, DISABLED: 4 };
+/**
+ * T3V-014: dwServiceType of a service (CreateService): 0x1 kernel driver, 0x2 file-system driver,
+ * 0x10 own process, 0x20 shared (svchost) process; with the names sc.exe and Volatility print.
+ */
+export function serviceTypeOf(s: Pick<ServiceEntry, "kind" | "binPath">): { code: number; sc: string; vol: string; driver: boolean } {
+  const kind = s.kind ?? (/svchost\.exe/i.test(s.binPath) ? "share" : /\.sys("|\s|$)/i.test(s.binPath) ? "kernel" : "own");
+  if (kind === "kernel") return { code: 0x1, sc: "KERNEL_DRIVER", vol: "SERVICE_KERNEL_DRIVER", driver: true };
+  if (kind === "filesys") return { code: 0x2, sc: "FILE_SYSTEM_DRIVER", vol: "SERVICE_FILE_SYSTEM_DRIVER", driver: true };
+  if (kind === "share") return { code: 0x20, sc: "WIN32_SHARE_PROCESS", vol: "SERVICE_WIN32_SHARE_PROCESS", driver: false };
+  return { code: 0x10, sc: "WIN32_OWN_PROCESS", vol: "SERVICE_WIN32_OWN_PROCESS", driver: false };
 }
 
 /** The host's autostart entries (case + normal background), for the forensic workbench's triage views. */
@@ -172,7 +204,7 @@ export function runRtrCommand(raw: string, st: RtrState): RtrResult | null {
       // reads the host's registry: ASEPs and the settings attackers change (registry.ts).
       const aboutRun = !want || want === "RUN" || want === hive;
       if (!aboutRun) return { out: regQuery(inv, args.slice(1).join(" ")) };
-      const shown = entries.filter(e => !hive || normKey(e.key).startsWith(hive));
+      const shown = entries.filter(e => (!hive || normKey(e.key).startsWith(hive)) && asepCategory(e.key, e.name) === "Run key");
       const byKey = new Map<string, RunKeyEntry[]>();
       // One block per key however the telemetry spelled it (HKCU\Software vs …\SOFTWARE).
       for (const e of shown) { const k = canonicalKey(e.key); const l = byKey.get(k) ?? []; l.push(e); byKey.set(k, l); }
@@ -203,11 +235,27 @@ export function runRtrCommand(raw: string, st: RtrState): RtrResult | null {
       if (verb === "sc" && (args[0] ?? "").toLowerCase() === "qc") {
         const s = list.find(x => x.name.toLowerCase() === (args[1] ?? "").toLowerCase());
         if (!s) return { out: `[SC] OpenService FAILED 1060:\n\nThe specified service does not exist as an installed service.` };
-        return { out: [`[SC] QueryServiceConfig SUCCESS`, ``, `SERVICE_NAME: ${s.name}`, `        START_TYPE         : ${s.start}`,
-          `        BINARY_PATH_NAME   : ${s.binPath}`, `        DISPLAY_NAME       : ${s.display}`, `        SERVICE_START_NAME : ${s.account}`].join("\n") };
+        const t = serviceTypeOf(s);
+        const code = START_CODES[s.start] ?? 3;
+        return { out: [`[SC] QueryServiceConfig SUCCESS`, ``, `SERVICE_NAME: ${s.name}`,
+          `        TYPE               : ${t.code.toString(16)}  ${t.sc}`,
+          `        START_TYPE         : ${code}   ${s.start}`,
+          `        ERROR_CONTROL      : 1   NORMAL`,
+          `        BINARY_PATH_NAME   : ${s.binPath}`, `        LOAD_ORDER_GROUP   : `, `        TAG                : 0`,
+          `        DISPLAY_NAME       : ${s.display}`, `        DEPENDENCIES       : `, `        SERVICE_START_NAME : ${s.account}`].join("\n") };
       }
-      if (verb === "sc" && !/^(query|queryex|)$/i.test(args[0] ?? "")) return { out: "usage: sc query  |  sc qc <service name>" };
-      return { out: list.map(s => `SERVICE_NAME: ${s.name}\nDISPLAY_NAME: ${s.display}\n        STATE              : ${s.state === "RUNNING" ? "4  RUNNING" : "1  STOPPED"}`).join("\n\n") };
+      if (verb === "sc" && !/^(query|queryex|)$/i.test(args[0] ?? "")) return { out: "usage: sc query [type= driver|service|all] [<service name>]  |  sc qc <service name>" };
+      // `sc query` enumerates Win32 services by default; drivers need type= driver or type= all
+      // (learn.microsoft.com/windows-server/administration/windows-commands/sc-query).
+      const rest = args.slice(1).join(" ");
+      const want = /type=\s*(driver|service|all)/i.exec(rest)?.[1]?.toLowerCase() ?? "service";
+      const named = rest.replace(/type=\s*\S+|state=\s*\S+/gi, "").trim();
+      const isDriver = (s: ServiceEntry) => serviceTypeOf(s).driver;
+      const shownSvcs = named
+        ? list.filter(s => s.name.toLowerCase() === named.toLowerCase())
+        : list.filter(s => want === "all" || (want === "driver" ? isDriver(s) : !isDriver(s)));
+      if (named && !shownSvcs.length) return { out: `[SC] EnumQueryServicesStatus:OpenService FAILED 1060:\n\nThe specified service does not exist as an installed service.` };
+      return { out: shownSvcs.map(s => `SERVICE_NAME: ${s.name}\nDISPLAY_NAME: ${s.display}\n        TYPE               : ${serviceTypeOf(s).code.toString(16)}  ${serviceTypeOf(s).sc}\n        STATE              : ${s.state === "RUNNING" ? "4  RUNNING" : "1  STOPPED"}`).join("\n\n") };
     }
 
     case "wmi":

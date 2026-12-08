@@ -5,7 +5,10 @@ vi.mock("server-only", () => ({}));
 import { processModules } from "@/lib/edr/modules";
 import type { EdrProcess } from "@/lib/edr/investigations";
 import { deal, table } from "./t3Deal.testkit";
-import { sessionIdOf } from "./workbench";
+import { sessionIdOf, volHivePath } from "./workbench";
+import { regQuery } from "@/lib/edr/registry";
+import { runRtrCommand } from "@/lib/edr/rtr";
+import { regTypeOf, serviceKindOf, serviceStartOf } from "@/lib/edr/fromLiveStory";
 import { baselineRunKeys } from "@/lib/edr/hostBaseline";
 
 const proc = (over: Partial<EdrProcess>): EdrProcess => ({ pid: 7000, ppid: 1, name: "x.exe", cmdline: "x.exe", user: "CORP\\u", path: "C:\\Program Files\\X\\x.exe", signed: true, startedAt: "-", verdict: "benign", ...over });
@@ -130,5 +133,107 @@ describe("T3V-019: the OneDrive Run value points into the profile folder, not a 
     expect(upn.data).not.toContain("@");
     const nb = baselineRunKeys({ name: "WS-OPS-2214", user: "NEXACORP\\l.ferreira" } as never).find(k => k.name === "OneDrive")!;
     expect(nb.data).toContain("C:\\Users\\l.ferreira\\");
+  });
+});
+
+// ── Batch 3: registry and services ──
+describe("T3V-012: printkey reads like Volatility 3", () => {
+  const { byId, view } = deal("core-dll-sideload", "nexacorp", "mde");
+  const w = byId("csl10");
+  const host = String(w.ev.hostname);
+  const pk = table(view(host, "memory", w.atMs + 60_000), "windows.registry.printkey")!;
+  const col = (n: string) => pk.columns.indexOf(n);
+  it("every value of a key carries the key's one Last Write Time (the newest write)", () => {
+    const byKey = new Map<string, Set<string>>();
+    for (const r of pk.rows) { const k = String(r[col("Key")]); if (!byKey.has(k)) byKey.set(k, new Set()); byKey.get(k)!.add(String(r[col("Last Write Time")])); }
+    for (const [, times] of byKey) expect(times.size).toBe(1);
+    const run = pk.rows.filter(r => /\\ntuser\.dat\\Software\\Microsoft\\Windows\\CurrentVersion\\Run$/i.test(String(r[col("Key")])));
+    expect(run.some(r => r[col("Name")] === "UpdateSvc")).toBe(true);
+    const t = String(run[0][col("Last Write Time")]);
+    expect(t).toContain(new Date(w.atMs).toISOString().slice(11, 19));
+  });
+  it("the Key column starts with the hive's own name, one spelling per key", () => {
+    for (const r of pk.rows) expect(String(r[col("Key")])).toMatch(/^\\(REGISTRY\\MACHINE\\|SystemRoot\\System32\\Config\\|\?\?\\C:\\Users\\)/);
+    const keys = [...new Set(pk.rows.map(r => String(r[col("Key")])))];
+    expect(new Set(keys.map(k => k.toLowerCase())).size).toBe(keys.length);
+    for (const r of pk.rows) expect(String(r[col("Key")])).not.toMatch(/^HKEY_/);
+  });
+  it("one hive offset per hive, page aligned", () => {
+    for (const r of pk.rows) expect(BigInt(String(r[col("Hive Offset")])) % 0x1000n).toBe(0n);
+  });
+  it("volHivePath maps the hives and resolves CurrentControlSet", () => {
+    expect(volHivePath("HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\mgdsrv", "u").key).toBe("\\REGISTRY\\MACHINE\\SYSTEM\\ControlSet001\\Services\\mgdsrv");
+    expect(volHivePath("HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", "u").key).toBe("\\SystemRoot\\System32\\Config\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run");
+    expect(volHivePath("HKEY_CURRENT_USER\\Software\\Classes\\CLSID", "u").hive).toBe("\\??\\C:\\Users\\u\\AppData\\Local\\Microsoft\\Windows\\UsrClass.dat");
+  });
+});
+
+describe("T3V-013: a policy dword is typed REG_DWORD and is not an autostart", () => {
+  for (const [company, edr] of [["nexacorp", "mde"], ["globallogis", "crowdstrike"], ["medcore", "crowdstrike"]] as const) {
+    it(`${company}/${edr}: DisableAntiSpyware`, () => {
+      const { byId, view, inv } = deal("core-byovd-edr-killer", company, edr);
+      const w = byId("cbv11");
+      const host = String(w.ev.hostname);
+      const at = w.atMs + 60_000;
+      const q = regQuery(inv(host, at), "\"HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\" /v DisableAntiSpyware");
+      expect(q).toMatch(/DisableAntiSpyware\s+REG_DWORD\s+0x1/);
+      const pk = table(view(host, "memory", at), "windows.registry.printkey")!;
+      const row = pk.rows.find(r => r[4] === "DisableAntiSpyware")!;
+      expect(row[2]).toBe("REG_DWORD");
+      expect(row[5]).toBe("1");
+      const auto = table(view(host, "triage", at), "autoruns")!;
+      expect(auto.rows.some(r => r[1] === "DisableAntiSpyware")).toBe(false);
+      const runQ = runRtrCommand("reg query Run", { inv: inv(host, at), killed: new Set(), isolated: false })!.out;
+      expect(runQ).not.toContain("DisableAntiSpyware");
+    });
+  }
+  it("regTypeOf reads Sysmon's DWORD Details and keeps a Run command REG_SZ", () => {
+    expect(regTypeOf({}, "HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest", "UseLogonCredential", "DWORD (0x00000001)")).toEqual({ type: "REG_DWORD", data: "0x1" });
+    expect(regTypeOf({}, "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "Updater", "C:\\x.exe").type).toBe("REG_SZ");
+    expect(regTypeOf({ RegistryValueType: "Dword" }, "HKLM\\X", "Y", "5")).toEqual({ type: "REG_DWORD", data: "0x5" });
+  });
+});
+
+describe("T3V-014: drivers are kernel drivers and start types are the SCM's", () => {
+  it("serviceKindOf / serviceStartOf map 7045 text", () => {
+    expect(serviceKindOf("kernel mode driver")).toBe("kernel");
+    expect(serviceKindOf("user mode service")).toBe("own");
+    expect(serviceStartOf("demand start")).toBe("DEMAND_START");
+    expect(serviceStartOf("auto start")).toBe("AUTO_START");
+  });
+  for (const [company, edr] of [["nexacorp", "mde"], ["globallogis", "crowdstrike"]] as const) {
+    it(`${company}/${edr}: mgdsrv and KMHLPSVC read as kernel drivers everywhere`, () => {
+      const { byId, view, inv, lastOn } = deal("core-byovd-edr-killer", company, edr);
+      const host = String(byId("cbv04").ev.hostname);
+      const at = lastOn(host) + 60_000;
+      const sv = table(view(host, "memory", at), "windows.svcscan")!;
+      expect(sv.columns).toEqual(["Offset", "Order", "PID", "Start", "State", "Type", "Name", "Display", "Binary", "Binary (Registry)", "Dll"]);
+      for (const n of ["mgdsrv", "KMHLPSVC"]) {
+        const r = sv.rows.find(x => x[6] === n)!;
+        expect(r[5]).toBe("SERVICE_KERNEL_DRIVER");
+        expect(r[3]).toBe("SERVICE_DEMAND_START");
+        expect(r[2]).toBe("N/A");
+        expect(r[8]).toBe(`\\Driver\\${n}`);
+      }
+      const i = inv(host, at);
+      const qc = runRtrCommand("sc qc mgdsrv", { inv: i, killed: new Set(), isolated: false })!.out;
+      expect(qc).toMatch(/TYPE\s+: 1\s+KERNEL_DRIVER/);
+      expect(qc).toMatch(/START_TYPE\s+: 3\s+DEMAND_START/);
+      const reg = regQuery(i, "HKLM\\SYSTEM\\CurrentControlSet\\Services\\mgdsrv");
+      expect(reg).toMatch(/Type\s+REG_DWORD\s+0x1\b/);
+      expect(reg).not.toMatch(/ObjectName/);
+      // `sc query` lists Win32 services by default; the driver shows with type= driver.
+      expect(runRtrCommand("sc query", { inv: i, killed: new Set(), isolated: false })!.out).not.toContain("SERVICE_NAME: mgdsrv");
+      expect(runRtrCommand("sc query type= driver", { inv: i, killed: new Set(), isolated: false })!.out).toContain("SERVICE_NAME: mgdsrv");
+    });
+  }
+  it("an auto-start service from 7045 shows SERVICE_AUTO_START", () => {
+    const { rows, view, lastOn } = deal("net-c2-tunnel-connector-rdp-loopback", "nexacorp", "mde");
+    const svcRow = rows.find(x => /auto start/i.test(String((x.r.ev.raw as Record<string, unknown> | undefined)?.["winlog.event_data.StartType"] ?? "")));
+    if (!svcRow) return;
+    const host = String(svcRow.r.ev.hostname);
+    const name = String((svcRow.r.ev.raw as Record<string, unknown>)["winlog.event_data.ServiceName"]);
+    const sv = table(view(host, "memory", lastOn(host) + 60_000), "windows.svcscan")!;
+    expect(sv.rows.find(x => x[6] === name)![3]).toBe("SERVICE_AUTO_START");
   });
 });

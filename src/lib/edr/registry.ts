@@ -23,12 +23,12 @@ export const WDIGEST = `${HKLM}\\SYSTEM\\CurrentControlSet\\Control\\SecurityPro
 export const TERMINAL_SERVER = `${HKLM}\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server`;
 export const LSA = `${HKLM}\\SYSTEM\\CurrentControlSet\\Control\\Lsa`;
 export const SERVICES = `${HKLM}\\SYSTEM\\CurrentControlSet\\Services`;
-export const HKCU_CLSID = "HKEY_CURRENT_USER\\SOFTWARE\\Classes\\CLSID";
+export const HKCU_CLSID = "HKEY_CURRENT_USER\\Software\\Classes\\CLSID";
 const RUNONCE_HKLM = `${HKLM}\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce`;
-const RUNONCE_HKCU = "HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce";
+const RUNONCE_HKCU = "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce";
 
 // The DLL a svchost-hosted service loads (Parameters\ServiceDll), as on Windows 10/11.
-const SERVICE_DLL: Record<string, string> = {
+export const SERVICE_DLL: Record<string, string> = {
   dnscache: "%SystemRoot%\\System32\\dnsrslvr.dll",
   lanmanserver: "%SystemRoot%\\system32\\srvsvc.dll",
   lanmanworkstation: "%SystemRoot%\\System32\\wkssvc.dll",
@@ -51,7 +51,8 @@ export function canonicalKey(k: string): string {
     .replace(/^HKEY_USERS\\S-1-5-21-[\d-]+(?=\\|$)/i, "HKEY_CURRENT_USER")
     .replace(/^HKLM(?=\\|$)/i, HKLM)
     .replace(/^HKCU(?=\\|$)/i, "HKEY_CURRENT_USER")
-    .replace(/^(HKEY_LOCAL_MACHINE|HKEY_CURRENT_USER)\\software(?=\\|$)/i, "$1\\SOFTWARE")
+    .replace(/^HKEY_LOCAL_MACHINE\\software(?=\\|$)/i, `${HKLM}\\SOFTWARE`)
+    .replace(/^HKEY_CURRENT_USER\\software(?=\\|$)/i, "HKEY_CURRENT_USER\\Software")
     .replace(/^HKEY_LOCAL_MACHINE\\system(?=\\|$)/i, `${HKLM}\\SYSTEM`)
     .replace(/\\ControlSet00\d(?=\\|$)/i, "\\CurrentControlSet");
 }
@@ -140,10 +141,13 @@ function storyValues(inv: EdrInvestigation): Map<string, { key: string; values: 
     add(a.key, mm ? { name: mm[1].trim(), type: mm[2], data: mm[3], malicious: true } : { name: "(Default)", type: "REG_SZ", data: a.value, malicious: true });
   }
   for (const s of inv.persistence?.services ?? []) {
+    // T3V-014: Type is dwServiceType (0x1 kernel driver, 0x2 file-system driver, 0x10 own, 0x20 shared);
+    // a driver has no ObjectName account (CreateService: the name is a driver object name, else NULL).
+    const driver = s.kind === "kernel" || s.kind === "filesys";
     add(`${SERVICES}\\${s.name}`, { name: "ImagePath", type: "REG_EXPAND_SZ", data: s.binPath, malicious: true });
-    add(`${SERVICES}\\${s.name}`, { name: "ObjectName", type: "REG_SZ", data: s.account ?? "LocalSystem", malicious: true });
+    if (!driver) add(`${SERVICES}\\${s.name}`, { name: "ObjectName", type: "REG_SZ", data: s.account || "LocalSystem", malicious: true });
     add(`${SERVICES}\\${s.name}`, { name: "Start", type: "REG_DWORD", data: START_CODE[s.start ?? "DEMAND_START"] ?? "0x3", malicious: true });
-    add(`${SERVICES}\\${s.name}`, { name: "Type", type: "REG_DWORD", data: "0x10", malicious: true });
+    add(`${SERVICES}\\${s.name}`, { name: "Type", type: "REG_DWORD", data: s.kind === "kernel" ? "0x1" : s.kind === "filesys" ? "0x2" : s.kind === "share" ? "0x20" : "0x10", malicious: true });
   }
   return m;
 }

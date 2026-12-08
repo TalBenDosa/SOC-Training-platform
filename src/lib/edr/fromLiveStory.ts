@@ -478,6 +478,52 @@ function ancestorPid(host: string, name: string, used: Set<number>): number {
 const argOf = (cl: string, flag: string) =>
   cl.match(new RegExp(`${flag}\\s+"([^"]+)"`, "i"))?.[1] ?? cl.match(new RegExp(`${flag}\\s+(\\S+)`, "i"))?.[1];
 
+// Values Windows stores as REG_DWORD (policy switches and the security settings attackers flip).
+// DisableAntiSpyware is a dword under HKLM\SOFTWARE\Policies\Microsoft\Windows Defender
+// (learn.microsoft.com/en-us/defender-endpoint/troubleshoot-settings).
+const DWORD_VALUES = new Set(["disableantispyware", "disableantivirus", "disablerealtimemonitoring", "disablebehaviormonitoring",
+  "disableioavprotection", "disablescriptscanning", "disableonaccessprotection", "uselogoncredential", "disablerestrictedadmin",
+  "enablelua", "consentpromptbehavioradmin", "fdenytsconnections", "runasppl", "limitblankpassworduse", "nolmhash",
+  "localaccounttokenfilterpolicy", "lmcompatibilitylevel", "tamperprotection", "start", "type", "errorcontrol"]);
+const REG_TYPE_NAMES: Record<string, string> = {
+  string: "REG_SZ", sz: "REG_SZ", expandstring: "REG_EXPAND_SZ", expand_sz: "REG_EXPAND_SZ", multistring: "REG_MULTI_SZ",
+  multi_sz: "REG_MULTI_SZ", dword: "REG_DWORD", qword: "REG_QWORD", binary: "REG_BINARY", "1": "REG_SZ", "2": "REG_EXPAND_SZ",
+  "3": "REG_BINARY", "4": "REG_DWORD", "7": "REG_MULTI_SZ", "11": "REG_QWORD",
+};
+/**
+ * T3V-013: the value's type as `reg query` prints it, from the row: an explicit type field
+ * (MDE RegistryValueType, a REG_* name or number), Sysmon 13's "DWORD (0x00000001)" Details,
+ * else a numeric value under a policy key or a known dword setting. A DWORD prints as 0x<hex>.
+ */
+export function regTypeOf(raw: Record<string, unknown>, key: string, name: string, data: string): { type: string; data: string } {
+  const explicit = pickRaw(raw, ["RegistryValueType", "registry.data.type", "registry.value_type", "crowdstrike.RegType"]);
+  const sysmon = /^(DWORD|QWORD)\s*\((0x[0-9a-f]+)\)/i.exec(data.trim());
+  let type = explicit ? REG_TYPE_NAMES[explicit.trim().toLowerCase().replace(/^reg_/, "")] ?? (/^REG_/i.test(explicit) ? explicit.toUpperCase() : undefined) : undefined;
+  if (!type && sysmon) type = `REG_${sysmon[1].toUpperCase()}`;
+  const num = sysmon ? Number(sysmon[2]) : /^(0x[0-9a-f]+|\d+)$/i.test(data.trim()) ? Number(data.trim()) : NaN;
+  if (!type) type = !Number.isNaN(num) && (/\\Policies\\/i.test(key) || DWORD_VALUES.has(name.toLowerCase())) ? "REG_DWORD" : "REG_SZ";
+  const shown = (type === "REG_DWORD" || type === "REG_QWORD") && !Number.isNaN(num) ? `0x${num.toString(16)}` : data;
+  return { type, data: shown };
+}
+
+/** dwServiceType as the SCM stores it (CreateService): driver, file-system driver, own or shared process. */
+export function serviceKindOf(text?: string): "kernel" | "filesys" | "own" | "share" {
+  const t = (text ?? "").toLowerCase().trim();
+  if (/kernel|^0?x?0*1$|^kernel_driver$/.test(t)) return "kernel";
+  if (/file ?sys|^0?x?0*2$/.test(t)) return "filesys";
+  if (/share|^0?x?0*20$|^32$/.test(t)) return "share";
+  return "own";
+}
+/** dwStartType as the SCM names it: BOOT_START 0, SYSTEM_START 1, AUTO_START 2, DEMAND_START 3, DISABLED 4. */
+export function serviceStartOf(text?: string): string {
+  const t = (text ?? "").toLowerCase().replace(/[\s_-]+/g, " ").trim();
+  if (/^(boot( start)?|0)$/.test(t)) return "BOOT_START";
+  if (/^(system( start)?|1)$/.test(t)) return "SYSTEM_START";
+  if (/^(auto( start)?|automatic|delayed auto( start)?|2)$/.test(t)) return "AUTO_START";
+  if (/^(disabled|4)$/.test(t)) return "DISABLED";
+  return "DEMAND_START";
+}
+
 function persistenceFrom(events: TelemetryEvent[], procs: EdrProcess[]) {
   const tasks: NonNullable<EdrInvestigation["persistence"]>["tasks"] = [];
   const services: NonNullable<EdrInvestigation["persistence"]>["services"] = [];
@@ -496,7 +542,8 @@ function persistenceFrom(events: TelemetryEvent[], procs: EdrProcess[]) {
         const key = regPath ?? "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
         const name = e.registry?.key ?? pickRaw(raw, ["registry.value", "RegistryValueName"]) ?? "(Default)";
         const data = e.registry?.value ?? pickRaw(raw, ["registry.data.strings", "Details", "RegistryValueData"]) ?? e.process?.cmdline ?? "(unnamed)";
-        if (once(`run|${key}|${name}`)) autoruns.push({ key, value: `${name}    REG_SZ    ${data}` });
+        const typed = regTypeOf(raw, key, name, data);
+        if (once(`run|${key}|${name}`)) autoruns.push({ key, value: `${name}    ${typed.type}    ${typed.data}` });
       }
     }
     // `reg add <key> /v … /t … /d …` writes the value the RTR `reg query` must then show,
@@ -530,7 +577,12 @@ function persistenceFrom(events: TelemetryEvent[], procs: EdrProcess[]) {
     if (scCreate || e.event_type === "service_install" || pickRaw(raw, ["winlog.event_id"]) === "7045") {
       const name = (scCreate ? scCreate[1] : undefined) ?? pickRaw(raw, ["winlog.event_data.ServiceName", "service.name"]);
       const bin = argOf(cl, "binPath=") ?? pickRaw(raw, ["winlog.event_data.ImagePath", "service.path"]) ?? "";
-      if (name && once(`svc|${name.toLowerCase()}`)) services.push({ name, binPath: bin, account: pickRaw(raw, ["winlog.event_data.AccountName"]) ?? "LocalSystem", start: pickRaw(raw, ["winlog.event_data.StartType"]) ?? "DEMAND_START", running: true });
+      // T3V-014: 7045 carries the type and start mode as text ("kernel mode driver", "auto start");
+      // `sc create` as type= / start= arguments. Both map to the SCM's own codes.
+      const kind = serviceKindOf(argOf(cl, "type=") ?? pickRaw(raw, ["winlog.event_data.ServiceType", "ServiceType", "service.type", "data.win.eventdata.serviceType"]));
+      const start = serviceStartOf(argOf(cl, "start=") ?? pickRaw(raw, ["winlog.event_data.StartType", "StartType", "service.start_type", "data.win.eventdata.startType"]));
+      const driver = kind === "kernel" || kind === "filesys";
+      if (name && once(`svc|${name.toLowerCase()}`)) services.push({ name, binPath: bin, kind, account: driver ? "" : pickRaw(raw, ["winlog.event_data.AccountName"]) ?? "LocalSystem", start, running: true });
     }
     // WMI event subscriptions: the wmic / PowerShell creation or Sysmon 19-21 fields.
     if (/__EventFilter|CommandLineEventConsumer|ActiveScriptEventConsumer|__FilterToConsumerBinding/i.test(cl) || pickRaw(raw, ["EventNamespace", "Consumer"])) {

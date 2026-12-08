@@ -142,7 +142,7 @@ export interface EdrInvestigation {
    */
   persistence?: {
     tasks?: { name: string; action: string; author?: string }[];
-    services?: { name: string; binPath: string; account?: string; start?: string; running?: boolean }[];
+    services?: { name: string; binPath: string; account?: string; start?: string; running?: boolean; kind?: "kernel" | "filesys" | "own" | "share" }[];
     wmi?: { filter: string; query?: string; consumer: string; command: string }[];
   };
   /** Per file (lower-case full path): hash, size and signature from the case's own rows (T3V-002). */
