@@ -19,7 +19,8 @@ import type { HuntTable } from "./hunt";
 // burst rule's numbers are not 24 in four minutes (la1); the delegates are a claims counsel on a
 // shared mailbox and a migration account, never an assistant on an executive's mailbox (ac1);
 // the owner's one read is from home in the evening, not the office by day (q3); the query lab
-// hunts Set-Mailbox, never the rule operation or the two rule parameters (qf1); the response lab
+// hunts Set-Mailbox (the rule operation and the two rule parameters that qf1 asks for are
+// taught vocabulary and do appear in the rule labs; qf1 is recall by design); the response lab
 // tries one move at a time and never shows an order (o1, q4).
 // Sync is logged for desktop Outlook only, and readings r2 and r5 now say so.
 

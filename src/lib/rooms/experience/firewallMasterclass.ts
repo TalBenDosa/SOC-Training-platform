@@ -83,7 +83,7 @@ export const FIREWALL_MASTERCLASS: RoomExperience = {
     "fw-q1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "One Cisco line, four packets. Which one does it match?" },
     "fw-q2": { name: "Gideon Achterberg", role: "Network Security Architect", line: "We swapped the high-port ACL for a stateful pair. What did we actually gain?" },
     "fw-q3": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Every 300 seconds, three days, nobody logged on. Tell me what it is." },
-    "fw-la1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Fifteen sessions, same bytes, a Tor exit. Read the FortiGate log." },
+    "fw-la1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Fifteen sessions, same bytes, one outside address. Read the FortiGate log." },
     "fw-f1": { name: "Gideon Achterberg", role: "Network Security Architect", line: "Scope it. How much did the workstation send?" },
   },
   briefings: {

@@ -137,7 +137,7 @@ The four most powerful pivot points are:
 4. Add each relevant event to your timeline document in chronological order.
 5. Mark events with their source (EDR, SIEM, firewall, AD) so you know the evidence chain.
 
-Tools that help: Microsoft Sentinel's Investigation Graph (automatically draws entity relationships), MDE (Microsoft Defender for Endpoint) Timeline tab (per-device chronological view), and even a shared spreadsheet or Google Sheet works perfectly for smaller investigations.`,
+Tools that help: Microsoft Sentinel's Investigation Graph (automatically draws entity relationships), MDE (Microsoft Defender for Endpoint) Timeline tab (per-device chronological view), and a shared spreadsheet in your case system works for smaller investigations.`,
       checkpoint: {
         // Asked as a scenario rather than "which timezone?" on purpose. The bare
         // answer to that version is "UTC" — three characters against three long
@@ -210,7 +210,7 @@ Before you write a query, say which table answers the question. Investigators ke
 - Text goes in double quotes, numbers do not: \`DeliveryAction == "Delivered"\`, \`RemotePort == 443\`. Join conditions with lower-case \`and\` and \`or\`.
 - A time window anchored on a row you already have: \`Timestamp between (datetime(2026-03-02T10:15:00Z) .. 2m)\` keeps the two minutes after that moment; \`TimeGenerated > datetime(2026-03-02T10:15:00Z)\` keeps everything after it.
 - \`project\` returns the columns the question asks for; \`distinct\` returns each combination once; \`summarize Sent = sum(SentBytes) by DestinationHostName\` adds up a column per value.
-- A Windows path in a normal string loses its backslashes (\`\\b\`, \`\\W\` are escapes). Write it verbatim with \`@\`: \`FolderPath startswith @"C:\\Users\\"\`.
+- In a normal string the backslash starts an escape sequence (\`\\t\`, \`\\n\`, \`\\\\\`), so a Windows path such as \`C:\\Users\\temp\` breaks or changes meaning. Write paths verbatim with \`@\`: \`FolderPath startswith @"C:\\Users\\"\`.
 
 A worked example on a different case: the finance PC HQ-FIN-PC07 opened a fake invoice at 10:15:00 UTC. What started there in the next two minutes?
 
@@ -251,7 +251,7 @@ When an alert fires in your SIEM, follow this step-by-step process:
 
 **Step 1: Read the alert.** What is the SIEM telling you? What rule triggered? What are the involved entities (host, user, IP, file)? What is the severity? Write down the key fields before you start searching.
 
-**Step 2: Expand the time window.** The alert triggered at a specific moment, but the attack likely started earlier. Expand your SIEM query to at least 24 hours before and 24 hours after the alert time. Attackers do preparatory steps (scanning, credential testing) that often fly under the radar before the actual attack.
+**Step 2: Expand the time window.** The alert triggered at a specific moment, but the attack likely started earlier. Expand your SIEM query to at least 24 hours either side of the alert time, often 48. Attackers do preparatory steps (scanning, credential testing) that often fly under the radar before the actual attack.
 
 **Step 3: Gather context on each entity.**
 - **Host:** What does this machine normally do? Is it a developer laptop, a file server, a domain controller? Unusual activity on a domain controller is far more serious than the same activity on a user workstation.
@@ -326,7 +326,7 @@ const threatHuntingFundamentals = {
       type: "reading" as const,
       id: "threat-hunt-r1",
       heading: "What is Threat Hunting, and Why Does It Matter?",
-      content: `Imagine a burglar who enters a museum through a unlocked staff entrance at 2am. The alarm system did not trigger because the door was marked as "authorized staff access." The cameras recorded the intruder, but nobody was watching the live feed. The burglar wanders the museum for three nights, learning where the valuables are, before finally stealing them on the fourth night. That is when the alarm finally fires.
+      content: `Imagine a burglar who enters a museum through an unlocked staff entrance at 2am. The alarm system did not trigger because the door was marked as "authorized staff access." The cameras recorded the intruder, but nobody was watching the live feed. The burglar wanders the museum for three nights, learning where the valuables are, before finally stealing them on the fourth night. That is when the alarm finally fires.
 
 **Threat hunting is the act of watching the camera feeds before the alarm fires.**
 
@@ -336,7 +336,7 @@ A decade ago, industry reports put average attacker dwell time (the gap between 
 
 Your SIEM fires alerts reactively, something happened, a rule matched, you investigate. Threat hunting is proactive, you form a hypothesis about attacker behavior and go searching for evidence of it, whether or not any alert has fired. If you find something, you have caught an attacker who would otherwise have gone undetected. If you find nothing, you have either ruled out a threat or discovered that your data coverage has a gap.
 
-According to SANS 2024 research, **51% of organizations now run active threat hunting programs**, up from far fewer a decade ago. The discipline has become a core function of mature SOC teams.
+Hunting has moved from a niche skill to a standard SOC function: in SANS's 2024 threat hunting survey, about half of the responding organizations said they follow a formally defined hunting methodology, up from about a third the year before. The discipline has become a core function of mature SOC teams.
 
 **The Threat Hunting Maturity Model**
 
@@ -350,7 +350,7 @@ The Hunting Maturity Model (HMM), created by David Bianco at Sqrrl, defines **fi
 
 **HMM3: Innovative.** The team **creates its own** new hunting procedures and analysis techniques for its environment, rather than only applying published ones.
 
-**HMM4, Leading.** Like HMM3, plus automation: every successful hunt procedure is **turned into automated detection**, so analysts keep spending their time on new hunts.
+**HMM4: Leading.** Like HMM3, plus automation: every successful hunt procedure is **turned into automated detection**, so analysts keep spending their time on new hunts.
 
 **Indicators vs. behaviors: the Pyramid of Pain**
 
@@ -400,6 +400,8 @@ Notice that each hypothesis is **specific, testable, and falsifiable**. You can 
 - **MITRE ATT\&CK**: Browse the technique matrix and ask: "Do we have detection coverage for this? Have we ever hunted for it?"
 - **Red team/purple team findings**: A penetration test showed a technique that your detections missed. Hunt for historical evidence of the same technique.
 - **Anomaly spikes**: Your SIEM shows an unexplained spike in DNS queries at 2am. Hypothesize that it could be DNS beaconing (T1071.004) and investigate.
+
+**Frameworks you will meet.** PEAK (Prepare, Execute, Act with Knowledge), published by Splunk in 2023 by the author of the Hunting Maturity Model, names three hunt types: hypothesis-driven hunts, baseline (exploratory) hunts that stack data to learn what normal is, and model-assisted hunts that use analytics or machine learning. TaHiTI (Targeted Hunting integrating Threat Intelligence), from the Dutch financial sector, runs hunts in three phases: initiate, hunt, finalize, and feeds results back into threat intelligence and detection.
 
 **The Hunt Cycle**
 
@@ -497,15 +499,15 @@ PsExec and similar tools copy a service binary to the target machine over SMB an
 - PSEXESVC.exe appearing in process logs on any system
 - Network events showing access to \\\\hostname\\ADMIN$ share
 - Windows Event ID 7045 (New Service Installed) on any host followed by immediate removal
-- Service names that are random strings or misspell legitimate names (svchosts.exe, lsasss.exe)
+- Service names that are random strings, or service binaries that misspell legitimate names (svchosts.exe, lsasss.exe)
 
 **The Analyst's Hunting Toolbox**
 
-- **KQL (Kusto Query Language)**: used in Microsoft Sentinel and Microsoft Defender XDR. The most widely deployed SIEM language in enterprise environments.
+- **KQL (Kusto Query Language)**: used in Microsoft Sentinel and Microsoft Defender XDR.
 - **Splunk SPL (Search Processing Language)**: used in Splunk Enterprise Security.
 - **Elastic EQL (Event Query Language)**: used in Elastic SIEM. Supports sequence matching (find event A followed by event B on the same host within 5 minutes).
 - **Velociraptor**: open-source DFIR and hunting platform. Deploys lightweight agents to endpoints and lets you run hunts across thousands of machines simultaneously using VQL (Velociraptor Query Language).
-- **Sigma**: a vendor-agnostic rule format. You write one rule, convert it to KQL/SPL/EQL with a converter. The Sigma project maintains a community rule repository with hundreds of hunt rules you can use for free.
+- **Sigma**: a vendor-agnostic rule format. You write one rule, convert it to KQL/SPL/EQL with a converter. The SigmaHQ project maintains a large community rule repository you can use for free.
 
 The key insight: the platform does not matter as much as the hypothesis and the data. A well-formed hypothesis lets you write an effective query in any language. A poorly formed hypothesis produces noise regardless of the tool.`,
     },
@@ -670,17 +672,15 @@ Digital evidence is not all equal. Some evidence disappears in seconds (CPU cach
 
 1. **CPU registers and cache**: the contents of the CPU registers at any given moment. These are lost the instant the processor moves to the next instruction. Essentially uncollectable in practice, but important to understand why a live machine is different from one that was just rebooted.
 
-2. **RAM / main memory**: everything the computer currently has loaded: running processes, network connections, encryption keys, malware code that only exists in memory (fileless malware), and sometimes plaintext credentials. Lost immediately when the machine is powered off. **This is the most valuable and most time-sensitive forensic source.**
+2. **RAM, plus the live state it holds**: running processes, network connections, ARP and routing tables, encryption keys, malware code that only exists in memory (fileless malware), and sometimes plaintext credentials. Lost immediately when the machine is powered off. **This is the most valuable and most time-sensitive forensic source.** Capture the live state together, quickly: connections change constantly as they open and close, and a malicious process may self-terminate if it detects forensic tools. Run "netstat -ano" on Windows or "ss -tunap" on Linux to capture the current connections (on Linux, "ss -tulpn" adds -l, which lists only LISTENING sockets and would miss an established C2 session, so keep it for checking listeners).
 
-3. **Network connections**: the list of active TCP/UDP connections at this moment. Changes constantly as connections open and close. Run "netstat -ano" on Windows or "ss -tunap" on Linux to capture the current state (on Linux, "ss -tulpn" adds -l, which lists only LISTENING sockets and would miss an established C2 session, so keep it for checking listeners).
+3. **Disk (storage)**: the hard drive or SSD. This is persistent data: files, local logs, the registry, browser history. It does not disappear when you power off the machine (unlike RAM). This is less urgent than RAM, although log rotation means old local logs get overwritten over time.
 
-4. **Running processes**: the list of processes currently executing. Unlike network connections, processes are somewhat more stable, but a malicious process may self-terminate if it detects forensic tools.
+4. **Remote logs (SIEM, syslog)**: copies of system, application and security logs already shipped to a collector. They survive even if the attacker wipes the host, but retention limits apply.
 
-5. **Disk (storage)**: the hard drive or SSD. This is persistent data: files, logs, the registry, browser history. It does not disappear when you power off the machine (unlike RAM). This is less urgent than RAM.
+5. **Backup media**: the most stable and least volatile. Backups do not change unless overwritten. Useful for baseline comparisons ("what did this machine look like before the incident?").
 
-6. **Logs**: system, application, and security logs stored on disk. Persistent, but log rotation means old logs get overwritten. Important to collect, but less urgent than RAM.
-
-7. **Backup media**: the most stable and least volatile. Backups do not change unless overwritten. Useful for baseline comparisons ("what did this machine look like before the incident?").
+This ordering follows RFC 3227, the standard guideline for evidence collection.
 
 **The key rule:** always collect in order from most volatile to least volatile. If you image the disk first and then try to collect RAM, the machine may have been running for another 30 minutes, and whatever malware was in memory might have cleared its tracks.
 
@@ -737,7 +737,7 @@ But even non-fileless malware leaves critical evidence in RAM: the decrypted ver
 - **Network connections**: every active network connection, including connections that the "netstat" command might hide (rootkits sometimes patch netstat to hide their connections, but memory analysis bypasses this).
 - **Registry hives**: portions of the Windows registry loaded into memory. Can reveal attacker persistence mechanisms that have not yet been written to disk.
 - **Loaded DLLs**: what libraries each process has loaded. Malicious injections show up as unexpected DLLs in legitimate processes.
-- **Command history**: commands typed into cmd.exe and PowerShell sessions, even if the window was closed.
+- **Command history**: commands typed into cmd.exe and PowerShell sessions from open consoles, and sometimes fragments from recently closed ones.
 - **Strings**: raw text extracted from memory can reveal C2 URLs, file paths, usernames, and other attacker infrastructure details.
 - **Injected code**: memory regions marked as executable but not backed by a file on disk (a sign of process injection or reflective DLL loading).
 
@@ -745,7 +745,7 @@ But even non-fileless malware leaves critical evidence in RAM: the decrypted ver
 
 - **DumpIt**: small, portable Windows executable. Run it as Administrator, it creates a full memory dump (.raw file). Takes 2–5 minutes depending on RAM size.
 - **winpmem**: open-source, runs from a USB drive, very reliable across Windows versions.
-- **Belkasoft RAM Capturer**: commercial tool, GUI-based, good for less technical responders.
+- **Belkasoft Live RAM Capturer**: free, GUI-based, good for less technical responders.
 - On Linux: the LiME (Linux Memory Extractor) kernel module or Microsoft's AVML (direct reads of /dev/mem are restricted on modern kernels).
 
 Always verify the dump with a hash (MD5 or SHA256) immediately after collection. Record the hash in your chain of custody document.
@@ -767,7 +767,7 @@ Volatility is the industry-standard open-source memory forensics framework. Afte
 svchost.exe (Service Host) is a core Windows process that hosts Windows services. There are many legitimate svchost.exe instances running at any time. Attackers know this and name their malware "svchost.exe" to blend in.
 
 How to spot a fake svchost.exe in memory analysis:
-- Parent process should be services.exe (PID often 804). If the parent is explorer.exe, cmd.exe, or PID 4 (System), it is suspicious.
+- Parent process should be services.exe (check its PID in the same dump; it differs on every host). If the parent is explorer.exe, cmd.exe, or PID 4 (System), it is suspicious.
 - Path should be C:\\Windows\\System32\\svchost.exe. If it is running from AppData, Temp, or a user directory, it is malicious.
 - Legitimate svchost.exe always has a "-k" argument (e.g., svchost.exe -k netsvcs). No argument = suspicious.`,
       checkpoint: {
@@ -833,7 +833,7 @@ Treat ShimCache and Amcache as evidence of presence, then corroborate execution 
 
 **LNK files (shortcuts)**: every time you open a file, Windows creates a shortcut (.lnk) in the Recent Items folder. LNK files contain the path, timestamps, and file size of the target, which can reveal files the attacker opened even if those files were deleted.
 
-**$RECYCLE.BIN**: even deleted files go to the Recycle Bin first. Forensic recovery of Recycle Bin entries can reveal what an attacker deleted and when.
+**$RECYCLE.BIN**: files deleted through Explorer go to the Recycle Bin first (Shift+Delete and command-line deletes do not). Forensic recovery of Recycle Bin entries can reveal what an attacker deleted and when.
 
 **Browser artifacts**: history (SQLite database of visited URLs), downloads (list of files downloaded), cookies, and cache. These can confirm which C2 sites were visited, what tools were downloaded, and what information was exfiltrated.
 
@@ -876,12 +876,12 @@ By combining memory forensics (what was running), disk forensics (what files exi
       context: `You are conducting memory forensics on a suspected compromised host using Volatility 3. You have run the "windows.pslist" plugin on a memory dump captured from HOST-FINANCE-03. The output below shows one of the svchost.exe entries. Analyze the event and answer the questions.`,
       event: {
         id: "dfir-la1-evt-001",
-        ts: "2025-06-24T14:31:55.000Z",
+        ts: "2025-06-24T15:40:12.000Z",
         source: "edr",
         event_type: "process_create",
-        severity: "critical",
+        severity: "informational",
         hostname: "HOST-FINANCE-03",
-        description: "Volatility pslist output for HOST-FINANCE-03",
+        description: "windows.pslist row from the HOST-FINANCE-03 memory image (captured 2025-06-24 15:02 UTC), analyzed offline",
         vendor: "Volatility 3",
         // One row of Volatility 3 windows.pslist output, in the plugin's own column names.
         raw: {
@@ -1024,7 +1024,7 @@ Every email contains **headers**: metadata fields that document the email's orig
 
 **Return-Path** (also called "Envelope From" or "MAIL FROM"): the technical address where bounced emails are sent. This is what SPF checks. If From shows "ceo@corp.com" but Return-Path is "attacker@phishing-domain.com," that is a spoofing red flag.
 
-**X-Originating-IP**: the original IP address of the email sender, often added by webmail systems. Tracing this IP tells you where the email actually came from geographically.
+**X-Originating-IP**: optional, and added only by some webmail and submission services. When present, it is the IP of the client that submitted the message to that service; treat it as a lead, not proof of location.
 
 **Authentication-Results**: added by the receiving mail server, this header contains the results of SPF, DKIM, and DMARC checks. This is the most important header for detecting spoofing.
 
@@ -1032,7 +1032,7 @@ Every email contains **headers**: metadata fields that document the email's orig
 
 **X-Mailer**: the mail client software used to send the email. Many marketing tools, phishing kits, and legitimate clients populate this field differently.
 
-**Tools for header analysis:** MXToolbox Header Analyzer (mxtoolbox.com/EmailHeaders.aspx) and Google Admin Toolbox Messageheader (toolbox.googleapps.com/apps/messageheader/) both parse raw headers into a readable format. Paste the full raw headers in, and they highlight delays, path anomalies, and authentication failures.`,
+**Tools for header analysis:** MXToolbox Header Analyzer and Google Admin Toolbox Messageheader both parse raw headers into a readable format. Paste the full raw headers in, and they highlight delays, path anomalies, and authentication failures.`,
       checkpoint: {
         question: "You open the raw headers of a suspicious email to find where it started its journey. Which header do you read first?",
         options: [
@@ -1099,7 +1099,7 @@ A domain publishes a DMARC record in DNS as a TXT record at _dmarc.domain.com. I
 - **p=quarantine**: move failing email to the spam/junk folder.
 - **p=reject**: block failing email entirely; do not deliver it at all.
 
-DMARC also adds **alignment checking**: the From domain must match the Return-Path (for SPF alignment) or the DKIM d= field (for DKIM alignment). This prevents attackers from passing SPF with a different domain than what appears in the From header.
+DMARC also adds **alignment checking**: the From domain must match the Return-Path (for SPF alignment) or the DKIM d= field (for DKIM alignment). This prevents attackers from passing SPF with a different domain than what appears in the From header. Alignment is relaxed by default: the organizational domains must match, so mail from bounces.corp.com aligns with corp.com. A domain can demand an exact match with adkim=s (DKIM) or aspf=s (SPF), called strict alignment.
 
 **DMARC Reports:**
 - **RUA (Aggregate reports)**: daily summary sent to the domain owner listing all sources that sent email claiming to be from their domain and what the SPF/DKIM results were. Useful for discovering if someone is spoofing you.
@@ -1217,7 +1217,7 @@ When a suspicious email is reported (by a user, by your email gateway alert, or 
 - X-Originating-IP (where did it actually come from?)
 - Discrepancies between From, Reply-To, and Return-Path
 
-**Step 3: Check sender reputation.** If the sending IP is external, look it up in threat intelligence: VirusTotal (virustotal.com), AbuseIPDB (abuseipdb.com), MXToolbox Blacklists. Is the IP known-malicious? Is the domain newly registered? Does the domain look like a typosquat?
+**Step 3: Check sender reputation.** If the sending IP is external, look it up in threat intelligence: VirusTotal, AbuseIPDB, MXToolbox Blacklists. Is the IP known-malicious? Is the domain newly registered? Does the domain look like a typosquat?
 
 **Step 4: Analyze URLs safely.** Never click links directly. Instead:
 - Hover to reveal the real URL (not the display text)
@@ -1271,7 +1271,7 @@ When a suspicious email is reported (by a user, by your email gateway alert, or 
         src_ip: "203.0.113.45",
         description: "Inbound email to finance@corp.com reported by the recipient",
         mitre_technique: "T1566.001 - Phishing: Spearphishing Attachment",
-        vendor: "Microsoft Defender for Office 365",
+        vendor: "Email gateway (ECS-normalized)",
         // Message metadata as the SIEM indexes it (ECS email.* fields plus the original headers).
         raw: {
           "email.direction": "inbound",

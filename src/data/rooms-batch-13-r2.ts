@@ -70,7 +70,7 @@ const firewallMasterclass = {
         `**The evolution through generations**\n\n` +
         `Firewall technology has evolved through three major generations, each driven by a new type of attack that the previous generation could not stop.\n\n` +
         `The first generation, packet filtering, appeared in 1988 when engineers at DEC (Digital Equipment Corporation) built the first packet-filter firewall. It inspected IP and TCP/UDP headers only: source IP, destination IP, source port, destination port, and protocol. Simple and fast, but it had no awareness of whether a packet belonged to a legitimate conversation.\n\n` +
-        `The second generation, stateful inspection, arrived in 1993 when Check Point Software launched FireWall-1, the world's first commercially available stateful firewall. Instead of treating each packet in isolation, it tracked the state of every connection. A packet was only allowed through if it belonged to an established, legitimate session. This blocked a whole class of spoofing and session-hijacking attacks that had plagued packet filters.\n\n` +
+        `The second generation, stateful inspection, arrived in 1994 when Check Point Software (founded 1993) launched FireWall-1, the world's first commercially available stateful firewall. Instead of treating each packet in isolation, it tracked the state of every connection. A packet was only allowed through if it belonged to an established, legitimate session. This blocked a whole class of spoofing and session-hijacking attacks that had plagued packet filters.\n\n` +
         `The third generation, deep packet inspection, first reached the market as Unified Threat Management (UTM) in the early 2000s. Vendors began combining firewall capabilities with antivirus, intrusion prevention (IPS), VPN, and web filtering into a single appliance. UTM devices were popular in small to mid-size businesses because one box did many jobs, but performance suffered and application visibility was still limited.\n\n` +
         `The mature form of that third generation, Next-Generation Firewalls (NGFW), was pioneered by Palo Alto Networks in 2007. Nir Zuk, one of the inventors of stateful inspection at Check Point, founded Palo Alto with the explicit goal of building a firewall that could identify applications, users, and content regardless of port, protocol, or encryption. An NGFW can tell the difference between Facebook and Facebook Messenger and apply different policies to each, even though both travel over port 443.\n\n` +
         `Today, cloud-native NGFWs delivered as Software-as-a-Service extend these capabilities to hybrid and multi-cloud environments, inspecting traffic between cloud workloads the same way a physical appliance inspects traffic at a corporate perimeter.\n\n` +
@@ -80,7 +80,7 @@ const firewallMasterclass = {
         `FIREWALL GENERATION TIMELINE\n` +
         `════════════════════════════════════════════════════════════════\n` +
         `\n` +
-        ` 1988          1993           2004            2007           2020+\n` +
+        ` 1988          1994           2004            2007           2020+\n` +
         `  │              │              │               │              │\n` +
         `  ▼              ▼              ▼               ▼              ▼\n` +
         `┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐\n` +
@@ -109,7 +109,7 @@ const firewallMasterclass = {
       heading: "Generation 1: Stateless Packet Filtering and Access Control Lists",
       content:
         `Picture a nightclub with a bouncer who checks only a single rule printed on a laminated card: "Anyone over 18 from ZIP code 90210 can enter." The bouncer checks your ID, age and address, and lets you in or turns you away. They do not remember you from last time, they do not care what you did inside last week, and they certainly do not check what you are carrying. Each person is evaluated in complete isolation every time they approach the door.\n\n` +
-        `This is exactly how a stateless packet filter works. It inspects each packet independently, looking only at the IP header fields: source IP address, destination IP address, IP protocol number (TCP=6, UDP=17, ICMP=1), source port, and destination port. Based on these fields alone, it applies a numbered list of rules called an Access Control List (ACL) and either permits or denies the packet.\n\n` +
+        `This is exactly how a stateless packet filter works. It inspects each packet independently, looking only at the IP and TCP/UDP header fields: source IP address, destination IP address, IP protocol number (TCP=6, UDP=17, ICMP=1), source port, and destination port. Based on these fields alone, it applies a numbered list of rules called an Access Control List (ACL) and either permits or denies the packet.\n\n` +
         `**How ACL rules are evaluated**\n\n` +
         `ACL rules are evaluated top-to-bottom. The first rule that matches the packet wins, processing stops immediately and the action is taken. This is called first-match semantics. At the bottom of every ACL sits an implicit deny-all rule: any packet that matches no explicit rule is dropped. Rule order is therefore critical. A permit-all rule placed at the top of an ACL would render every rule below it irrelevant.\n\n` +
         `**What stateless filtering can and cannot see**\n\n` +
@@ -284,7 +284,7 @@ const firewallMasterclass = {
         `**Application firewall vs proxy firewall**\n\n` +
         `These terms are sometimes confused. An application-layer firewall (like an NGFW performing DPI) inspects traffic inline. It sits in the path and inspects every packet before forwarding. A proxy firewall acts as a full relay: the client connects to the proxy, the proxy establishes a separate connection to the server, and all traffic flows through the proxy as a man-in-the-middle. Proxy firewalls provide the deepest inspection but introduce latency and may break applications that do not support proxy configuration.\n\n` +
         `**The encryption problem**\n\n` +
-        `DPI's biggest limitation is encryption. When traffic is encrypted with TLS (HTTPS), a DPI engine cannot read the payload without first decrypting it. Over 60% of internet traffic today is TLS-encrypted, and malware authors know to route their traffic over HTTPS specifically to evade DPI. This drove the development of SSL/TLS inspection, covered in detail in R8. Without SSL inspection, a DPI-capable NGFW is still partially blind to a large fraction of modern traffic.`,
+        `DPI's biggest limitation is encryption. When traffic is encrypted with TLS (HTTPS), a DPI engine cannot read the payload without first decrypting it. Well over 85% of web traffic today is TLS-encrypted, and malware authors know to route their traffic over HTTPS specifically to evade DPI. This drove the development of SSL/TLS inspection, covered in detail in R8. Without SSL inspection, a DPI-capable NGFW is still partially blind to a large fraction of modern traffic.`,
       codeExample:
         `DPI INSPECTION STACK: WHAT GETS INSPECTED AT EACH LAYER\n` +
         `════════════════════════════════════════════════════════════════\n` +
@@ -344,7 +344,7 @@ const firewallMasterclass = {
           "Notice that the sessions repeat on a robotic, fixed-interval schedule",
         ],
         answer: 1,
-        explanation: "Without decryption the payload is ciphertext, so a content signature cannot match the command strings. This is DPI's encryption problem and the reason SSL/TLS inspection was developed. “Read the SNI” is still possible: the server name travels in the clear during the handshake, which is how the Skype example in this reading is identified. “Destination IP, port and bytes” are header and session data that even a stateful firewall records. “Robotic, fixed-interval schedule” is a timing pattern, visible from when sessions start without reading any content.",
+        explanation: "Without decryption the payload is ciphertext, so a content signature cannot match the command strings. This is DPI's encryption problem and the reason SSL/TLS inspection was developed. “Read the SNI” is still possible: the server name travels in the clear during the handshake (unless the site uses Encrypted Client Hello). “Destination IP, port and bytes” are header and session data that even a stateful firewall records. “Robotic, fixed-interval schedule” is a timing pattern, visible from when sessions start without reading any content.",
       },
     },
 
@@ -354,7 +354,7 @@ const firewallMasterclass = {
       id: "fw-r5",
       heading: "Next-Generation Firewalls: What NGFW Actually Means",
       content:
-        `In 2007, Palo Alto Networks published a research paper and began selling what they called the "next-generation firewall." The term was more than marketing. It described a fundamentally different philosophy: instead of asking "what port is this traffic on?" an NGFW asks "what application is this, who is the user running it, and what content does it contain?" This shift from port-based to identity-based policy is the defining characteristic of a true NGFW.\n\n` +
+        `In 2007, Palo Alto Networks shipped its first firewall and called it a "next-generation firewall." The term was more than marketing. It described a fundamentally different philosophy: instead of asking "what port is this traffic on?" an NGFW asks "what application is this, who is the user running it, and what content does it contain?" This shift from port-based to identity-based policy is the defining characteristic of a true NGFW.\n\n` +
         `**App-ID: Application identification regardless of port**\n\n` +
         `App-ID is Palo Alto's term for deep application identification. It uses a combination of application signatures, behavioral analysis, and protocol decoding to identify what application is running, regardless of which port or protocol it uses. The practical implication is enormous: a traditional firewall that "allows port 443" permits all HTTPS traffic. An NGFW using App-ID can distinguish between Google Workspace, Salesforce, Dropbox, a corporate VPN over HTTPS, and a malware C2 framework all running over the same port 443. You can write a policy that says "allow Google Workspace, block Dropbox, inspect and allow the VPN, and block everything else on port 443 that cannot be identified."\n\n` +
         `**User-ID: Tying traffic to identities, not just IP addresses**\n\n` +
@@ -626,7 +626,7 @@ const firewallMasterclass = {
         `**Fortinet FortiGate**\n\n` +
         `Fortinet's philosophy is the Security Fabric: a tightly integrated ecosystem of Fortinet products (FortiGate, FortiAnalyzer, FortiManager, FortiEDR, FortiSIEM, FortiClient) that all share threat intelligence and management planes. FortiGate's primary differentiator is performance. Fortinet designs its own custom ASICs (SPU, Security Processing Unit chips) that offload firewall and VPN processing from the general-purpose CPU, delivering throughputs measured in hundreds of gigabits per second even with full inspection enabled. This makes FortiGate attractive for environments where performance at scale is critical: large campuses, data centers, service providers. FortiOS is extremely feature-rich and is updated aggressively. FortiGate is also the best price-to-performance option in the market, spanning from very small offices (FortiGate 40F) to the hyperscale FortiGate 7000 series. The main criticism is that the breadth of features can make configuration complex, and the tight integration with Fortinet's ecosystem makes it less attractive if you already standardize on a competitor's endpoint or SIEM solution.\n\n` +
         `**Check Point Software Technologies**\n\n` +
-        `Check Point is the oldest player in the commercial firewall market, having invented stateful inspection in 1993 with FireWall-1. Their current platform (R81.20 as of 2024) runs on the Gaia operating system. Check Point's hallmarks are a mature, stable GUI (SmartConsole), robust high-availability clustering (ClusterXL), and a policy architecture that scales to thousands of rules in complex enterprise environments. Check Point's Software Blade architecture lets customers license individual capabilities (IPS, AV, URL filtering, sandboxing) as needed. Their primary weakness is that innovation pace has been slower than Palo Alto and Fortinet, and the learning curve for SmartConsole can be steep for administrators new to the platform.\n\n` +
+        `Check Point is the oldest player in the commercial firewall market, having launched stateful inspection in 1994 with FireWall-1. Their current platform (the R82 family, first released in October 2024) runs on the Gaia operating system. Check Point's hallmarks are a mature, stable GUI (SmartConsole), robust high-availability clustering (ClusterXL), and a policy architecture that scales to thousands of rules in complex enterprise environments. Check Point's Software Blade architecture lets customers license individual capabilities (IPS, AV, URL filtering, sandboxing) as needed. Their primary weakness is that innovation pace has been slower than Palo Alto and Fortinet, and the learning curve for SmartConsole can be steep for administrators new to the platform.\n\n` +
         `**Cisco**\n\n` +
         `Cisco's firewall line merged legacy ASA (stateful firewall, acquired from network router heritage) with SourceFire (best-in-class IPS, acquired in 2013) to create Firepower Threat Defense (FTD). The integration has been historically uneven. ASA and SourceFire were architecturally different products combined administratively but not always elegantly. Cisco is a strong choice in environments heavily standardized on Cisco networking, where the integration with Cisco ISE (identity services) and Cisco Umbrella (DNS security) is seamless.`,
       codeExample:
@@ -674,15 +674,15 @@ const firewallMasterclass = {
       content:
         `A firewall log is the most fundamental data source in network security. Every connection that crosses a firewall boundary generates a log record. Knowing how to read these records field by field (and knowing what patterns to look for) is a foundational SOC skill. Different vendors structure their logs differently, but the underlying information is consistent.\n\n` +
         `**FortiGate log fields: the most commonly encountered format**\n\n` +
-        `FortiGate logs arrive in your SIEM with fields prefixed by "data." to indicate they are native FortiGate log fields. The most important are: data.type (the log category, "traffic" for connection logs, "threat" for IPS/AV detections, "event" for administrative events), data.subtype (for traffic logs: "forward" for transit traffic, "local" for traffic destined to the firewall itself), data.action (the firewall decision: "accept" means the traffic was permitted, "deny" means it was blocked by policy, "drop" means it was silently discarded), data.srcip and data.dstip (the source and destination IP addresses), data.dstport (destination port number), data.proto (IP protocol number: 6=TCP, 17=UDP, 1=ICMP), data.app (the identified application, such as "HTTPS", "DNS", "SMB"), data.sentbyte (bytes sent by the source, i.e., the client), data.rcvdbyte (bytes received by the source, i.e., sent by the server back to the client), data.duration (connection duration in seconds), data.policyname (the name of the matching firewall rule), and data.dstcountry (the geographic location of the destination IP, useful for identifying unusual destinations).\n\n` +
+        `FortiGate logs arrive in your SIEM with fields prefixed by "data." to indicate they are native FortiGate log fields. The most important are: data.type (the log category, "traffic" for connection logs, "threat" for IPS/AV detections, "event" for administrative events), data.subtype (for traffic logs: "forward" for transit traffic, "local" for traffic destined to the firewall itself), data.action (the firewall decision: "accept" means the session was permitted, "deny" means it was blocked by policy; on an allowed session the final log says how it ended, such as "close", "timeout", "client-rst" or "server-rst". FortiGate traffic logs never say "drop"), data.srcip and data.dstip (the source and destination IP addresses), data.dstport (destination port number), data.proto (IP protocol number: 6=TCP, 17=UDP, 1=ICMP), data.app (the identified application, such as "HTTPS", "DNS", "SMB"), data.sentbyte (bytes sent by the source, i.e., the client), data.rcvdbyte (bytes received by the source, i.e., sent by the server back to the client), data.duration (connection duration in seconds), data.policyname (the name of the matching firewall rule), and data.dstcountry (the geographic location of the destination IP, useful for identifying unusual destinations).\n\n` +
         `**Palo Alto Networks log fields**\n\n` +
-        `Palo Alto logs use a pan. prefix for proprietary fields. Pan.app identifies the application (e.g., "web-browsing", "ssl", "smtp"), pan.rule is the matching rule name, pan.action is the enforcement action, and pan.bytes_sent and pan.bytes_received are traffic volume fields. Palo Alto also includes the URL category and threat name when applicable.\n\n` +
+        `PAN-OS names its traffic fields app (the App-ID, e.g. "web-browsing", "ssl", "smtp"), rule (the matching rule name), action, bytes_sent and bytes_received, and adds the URL category and threat name when they apply. Your SIEM may rename them: Elastic puts them under panw.panos.* and ECS fields such as network.application, while Sentinel maps them into CommonSecurityLog columns.\n\n` +
         `**What to hunt for in firewall logs**\n\n` +
         `High bytes sent to an external IP: large data.sentbyte values to unfamiliar destinations suggest data exfiltration. A 500MB upload to an IP in an unexpected country warrants immediate investigation. Periodic connections at fixed intervals: connections from the same internal IP to the same external IP at consistent time intervals (e.g., every 60 seconds) with small, consistent byte counts are textbook C2 beaconing. The interval regularity is the key indicator. Real user behavior does not produce machine-precise connection timing. Internal-to-internal unusual ports: lateral movement often manifests as unexpected connections between internal hosts on ports like 445 (SMB), 135 (WMI/RPC), or 3389 (RDP). A workstation connecting to another workstation over RDP is unusual in most environments. Connections to Tor exit nodes or threat-intel-flagged IPs: even if the firewall allowed it (because the rule was broad), the data.dstcountry and destination IP are correlatable against threat intelligence feeds. Allowed connections that should have been blocked indicate a policy gap.\n\n` +
         `**NAT: finding the real host behind a public address**\n\n` +
         `Most outbound traffic leaves through source NAT (SNAT) with port address translation (PAT): hundreds of internal hosts share one public IP, and the firewall gives each session its own public source port. The internet (and therefore any external abuse report or threat-intel hit) sees only that public IP and port. In a FortiGate traffic log, data.trandisp="snat" marks a translated session, data.transip and data.transport hold the public IP and port the outside world saw, and data.srcip and data.srcport hold the real internal host and its original port (Check Point records the same mapping in xlatesrc and xlatesport). To trace an external report back to a host, match the public IP, the translated port and the timestamp together, never the public IP alone, and never the internal srcport.\n\n` +
         `**SIEM correlation: combining firewall + DNS + EDR**\n\n` +
-        `A single firewall log tells you that a connection happened. Correlating it with DNS logs (which domain was resolved immediately before the connection?) and EDR logs (which process on the endpoint initiated the connection?) transforms a network event into a full behavioral story. A connection to 198.51.100.47 is interesting. That same IP preceded by a DNS query to "update-svc.cdn-delivery-net.com" and initiated by a process called "svchost.exe" running from the user's Temp directory is a high-confidence threat requiring immediate response.`,
+        `A single firewall log tells you that a connection happened. Correlating it with DNS logs (which domain was resolved immediately before the connection?) and EDR logs (which process on the endpoint initiated the connection?) transforms a network event into a full behavioral story. A connection to 203.0.113.140 is interesting. That same IP preceded by a DNS query to "cdn-sync-update.example" and initiated by a process called "svchost.exe" running from the user's AppData\\Roaming folder is a high-confidence threat requiring immediate response.`,
       codeExample:
         `FORTIGATE LOG FIELD REFERENCE: KEY FIELDS FOR SOC\n` +
         `════════════════════════════════════════════════════════════════\n` +
@@ -691,7 +691,7 @@ const firewallMasterclass = {
         ` ──────────────────┼─────────────────────┼────────────────────────────────\n` +
         ` data.type         │ traffic/threat/event │ Filter: use "traffic" for conn\n` +
         ` data.subtype      │ forward/local        │ "local" = traffic TO firewall\n` +
-        ` data.action       │ accept/deny/drop     │ "accept" = permitted through\n` +
+        ` data.action       │ accept/deny/close/timeout │ "accept" = permitted, "deny" = blocked\n` +
         ` data.proto        │ 6/17/1               │ 6=TCP, 17=UDP, 1=ICMP\n` +
         ` data.sentbyte     │ integer (bytes)      │ High = possible exfil\n` +
         ` data.rcvdbyte     │ integer (bytes)      │ High = large download\n` +
@@ -706,22 +706,23 @@ const firewallMasterclass = {
         `\n` +
         ` TIME     │ SOURCE  │ EVENT\n` +
         ` ─────────┼─────────┼──────────────────────────────────────────────────\n` +
-        ` 03:13:59 │ Sysmon  │ Event 22: DNS query "update-svc.cdn-delivery-net.com"\n` +
-        `          │ (EDR)   │ Process: svchost.exe (C:\\Users\\bob\\AppData\\Local\\Temp)\n` +
-        `          │         │ Result: 198.51.100.47\n` +
+        ` 03:13:59 │ Sysmon  │ Event 22: DNS query "cdn-sync-update.example"  \n` +
+        `          │ (EDR)   │ Process: svchost.exe (C:\\Users\\amira\\AppData\\Roaming)\n` +
+        `          │         │ Result: 203.0.113.140\n` +
         ` ─────────┼─────────┼──────────────────────────────────────────────────\n` +
-        ` 03:14:07 │FortiGate│ data.srcip=10.0.3.88 data.dstip=198.51.100.47\n` +
+        ` 03:14:07 │FortiGate│ data.srcip=10.0.4.61 data.dstip=203.0.113.140\n` +
         `          │         │ data.dstport=443 data.action=accept\n` +
-        `          │         │ data.sentbyte=1024 data.rcvdbyte=512\n` +
-        `          │         │ data.policyname=outbound-web-allow\n` +
+        `          │         │ data.sentbyte=744 data.rcvdbyte=388\n` +
+        `          │         │ data.policyname=outbound-https-general\n` +
         ` ─────────┼─────────┼──────────────────────────────────────────────────\n` +
         ` 03:14:07 │CrowdStr │ ProcessRollup2: svchost.exe PID=4892\n` +
         `          │ (EDR)   │ Parent: WINWORD.EXE PID=3211\n` +
-        `          │         │ Path: C:\\Users\\bob\\AppData\\Local\\Temp\\svchost.exe\n` +
+        `          │         │ Path: C:\\Users\\amira\\AppData\\Roaming\\svchost.exe\n` +
         `          │         │ SHA256: de96a6e6b7f82ab14...  Signed: false\n` +
         ` ─────────┼─────────┼──────────────────────────────────────────────────\n` +
-        ` VERDICT:  Malware svchost.exe (fake, in Temp folder, spawned by Word,\n` +
-        `           unsigned) is beaconing to Tor exit node via allowed HTTPS rule.\n` +
+        ` VERDICT:  Malware svchost.exe (fake, in a user profile, spawned by Word,\n` +
+        `           unsigned) is beaconing to a newly registered domain via an\n` +
+        `           allowed HTTPS rule.\n` +
         `           MITRE: T1071.001 (Web Protocols C2) + T1036.005 (Masquerading)\n` +
         `════════════════════════════════════════════════════════════════\n` +
         `SOURCE NAT (SNAT), MAPPING A PUBLIC ADDRESS BACK TO THE HOST\n` +
@@ -732,19 +733,19 @@ const firewallMasterclass = {
         ` ────────  ──────────  ───────  ──────────────  ─────────  ──────────────\n` +
         ` 03:20:04  10.0.2.41   61873    198.51.100.24   40112      203.0.113.80\n` +
         ` 03:20:05  10.0.5.17   52210    198.51.100.24   61873      203.0.113.80\n` +
-        ` 03:20:05  10.0.3.88   51399    198.51.100.24   40113      198.51.100.47\n` +
+        ` 03:20:05  10.0.4.61   51399    198.51.100.24   40113      203.0.113.140\n` +
         ` 03:20:06  10.0.6.30   49920    198.51.100.24   61874      203.0.113.80\n` +
         `════════════════════════════════════════════════════════════════`,
       checkpoint: {
         question: "An external abuse report says that 198.51.100.24, source port 61873, contacted their server 203.0.113.80 at 03:20:05. Using the SNAT table in this reading, which internal host do you investigate?",
         options: [
           "10.0.2.41: its srcport in the table is 61873",
-          "10.0.3.88: it is the host already beaconing",
+          "10.0.4.61: it is the host already beaconing",
           "10.0.5.17: its transport at 03:20:05 is 61873",
           "None: all hosts share 198.51.100.24 equally",
         ],
         answer: 2,
-        explanation: "The report sees the translated (public) side of the session, so it must be matched on transip + transport + time: 198.51.100.24, port 61873, 03:20:05 to 203.0.113.80 is the 10.0.5.17 row. “10.0.2.41” matches 61873 only in srcport, the internal port the outside world never sees; its public port was 40112. “10.0.3.88” is anchoring on the known beacon: its 03:20:05 session went to 198.51.100.47 on public port 40113, not to 203.0.113.80. “All hosts share the IP, so no one can be identified” ignores PAT: every session gets its own public port, which is exactly what makes the mapping unique.",
+        explanation: "The report sees the translated (public) side of the session, so it must be matched on transip + transport + time: 198.51.100.24, port 61873, 03:20:05 to 203.0.113.80 is the 10.0.5.17 row. “10.0.2.41” matches 61873 only in srcport, the internal port the outside world never sees; its public port was 40112. “10.0.4.61” is anchoring on the known beacon: its 03:20:05 session went to 203.0.113.140 on public port 40113, not to 203.0.113.80. “All hosts share the IP, so no one can be identified” ignores PAT: every session gets its own public port, which is exactly what makes the mapping unique.",
       },
     },
 

@@ -276,7 +276,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
           lap: "The supplicant starts it. Windows offers the laptop's credentials over EAPOL, the one kind of frame this port will carry for now.",
           sw: "The authenticator. The switch wraps the EAP data in a RADIUS Access-Request with the username, the laptop's MAC and the port it came in on. It decides nothing.",
           psn: "The first leg ends here. RADIUS (Remote Authentication Dial-In User Service) is how the switch asks for a decision. The server now has to find out whether this identity is real.",
-          ad: "A second leg with a second protocol. The server queries Active Directory over LDAP (Lightweight Directory Access Protocol). LDAP is a directory protocol, RADIUS is an access-decision protocol, and the server sits between them.",
+          ad: "A second leg of the server's own. Joined to the domain, it checks the identity with Active Directory through its AD connector (MS-RPC and Kerberos), or over LDAP (Lightweight Directory Access Protocol) if it is set up that way. RADIUS is an access-decision protocol; this lookup is the server's back end, and the server sits between them.",
           post: "Identity is proved, so now health. The agent's last report, sent over HTTPS on an earlier session and still inside its posture lease, says Compliant. A device with no report yet is Unknown: it gets a limited Accept first, reports, and is moved by a Change of Authorization (CoA). NonCompliant means quarantine.",
           acc: "The answer. It carries attributes that are instructions for the switch: which VLAN, which access control list (ACL), sometimes a redirect.",
           vlan: "The switch moves the port to VLAN 110 and opens it. The laptop never knows: it asks for an address, and that VLAN's DHCP scope answers. The switch then sends Accounting-Request Start to record the session.",
@@ -287,7 +287,7 @@ export const NAC_MASTERCLASS: RoomExperience = {
           rej: "Nothing here justifies a reject. Access-Reject means the identity or the policy failed, and it sends no VLAN, so the port stays UNAUTHORIZED. This teacher's identity is fine.",
           quar: "This laptop is Compliant, so it has no business there. A NonCompliant device would land there, and notice the route: quarantine comes inside an Access-Accept, with a VLAN and an ACL. Limited access is still access, unlike a reject.",
         },
-        lesson: "Two legs and one judge: the switch asks over RADIUS, the server asks the directory over LDAP, and health comes from the agent over HTTPS. The answer is a set of instructions for the switch. When a login fails, first find which leg stopped working.",
+        lesson: "Two legs and one judge: the switch asks over RADIUS, the server asks the directory on its own back-end leg, and health comes from the agent over HTTPS. The answer is a set of instructions for the switch. When a login fails, first find which leg stopped working.",
       },
       {
         kind: "anatomy",

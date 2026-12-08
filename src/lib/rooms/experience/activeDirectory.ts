@@ -4,7 +4,7 @@ import type { RoomExperience } from "./types";
 // Script: docs/campaign/34-active-directory.md.
 // Station task ids must match the room's task order exactly (see getRoomExperience).
 //
-// Rookwood County Council (fictional), not the graded tasks' Contoso. Lab data
+// Rookwood County Council (fictional) labs. Lab data
 // differs from the graded tasks: the directory console never shows group
 // categories (q4); the klist console shows healthy AES tickets and never says
 // which key encrypts a service ticket (q2) or what RC4 means (q3, la1); the DC
