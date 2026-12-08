@@ -87,6 +87,17 @@ for (const st of ATTACK_STORIES) {
 }
 for (const e of [...BENIGN_EVENTS, ...Object.values(COMPANY_EVENTS).flat()]) push(e.fp_explanation, `noise ${e.id} fp_explanation`);
 
+// Tier-3 reported messages (2026-12-08): the phish library's answers (summaries, the why of each sign) are
+// server-only. Client components import src/lib/team/phish/public.ts; a hit here means one reached library.ts.
+const { phishLibrary } = await imp("src/lib/team/phish/library.ts");
+let phishNeedles = 0;
+for (const c of ["nexacorp", "rocketstack", "medcore"]) for (const s of phishLibrary(c, undefined, "preview")) {
+  const before = needles.length;
+  push(s.answer.summary, `phish ${s.id} summary`);
+  for (const g of s.answer.signs) push(g.why, `phish ${s.id} sign`);
+  phishNeedles += needles.length - before;
+}
+
 function walk(dir, re, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
@@ -107,6 +118,8 @@ const isAnswerKeySource = f => {
     // Stage B2: the solo story catalog and the noise pools are server-only answer sources too.
     r === "src/app/(app)/dashboard/attackStories.ts" || /^src\/app\/\(app\)\/dashboard\/(core|ai|cloud|web)-stories\//.test(r) ||
     r === "src/app/(app)/dashboard/benignEvents.ts" || r === "src/lib/sim/companyProfiles.ts" ||
+    // Tier-3 reported messages: the library holds the answers.
+    r === "src/lib/team/phish/library.ts" ||
     // Tests and fixtures quote stories on purpose.
     /\.test\.tsx?$/.test(r) || /__fixtures__/.test(r);
 };
@@ -125,8 +138,13 @@ if (specificStory < ATTACK_STORIES.length) {
   console.error(`check-client-answer-leak: only ${specificStory} usable story needles from ${ATTACK_STORIES.length} stories — extraction is broken.`);
   process.exit(2);
 }
+const specificPhish = specific.filter(n => n.where.startsWith("phish ")).length;
+if (specificPhish < 20) {
+  console.error(`check-client-answer-leak: only ${specificPhish} usable reported-message needles from ${phishNeedles} — extraction is broken.`);
+  process.exit(2);
+}
 if (NEEDLES_ONLY) {
-  console.log(`needles: ${specific.length} usable, ${specificStory} of them from ${ATTACK_STORIES.length} solo stories and the noise pools`);
+  console.log(`needles: ${specific.length} usable, ${specificStory} of them from ${ATTACK_STORIES.length} solo stories and the noise pools, ${specificPhish} from the reported-message answers`);
   process.exit(0);
 }
 

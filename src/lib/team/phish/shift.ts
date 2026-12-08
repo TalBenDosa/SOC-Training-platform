@@ -7,7 +7,7 @@
  * answers never leave it. Each sample is rebuilt so its last moment (the report, or the last click or sign-in)
  * is the minute it reaches Tier-3: nothing in the message, the trace or the click log lies in the future.
  */
-import { phishLibrary, type PhishSample, type PhishVerdict, type ResponseAction, type StepKey } from "./library";
+import { domainsInLookup, lookupPhish, phishLibrary, publicReport, senderDomains, type PhishSample, type PhishVerdict, type ResponseAction, type StepKey } from "./library";
 
 export const PHISH_EVENT_CHECK = "phish.check";
 export const PHISH_EVENT_DECISION = "phish.decision";
@@ -77,7 +77,18 @@ export const ACTIONS: readonly ResponseAction[] = ["purge", "block_sender", "blo
 export function validStep(s: PhishSample, step: string, knownDomains: string[]): step is StepKey {
   if (step === "headers" || step === "trace" || step === "clicks") return true;
   if (step.startsWith("link:")) return s.message.links.some(l => l.id === step.slice(5));
+  if (step.startsWith("sbx:")) return s.message.links.some(l => l.id === step.slice(4));
   if (step.startsWith("att:")) return s.message.attachments.some(a => a.name === step.slice(4));
   if (step.startsWith("domain:")) return knownDomains.includes(step.slice(7));
   return false;
+}
+
+/**
+ * Domains the analyst can look up now: the sender fields (From, Reply-To, Return-Path, DKIM d=), plus every
+ * domain a check already run has named (a decoded link, a sandbox redirect or form target, a proxy row or the
+ * sign-in address). A domain only appears once the analyst has found it.
+ */
+export function knownDomains(s: PhishSample, steps: StepKey[]): string[] {
+  const found = steps.filter(st => st.startsWith("link:") || st.startsWith("sbx:") || st.startsWith("att:") || st === "clicks").flatMap(st => domainsInLookup(lookupPhish(s, st)));
+  return [...new Set([...senderDomains(publicReport(s)), ...found])];
 }

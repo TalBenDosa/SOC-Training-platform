@@ -303,8 +303,14 @@ export function buildDetailedReport(events: Ev[], roster: RosterMember[], opts: 
           const words: Record<string, string> = { malicious: "phishing", spam: "spam", legitimate: "legitimate", simulation: "an awareness test" };
           decisions++; if (vr) right++; else wrong++;
           const miss = Array.isArray(q.missing) ? q.missing.length : 0; const skip = Array.isArray(q.skipped) ? q.skipped.length : 0;
-          actions.push({ tS: t, what: `Reported message: called it ${words[asStr(q.verdict)] ?? asStr(q.verdict)}`, target: cut(asStr(q.subject)), outcome: vr ? (score >= 80 ? "right" : "partial") : "wrong",
-            note: [`score ${score}/100`, vr ? "" : `it was ${words[asStr(q.expected_verdict)] ?? asStr(q.expected_verdict)}`, miss ? `${miss} response step${miss === 1 ? "" : "s"} missing` : "", skip ? `${skip} check${skip === 1 ? "" : "s"} not run` : ""].filter(Boolean).join(" · ") });
+          // Evidence-backed grading (2026-12-08): a right verdict without cited identifiers is a guess.
+          const guess = q.evidence_status === "guess";
+          const wsRows = Array.isArray(q.worksheet_rows) ? (q.worksheet_rows as { right?: unknown }[]) : [];
+          const wsRight = wsRows.filter(r => r.right === true).length;
+          actions.push({ tS: t, what: `Reported message: called it ${words[asStr(q.verdict)] ?? asStr(q.verdict)}`, target: cut(asStr(q.subject)), outcome: vr ? (score >= 80 && !guess ? "right" : "partial") : "wrong",
+            note: [`score ${score}/100`, vr ? (guess ? "right call, no evidence cited (a guess)" : "") : `it was ${words[asStr(q.expected_verdict)] ?? asStr(q.expected_verdict)}`,
+              wsRows.length ? `worksheet ${wsRight}/${wsRows.length}` : "",
+              miss ? `${miss} response step${miss === 1 ? "" : "s"} missing` : "", skip ? `${skip} check${skip === 1 ? "" : "s"} not run` : ""].filter(Boolean).join(" · ") });
           break;
         }
         case "t3.closeout": if (q.outcome === "false_positive") { const h = asStr(q.host); actions.push({ tS: t, what: "Closed a case as a false positive", target: h, outcome: h ? (hostIsAttacked(h) ? "wrong" : "right") : "info", note: cut(asStr(q.notes), 120) }); break; }
