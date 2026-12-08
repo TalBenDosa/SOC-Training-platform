@@ -139,6 +139,38 @@ describe.each([["nexacorp", "mde"], ["globallogis", "crowdstrike"], ["globallogi
       expect(hits).toHaveLength(1);
       expect(String(hits[0][6])).toBe(`${new Date(load.atMs).toISOString().replace("T", " ").slice(0, 19)}.000000 UTC`);
     });
+    it("T3V-006: an image load is never a file write; only the file-create rows are", () => {
+      const writes = (p: { files?: { action: string; path: string }[] }) => (p.files ?? []).filter(f => f.action === "write").map(f => f.path.toLowerCase());
+      expect(writes(exe)).not.toContain(dll.toLowerCase());               // loaded, not written
+      expect(writes(exe)).toContain(copyDll.toLowerCase());               // the real file-create row
+      expect(writes(exe)).toContain(copyExe.toLowerCase());
+      const s = sampleFromPath(inv, dll)!;                                // still reachable as a loaded module
+      expect(s.sha256).toBe(drop.ev.file!.sha256);
+      // The benign updater on the look-alike host only LOADED its library.
+      const fp = byId("csl01");
+      const fpInv = hostInvestigation(feed, String(fp.ev.hostname), fp.atMs + 60_000, "s")!;
+      const gup = fpInv.processes.find(p => p.pid === fp.ev.process!.pid)!;
+      expect(gup.files ?? []).toEqual([]);
+      const g = sampleFromPath(fpInv, gup.path)!;
+      expect(g.touched).toEqual([]);
+      expect(capaOutput(g)).not.toMatch(/write and read files/);
+      expect((gup.modules ?? []).map(m => m.path)).toContain(String(fp.ev.file!.path));
+    });
+    it("signer: a signed file always names its publisher from the story's facts or its folder, never an empty or a guessed Microsoft one", () => {
+      const fp = byId("csl01");
+      const fpInv = hostInvestigation(feed, String(fp.ev.hostname), fp.atMs + 60_000, "s")!;
+      const gup = fpInv.processes.find(p => p.pid === fp.ev.process!.pid)!;
+      const g = sampleFromPath(fpInv, gup.path)!;
+      expect(g.signer).toBe("Notepad++");                                  // Program Files\Notepad++ install folder
+      expect(peInfo(g)).toMatch(/Publisher: {4}Notepad\+\+/);
+      for (const i of [inv, fpInv]) for (const p of i.processes) {
+        const s = sampleFromPath(i, p.path);
+        if (!s?.signed) continue;
+        expect(peInfo(s)).toMatch(/Publisher: {4}\S/);
+        if (s.signer && /Microsoft/.test(s.signer)) expect(p.path).toMatch(/^[A-Z]:\\(Windows|Program Files( \(x86\))?\\(Microsoft|WindowsApps\\MSTeams_))/i);
+        for (const m of processModules(p)) if (m.signed) expect(m.signer).toBeTruthy();
+      }
+    });
   });
 
   // ── T3V-004 (writer named only by the authored vendor) + T3V-005 ──
@@ -151,6 +183,18 @@ describe.each([["nexacorp", "mde"], ["globallogis", "crowdstrike"], ["globallogi
       const inv = hostInvestigation(feed, host, end, "s")!;
       const reg = inv.processes.find(p => p.name.toLowerCase() === "regedit.exe")!;
       expect((reg.registry ?? []).some(o => /Windows Defender\\DisableAntiSpyware$/i.test(o.path) && o.details === "1")).toBe(true);
+    });
+    it("T3V-006: a driver load is never a file write; each driver is written once, by its file-create row", () => {
+      const inv = hostInvestigation(feed, host, end, "s")!;
+      const loader = inv.processes.find(p => p.pid === payloadRow.ev.process!.pid)!;
+      for (const id of ["cbv03", "cbv06"]) {
+        const path = String(byId(id).ev.file!.path).toLowerCase();
+        expect((loader.files ?? []).filter(f => f.path.toLowerCase() === path)).toHaveLength(1);
+      }
+      // The look-alike host: its one row is a driver load, so nothing there wrote a file.
+      const fp = byId("cbv01");
+      const fpInv = hostInvestigation(feed, String(fp.ev.hostname), fp.atMs + 60_000, "s")!;
+      expect(fpInv.processes.flatMap(p => p.files ?? [])).toEqual([]);
     });
     it("T3V-005: a browsing line with no PID never lands on the payload or among its IOCs", () => {
       // An ordinary proxy line on the same host after the payload started: no PID, no address.

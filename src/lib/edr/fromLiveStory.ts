@@ -286,6 +286,17 @@ const PROC_USER_KEYS = ["process.user", "crowdstrike.UserName", "user.name", "s1
 const isDriverLoad = (e: TelemetryEvent) => !!pickRaw(e.raw, ["winlog.event_data.ImageLoaded", "ImageLoaded"])
   && !pickRaw(e.raw, ["winlog.event_data.Image", "Image"]) && String(e.raw?.["winlog.event_id"] ?? e.raw?.["event.code"] ?? "6") === "6";
 const baseName = (v: string) => v.split(/[\\/]/).pop() ?? v;
+/** An image load (Sysmon 7, an EDR image-load record) or a driver load (Sysmon 6): the row's file
+ *  is something mapped into memory, never something written (T3V-006). */
+export function isLoadRow(e: TelemetryEvent): boolean {
+  const raw = e.raw ?? {};
+  const id = String(raw["winlog.event_id"] ?? raw["event.code"] ?? "");
+  if ((id === "6" || id === "7") && pickRaw(raw, ["winlog.event_data.ImageLoaded", "ImageLoaded"])) return true;
+  if (/^(library|driver)$/.test(String(raw["event.category"] ?? ""))) return true;
+  if (/^(ImageLoaded|DriverLoad)$/.test(String(raw["ActionType"] ?? ""))) return true;
+  if (/^(image-loaded|driver-loaded)$/.test(String(raw["event.action"] ?? ""))) return true;
+  return /^(image_load|module_load|library_load|driver_load)$/.test(e.event_type ?? "");
+}
 function pickRaw(raw: Record<string, unknown> | undefined, keys: string[]): string | undefined {
   for (const k of keys) { const v = raw?.[k]; if (typeof v === "string" && v.trim()) return v.trim(); }
   return undefined;
@@ -1103,8 +1114,10 @@ export function buildInvestigationFromStory(
       if (conn.domain && conn.application !== "DNS") ownedTargets.add(conn.domain);
       if (conn.remote_ip !== "-" && conn.remote_ip !== "resolver") ownedTargets.add(conn.remote_ip);
     }
-    const fileEvent = /^file|registry_set$/.test(e.event_type ?? "") || /^(file|fs)_/.test(e.event_type ?? "")
-      || (!isDetectionEvent(e) && !/load/i.test(e.event_type ?? ""));
+    // T3V-006: a load is a load. An image load (Sysmon 7) or driver load (Sysmon 6) names a file
+    // the process mapped, never one it wrote; only a file-create row is a write.
+    const fileEvent = !isLoadRow(e) && (/^file|registry_set$/.test(e.event_type ?? "") || /^(file|fs)_/.test(e.event_type ?? "")
+      || (!isDetectionEvent(e) && !/load/i.test(e.event_type ?? "")));
     if (e.file?.path && owner.files!.length < 8 && fileEvent) {
       const action: EdrFileOp["action"] =
         e.event_type === "file_delete" ? "delete" : e.event_type === "file_rename" ? "rename"
@@ -1147,7 +1160,7 @@ export function buildInvestigationFromStory(
         if (conn.remote_ip !== "-") ownedTargets.add(conn.remote_ip);
       }
     }
-    if (e.file?.path && owner.files!.length < 8 && ENDPOINT_SOURCES.has(e.source) && !/load/i.test(e.event_type ?? "")) {
+    if (e.file?.path && owner.files!.length < 8 && ENDPOINT_SOURCES.has(e.source) && !/load/i.test(e.event_type ?? "") && !isLoadRow(e)) {
       const action: EdrFileOp["action"] =
         e.event_type === "file_delete" ? "delete" : e.event_type === "file_rename" ? "rename"
         : e.event_type === "file_access" ? "read" : "write";
@@ -1260,7 +1273,7 @@ export function buildInvestigationFromStory(
       const signed = signedOf(signState(raw, "file"));
       fact(e.file.path, { sha256: shaFrom(e.file.sha256) ?? shaFrom(pickRaw(raw, ["file.hash.sha256"])),
         size: Number.isFinite(size) && size > 0 ? size : undefined, signed,
-        signer: signed ? pickRaw(raw, ["file.code_signature.subject_name"]) : undefined });
+        signer: signed ? pickRaw(raw, ["file.code_signature.subject_name", "file.pe.company", "winlog.event_data.Company", "Company"]) : undefined });
     }
     const p = e.process;
     if (p?.path && /[\\/]/.test(p.path)) {
@@ -1269,7 +1282,7 @@ export function buildInvestigationFromStory(
       const sha = shaFrom(p.hash?.sha256) ?? shaFrom(pickRaw(raw, ["process.hash.sha256"]));
       // A process row describes its own image; a detection row's file is the same image.
       const size = e.file?.path?.toLowerCase() === p.path.toLowerCase() ? e.file.size : undefined;
-      fact(p.path, { sha256: sha, size, signed, signer: signed ? pickRaw(raw, ["process.code_signature.subject_name"]) : undefined });
+      fact(p.path, { sha256: sha, size, signed, signer: signed ? pickRaw(raw, ["process.code_signature.subject_name", "process.pe.company", "winlog.event_data.Company", "Company"]) : undefined });
     }
   }
   for (const p of processes) {

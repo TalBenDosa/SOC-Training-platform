@@ -15,6 +15,7 @@
  */
 import type { EdrInvestigation, EdrProcess } from "./investigations";
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { knownPublisher, UNKNOWN_PUBLISHER } from "./publisher";
 import { hashIntel, ipIntel, domainIntel, hostnameOf, type HashIntel, type IpIntel, type DomainIntel } from "./iocIntel";
 
 export interface SampleRef {
@@ -91,10 +92,12 @@ export function sampleFromPath(inv: EdrInvestigation, rawPath: string): SampleRe
   const sha256 = (facts?.sha256 ?? imageProc?.sha256 ?? hex("sha|" + lc, 64)).toLowerCase();
   const twin = inv.processes.find(p => (p.sha256 ?? "").toLowerCase() === sha256);
   const signed = facts?.signed ?? imageProc?.signed ?? loadedAs?.signed ?? twin?.signed ?? /^[a-z]:\\(windows|program files( \(x86\))?)\\/i.test(path);
-  // The signer is the one the logs name; an inbox Windows binary is Windows-signed. Never a
-  // Microsoft signer on a file the logs do not say Microsoft signed.
+  // The signer is the one the logs name for this file or a copy of its bytes, else the well-known
+  // publisher of its install folder (publisher.ts), else unknown ("n/a" in the views). Never a
+  // Microsoft signer guessed for a file outside Windows' and Microsoft's own folders.
+  const twinSigner = Object.values(inv.fileFacts ?? {}).find(f => f.signer && f.sha256?.toLowerCase() === sha256)?.signer;
   const signer = !signed ? undefined
-    : facts?.signer ?? loadedAs?.signer ?? (/^[a-z]:\\windows\\/i.test(path) ? "Microsoft Windows" : undefined);
+    : facts?.signer ?? loadedAs?.signer ?? twinSigner ?? knownPublisher(path);
 
   // T3V-003: behaviour belongs to the file that carries the payload. For a signed process that
   // loaded an unsigned module from outside Windows (DLL side-loading), that is the module: its C2,
@@ -167,7 +170,9 @@ export function peInfo(s: SampleRef): string {
     `SHA-256:      ${s.sha256}`,
     `Imphash:      ${hex("imp" + imports.join(","), 32)}`,
     `Compiled:     ${compiled}`,
-    `Signature:    ${s.signed ? `signed${s.signer ? ` (${s.signer})` : ""}` : "UNSIGNED  <- no Authenticode signature"}`,
+    `Signature:    ${s.signed ? "signed" : "UNSIGNED  <- no Authenticode signature"}`,
+    // sigcheck's Publisher line: the logged or well-known signer, else "n/a" (never an empty name).
+    s.signed ? `Publisher:    ${s.signer || UNKNOWN_PUBLISHER}` : "",
     s.originalFileName ? `OriginalName: ${s.originalFileName}${s.originalFileName.toLowerCase() !== s.name.toLowerCase() ? "  <- differs from on-disk name (rename tell)" : ""}` : "",
     "",
     "Sections      VirtAddr    RawSize     Entropy",
