@@ -278,7 +278,7 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
             columns: ["eventTime", "eventName", "userIdentity.arn", "requestParameters.modelId", "sourceIPAddress"],
             rows: [
               ["15:02:32", "Converse", `arn:aws:sts::${ACCOUNT}:assumed-role/data-platform-adhoc/k.osei`, "amazon.nova-pro-v1:0", "198.51.100.57"],
-              ["15:02:32", "Converse", `arn:aws:iam::${ACCOUNT}:user/svc-apim-gateway`, "anthropic.claude-sonnet-4-20250514-v1:0", "203.0.113.40"],
+              ["15:02:32", "Converse", `arn:aws:iam::${ACCOUNT}:user/svc-apim-gateway`, "eu.anthropic.claude-sonnet-4-5-20250929-v1:0", "203.0.113.40"],
               ["15:02:33", "Converse", `arn:aws:iam::${ACCOUNT}:user/svc-apim-gateway`, "amazon.nova-pro-v1:0", "203.0.113.40"],
               ["15:03:15", "Converse", `arn:aws:iam::${ACCOUNT}:user/svc-apim-gateway`, "amazon.nova-pro-v1:0", "203.0.113.40"],
             ],
@@ -415,10 +415,10 @@ export const LLM_API_ACCESS_MONITORING: RoomExperience = {
             columns: ["TimeGenerated", "CorrelationId", "ModelName", "TotalTokens"],
             rows: [
               ["09:01:02", "c-101", "gpt-4o", "3820"],
-              ["09:03:02", "c-102", "anthropic.claude-sonnet-4-20250514-v1:0", "960"],
+              ["09:03:02", "c-102", "eu.anthropic.claude-sonnet-4-5-20250929-v1:0", "960"],
               ["09:04:02", "c-103", "gpt-4o", "4110"],
               ["09:06:02", "c-104", "gpt-4o", "1270"],
-              ["09:07:02", "c-105", "anthropic.claude-sonnet-4-20250514-v1:0", "1105"],
+              ["09:07:02", "c-105", "eu.anthropic.claude-sonnet-4-5-20250929-v1:0", "1105"],
               ["09:09:02", "c-106", "gpt-4o", "2975"],
               ["09:12:02", "c-107", "gpt-4o", "1340"],
             ],

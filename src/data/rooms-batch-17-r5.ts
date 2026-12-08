@@ -38,7 +38,7 @@ const spoofedHeaderEvent: TelemetryEvent = {
     "envelope.mail_from": "bounce-8841@sv-notify-relay.example",
     "envelope.rcpt_to": "k.osei@solvix.example",
     "connecting_ip": "203.0.113.201",
-    "connecting_ip_reverse_dns": "no-ptr-record",
+    "connecting_ip_reverse_dns": "unknown",
   },
 };
 
@@ -90,7 +90,7 @@ const emailRoom = {
         `1. **Connect**: the sending server opens a TCP connection to the receiving server's mail exchanger, typically on port 25 (server-to-server) or 587 (authenticated client submission).\n` +
         `2. **EHLO/HELO**: the sending server introduces itself by hostname ("EHLO mail-relay-09.example.com"). Critically: nothing about this step is verified or authenticated at the protocol level, a sending server can claim to be any hostname it wants here, and the receiving server has no built-in way to confirm it's telling the truth. If the receiver's EHLO reply advertises STARTTLS (as in the transcript below), the sender can issue STARTTLS to encrypt the session and must then send EHLO again before continuing.\n` +
         `3. **MAIL FROM**: the sending server declares the **envelope sender** ("MAIL FROM: <bounce@example.com>"). This is the address bounce/non-delivery notifications will be sent to, and, as you'll see in Reading 4, it's the exact address SPF checks, and it is NOT necessarily the same address the recipient will ever see displayed in their inbox.\n` +
-        `4. **RCPT TO**: the sending server declares the recipient ("RCPT TO: <k.osei@solvix.example>"). A single message can have multiple RCPT TO commands (for multiple recipients, including blind-copied ones the visible headers won't reveal).\n` +
+        `4. **RCPT TO**: the sending server declares the recipient ("RCPT TO: <a.mensah@solvix.example>"). A single message can have multiple RCPT TO commands (for multiple recipients, including blind-copied ones the visible headers won't reveal).\n` +
         `5. **DATA**: the sending server transmits the actual message: all of its headers (From, To, Subject, Date, and dozens of others) followed by a blank line, followed by the message body, terminated by a line containing just a single period.\n` +
         `6. **QUIT**: the connection closes.\n\n` +
         `**The single most important structural fact: two completely separate "from" addresses**\n\n` +
@@ -99,29 +99,29 @@ const emailRoom = {
         "A RAW SMTP CONVERSATION (SIMPLIFIED)\n" +
         "=======================================================\n" +
         "S: 220 mx1.solvix.example ESMTP ready\n" +
-        "C: EHLO mail-relay-09.sv-notify-relay.example\n" +
+        "C: EHLO relay2.harbor-notices.example\n" +
         "S: 250-mx1.solvix.example Hello\n" +
         "S: 250 STARTTLS\n" +
         "C: STARTTLS\n" +
         "S: 220 Ready to start TLS\n" +
-        "C: EHLO mail-relay-09.sv-notify-relay.example\n" +
+        "C: EHLO relay2.harbor-notices.example\n" +
         "S: 250 mx1.solvix.example Hello\n" +
-        "C: MAIL FROM:<bounce-8841@sv-notify-relay.example>\n" +
+        "C: MAIL FROM:<bounce-3107@harbor-notices.example>\n" +
         "S: 250 OK\n" +
-        "C: RCPT TO:<k.osei@solvix.example>\n" +
+        "C: RCPT TO:<a.mensah@solvix.example>\n" +
         "S: 250 OK\n" +
         "C: DATA\n" +
         "S: 354 Start mail input; end with <CRLF>.<CRLF>\n" +
-        "C: From: \"Marcus Whitfield, CFO\" <m.whitfield@solvix.example>\n" +
-        "C: To: k.osei@solvix.example\n" +
-        "C: Subject: Time-sensitive wire authorization needed today\n" +
+        "C: From: \"Dana Pryce, Treasury\" <d.pryce@solvix.example>\n" +
+        "C: To: a.mensah@solvix.example\n" +
+        "C: Subject: Updated remittance details for this week\n" +
         "C: \n" +
         "C: [message body text here]\n" +
         "C: .\n" +
         "S: 250 OK: queued\n" +
         "C: QUIT\n" +
         "=======================================================\n\n" +
-        "TWO SEPARATE \"FROM\" ADDRESSES -- NOTHING FORCES A MATCH\n" +
+        "TWO SEPARATE \"FROM\" ADDRESSES: NOTHING FORCES A MATCH\n" +
         "=======================================================\n" +
         "MAIL FROM (step 3)   -> envelope sender / Return-Path\n" +
         "                        what SPF checks\n" +
@@ -132,10 +132,10 @@ const emailRoom = {
         question:
           "mx1.solvix.example ran an SPF check on the message in this reading's transcript. Which line of the transcript supplied the domain that SPF evaluated?",
         options: [
-          "EHLO mail-relay-09.sv-notify-relay.example",
-          "MAIL FROM:<bounce-8841@sv-notify-relay.example>",
-          "RCPT TO:<k.osei@solvix.example>",
-          "From: “Marcus Whitfield, CFO” <m.whitfield@solvix.example>",
+          "EHLO relay2.harbor-notices.example",
+          "MAIL FROM:<bounce-3107@harbor-notices.example>",
+          "RCPT TO:<a.mensah@solvix.example>",
+          "From: “Dana Pryce, Treasury” <d.pryce@solvix.example>",
         ],
         answer: 1,
         explanation:
@@ -201,8 +201,8 @@ const emailRoom = {
         "=======================================================\n\n" +
         "A MESSAGE CAN LOOK LIKE THIS AND STILL PASS SPF CLEANLY\n" +
         "=======================================================\n" +
-        "MAIL FROM: <bounce-8841@sv-notify-relay.example>   <- SPF checks this\n" +
-        "From: \"Marcus Whitfield, CFO\" <m.whitfield@solvix.example>  <- recipient sees this\n" +
+        "MAIL FROM: <bounce-3107@harbor-notices.example>   <- SPF checks this\n" +
+        "From: \"Dana Pryce, Treasury\" <d.pryce@solvix.example>  <- recipient sees this\n" +
         "=======================================================",
     },
 
@@ -232,7 +232,7 @@ const emailRoom = {
       content:
         `Every mail server a message passes through (the originating server, any relay/forwarding hop, and finally your own organization's inbound mail gateway) prepends its own **Received:** header to the top of the message, on its way through. This means the message accumulates a stack of Received headers, one per hop, and critically: **the header physically at the bottom of the stack was added FIRST (closest to the true origin), and each one above it was added later, by a server closer to you.** Reading the chain in the correct order, bottom to top, is what lets you reconstruct the actual path a message took.\n\n` +
         `**Anatomy of a single Received header**\n\n` +
-        `Each Received header typically records: the hostname the CONNECTING server claimed via its HELO/EHLO ("from mail-relay-09.sv-notify-relay.example"), the actual reverse-DNS-resolved hostname and/or raw IP address the connection genuinely came from, in parentheses or brackets ("(unknown [203.0.113.201])". Note "unknown" here means reverse DNS lookup FAILED, itself often a minor red flag since most legitimate mail infrastructure has a working PTR record), which server received it ("by mx1.solvix.example"), the protocol used ("with ESMTPS"), an internal message ID, the specific recipient this hop processed ("for <k.osei@solvix.example>"), and a timestamp.\n\n` +
+        `Each Received header typically records: the hostname the CONNECTING server claimed via its HELO/EHLO ("from relay2.harbor-notices.example"), the actual reverse-DNS-resolved hostname and/or raw IP address the connection genuinely came from, in parentheses or brackets ("(unknown [192.0.2.61])". Note "unknown" here means reverse DNS lookup FAILED, itself often a minor red flag since most legitimate mail infrastructure has a working PTR record), which server received it ("by mx1.solvix.example"), the protocol used ("with ESMTPS"), an internal message ID, the specific recipient this hop processed ("for <a.mensah@solvix.example>"), and a timestamp.\n\n` +
         `**What to look for when reading the chain**\n\n` +
         `- **The earliest (bottom-most) hop is the one that matters most**: this is closest to the message's true origin, before your own organization's infrastructure got involved. Everything above your own gateway's own added header is infrastructure you control and can trust; everything below it is what you're actually investigating.\n` +
         `- **HELO/EHLO claimed hostname vs. the actual connecting IP's reverse DNS.** A mismatch (the server claims to be "mail.solvix.example" but connects from an IP whose reverse DNS resolves to something completely unrelated, or fails to resolve at all) is a classic forgery indicator. Legitimate mail infrastructure is generally configured so these two facts agree.\n` +
@@ -241,28 +241,28 @@ const emailRoom = {
         `**Why attackers can't simply forge every part of this chain undetected**\n\n` +
         `An attacker fully controls what they write into the message body and even most header CONTENT during their own SMTP DATA transmission, but they do NOT control what YOUR OWN receiving mail server independently observes and writes into the header IT adds (the true connecting IP address, verified via the TCP connection itself, not anything the client claimed). This is why the header added by your own organization's gateway, typically the topmost one, is the single most trustworthy hop in the entire chain: it reflects what your infrastructure actually, independently observed, not anything an attacker was able to claim.`,
       codeExample:
-        "READING A RECEIVED CHAIN -- BOTTOM TO TOP = CHRONOLOGICAL\n" +
+        "READING A RECEIVED CHAIN: BOTTOM TO TOP = CHRONOLOGICAL\n" +
         "=======================================================\n" +
-        "[TOP, added LAST -- by YOUR OWN infrastructure, most trusted]\n" +
-        "Received: from mail-relay-09.sv-notify-relay.example\n" +
-        "          (unknown [203.0.113.201])\n" +
-        "          by mx1.solvix.example with ESMTPS id 8841c2f0\n" +
-        "          for <k.osei@solvix.example>; Tue, 02 Jun 2026 13:41:05 +0000\n" +
+        "[TOP, added LAST, by YOUR OWN infrastructure, most trusted]\n" +
+        "Received: from out.harbor-notices.example\n" +
+        "          (out.harbor-notices.example [198.51.100.140])\n" +
+        "          by mx1.solvix.example with ESMTPS id 3b9e\n" +
+        "          for <a.mensah@solvix.example>; Tue, 02 Jun 2026 09:12:43 +0000\n" +
         "\n" +
-        "[BOTTOM, added FIRST -- closest to true origin]\n" +
-        "Received: from mail-relay-09.sv-notify-relay.example\n" +
-        "          (unknown [203.0.113.201])\n" +
-        "          by sv-notify-relay.example with ESMTP id 44a2;\n" +
-        "          Tue, 02 Jun 2026 13:41:02 +0000\n" +
+        "[BOTTOM, added FIRST, closest to true origin]\n" +
+        "Received: from relay2.harbor-notices.example\n" +
+        "          (unknown [192.0.2.61])\n" +
+        "          by out.harbor-notices.example with ESMTP id 71c0;\n" +
+        "          Tue, 02 Jun 2026 09:12:40 +0000\n" +
         "=======================================================\n" +
-        "Read order: BOTTOM header first (13:41:02, true origin)\n" +
-        "            then TOP header (13:41:05, your own gateway)\n" +
-        "            3-second gap -- normal relay speed\n" +
+        "Read order: BOTTOM header first (09:12:40, true origin)\n" +
+        "            then TOP header (09:12:43, your own gateway)\n" +
+        "            3-second gap: normal relay speed\n" +
         "=======================================================\n\n" +
         "RED FLAGS WITHIN A SINGLE Received HEADER\n" +
         "=======================================================\n" +
         "\"(unknown [IP])\"        Reverse DNS lookup FAILED for\n" +
-        "                        the connecting IP -- most\n" +
+        "                        the connecting IP; most\n" +
         "                        legitimate mail infra has a\n" +
         "                        working PTR record\n" +
         "HELO hostname vs.        Claimed hostname doesn't match\n" +
@@ -277,13 +277,13 @@ const emailRoom = {
           "In this reading's two-hop example, which Received header records the EARLIEST hop of the message's journey?",
         options: [
           "The top one (by mx1.solvix.example), since servers append headers in arrival order",
-          "The bottom one (by sv-notify-relay.example), since each server prepends its header",
+          "The bottom one (by out.harbor-notices.example), since each server prepends its header",
           "The top one, since the first server to handle a message writes the first line",
           "The one whose HELO name matches the From domain, since that is the sender",
         ],
         answer: 1,
         explanation:
-          "Each server PREPENDS its Received header, so the bottom header (by sv-notify-relay.example, 13:41:02) was written first and the top one (by mx1.solvix.example, 13:41:05) last. Both “top” options assume headers are appended or that the first writer goes on top: the reverse of how the stack grows; the timestamps confirm it. “The HELO name that matches the From domain” trusts a claim the sender controls: neither hop here even mentions solvix.example as a sender, and HELO names are unverified.",
+          "Each server PREPENDS its Received header, so the bottom header (by out.harbor-notices.example, 09:12:40) was written first and the top one (by mx1.solvix.example, 09:12:43) last. Both “top” options assume headers are appended or that the first writer goes on top: the reverse of how the stack grows; the timestamps confirm it. “The HELO name that matches the From domain” trusts a claim the sender controls: neither hop here even mentions solvix.example as a sender, and HELO names are unverified.",
       },
     },
 
@@ -336,11 +336,11 @@ const emailRoom = {
         "SPF QUALIFIERS\n" +
         "=======================================================\n" +
         "+  Pass       (default if unspecified)\n" +
-        "-  Fail        Hard fail -- reject/strongly distrust\n" +
+        "-  Fail        Hard fail: reject/strongly distrust\n" +
         "~  SoftFail    Accept but flag as suspicious\n" +
         "?  Neutral     No assertion either way\n" +
         "=======================================================\n\n" +
-        "WHAT \"SPF: PASS\" ACTUALLY PROVES -- AND DOESN'T\n" +
+        "WHAT \"SPF: PASS\" ACTUALLY PROVES, AND DOESN'T\n" +
         "=======================================================\n" +
         "PROVES:      This IP is authorized by THIS envelope\n" +
         "             domain's own DNS record\n" +
@@ -386,7 +386,7 @@ const emailRoom = {
         `Mailing lists and some forwarding services often modify a message in transit, prepending "[list-name]" to the Subject line, adding a footer to the body, or rewriting headers, any of which, if that field is covered by h= or the body hash bh=, invalidates the original signature. This is a completely ordinary, expected side effect of legitimate forwarding infrastructure, NOT evidence of tampering by a malicious party, which is exactly the operational headache that led to the ARC mechanism covered in the next reading, and exactly why "DKIM: fail" alone, without further context, should prompt investigation rather than an automatic malicious verdict.\n\n` +
         `When a detection fires on something that really happened but is authorized, analysts call it a **benign true positive** and close it citing the authorization. A **false positive** is different: the rule matched something it was never meant to catch, so the behavior it describes did not occur.`,
       codeExample:
-        "DKIM-Signature HEADER -- FIELD BY FIELD\n" +
+        "DKIM-Signature HEADER, FIELD BY FIELD\n" +
         "=======================================================\n" +
         "DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;\n" +
         "  d=solvix.example; s=selector1;\n" +
@@ -397,7 +397,7 @@ const emailRoom = {
         "  v   Version\n" +
         "  a   Signing algorithm\n" +
         "  d   SIGNING DOMAIN (what DMARC alignment checks)\n" +
-        "  s   Selector -- which key, combined with d= to build:\n" +
+        "  s   Selector: which key, combined with d= to build:\n" +
         "      selector1._domainkey.solvix.example (DNS lookup path)\n" +
         "  h   Which headers are covered by the signature\n" +
         "  bh  Hash of the message body\n" +
@@ -420,7 +420,7 @@ const emailRoom = {
       heading: "DMARC Alignment, Policy Enforcement, and ARC",
       content:
         `**DMARC's actual job: forcing SPF/DKIM to relate to the header From**\n\n` +
-        `Recall Reading 4's core lesson: SPF validates the envelope domain, and Reading 5's DKIM validates whatever domain signed the message (d=). Neither one, by itself, says anything about the header From domain a human actually sees. **DMARC (Domain-based Message Authentication, Reporting, and Conformance)** exists specifically to close that gap by requiring **alignment**: the domain that passed SPF (or DKIM) must actually MATCH (be the same as, or in "relaxed" mode a subdomain/parent of) the domain in the header From. A domain publishes its DMARC policy as a DNS TXT record at _dmarc.domain.com, specifying p= (the policy: none = monitor only and take no enforcement action, quarantine = treat failing mail as likely spam, reject = refuse it outright), and optionally pct= (what percentage of failing mail the policy applies to, useful for a gradual rollout). In a receiver's Authentication-Results header the dmarc= verdict can carry both the published policy and dis=, the disposition the receiver actually applied to this message. Receivers may override the published policy with local rules, so "dmarc=fail (p=reject dis=none)" means the domain asked for rejection but the message was delivered anyway.\n\n` +
+        `Recall Reading 4's core lesson: SPF validates the envelope domain, and Reading 5's DKIM validates whatever domain signed the message (d=). Neither one, by itself, says anything about the header From domain a human actually sees. **DMARC (Domain-based Message Authentication, Reporting, and Conformance)** exists specifically to close that gap by requiring **alignment**: the domain that passed SPF (or DKIM) must actually MATCH (be the same as, or in "relaxed" mode a subdomain/parent of) the domain in the header From. A domain publishes its DMARC policy as a DNS TXT record at _dmarc.domain.com, specifying p= (the policy: none = monitor only and take no enforcement action, quarantine = treat failing mail as likely spam, reject = refuse it outright), and optionally t=y (testing mode: receivers apply the next policy level down, for example quarantine instead of reject). The older pct= tag, which applied the policy to a percentage of failing mail, was dropped when DMARC was revised as RFC 9989 in 2026, though you will still see it in old records. In a receiver's Authentication-Results header the dmarc= verdict can carry both the published policy and dis=, the disposition the receiver actually applied to this message. Receivers may override the published policy with local rules, so "dmarc=fail (p=reject dis=none)" means the domain asked for rejection but the message was delivered anyway.\n\n` +
         `**Strict vs. relaxed alignment**\n\n` +
         `DMARC alignment can be configured strict (the domains must match EXACTLY, character for character) or relaxed (the default, and far more common: mail.solvix.example in the envelope or DKIM d= aligns fine with solvix.example in the header From, since they share the same organizational root domain). Relaxed alignment is practical for organizations running mail through multiple subdomains, but it does mean DMARC's protection is scoped to the organizational domain, not to an exact hostname match.\n\n` +
         `**DMARC only needs ONE of SPF or DKIM to pass AND align. This is the mechanism behind the "DMARC passes on a phish" scenario**\n\n` +
@@ -436,26 +436,26 @@ const emailRoom = {
         "  dkim=pass header.d=solvix-payr0ll.example;\n" +
         "  dmarc=pass (p=quarantine) header.from=solvix-payr0ll.example\n" +
         "\n" +
-        "  -- Every check passes AND aligns, because the attacker\n" +
+        "  Every check passes AND aligns, because the attacker\n" +
         "     legitimately owns and correctly configured\n" +
         "     solvix-payr0ll.example. DMARC has no way to know this\n" +
-        "     domain is impersonating \"solvix.example\" -- that's a\n" +
+        "     domain is impersonating \"solvix.example\"; that's a\n" +
         "     lookalike-domain problem, not an alignment problem.\n" +
         "=======================================================\n\n" +
         "DMARC POLICY (_dmarc.solvix.example TXT RECORD)\n" +
         "=======================================================\n" +
-        "v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-rpt@solvix.example\n" +
+        "v=DMARC1; p=reject; rua=mailto:dmarc-rpt@solvix.example\n" +
         "  p=reject    Enforcement: refuse mail that fails alignment\n" +
-        "  pct=100     Apply to 100% of failing mail\n" +
+        "  t= not set  Full enforcement (t=y would mean testing mode)\n" +
         "  rua=        Where aggregate pass/fail reports get sent\n" +
         "=======================================================\n\n" +
-        "ARC HEADERS -- PRESERVING RESULTS THROUGH FORWARDING\n" +
+        "ARC HEADERS: PRESERVING RESULTS THROUGH FORWARDING\n" +
         "=======================================================\n" +
         "ARC-Seal: i=1; a=rsa-sha256; d=list.example.com; ...\n" +
         "ARC-Message-Signature: i=1; a=rsa-sha256; ...\n" +
         "ARC-Authentication-Results: i=1; mx.list.example.com;\n" +
         "  spf=pass; dkim=pass; dmarc=pass\n" +
-        "  -- records what authentication looked like BEFORE the\n" +
+        "  This records what authentication looked like BEFORE the\n" +
         "     forwarding intermediary's own modifications\n" +
         "=======================================================",
       checkpoint: {
@@ -538,18 +538,18 @@ const emailRoom = {
             "header.authentication_results shows 'spf=fail ... dkim=none ... dmarc=fail (p=reject dis=none) header.from=solvix.example'. Given that solvix.example's own DMARC policy is p=reject, why did this message still reach k.osei's inbox instead of being blocked outright?",
           options: [
             "The gateway applied dis=none instead of the published reject: a gap in local enforcement",
-            "solvix.example's pct= setting exempted this message from the reject policy, so it was delivered",
+            "solvix.example's record is in testing mode (t=y), so receivers were asked not to reject",
             "With dkim=none, DMARC could not be evaluated, so no policy was applied to the message",
             "p=reject belongs to the envelope domain, sv-notify-relay.example, which publishes no DMARC policy",
           ],
           answer: 0,
           explanation:
-            "dis= records the disposition the receiver actually applied (Reading 6): p=reject with dis=none means solvix.example asked for rejection but mx1.solvix.example delivered the message anyway, an enforcement gap to escalate to whoever runs the gateway. “pct= exempted it” is ruled out by solvix.example's own record in Reading 6 (pct=100). “DMARC could not be evaluated” misreads the header: dmarc=fail is a completed evaluation, and DMARC needs only one of SPF or DKIM, not both. “p=reject belongs to the envelope domain” gets DMARC backwards: the policy applied is the header From domain's, which the header itself names (header.from=solvix.example).",
+            "dis= records the disposition the receiver actually applied (Reading 6): p=reject with dis=none means solvix.example asked for rejection but mx1.solvix.example delivered the message anyway, an enforcement gap to escalate to whoever runs the gateway. “Testing mode” is ruled out by solvix.example's own record in Reading 6, which sets no t=y. “DMARC could not be evaluated” misreads the header: dmarc=fail is a completed evaluation, and DMARC needs only one of SPF or DKIM, not both. “p=reject belongs to the envelope domain” gets DMARC backwards: the policy applied is the header From domain's, which the header itself names (header.from=solvix.example).",
           xp: 30,
         },
         {
           question:
-            "Given connecting_ip_reverse_dns shows 'no-ptr-record' and the Received chain shows only two hops both from the same 203.0.113.201 address claiming to be mail-relay-09.sv-notify-relay.example, what is the appropriate response?",
+            "Given connecting_ip_reverse_dns shows 'unknown' (no PTR record) and the Received chain shows only two hops both from the same 203.0.113.201 address claiming to be mail-relay-09.sv-notify-relay.example, what is the appropriate response?",
           options: [
             "Close it: a missing PTR record is a minor DNS issue, and the message has already been delivered",
             "Treat as BEC: purge it from every mailbox, block the IP and domain, warn finance, fix enforcement",
@@ -569,7 +569,7 @@ const emailRoom = {
       type: "flag" as const,
       id: "email-f1",
       prompt:
-        "In Log Analysis 1's Received chain, find the EARLIEST hop of the spoofed CFO message. Which server received the message at that hop and wrote that header? Enter the full hostname.",
+        "In Log Analysis 1's Received chain, find the EARLIEST hop of the spoofed CFO message. Which server does that earliest header claim received the message? Enter the full hostname exactly as written after `by`.",
       answer: "sv-notify-relay.example",
       hint: "Work out which Received header was written first. You want the server that wrote it, not the name the connecting side announced.",
       xp: 25,

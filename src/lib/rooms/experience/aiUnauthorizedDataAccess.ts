@@ -199,8 +199,8 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
                 ["Resource 3", `Branch-Staffing-Saturdays.xlsx · ${SP}/Libraries-Services · label ${LABEL_OFFICIAL} · Read`],
               ],
               messages: [
-                ["Message", "Id 1760522773118 · isPrompt true"],
-                ["Message", "Id 1760522774905 · isPrompt false"],
+                ["Message", "Id 1792058773118 · isPrompt true"],
+                ["Message", "Id 1792058774905 · isPrompt false"],
               ],
             },
           },
@@ -264,7 +264,7 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
           points: [
             "`UserId`: the account. The assistant's reads run under it. `ClientIP` and `ClientRegion`: where the user was. `CreationTime`: UTC.",
             "`CopilotEventData.AppHost`: the application that hosted the chat. `ThreadId`: one value per conversation.",
-            "`AccessedResources`: one entry per file, with `Name`, `SiteUrl`, `SensitivityLabelId`, `Action` and `listItemUniqueId`.",
+            "`AccessedResources`: one entry per file, with `ID`, `Name`, `SiteUrl`, `SensitivityLabelId`, `Action` and `listItemUniqueId`.",
             "Mirefield labels: Official is `a47d09e2-…`, Official-Sensitive (top tier) is `3e8b1c40-…`.",
           ],
           example: {
@@ -290,11 +290,11 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
           '  "CopilotEventData": {',
           '    "AppHost": "Outlook",',
           '    "ThreadId": "19:Np4xRe8KwTd1Gm6sHc3vYb7qLa0jZf2E@thread.v2",',
-          '    "Messages": [ { "Id": "1760368928004", "isPrompt": true }, { "Id": "1760368929517", "isPrompt": false } ],',
+          '    "Messages": [ { "Id": "1791904928004", "isPrompt": true }, { "Id": "1791904929517", "isPrompt": false } ],',
           '    "AccessedResources": [',
-          `      { "Action": "Read", "Name": "Polling-Station-Locations-2026.xlsx", "SensitivityLabelId": "${LABEL_OFFICIAL}", "SiteUrl": "${SP}/Elections-Office/Shared%20Documents/Polling-Station-Locations-2026.xlsx", "Type": "xlsx", "listItemUniqueId": "4e7a1c93-0d52-4b8f-a6e1-9c3d5b2f7a08" },`,
-          `      { "Action": "Read", "Name": "Postal-Vote-Returns-Ward-Summary.xlsx", "SensitivityLabelId": "${LABEL_OFFICIAL}", "SiteUrl": "${SP}/Elections-Office/Shared%20Documents/Postal-Vote-Returns-Ward-Summary.xlsx", "Type": "xlsx", "listItemUniqueId": "b25f8d06-7e13-4a9c-81d4-3c6e0f9a2b57" },`,
-          `      { "Action": "Read", "Name": "Hardship-Fund-Decisions-Q3.xlsx", "SensitivityLabelId": "${LABEL_SENSITIVE}", "SiteUrl": "${SP}/Revenues-Benefits/Shared%20Documents/Hardship/Hardship-Fund-Decisions-Q3.xlsx", "Type": "xlsx", "listItemUniqueId": "93c4e7a1-5b28-4f60-ad19-6e2b0c8f4d73" }`,
+          `      { "Action": "Read", "Name": "Polling-Station-Locations-2026.xlsx", "SensitivityLabelId": "${LABEL_OFFICIAL}", "SiteUrl": "${SP}/Elections-Office/Shared%20Documents/Polling-Station-Locations-2026.xlsx", "Type": "xlsx", "ID": "4e7a1c93-0d52-4b8f-a6e1-9c3d5b2f7a08", "listItemUniqueId": "4e7a1c93-0d52-4b8f-a6e1-9c3d5b2f7a08" },`,
+          `      { "Action": "Read", "Name": "Postal-Vote-Returns-Ward-Summary.xlsx", "SensitivityLabelId": "${LABEL_OFFICIAL}", "SiteUrl": "${SP}/Elections-Office/Shared%20Documents/Postal-Vote-Returns-Ward-Summary.xlsx", "Type": "xlsx", "ID": "b25f8d06-7e13-4a9c-81d4-3c6e0f9a2b57", "listItemUniqueId": "b25f8d06-7e13-4a9c-81d4-3c6e0f9a2b57" },`,
+          `      { "Action": "Read", "Name": "Hardship-Fund-Decisions-Q3.xlsx", "SensitivityLabelId": "${LABEL_SENSITIVE}", "SiteUrl": "${SP}/Revenues-Benefits/Shared%20Documents/Hardship/Hardship-Fund-Decisions-Q3.xlsx", "Type": "xlsx", "ID": "93c4e7a1-5b28-4f60-ad19-6e2b0c8f4d73", "listItemUniqueId": "93c4e7a1-5b28-4f60-ad19-6e2b0c8f4d73" }`,
           "    ]",
           "  }",
         ],
@@ -346,9 +346,9 @@ export const AI_UNAUTHORIZED_DATA_ACCESS: RoomExperience = {
         source: "Unified audit log · CopilotInteraction · g.pritchard@mirefield.example · 2 Oct 2026 10:41:52 UTC",
         header: ['"CopilotEventData.AccessedResources": ['],
         lines: [
-          `  { "Action": "Read", "Name": "Gritting-Routes-Winter-2026.docx", "SensitivityLabelId": "${LABEL_OFFICIAL}", "SiteUrl": "${SP}/Highways-Network/Shared%20Documents/Gritting-Routes-Winter-2026.docx", "Type": "docx", "listItemUniqueId": "71d9b3e4-0a6c-4f25-9e83-2b4f7c1d0a96" },`,
-          `  { "Action": "Read", "Name": "Road-Injury-Claims-Settlements-2026.xlsx", "SensitivityLabelId": "${LABEL_SENSITIVE}", "SiteUrl": "${SP}/Insurance-Claims/Shared%20Documents/Road-Injury-Claims-Settlements-2026.xlsx", "Type": "xlsx", "listItemUniqueId": "c8a2f05d-6e91-4b37-a4d2-0f7e3b9c1e48", "Status": "failure", "PolicyDetails": { "PolicyId": "9f3c6a1e-d250-4b87-b4e3-6a0c2f8d7b15", "PolicyName": "Highways pilot - assistant - top tier" } },`,
-          `  { "Action": "Read", "Name": "Pothole-Complaints-Log-September.xlsx", "SiteUrl": "${SP}/Highways-Complaints/Shared%20Documents/Pothole-Complaints-Log-September.xlsx", "Type": "xlsx", "listItemUniqueId": "2e6b0d8f-9c47-4a13-b5e1-7d3a6f0c9b24" }`,
+          `  { "Action": "Read", "Name": "Gritting-Routes-Winter-2026.docx", "SensitivityLabelId": "${LABEL_OFFICIAL}", "SiteUrl": "${SP}/Highways-Network/Shared%20Documents/Gritting-Routes-Winter-2026.docx", "Type": "docx", "ID": "71d9b3e4-0a6c-4f25-9e83-2b4f7c1d0a96", "listItemUniqueId": "71d9b3e4-0a6c-4f25-9e83-2b4f7c1d0a96" },`,
+          `  { "Action": "Read", "Name": "Road-Injury-Claims-Settlements-2026.xlsx", "SensitivityLabelId": "${LABEL_SENSITIVE}", "SiteUrl": "${SP}/Insurance-Claims/Shared%20Documents/Road-Injury-Claims-Settlements-2026.xlsx", "Type": "xlsx", "ID": "c8a2f05d-6e91-4b37-a4d2-0f7e3b9c1e48", "listItemUniqueId": "c8a2f05d-6e91-4b37-a4d2-0f7e3b9c1e48", "Status": "failure", "PolicyDetails": { "PolicyId": "9f3c6a1e-d250-4b87-b4e3-6a0c2f8d7b15", "PolicyName": "Highways pilot - assistant - top tier" } },`,
+          `  { "Action": "Read", "Name": "Pothole-Complaints-Log-September.xlsx", "SiteUrl": "${SP}/Highways-Complaints/Shared%20Documents/Pothole-Complaints-Log-September.xlsx", "Type": "xlsx", "ID": "2e6b0d8f-9c47-4a13-b5e1-7d3a6f0c9b24", "listItemUniqueId": "2e6b0d8f-9c47-4a13-b5e1-7d3a6f0c9b24" }`,
         ],
         notes: {
           0: "A Highways-Network file with the Official label, read for the answer. Gwilym's own team, ordinary work.",

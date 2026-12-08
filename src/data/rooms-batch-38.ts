@@ -138,7 +138,7 @@ const benignAllowlistedGrantEvent: TelemetryEvent = {
   src_ip: "198.51.100.4",
   geo: { country: "United States", city: "Chicago" },
   description:
-    "A token audit 'authorize' event recorded p.duval@medcorehealth.example granting the app DraftLark one Drive scope, with an offline refresh token issued.",
+    "A token audit 'authorize' event recorded p.duval@medcorehealth.example granting the app DraftLark one Drive scope.",
   raw: {
     "gws.kind": "admin#reports#activity",
     "gws.id.time": "2026-06-06T09:40:00.000Z",
@@ -235,14 +235,14 @@ const googleWorkspaceSecurityRoom = {
       question:
         "A Gmail log event shows spf_pass, dkim_pass and dmarc_pass all true under message_info.connection_info, and the message arrived as a reply inside a real, ongoing invoice thread with a genuine long-term supplier. What is the most accurate interpretation?",
       options: [
-        "The sending domain did authorize the message -- which a compromised mailbox at that same real domain would also produce, so these three fields alone cannot establish that it is safe",
+        "The sending domain did authorize the message, which a compromised mailbox at that same real domain would also produce, so these three fields alone cannot establish that it is safe",
         "The message is very likely legitimate since all three mechanisms passed, so the only remaining risk is a lookalike display name, to be checked before the thread is trusted",
         "The passes indicate a permissive DMARC policy such as p=none on the sender's domain, so the result is advisory only and the message should be treated as effectively unauthenticated",
         "The three fields are Google's own re-evaluation of the message rather than the standard SPF, DKIM and DMARC outcomes, so no general conclusion can be drawn about the sender",
       ],
       answer: 0,
       explanation:
-        "Reading 3 covered this exactly: all three checks answer 'did this domain authorize the message,' and a genuinely compromised mailbox at a real domain answers that question correctly too. Concluding safety from authentication alone is the precise trap, even with a display-name check added. A DMARC pass says nothing about whether the sender's policy is permissive like p=none -- it is working as intended, against a threat it isn't designed to catch. And the fields are not a Google-only re-evaluation: the underlying mechanisms are the same industry-standard SPF/DKIM/DMARC everywhere; only the field names Google uses to record the result are specific to Google Workspace.",
+        "Reading 3 covered this exactly: all three checks answer 'did this domain authorize the message,' and a genuinely compromised mailbox at a real domain answers that question correctly too. Concluding safety from authentication alone is the precise trap, even with a display-name check added. A DMARC pass says nothing about whether the sender's policy is permissive like p=none; it is working as intended, against a threat it isn't designed to catch. And the fields are not a Google-only re-evaluation: the underlying mechanisms are the same industry-standard SPF/DKIM/DMARC everywhere; only the field names Google uses to record the result are specific to Google Workspace.",
       xp: 25,
     },
     // ── Reading 4: OAuth ────────────────────────────────────────────────────────
@@ -264,7 +264,7 @@ const googleWorkspaceSecurityRoom = {
         "  S -->|broad, e.g. full Gmail + full Drive| B[Large blast radius]\n" +
         "  T --> AT{access_type}\n" +
         "  AT -->|online| O[Expires with the session]\n" +
-        "  AT -->|offline| R[Refresh token -- works indefinitely, non-Gmail scopes survive a password reset]\n",
+        "  AT -->|offline| R[Refresh token, works indefinitely, non-Gmail scopes survive a password reset]\n",
       diagramCaption: "Scope breadth and access_type together determine how dangerous a single Allow click really is",
       checkpoint: {
         question: "Why does resetting a compromised user's password NOT stop an OAuth app that was already granted an offline (refresh) token for Drive and Calendar?",
@@ -276,7 +276,7 @@ const googleWorkspaceSecurityRoom = {
         ],
         answer: 0,
         explanation:
-          "This is the crux of Reading 4: an offline refresh token is a bearer credential in its own right, independent of the password. The one documented exception is Gmail: a password change invalidates refresh tokens that contain Gmail scopes. A Drive/Calendar grant has no such link, so only revoking the specific grant -- not resetting the password -- removes the app's access. The reset does not revoke it “later” either: the app simply uses the refresh token to get a fresh access token. The app never shared the user's browser session, so ending sessions does not touch it. And a refresh token is held by the app's own servers, not bound to the user's device.",
+          "This is the crux of Reading 4: an offline refresh token is a bearer credential in its own right, independent of the password. The one documented exception is Gmail: a password change invalidates refresh tokens that contain Gmail scopes. A Drive/Calendar grant has no such link, so only revoking the specific grant (not resetting the password) removes the app's access. The reset does not revoke it “later” either: the app simply uses the refresh token to get a fresh access token. The app never shared the user's browser session, so ending sessions does not touch it. And a refresh token is held by the app's own servers, not bound to the user's device.",
       },
     },
     // ── Log Analysis 1: OAuth consent grant ──────────────────────────────────
@@ -407,7 +407,7 @@ const googleWorkspaceSecurityRoom = {
         "**Common admin-category actions.** CHANGE_PASSWORD (an admin resetting a user's password), suspending or restoring a user account, changing 2-Step-Verification enforcement policy, and managing the organization's third-party app allowlist are all recorded here (id.applicationName admin), each carrying actor.email (the admin who acted) and a parameter naming the target, such as USER_EMAIL for a user account.\n\n" +
         "**Why this log matters for scoping.** If an account is suspected compromised, the admin log shows exactly what administrative changes have already been made around it, useful both for reconstructing a timeline and for confirming that a response action assumed to have happened actually did.\n\n" +
         "**The specific verification trap this room keeps returning to.** Google's CHANGE_PASSWORD record names the user and nothing else, so it cannot tell you what happened to the account's OAuth grants, and, per Reading 4, a plain password reset does not revoke grants by default (only Gmail-scoped refresh tokens stop working after a password change; Drive, Calendar and other grants carry on). A grant that really was removed leaves its own trace: REVOKE_3LO_TOKEN in this log when an admin removes it, or a revoke event in the token log, and after that no further activity events for that client_id. Reading the record of what a containment action actually did, rather than assuming what it probably did, is the single most reliable way to confirm an OAuth-abuse case has actually been closed rather than just appearing to be.\n\n" +
-        "**Third-party app allowlist management.** When an admin adds an app to the organization's allowlist or removes one, that action is itself logged here, meaning the blocklisting step of an OAuth-abuse response (stopping a malicious client_id from being authorized again) leaves its own audit trail, useful for confirming a specific incident's remediation was actually completed and documented.\n\n" +
+        "**Third-party app allowlist management.** When an admin adds an app to the organization's allowlist or removes one, that action is itself logged here, meaning the blocklisting step of an OAuth-abuse response (stopping a malicious client_id from being authorized again) leaves its own audit trail, useful for confirming a specific incident's remediation was actually completed and documented. Blocking an app is recorded as ADD_TO_BLOCKED_OAUTH2_APPS (type SECURITY_SETTINGS) with OAUTH2_APP_ID set to the client ID; an admin revoking one user's grant is REVOKE_3LO_TOKEN with APP_ID and USER_EMAIL.\n\n" +
         "**The order of an OAuth-abuse response.** Containment comes before scoping: while a grant is live the app can keep pulling data, and cutting its access erases nothing from the audit logs, so the full review of what it touched can safely follow. Revoke the grant first, then blocklist the client_id so it cannot be authorized again, and confirm both in the admin log before you start that review, because the list of what the app touched is only complete once it can no longer grow. Leave wider policy changes until the incident is closed.",
     },
     // ── Question 2 ───────────────────────────────────────────────────────────
@@ -417,14 +417,14 @@ const googleWorkspaceSecurityRoom = {
       question:
         "An admin's CHANGE_PASSWORD event is logged for a compromised account. The token log shows no revoke event for the malicious app's client_id afterwards, and its activity events keep arriving. An analyst is about to close the OAuth-abuse ticket because a password reset was performed. What should these records change about that decision?",
       options: [
-        "Nothing -- a reset invalidates the user's session cookies and the refresh tokens issued under them, so these events are leftovers and the ticket can be closed",
-        "It should stop the closure -- they show the reset did NOT revoke the OAuth grant, so the malicious app's token stays valid and needs separate revocation",
+        "Nothing: a reset invalidates the user's session cookies and the refresh tokens issued under them, so these events are leftovers and the ticket can be closed",
+        "It should stop the closure: they show the reset did NOT revoke the OAuth grant, so the malicious app's token stays valid and needs separate revocation",
         "It means the reset partly failed and must be retried by an admin, since token revocation is the last step of a successful password reset",
-        "It matters only for marketplace-verified apps -- for an unverified app like this one, the reset already blocks further API calls on its own",
+        "It matters only for marketplace-verified apps; for an unverified app like this one, the reset already blocks further API calls on its own",
       ],
       answer: 1,
       explanation:
-        "Reading 6 built this scenario directly around Reading 4's core lesson: a missing revoke event and activity that keeps arriving are direct, first-party confirmation that the containment step assumed to work did not actually revoke the grant. Assuming a reset is always sufficient is the exact trap -- Google only invalidates refresh tokens that contain Gmail scopes on a password change, and FormFlow Sync's Drive/Calendar grant has none. These records describe the grant, not whether the password reset itself succeeded. And a grant's survival has nothing to do with whether the app is marketplace-verified -- verification is a governance signal, not a revocation mechanism.",
+        "Reading 6 built this scenario directly around Reading 4's core lesson: a missing revoke event and activity that keeps arriving are direct, first-party confirmation that the containment step assumed to work did not actually revoke the grant. Assuming a reset is always sufficient is the exact trap: Google only invalidates refresh tokens that contain Gmail scopes on a password change, and FormFlow Sync's Drive/Calendar grant has none. These records describe the grant, not whether the password reset itself succeeded. And a grant's survival has nothing to do with whether the app is marketplace-verified; verification is a governance signal, not a revocation mechanism.",
       xp: 25,
     },
     // ── Reading 7: Alert Center ──────────────────────────────────────────────────
@@ -474,9 +474,9 @@ const googleWorkspaceSecurityRoom = {
       event: benignAllowlistedGrantEvent,
       correct_verdict: "benign_true_positive",
       explanation:
-        "The shape is identical to the FormFlow Sync incident -- a user consenting to a third-party OAuth app -- but every discriminator points the other way. The scope parameter lists only drive.file, a narrow scope limited to files the app itself created or the user explicitly opened with it, nowhere near the breadth of full Calendar plus full Drive. The Admin console lists it as Trusted (the org's admins have explicitly approved this app) with a verified consent screen naming a real, identifiable publisher. It does hold offline access, a refresh token -- the one signal it shares with FormFlow Sync. On its own that is not suspicious: sanctioned add-ons often need to work while the user is away. What decides it is what that refresh token can reach (only drive.file) and who holds it (an approved, verified publisher). None of the governance red flags from Reading 4 are present here. This is a benign true positive: the rule fired correctly on a real OAuth authorize event, and the Trusted access setting plus the verified publisher are the justification for closing it; it is not a false positive, because the rule did exactly its job and calling it a misfire would invite weakening the alert that caught FormFlow Sync.",
+        "The shape is identical to the FormFlow Sync incident (a user consenting to a third-party OAuth app), but every discriminator points the other way. The scope parameter lists only drive.file, a narrow scope limited to files the app itself created or the user explicitly opened with it, nowhere near the breadth of full Calendar plus full Drive. The Admin console lists it as Trusted (the org's admins have explicitly approved this app) with a verified consent screen naming a real, identifiable publisher. It does hold offline access, a refresh token, the one signal it shares with FormFlow Sync. On its own that is not suspicious: sanctioned add-ons often need to work while the user is away. What decides it is what that refresh token can reach (only drive.file) and who holds it (an approved, verified publisher). None of the governance red flags from Reading 4 are present here. This is a benign true positive: the rule fired correctly on a real OAuth authorize event, and the Trusted access setting plus the verified publisher are the justification for closing it; it is not a false positive, because the rule did exactly its job and calling it a misfire would invite weakening the alert that caught FormFlow Sync.",
       fp_trap:
-        "A token 'authorize' event is precisely the shape this room has taught you to scrutinize closely, since it's exactly how the FormFlow Sync compromise began. But real, legitimate productivity add-ons authorize this way constantly, requesting narrow, purpose-specific scopes and carrying real publisher verification. Escalating every OAuth consent event on shape alone -- or on the offline token alone -- without weighing scope breadth, the app's access setting and its publisher together, trains a team to drown in noise on the one pattern that most needs real scrutiny when it's genuinely malicious.",
+        "A token 'authorize' event is precisely the shape this room has taught you to scrutinize closely, since it's exactly how the FormFlow Sync compromise began. But real, legitimate productivity add-ons authorize this way constantly, requesting narrow, purpose-specific scopes and carrying real publisher verification. Escalating every OAuth consent event on shape alone, or on the offline token alone, without weighing scope breadth, the app's access setting and its publisher together, trains a team to drown in noise on the one pattern that most needs real scrutiny when it's genuinely malicious.",
       xp: 30,
     },
     // ── Matching: GWS term to M365 equivalent ─────────────────────────────────
@@ -486,14 +486,14 @@ const googleWorkspaceSecurityRoom = {
       heading: "Match the Google Workspace Concept to Its Microsoft 365 Equivalent",
       instructions: "Match each Google Workspace concept to the Microsoft 365 concept that plays the same role.",
       pairs: [
-        { id: "gmail", left: "Gmail", right: "Exchange Online -- hosted mail with SPF/DKIM/DMARC support" },
-        { id: "drive", left: "Google Drive", right: "SharePoint / OneDrive -- hosted file storage and sharing" },
-        { id: "admin", left: "Admin console", right: "Microsoft 365 admin center + Entra ID -- tenant-wide configuration and identity administration" },
-        { id: "alertcenter", left: "Alert Center", right: "Microsoft Defender's own alerting layer -- a pre-correlated view over the same underlying raw audit telemetry" },
+        { id: "gmail", left: "Gmail", right: "Exchange Online: hosted mail with SPF/DKIM/DMARC support" },
+        { id: "drive", left: "Google Drive", right: "SharePoint / OneDrive: hosted file storage and sharing" },
+        { id: "admin", left: "Admin console", right: "Microsoft 365 admin center + Entra ID: tenant-wide configuration and identity administration" },
+        { id: "alertcenter", left: "Alert Center", right: "Microsoft Defender's own alerting layer: a pre-correlated view over the same underlying raw audit telemetry" },
         { id: "tokenaudit", left: "Token audit (id.applicationName token)", right: "Azure AD / Entra sign-in and audit logs recording OAuth app consent and Microsoft Graph API activity" },
       ],
       explanation:
-        "Every pairing here plays the same SOC role across both suites -- but reaches for a different field name and, for OAuth specifically, an entirely different permission-string vocabulary to express it, which is exactly why Reading 8's habit of confirming which suite you're looking at matters.",
+        "Every pairing here plays the same SOC role across both suites, but reaches for a different field name and, for OAuth specifically, an entirely different permission-string vocabulary to express it, which is exactly why Reading 8's habit of confirming which suite you're looking at matters.",
       xp: 35,
     },
     // ── Ordering: OAuth-abuse response ─────────────────────────────────────────
@@ -503,7 +503,7 @@ const googleWorkspaceSecurityRoom = {
       heading: "Order the Response to a Confirmed Malicious OAuth Grant",
       instructions: "Arrange these steps in the order they should actually be carried out once a malicious third-party OAuth grant is confirmed.",
       items: [
-        { id: "scope_activity", text: "Scope what the token was actually used for -- check the token activity log for Drive/Calendar API calls and any download bursts" },
+        { id: "scope_activity", text: "Scope what the token was actually used for: check the token activity log for Drive/Calendar API calls and any download bursts" },
         { id: "revoke", text: "Revoke the specific app's OAuth grant for the affected user (not just a password reset)" },
         { id: "blocklist", text: "Add the app's client_id to the organization's app blocklist so it cannot be re-authorized by anyone" },
         { id: "verify", text: "Confirm in the admin audit log that both the revocation and the blocklist entry actually took effect, rather than assuming they did" },
@@ -511,7 +511,7 @@ const googleWorkspaceSecurityRoom = {
       ],
       correct_order: ["revoke", "blocklist", "verify", "scope_activity", "policy"],
       explanation:
-        "The grant is confirmed malicious and exfiltration is active, so contain first: revoke the grant directly -- Reading 4 and Reading 6 both established that a password reset alone does not do this for a Drive/Calendar token. Blocklist the client_id so the same app cannot simply be re-authorized by the same or another user. Verify both actions in the admin log itself, rather than assuming they worked, exactly the way Question 2 in this room tested. Only then scope what the token was used for, because that list is final only once the app can no longer add to it -- revoking does not erase the token and Drive audit history, so nothing is lost by scoping after containment, while every minute spent scoping first is another minute of live exfiltration. And only once the immediate incident is closed does it make sense to address the underlying policy gap that allowed an unlisted, unverified app to be authorized in the first place.",
+        "The grant is confirmed malicious and exfiltration is active, so contain first: revoke the grant directly. Reading 4 and Reading 6 both established that a password reset alone does not do this for a Drive/Calendar token. Blocklist the client_id so the same app cannot simply be re-authorized by the same or another user. Verify both actions in the admin log itself, rather than assuming they worked, exactly the way Question 2 in this room tested. Only then scope what the token was used for, because that list is final only once the app can no longer add to it. Revoking does not erase the token and Drive audit history, so nothing is lost by scoping after containment, while every minute spent scoping first is another minute of live exfiltration. And only once the immediate incident is closed does it make sense to address the underlying policy gap that allowed an unlisted, unverified app to be authorized in the first place.",
       xp: 35,
     },
     // ── Flag ──────────────────────────────────────────────────────────────────
@@ -520,7 +520,7 @@ const googleWorkspaceSecurityRoom = {
       id: "gwsf-f1",
       event: driveDownloadBurstEvent, // the collection event; the consent event is in 'One Click on a Consent Screen'
       prompt:
-        "How long did the attacker take to go from foothold to collection? FormFlow Sync's consent grant ('One Click on a Consent Screen') was recorded at 2026-06-08T14:02:17Z. Using the timestamp of the Drive download event shown here, how many complete minutes passed between the consent grant and this download? Drop any leftover seconds and enter a whole number.",
+        "FormFlow Sync's consent grant ('One Click on a Consent Screen') was recorded at 2026-06-08T14:02:17Z. The Drive event shown here is the last download of the burst. How many complete minutes passed between the consent grant and this last download? Drop any leftover seconds and enter a whole number.",
       answer: "16",
       hint: "Read the UTC timestamp on the card and subtract the consent time given in the prompt. Ignore the leftover seconds.",
       xp: 20,
@@ -539,7 +539,7 @@ const googleWorkspaceSecurityRoom = {
       ],
       answer: 1,
       explanation:
-        "Reading 8's contrastive framing applies directly here: this is the same universal file-sharing risk this platform already teaches for SharePoint/OneDrive, expressed through Google's own visibility parameter rather than Microsoft's SharingCapability. It is not Google-specific -- SharePoint and OneDrive have anyone-with-the-link sharing too -- it is not something to treat as benign by default just because a classification label is absent, and visibility genuinely does govern who can open the file without further permission checks, so it is not a search-discoverability setting only.",
+        "Reading 8's contrastive framing applies directly here: this is the same universal file-sharing risk this platform already teaches for SharePoint/OneDrive, expressed through Google's own visibility parameter rather than Microsoft's SharingCapability. It is not Google-specific (SharePoint and OneDrive have anyone-with-the-link sharing too); it is not something to treat as benign by default just because a classification label is absent, and visibility genuinely does govern who can open the file without further permission checks, so it is not a search-discoverability setting only.",
       xp: 25,
     },
     // ── Question 4: synthesis ──────────────────────────────────────────────────
@@ -549,10 +549,10 @@ const googleWorkspaceSecurityRoom = {
       question:
         "Summarizing this room: an OAuth grant with a broad, unverified scope is followed by a large download burst attributed to the same app token, and after an admin's later password reset the token log shows no revoke event while the app's activity continues. What is the single most accurate classification and required action?",
       options: [
-        "OAuth application abuse with confirmed collection and incomplete remediation -- the grant must be explicitly revoked and blocklisted, since the reset alone left the token and its access intact",
-        "A contained incident -- the password reset ended the compromised account's access, so only a review of what the app downloaded remains before the ticket is closed",
-        "A false positive pending review -- OAuth consent is a normal user action in Workspace, and the download burst is consistent with the app's declared sync purpose",
-        "An issue limited to the downloaded Drive files -- once they are identified the ticket can close, since the grant's Calendar scope was never used and needs no action"
+        "OAuth application abuse with confirmed collection and incomplete remediation: the grant must be explicitly revoked and blocklisted, since the reset alone left the token and its access intact",
+        "A contained incident: the password reset ended the compromised account's access, so only a review of what the app downloaded remains before the ticket is closed",
+        "A false positive pending review: OAuth consent is a normal user action in Workspace, and the download burst is consistent with the app's declared sync purpose",
+        "An issue limited to the downloaded Drive files: once they are identified the ticket can close, since the grant's Calendar scope was never used and needs no action"
       ],
       answer: 0,
       explanation:

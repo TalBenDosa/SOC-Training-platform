@@ -17,9 +17,9 @@ import type { RoomExperience } from "./types";
 //   follow npc-dialogue-proto, tools/loadtest/.env and 17 November (la1, q2). The alert in the anatomy is
 //   inactive, the graded one is active. The AKIA prefix is shown as a labeled value, never asked (q1).
 // - The rule pack contrasts AccessDeniedException, the Converse trap, the logging delete, an approved
-//   entitlement, catalog reads, and two Converse ValidationExceptions on temperature on nova-lite (an
-//   app bug from 192.0.2.10 against a probe by another key); la2 is InvokeModel on claude-v2 (la2, m1, ac1). The
-//   approved entitlement is an admin role with a ticket in the home Region; the graded one is a service
+//   model agreement, catalog reads, and two Converse ValidationExceptions on temperature on nova-lite (an
+//   app bug from 192.0.2.10 against a probe by another key); la2 is InvokeModel on a Claude Haiku 4.5 profile (la2, m1, ac1). The
+//   approved model agreement is an admin role with a ticket in the home Region; the graded one is a service
 //   user with no ticket in us-west-2 (ac1).
 // - The hunt runs on 10 November over svc-art-tools and svc-qa-bot, whose second key calls from
 //   203.0.113.140/.141; the graded pivot is svc-npc-dialogue with AKIAQF7NPCLD3EXAMPLE and
@@ -205,7 +205,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
       {
         kind: "defuse",
         title: "Arm the Bedrock Rule Pack",
-        teaches: "Judging what a Bedrock CloudTrail event means for a stolen-key case: a refused call, the Converse blind spot, a deleted logging setting, an approved entitlement and catalog reads. It practices the stages and the two detection traps of the second reading. On the job it is how a rule pack is tuned before the next leak.",
+        teaches: "Judging what a Bedrock CloudTrail event means for a stolen-key case: a refused call, the Converse blind spot, a deleted logging setting, an approved model agreement and catalog reads. It practices the stages and the two detection traps of the second reading. On the job it is how a rule pack is tuned before the next leak.",
         hints: [
           "Read each module's state for three things: the event name, the error code if there is one, and whether the address and principal are the studio's own.",
           "Remember what CloudTrail keeps after logging is switched off, and which invocation operations write their own event names rather than InvokeModel.",
@@ -268,15 +268,15 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
           },
           {
             id: "m4",
-            state: "PutFoundationModelEntitlement by role platform-admin, console user agent, from the studio egress, in eu-west-1. Change ticket QF-2275 approves a new image model for the art team today.",
+            state: "CreateFoundationModelAgreement by role platform-admin, console user agent, from the studio egress, in eu-west-1. Change ticket QF-2275 approves a new image model for the art team today.",
             wires: [
               { id: "a", label: "Escalate: enabling a model is always an attack stage" },
               { id: "b", label: "Note the ticket and close: an approved admin enabled a model at home" },
-              { id: "c", label: "Remove the entitlement and lock the admin role" },
+              { id: "c", label: "Delete the model agreement and lock the admin role" },
             ],
             cut: "b",
             hint: "An event name tells you what happened. What tells you whether it was allowed?",
-            why: "The event switches on a model the account had not enabled, which is a stage of the pattern when the wrong caller makes it. Here the caller, the place, the Region and a ticket all fit. Same event, different context, different verdict.",
+            why: "The event accepts the offer for a model the account had never used, which is a stage of the pattern when the wrong caller makes it. Here the caller, the place, the Region and a ticket all fit. Same event, different context, different verdict.",
           },
           {
             id: "m5",
@@ -303,7 +303,7 @@ export const AI_API_KEY_ABUSE: RoomExperience = {
             why: "The first call is the studio's own app, from its own address and client, broken by a new setting. The second is a key that never invokes models, from an outside address and client: a call shaped to fail tells its sender the key works. Same error, different caller.",
           },
         ],
-        lesson: "The expensive stage is the last one. Every stage before it is cheap for the caller and visible to you: a refused call still proves a working key, a deleted logging setting hides content but not calls, and an entitlement is judged by who made it and from where.",
+        lesson: "The expensive stage is the last one. Every stage before it is cheap for the caller and visible to you: a refused call still proves a working key, a deleted logging setting hides content but not calls, and a model agreement is judged by who made it and from where.",
         fieldNote: "These are CloudTrail events with eventSource bedrock.amazonaws.com. Abusing a stolen key to run paid models is ATT&CK T1496.004 (Cloud Service Hijacking). Next step for any hit: search the key ID across every service.",
       },
       {

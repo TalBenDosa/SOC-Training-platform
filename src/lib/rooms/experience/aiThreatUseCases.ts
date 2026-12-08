@@ -336,7 +336,7 @@ export const AI_THREAT_USE_CASES: RoomExperience = {
           '  "CopilotEventData": {',
           '    "AppHost": "Word",',
           '    "Contexts": [ { "Id": "https://sharepoint.vantor-energy.example/sites/CustomerService/Shared%20Documents/Outage-Letter-Draft.docx", "Type": "docx" } ],',
-          '    "Messages": [ { "Id": "1760619950117", "isPrompt": true }, { "Id": "1760619952480", "isPrompt": false } ],',
+          '    "Messages": [ { "Id": "1792155950117", "isPrompt": true }, { "Id": "1792155952480", "isPrompt": false } ],',
           '    "AccessedResources": [',
           '      { "Action": "Read", "Name": "Outage-Letter-Draft.docx", "Type": "docx", "SiteUrl": "https://sharepoint.vantor-energy.example/sites/CustomerService/Shared%20Documents/Outage-Letter-Draft.docx" },',
           '      { "Action": "Read", "Name": "Compensation-Rules-2026.pdf", "Type": "pdf", "SensitivityLabelId": "9b2e7c14-5a3f-4d81-b6e0-1c8f4a2d7e93", "SiteUrl": "https://sharepoint.vantor-energy.example/sites/CustomerService/Shared%20Documents/Compensation-Rules-2026.pdf" },',

@@ -202,7 +202,7 @@ A rule asking three questions needs three blocks:
 - **The launcher:** \`Details|contains\` with the launchers. Sigma's \`contains\` ignores case, so \`rundll32\` matches \`RUNDLL32.EXE\`.
 - **The folder:** \`Details|contains\` with the user-writable folders, in both spellings (\`\\Users\\Public\\\` and \`%PUBLIC%\`).
 
-The condition then combines them: \`selection_key and (selection_launcher or selection_folder)\`. Brackets matter: without them, \`and\` binds first and the folder block alone would fire on any registry write.
+The condition then combines them: \`selection_key and (selection_launcher or selection_folder)\`. Brackets matter: without them, \`and\` binds first, so the folder block stands alone and fires on every registry value whose data names one of those folders, Run key or not.
 
 Inside ONE block, every field must match on the same event (AND). That is how a filter states a fingerprint:
 
@@ -228,7 +228,7 @@ Run the draft on a real day and read every clean event it matches. For each one 
 | Answer | When | Example |
 |---|---|---|
 | Filter it by its fingerprint | The software has something an intruder would not copy for free: its exact path on a share you control, its install folder plus its own switch, its key | an installer's resume: RunOnce, Package Cache folder and its \`/burn.runonce\` switch, all in one block |
-| Accept it and write it down | Filtering it would need a hole as big as a launcher (an exception for every rundll32 value) | a vendor helper started by rundll32 from System32: one known alert, named under \`falsepositives\` |
+| Accept it and write it down | One known alert costs less than a filter, and the false-positive budget has room for it | a vendor helper started by rundll32 from System32: one known alert, named under \`falsepositives\`. Its data is fixed and its DLL sits in a folder only administrators can write, so an exact-match filter on the full data and the value name would be equally safe; either choice is written down |
 | Fix the rule | The match shows the rule asks the wrong question | \`cmd.exe\` in the launcher list fires on OneDrive's \`del\` clean-up: cmd is not how the replay started anything |
 
 What never makes a safe filter:

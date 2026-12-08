@@ -76,7 +76,7 @@ export const STATEMENT_RUN_M1: MissionTask = {
         },
         {
           id: "region", label: "Region (awsRegion)", format: "choice", options: ["eu-central-2", "us-east-1", "eu-central-1", "eu-west-1"], accept: ["us-east-1"],
-          coach: "The region comes from the caller's own CLI profile, and the disclosure says the leaked file carried none. Which region do people most often type into aws configure?",
+          coach: "Read awsRegion on that event. If you only searched the eu-central-2 folder, the first call is not there: the caller's CLI sent it to another region's endpoint.",
           traps: [{ value: "eu-central-2", say: "QuantumBank works in eu-central-2, but the caller's CLI did not know that yet: its first calls went to the region its own profile was set to, and were logged in the us-east-1 folder." }],
         },
         {
@@ -393,7 +393,7 @@ export const STATEMENT_RUN_M4: MissionTask = {
         {
           id: "contain", label: "Containment, in order", maxWords: 90, placeholder: "What first, what next",
           checks: [
-            { label: "Deactivates the second key first", anyOf: [KEY2.toLowerCase(), "second key", "new key", "2nd key", "other key"] },
+            { label: "Deactivates the second key before revoking sessions", anyOf: ["re:(" + KEY2 + "|second key|new key|2nd key|other key)[\\s\\S]*revok"] },
             { label: "Revokes the role's active sessions", anyOf: ["revoke", "sessions"] },
             { label: "Removes the self-rotation permission or the stored key from CI", anyOf: ["selfservicekeyrotation", "self-rotation", "self rotation", "createaccesskey", "oidc", "short-lived", "short lived", "policy"] },
             { label: "Hands the affected clients to Compliance (notification)", anyOf: ["compliance", "notif", "finma", "fadp", "clients"] },

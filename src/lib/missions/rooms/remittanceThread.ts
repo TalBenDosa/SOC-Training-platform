@@ -117,7 +117,7 @@ export const REMITTANCE_THREAD_M1: MissionTask = {
       where: `\`grep -E '^(From|Reply-To|Return-Path|To|Cc):' ${EML}\` and \`grep -A3 '^Authentication-Results:' ${EML}\`.`,
       try: [`grep -E '^(From|Reply-To|Return-Path|To|Cc):' ${EML}`, `grep -A3 '^Authentication-Results:' ${EML}`],
       worked: "```\n$ grep -E '^(From|Reply-To|Return-Path):' " + EML + "\nFrom: Svenja Kroll <s.kroll@nordfracht-speditlon.example>\nReply-To: Svenja Kroll <nf.debitoren@postbox-mail.example>\nReturn-Path: s.kroll@nordfracht-speditlon.example\n$ grep -A3 '^Authentication-Results:' " + EML + "\nAuthentication-Results: spf=pass (sender IP is 203.0.113.77)\n smtp.mailfrom=nordfracht-speditlon.example; dkim=pass (signature was\n verified) header.d=nordfracht-speditlon.example;dmarc=pass action=none\n header.from=nordfracht-speditlon.example;compauth=pass reason=100\n```\nThe From domain is **nordfracht-speditlon.example**: an l where the supplier has an i. A reply goes to **nf.debitoren@postbox-mail.example**. Every check **passes**, all for the look-alike domain, which the attacker registered and set up properly.",
-      debrief: "Passing SPF, DKIM and DMARC proves who controls the sending domain, not that the domain is the one your user trusts. A look-alike with its own records passes everything, which is why the domain itself, the Reply-To and the request decide the verdict. Reason 100 means DMARC-style alignment passed: nothing to see for the filter.",
+      debrief: "Passing SPF, DKIM and DMARC proves who controls the sending domain, not that the domain is the one your user trusts. A look-alike with its own records passes everything, which is why the domain itself, the Reply-To and the request decide the verdict. Reason 100 means SPF or DKIM passed and aligned with the From domain: nothing for the filter to object to.",
     },
   ],
 };
@@ -392,7 +392,7 @@ export const REMITTANCE_THREAD_M5: MissionTask = {
           traps: [{ value: "T1566", say: "T1566 is the parent. Name the link sub-technique." }, { value: "T1566.001", say: "T1566.001 is the attachment. The question is about the link." }],
         },
         {
-          id: "att", label: "The HTML attachment in the same message", format: "text", placeholder: "Txxxx.xxx", accept: ["T1566.001"],
+          id: "att", label: "The HTML attachment in the same message", format: "text", placeholder: "Txxxx.xxx", accept: ["T1566.001", "T1598.002"],
           coach: "Phishing has a sub-technique for attachments.",
           traps: [{ value: "T1204.002", say: "T1204.002 is a user running a malicious file. Nothing shows the attachment was opened; the question is about how it was delivered." }],
         },
@@ -409,7 +409,7 @@ export const REMITTANCE_THREAD_M5: MissionTask = {
       ],
       hint: "Delivery by link, delivery by attachment, the user's click, and the infrastructure behind it.",
       where: "Phishing: Spearphishing Link and Spearphishing Attachment. User Execution: Malicious Link. Acquire Infrastructure: Domains.",
-      worked: "**T1566.002** (Spearphishing Link; T1598.003, Spearphishing Link under Phishing for Information, is also accepted because the link harvests credentials), **T1566.001** (Spearphishing Attachment), **T1204.001** (User Execution: Malicious Link), **T1583.001** (Acquire Infrastructure: Domains).",
+      worked: "**T1566.002** (Spearphishing Link; T1598.003, Spearphishing Link under Phishing for Information, is also accepted because the link harvests credentials), **T1566.001** (Spearphishing Attachment; T1598.002 is also accepted because the attachment is a credential form), **T1204.001** (User Execution: Malicious Link), **T1583.001** (Acquire Infrastructure: Domains).",
       debrief: "Two lines of ATT&CK describe this message: T1566 when the goal is access (here, a Microsoft 365 password that opens the mailbox), T1598 when it is information for later targeting. Either way the controls are the same: impersonation protection for supplier domains, a payment-change call-back rule, and phishing-resistant MFA.",
     },
     {
