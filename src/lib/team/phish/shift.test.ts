@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { phishDeal, phishDueMs, phishPicks, validStep } from "./shift";
-import { publicReport, senderDomains } from "./library";
+import { knownDomains, phishDeal, phishDueMs, phishPicks, validStep } from "./shift";
+import { phishLibrary, publicReport, senderDomains } from "./library";
 
 const START = "2026-12-08T07:00:00.000Z";
 
@@ -46,6 +46,22 @@ describe("reported messages in a shift", () => {
     expect(validStep(s, "link:zz", doms)).toBe(false);
     for (const st of s.investigation.required) if (!st.startsWith("domain:")) expect(validStep(s, st, doms), st).toBe(true);
   });
+
+  it("the URL sandbox runs on the message's own links only, and a domain becomes lookable once a check names it", () => {
+    const s = phishLibrary("nexacorp", undefined, "k1").find(x => x.id === "p13-cloak")!;
+    const kit = s.investigation.domains[1].domain;
+    expect(validStep(s, "sbx:l1", [])).toBe(true);
+    expect(validStep(s, "sbx:l9", [])).toBe(false);
+    expect(validStep(s, `domain:${kit}`, knownDomains(s, ["sbx:l1"]))).toBe(false);
+    expect(validStep(s, `domain:${kit}`, knownDomains(s, ["clicks"]))).toBe(true);
+  });
+
+  it("every company's deal over many sessions only ever serves complete samples", () => {
+    const ids = new Set<string>();
+    for (const c of ["nexacorp", "rocketstack", "medcore", "globallogis", "quantumbank"]) for (let i = 0; i < 30; i++)
+      for (const { sample } of phishDeal(`d${i}`, c, START, 60)) { ids.add(sample.id); expect(sample.answer.worksheet.sendingIp, sample.id).not.toBe(""); }
+    expect(ids.size).toBeGreaterThanOrEqual(10);
+  });
 });
 
 import { buildDetailedReport } from "@/lib/team/report/detailedReport";
@@ -55,12 +71,17 @@ describe("reported messages in the shift report", () => {
     const events = [
       { seq: 1, type: "session.started", actor_id: "a", role: "instructor", payload: {}, occurred_at: at(0) },
       { seq: 2, type: "phish.decision", actor_id: "u3", role: "t3", occurred_at: at(12),
-        payload: { report_id: "p01-it-lure", subject: "Unusual sign-in", verdict: "legitimate", expected_verdict: "malicious", verdict_right: false, score: 30, missing: ["purge"], skipped: ["trace"] } },
+        payload: { report_id: "p01-it-lure", subject: "Unusual sign-in", verdict: "legitimate", expected_verdict: "malicious", verdict_right: false, score: 30, missing: ["purge"], skipped: ["trace"], evidence_status: "wrong" } },
+      { seq: 3, type: "phish.decision", actor_id: "u3", role: "t3", occurred_at: at(20),
+        payload: { report_id: "p02-vendor-bank", subject: "RE: Invoice", verdict: "malicious", expected_verdict: "malicious", verdict_right: true, score: 75, missing: [], skipped: [], evidence_status: "guess" } },
     ];
     const r = buildDetailedReport(events as never, [{ user_id: "u3", role: "t3", display_name: "Dana", status: "joined" }] as never);
     const p = r.players.find(x => x.userId === "u3");
     const a = p?.actions.find(x => x.what.startsWith("Reported message"));
     expect(a?.outcome).toBe("wrong");
     expect(a?.note).toContain("it was phishing");
+    const g = p?.actions.filter(x => x.what.startsWith("Reported message"))[1];
+    expect(g?.outcome).toBe("partial");
+    expect(g?.note).toContain("no evidence cited");
   });
 });

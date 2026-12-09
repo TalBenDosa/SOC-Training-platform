@@ -13,6 +13,7 @@
  * placeholders — like the rest of the console, realistic, not real.
  */
 import type { EdrModule, EdrProcess } from "./investigations";
+import { knownPublisher, UNKNOWN_PUBLISHER } from "./publisher";
 
 function fnv(s: string): number {
   let h = 2166136261 >>> 0;
@@ -68,7 +69,9 @@ export function processModules(p: EdrProcess): EdrModule[] {
   const own = p.modules ?? [];
   const ownPaths = new Set(own.map(m => m.path.toLowerCase()));
   const base = baselineModules(p).filter(m => !ownPaths.has(m.path.toLowerCase()));
-  const all = [...base, ...own];
+  // A signed module always shows a publisher: the logged one, the well-known one of its install
+  // folder, else sigcheck's "n/a" (never an empty name, never a guessed Microsoft).
+  const all = [...base, ...own].map(m => m.signed && !m.signer ? { ...m, signer: knownPublisher(m.path) ?? UNKNOWN_PUBLISHER } : m);
   // Fill deterministic base/size; keep the order loader-like (ntdll first, app DLLs last).
   return all
     .map(m => ({ ...m, _base: imageBase(`${p.name}|${p.pid}|${m.path}`), _size: sizeOf(`${p.name}|${m.path}`) }))

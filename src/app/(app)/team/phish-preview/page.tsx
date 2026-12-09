@@ -9,14 +9,15 @@ import { PhishPreviewClient } from "./PhishPreviewClient";
 export default async function PhishPreviewPage({ searchParams }: { searchParams: Promise<{ company?: string; seed?: string }> }) {
   if (process.env.VERCEL_ENV === "production") notFound();
   const { company, seed } = await searchParams;
-  const lib = phishLibrary(company ?? "nexacorp", undefined, seed ?? "preview");
+  const c = company ?? "nexacorp", sd = seed ?? "preview";
+  const lib = phishLibrary(c, undefined, sd);
   return (
     <main className="mx-auto max-w-7xl space-y-4 p-4">
       <header>
         <h1 className="text-xl font-bold text-white">Tier-3: reported messages (preview)</h1>
-        <p className="text-sm text-slate-400">Users pressed &quot;Report phishing&quot;. Open each message, read the message as the user saw it, run the checks you need, then decide.</p>
+        <p className="text-sm text-slate-400">Users pressed &quot;Report phishing&quot;. Open each message, read the message as the user saw it, run the checks you need, fill the authentication worksheet, then decide and cite your evidence. Add ?company=rocketstack&amp;seed=s2 to the address for other variants.</p>
       </header>
-      <PhishPreviewClient samples={lib} />
+      <PhishPreviewClient samples={lib} company={c} seed={sd} />
     </main>
   );
 }

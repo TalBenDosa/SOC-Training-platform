@@ -140,7 +140,7 @@ function TrackCard({ v, rec, ready }: { v: TrackView; rec: TrackView | null; rea
         )}
       >
         <div className="-mx-5 -mt-5 flex h-48 items-center justify-center overflow-hidden rounded-t-xl border-b border-border bg-bg/40">
-          <TrackIllustration level={v.track.level} specialty={v.track.specialty} className="h-full w-full max-w-[340px]" />
+          <TrackIllustration id={v.track.id} level={v.track.level} specialty={v.track.specialty} className="h-full w-full max-w-[340px]" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <LevelChip level={v.track.level} rank={v.track.rank} specialty={v.track.specialty} />

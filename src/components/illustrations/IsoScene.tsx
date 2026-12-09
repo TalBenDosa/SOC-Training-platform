@@ -14,7 +14,8 @@ export type IsoSceneKind =
   | "wifi" | "containers" | "chart" | "target" | "badge"
   | "firewall" | "dns" | "tunnel" | "packets" | "switch" | "ticket" | "user" | "mfa" | "tree"
   | "logs" | "funnel" | "bell" | "sandbox" | "ransom" | "clock" | "syringe" | "chip" | "matrix"
-  | "triad" | "rule" | "agent" | "chat" | "bucket";
+  | "triad" | "rule" | "agent" | "chat" | "bucket"
+  | "clipboard" | "evidence" | "contain";
 
 /** Every scene, in gallery order. */
 export const ISO_SCENE_KINDS: IsoSceneKind[] = [
@@ -23,6 +24,7 @@ export const ISO_SCENE_KINDS: IsoSceneKind[] = [
   "containers", "chart", "target", "badge", "firewall", "dns", "tunnel", "packets", "switch",
   "ticket", "user", "mfa", "tree", "logs", "funnel", "bell", "sandbox", "ransom", "clock", "syringe",
   "chip", "matrix", "triad", "rule", "agent", "chat", "bucket",
+  "clipboard", "evidence", "contain",
 ];
 
 const SCENE_RULES: [RegExp, IsoSceneKind][] = [
@@ -1079,6 +1081,88 @@ export function IsoScene({ kind, accent, className }: { kind: IsoSceneKind; acce
         </g>
       </g>
     ),
+    // Specialist-track holograms: the same pedestal, beam and orbit as "core", each with its own object.
+    clipboard: () => (
+      <g>
+        <ellipse cx="0" cy="8" rx="32" ry="18" fill="#000" opacity=".4" />
+        <Cyl cx={0} cy={6} r={26} h={12} />
+        <polygon points="-18,-6 18,-6 28,-120 -28,-120" fill={url("beam")} />
+        <g className="iso-hover">
+          <ellipse cx="2" cy="-98" rx="66" ry="20" fill="none" stroke={a} strokeOpacity=".4" transform="rotate(-14 2 -98)" />
+          <polygon points="-24,-150 -20,-152.3 28.5,-124.3 24.5,-122" fill="#334155" />
+          <polygon points="24.5,-122 28.5,-124.3 28.5,-48.3 24.5,-46" fill="#131C2F" />
+          <g transform={face(-24, -150)}>
+            <rect x="0" y="0" width="56" height="76" rx="4" fill="#1E293B" stroke={a} strokeWidth="1.5" />
+            <rect x="18" y="-5" width="20" height="10" rx="2" fill="#475569" stroke={a} strokeOpacity=".8" />
+            {[18, 36, 54].map((y, i) => (
+              <g key={y}>
+                <rect x="7" y={y} width="10" height="10" rx="2" fill="none" stroke={i < 2 ? a : "#94A3B8"} strokeWidth="1.5" />
+                {i < 2 && <path d={`M9 ${y + 5} l2.6 2.6 l5 -6`} fill="none" stroke={a} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+                <path d={`M23 ${y + 5} L${i === 1 ? 42 : 49} ${y + 5}`} stroke="#F1F5F9" strokeOpacity={i < 2 ? ".55" : ".25"} strokeWidth="2.5" strokeLinecap="round" />
+              </g>
+            ))}
+          </g>
+          <circle className="iso-led" cx="-48" cy="-118" r="3.5" fill="#E2E8F0" />
+          <circle className="iso-led2" cx="56" cy="-86" r="3" fill="#F97316" />
+          <circle className="iso-led2" cx="-58" cy="-84" r="3" fill="#E2E8F0" />
+        </g>
+      </g>
+    ),
+    evidence: () => (
+      <g>
+        <ellipse cx="0" cy="8" rx="32" ry="18" fill="#000" opacity=".4" />
+        <Cyl cx={0} cy={6} r={26} h={12} />
+        <polygon points="-18,-6 18,-6 28,-120 -28,-120" fill={url("beam")} />
+        <g className="iso-hover">
+          <ellipse cx="0" cy="-96" rx="66" ry="20" fill="none" stroke={a} strokeOpacity=".35" transform="rotate(18 0 -96)" />
+          <g transform={face(-44, -146)}>
+            <rect x="0" y="0" width="54" height="68" rx="3" fill="#1E293B" stroke={a} strokeOpacity=".7" strokeWidth="1.5" />
+            {[10, 20, 30, 40, 50].map((y, i) => (
+              <path key={y} d={`M7 ${y} L${[46, 38, 44, 34, 42][i]} ${y}`} stroke={i === 2 ? "#FF3860" : "#F1F5F9"} strokeOpacity={i === 2 ? ".9" : ".3"} strokeWidth="2.5" strokeLinecap="round" />
+            ))}
+          </g>
+          <path d="M30 -70 L50 -48" stroke="#0B1222" strokeWidth="11" strokeLinecap="round" />
+          <path d="M30 -70 L50 -48" stroke="#64748B" strokeWidth="8" strokeLinecap="round" />
+          <path d="M44 -55 L50 -48" stroke={a} strokeWidth="8" strokeLinecap="round" />
+          <circle cx="14" cy="-88" r="25" fill={a} fillOpacity=".14" stroke={a} strokeWidth="5" />
+          <circle cx="14" cy="-88" r="25" fill="none" stroke="#FFFFFF" strokeOpacity=".35" strokeWidth="1" />
+          <path d="M-2 -94 A17 17 0 0 1 8 -104" fill="none" stroke="#FFF" strokeOpacity=".55" strokeWidth="3" strokeLinecap="round" />
+          <circle className="iso-led" cx="-56" cy="-118" r="3.5" fill="#E2E8F0" />
+          <circle className="iso-led2" cx="60" cy="-110" r="3" fill="#F97316" />
+        </g>
+      </g>
+    ),
+    contain: () => {
+      const q = (u: number, v: number, z: number) => P(0, -66, u, v, z);
+      const S = 28, H = 56;
+      const line = (m: [number, number], n: [number, number]) => `M${m[0].toFixed(1)} ${m[1].toFixed(1)} L${n[0].toFixed(1)} ${n[1].toFixed(1)}`;
+      const back = [line(q(-S, -S, 0), q(S, -S, 0)), line(q(-S, -S, 0), q(-S, S, 0)), line(q(-S, -S, 0), q(-S, -S, H))].join(" ");
+      const front = [
+        line(q(S, -S, 0), q(S, S, 0)), line(q(-S, S, 0), q(S, S, 0)),
+        line(q(S, -S, 0), q(S, -S, H)), line(q(-S, S, 0), q(-S, S, H)), line(q(S, S, 0), q(S, S, H)),
+        line(q(-S, -S, H), q(S, -S, H)), line(q(-S, -S, H), q(-S, S, H)), line(q(S, -S, H), q(S, S, H)), line(q(-S, S, H), q(S, S, H)),
+      ].join(" ");
+      return (
+        <g>
+          <ellipse cx="0" cy="8" rx="32" ry="18" fill="#000" opacity=".4" />
+          <Cyl cx={0} cy={6} r={26} h={12} />
+          <polygon points="-18,-6 18,-6 28,-120 -28,-120" fill={url("beam")} />
+          <g className="iso-hover">
+            <path d="M-64 -84 A66 21 0 0 1 58 -112" fill="none" stroke="#34D399" strokeOpacity=".3" strokeWidth="2" />
+            <path d={back} stroke={a} strokeOpacity=".35" strokeDasharray="3 3" />
+            <Box bx={0} by={-66} a={12} b={12} h={24} z={16} top="#FF3860" left="#9F1239" right="#6B0F2A" edge=".3" />
+            <polygon points={pts(q(-S, S, 0), q(S, S, 0), q(S, S, H), q(-S, S, H))} fill={a} opacity=".08" />
+            <polygon points={pts(q(S, -S, 0), q(S, S, 0), q(S, S, H), q(S, -S, H))} fill={a} opacity=".05" />
+            <polygon points={pts(q(-S, -S, H), q(S, -S, H), q(S, S, H), q(-S, S, H))} fill={a} opacity=".1" />
+            <path d={front} stroke={a} strokeWidth="1.8" strokeLinejoin="round" />
+            <path d="M58 -112 A66 21 0 0 1 -64 -84" fill="none" stroke="#34D399" strokeOpacity=".85" strokeWidth="2.2" />
+            <path d="M-64 -84 l2 9 m-2 -9 l9 2" fill="none" stroke="#34D399" strokeWidth="2.5" strokeLinecap="round" />
+            <circle className="iso-led" cx="58" cy="-112" r="3.5" fill="#34D399" />
+            <circle className="iso-led2" cx="-46" cy="-132" r="3" fill="#E2E8F0" />
+          </g>
+        </g>
+      );
+    },
   };
 
   return (

@@ -17,13 +17,13 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { describeEvent as describeRow } from "@/lib/sim/describeEvent";
 import { lookupHash } from "@/lib/sim/hashDatabase";
-import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
+import { COMPANY_ASSETS, LINUX_HOST_NAME, type HostOs } from "@/lib/sim/companyProfilesMeta";
 import { classifyScope } from "./classifyScope";
 import { baselinePid, edrAgentFor, isServerHost } from "./hostBaseline";
 import type { IocTruth } from "./iocIntel";
 import { ecsTechniqueId, signState } from "@/lib/logs/ecsFields";
 import { accessMask } from "@/lib/logs/native/sources/edr-normalize";
-import type { EdrInvestigation, EdrProcess, EdrDetection, EdrFileOp, EdrTimelineEvent, Verdict } from "./investigations";
+import type { EdrInvestigation, EdrProcess, EdrDetection, EdrFileFact, EdrFileOp, EdrTimelineEvent, Verdict } from "./investigations";
 
 /** RFC 1918 / link-local / ULA: an address a host's own NIC holds. */
 const PRIVATE_IP = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|f[cd][0-9a-f]{2}:)/i;
@@ -63,6 +63,18 @@ export const caseClock = (ts?: string) => hhmmss(ts);
 function epochOf(ts?: string): number | undefined {
   const ms = ts ? Date.parse(ts) : NaN;
   return Number.isFinite(ms) ? ms : undefined;
+}
+
+/**
+ * The OS the company's asset inventory records for a host (COMPANY_ASSETS hostOs), else Linux when the
+ * name says so (LINUX_HOST_NAME). Undefined when the inventory is silent: the rows then decide.
+ */
+function inventoryHostOs(host: string): HostOs | undefined {
+  const h = host.toLowerCase();
+  for (const a of Object.values(COMPANY_ASSETS)) {
+    for (const [name, os] of Object.entries(a.hostOs ?? {})) if (name.toLowerCase() === h) return os;
+  }
+  return LINUX_HOST_NAME.test(host) ? "linux" : undefined;
 }
 
 function mostCommon(values: (string | undefined)[]): string | undefined {
@@ -274,6 +286,17 @@ const PROC_USER_KEYS = ["process.user", "crowdstrike.UserName", "user.name", "s1
 const isDriverLoad = (e: TelemetryEvent) => !!pickRaw(e.raw, ["winlog.event_data.ImageLoaded", "ImageLoaded"])
   && !pickRaw(e.raw, ["winlog.event_data.Image", "Image"]) && String(e.raw?.["winlog.event_id"] ?? e.raw?.["event.code"] ?? "6") === "6";
 const baseName = (v: string) => v.split(/[\\/]/).pop() ?? v;
+/** An image load (Sysmon 7, an EDR image-load record) or a driver load (Sysmon 6): the row's file
+ *  is something mapped into memory, never something written (T3V-006). */
+export function isLoadRow(e: TelemetryEvent): boolean {
+  const raw = e.raw ?? {};
+  const id = String(raw["winlog.event_id"] ?? raw["event.code"] ?? "");
+  if ((id === "6" || id === "7") && pickRaw(raw, ["winlog.event_data.ImageLoaded", "ImageLoaded"])) return true;
+  if (/^(library|driver)$/.test(String(raw["event.category"] ?? ""))) return true;
+  if (/^(ImageLoaded|DriverLoad)$/.test(String(raw["ActionType"] ?? ""))) return true;
+  if (/^(image-loaded|driver-loaded)$/.test(String(raw["event.action"] ?? ""))) return true;
+  return /^(image_load|module_load|library_load|driver_load)$/.test(e.event_type ?? "");
+}
 function pickRaw(raw: Record<string, unknown> | undefined, keys: string[]): string | undefined {
   for (const k of keys) { const v = raw?.[k]; if (typeof v === "string" && v.trim()) return v.trim(); }
   return undefined;
@@ -303,7 +326,8 @@ export function synthesizeProcessEvents(endpointEvents: TelemetryEvent[]): Telem
     const parent = pickRaw(e.raw, PARENT_KEYS);
     const user = pickRaw(e.raw, PROC_USER_KEYS) ?? (name === "System" ? SYSTEM_USER : e.user_email);
     let pid = byName.get(`${name}|${cmdline}`);
-    if (pid == null) { pid = nextPid++; byName.set(`${name}|${cmdline}`, pid); }
+    // The kernel's System process is PID 4 on every Windows host (T3V-001): a driver load is its act.
+    if (pid == null) { pid = name === "System" && isDriverLoad(e) ? 4 : nextPid++; byName.set(`${name}|${cmdline}`, pid); }
     out.push({
       ...e,
       process: {
@@ -567,19 +591,39 @@ export function buildInvestigationFromStory(
   }
 
   // Is this a Linux / container / macOS host? Drives OS-correct tree roots, the host
-  // header, and the user format (R-13).
+  // header, and the user format (R-13). T3V-001: the OS follows what the host IS, in this
+  // order: a platform field on its own rows, the company's asset inventory, a source that
+  // only exists on Windows (Sysmon, the Windows Security / System log, any winlog.* record,
+  // a drive-letter path) or only on Linux (auditd), and only then the shape of the process
+  // names. A Windows host whose one row is a Sysmon 6 driver load is Windows, not "Linux"
+  // because its single synthesized process ("System") has no .exe.
   const winProcCount = procEvents.filter(e => /\.exe$/i.test(e.process?.name ?? "")).length;
   const nixProcCount = procEvents.filter(e => {
     const n = e.process?.name?.toLowerCase() ?? "";
     return UNIX_PROCS.has(n) || (!!n && !/\.\w{2,4}$/.test(n));
   }).length;
-  const isLinux = events.some(e => e.source === "linux_audit" || e.source === "k8s_audit")
-    || nixProcCount > winProcCount
-    || procEvents.some(e => (e.process?.path ?? "").startsWith("/"));
+  const osHost = mostCommon(procEvents.map(e => e.hostname)) ?? mostCommon(events.map(e => e.hostname));
+  const hostRowsForOs = events.filter(e => !osHost || !e.hostname || e.hostname === osHost);
+  const platformOs = mostCommon(hostRowsForOs.map(e => {
+    const v = String(e.raw?.["host.os.type"] ?? e.raw?.["host.os.family"] ?? e.raw?.["host.os.platform"] ?? e.raw?.["platform"]
+      ?? e.raw?.["event_platform"] ?? e.raw?.["crowdstrike.event_platform"] ?? "").toLowerCase();
+    return /^(win|windows)/.test(v) ? "windows" : /^(mac|macos|os ?x|darwin)$/.test(v) ? "mac" : /^(lin|linux|ubuntu|debian|rhel|centos)/.test(v) ? "linux" : undefined;
+  }));
+  const inventoryOs = osHost ? inventoryHostOs(osHost) : undefined;
+  const windowsOnlySource = hostRowsForOs.some(e => e.source === "sysmon" || e.source === "windows_security"
+    || Object.keys(e.raw ?? {}).some(k => k.startsWith("winlog."))
+    || [e.process?.path, e.file?.path].some(p => !!p && /^[a-z]:\\/i.test(p)));
+  const linuxOnlySource = events.some(e => e.source === "linux_audit" || e.source === "k8s_audit");
+  const shapeLinux = nixProcCount > winProcCount || procEvents.some(e => (e.process?.path ?? "").startsWith("/"));
+  const isLinux = platformOs ? platformOs !== "windows"
+    : inventoryOs ? inventoryOs !== "windows"
+    : linuxOnlySource ? true
+    : windowsOnlySource ? false
+    : shapeLinux;
   // A Mac is a unix tree too, but it is not "Linux": its paths and platform field say so,
   // and its orphans hang off launchd, not a fabricated bash.
-  const isMac = isLinux && (
-    procEvents.some(e => /^\/(Applications|Users|Library|System|private|Volumes)\//.test(e.process?.path ?? "") || /\.app\//.test(e.process?.path ?? ""))
+  const isMac = isLinux && (platformOs === "mac" || inventoryOs === "mac"
+    || procEvents.some(e => /^\/(Applications|Users|Library|System|private|Volumes)\//.test(e.process?.path ?? "") || /\.app\//.test(e.process?.path ?? ""))
     || events.some(e => /^(mac|macos|os ?x|darwin)$/i.test(String(e.raw?.["platform"] ?? e.raw?.["event_platform"] ?? e.raw?.["host.os.platform"] ?? e.raw?.["crowdstrike.event_platform"] ?? "")))
   );
 
@@ -666,6 +710,13 @@ export function buildInvestigationFromStory(
         : "benign";
     const ofn = pickRaw(e.raw, ["process.original_file_name", "pe.original_file_name", "OriginalFileName",
       "ProcessVersionInfoOriginalFileName", "crowdstrike.OriginalFilename"]);
+    // The kernel's System process (PID 4) runs from boot: a driver load is something it did, not its start.
+    if (p.pid === 4 && p.name === "System") {
+      procByPid.set(4, { pid: 4, ppid: 0, name: "System", cmdline: "System", user: SYSTEM_USER, path: "System", signed: true,
+        startedAt: "-", verdict, note: verdict === "benign" ? undefined : whyItStandsOut(p, { signed: true, malicious, userWritable: false, imagePath: "System" }), network: [], files: [] });
+      startMs.set(4, null);
+      return;
+    }
     procByPid.set(p.pid, {
       pid: p.pid,
       ppid: p.parent_pid ?? 0,
@@ -1041,12 +1092,21 @@ export function buildInvestigationFromStory(
   };
   const sorted = events.slice().sort((a, b) => tsMs(a.ts) - tsMs(b.ts));
   const orphans: TelemetryEvent[] = [];
+  // T3V-005: the destinations a process itself named (its DNS lookups and the addresses they
+  // returned, its own sensor connections), so a perimeter line with no PID is tied to the process
+  // the host's logs link it to, never to whichever process happens to be the payload.
+  const tiedTo = new Map<string, number>();
+  const tie = (k: string | undefined, pid: number) => { const v = k?.trim().toLowerCase(); if (v && v !== "-" && v !== "resolver" && !tiedTo.has(v)) tiedTo.set(v, pid); };
   for (const e of sorted) {
     const pid = namedPid(e);
     const owner = pid != null ? procByPid.get(pid) : undefined;
     const conn = netOf(e);
     if (!owner) { if (conn || e.file?.path) orphans.push(e); continue; }
     if (!aliveAt(owner.pid, tsMs(e.ts))) continue;   // impossible attribution — never show it
+    if (conn) {
+      tie(conn.domain, owner.pid); tie(conn.remote_ip, owner.pid);
+      for (const ip of String(e.dns?.response ?? pickRaw(e.raw, ["crowdstrike.IP4Records", "dns.resolved_ip", "QueryResults"]) ?? "").split(/[;,\s]+/)) tie(ip, owner.pid);
+    }
     if (conn && owner.network!.length < 8) {
       owner.network!.push(conn);
       ownedConns.add(connKey(conn.remote_ip, conn.remote_port, conn.domain));
@@ -1054,8 +1114,10 @@ export function buildInvestigationFromStory(
       if (conn.domain && conn.application !== "DNS") ownedTargets.add(conn.domain);
       if (conn.remote_ip !== "-" && conn.remote_ip !== "resolver") ownedTargets.add(conn.remote_ip);
     }
-    const fileEvent = /^file|registry_set$/.test(e.event_type ?? "") || /^(file|fs)_/.test(e.event_type ?? "")
-      || (!isDetectionEvent(e) && !/load/i.test(e.event_type ?? ""));
+    // T3V-006: a load is a load. An image load (Sysmon 7) or driver load (Sysmon 6) names a file
+    // the process mapped, never one it wrote; only a file-create row is a write.
+    const fileEvent = !isLoadRow(e) && (/^file|registry_set$/.test(e.event_type ?? "") || /^(file|fs)_/.test(e.event_type ?? "")
+      || (!isDetectionEvent(e) && !/load/i.test(e.event_type ?? "")));
     if (e.file?.path && owner.files!.length < 8 && fileEvent) {
       const action: EdrFileOp["action"] =
         e.event_type === "file_delete" ? "delete" : e.event_type === "file_rename" ? "rename"
@@ -1070,10 +1132,22 @@ export function buildInvestigationFromStory(
   // firewall saw after the beacon started); never a sibling that merely existed.
   const fallbackOwners = (payload ? [payload]
     : [...processes.filter(p => startMs.get(p.pid) != null && p.ppid !== 0), ...processes.filter(p => startMs.get(p.pid) != null)]);
+  // T3V-005: with a payload, a perimeter line with no PID goes to the process the logs tie its
+  // destination to (that process resolved or contacted it), else to the payload only when the line
+  // is itself part of the alert picture (an ATT&CK-mapped or medium+ row with a real remote address).
+  // Ordinary browsing (a low-severity proxy line with no address) stays unattributed: it never lands
+  // on the payload, in netscan or among the Static Lab's candidate IOCs.
+  const raised = (e: TelemetryEvent) => !!techniqueOf(e) || e.is_detection === true
+    || e.severity === "medium" || e.severity === "high" || e.severity === "critical";
+  const realRemote = (ip?: string) => !!ip && ip !== "-" && ip !== "resolver";
   for (const e of orphans) {
     const ms = tsMs(e.ts);
     const conn = netOf(e);
-    const owner = fallbackOwners.find(p => aliveAt(p.pid, ms) && startMs.get(p.pid) != null);
+    const tiedPid = conn ? (tiedTo.get((conn.domain ?? "").toLowerCase()) ?? tiedTo.get(conn.remote_ip.toLowerCase())) : undefined;
+    const tied = tiedPid != null ? procByPid.get(tiedPid) : undefined;
+    const owner = tied && aliveAt(tied.pid, ms) ? tied
+      : payload && conn && !(raised(e) && realRemote(conn.remote_ip)) ? undefined
+      : fallbackOwners.find(p => aliveAt(p.pid, ms) && startMs.get(p.pid) != null);
     if (!owner) continue;
     if (conn) {
       const dup = ownedConns.has(connKey(conn.remote_ip, conn.remote_port, conn.domain))
@@ -1086,11 +1160,144 @@ export function buildInvestigationFromStory(
         if (conn.remote_ip !== "-") ownedTargets.add(conn.remote_ip);
       }
     }
-    if (e.file?.path && owner.files!.length < 8 && ENDPOINT_SOURCES.has(e.source) && !/load/i.test(e.event_type ?? "")) {
+    if (e.file?.path && owner.files!.length < 8 && ENDPOINT_SOURCES.has(e.source) && !/load/i.test(e.event_type ?? "") && !isLoadRow(e)) {
       const action: EdrFileOp["action"] =
         e.event_type === "file_delete" ? "delete" : e.event_type === "file_rename" ? "rename"
         : e.event_type === "file_access" ? "read" : "write";
       owner.files!.push({ ts: hhmmss(e.ts), action, path: e.file.path });
+    }
+  }
+
+  // ── Loaded modules and registry writes, per process (T3V-004) ──
+  // The console's Modules and Registry tabs, the workbench's dlllist and the Static Lab read these:
+  // a DLL is the image-load row's (Sysmon 7 ImageLoaded / Signed / Signature, an EDR image-load
+  // record), a registry write is the registry row's (Sysmon 12/13/14, an EDR registry record, a
+  // `reg add` command line), on the process the row names, at the row's time. A case is built from
+  // the rows released so far, so nothing shows before it happened.
+  const onHostEarly = (e: TelemetryEvent) => !e.hostname || e.hostname === hostName;
+  const fileIsImageRow = (e: TelemetryEvent) => !!e.file && !!e.process?.name && fileIsImage(e.file, e.process.name);
+  const byNameAt = (name: string | undefined, ms: number): EdrProcess | undefined => {
+    if (!name) return undefined;
+    const n = baseName(name).toLowerCase();
+    return processes.filter(p => p.name.toLowerCase() === n && aliveAt(p.pid, ms))
+      .sort((a, b) => (startMs.get(b.pid) ?? 0) - (startMs.get(a.pid) ?? 0))[0];
+  };
+  const actorOf = (e: TelemetryEvent, nameKeys: string[]): EdrProcess | undefined => {
+    const ms = tsMs(e.ts);
+    const pid = e.process?.pid ?? pidFromRaw(e.raw) ?? Number(pickRaw(e.raw, ["winlog.event_data.ProcessId", "process.pid"]) ?? NaN);
+    const byPid = Number.isFinite(pid) ? procByPid.get(pid as number) : undefined;
+    if (byPid && aliveAt(byPid.pid, ms)) return byPid;
+    return byNameAt(e.process?.name ?? pickRaw(e.raw, nameKeys), ms);
+  };
+  const isImageLoad = (e: TelemetryEvent) => {
+    const id = String(e.raw?.["winlog.event_id"] ?? e.raw?.["event.code"] ?? "");
+    return (id === "7" && !!pickRaw(e.raw, ["winlog.event_data.ImageLoaded", "ImageLoaded"]))
+      || /^(image_load|module_load|library_load)$/.test(e.event_type ?? "")
+      || String(e.raw?.["ActionType"] ?? "") === "ImageLoaded"
+      || (String(e.raw?.["event.category"] ?? "") === "library" && !!(e.file?.path || pickRaw(e.raw, ["winlog.event_data.ImageLoaded"])));
+  };
+  for (const e of sorted) {
+    if (!isImageLoad(e)) continue;
+    const path = pickRaw(e.raw, ["winlog.event_data.ImageLoaded", "ImageLoaded", "dll.path"]) ?? e.file?.path;
+    const owner = path ? actorOf(e, ["winlog.event_data.Image", "Image", "InitiatingProcessFileName", "process.name"]) : undefined;
+    if (!path || !owner) continue;
+    const s = pickRaw(e.raw, ["winlog.event_data.Signed", "Signed"]);
+    const st = signState(e.raw, "file") ?? signState(e.raw, "dll");
+    const signed = s != null ? /^true$/i.test(s) : st ? st === "trusted" || st === "untrusted" : /^[a-z]:\\windows\\/i.test(path);
+    const sig = pickRaw(e.raw, ["winlog.event_data.Signature", "Signature", "file.code_signature.subject_name", "dll.code_signature.subject_name"]);
+    const mods = owner.modules ?? (owner.modules = []);
+    if (mods.some(m => m.path.toLowerCase() === path.toLowerCase())) continue;
+    mods.push({ path, signed, ...(signed && sig && sig !== "-" ? { signer: sig } : {}), loadedAt: hhmmss(e.ts),
+      ...(epochOf(e.ts) !== undefined ? { loadedMs: epochOf(e.ts) } : {}) });
+  }
+  const REG_WRITER_KEYS = ["winlog.event_data.Image", "Image", "InitiatingProcessFileName", "process.name", "crowdstrike.FileName"];
+  for (const e of sorted) {
+    const raw = e.raw ?? {};
+    const id = String(raw["winlog.event_id"] ?? "");
+    const isReg = (e.event_type ?? "").startsWith("registry") || ["12", "13", "14"].includes(id)
+      || pickRaw(raw, ["crowdstrike.event_simpleName"]) === "AsepValueUpdate";
+    const regAdd = (e.process?.cmdline ?? "").match(/\breg(?:\.exe)?\s+add\s+(?:"([^"]+)"|(\S+))/i);
+    if (!isReg && !regAdd) continue;
+    let path: string | undefined, details: string | undefined;
+    let action: NonNullable<EdrProcess["registry"]>[number]["action"] = "SetValue";
+    if (isReg) {
+      const target = pickRaw(raw, ["winlog.event_data.TargetObject", "TargetObject"]);
+      const key = e.registry?.path ?? pickRaw(raw, ["registry.path", "RegistryKey"]);
+      const name = e.registry?.key ?? pickRaw(raw, ["registry.value", "RegistryValueName"]);
+      path = target ?? (key ? (name && !key.toLowerCase().endsWith(`\\${name.toLowerCase()}`) ? `${key}\\${name}` : key) : undefined);
+      details = e.registry?.value ?? pickRaw(raw, ["winlog.event_data.Details", "Details", "registry.data.strings", "RegistryValueData"]);
+      const et = `${pickRaw(raw, ["winlog.event_data.EventType", "ActionType"]) ?? ""} ${e.event_type ?? ""}`;
+      action = /delete/i.test(et) ? "DeleteValue" : /createkey/i.test(et) ? "CreateKey" : "SetValue";
+    } else if (regAdd) {
+      const cl = e.process!.cmdline!;
+      const name = argOf(cl, "/v");
+      path = `${regAdd[1] ?? regAdd[2]}${name ? `\\${name}` : ""}`;
+      details = argOf(cl, "/d");
+    }
+    const owner = path ? actorOf(e, REG_WRITER_KEYS) : undefined;
+    if (!path || !owner) continue;
+    const ops = owner.registry ?? (owner.registry = []);
+    const ts = hhmmss(e.ts);
+    if (ops.some(o => o.path.toLowerCase() === path!.toLowerCase() && o.ts === ts && o.action === action)) continue;
+    ops.push({ ts, action, path, ...(details != null && action !== "DeleteValue" ? { details } : {}) });
+  }
+
+  // ── What the host's logs say about each file (T3V-002) ──
+  // The hash, size and signature of a file as its own rows record them: a file write (file.*), an
+  // image or driver load (ImageLoaded / Hashes / Signed / Signature), a process start (its image).
+  // The Static Lab reads these, so a collected sample carries the logged identity; it synthesizes
+  // only what no row carries. A copy with the same hash shares the signer and size the logs give it.
+  const fileFacts: Record<string, EdrFileFact> = {};
+  const fact = (path: string | undefined, f: Omit<EdrFileFact, "path">) => {
+    if (!path || !/[\\/]/.test(path) || /^\w+:\/\//.test(path)) return;
+    const k = path.toLowerCase();
+    const cur = fileFacts[k] ?? (fileFacts[k] = { path });
+    for (const [key, v] of Object.entries(f) as [keyof typeof f, unknown][]) {
+      if (v !== undefined && v !== "" && (cur as unknown as Record<string, unknown>)[key] === undefined) (cur as unknown as Record<string, unknown>)[key] = v;
+    }
+  };
+  const shaFrom = (v?: string) => v?.match(/SHA256=([a-f0-9]{64})/i)?.[1]?.toLowerCase() ?? (v && /^[a-f0-9]{64}$/i.test(v) ? v.toLowerCase() : undefined);
+  const signedOf = (st: ReturnType<typeof signState>) => st ? st === "trusted" || st === "untrusted" : undefined;
+  for (const e of sorted) {
+    if (!ENDPOINT_SOURCES.has(e.source) || !onHostEarly(e)) continue;
+    const raw = e.raw ?? {};
+    const loaded = pickRaw(raw, ["winlog.event_data.ImageLoaded", "ImageLoaded"]);
+    if (loaded) {
+      const s = pickRaw(raw, ["winlog.event_data.Signed", "Signed"]);
+      const signed = s != null ? /^true$/i.test(s) : undefined;
+      const sig = pickRaw(raw, ["winlog.event_data.Signature", "Signature"]);
+      fact(loaded, { sha256: shaFrom(pickRaw(raw, ["winlog.event_data.Hashes", "Hashes"])) ?? shaFrom(e.file?.sha256) ?? shaFrom(pickRaw(raw, ["file.hash.sha256"])),
+        signed, signer: signed && sig && sig !== "-" ? sig : undefined });
+    } else if (e.file?.path && !(e.process && fileIsImageRow(e))) {
+      const size = e.file.size ?? Number(pickRaw(raw, ["file.size", "FileSize", "crowdstrike.Size"]) ?? NaN);
+      const signed = signedOf(signState(raw, "file"));
+      fact(e.file.path, { sha256: shaFrom(e.file.sha256) ?? shaFrom(pickRaw(raw, ["file.hash.sha256"])),
+        size: Number.isFinite(size) && size > 0 ? size : undefined, signed,
+        signer: signed ? pickRaw(raw, ["file.code_signature.subject_name", "file.pe.company", "winlog.event_data.Company", "Company"]) : undefined });
+    }
+    const p = e.process;
+    if (p?.path && /[\\/]/.test(p.path)) {
+      const sign = signState(raw, "process");
+      const signed = signedOf(sign);
+      const sha = shaFrom(p.hash?.sha256) ?? shaFrom(pickRaw(raw, ["process.hash.sha256"]));
+      // A process row describes its own image; a detection row's file is the same image.
+      const size = e.file?.path?.toLowerCase() === p.path.toLowerCase() ? e.file.size : undefined;
+      fact(p.path, { sha256: sha, size, signed, signer: signed ? pickRaw(raw, ["process.code_signature.subject_name", "process.pe.company", "winlog.event_data.Company", "Company"]) : undefined });
+    }
+  }
+  for (const p of processes) {
+    if (!p.path || !/[\\/]/.test(p.path)) continue;
+    fact(p.path, { sha256: p.sha256, signed: p.signed });
+  }
+  // Same bytes, same identity: fill a copy's missing hash-bound facts from its twin.
+  const facts = Object.values(fileFacts);
+  for (const f of facts) {
+    if (!f.sha256) continue;
+    for (const t of facts) {
+      if (t === f || t.sha256 !== f.sha256) continue;
+      if (f.size === undefined && t.size !== undefined) f.size = t.size;
+      if (f.signed === undefined && t.signed !== undefined) f.signed = t.signed;
+      if (f.signer === undefined && t.signer !== undefined && (f.signed ?? t.signed)) f.signer = t.signer;
     }
   }
 
@@ -1145,6 +1352,7 @@ export function buildInvestigationFromStory(
     timeline,
     autoruns,
     persistence,
+    ...(Object.keys(fileFacts).length ? { fileFacts } : {}),
     ...(Object.keys(knownPids).length ? { knownPids } : {}),
     ...(edrAgent ? { edrAgent } : {}),
     ...(story.iocTruth ? { iocTruth: story.iocTruth } : {}),

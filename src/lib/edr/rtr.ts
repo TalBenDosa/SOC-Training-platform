@@ -144,13 +144,16 @@ export function runRtrCommand(raw: string, st: RtrState): RtrResult | null {
       const path = args.join(" ");
       if (!path) return { out: "usage: get <full path>" };
       // E-07: accept the image path the console itself shows, not only a logged file op.
+      // A loaded module or any file the host's rows name is on disk too (T3V-006: a load is not a write).
       const hit = inv.processes.some(p =>
         (p.path ?? "").toLowerCase() === path.toLowerCase() ||
-        (p.files ?? []).some(f => f.path.toLowerCase() === path.toLowerCase()));
+        (p.files ?? []).some(f => f.path.toLowerCase() === path.toLowerCase()) ||
+        (p.modules ?? []).some(m => m.path.toLowerCase() === path.toLowerCase()))
+        || !!inv.fileFacts?.[path.toLowerCase()];
       // R1: what the shell itself answers. A path that is not on the host fails the way the OS says
       // so; a found file is uploaded and listed with the archive password RTR / Live Response use.
       if (!hit) return { out: linux ? `get: ${path}: No such file or directory` : `Cannot find path '${path}' because it does not exist.` };
-      const sha = inv.processes.find(p => (p.path ?? "").toLowerCase() === path.toLowerCase())?.sha256;
+      const sha = inv.fileFacts?.[path.toLowerCase()]?.sha256 ?? inv.processes.find(p => (p.path ?? "").toLowerCase() === path.toLowerCase())?.sha256;
       return { out: [`Uploading "${path}" to the cloud ...`, `Upload complete.${sha ? ` SHA256: ${sha}` : ""}`, "Retrieve it from the Files tab (7z archive, password: infected)."].join("\n") };
     }
 
