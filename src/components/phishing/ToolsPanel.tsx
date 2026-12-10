@@ -3,7 +3,7 @@
  * The analyst's technical tools. Every tool lists everything in the case (never only the
  * suspicious items), so opening a tool is investigation, not a hint.
  */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase } from "@/lib/phishing/types";
@@ -129,10 +129,45 @@ export function ToolsPanel({ c }: { c: PhishCase }) {
   );
 }
 
-function HeadersTool({ raw, spots = [] }: { raw: string; spots?: { spot: string; header: string; match: string }[] }) {
+// X- headers an analyst reads in almost every investigation. The "hide" switch keeps these
+// in every case alike, so what stays visible never points at a case's answer.
+const KEY_X_HEADERS = new Set([
+  "x-mailer", "x-originating-ip", "x-originatororg",
+  "x-ms-exchange-organization-authas", "x-ms-exchange-organization-authsource",
+  "x-ms-exchange-atpmessageproperties", "x-forefront-antispam-report", "x-microsoft-antispam",
+]);
+
+/** Drops X- header fields (with their folded lines) except the key ones. Stops at the body. */
+function stripXHeaders(raw: string): { text: string; hidden: number } {
+  const out: string[] = [];
+  let skip = false, hidden = 0, body = false;
+  for (const line of raw.split("\n")) {
+    if (body) { out.push(line); continue; }
+    if (line === "") { body = true; skip = false; out.push(line); continue; }
+    if (/^[ \t]/.test(line)) { if (skip) hidden++; else out.push(line); continue; }
+    const name = line.match(/^([A-Za-z0-9-]+):/)?.[1]?.toLowerCase();
+    skip = !!name && name.startsWith("x-") && !KEY_X_HEADERS.has(name);
+    if (skip) hidden++; else out.push(line);
+  }
+  return { text: out.join("\n"), hidden };
+}
+
+const HIDE_X_KEY = "phish.hideXHeaders";
+
+function HeadersTool({ raw: full, spots = [] }: { raw: string; spots?: { spot: string; header: string; match: string }[] }) {
   // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
   // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
   // values that can be flagged are spots like any other (benign ones too).
+  // Tal, 2026-12-10: a switch hides the mail servers' own X- notes, remembered per browser.
+  const [hideX, setHideX] = useState(false);
+  useEffect(() => { try { setHideX(localStorage.getItem(HIDE_X_KEY) === "1"); } catch { /* storage blocked */ } }, []);
+  const toggleX = () => {
+    const next = !hideX;
+    setHideX(next);
+    try { localStorage.setItem(HIDE_X_KEY, next ? "1" : "0"); } catch { /* storage blocked */ }
+  };
+  const stripped = useMemo(() => stripXHeaders(full), [full]);
+  const raw = hideX ? stripped.text : full;
   const segs = useMemo(() => {
     const ranges: { from: number; to: number; spot: string; label: string }[] = [];
     for (const h of spots) {
@@ -158,7 +193,21 @@ function HeadersTool({ raw, spots = [] }: { raw: string; spots?: { spot: string;
     return out;
   }, [raw, spots]);
   const [wide, setWide] = useState(false);
-  const lines = raw.split("\n").length;
+  const lines = full.split("\n").length;
+  const xSwitch = stripped.hidden > 0 && (
+    <button type="button" role="switch" aria-checked={hideX} onClick={toggleX}
+      title="Hides the mail servers' own X- notes. X-Mailer, X-Originating-IP, AuthAs and the anti-spam reports stay."
+      className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-[11.5px] font-medium",
+        hideX ? "border-cyber-500/50 bg-cyber-500/10 text-cyber-200" : "border-border text-slate-200 hover:bg-white/5")}>
+      <span aria-hidden className={cn("relative h-3 w-5 rounded-full transition-colors", hideX ? "bg-cyber-400" : "bg-slate-600")}>
+        <span className={cn("absolute top-0.5 h-2 w-2 rounded-full bg-white transition-all", hideX ? "left-2.5" : "left-0.5")} />
+      </span>
+      Hide X- headers
+    </button>
+  );
+  const hiddenNote = hideX && (
+    <p className="text-[11px] leading-relaxed text-amber-300/90">{stripped.hidden} lines of X- headers are hidden. X-Mailer, X-Originating-IP, AuthAs and the anti-spam reports stay. Turn the switch off to read everything before you decide.</p>
+  );
   const pre = (big: boolean) => (
     <pre className={cn("overflow-auto rounded-lg border border-border bg-bg/60 p-3 font-mono leading-relaxed text-slate-200",
       big ? "max-h-[calc(100vh-11rem)] whitespace-pre text-[12px]" : "max-h-[560px] whitespace-pre-wrap break-all text-[11px]")}>{segs}</pre>
@@ -167,8 +216,12 @@ function HeadersTool({ raw, spots = [] }: { raw: string; spots?: { spot: string;
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[11.5px] leading-relaxed text-slate-400">The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line. The verification stamps are not part of this copy: read the identifiers, check them with DNS query, and click a value to flag it.</p>
-        <button type="button" onClick={() => setWide(true)} className="shrink-0 rounded-md border border-border px-2 py-1 text-[11.5px] font-medium text-slate-200 hover:bg-white/5">Full screen</button>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <button type="button" onClick={() => setWide(true)} className="rounded-md border border-border px-2 py-1 text-[11.5px] font-medium text-slate-200 hover:bg-white/5">Full screen</button>
+          {xSwitch}
+        </div>
       </div>
+      {hiddenNote}
       {pre(false)}
       {wide && (
         <div role="dialog" aria-modal="true" aria-label="Message source" className="fixed inset-0 z-40 flex items-center justify-center bg-black/70 p-6" onClick={() => setWide(false)}>
@@ -176,6 +229,7 @@ function HeadersTool({ raw, spots = [] }: { raw: string; spots?: { spot: string;
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-[14px] font-semibold text-white">Message source</h3>
               <span className="text-[11.5px] text-slate-400">Ctrl+F searches the source. Lines are not wrapped.</span>
+              {xSwitch}
               <button type="button" autoFocus onClick={() => setWide(false)} className="rounded-md border border-border px-2.5 py-1 text-[12px] text-slate-200 hover:bg-white/5">Close</button>
             </div>
             {pre(true)}
