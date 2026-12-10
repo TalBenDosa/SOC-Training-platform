@@ -11,11 +11,7 @@ const spoken = (t: { heading: string; content: string }) => `${t.heading}.\n\n${
  * never recorded to production storage, or were reworded in review. They play with the browser voice
  * until they are recorded; their unrecorded readings are left out of the coverage ratio below.
  */
-const NOT_YET_RECORDED = new Set([
-  "cold-bastion", "quiet-installer", "loud-neighbour", "second-svchost", "downloads-folder", "paste-trap",
-  "plugin-night", "directory-notes", "quiet-installer-returns", "plugin-night-day-after", "remittance-thread",
-  "statement-run", "edge-firewall-drill", "logon-trail-drill", "siem-queue-drill", "forge-run-keys", "forge-spray-morning",
-]);
+const NOT_YET_RECORDED = new Set<string>([]);
 
 describe("room narration (neural voice recordings)", () => {
   it("every recording belongs to an existing room reading and has a valid fingerprint", () => {
