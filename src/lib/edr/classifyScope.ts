@@ -36,7 +36,7 @@ const HOST_EVENT_TYPES: ReadonlySet<EventType> = new Set<EventType>([
   "process_create", "process_terminate", "process_access",
   "file_create", "file_access", "file_modify", "file_delete", "file_rename", "file_copy",
   "registry_set", "registry_delete", "registry_rename",
-  "scheduled_task", "service_install",
+  "scheduled_task", "service_install", "driver_load", "image_load",
   "av_detection", "av_quarantine", "av_blocked",
   "linux_execve", "linux_cron", "sudo_command",
 ]);

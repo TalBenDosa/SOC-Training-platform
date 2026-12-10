@@ -2411,7 +2411,7 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
   },
   {
     id: "gl_sysmon_004", ts: "2026-05-10T13:15:00.000Z",
-    source: "sysmon", event_type: "service_install", severity: "low",
+    source: "sysmon", event_type: "driver_load", severity: "low",
     vendor: "Microsoft Sysmon", hostname: "WH-TERM-012", src_ip: "10.50.10.12",
     description: "USBSTOR.SYS removable-media driver loaded on WH-TERM-012",
     raw: { "winlog.event_id": "6", "winlog.channel": "Microsoft-Windows-Sysmon/Operational", "winlog.provider_name": "Microsoft-Windows-Sysmon", "winlog.event_data.ImageLoaded": "C:\\Windows\\System32\\drivers\\USBSTOR.SYS", "winlog.event_data.Signed": "true", "winlog.event_data.Signature": "Microsoft Windows", "action_result": "allowed" }

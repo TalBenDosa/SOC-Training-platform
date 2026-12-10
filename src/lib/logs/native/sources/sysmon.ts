@@ -163,7 +163,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     process_create: "1", scheduled_task: "1", privilege_escalation: "1", service_install: "1",
     net_connection: "3", dns_query: "22", process_access: "10",
     file_create: "11", file_modify: "11", file_copy: "11", file_delete: "26",
-    registry_set: "13", registry_delete: "12",
+    registry_set: "13", registry_delete: "12", driver_load: "6", image_load: "7",
   };
   const id = authoredId ?? byType[ev.event_type];
   if (!id) return null;

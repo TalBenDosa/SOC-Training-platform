@@ -34,7 +34,7 @@ export const EVENT_TYPES: EventType[] = [
   "ids_signature", "ids_blocked",
   "waf_allow", "waf_block",
   "db_query", "db_auth", "db_schema_change",
-  "edr_alert", "scheduled_task", "service_install",
+  "edr_alert", "scheduled_task", "service_install", "driver_load", "image_load",
   "sharepoint_access", "sharepoint_download", "sharepoint_share",
   "teams_message", "teams_file_share",
   "threat_intel_match", "ioc_hit",

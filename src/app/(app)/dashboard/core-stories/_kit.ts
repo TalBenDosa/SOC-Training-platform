@@ -67,7 +67,7 @@ export function sysmonImageLoad(o: {
   const name = o.image.split("\\").pop() ?? o.image;
   return {
     ...base,
-    event_type: "process_create",
+    event_type: "image_load",
     process: { name, pid: o.pid, path: o.image, parent_name: o.parentName },
     raw: { ...base.raw, "winlog.event_id": "7", "event.code": "7", "event.category": "library", "event.action": "image-loaded", "winlog.event_data.Image": o.image },
   };

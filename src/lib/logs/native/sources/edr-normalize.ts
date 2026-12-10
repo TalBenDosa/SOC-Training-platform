@@ -140,7 +140,7 @@ function splitUser(raw?: string): { user?: string; domain?: string; email?: stri
 
 const UNSUPPORTED_SIMPLE = /^(RemovableMedia|DcUsb|AgentOffline|FileOpenInfo|DocumentScan|SensorHeartbeat)/i;
 /** Event types that describe a telemetry step, not a verdict. */
-const TELEMETRY_ET = /^(file_|process_create$|linux_execve$|net_connection$|dns_query$|registry_set$|scheduled_task$|service_install$|process_access$|privilege_escalation$)/;
+const TELEMETRY_ET = /^(file_|process_create$|linux_execve$|net_connection$|dns_query$|registry_set$|scheduled_task$|service_install$|driver_load$|image_load$|process_access$|privilege_escalation$)/;
 /**
  * Raw keys only an authored product verdict carries (a detection name, a disposition, a mitigation).
  * Deliberately NOT here: the keys a cross-vendor reshape stamps on every alert-grade row whatever it
@@ -191,7 +191,7 @@ function kindOf(ev: TelemetryEvent, r: Record<string, unknown>): { kind: EdrKind
   }
   if (et === "registry_set" || ev.registry?.path || r["registry.path"]) return { kind: "registry" };
   if (et === "auth_failure" || et === "auth_success" || /UserLogon/i.test(simple)) return { kind: "logon" };
-  if (et === "process_create" || et === "linux_execve" || et === "scheduled_task" || et === "service_install" ||
+  if (et === "process_create" || et === "linux_execve" || et === "scheduled_task" || et === "service_install" || et === "driver_load" || et === "image_load" ||
       et === "privilege_escalation" || et === "process_access" || /ProcessRollup|SyntheticProcess/i.test(simple) || ev.process?.name)
     return { kind: "process" };
   return { kind: "unsupported", reason: `event_type ${et} has no EDR native record` };

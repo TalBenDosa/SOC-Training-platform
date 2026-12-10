@@ -400,7 +400,7 @@ export interface SysmonDriverOpts extends Ctx {
   signed?: boolean;
   signature?: string;              // signer subject (e.g. the vendor)
   signatureStatus?: string;        // "Valid" | "Expired" | …
-  eventType?: EventType;           // default "service_install"
+  eventType?: EventType;           // default "driver_load" (Sysmon 6 is a driver load, not a service install)
   mitre?: string;
   tactic?: string;
   severity?: Severity;
@@ -412,7 +412,7 @@ export function sysmonDriver(o: SysmonDriverOpts): TelemetryEvent {
   const name = o.image.split(/[\\/]/).pop() ?? o.image;
   const sha256 = o.sha256 ?? makeSha256(`sysmondriver:${o.image}`);
   return {
-    id: o.id, ts: o.ts, source: "sysmon", vendor: VENDOR, event_type: o.eventType ?? "service_install",
+    id: o.id, ts: o.ts, source: "sysmon", vendor: VENDOR, event_type: o.eventType ?? "driver_load",
     severity: o.severity ?? "high", hostname: r.host, src_ip: r.srcIp, user_email: r.email,
     mitre_technique: o.mitre, mitre_tactic: o.tactic, is_detection: o.isDetection ?? false, incident_id: o.incidentId,
     file: { name, path: o.image, sha256 },

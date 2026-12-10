@@ -103,7 +103,7 @@ export function alertSeverity(technique: string | undefined, seed: string): Sev 
 // ── The EDR's own alert on an endpoint attack (dashboard ops 2026-12-01) ──────────────────────────────────
 
 /** Row kinds a real EDR (Falcon, Defender for Endpoint, SentinelOne, Sophos) alerts on at the first malicious step. */
-const ALERTABLE = /^(process_create|linux_execve|scheduled_task|service_install|registry_set)$/;
+const ALERTABLE = /^(process_create|linux_execve|scheduled_task|service_install|image_load|registry_set)$/;
 const HIGH = /^(medium|high|critical)$/;
 
 /** Is `e` an EDR's own alert row (an endpoint product's detection, not a raw log a SIEM rule fires on)? */

@@ -238,7 +238,7 @@ export function buildDestructiveWiperScenario(
     sysmonDriver({
       companyId: cx, id: "dw_02_driver_load", ts: T(4 * SEC), host: host.name, srcIp: host.ip, user: null,
       image: "C:\\Windows\\System32\\drivers\\epmntdrv.sys", sha256: driverHash, signed: true,
-      signature: "CHENGDU YIWO Tech Development Co., Ltd.", signatureStatus: "Valid", eventType: "service_install",
+      signature: "CHENGDU YIWO Tech Development Co., Ltd.", signatureStatus: "Valid", eventType: "driver_load",
       mitre: "T1543.003", tactic: "Privilege Escalation", severity: "high", incidentId: INCIDENT,
       description: "Sysmon Event 6 recorded the kernel driver epmntdrv.sys loading on VNT-WKS-27 seconds after cl64.exe started. The driver is validly signed by a third-party storage-tool vendor; it is loaded to reach the physical disk from kernel mode.",
     }),

@@ -398,6 +398,14 @@ export function describeEvent(event: TelemetryEvent, opts: DescribeOptions = {})
       return `Scheduled task ran${host}`;
     case "service_install":
       return `New service installed${host}`;
+    case "driver_load": {
+      const drv = String(event.raw?.["winlog.event_data.ImageLoaded"] ?? event.file?.path ?? "");
+      return `Driver ${drv ? baseName(drv) : "a driver"} loaded${host}`;
+    }
+    case "image_load": {
+      const dll = String(event.raw?.["winlog.event_data.ImageLoaded"] ?? event.file?.path ?? "");
+      return `${p?.name ?? "A process"} loaded ${dll ? baseName(dll) : "a module"}${host}`;
+    }
     case "registry_set":
     case "registry_delete":
       if (regKey) {
