@@ -229,6 +229,35 @@ describe("T3V-031 / T3V-032: synthesized parents", () => {
   });
 });
 
+describe("T3V-034: one explorer.exe per host and user", () => {
+  const combos = [["core-byovd-edr-killer", "medcore", "crowdstrike"], ["core-byovd-edr-killer", "nexacorp", "mde"], ["core-dll-sideload", "globallogis", "crowdstrike"], ["net-c2-tunnel-connector-rdp-loopback", "medcore", "crowdstrike"]] as const;
+  it("every row of a shift names one Explorer pid per host and user, as process or parent", () => {
+    for (const [s, c, e] of combos) {
+      const d = deal(s, c, e);
+      const seen = new Map<string, Set<number>>();
+      for (const { ev } of d.feed) {
+        const p = ev.process;
+        const u = (p?.user ?? "").split(BS).pop() || (ev.user_email ?? "").split("@")[0];
+        if (!p || !ev.hostname || !u) continue;
+        const k = `${String(ev.hostname).split(".")[0].toLowerCase()}|${u.toLowerCase()}`;
+        const add = (pid?: number) => { if (pid !== undefined) (seen.get(k) ?? seen.set(k, new Set()).get(k)!).add(pid); };
+        if (p.name?.toLowerCase() === "explorer.exe") add(p.pid);
+        if (p.parent_name?.toLowerCase() === "explorer.exe") add(p.parent_pid);
+      }
+      expect([...seen].filter(([, v]) => v.size > 1).map(([k, v]) => `${s} ${c} ${k}: ${[...v].join(",")}`)).toEqual([]);
+    }
+  });
+  it("the memory image of WS-MED-067 (WINWORD and SecuraPACS from company noise) lists one explorer.exe", () => {
+    const d = deal("core-byovd-edr-killer", "medcore", "crowdstrike");
+    const ps = table(d.view("WS-MED-067", "memory", d.lastOn("WS-MED-067") + 15 * 60_000), "windows.pslist")!;
+    const ex = ps.rows.filter(r => String(r[2]).toLowerCase() === "explorer.exe");
+    expect(ex.length).toBe(1);
+    const kids = ps.rows.filter(r => ["winword.exe", "securapacs.exe"].includes(String(r[2]).toLowerCase()));
+    expect(kids.length).toBeGreaterThan(0);
+    expect(kids.every(r => r[1] === ex[0][0])).toBe(true);
+  });
+});
+
 describe("T3V-033: a story the company cannot run is refused, not dealt empty", () => {
   it("net-c2-tunnel-connector-rdp-loopback runs on NexaCorp and MedCore only", () => {
     expect(resolveTeamStory("globallogis", "hard", "net-c2-tunnel-connector-rdp-loopback")).toBeNull();

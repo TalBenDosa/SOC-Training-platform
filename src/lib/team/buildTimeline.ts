@@ -41,6 +41,7 @@ import { webNoise } from "./webNoise";
 import { NoiseDeck } from "@/app/(app)/dashboard/noiseDeck";
 import { applyStack, authoredOf, fitsStack, stackFor, storyFitsOrg, storyFitsStack, storyHonoursLocks, withCanonicalPids } from "@/lib/logs/native";
 import { categoryOf, PRODUCT_LABEL, productSourceFor, type Stack } from "@/lib/logs/native/stack";
+import { syncRawPids, threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 import { isXdrStack, NOT_SENTINEL } from "./investigationConsole";
 import { storyThemes, type StoryCategory } from "./storyCategory";
 
@@ -1493,6 +1494,8 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
       },
     };
   });
+  // T3V-034: one Explorer per logon session on a host, whichever pool a row came from.
+  oneExplorerPerSession(feed);
 
   // Answer key OFF the wire (audit S4/A1): the promoted payload every player
   // receives is the PUBLIC body only; ground truth goes to the staff-only
@@ -1555,6 +1558,68 @@ function strip(obj: Record<string, unknown>): Record<string, unknown> {
 
 /** ATT&CK metadata a reshape leaves in a raw block: on a row no product tags, it is the technique by another name. */
 const RAW_TECHNIQUE_KEYS = ["threat.technique.id", "threat.technique.subtechnique.id", "mde.AlertTitle"];
+
+/**
+ * T3V-034: one explorer.exe per host + user in a session. The process identity keys Explorer by
+ * host + user + AUTHORED day, and the company's noise pools were written on different days, so two
+ * noise rows of one user (WINWORD and a PACS viewer) named two Explorers with two pids on one host:
+ * pslist showed two explorer.exe for one logon. A shift is one logon: every row that names that
+ * user's Explorer on that host, as the process or as its parent, prints one pid. The incident's own
+ * Explorer wins (the pid the attack's rows show), else the first one the shift shows. Only the pid
+ * moves: the row's content stays, its raw record and its text follow it (syncRawPids, the PID in text).
+ */
+function oneExplorerPerSession(feed: TimelineEntry[]): void {
+  const isExplorer = (n?: string) => (n ?? "").toLowerCase() === "explorer.exe";
+  const userOf = (ev: TelemetryEvent) => {
+    const u = (ev.process?.user ?? "").split(/[\\/]/).pop() || (ev.user_email ?? "").split("@")[0];
+    return u ? u.toLowerCase() : undefined;
+  };
+  const keyOf = (ev: TelemetryEvent) => {
+    const u = userOf(ev);
+    return ev.hostname && u && !/^(system|local service|network service)$/.test(u) ? `${ev.hostname.split(".")[0].toLowerCase()}|${u}` : undefined;
+  };
+  type Ref = { pid: number; story: boolean; due: number };
+  const canon = new Map<string, Ref>();
+  const offer = (k: string, pid: number | undefined, story: boolean, due: number) => {
+    if (pid === undefined || !Number.isFinite(pid)) return;
+    const cur = canon.get(k);
+    if (!cur || (story && !cur.story) || (story === cur.story && due < cur.due)) canon.set(k, { pid, story, due });
+  };
+  for (const e of feed) {
+    if (e.channel === "inject") continue;
+    const ev = e.body as unknown as TelemetryEvent & { feed_origin?: string };
+    const p = ev.process;
+    const k = p && keyOf(ev);
+    if (!p || !k) continue;
+    const story = ev.feed_origin === "story" || ev.feed_origin === "pool_attack";
+    if (isExplorer(p.name)) offer(k, p.pid, story, e.due_offset_ms);
+    if (isExplorer(p.parent_name)) offer(k, p.parent_pid, story, e.due_offset_ms);
+  }
+  const swapText = (d: string | undefined, from?: number, to?: number) =>
+    d && from !== undefined && to !== undefined && from !== to
+      ? d.replace(new RegExp(`(\\bPID[ :=#]*|\\bpid[ :=#]*|ProcessId[ :=]*)${from}\\b`, "g"), `$1${to}`) : d;
+  for (const e of feed) {
+    if (e.channel === "inject") continue;
+    const ev = e.body as unknown as TelemetryEvent;
+    const p = ev.process;
+    const k = p && keyOf(ev);
+    const c = k ? canon.get(k)?.pid : undefined;
+    if (!p || c === undefined) continue;
+    const pidTo = isExplorer(p.name) && p.pid !== c ? c : undefined;
+    const parTo = isExplorer(p.parent_name) && p.parent_pid !== c ? c : undefined;
+    if (pidTo === undefined && parTo === undefined) continue;
+    const thread = threadOf(ev);
+    let next = withThread(ev, { ...thread,
+      ...(pidTo !== undefined ? { proc: { ...thread?.proc, shownPid: pidTo } } : {}),
+      ...(parTo !== undefined ? { parent: { ...thread?.parent, shownPid: parTo } } : {}) });
+    next = syncRawPids({
+      ...next,
+      description: swapText(swapText(ev.description, pidTo !== undefined ? p.pid : undefined, pidTo), parTo !== undefined ? p.parent_pid : undefined, parTo),
+      process: { ...p, ...(pidTo !== undefined ? { pid: pidTo } : {}), ...(parTo !== undefined ? { parent_pid: parTo } : {}) },
+    }, { pid: pidTo !== undefined ? p.pid : undefined, parentPid: parTo !== undefined ? p.parent_pid : undefined }, { pid: pidTo, parentPid: parTo });
+    e.body = next as unknown as TimelineEntry["body"];
+  }
+}
 
 /**
  * The client renders a row's native record from this public body (no incident id, re-timed), so the
