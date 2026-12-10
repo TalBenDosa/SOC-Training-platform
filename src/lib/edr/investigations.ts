@@ -90,6 +90,17 @@ export interface EdrProcess {
   startedAt: string;      // HH:MM:SS on the feed's clock ("-" = started before the telemetry window)
   /** The instant behind `startedAt` (epoch ms), when the case was built from timed telemetry. */
   startedMs?: number;
+  /** T3V-024: the instant a process-creation row (Sysmon 1, 4688, an EDR process start) records for
+   *  this process. Absent when the host's logs never show the start (explorer started at logon, a
+   *  parent known only from its child): `startedAt` is then only when the logs first saw it. */
+  createdMs?: number;
+  /** When a process has no creation row: the instant its first row was seen. `startedAt` /
+   *  `startedMs` then hold the start before the telemetry window that the memory image prints. */
+  firstSeenMs?: number;
+  /** firstSeenMs on the console clock. */
+  firstSeenAt?: string;
+  /** The Terminal Services session, when it is not implied by the account (the second csrss.exe). */
+  session?: number;
   verdict: Verdict;       // ground truth (drives grading; not all shown as labels)
   /** Why it's suspicious/malicious — revealed in the debrief, not up front. */
   note?: string;
@@ -154,6 +165,9 @@ export interface EdrInvestigation {
   edrAgent?: { name: string; path: string; service: string; display: string; /** T3V-018: the sensor stopped (killed or blinded) at this instant. */ stoppedMs?: number };
   /** Sysmon is installed on the host (its rows are in the case): Sysmon64 service and SysmonDrv driver. */
   sysmon?: boolean;
+  /** The newest instant the case's rows reach (epoch ms): the host's "now" for views that depend on
+   *  the clock, such as a scheduled task's next run (T3V-027). */
+  observedUntilMs?: number;
   /** Scenario IOC truth table (see iocIntel.ts) — makes "Look up hash" agree with the
    *  threat-intel drawer on the same case. */
   iocTruth?: IocTruth | null;

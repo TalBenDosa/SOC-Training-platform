@@ -30,6 +30,10 @@ export interface SampleRef {
   /** Export names rundll32/regsvr32 reveal from the command line (Start, DllRegisterServer…). */
   exports: string[];
   originalFileName?: string;
+  /** A 32-bit (PE32) image: only a file of the SysWOW64 tree or one a 32-bit (WOW64) process
+   *  loaded. Every other image on these 64-bit hosts is PE32+, so a DLL always matches the
+   *  bitness of the process that loaded it (a 64-bit process cannot map a PE32 DLL). */
+  x86?: boolean;
   /** Network indicators this file was observed using (the real C2 among the strings). */
   net: { ts?: string; domain?: string; ip?: string; port?: number; application?: string }[];
   /** Files it touched — a browser credential store read is a strong capability tell. */
@@ -124,8 +128,10 @@ export function sampleFromPath(inv: EdrInvestigation, rawPath: string): SampleRe
   const dl = Math.max(0, ...(writer?.network ?? []).map(c => c.bytes ?? 0));
   const sizeBytes = facts?.size ?? (dl > 4096 ? dl : 24_576 + (fnv("sz|" + sha256) % 900) * 1024);
 
+  const wow = (q?: string) => /\\syswow64\\/i.test(q ?? "");
+  const x86 = wow(path) || inv.processes.some(p => wow(p.path) && (p.modules ?? []).some(m => m.path.toLowerCase() === lc));
   return {
-    name, path, sha256, signed, signer,
+    name, path, sha256, signed, signer, x86,
     sizeBytes, isPe, isDll, exports: [...new Set(exports)], originalFileName: imageProc?.originalFileName ?? twin?.originalFileName,
     net, touched, wroteRunKey,
   };
@@ -136,7 +142,7 @@ const n = (x: number) => x.toLocaleString("en-US");
 /** 1. PE triage (pestudio / Detect It Easy / Defender `fileinfo` style). */
 export function peInfo(s: SampleRef): string {
   if (!s.isPe) return `${s.name} is not a PE file. Static PE triage expects a PE (.exe/.dll). SHA-256: ${s.sha256}`;
-  const arch = fnv("arch" + s.sha256) % 5 === 0 ? "PE32 (x86)" : "PE32+ (x64)";
+  const arch = s.x86 ? "PE32 (x86)" : "PE32+ (x64)";
   const y = 2025 + (fnv("yr" + s.sha256) % 2), mo = 1 + fnv("mo" + s.sha256) % 12, d = 1 + fnv("dy" + s.sha256) % 27;
   const compiled = `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")} ${String(fnv("h" + s.sha256) % 24).padStart(2, "0")}:${String(fnv("mi" + s.sha256) % 60).padStart(2, "0")} UTC`;
   // Entropy: normal here (not packed). A packed sample in a harder case would read >7.2.

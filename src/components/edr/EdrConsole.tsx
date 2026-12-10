@@ -635,7 +635,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                       <Field label="Original name"><code className="break-all text-slate-300">{sel.originalFileName}</code> <span className="text-[10px] text-slate-500">(PE OriginalFileName)</span></Field>
                     )}
                     <Field label="User"><span className="font-mono text-slate-300">{sel.user}</span></Field>
-                    <Field label="Started"><span className="font-mono text-slate-300">{sel.startedAt}</span></Field>
+                    <Field label="Started"><span className="font-mono text-slate-300">{sel.startedAt}</span>{sel.startedAt === "-" && sel.firstSeenAt && <span className="ml-2 text-[10px] text-slate-500">(started before the telemetry window; first seen {sel.firstSeenAt})</span>}</Field>
                     <Field label="Signed"><span className={sel.signed ? "text-neon-green" : "text-severity-high"}>{sel.signed ? "Yes" : "No, not signed"}</span></Field>
                     {sel.sha256 && (
                       <div className="pt-1">
@@ -743,7 +743,7 @@ function CaseConsole({ inv: caseInv, onBack, embedded = false, teamIsolation = n
                 {tab === "modules" && (
                   <div className="px-4 py-3 text-[12px]">
                     <div className="space-y-0.5 font-mono text-[11px]">
-                      {processModules(sel, { host: inv.host.name, fileFacts: inv.fileFacts, linux: isLinuxHost(inv.host) }).map((m, i) => {
+                      {processModules(sel, { host: inv.host.name, fileFacts: inv.fileFacts, linux: isLinuxHost(inv.host), sizeOf: path => sampleFromPath(inv, path)?.sizeBytes }).map((m, i) => {
                         const suspicious = !m.signed && /\\AppData\\|\\Temp\\|\\ProgramData\\/i.test(m.path);
                         return (
                           <div key={i} className={`flex items-start gap-2 rounded px-1 py-0.5 ${suspicious ? "bg-severity-high/10" : ""}`}>

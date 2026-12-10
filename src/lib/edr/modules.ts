@@ -110,6 +110,9 @@ export interface ModuleContext {
   fileFacts?: Record<string, EdrFileFact>;
   /** A Linux host: ELF processes have no PE modules to list (T3V-010). */
   linux?: boolean;
+  /** T3V-028: the size the Static Lab gives a collected file (its logged size, else the lab's own
+   *  stable value), so a module's SizeOfImage and the sample on disk tell one story. */
+  sizeOf?: (path: string) => number | undefined;
 }
 export type ModuleRow = EdrModule & { _base: string; _size: string; _loadCount: number; _image?: boolean };
 
@@ -125,18 +128,20 @@ export function processModules(p: EdrProcess, ctx: ModuleContext = {}): ModuleRo
   const ownPaths = new Set(own.map(m => m.path.toLowerCase()));
   const base = baselineModules(p).filter(m => !ownPaths.has(m.path.toLowerCase()));
   const fact = (path: string) => ctx.fileFacts?.[path.toLowerCase()];
+  // A third-party file's size: the logs', else the lab's; inbox Windows DLLs keep their known images.
+  const fileSize = (path: string) => fact(path)?.size ?? (/^[a-z]:\\windows\\/i.test(path) ? undefined : ctx.sizeOf?.(path));
   // A signed module always shows a publisher: the logged one, the well-known one of its install
   // folder, else sigcheck's "n/a" (never an empty name, never a guessed Microsoft).
   const pub = (m: EdrModule) => m.signed && !m.signer ? { ...m, signer: fact(m.path)?.signer ?? knownPublisher(m.path) ?? UNKNOWN_PUBLISHER } : m;
   const rows: ModuleRow[] = [];
   const hasImage = /[\\/]/.test(p.path ?? "") && /\.(exe|com|scr)$/i.test(p.path);
   if (hasImage) {
-    rows.push({ ...pub({ path: p.path, signed: p.signed, loadedAt: "-" }), _base: exeBase(host, p.path), _size: imageSize(p.path, fact(p.path)?.size), _loadCount: -1, _image: true });
+    rows.push({ ...pub({ path: p.path, signed: p.signed, loadedAt: "-" }), _base: exeBase(host, p.path), _size: imageSize(p.path, fileSize(p.path)), _loadCount: -1, _image: true });
   }
   // Statically linked DLLs read LoadCount -1 (0xffff cast to short, as Volatility prints
   // ObsoleteLoadCount); a DLL loaded at run time (a logged image load) a small positive count.
-  for (const m of base) rows.push({ ...pub(m), _base: dllBase(host, m.path), _size: imageSize(m.path), _loadCount: -1 });
-  for (const m of own) rows.push({ ...pub(m), _base: dllBase(host, m.path), _size: imageSize(m.path, fact(m.path)?.size), _loadCount: 1 });
+  for (const m of base) rows.push({ ...pub(m), _base: dllBase(host, m.path), _size: imageSize(m.path, fileSize(m.path)), _loadCount: -1 });
+  for (const m of own) rows.push({ ...pub(m), _base: dllBase(host, m.path), _size: imageSize(m.path, fileSize(m.path)), _loadCount: 1 });
   return rows;
 }
 

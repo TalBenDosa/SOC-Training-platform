@@ -24,6 +24,7 @@ import type { IocTruth } from "./iocIntel";
 import { ecsTechniqueId, signState } from "@/lib/logs/ecsFields";
 import { accessMask } from "@/lib/logs/native/sources/edr-normalize";
 import type { EdrInvestigation, EdrProcess, EdrDetection, EdrFileFact, EdrFileOp, EdrTimelineEvent, Verdict } from "./investigations";
+import { isProcessStartRow } from "./processStart";
 
 /** RFC 1918 / link-local / ULA: an address a host's own NIC holds. */
 const PRIVATE_IP = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|f[cd][0-9a-f]{2}:)/i;
@@ -163,6 +164,7 @@ const CANONICAL_IMAGE_PATHS: Record<string, string> = {
   "chrome.exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "msedge.exe": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
   "firefox.exe": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+  "notepad++.exe": "C:\\Program Files\\Notepad++\\notepad++.exe",
   // macOS / Linux system binaries (RocketStack and other *nix estates)
   "finder": "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder",
   "launchd": "/sbin/launchd",
@@ -367,8 +369,8 @@ const SYSTEM_USER = "NT AUTHORITY\\SYSTEM";
 // Processes that legitimately sit at (or near) the top of a tree — never re-parented.
 const WIN_ROOTS = new Set(["system", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe",
   "lsass.exe", "explorer.exe", "userinit.exe"]);
-const UNIX_ROOTS = new Set(["systemd", "init", "launchd", "sshd", "bash", "sh", "zsh", "dash", "dockerd",
-  "containerd", "cron", "crond", "kubelet", "containerd-shim"]);
+// On Linux / macOS only init (systemd, launchd) is a root: every other process, a daemon or a shell
+// whose parent the logs never show, hangs off it (T3V-031).
 
 const HIGH = (e: TelemetryEvent) => e.severity === "high" || e.severity === "critical";
 
@@ -812,11 +814,18 @@ export function buildInvestigationFromStory(
       // started before the telemetry window, so its start time is unknown ("-").
       const parentName = p.parent_name ?? "process";
       const ln = parentName.toLowerCase();
-      const parentPath = imagePathOf({ pid: p.parent_pid, name: parentName, cmdline: parentName }, { malicious: false });
+      // T3V-032: the parent's image path as the row logs it (Sysmon / 4688 ParentImage, an EDR
+      // parent path), else its well-known install path; its user is the row's (the user's own app
+      // started the child), never "unknown".
+      const loggedParent = pickRaw(e.raw, ["winlog.event_data.ParentImage", "ParentImage", "process.parent.executable"]);
+      const parentPath = loggedParent && /[\\/]/.test(loggedParent) && baseName(loggedParent).toLowerCase() === ln
+        ? loggedParent
+        : imagePathOf({ pid: p.parent_pid, name: parentName, cmdline: parentName }, { malicious: false });
+      const loggedCmd = pickRaw(e.raw, ["winlog.event_data.ParentCommandLine", "ParentCommandLine", "process.parent.command_line"]);
       procByPid.set(p.parent_pid, {
         pid: p.parent_pid, ppid: 0, name: parentName,
-        cmdline: p.parent_name ? parentPath : "-",
-        user: SERVICE_BINARIES.has(ln) || ln === "services.exe" ? SYSTEM_USER : normUser(p.user),
+        cmdline: loggedCmd ?? (p.parent_name ? (/\s/.test(parentPath) ? `"${parentPath}"` : parentPath) : "-"),
+        user: SERVICE_BINARIES.has(ln) || ln === "services.exe" ? SYSTEM_USER : normUser(p.user ?? e.user_email ?? e.user?.email),
         path: parentPath, signed: true, startedAt: "-", verdict: "benign",
         network: [], files: [],
       });
@@ -849,15 +858,17 @@ export function buildInvestigationFromStory(
     const existing = findByName(name);
     if (existing) return existing;
     const ln = name.toLowerCase();
-    let pid = (!isLinux ? baselinePid(hostName, ln, knownPids) : undefined) ?? ancestorPid(hostName, ln, usedPids);
+    // T3V-031: init is PID 1 on Linux (systemd) and on macOS (launchd).
+    const init = isLinux && (ln === "systemd" || ln === "launchd") && !usedPids.has(1);
+    let pid = init ? 1 : (!isLinux ? baselinePid(hostName, ln, knownPids) : undefined) ?? ancestorPid(hostName, ln, usedPids);
     while (usedPids.has(pid)) pid += 4;
     usedPids.add(pid);
     const sessionZero = /^(services|wininit|smss|csrss|lsass|winlogon|svchost)\.exe$/.test(ln) || SERVICE_BINARIES.has(ln);
     const proc: EdrProcess = {
       pid, ppid: ln === "services.exe" ? (baselinePid(hostName, "wininit.exe") ?? 0) : 0, name,
-      cmdline: imagePathOf({ pid, name, cmdline: name }, { malicious: false }),
+      cmdline: init && ln === "systemd" ? "/sbin/init" : imagePathOf({ pid, name, cmdline: name }, { malicious: false }),
       user: isLinux ? "root" : sessionZero ? SYSTEM_USER : hostUser,
-      path: imagePathOf({ pid, name, cmdline: name }, { malicious: false }),
+      path: init && ln === "systemd" ? "/sbin/init" : imagePathOf({ pid, name, cmdline: name }, { malicious: false }),
       signed: true, startedAt: "-", verdict: "benign", network: [], files: [],
     };
     procByPid.set(pid, proc);
@@ -874,14 +885,15 @@ export function buildInvestigationFromStory(
     for (const p of [...procByPid.values()]) {
       if (p.ppid !== 0 && procByPid.has(p.ppid)) continue;          // already connected
       const n = p.name.toLowerCase();
-      if (isLinux ? UNIX_ROOTS.has(n) && !chainParent.has(n) : WIN_ROOTS.has(n)) continue;
+      if (isLinux ? (n === "systemd" || n === "launchd" || n === "init") && !chainParent.has(n) : WIN_ROOTS.has(n)) continue;
       let parentName = chainParent.get(n);
       if (!parentName && !isLinux) {
         if (SERVICE_BINARIES.has(n) || SYSTEM_PRINCIPAL.test(p.user)) parentName = "services.exe";
         else if (realExplorer && realExplorer.pid !== p.pid) parentName = "explorer.exe";
       }
-      // R-13: a Linux/container orphan hangs off its shell, never a Windows explorer.
-      if (!parentName && isLinux) parentName = isMac ? "launchd" : "bash";
+      // R-13 / T3V-031: a Linux orphan hangs off init (systemd, PID 1; launchd on a Mac), the
+      // process that adopts every orphan and starts every service; never a fabricated shell.
+      if (!parentName && isLinux) parentName = isMac ? "launchd" : "systemd";
       if (!parentName || parentName.toLowerCase() === n) continue;
       const parent = ensureAncestor(parentName);
       if (parent.pid === p.pid || isAncestorOf(parent, p)) continue;  // no cycles
@@ -915,6 +927,16 @@ export function buildInvestigationFromStory(
         p.ppid = dead;
       }
     }
+  }
+  // T3V-024: when each process was created, from its own process-creation rows only (Sysmon 1, 4688,
+  // an EDR process start; never an image or driver load). A process first seen through a file write,
+  // a connection or an alert started before that row, at a time the logs do not give.
+  for (const e of procEvents) {
+    const p = e.process!;
+    const proc = procByPid.get(p.pid);
+    if (!proc || proc.name !== p.name || isLoadRow(e) || !isProcessStartRow(e)) continue;
+    const at = epochOf(e.ts);
+    if (at !== undefined && (proc.createdMs === undefined || at < proc.createdMs)) proc.createdMs = at;
   }
   // A service-launched stub runs as SYSTEM (PsExec's service does), whatever user
   // its child later impersonates.
@@ -1409,6 +1431,19 @@ export function buildInvestigationFromStory(
       text: describeEvent(e),
     }));
 
+  const observedUntil = Math.max(0, ...events.map(e => tsMs(e.ts)));
+  // T3V-024: a process the logs never show starting (explorer at logon, a background app, a
+  // process first named by its connection or a file it wrote) started before the telemetry window:
+  // the console shows its start as unknown ("-", like any ancestor known only from its child) and
+  // keeps the first row that named it as firstSeenMs; the memory image prints a start before that
+  // (processStartTimes). Decided after the payload, so which process is flagged does not move.
+  for (const p of processes) {
+    if (p.createdMs !== undefined || (p.pid === 4 && p.name === "System") || p.startedMs === undefined) continue;
+    p.firstSeenMs = p.startedMs;
+    p.firstSeenAt = p.startedAt;
+    delete p.startedMs;
+    p.startedAt = "-";
+  }
   // ── Host header ── (isLinux computed once, above, so the OS label matches the tree)
   const host = {
     name: hostName,
@@ -1441,6 +1476,7 @@ export function buildInvestigationFromStory(
     ...(Object.keys(knownPids).length ? { knownPids } : {}),
     ...(edrAgent ? { edrAgent } : {}),
     ...(sysmon ? { sysmon } : {}),
+    ...(observedUntil > 0 ? { observedUntilMs: observedUntil } : {}),
     ...(story.iocTruth ? { iocTruth: story.iocTruth } : {}),
     answer: { pid: payload?.pid ?? -1, explanation },
   };

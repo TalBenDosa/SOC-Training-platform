@@ -57,8 +57,8 @@ function runKeys(inv: EdrInvestigation): RunKeyEntry[] {
   return out;
 }
 
-function tasks(inv: EdrInvestigation): TaskEntry[] {
-  const out = baselineTasks(inv.host);
+function tasks(inv: EdrInvestigation, asOfMs?: number): TaskEntry[] {
+  const out = baselineTasks(inv.host, asOfMs ?? inv.observedUntilMs ?? Date.now());
   for (const t of inv.persistence?.tasks ?? []) out.push({ name: t.name, next: "At log on", status: "Ready", action: t.action, author: t.author, malicious: true });
   return out;
 }
@@ -109,7 +109,7 @@ export function serviceTypeOf(s: Pick<ServiceEntry, "kind" | "binPath">): { code
 }
 
 /** The host's autostart entries (case + normal background), for the forensic workbench's triage views. */
-export const hostAutostarts = (inv: EdrInvestigation) => ({ runKeys: runKeys(inv), tasks: tasks(inv), services: services(inv), wmi: wmi(inv) });
+export const hostAutostarts = (inv: EdrInvestigation, asOfMs?: number) => ({ runKeys: runKeys(inv), tasks: tasks(inv, asOfMs), services: services(inv), wmi: wmi(inv) });
 
 function listening(inv: EdrInvestigation, procs: EdrProcess[]): string[] {
   const find = (pred: (p: EdrProcess) => boolean) => procs.find(pred);
@@ -221,7 +221,7 @@ export function runRtrCommand(raw: string, st: RtrState): RtrResult | null {
       if (verbose) {
         return { out: list.map(t => [
           `TaskName:        ${t.name}`, `Next Run Time:   ${t.next}`, `Status:          ${t.status}`,
-          `Author:          ${t.author ?? "Microsoft Corporation"}`, `Task To Run:     ${t.action ?? "COM handler"}`,
+          `Author:          ${t.author ?? "Microsoft Corporation"}`, `Task To Run:     ${t.action ?? "N/A"}`,
         ].join("\n")).join("\n\n") };
       }
       const w = Math.max(40, ...list.map(t => t.name.length)) + 2;

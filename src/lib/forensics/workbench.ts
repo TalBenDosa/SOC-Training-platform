@@ -26,6 +26,7 @@ import { hostProcesses, hostAutostarts, asepCategory, serviceTypeOf } from "@/li
 import { imageSize, processModules } from "@/lib/edr/modules";
 import { connTransport, hostListeners, hostSockets, isDnsLookup, socketLocalPort } from "@/lib/edr/netstat";
 import { isLinuxHost } from "@/lib/edr/hostBaseline";
+import { sampleFromPath } from "@/lib/edr/staticLab";
 import { hostKey } from "@/lib/team/format";
 import { describeEvent as describeRow } from "@/lib/sim/describeEvent";
 
@@ -108,24 +109,51 @@ function clockToMs(clock: string | undefined, ms: number | undefined, snapshotMs
 const isServer = (host: string) => /(^|[-_])(srv|dc\d*|fs\d*|sql|db|exch|app)([-_\d]|$)/i.test(host);
 const SYSTEM_NAMES = new Set(["system", "smss.exe", "csrss.exe", "wininit.exe", "services.exe", "lsass.exe", "winlogon.exe", "svchost.exe", "registry", "fontdrvhost.exe", "dwm.exe"]);
 
+export { sessionIdOf, processStartTimes } from "@/lib/edr/processTimes";
+import { sessionIdOf, processStartTimes } from "@/lib/edr/processTimes";
+/** The window anchor of a host: its first row (stable across captures). */
+const anchorOf = (hostRows: FeedRow[], snapshotMs: number) => hostRows.length ? Math.min(...hostRows.map(r => r.atMs)) : snapshotMs;
+
 /**
- * The SessionId windows.pslist prints (T3V-020). Volatility 3 reads EPROCESS.Session and prints
- * N/A when it is null (System, Registry, smss, MemCompression have no session). Services and
- * other service-account processes run in session 0 (session 0 isolation since Vista); winlogon,
- * LogonUI, the session's csrss, dwm (DWM-n) and the user font driver host (UMFD-n) run in the
- * interactive session, as does everything the signed-in user starts.
+ * T3V-025: thread and handle counts per image, in the range a Windows 10/11 host shows for that
+ * process (System runs a few hundred kernel threads; a console cmd.exe one). Deterministic
+ * placeholders per host and PID (values unverified, ballpark of a clean Windows 11 host).
  */
-export function sessionIdOf(p: Pick<EdrProcess, "name" | "user">): number | "N/A" {
+const COUNTS: [RegExp, [number, number], [number, number]][] = [
+  [/^system$/, [140, 260], [2_500, 6_000]], [/^registry$/, [4, 4], [0, 0]], [/^smss\.exe$/, [2, 2], [50, 60]],
+  [/^csrss\.exe$/, [10, 14], [450, 750]], [/^wininit\.exe$/, [1, 3], [150, 190]], [/^services\.exe$/, [6, 10], [600, 900]],
+  [/^lsass\.exe$/, [7, 12], [1_200, 2_000]], [/^winlogon\.exe$/, [3, 6], [250, 320]], [/^svchost\.exe$/, [4, 30], [150, 1_800]],
+  [/^spoolsv\.exe$/, [8, 12], [450, 650]], [/^msmpeng\.exe$/, [25, 60], [700, 1_300]], [/^dwm\.exe$/, [14, 25], [900, 1_600]],
+  [/^explorer\.exe$/, [60, 140], [2_000, 3_500]], [/^searchindexer\.exe$/, [12, 25], [700, 1_100]], [/^wmiprvse\.exe$/, [6, 12], [250, 450]],
+  [/^(mssense|csfalconservice|sentinelagent|sedservice)\.exe$/, [20, 60], [500, 1_200]], [/^sysmon64\.exe$/, [10, 16], [200, 300]],
+  [/^cmd\.exe$/, [1, 1], [60, 80]], [/^conhost\.exe$/, [3, 5], [100, 250]], [/^(powershell|pwsh)\.exe$/, [10, 20], [500, 900]],
+  [/^(chrome|msedge|firefox)\.exe$/, [15, 40], [300, 900]], [/^(onedrive|ms-teams|outlook|winword|excel)\.exe$/, [20, 45], [600, 1_400]],
+];
+export function threadHandleCounts(hostName: string, p: Pick<EdrProcess, "pid" | "name">): [number, number] {
   const n = p.name.toLowerCase();
-  if (/^(system|registry|smss\.exe|memcompression|memory compression)$/.test(n)) return "N/A";
-  const u = (p.user ?? "").trim();
-  const sess = /\\(?:DWM|UMFD)-(\d+)$/i.exec(u);
-  if (sess) return Number(sess[1]);
-  if (/^(winlogon\.exe|logonui\.exe)$/.test(n)) return 1;
-  if (!u || /^(unknown|-|n\/a)$/i.test(u)) return SYSTEM_NAMES.has(n) && n !== "dwm.exe" ? 0 : 1;
-  if (/^(nt authority\\)?(system|local ?service|network ?service)$/i.test(u) || /^localsystem$/i.test(u)) return 0;
-  if (/^(nt service|iis apppool)\\/i.test(u)) return 0;
-  return 1;
+  const [, t, hd] = COUNTS.find(([re]) => re.test(n)) ?? [null, [3, 20], [80, 600]];
+  const pick = ([lo, hi]: [number, number], k: string) => lo + (hash(`${hostName.toLowerCase()}|${k}|${p.pid}|${n}`) % (hi - lo + 1));
+  return [pick(t, "t"), pick(hd, "h")];
+}
+/** T3V-025: an _EPROCESS lives at one kernel address for the process's lifetime, whatever the capture. */
+export const eprocessOffset = (hostName: string, pid: number, name: string) =>
+  `0x${hex(0xb20c, 4)}${hex(((hash(`${hostName.toLowerCase()}|eproc|${pid}|${name.toLowerCase()}`) & 0xfffff000) | [0x040, 0x080, 0x0c0, 0x100, 0x340][pid % 5]) >>> 0, 8)}`;
+
+/**
+ * T3V-026: the Prefetch file name hash. Windows hashes the executable's full path as an upper-case
+ * device path in UTF-16LE with the SCCA Vista hash (Windows Vista and 10: start 314159, per byte
+ * h = h * 37 + b mod 2^32; libyal/libscca "Windows Prefetch File (PF) format", section 5.2), so the
+ * same name run from two folders leaves two .pf files. The volume number of C: is a placeholder
+ * (unverified: HarddiskVolume3 is common on a UEFI install).
+ */
+export function prefetchHash(path: string): string {
+  const dev = `\\DEVICE\\HARDDISKVOLUME3${path.replace(/^[a-z]:/i, "")}`.toUpperCase();
+  let h = 314159;
+  for (let i = 0; i < dev.length; i++) {
+    const c = dev.charCodeAt(i);
+    for (const b of [c & 0xff, c >>> 8]) h = (Math.imul(h, 37) + b) >>> 0;
+  }
+  return hex(h, 8).toUpperCase();
 }
 
 export interface HostState { isolatedAtMs: number | null; kills: { pid?: number; name?: string; atMs: number }[] }
@@ -164,10 +192,11 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
   const procs = hostProcesses(inv, killedPids);
   const isolated = state.isolatedAtMs != null && state.isolatedAtMs <= snapshotMs;
   // T3V-010: a Linux image gets Volatility's Linux plugins, never Windows structures.
-  if (isLinuxHost(inv.host)) return linuxMemoryTables(inv, procs, killedPids, isolated, id, snapshotMs, killedBefore.length);
-  // Process start times: the instant of the process's first feed row (R4: the same instant the feed
-  // and the EDR console show), else its HH:MM:SS read on the feed's clock on the snapshot's day.
-  const procTime = (p: EdrProcess): number | null => clockToMs(p.startedAt, p.startedMs, snapshotMs);
+  if (isLinuxHost(inv.host)) return linuxMemoryTables(inv, procs, killedPids, isolated, id, snapshotMs, killedBefore.length, hostRows);
+  // Process start times (T3V-024): a process-creation row's instant (R4: the same instant the feed
+  // shows), else a start before the telemetry window that fits the process (processStartTimes).
+  const starts = processStartTimes(inv.host.name, procs, anchorOf(hostRows, snapshotMs));
+  const procTime = (p: EdrProcess): number | null => starts.get(p.pid) ?? clockToMs(p.startedAt, p.startedMs, snapshotMs);
   const created = (p: EdrProcess) => { const t = procTime(p); return t == null ? "N/A" : volTime(t); };
   const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
   const killNote = killedBefore.length ? [`${killedBefore.length} process${killedBefore.length > 1 ? "es were" : " was"} terminated through RTR before this capture (${killedBefore.map(k => k.name ?? `PID ${k.pid}`).join(", ")}): ${killedBefore.length > 1 ? "they are" : "it is"} no longer in memory.`] : [];
@@ -175,7 +204,7 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
   const pslist: ToolTable = {
     plugin: "windows.pslist", label: "pslist", command: `vol -f ${id}.raw windows.pslist`,
     columns: ["PID", "PPID", "ImageFileName", "Offset(V)", "Threads", "Handles", "SessionId", "Wow64", "CreateTime", "ExitTime"],
-    rows: procs.map(p => [p.pid, p.ppid, p.name, offset(`${id}:${p.pid}`), 2 + (hash(`t${p.pid}`) % 30), 40 + (hash(`h${p.pid}`) % 900), sessionIdOf(p), "False", created(p), "N/A"]),
+    rows: procs.map(p => { const [threads, handles] = threadHandleCounts(inv.host.name, p); return [p.pid, p.ppid, p.name, eprocessOffset(inv.host.name, p.pid, p.name), threads, handles, sessionIdOf(p), /\\syswow64\\/i.test(p.path ?? "") ? "True" : "False", created(p), "N/A"]; }),
     refs: procs.map((_, i) => ref("pslist", i)), times: procs.map(procTime), keys: procs.map(p => `pid:${p.pid}`), notes: killNote,
   };
 
@@ -221,13 +250,15 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
     if (seenSock.has(sockKey)) continue;
     seenSock.add(sockKey);
     const port = socketLocalPort(inv.host.name, p.pid, n, false);
-    const external = !isInternal(n.remote_ip);
     const at = connTime(n.ts, n.atMs);
+    // T3V-030: an isolated host makes no new connection, so no socket dates from after the isolation.
+    if (isolated && at != null && at > state.isolatedAtMs!) continue;
     const created = at != null ? volTime(at) : "N/A";
     if (proto === "udp") {
       conns.push([offset(`${inv.host.name}:n:${sockKey}`), "UDPv4", "0.0.0.0", port, "*", 0, "", p.pid, p.name, created]);
     } else {
-      const st = isolated && external ? "CLOSED" : "ESTABLISHED";
+      // Isolation cuts every session but the sensor's own channel, internal ones included (T3V-030).
+      const st = isolated ? "CLOSED" : "ESTABLISHED";
       const [lport, fport] = n.direction === "inbound" ? [n.remote_port, port] : [port, n.remote_port];
       conns.push([offset(`${inv.host.name}:n:${sockKey}`), "TCPv4", localIp, lport, n.remote_ip, fport, st, p.pid, p.name, created]);
     }
@@ -242,9 +273,9 @@ function memoryTables(inv: EdrInvestigation, id: string, snapshotMs: number, sta
     plugin: "windows.netscan", label: "netscan", command: `vol -f ${id}.raw windows.netscan`,
     columns: ["Offset", "Proto", "LocalAddr", "LocalPort", "ForeignAddr", "ForeignPort", "State", "PID", "Owner", "Created"],
     rows: conns, refs: cRefs, times: cTimes, keys: cKeys,
-    notes: isolated ? [`The host was network-isolated at ${hhmmss(state.isolatedAtMs!)} (before this capture): outbound sessions show as CLOSED.`] : [],
+    notes: isolated ? [`The host was network-isolated at ${hhmmss(state.isolatedAtMs!)} (before this capture): every session it had, internal and external, shows as CLOSED; only the sensor's channel to its cloud stays open.`] : [],
   };
-  return [pslist, pstree, cmdline, netscan, ...deepMemoryTables(inv, procs, id, snapshotMs, hostRows)];
+  return [pslist, pstree, cmdline, netscan, ...deepMemoryTables(inv, procs, id, snapshotMs, hostRows, procTime)];
 }
 
 // ── deeper memory views (Tal, 2026-12-04): DLLs, injected code, registry, services ─────────
@@ -280,7 +311,7 @@ function loggedModules(hostRows: FeedRow[], procs: EdrProcess[]): Map<number, (E
     if (!/^(rundll32|regsvr32)\.exe$/i.test(p.name)) continue;
     const m = p.cmdline.match(/(?:rundll32|regsvr32)(?:\.exe)?"?\s+(?:\/s\s+)?"?([A-Za-z]:\\[^",]+)/i);
     if (!m) continue;
-    const at = p.startedMs ?? null;
+    const at = p.startedMs ?? p.firstSeenMs ?? null;
     const system = /^c:\\windows\\system32\\/i.test(m[1]);
     add(p.pid, { path: m[1].trim(), signed: system, signer: system ? "Microsoft Windows" : undefined, atMs: at ?? NaN });
   }
@@ -297,13 +328,13 @@ function registryWriteTime(hostRows: FeedRow[], name: string, data: string): num
   return null;
 }
 
-function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string, snapshotMs: number, hostRows: FeedRow[] = []): ToolTable[] {
+function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string, snapshotMs: number, hostRows: FeedRow[], procTime: (p: EdrProcess) => number | null): ToolTable[] {
   // These are Windows structures (PE modules, VADs, registry hives, the service manager): a Linux
   // image gets none of them, rather than Windows rows that would also leave a lone suspicious hit.
   if (isLinuxHost(inv.host)) return [];
   const logged = loggedModules(hostRows, procs);
   const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
-  const procTime = (p: EdrProcess): number | null => clockToMs(p.startedAt, p.startedMs, snapshotMs);
+  const labSize = (path: string) => sampleFromPath(inv, path)?.sizeBytes;
 
   // dlllist: every module of the user-mode processes (the kernel's own and the session managers skipped).
   const dRows: (string | number)[][] = []; const dKeys: string[] = []; const dTimes: (number | null)[] = [];
@@ -315,7 +346,7 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
     const own = logged.get(p.pid) ?? [];
     const ownPaths = new Set(own.map(m => m.path.toLowerCase()));
     const withLogged: EdrProcess = own.length ? { ...p, modules: [...(p.modules ?? []).filter(m => !ownPaths.has(m.path.toLowerCase())), ...own.map(({ atMs, ...m }) => ({ ...m, loadedAt: Number.isFinite(atMs) ? `@${atMs}` : undefined }))] } : p;
-    for (const m of processModules(withLogged, { host: inv.host.name, fileFacts: inv.fileFacts })) {
+    for (const m of processModules(withLogged, { host: inv.host.name, fileFacts: inv.fileFacts, sizeOf: labSize })) {
       const at = m.loadedAt?.startsWith("@") ? Number(m.loadedAt.slice(1)) : m.loadedMs !== undefined ? m.loadedMs : m.loadedAt && m.loadedAt !== "-" ? clockToMs(m.loadedAt, undefined, snapshotMs) : procTime(p);
       const name = m.path.split("\\").pop() ?? m.path;
       // T3V-008: Volatility 3's columns, Base and Size as hex, LoadCount, in load order (image first).
@@ -402,7 +433,14 @@ function deepMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], id: string
       const t = serviceTypeOf(v);
       const running = v.state === "RUNNING";
       const bin = v.binPath.replace(/^"|"$/g, "").split(/\s+-|"\s/)[0].toLowerCase();
-      const pid = running && !t.driver ? (procs.find(p => p.path && bin.endsWith(p.path.toLowerCase().split("\\").pop() ?? "#") && !/svchost/i.test(p.name))?.pid ?? "N/A") : "N/A";
+      // T3V-029: a running shared service prints the PID of the svchost.exe that hosts its -k group
+      // (svcscan.py reads the service record's process id); an own-process service its image's PID.
+      const group = /\s-k\s+(\S+)/i.exec(v.binPath)?.[1]?.toLowerCase();
+      const host = group ? procs.filter(p => /^svchost\.exe$/i.test(p.name) && new RegExp(`\\s-k\\s+${group}(\\s|$)`, "i").test(p.cmdline)) : [];
+      const svchost = host.find(p => new RegExp(`\\s-s\\s+${v.name}(\\s|$)`, "i").test(p.cmdline)) ?? host.find(p => !/\s-s\s/i.test(p.cmdline)) ?? host[0];
+      const pid = !running || t.driver ? "N/A"
+        : group ? (svchost?.pid ?? "N/A")
+        : (procs.find(p => p.path && bin.endsWith(p.path.toLowerCase().split("\\").pop() ?? "#") && !/svchost/i.test(p.name))?.pid ?? "N/A");
       const start = `SERVICE_${/^(BOOT|SYSTEM|AUTO|DEMAND)_START$|^DISABLED$/.test(v.start) ? v.start : "DEMAND_START"}`;
       const runningBin = !running ? "N/A" : t.driver ? `\\Driver\\${v.name}` : v.binPath;
       return [offset(`${inv.host.name}:svc:${v.name}`), 100 + i * 7 + (hash(v.name) % 7), pid, start, running ? "SERVICE_RUNNING" : "SERVICE_STOPPED", t.vol, v.name, v.display, runningBin, v.binPath, SERVICE_DLL[v.name.toLowerCase()] ?? "N/A"];
@@ -479,10 +517,11 @@ function linuxUid(user: string): number {
   const u = (user || "root").split(/[\\/@]/).filter(Boolean).pop()!.toLowerCase();
   return LINUX_UIDS[u] ?? 1000 + (hash(u) % 5);
 }
-function linuxMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, id: string, snapshotMs: number, killedCount: number): ToolTable[] {
+function linuxMemoryTables(inv: EdrInvestigation, procs: EdrProcess[], killed: ReadonlySet<number>, isolated: boolean, id: string, snapshotMs: number, killedCount: number, hostRows: FeedRow[]): ToolTable[] {
   const host = inv.host.name;
   const taskOff = (pid: number) => `0xffff888${(hash(`${host}|t|${pid}`) % 16).toString(16)}${hex((hash(`${host}|tl|${pid}`) & 0xffffffc0) >>> 0, 8)}`;
-  const t = (p: EdrProcess) => clockToMs(p.startedAt, p.startedMs, snapshotMs);
+  const starts = processStartTimes(host, procs, anchorOf(hostRows, snapshotMs), true);
+  const t = (p: EdrProcess) => starts.get(p.pid) ?? clockToMs(p.startedAt, p.startedMs, snapshotMs);
   const comm = (p: EdrProcess) => p.name.replace(/^\[|\]$/g, "").slice(0, 15);   // TASK_COMM_LEN is 16 with the NUL
   const ref = (plugin: string, i: number) => `${id}/${plugin}#${i}`;
   const notes = killedCount ? [`${killedCount} process${killedCount > 1 ? "es were" : " was"} terminated through RTR before this capture: no longer in memory.`] : [];
@@ -571,14 +610,151 @@ function eventIdOf(e: TelemetryEvent): string {
   return (e.source === "sysmon" ? SYSMON_ID[String(e.event_type)] : EVENT_ID[String(e.event_type)]) ?? "-";
 }
 function channelOf(e: TelemetryEvent, id: string): string {
-  if (e.source === "sysmon" || ["1", "3", "11", "13", "22"].includes(id)) return "Sysmon";
-  if (["7045"].includes(id)) return "System";
+  const ch = String((e.raw ?? {})["winlog.channel"] ?? "").trim();
+  if (ch) return ch;
+  if (e.source === "sysmon") return "Microsoft-Windows-Sysmon/Operational";
+  if (["7045", "104", "7031", "7034", "7040"].includes(id)) return "System";
+  if (["4103", "4104"].includes(id)) return "Microsoft-Windows-PowerShell/Operational";
   return "Security";
 }
+/** Hayabusa prints a channel by its abbreviation (hayabusa-rules config/channel_abbreviations.txt). */
+const CHANNEL_ABBR: Record<string, string> = {
+  "security": "Sec", "system": "Sys", "application": "App", "microsoft-windows-sysmon/operational": "Sysmon",
+  "microsoft-windows-powershell/operational": "PwSh", "windows powershell": "PwShClassic",
+};
+const channelAbbr = (ch: string) => CHANNEL_ABBR[ch.toLowerCase()] ?? ch;
 
-/** Hayabusa's level words (info, low, med, high, crit). */
-function hayabusaLevel(sev?: string): string {
-  return ({ critical: "crit", high: "high", medium: "med", low: "low" } as Record<string, string>)[String(sev ?? "").toLowerCase()] ?? "info";
+/**
+ * T3V-023: the Hayabusa rule an event matches, from the built-in and Sysmon event rules of
+ * Yamato-Security/hayabusa-rules (title, level and rule id copied from each rule file, fetched
+ * 2026-12-09). The level is the rule's, decided by the record's own fields (a logon type, a driver's
+ * signature, the group a member joined), never by the story's authored severity. Hayabusa prints
+ * its levels as info / low / med / high / crit (hayabusa src/level.rs). A record no rule matches is
+ * not in the timeline at all.
+ */
+type HayRule = { title: string; level: "info" | "low" | "med" | "high" | "crit"; id: string };
+const R = (title: string, level: HayRule["level"], id: string): HayRule => ({ title, level, id });
+const LOGON_RULE: Record<string, HayRule> = {
+  "0": R("Logon (System) - Bootup", "info", "9fa273cc-bcb2-4789-85e3-14ca253ac7f4"),
+  "2": R("Logon (Interactive) *Creds in memory*", "info", "7beb4832-f357-47a4-afd8-803d69a5c85c"),
+  "3": R("Logon (Network)", "info", "c7b22878-e5d8-4c30-b245-e51fd354359e"),
+  "4": R("Logon (Batch)", "info", "8ad8b25f-6052-4cfd-9a50-717cb514af13"),
+  "5": R("Logon (Service)", "info", "408e1304-51d7-4d3e-ab31-afd07192400b"),
+  "7": R("Logon (Unlock)", "info", "b61bfa39-48ec-4bdf-9d4e-e7205f49acd2"),
+  "8": R("Logon (NetworkCleartext)", "info", "7ff51227-6a10-49e6-a58b-b9f4ac32b138"),
+  "9": R("Logon (NewCredentials) *Creds in memory*", "info", "d80facaa-ca97-47bb-aed2-66362416eb49"),
+  "10": R("Logon (RemoteInteractive (RDP)) *Creds in memory*", "info", "a4e05f05-ff88-48b9-8524-a88c1c32fe19"),
+  "11": R("Logon (CachedInteractive) *Creds in memory*", "info", "fbbe9d3f-ed1f-49a9-9446-726e349f5fba"),
+};
+const SYSMON_RULE: Record<string, HayRule> = {
+  "1": R("Proc Exec", "info", "85790e3e-e270-499f-a6ad-f8afe85c35f1"), "3": R("Net Conn", "info", "a87defd7-1f87-4a34-8864-415ccb2ef21c"),
+  "5": R("Proc Terminated", "info", "02353fdd-522c-48f8-9243-28d4830ebc1e"), "7": R("DLL Loaded (Noisy)", "info", "8b8db936-172e-4bb7-9f84-ccc954d51d93"),
+  "8": R("Proc Injection", "med", "3ac6bf98-e71d-4397-8b44-b8a80d8fb058"), "10": R("Proc Access", "low", "39503291-25e2-4d79-86d4-fb18804c5f21"),
+  "11": R("File Created", "info", "8a76bcd8-dec2-4c8a-995d-a4600aad8fe2"), "12": R("Reg Key Create/Delete (Noisy)", "info", "1703ba97-b2c2-4071-a241-a16d017d25d3"),
+  "13": R("Reg Key Value Set (Noisy)", "info", "9f5663ce-6205-4753-b486-fb8498d1fae5"), "15": R("ADS Created", "info", "046cac6f-d622-4044-ae0c-1bdbad6210f9"),
+  "17": R("Pipe Created", "info", "79dbbdb1-3272-4518-a633-d38db0527dfc"), "18": R("Pipe Conn", "info", "558798b0-2cf6-42c0-8323-6001b4508e04"),
+  "22": R("DNS Query", "info", "d98f628c-2579-4388-bacc-381433b28e5b"), "26": R("File Deleted", "info", "60338f41-0384-4469-a4f9-e6acaae1e091"),
+};
+const SEC_RULE: Record<string, HayRule> = {
+  "4688": R("Proc Exec", "info", "ac933178-c222-430d-8dcf-17b4f3a2fed8"), "4634": R("Logoff", "info", "7309e070-56b9-408b-a2f4-f1840f8f1ebf"),
+  "4648": R("Explicit Logon Attempt", "info", "8c1899fe-493d-4faf-aae1-0853a33a3278"), "4672": R("Admin Logon", "info", "fdd0b325-8b89-469c-8b0c-e5ddfe39b62e"),
+  "4697": R("Svc Installed", "info", "95fe88c9-5b9d-4454-97b4-957918b84208"), "4698": R("Task Created", "info", "60d768ca-33e8-4f34-b967-14fd7aa18a22"),
+  "4699": R("Task Deleted", "info", "de5ed02e-e7b5-47a0-a35c-06a907c988e4"), "4720": R("Local User Account Created", "low", "13edce80-2b02-4469-8de4-a3e37271dcdb"),
+  "4728": R("User Added To Global Security Grp", "med", "0db443ba-561c-4a04-b349-d74ce1c5fc8b"), "4768": R("Kerberos TGT Requested", "info", "d9f336ea-bb16-4a35-8a9c-183216b8d59c"),
+  "4769": R("Kerberos Service Ticket Requested", "info", "da6257f3-cf49-464a-96fc-c84a7ce20636"), "4776": R("NTLM Auth", "info", "4fbe94b0-577a-4f77-9b13-250e27d440fa"),
+  "4778": R("RDP Session Reconnect", "info", "db23f704-61c8-4c95-a5b7-4db61c89f41d"), "4779": R("RDP Session Disconnect", "info", "f3532729-5536-42b4-ad74-d061b61a3891"),
+  "5140": R("NetShare Access", "info", "15d042c1-07c6-4e16-ae7d-e0e556ccd9a8"), "5145": R("NetShare File Access", "info", "8c6ec2b2-8dad-4996-9aba-d659afc1b919"),
+  "5156": R("Net Conn", "info", "d0a61a11-57c9-4afc-b940-3f19b60db08e"), "1102": R("Log Cleared", "high", "c2f690ac-53f8-4745-8cfe-7127dda28c74"),
+};
+export function hayabusaRule(channel: string, eid: string, field: (k: string) => string | undefined): HayRule | null {
+  const ch = channelAbbr(channel);
+  if (ch === "Sysmon") {
+    if (eid === "6") return /^true$/i.test(field("Signed") ?? "") ? R("Signed Driver Loaded", "info", "6a67e65e-e414-44ed-94b2-72f8e3107c92") : R("Driver Loaded (Unsigned)", "med", "42316be5-5732-40cc-8685-03e7c7f2c6ea");
+    return SYSMON_RULE[eid] ?? null;
+  }
+  if (ch === "Sec") {
+    if (eid === "4624") return LOGON_RULE[field("LogonType") ?? ""] ?? null;
+    if (eid === "4625") {
+      // Wrong password vs. unknown user by the failure's SubStatus (status codes unverified in this run).
+      const st = (field("SubStatus") ?? field("Status") ?? "").toLowerCase();
+      return st === "0xc000006a" ? R("Logon Failure (Wrong Password)", "low", "e87bd730-df45-4ae9-85de-6c75369c5d29")
+        : st === "0xc0000064" ? R("Logon Failure (User Does Not Exist)", "low", "8afa97ce-a217-4f7c-aced-3e320a57756d")
+        : R("Logon Failure (Unknown Reason)", "low", "a85096da-be85-48d7-8ad5-2f957cd74daa");
+    }
+    if (eid === "4732") return /administrators|544$/i.test(`${field("TargetUserName") ?? ""}|${field("TargetSid") ?? ""}`) ? R("User Added To Local Admin Grp", "high", "611e2e76-a28f-4255-812c-eb8836b2f5bb") : null;
+    return SEC_RULE[eid] ?? null;
+  }
+  if (ch === "Sys") {
+    if (eid === "7045") return R("Svc Installed", "info", "64c5d39d-10a7-44f4-b5d6-fd0d93d0a69f");
+    if (eid === "104") return R("Log File Cleared", "med", "ed90ed4f-0d93-4f1a-99a2-4b9003b750a7");
+    return null;
+  }
+  if (ch === "PwSh") return eid === "4104" ? R("PwSh Scriptblock", "info", "0f3b1343-65a5-4879-b512-9d61b0e4e3ba") : eid === "4103" ? R("PwSh Pipeline Exec", "info", "d3fb8f7b-88b0-4ff4-bf9b-ca286ce19031") : null;
+  return null;
+}
+/** Hayabusa's Details per provider and event (hayabusa-rules config/default_details.txt). */
+const DETAILS: Record<string, string> = {
+  "Sysmon|1": "Cmdline: %CommandLine% ¦ Proc: %Image% ¦ User: %User% ¦ ParentCmdline: %ParentCommandLine% ¦ LID: %LogonId% ¦ LGUID: %LogonGuid% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid% ¦ ParentPID: %ParentProcessId% ¦ ParentPGUID: %ParentProcessGuid% ¦ Description: %Description% ¦ Product: %Product% ¦ Company: %Company% ¦ Hashes: %Hashes%",
+  "Sysmon|3": "Initiated: %Initiated% ¦ Proto: %Protocol% ¦ SrcIP: %SourceIp% ¦ SrcPort: %SourcePort% ¦ SrcHost: %SourceHostname% ¦ TgtIP: %DestinationIp% ¦ TgtPort: %DestinationPort% ¦ TgtHost: %DestinationHostname% ¦ User: %User% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|5": "Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|6": "Path: %ImageLoaded% ¦ Sig: %Signature% ¦ Signed: %Signed% ¦ SigStatus: %SignatureStatus% ¦ Hashes: %Hashes%",
+  "Sysmon|7": "Image: %ImageLoaded% ¦ Proc: %Image% ¦ Description: %Description% ¦ Product: %Product% ¦ Company: %Company% ¦ Signed: %Signed% ¦ Sig: %SignatureStatus% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid% ¦ Hash: %Hashes% ¦ OrigFilename: %OriginalFilename%",
+  "Sysmon|8": "SrcProc: %SourceImage% ¦ TgtProc: %TargetImage% ¦ SrcPID: %SourceProcessId% ¦ SrcPGUID: %SourceProcessGuid% ¦ TgtPID: %TargetProcessId% ¦ TgtPGUID: %TargetProcessGuid%",
+  "Sysmon|10": "SrcProc: %SourceImage% ¦ TgtProc: %TargetImage% ¦ SrcUser: %SourceUser% ¦ TgtUser: %TargetUser% ¦ Access: %GrantedAccess% ¦ SrcPID: %SourceProcessId% ¦ SrcPGUID: %SourceProcessGUID% ¦ TgtPID: %TargetProcessId% ¦ TgtPGUID: %TargetProcessGUID%",
+  "Sysmon|11": "Path: %TargetFilename% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|12": "EventType: %EventType% ¦ TgtObj: %TargetObject% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|13": "EventType: %EventType% ¦ RegKey: %TargetObject% ¦ Details: %Details% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid% ¦ User: %User%",
+  "Sysmon|15": "Path: %TargetFilename% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid% ¦ Hash: %Hash%",
+  "Sysmon|17": "Pipe: %PipeName% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|18": "Pipe: %PipeName% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|22": "Query: %QueryName% ¦ Result: %QueryResults% ¦ Proc: %Image% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sysmon|26": "Path: %TargetFilename% ¦ Proc: %Image% ¦ User: %User% ¦ PID: %ProcessId% ¦ PGUID: %ProcessGuid%",
+  "Sec|1102": "User: %SubjectUserName%",
+  "Sec|4624": "Type: %LogonType% ¦ TgtUser: %TargetUserName% ¦ SrcComp: %WorkstationName% ¦ SrcIP: %IpAddress% ¦ LID: %TargetLogonId%",
+  "Sec|4625": "Type: %LogonType% ¦ TgtUser: %TargetUserName% ¦ SrcComp: %WorkstationName% ¦ SrcIP: %IpAddress% ¦ AuthPkg: %AuthenticationPackageName% ¦ Proc: %ProcessName%",
+  "Sec|4648": "TgtUser: %TargetUserName% ¦ SrcUser: %SubjectUserName% ¦ SrcIP: %IpAddress% ¦ Proc: %ProcessName% ¦ TgtSvr: %TargetInfo%",
+  "Sec|4672": "TgtUser: %SubjectUserName% ¦ LID: %SubjectLogonId%",
+  "Sec|4688": "Cmdline: %CommandLine% ¦ Proc: %NewProcessName% ¦ PID: %NewProcessId% ¦ User: %SubjectUserName% ¦ LID: %SubjectLogonId%",
+  "Sec|4697": "Svc: %ServiceName% ¦ Path: %ServiceFileName% ¦ User: %SubjectUserName% ¦ SvcAcct: %ServiceAccount% ¦ SvcType: %ServiceType% ¦ SvcStartType: %ServiceStartType% ¦ LID: %SubjectLogonId%",
+  "Sec|4698": "Name: %TaskName% ¦ Content: %TaskContent% ¦ User: %SubjectUserName% ¦ LID: %SubjectLogonId%",
+  "Sec|4699": "Name: %TaskName% ¦ User: %SubjectUserName% ¦ LID: %SubjectLogonId%",
+  "Sec|4720": "TgtUser: %TargetUserName% ¦ TgtSID: %TargetSid%",
+  "Sec|4728": "SrcSID: %MemberSid% ¦ TgtGrp: %TargetUserName% ¦ LID: %SubjectLogonId%",
+  "Sec|4732": "SrcSID: %MemberSid% ¦ TgtGrp: %TargetUserName% ¦ LID: %SubjectLogonId%",
+  "Sec|4768": "TgtUser: %TargetUserName% ¦ Svc: %ServiceName% ¦ SrcIP: %IpAddress% ¦ Status: %Status% ¦ PreAuthType: %PreAuthType%",
+  "Sec|4769": "TgtUser: %TargetUserName% ¦ Svc: %ServiceName% ¦ SrcIP: %IpAddress% ¦ Status: %Status%",
+  "Sec|4776": "TgtUser: %TargetUserName% ¦ SrcComp: %Workstation% ¦ Status: %Status%",
+  "Sec|4778": "TgtUser: %AccountName% ¦ Domain: %AccountDomain% ¦ SrcIP: %ClientAddress% ¦ SrcComp: %ClientName% ¦ LID: %LogonID%",
+  "Sec|4779": "TgtUser: %AccountName% ¦ Domain: %AccountDomain% ¦ SrcIP: %ClientAddress% ¦ SrcComp: %ClientName% ¦ LID: %LogonID%",
+  "Sec|5140": "SrcUser: %SubjectUserName% ¦ ShareName: %ShareName% ¦ SharePath: %ShareLocalPath% ¦ SrcIP: %IpAddress% ¦ LID: %SubjectLogonId%",
+  "Sec|5145": "SrcUser: %SubjectUserName% ¦ ShareName: %ShareName% ¦ SharePath: %ShareLocalPath% ¦ Path: %RelativeTargetName% ¦ SrcIP: %IpAddress% ¦ LID: %SubjectLogonId%",
+  "Sec|5156": "Proc: %Application% ¦ SrcIP: %SourceAddress% ¦ SrcPort: %SourcePort% ¦ TgtIP: %DestAddress% ¦ TgtPort: %DestPort% ¦ Protocol: %Protocol% ¦ TgtMachineID: %RemoteMachineID% ¦ TgtSID: %RemoteUserID% ¦ PID: %ProcessID%",
+  "Sys|7045": "Svc: %ServiceName% ¦ Path: %ImagePath% ¦ Acct: %AccountName% ¦ StartType: %StartType%",
+  "PwSh|4103": "Payload: %Payload%", "PwSh|4104": "ScriptBlock: %ScriptBlockText%",
+};
+/** A record's EventData field: the logged winlog.event_data value, else the typed copy of it. */
+function eventField(e: TelemetryEvent, k: string): string | undefined {
+  const raw = (e.raw ?? {}) as Record<string, unknown>;
+  const v = raw[`winlog.event_data.${k}`] ?? raw[k];
+  if (v != null && String(v).trim()) return String(v);
+  const p = e.process;
+  const typed: Record<string, unknown> = {
+    CommandLine: p?.cmdline, Image: p?.path, ProcessId: p?.pid, User: p?.user, NewProcessName: p?.path, NewProcessId: p?.pid,
+    TargetFilename: e.file?.path, QueryName: e.dns?.query, DestinationIp: e.dst_ip, DestinationPort: e.dst_port, SourceIp: e.src_ip,
+  };
+  const t = typed[k];
+  return t != null && String(t).trim() ? String(t) : undefined;
+}
+/** Details from the template ("n/a" for a field the record lacks) and ExtraFieldInfo: every other EventData field. */
+function hayabusaFields(e: TelemetryEvent, ch: string, eid: string): { details: string; extra: string } {
+  const tpl = DETAILS[`${ch}|${eid}`];
+  const used = new Set<string>();
+  const details = tpl ? tpl.replace(/%(\w+)%/g, (_, k: string) => { used.add(k); return eventField(e, k) ?? "n/a"; }) : hayabusaDetails(e);
+  const raw = (e.raw ?? {}) as Record<string, unknown>;
+  const extra = Object.keys(raw).filter(k => k.startsWith("winlog.event_data.")).map(k => k.slice(18))
+    .filter(k => !used.has(k) && String(raw[`winlog.event_data.${k}`] ?? "").trim() !== "")
+    .map(k => `${k}: ${String(raw[`winlog.event_data.${k}`])}`).join(" ¦ ");
+  return { details, extra: extra || "-" };
 }
 /**
  * Hayabusa's Details column: the record's own fields ("Cmdline: … ¦ Proc: … ¦ PID: … ¦ User: …"), never
@@ -608,11 +784,12 @@ function triageTables(inv: EdrInvestigation | null, hostRows: FeedRow[], host: s
   if (!inv && inventoryHostOs(host) === "linux")
     return [{ plugin: "none", label: "Nothing", command: "", columns: [], rows: [], refs: [], times: [], keys: [], notes: [`Nothing collected from ${host} before ${hhmmss(snapshotMs)}: no Linux logs or sensor records yet.`] }];
   if (inv) {
-    const a = hostAutostarts(inv);
+    const a = hostAutostarts(inv, snapshotMs);
     const rows: (string | number)[][] = [
       // Launch points only: a policy or settings value is not an autostart (T3V-013).
       ...a.runKeys.flatMap(r => { const cat = asepCategory(r.key, r.name); return cat ? [[cat, r.name, canonicalKey(r.key), r.data]] : []; }),
-      ...a.tasks.map(t => ["Scheduled task", t.name, `\\Microsoft\\Windows\\Tasks (${t.status})`, t.action ?? "(action not captured)"]),
+      // T3V-027: a task is a file under C:\Windows\System32\Tasks named by its task path.
+      ...a.tasks.map(t => ["Scheduled task", t.name, `C:\\Windows\\System32\\Tasks${t.name.startsWith("\\") ? "" : "\\"}${t.name}`, t.action ?? "(action not captured)"]),
       ...a.services.map(s => { const t = serviceTypeOf(s); return [t.driver ? "Driver" : "Service", s.name, [s.start, t.sc, s.account].filter(Boolean).join(" · "), s.binPath]; }),
       ...a.wmi.map(w => ["WMI subscription", w.filter, w.consumer, w.command]),
     ];
@@ -623,26 +800,68 @@ function triageTables(inv: EdrInvestigation | null, hostRows: FeedRow[], host: s
       out.push({ plugin: "prefetch", label: "Prefetch", command: `velociraptor artifacts collect Windows.Forensics.Prefetch -- host ${host}`, columns: ["Executable", "PrefetchFile", "RunCount", "LastRunTime"], rows: [], refs: [], times: [], keys: [],
         notes: ["No Prefetch files: Prefetch is turned off by default on Windows Server. Use the event logs and memory instead."] });
     } else {
-      const seen = new Map<string, { n: number; last: string; t: number | null }>();
-      for (const p of [...inv.processes].sort((x, y) => x.startedAt.localeCompare(y.startedAt))) {
-        const name = p.name.toUpperCase();
-        if (SYSTEM_NAMES.has(p.name.toLowerCase())) continue;
-        const cur = seen.get(name) ?? { n: 0, last: "N/A", t: null };
-        cur.n++;
-        const t = clockToMs(p.startedAt, p.startedMs, snapshotMs);
-        if (t != null) cur.last = vqlTime(t);
-        seen.set(name, cur);
+      // T3V-024/026: one .pf per executable PATH (the file name carries the path hash); a run is a
+      // process-creation row of that image. An image the logs only see mid-flight (explorer at
+      // logon) ran before the window: its file already holds earlier runs, the last one its start.
+      const starts = processStartTimes(inv.host.name, hostProcesses(inv, new Set()), anchorOf(hostRows, snapshotMs));
+      const seen = new Map<string, { exe: string; path: string; runs: Set<number>; prior: number; last: number | null }>();
+      for (const p of inv.processes) {
+        if (SYSTEM_NAMES.has(p.name.toLowerCase()) || !/\.(exe|com|scr)$/i.test(p.name)) continue;
+        const path = /^[a-z]:\\/i.test(p.path ?? "") ? p.path : null;
+        const key = (path ?? p.name).toUpperCase();
+        const cur = seen.get(key) ?? { exe: p.name.toUpperCase(), path: path ?? p.name, runs: new Set<number>(), prior: 0, last: null };
+        const t = starts.get(p.pid) ?? null;
+        // Earlier runs: the user's shell and installed programs (Windows, Program Files) have a
+        // history; a file that first appears in this incident (a download, a dropped copy) has none,
+        // but one the logs see running without its start ran at least that once.
+        const installed = /^[a-z]:\\(windows|program files( \(x86\))?)\\/i.test(path ?? "") || !path;
+        const history = /^(explorer|userinit)\.exe$/i.test(p.name) ? 4 + (hash(`${inv.host.name}|pf|${key}`) % 60) : installed ? 1 + (hash(`${inv.host.name}|pf|${key}`) % 25) : 0;
+        cur.prior = Math.max(cur.prior, history, p.createdMs === undefined ? 1 : 0);
+        if (p.createdMs !== undefined) cur.runs.add(p.pid);
+        if (t != null && (cur.last == null || t > cur.last)) cur.last = t;
+        seen.set(key, cur);
       }
-      const rows = [...seen.entries()].map(([name, v]) => [name, `${name}-${hex(hash(name), 8).toUpperCase()}.pf`, v.n, v.last]);
+      const rows = [...seen.values()].map(v => [v.exe, `${v.exe}-${/\\/.test(v.path) ? prefetchHash(v.path) : hex(hash(v.exe), 8).toUpperCase()}.pf`, v.runs.size + v.prior, v.last != null ? vqlTime(v.last) : "N/A"]);
       out.push({ plugin: "prefetch", label: "Prefetch", command: `velociraptor artifacts collect Windows.Forensics.Prefetch -- host ${host}`, columns: ["Executable", "PrefetchFile", "RunCount", "LastRunTime"], rows, refs: rows.map((_, i) => ref("prefetch", i)), times: rows.map(() => null), keys: rows.map(r => `exe:${r[0]}`), notes: [] });
     }
   }
   // Event logs = what the host's EVTX holds: Windows logs and Sysmon. EDR telemetry lives in the EDR console, not here.
-  const logRows = hostRows.filter(r => ["windows", "sysmon"].includes(String(r.ev.source))).sort((a, b) => a.atMs - b.atMs);
-  const rows = logRows.map(r => { const eid = eventIdOf(r.ev); return [hayabusaTime(r.atMs), host, channelOf(r.ev, eid), eid, hayabusaLevel(r.ev.severity), hayabusaDetails(r.ev).slice(0, 160)]; });
-  out.push({ plugin: "evtx", label: "Event logs", command: `hayabusa csv-timeline -d ./${id}/evtx -o ${id}-timeline.csv`, columns: ["Timestamp", "Computer", "Channel", "EventID", "Level", "Details"],
-    rows, refs: rows.map((_, i) => ref("evtx", i)), times: logRows.map(r => r.atMs), keys: logRows.map(r => `ev:${r.ev.id ?? ""}`),
-    notes: logRows.length ? [] : ["No Windows event logs from this host in the collection window."] });
+  // T3V-023: the host's own Windows logs (Security, System, Sysmon, PowerShell) as Hayabusa's
+  // csv-timeline prints them with its default profile (config/default_profile.yaml: Timestamp,
+  // RuleTitle, Level, Computer, Channel, EventID, RecordID, Details, ExtraFieldInfo, RuleID).
+  const isEvtx = (e: TelemetryEvent) => ["windows", "windows_security", "sysmon"].includes(String(e.source))
+    || (e.source !== "edr" && !!(e.raw ?? {})["winlog.channel"]);
+  const evtxRows = hostRows.filter(r => isEvtx(r.ev)).sort((a, b) => a.atMs - b.atMs);
+  const hits: { r: FeedRow; rule: HayRule; ch: string; eid: string }[] = [];
+  const unmatched = new Map<string, number>();
+  for (const r of evtxRows) {
+    const eid = eventIdOf(r.ev);
+    const ch = channelOf(r.ev, eid);
+    const rule = hayabusaRule(ch, eid, k => eventField(r.ev, k));
+    if (rule) hits.push({ r, rule, ch: channelAbbr(ch), eid });
+    else unmatched.set(`${channelAbbr(ch)} ${eid}`, (unmatched.get(`${channelAbbr(ch)} ${eid}`) ?? 0) + 1);
+  }
+  // EventRecordID: the record's own when logged, else a running number per channel on this host.
+  const recBase = new Map<string, number>();
+  const recordId = (r: FeedRow, ch: string) => {
+    const own = (r.ev.raw ?? {})["winlog.record_id"] ?? (r.ev.raw ?? {})["EventRecordID"];
+    if (own != null && String(own).trim()) return String(own);
+    const n = (recBase.get(ch) ?? (ch === "Sec" ? 180_000 : ch === "Sysmon" ? 40_000 : 9_000) + (hash(`${host}|rec|${ch}`) % 50_000)) + 1 + (hash(`${r.ev.id}`) % 40);
+    recBase.set(ch, n);
+    return String(n);
+  };
+  const rows = hits.map(({ r, rule, ch, eid }) => {
+    const f = hayabusaFields(r.ev, ch, eid);
+    const computer = String((r.ev.raw ?? {})["winlog.computer_name"] ?? host);
+    return [hayabusaTime(r.atMs), rule.title, rule.level, computer, ch, eid, recordId(r, ch), f.details, f.extra, rule.id];
+  });
+  const unmatchedNote = unmatched.size
+    ? [`${[...unmatched.values()].reduce((a, b) => a + b, 0)} record(s) in the collected EVTX matched no Hayabusa rule and are not in the timeline (${[...unmatched.keys()].join(", ")}).`] : [];
+  out.push({ plugin: "evtx", label: "Event logs", command: `hayabusa csv-timeline -d ./${id}/evtx -o ${id}-timeline.csv -w -n`,
+    columns: ["Timestamp", "RuleTitle", "Level", "Computer", "Channel", "EventID", "RecordID", "Details", "ExtraFieldInfo", "RuleID"],
+    rows, refs: rows.map((_, i) => ref("evtx", i)), times: hits.map(h => h.r.atMs), keys: hits.map(h => `ev:${h.r.ev.id ?? ""}`),
+    notes: evtxRows.length ? unmatchedNote : ["No Windows event logs from this host in the collection window."] });
+  const logRows = evtxRows;
   // Nothing from the host yet: no OS-specific artifact list (the OS is not known from an empty collection).
   if (!inv && !logRows.length) return [{ plugin: "none", label: "Nothing", command: "", columns: [], rows: [], refs: [], times: [], keys: [], notes: [`Nothing collected from ${host} before ${hhmmss(snapshotMs)}.`] }];
   return out;

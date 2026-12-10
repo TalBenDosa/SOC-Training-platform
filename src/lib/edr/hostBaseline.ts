@@ -36,17 +36,21 @@ const SYS = "NT AUTHORITY\\SYSTEM";
 const LS = "NT AUTHORITY\\LOCAL SERVICE";
 const NS = "NT AUTHORITY\\NETWORK SERVICE";
 
-interface Slot { key: string; name: string; parent?: string; user: string; path: string; cmdline: string; lo: number; hi: number }
+interface Slot { key: string; name: string; parent?: string; user: string; path: string; cmdline: string; lo: number; hi: number; session?: number; smssChild?: 0 | 1 }
 
 function windowsSlots(server: boolean, edrAgent: { name: string; path: string } | null, sysmon = false): Slot[] {
   const s32 = "C:\\Windows\\System32\\";
   const slots: Slot[] = [
     { key: "smss", name: "smss.exe", parent: "System", user: SYS, path: `${s32}smss.exe`, cmdline: "\\SystemRoot\\System32\\smss.exe", lo: 300, hi: 420 },
-    { key: "csrss", name: "csrss.exe", user: SYS, path: `${s32}csrss.exe`, cmdline: "%SystemRoot%\\system32\\csrss.exe ObjectDirectory=\\Windows SharedSection=1024,20480,768 Windows=On SubSystemType=Windows ServerDll=basesrv,1", lo: 420, hi: 520 },
-    { key: "wininit", name: "wininit.exe", user: SYS, path: `${s32}wininit.exe`, cmdline: "wininit.exe", lo: 520, hi: 600 },
+    { key: "csrss", name: "csrss.exe", user: SYS, path: `${s32}csrss.exe`, cmdline: "%SystemRoot%\\system32\\csrss.exe ObjectDirectory=\\Windows SharedSection=1024,20480,768 Windows=On SubSystemType=Windows ServerDll=basesrv,1", lo: 420, hi: 520, session: 0, smssChild: 0 },
+    { key: "wininit", name: "wininit.exe", user: SYS, path: `${s32}wininit.exe`, cmdline: "wininit.exe", lo: 520, hi: 600, session: 0, smssChild: 0 },
+    // T3V-029: one csrss.exe per session. smss starts a child instance per session that launches the
+    // session's csrss and then wininit (session 0) or winlogon (session 1) and exits, so each pair
+    // shares one parent PID no live process holds (SANS Hunt Evil process genealogy).
+    { key: "csrss1", name: "csrss.exe", user: SYS, path: `${s32}csrss.exe`, cmdline: "%SystemRoot%\\system32\\csrss.exe ObjectDirectory=\\Windows SharedSection=1024,20480,768 Windows=On SubSystemType=Windows ServerDll=basesrv,1", lo: 520, hi: 600, session: 1, smssChild: 1 },
     { key: "services", name: "services.exe", parent: "wininit.exe", user: SYS, path: `${s32}services.exe`, cmdline: `${s32}services.exe`, lo: 600, hi: 700 },
     { key: "lsass", name: "lsass.exe", parent: "wininit.exe", user: SYS, path: `${s32}lsass.exe`, cmdline: `${s32}lsass.exe`, lo: 700, hi: 800 },
-    { key: "winlogon", name: "winlogon.exe", user: SYS, path: `${s32}winlogon.exe`, cmdline: "winlogon.exe", lo: 800, hi: 900 },
+    { key: "winlogon", name: "winlogon.exe", user: SYS, path: `${s32}winlogon.exe`, cmdline: "winlogon.exe", lo: 800, hi: 900, session: 1, smssChild: 1 },
     { key: "svc-dcom", name: "svchost.exe", parent: "services.exe", user: SYS, path: `${s32}svchost.exe`, cmdline: `${s32}svchost.exe -k DcomLaunch -p`, lo: 900, hi: 1000 },
     { key: "svc-rpcss", name: "svchost.exe", parent: "services.exe", user: NS, path: `${s32}svchost.exe`, cmdline: `${s32}svchost.exe -k RPCSS -p`, lo: 1000, hi: 1100 },
     { key: "svc-lsnr", name: "svchost.exe", parent: "services.exe", user: LS, path: `${s32}svchost.exe`, cmdline: `${s32}svchost.exe -k LocalServiceNetworkRestricted -p`, lo: 1100, hi: 1300 },
@@ -148,16 +152,28 @@ export function buildHostBaseline(inv: Pick<EdrInvestigation, "host" | "processe
   for (const p of inv.processes) pidOf.set(p.name.toLowerCase(), p.pid);
   if (!have.has("system")) take(bp("System", 4, 0, SYS, "System", "System"));
   pidOf.set("system", 4);
+  // The two exited smss child instances (session 0 and session 1): PIDs no live process holds.
+  const smssPid = inv.processes.find(p => p.name.toLowerCase() === "smss.exe")?.pid ?? pid4(host, "smss", 300, 420);
+  const slotPids = new Set(slots.filter(s => s.name !== "svchost.exe").map(s => pid4(host, s.key, s.lo, s.hi)));
+  const deadSmss: number[] = [];
+  for (const k of [0, 1]) {
+    let d = pid4(host, `smss-child-s${k}`, 300, 700);
+    while (used.has(d) || d === smssPid || slotPids.has(d) || deadSmss.includes(d)) d += 4;
+    deadSmss.push(d);
+    used.add(d);
+  }
   for (const s of slots) {
     const lname = s.name.toLowerCase();
-    const singleton = s.name !== "svchost.exe";
+    // The session-1 csrss is a second instance, never "the" csrss a case process stands for.
+    const singleton = s.name !== "svchost.exe" && s.key !== "csrss1";
     const pid = singleton ? (inv.knownPids?.[lname] ?? pid4(host, s.key, s.lo, s.hi)) : pid4(host, s.key, s.lo, s.hi);
     if (singleton && have.has(lname)) { pidOf.set(s.key, pidOf.get(lname)!); continue; }
     const parentPid = s.parent
       ? (pidOf.get(s.parent.toLowerCase()) ?? pidOf.get(s.parent) ?? 0)
-      // smss spawns csrss / wininit / winlogon then exits — their PPID names a dead PID.
-      : pid4(host, `${s.key}-smss-child`, 300, 420);
+      // smss spawns csrss + wininit (session 0) and csrss + winlogon (session 1) then exits.
+      : deadSmss[s.smssChild ?? 0];
     const proc = bp(s.name, pid, parentPid, s.user, s.path, s.cmdline);
+    if (s.session !== undefined) proc.session = s.session;
     take(proc);
     pidOf.set(s.key, proc.pid);
     if (singleton) pidOf.set(lname, proc.pid);
@@ -193,19 +209,43 @@ export function baselineRunKeys(host: EdrInvestigation["host"]): RunKeyEntry[] {
   return out;
 }
 
-export function baselineTasks(host: EdrInvestigation["host"]): TaskEntry[] {
-  const day = 1 + (fnv(host.name) % 27);
-  const d = `${String(day).padStart(2, "0")}/09/2026`;
+/** schtasks' Next Run Time (dd/MM/yyyy HH:mm:ss on the host's clock) of a daily trigger at hh:mm, the first one after `asOfMs`. */
+function nextDaily(asOfMs: number, hh: number, mm: number): string {
+  const d = new Date(asOfMs);
+  d.setHours(hh, mm, 0, 0);
+  if (d.getTime() <= asOfMs) d.setDate(d.getDate() + 1);
+  return schtasksTime(d);
+}
+/** The next hourly run at minute mm after `asOfMs`. */
+function nextHourly(asOfMs: number, mm: number): string {
+  const d = new Date(asOfMs);
+  d.setMinutes(mm, 0, 0);
+  if (d.getTime() <= asOfMs) d.setHours(d.getHours() + 1);
+  return schtasksTime(d);
+}
+const schtasksTime = (d: Date) => `${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB", { hour12: false })}`;
+
+/**
+ * The built-in scheduled tasks every host has (T3V-027): each with its real task path, its own
+ * action, and a Next Run Time that follows the host's clock (the first trigger after `asOfMs`, the
+ * moment the task list is read), never a fixed date that would sit in the past. The trigger times
+ * and the exact action strings are well-known defaults, unverified in this run.
+ */
+export function baselineTasks(host: EdrInvestigation["host"], asOfMs: number = Date.now()): TaskEntry[] {
+  const m = (slot: string, span: number) => fnv(`${host.name}|${slot}`) % span;
   const out: TaskEntry[] = [
-    { name: "\\Microsoft\\Windows\\Defrag\\ScheduledDefrag", next: "N/A", status: "Ready" },
-    { name: "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan", next: `${d} 03:00:00`, status: "Ready" },
-    { name: "\\Microsoft\\Windows\\WindowsUpdate\\Scheduled Start", next: `${d} 01:17:00`, status: "Ready" },
-    { name: "\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan", next: `${d} 04:52:00`, status: "Ready" },
+    { name: "\\Microsoft\\Windows\\Defrag\\ScheduledDefrag", next: "N/A", status: "Ready", action: "%windir%\\system32\\defrag.exe -c -h -o -$" },
+    { name: "\\Microsoft\\Windows\\Windows Defender\\Windows Defender Scheduled Scan", next: nextDaily(asOfMs, 3, m("mpscan", 60)), status: "Ready",
+      action: "C:\\ProgramData\\Microsoft\\Windows Defender\\Platform\\4.18.24090.11-0\\MpCmdRun.exe Scan -ScheduleJob -ScanTrigger 55" },
+    { name: "\\Microsoft\\Windows\\WindowsUpdate\\Scheduled Start", next: nextDaily(asOfMs, 1, m("wu", 60)), status: "Ready", action: "C:\\Windows\\system32\\sc.exe start wuauserv" },
+    { name: "\\Microsoft\\Windows\\UpdateOrchestrator\\Schedule Scan", next: nextDaily(asOfMs, 4, m("uso", 60)), status: "Ready", action: "%systemroot%\\system32\\usoclient.exe StartScan" },
   ];
-  if (isServerHost(host)) out.push({ name: "\\Microsoft\\Windows\\Server Manager\\ServerManager", next: "N/A", status: "Ready" });
+  if (isServerHost(host)) out.push({ name: "\\Microsoft\\Windows\\Server Manager\\ServerManager", next: "N/A", status: "Ready", action: "%windir%\\system32\\ServerManager.exe" });
   else out.push(
-    { name: "\\MicrosoftEdgeUpdateTaskMachineUA", next: `${d} 10:42:00`, status: "Ready" },
-    { name: "\\Microsoft\\Office\\Office Automatic Updates 2.0", next: `${d} 07:30:00`, status: "Ready" },
+    { name: "\\MicrosoftEdgeUpdateTaskMachineUA", next: nextHourly(asOfMs, m("edge", 60)), status: "Ready",
+      action: "C:\\Program Files (x86)\\Microsoft\\EdgeUpdate\\MicrosoftEdgeUpdate.exe /ua /installsource scheduler" },
+    { name: "\\Microsoft\\Office\\Office Automatic Updates 2.0", next: nextDaily(asOfMs, 7 + m("o365h", 3), m("o365", 60)), status: "Ready",
+      action: "C:\\Program Files\\Common Files\\Microsoft Shared\\ClickToRun\\OfficeC2RClient.exe /frequentupdate SCHEDULEDTASK displaylevel=False" },
   );
   return out;
 }
