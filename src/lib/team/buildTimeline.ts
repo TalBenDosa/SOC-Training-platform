@@ -45,6 +45,7 @@ import { syncRawPids, threadOf, withThread } from "@/lib/logs/native/sources/edr
 import { isXdrStack, NOT_SENTINEL } from "./investigationConsole";
 import { storyThemes, type StoryCategory } from "./storyCategory";
 import { sensorAlertsForStory } from "@/lib/edr/edrAlertsEveryHost";
+import { hostOsOf } from "./hostOs";
 import { nativeAlertTitle, withNativeAlertTitle } from "@/lib/edr/nativeAlertTitle";
 
 // channel "feed" → promoted as a feed.event (a log); "inject" → a staff.inject
@@ -1392,9 +1393,8 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     // The host's OS, from the story's own records of it: a Linux web server or a Mac laptop never
     // gets a rundll32 beacon or a Run key.
     const onHostEvs = [...attack1, ...attack2, ...attack3].filter(p => p.ev.hostname === host).map(p => p.ev);
-    const paths = onHostEvs.flatMap(e => [e.process?.path, e.file?.path]).filter((x): x is string => !!x);
-    const hostOs: "windows" | "linux" | "mac" = paths.some(x => x.startsWith("/Users/")) || /macbook|mbp/i.test(host) ? "mac"
-      : paths.some(x => x.startsWith("/")) || onHostEvs.some(e => e.source === "linux_audit" || e.source === "k8s_audit" || e.source === "web_server") ? "linux" : "windows";
+    // Only the host's own endpoint records decide (TSA-058): a proxy row's URL path in file.path is not a Unix path.
+    const hostOs = hostOsOf(host, onHostEvs);
     const usedHosts = new Set<string>([...attackHosts, ...fpOut.map(f => f.host).filter((h): h is string => !!h), host]);
     const usedUsers = new Set<string>([...compromised, ...takenVictims, ...fpOut.map(f => f.person).filter((u): u is string => !!u)]);
     const twist = twistInject ? buildTwist({
