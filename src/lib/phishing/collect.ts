@@ -80,7 +80,12 @@ export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicate
  *  tabs: tool tabs opened ("headers", "source", "proxy", "endpoint", "mailbox", "signin", "records", "files", "trace");
  *  ran: sandbox runs ("url:<url>", "file:<attachment spot>").
  */
-export type Found = "all" | { tabs: ReadonlySet<string>; ran: ReadonlySet<string> };
+/**
+ * What the learner has opened so far (R2 G3): tool tabs, sandbox runs ("url:<url>", "file:<spot>")
+ * and decoded QR payloads. "all" = everything (the gate, the grader).
+ */
+export type Found = "all" | { tabs: ReadonlySet<string>; ran: ReadonlySet<string>; decoded?: ReadonlySet<number> };
+const decodedIn = (found: Found) => (i: number) => found === "all" || !found.decoded || found.decoded.has(i);
 
 export interface UrlEntry { url: string; where: string; qr?: number }
 
@@ -237,7 +242,7 @@ function visibleText(c: PhishCase, found: Found): string {
 export function knownDomains(c: PhishCase, found: Found = "all"): string[] {
   const text = visibleText(c, found);
   const known = new Set<string>();
-  for (const u of urlToolEntries(c, () => true, found)) { const p = parseUrl(u.url); if (p && !p.isIp) known.add(p.host.toLowerCase()); }
+  for (const u of urlToolEntries(c, decodedIn(found), found)) { const p = parseUrl(u.url); if (p && !p.isIp) known.add(p.host.toLowerCase()); }
   const named = (d: string) => new RegExp(`(^|[^a-z0-9.-])${d.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z0-9])`).test(text);
   let grew = true;
   while (grew) {
@@ -262,7 +267,7 @@ export function knownDomains(c: PhishCase, found: Found = "all"): string[] {
  */
 export function targetCandidates(c: PhishCase, found: Found = "all"): Record<TargetKind, string[]> {
   const a = c.artifact;
-  const urls = uniq(urlToolEntries(c, () => true, found).map(u => u.url));
+  const urls = uniq(urlToolEntries(c, decodedIn(found), found).map(u => u.url));
   const hosts = urls.map(u => parseUrl(u)).filter(p => p && !p.isIp).map(p => p!.host.toLowerCase());
   const scope = scopeCandidates(c);
   const addrs: string[] = [];

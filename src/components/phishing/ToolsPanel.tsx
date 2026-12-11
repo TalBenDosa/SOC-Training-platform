@@ -8,7 +8,7 @@ import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server,
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase } from "@/lib/phishing/types";
-import { collectCase, urlToolEntries } from "@/lib/phishing/collect";
+import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
 
@@ -58,7 +58,23 @@ function Running({ label, onRun, done, children }: { label: string; onRun: () =>
   );
 }
 
-export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillField, value: string) => void }) {
+/**
+ * What the learner has opened (R2 G3), kept by the page so that the URL list, the domain list and
+ * the action targets only offer what has been found, and so a sandbox run survives a tab switch.
+ */
+export interface ToolsFound {
+  seen: ReadonlySet<string>;
+  ran: ReadonlySet<string>;
+  decoded: Record<number, boolean>;
+  see: (tab: string) => void;
+  run: (key: string) => void;
+  setDecoded: React.Dispatch<React.SetStateAction<Record<number, boolean>>>;
+}
+export function foundOf(t: Pick<ToolsFound, "seen" | "ran" | "decoded">): Found {
+  return { tabs: t.seen, ran: t.ran, decoded: new Set(Object.keys(t.decoded).map(Number).filter(i => t.decoded[i])) };
+}
+
+export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field: FillField, value: string) => void; found: ToolsFound }) {
   const a = c.artifact;
   const { urls, qrs } = useMemo(() => collectCase(c), [c]);
   const tabs: { id: Tab; label: string; Icon: typeof Mail }[] = [];
@@ -77,6 +93,8 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
   if (c.tools.endpointEvents?.rows.length) tabs.push({ id: "endpoint", label: "Endpoint", Icon: MonitorSmartphone });
   if (c.tools.businessRecords?.length) tabs.push({ id: "records", label: "Records", Icon: Database });
   const [tab, setTabState] = useState<Tab>(tabs[0].id);
+  const { see } = found;
+  useEffect(() => { see(tab); }, [see, tab]);
   // Below xl the tabs stick under the top bar. When the learner switches tools from there, the
   // new tool opens at its top, right under the tabs, instead of the page jumping.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -92,10 +110,12 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
     window.scrollTo({ top: rootRef.current.getBoundingClientRect().top + window.scrollY - 64 });
   }, [tab]);
   // A decoded QR payload joins the URL list, so the analyst can break it down and detonate it.
-  const [decoded, setDecoded] = useState<Record<number, boolean>>({});
-  // Artifact URLs, decoded QR payloads, then tools.urls entries found elsewhere (the ticket, logs,
-  // a later step). One shared list (collect.ts), which the gate also checks (G11).
-  const urlRows = useMemo(() => urlToolEntries(c, i => !!decoded[i]), [c, decoded]);
+  const { decoded, setDecoded } = found;
+  const f = useMemo(() => foundOf(found), [found]);
+  // Artifact URLs, decoded QR payloads, then tools.urls entries found elsewhere, but only once the
+  // learner has opened where they are (R2 G3). One shared list (collect.ts), which the gate checks (G11, G13).
+  const urlRows = useMemo(() => urlToolEntries(c, i => !!decoded[i], f), [c, decoded, f]);
+  const known = useMemo(() => knownDomains(c, f), [c, f]);
 
   return (
     <div ref={rootRef} className="flex min-h-0 flex-col">
@@ -117,8 +137,8 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
           </Section>
         )}
-        {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
-        {tab === "domains" && <DomainTool domains={c.tools.domains} />}
+        {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} ran={found.ran} run={found.run} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
+        {tab === "domains" && <DomainTool domains={c.tools.domains} known={known} />}
         {tab === "dns" && <DnsTool domains={c.tools.domains} />}
         {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} />}
         {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} />}
@@ -131,7 +151,7 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
             <Reputation rep={ip.reputation} />
           </Section>
         ))}
-        {tab === "files" && a.kind === "email" && a.attachments?.map(f => <FileTool key={f.spot} f={f} />)}
+        {tab === "files" && a.kind === "email" && a.attachments?.map(x => <FileTool key={x.spot} f={x} ran={found.ran.has(`file:${x.spot}`)} run={() => found.run(`file:${x.spot}`)} />)}
         {tab === "qr" && <QrTool payloads={qrs} open={decoded} setOpen={setDecoded} />}
         {tab === "trace" && c.tools.messageTrace && (
           <Section title="Message trace (same sender and subject, last 24 hours)">
@@ -363,8 +383,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: str
   );
 }
 
-function UrlTool({ c, urls }: { c: PhishCase; urls: { url: string; where: string }[] }) {
-  const [ran, setRan] = useState<Record<string, boolean>>({});
+function UrlTool({ c, urls, ran, run }: { c: PhishCase; urls: { url: string; where: string }[]; ran: ReadonlySet<string>; run: (key: string) => void }) {
   return (
     <>
       {urls.map(({ url, where }, n) => {
@@ -387,7 +406,7 @@ function UrlTool({ c, urls }: { c: PhishCase; urls: { url: string; where: string
             )}
             {intel && (intel.redirects?.length || intel.finalUrl || intel.screenshotNote || intel.httpRequests?.length) ? (
               <div className="border-t border-border/60 pt-2">
-                <Running label="Open in sandbox browser" done={!!ran[url]} onRun={() => setRan(r => ({ ...r, [url]: true }))}>
+                <Running label="Open in sandbox browser" done={ran.has(`url:${url}`)} onRun={() => run(`url:${url}`)}>
                   <div className="space-y-1.5">
                     {intel.redirects?.map((r, i) => (
                       <div key={i} className="flex gap-2 font-mono text-[11px]">
@@ -434,8 +453,8 @@ function Reputation({ rep }: { rep: DomainIntel["reputation"] }) {
   );
 }
 
-function DomainTool({ domains }: { domains: DomainIntel[] }) {
-  const [q, setQ] = useState(domains[0]?.domain ?? "");
+function DomainTool({ domains, known }: { domains: DomainIntel[]; known: string[] }) {
+  const [q, setQ] = useState(known[0] ?? "");
   const [shown, setShown] = useState<string | null>(null);
   const lookup = (d: string) => {
     const want = d.trim().toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
@@ -449,7 +468,7 @@ function DomainTool({ domains }: { domains: DomainIntel[] }) {
         <label className="sr-only" htmlFor="phish-domain">Domain</label>
         <input id="phish-domain" list="phish-domains" value={q} onChange={e => setQ(e.target.value)} placeholder="domain.tld"
           className="min-w-0 flex-1 rounded-md border border-border bg-bg px-2.5 py-1.5 font-mono text-[12px] text-slate-100 outline-none focus:border-cyber-500" />
-        <datalist id="phish-domains">{domains.map(x => <option key={x.domain} value={x.domain} />)}</datalist>
+        <datalist id="phish-domains">{known.map(x => <option key={x} value={x} />)}</datalist>
         <button type="submit" className="inline-flex items-center gap-1 rounded-md bg-cyber-500 px-3 py-1.5 text-[12px] font-semibold text-on-accent hover:bg-cyber-400"><Search className="h-3.5 w-3.5" aria-hidden />Look up</button>
       </form>
       {shown && !d && <p className="text-[12px] text-slate-400">No record for “{shown}” in the intel sources. Try a domain from the case (the list suggests them).</p>}
@@ -510,16 +529,24 @@ function ProxyTool({ rows, tz }: { rows: NonNullable<PhishCase["tools"]["proxyLo
   const title = `Web proxy, reporting user, around the click${tz ? ` (times in ${tz})` : " (times as logged)"}`;
   return (
     <Section title={title}>
+      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
       {/* One card per row where the panel is narrow (phones, and the side column at xl); a table
           where the panel spans the page (sm to xl). */}
       <ul className="space-y-2 sm:hidden xl:block">
         {rows.map((r, i) => (
-          <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
-            <div className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}</span></div>
-            <div className="mt-0.5"><span className="text-slate-400">{r.method}</span> <span>{r.status}</span> <span className="text-slate-400">{r.bytes !== undefined ? `${r.bytes} B` : ""}</span></div>
-            <div className="mt-0.5 break-all"><RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>{r.url}</RowSpot></div>
-            {r.category && <div className="mt-0.5 font-sans text-slate-400">{r.category}</div>}
-            <div className="mt-0.5">{ua(r.userAgent, i)}</div>
+          <li key={i} className="rounded-md border border-border/60 font-mono text-[11px] text-slate-200">
+            <RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>
+              <span className="block px-2.5 pb-0.5 pt-2">
+                <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}</span></span>
+                <span className="mt-0.5 block"><span className="text-slate-400">{r.method}</span> <span>{r.status}</span>{r.action && <span className="text-slate-400"> {r.action}</span>}
+                  <span className="text-slate-400">{r.requestBytes !== undefined ? ` · sent ${r.requestBytes} B` : ""}{r.bytes !== undefined ? ` · received ${r.bytes} B` : ""}</span></span>
+                <span className="mt-0.5 block break-all">{r.url}</span>
+                {r.location && <span className="mt-0.5 block break-all text-slate-400">Location: {r.location}</span>}
+                {r.referer && <span className="mt-0.5 block break-all text-slate-500">Referer: {r.referer}</span>}
+                {r.category && <span className="mt-0.5 block font-sans text-slate-400">{r.category}</span>}
+              </span>
+            </RowSpot>
+            <div className="px-2.5 pb-2">{ua(r.userAgent, i)}</div>
           </li>
         ))}
       </ul>
@@ -527,23 +554,29 @@ function ProxyTool({ rows, tz }: { rows: NonNullable<PhishCase["tools"]["proxyLo
         <table className="w-full min-w-[720px] text-left font-mono text-[10.5px]">
           <thead className="text-slate-500"><tr>
             <th className="py-1 pr-2 font-medium">time{tz ? ` (${tz})` : ""}</th><th className="pr-2 font-medium">user</th><th className="pr-2 font-medium">method</th>
-            <th className="pr-2 font-medium">status</th><th className="pr-2 text-right font-medium">bytes</th><th className="pr-2 font-medium">url</th>
+            <th className="pr-2 font-medium">status</th><th className="pr-2 font-medium">action</th><th className="pr-2 text-right font-medium">sent</th><th className="pr-2 text-right font-medium">received</th><th className="pr-2 font-medium">url</th>
             <th className="pr-2 font-medium">category</th><th className="font-medium">user agent</th>
           </tr></thead>
-          <tbody>{rows.map((r, i) => (
-            <tr key={i} className="border-t border-border/50 align-top text-slate-200">
-              <td className="whitespace-nowrap py-1 pr-2">{r.time}</td><td className="pr-2">{r.user}{r.host ? <span className="block text-slate-500">{r.host}</span> : null}</td><td className="pr-2">{r.method}</td><td className="pr-2">{r.status}</td>
-              <td className="pr-2 text-right tabular-nums">{r.bytes ?? ""}</td><td className="min-w-[240px] break-all pr-2"><RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>{r.url}</RowSpot></td>
-              <td className="pr-2 font-sans text-slate-400">{r.category ?? ""}</td><td>{ua(r.userAgent, i)}</td>
-            </tr>))}</tbody>
+          <tbody>{rows.map((r, i) => {
+            const cells = <>
+              <td className="whitespace-nowrap py-1 pr-2">{r.time}</td><td className="pr-2">{r.user}{r.host ? <span className="block text-slate-500">{r.host}</span> : null}</td>
+              <td className="pr-2">{r.method}</td><td className="pr-2">{r.status}</td><td className="pr-2">{r.action ?? ""}</td>
+              <td className="pr-2 text-right tabular-nums">{r.requestBytes ?? ""}</td><td className="pr-2 text-right tabular-nums">{r.bytes ?? ""}</td>
+              <td className="min-w-[240px] break-all pr-2">{r.url}{r.location && <span className="block text-slate-400">Location: {r.location}</span>}{r.referer && <span className="block text-slate-500">Referer: {r.referer}</span>}</td>
+              <td className="pr-2 font-sans text-slate-400">{r.category ?? ""}</td><td onClick={e => e.stopPropagation()}>{ua(r.userAgent, i)}</td>
+            </>;
+            // R2 G10: the whole row is the click target (the user agent cell only expands).
+            return r.spot
+              ? <Spot key={i} id={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`} row className="border-t border-border/50 align-top text-slate-200">{cells}</Spot>
+              : <tr key={i} className="border-t border-border/50 align-top text-slate-200">{cells}</tr>;
+          })}</tbody>
         </table>
       </div>
     </Section>
   );
 }
 
-function FileTool({ f }: { f: NonNullable<Extract<PhishCase["artifact"], { kind: "email" }>["attachments"]>[number] }) {
-  const [ran, setRan] = useState(false);
+function FileTool({ f, ran, run }: { f: NonNullable<Extract<PhishCase["artifact"], { kind: "email" }>["attachments"]>[number]; ran: boolean; run: () => void }) {
   return (
     <Section title={f.name}>
       <KV k="Declared type" v={f.mime} /><KV k="Size" v={f.size} /><KV k="SHA-256" v={f.sha256} />
@@ -551,7 +584,7 @@ function FileTool({ f }: { f: NonNullable<Extract<PhishCase["artifact"], { kind:
       <ul className="list-disc space-y-0.5 py-1 pl-4 text-[12px] text-slate-200">{f.analysis.details.map((d, i) => <li key={i}>{d}</li>)}</ul>
       {f.analysis.sandbox && (
         <div className="border-t border-border/60 pt-2">
-          <Running label="Detonate in sandbox" done={ran} onRun={() => setRan(true)}>
+          <Running label="Detonate in sandbox" done={ran} onRun={run}>
             <ul className="space-y-1 font-mono text-[11px] text-slate-200">{f.analysis.sandbox.map((s, i) => <li key={i}>{s}</li>)}</ul>
           </Running>
         </div>
@@ -658,14 +691,15 @@ function RowsTool<T extends { spot?: string }>({ title, rows, cols, label }: {
       <div className="hidden overflow-x-auto sm:block xl:hidden">
         <table className="w-full min-w-[720px] text-left font-mono text-[10.5px]">
           <thead className="text-slate-500"><tr>{cols.map(c => <th key={c.k} className="py-1 pr-2 font-medium">{c.k}</th>)}</tr></thead>
-          <tbody>{rows.map((r, i) => (
-            <tr key={i} className="border-t border-border/50 align-top text-slate-200">
-              {cols.map((c, j) => (
-                <td key={c.k} className={cn("py-1 pr-2", c.wide ? "min-w-[200px] break-all" : "whitespace-nowrap")}>
-                  {j === 0 ? <RowSpot spot={r.spot} label={label(r)}>{c.get(r) ?? ""}</RowSpot> : c.get(r) ?? ""}
-                </td>
-              ))}
-            </tr>))}</tbody>
+          <tbody>{rows.map((r, i) => {
+            const cells = cols.map(c => (
+              <td key={c.k} className={cn("py-1 pr-2", c.wide ? "min-w-[200px] break-all" : "whitespace-nowrap")}>{c.get(r) ?? ""}</td>
+            ));
+            // R2 G10: the whole row is the click target.
+            return r.spot
+              ? <Spot key={i} id={r.spot} label={label(r)} row className="border-t border-border/50 align-top text-slate-200">{cells}</Spot>
+              : <tr key={i} className="border-t border-border/50 align-top text-slate-200">{cells}</tr>;
+          })}</tbody>
         </table>
       </div>
     </Section>
@@ -737,8 +771,18 @@ function RecordsTool({ records }: { records: NonNullable<Tools["businessRecords"
     <>
       {records.map((r, i) => (
         <Section key={i} title={r.system}>
-          <RowSpot spot={r.spot} label={`${r.system}: ${r.title}`}><span className="block py-1 text-[12.5px] font-semibold text-slate-100">{r.title}</span></RowSpot>
-          {r.fields.map(f => <KV key={f.k} k={f.k} v={f.v} mono={false} />)}
+          {/* R2 G10: the whole record is the click target. */}
+          {r.spot ? (
+            <Spot id={r.spot} label={`${r.system}: ${r.title}`} className="-mx-1 px-1">
+              <span className="block py-1 text-[12.5px] font-semibold text-slate-100">{r.title}</span>
+              {r.fields.map(f => <KV key={f.k} k={f.k} v={f.v} mono={false} />)}
+            </Spot>
+          ) : (
+            <>
+              <span className="block py-1 text-[12.5px] font-semibold text-slate-100">{r.title}</span>
+              {r.fields.map(f => <KV key={f.k} k={f.k} v={f.v} mono={false} />)}
+            </>
+          )}
         </Section>
       ))}
     </>

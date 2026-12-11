@@ -17,7 +17,7 @@ export interface SpotCtx {
   /** Labels the learner put on each spot (up to three). */
   flags: Record<string, IndicatorType[]>;
   /** "Checked: benign" marks with their reason. */
-  clears?: Record<string, ClearReason>;
+  clears?: Record<string, ClearReason[]>;
   marks?: Record<string, SpotMark>;      // debrief only
   /** Opens the label picker next to `anchor` (the spot, or the header value that was clicked). */
   pick: (spot: string, label: string, anchor: HTMLElement) => void;
@@ -35,17 +35,20 @@ const MARK_CLS: Record<SpotMark, string> = {
   benign: "ring-1 ring-slate-400 bg-slate-300/20",
 };
 
-/** Wraps any element as a spot. `inline` keeps it in the text flow. */
-export function Spot({ id, label, children, inline, className, href }: {
-  id: string; label: string; children: React.ReactNode; inline?: boolean; className?: string; href?: string;
+/**
+ * Wraps any element as a spot. `inline` keeps it in the text flow; `row` makes a whole table row
+ * the click target (R2 G10), with the marks shown as the row's background.
+ */
+export function Spot({ id, label, children, inline, className, href, row }: {
+  id: string; label: string; children: React.ReactNode; inline?: boolean; className?: string; href?: string; row?: boolean;
 }) {
   const ctx = useContext(SpotContext);
   const labels = ctx.flags[id];
   const flagged = !!labels?.length;
-  const cleared = ctx.clears?.[id];
+  const cleared = ctx.clears?.[id]?.length ? ctx.clears[id] : undefined;
   const mark = ctx.marks?.[id];
-  const badgeTitle = flagged ? labels!.map(t => INDICATOR_TYPES[t].label).join("\n") : cleared ? `Checked: benign. ${CLEAR_REASONS[cleared].label}` : undefined;
-  const Tag = inline ? "span" : "div";
+  const badgeTitle = flagged ? labels!.map(t => INDICATOR_TYPES[t].label).join("\n") : cleared ? `Checked: benign. ${cleared.map(r => CLEAR_REASONS[r].label).join("; ")}` : undefined;
+  const Tag = row ? "tr" : inline ? "span" : "div";
   return (
     <Tag
       role="button"
@@ -60,8 +63,8 @@ export function Spot({ id, label, children, inline, className, href }: {
       onFocus={() => href && ctx.hover(href)}
       onBlur={() => href && ctx.hover(null)}
       className={cn(
-        "relative cursor-pointer rounded-[3px] outline-none transition-[box-shadow,background-color] duration-150",
-        "hover:bg-sky-400/15 hover:ring-1 hover:ring-sky-500/60 focus-visible:ring-2 focus-visible:ring-sky-500",
+        "relative cursor-pointer outline-none transition-[box-shadow,background-color] duration-150",
+        row ? "hover:bg-sky-400/10 focus-visible:bg-sky-400/15" : "rounded-[3px] hover:bg-sky-400/15 hover:ring-1 hover:ring-sky-500/60 focus-visible:ring-2 focus-visible:ring-sky-500",
         flagged && !mark && "bg-amber-300/25 ring-2 ring-amber-500",
         !flagged && cleared && !mark && "bg-sky-300/15 ring-2 ring-sky-500/80",
         mark && MARK_CLS[mark],
@@ -69,10 +72,10 @@ export function Spot({ id, label, children, inline, className, href }: {
       )}
     >
       {children}
-      {flagged && !mark && (
+      {!row && flagged && !mark && (
         <span aria-hidden className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-amber-500 px-0.5 text-[8px] font-bold text-white shadow">{labels!.length > 1 ? labels!.length : "!"}</span>
       )}
-      {!flagged && cleared && !mark && (
+      {!row && !flagged && cleared && !mark && (
         <span aria-hidden className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-sky-500 text-[9px] font-bold text-white shadow">&#10003;</span>
       )}
     </Tag>

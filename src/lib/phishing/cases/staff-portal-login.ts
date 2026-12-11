@@ -25,7 +25,7 @@ export const case_: PhishCase = {
     theme: { page: "#eef4f3", text: "#1f2937", font: "sans" },
     arrivedFrom:
       "Check Point gateway GW-OSM-01 log: URL Filtering blade, rule 'Staff web access', action Accept, category Uncategorized: e.sjoberg on WS-HC-033 (10.42.16.33) opened this page at 09:14, " +
-      "referred from the municipal web mail (Outlook on the web). At 09:15 the custom rule 'Credentials over HTTP' (severity High, action Detect) fired on the same host; its log rows are in the gateway log.",
+      "referred from the municipal web mail (Outlook on the web). At 09:15 the custom rule 'Credentials over HTTP' (severity High, action Detect) fired on the same host; the gateway's rows are under Proxy logs.",
     body: [
       { t: "logo", spot: "s2", brand: "Ösmarby", color: "#1d4e89", sub: "Staff Portal" },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "Sign in with your Ösmarby account", bold: true }] },

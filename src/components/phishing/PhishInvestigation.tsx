@@ -5,13 +5,13 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, Flag, Mail, MessageSquareText, Globe, CheckCircle2, XCircle, CircleAlert, RotateCcw, ArrowRight, Wrench, ListChecks, Loader2, X, ChevronDown, ShieldCheck, Search, Pencil, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { caseOrgName } from "@/lib/phishing/company";
-import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type Channel, type ClearReason, type IndicatorType, type PhishCase, type ResponseAction, type Verdict } from "@/lib/phishing/types";
-import { AUTH_FIELDS, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
+import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReason, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type Channel, type ClearReason, type IndicatorType, type PhishCase, type ResponseAction, type Verdict } from "@/lib/phishing/types";
+import { AUTH_FIELDS, MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
 import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
 import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
-import { ToolsPanel, type FillField } from "./ToolsPanel";
+import { foundOf, ToolsPanel, type FillField, type ToolsFound } from "./ToolsPanel";
 
 const LEVEL_CLS: Record<string, string> = {
   beginner: "border-cyber-500/40 bg-cyber-500/10 text-cyber-300",
@@ -37,7 +37,7 @@ interface Picker { spot: string; label: string; anchor: HTMLElement }
 
 export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: string }) {
   const [flags, setFlags] = useState<FlagEntry[]>([]);
-  const [clears, setClears] = useState<Record<string, ClearReason>>({});
+  const [clears, setClears] = useState<Record<string, ClearReason[]>>({});
   const [spotLabels, setSpotLabels] = useState<Record<string, string>>({});
   const [picker, setPicker] = useState<Picker | null>(null);
   const [panel, setPanel] = useState<"tools" | "findings">("tools");
@@ -51,6 +51,18 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PhishGradeResult | null>(null);
+  // R2 G3: what the learner has opened, so lists only offer what has been found.
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
+  const [ran, setRan] = useState<ReadonlySet<string>>(() => new Set());
+  const [decoded, setDecoded] = useState<Record<number, boolean>>({});
+  const see = useCallback((t: string) => setSeen(x => (x.has(t) ? x : new Set([...x, t]))), []);
+  const run = useCallback((k: string) => setRan(x => (x.has(k) ? x : new Set([...x, k]))), []);
+  const toolsFound = useMemo<ToolsFound>(() => ({ seen, ran, decoded, see, run, setDecoded }), [seen, ran, decoded, see, run]);
+  // Tool rows (proxy, sign-ins, endpoint, mail search, records) get the row reasons first.
+  const rowSpots = useMemo(() => new Set([
+    ...(c.tools.proxyLogs ?? []), ...(c.tools.signInLog?.rows ?? []), ...(c.tools.endpointEvents?.rows ?? []),
+    ...(c.tools.mailboxSearch?.rows ?? []), ...(c.tools.businessRecords ?? []),
+  ].map(r => r.spot).filter((x): x is string => !!x)), [c]);
 
   const pick = useCallback((spot: string, label: string, anchor: HTMLElement) => {
     if (result) return;
@@ -68,8 +80,15 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
     setClears(x => { if (!(spot in x)) return x; const y = { ...x }; delete y[spot]; return y; });
   };
   const removeLabel = (spot: string, type: IndicatorType) => setFlags(x => x.filter(f => !(f.spot === spot && f.type === type)));
-  const setClear = (spot: string, reason: ClearReason | null) => {
-    setClears(x => { const y = { ...x }; if (reason) y[spot] = reason; else delete y[spot]; return y; });
+  /** R2 G7: up to two reasons per spot; null removes the mark. */
+  const toggleClear = (spot: string, reason: ClearReason | null) => {
+    setClears(x => {
+      const y = { ...x };
+      const cur = y[spot] ?? [];
+      const next = reason === null ? [] : cur.includes(reason) ? cur.filter(r => r !== reason) : cur.length < MAX_CLEAR_REASONS_PER_SPOT ? [...cur, reason] : cur;
+      if (next.length) y[spot] = next; else delete y[spot];
+      return y;
+    });
     if (reason) setFlags(x => x.filter(f => f.spot !== spot));
   };
   const fill = useCallback((field: FillField, value: string) => {
@@ -83,12 +102,24 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
   // W2-4 / W2-5: at advanced and expert the learner scopes the incident and aims each action.
   const deep = c.level === "advanced" || c.level === "expert";
   const scopeOpts = useMemo(() => scopeCandidates(c), [c]);
-  const targetOpts = useMemo(() => targetCandidates(c), [c]);
+  const targetOpts = useMemo(() => targetCandidates(c, foundOf(toolsFound)), [c, toolsFound]);
   const hasScope = deep && SCOPE_KINDS.some(k => scopeOpts[k.key].length > 0);
   const offered = useMemo(() => (Object.keys(RESPONSE_ACTIONS) as ResponseAction[]).filter(k => actionOffered(k, c.channel)), [c.channel]);
 
+  // R2 G2: a ticked action that can be aimed needs a target before the case can close.
+  const needsTarget = deep ? actions.filter(k => actionTargets(k).some(kind => targetOpts[kind].length > 0) && !(targets[k]?.length)) : [];
+  const toggleAction = (k: ResponseAction, on: boolean) => {
+    setActions(x => (on ? [...x, k] : x.filter(y => y !== k)));
+    if (!on || !deep || targets[k]?.length) return;
+    // Start from the learner's own scope picks: the accounts and hosts they already named.
+    const kinds = actionTargets(k);
+    const pre = [...(kinds.includes("account") ? scope.accounts ?? [] : []), ...(kinds.includes("host") ? scope.hosts ?? [] : [])]
+      .filter(v => kinds.some(kind => targetOpts[kind].includes(v)));
+    if (pre.length) setTargets(t => ({ ...t, [k]: pre }));
+  };
+
   const submit = async () => {
-    if (!verdict) return;
+    if (!verdict || needsTarget.length) return;
     setBusy(true); setError(null);
     try {
       const res = await fetch(`/api/phishing/${encodeURIComponent(c.id)}/grade`, {
@@ -96,7 +127,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
         body: JSON.stringify({ verdict, ...(c.artifact.kind === "email" ? { auth } : {}), flags,
           actions: actions.map((a): ActionChoice | ResponseAction => (deep && actionTargets(a).length ? { action: a, targets: targets[a] ?? [] } : a)),
           ...(hasScope ? { scope } : {}),
-          clears: Object.entries(clears).map(([spot, reason]) => ({ spot, reason })) }),
+          clears: Object.entries(clears).flatMap(([spot, rs]) => rs.map(reason => ({ spot, reason }))) }),
       });
       if (!res.ok) throw new Error(res.status === 401 ? "Sign in to submit your investigation." : "The grader did not answer. Try again.");
       const r = (await res.json()) as PhishGradeResult;
@@ -158,7 +189,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                 <ListChecks className="h-3.5 w-3.5" aria-hidden />{result ? "Debrief" : `Findings and verdict${nMarks ? ` (${nMarks})` : ""}`}
               </button>
             </div>
-            {panel === "tools" ? <ToolsPanel c={c} onFill={a.kind === "email" && !result ? fill : undefined} /> : result ? <Debrief r={result} spotLabels={spotLabels} /> : (
+            {panel === "tools" ? <ToolsPanel c={c} onFill={a.kind === "email" && !result ? fill : undefined} found={toolsFound} /> : result ? <Debrief r={result} spotLabels={spotLabels} /> : (
               <div className="space-y-5">
                 <section className="space-y-2">
                   <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Indicators you flagged</h3>
@@ -195,10 +226,10 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden />
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[12px] text-slate-300" title={spotLabels[spot]}>{spotLabels[spot] ?? spot}</div>
-                            <div className="text-[11.5px] text-sky-200">{CLEAR_REASONS[clears[spot]].label}</div>
+                            {clears[spot].map(r => <div key={r} className="text-[11.5px] text-sky-200">{CLEAR_REASONS[r].label}</div>)}
                           </div>
                           <button type="button" aria-label="Edit" onClick={e => pick(spot, spotLabels[spot] ?? spot, e.currentTarget)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white"><Pencil className="h-3.5 w-3.5" /></button>
-                          <button type="button" aria-label="Remove mark" onClick={() => setClear(spot, null)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-rose-300"><X className="h-3.5 w-3.5" /></button>
+                          <button type="button" aria-label="Remove mark" onClick={() => toggleClear(spot, null)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-rose-300"><X className="h-3.5 w-3.5" /></button>
                         </li>
                       ))}
                     </ul>
@@ -230,8 +261,9 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                         <div key={k}>
                           <label className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                             <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={on}
-                              onChange={e => setActions(x => e.target.checked ? [...x, k] : x.filter(y => y !== k))} />
-                            {RESPONSE_ACTIONS[k].label}
+                              onChange={e => toggleAction(k, e.target.checked)} />
+                            <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}</span>
+                            {needsTarget.includes(k) && <span className="shrink-0 text-[11px] font-medium text-amber-300">Choose a target</span>}
                           </label>
                           {on && kinds.length > 0 && (
                             <TargetPicker kinds={kinds} opts={targetOpts} value={targets[k] ?? []}
@@ -243,7 +275,8 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                   </div>
                 </section>
                 {error && <p role="alert" className="text-[12.5px] text-rose-300">{error}</p>}
-                <button type="button" disabled={!verdict || busy} onClick={submit}
+                {needsTarget.length > 0 && <p className="text-[11.5px] text-amber-300">Choose a target for: {needsTarget.map(k => RESPONSE_ACTIONS[k].label).join(", ")}.</p>}
+                <button type="button" disabled={!verdict || busy || needsTarget.length > 0} onClick={submit}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyber-500 py-2.5 text-[13.5px] font-semibold text-on-accent hover:bg-cyber-400 disabled:cursor-not-allowed disabled:opacity-50">
                   {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Close the case
                 </button>
@@ -270,8 +303,8 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
       </SpotContext.Provider>
 
       {picker && !result && (
-        <SpotPicker picker={picker} channel={c.channel} labels={bySpot[picker.spot] ?? []} clear={clears[picker.spot]}
-          onAdd={t => addLabel(picker.spot, t)} onRemove={t => removeLabel(picker.spot, t)} onClear={r => setClear(picker.spot, r)} onClose={() => setPicker(null)} />
+        <SpotPicker picker={picker} channel={c.channel} labels={bySpot[picker.spot] ?? []} clear={clears[picker.spot] ?? []} row={rowSpots.has(picker.spot)}
+          onAdd={t => addLabel(picker.spot, t)} onRemove={t => removeLabel(picker.spot, t)} onClear={r => toggleClear(picker.spot, r)} onClose={() => setPicker(null)} />
       )}
     </div>
   );
@@ -282,12 +315,18 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
  * and filtered by channel) or mark it "Checked: benign" with a reason. It opens below or above
  * the spot, or beside it, so it never covers what was clicked.
  */
-function SpotPicker({ picker, channel, labels, clear, onAdd, onRemove, onClear, onClose }: {
-  picker: Picker; channel: Channel; labels: IndicatorType[]; clear?: ClearReason;
+function SpotPicker({ picker, channel, labels, clear, row, onAdd, onRemove, onClear, onClose }: {
+  picker: Picker; channel: Channel; labels: IndicatorType[]; clear: ClearReason[]; row: boolean;
   onAdd: (t: IndicatorType) => void; onRemove: (t: IndicatorType) => void; onClear: (r: ClearReason | null) => void; onClose: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<"indicator" | "benign">(clear && !labels.length ? "benign" : "indicator");
+  const [mode, setMode] = useState<"indicator" | "benign">(clear.length && !labels.length ? "benign" : "indicator");
+  // R2 G7: reasons that fit a log row come first on a row, the others first on the artifact.
+  const reasons = useMemo(() => {
+    const all = Object.keys(CLEAR_REASONS) as ClearReason[];
+    return [...all.filter(r => isRowReason(r) === row), ...all.filter(r => isRowReason(r) !== row)];
+  }, [row]);
+  const fullReasons = clear.length >= MAX_CLEAR_REASONS_PER_SPOT;
   const [pos, setPos] = useState<{ left: number; top: number; width: number; maxHeight?: number } | null>(null);
   // Placed from the live position of the clicked part, again on every scroll and resize, so the
   // popover follows it and never covers it. It closes only when the part leaves the screen.
@@ -360,24 +399,28 @@ function SpotPicker({ picker, channel, labels, clear, onAdd, onRemove, onClear, 
               ))}
             </ul>
           )}
-          {clear && <p className="text-[11.5px] text-sky-200">Adding a label removes the &quot;Checked: benign&quot; mark.</p>}
+          {clear.length > 0 && <p className="text-[11.5px] text-sky-200">Adding a label removes the &quot;Checked: benign&quot; mark.</p>}
           {full ? <p className="text-[11.5px] text-slate-400">Three labels is the most for one part. Remove one to add another.</p>
             : <LabelSearch channel={channel} taken={labels} onPick={onAdd} />}
         </div>
       ) : (
         <div className="space-y-1.5">
-          <p className="text-[11.5px] leading-relaxed text-slate-400">You checked this part and it is benign. Why?</p>
-          <div role="radiogroup" aria-label="Reason" className="max-h-[260px] space-y-1 overflow-y-auto pr-1">
-            {(Object.keys(CLEAR_REASONS) as ClearReason[]).map(r => (
-              <button key={r} type="button" role="radio" aria-checked={clear === r} onClick={() => onClear(r)}
-                className={cn("block w-full rounded-md border px-2.5 py-1.5 text-left", clear === r ? "border-sky-500 bg-sky-500/10" : "border-border hover:bg-white/5")}>
-                <span className="block text-[12.5px] font-medium text-slate-100">{CLEAR_REASONS[r].label}</span>
-                <span className="block text-[11px] leading-snug text-slate-400">{CLEAR_REASONS[r].help}</span>
-              </button>
-            ))}
+          <p className="text-[11.5px] leading-relaxed text-slate-400">You checked this part and it is benign. Why? Choose one reason, or two.</p>
+          <div role="group" aria-label="Reasons" className="max-h-[260px] space-y-1 overflow-y-auto pr-1">
+            {reasons.map(r => {
+              const on = clear.includes(r);
+              return (
+                <button key={r} type="button" aria-pressed={on} disabled={!on && fullReasons} onClick={() => onClear(r)}
+                  className={cn("block w-full rounded-md border px-2.5 py-1.5 text-left disabled:cursor-not-allowed disabled:opacity-45", on ? "border-sky-500 bg-sky-500/10" : "border-border hover:bg-white/5")}>
+                  <span className="block text-[12.5px] font-medium text-slate-100">{CLEAR_REASONS[r].label}</span>
+                  <span className="block text-[11px] leading-snug text-slate-400">{CLEAR_REASONS[r].help}</span>
+                </button>
+              );
+            })}
           </div>
+          {fullReasons && <p className="text-[11.5px] text-slate-400">Two reasons is the most for one part. Click a chosen reason to remove it.</p>}
           {labels.length > 0 && <p className="text-[11.5px] text-amber-200">Choosing a reason removes the labels on this part.</p>}
-          {clear && <button type="button" onClick={() => onClear(null)} className="text-[12px] text-slate-400 underline hover:text-white">Remove the mark</button>}
+          {clear.length > 0 && <button type="button" onClick={() => onClear(null)} className="text-[12px] text-slate-400 underline hover:text-white">Remove the mark</button>}
         </div>
       )}
       <div className="mt-3 flex justify-end">
@@ -504,8 +547,22 @@ function Legend() {
 
 const H3 = ({ children }: { children: React.ReactNode }) => <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">{children}</h3>;
 
+const FLAG_OUTCOME: Partial<Record<PhishGradeResult["flags"][number]["outcome"], { tag: string; cls: string }>> = {
+  hit_wrong_type: { tag: "Right part, other label", cls: "border-amber-500/25 bg-amber-500/5" },
+  decoy: { tag: "Looked bad, but benign (cost points)", cls: "border-amber-500/25 bg-amber-500/5" },
+  benign: { tag: "Not an indicator (cost points)", cls: "border-rose-500/25 bg-rose-500/5" },
+  duplicate: { tag: "Ignored", cls: "border-border bg-bg/60" },
+};
+const CLEAR_OUTCOME: Record<PhishGradeResult["clearMarks"][number]["outcome"], { tag: string; cls: string }> = {
+  right: { tag: "Checked: benign, and the reason proves it", cls: "border-sky-500/25 bg-sky-500/5" },
+  right_spot: { tag: "Right part, other reason", cls: "border-amber-500/25 bg-amber-500/5" },
+  indicator: { tag: "This part is an indicator (cost points)", cls: "border-rose-500/25 bg-rose-500/5" },
+  neutral: { tag: "Harmless, but proves nothing either way", cls: "border-border bg-bg/60" },
+};
+
 function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<string, string> }) {
-  const wrongMarks = r.clearMarks.filter(m => m.outcome === "indicator");
+  // R2 G1: every mark that did not earn full credit, with why; and every benign mark with its outcome.
+  const otherFlags = r.flags.filter(f => f.outcome !== "hit" && f.outcome !== "bonus");
   return (
     <div className="space-y-5 text-[12.5px] leading-relaxed">
       <section className="space-y-1.5">
@@ -543,6 +600,7 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
                   {cl.found ? <CheckCircle2 className="h-3.5 w-3.5 text-sky-400" aria-hidden /> : <CircleAlert className="h-3.5 w-3.5 text-slate-400" aria-hidden />}
                   {CLEAR_REASONS[cl.reason].label}
                 </div>
+                {cl.foundOn && <p className="mt-0.5 truncate text-[11px] text-slate-500">You checked: {spotLabels[cl.foundOn] ?? cl.foundOn}</p>}
                 <p className="mt-1 text-slate-300">{cl.explain}</p>
               </li>
             ))}
@@ -579,31 +637,44 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
               {r.scope.map(row => (
                 <li key={`${row.kind}-${row.value}`} className="flex items-start gap-2">
                   {row.expected ? (row.chosen ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-label="Affected, selected" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-label="Affected, missed" />)
+                    : row.optional ? <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-label="True, not needed" />
                     : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-label="Not affected, selected" />}
                   <span className="min-w-0 break-words text-slate-300"><span className="font-mono text-slate-100">{row.value}</span>
-                    <span className="ml-1 text-[11px] text-slate-500">{SCOPE_KINDS.find(k => k.key === row.kind)?.label.toLowerCase()}, {row.expected ? (row.chosen ? "found" : "missed") : "not affected"}</span></span>
+                    <span className="ml-1 text-[11px] text-slate-500">{SCOPE_KINDS.find(k => k.key === row.kind)?.label.toLowerCase()}, {row.expected ? (row.chosen ? "found" : "missed") : row.optional ? "true, but not needed here (no points either way)" : "not affected"}</span></span>
                 </li>
               ))}
             </ul>
           )}
         </section>
       )}
-      {(r.flags.some(f => f.outcome === "decoy" || f.outcome === "benign") || wrongMarks.length > 0) && (
+      {(otherFlags.length > 0 || r.clearMarks.length > 0) && (
         <section className="space-y-2">
-          <H3>Marks that were wrong</H3>
+          <H3>Your other marks</H3>
           <ul className="space-y-1.5">
-            {r.flags.filter(f => f.outcome === "decoy" || f.outcome === "benign").map(f => (
-              <li key={`${f.spot}-${f.type}`} className="rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-slate-300">
-                {spotLabels[f.spot] && <span className="block truncate text-[11px] text-slate-500">{spotLabels[f.spot]}</span>}
-                {f.note ?? "This part is normal for this sender."}
-              </li>
-            ))}
-            {wrongMarks.map(m => (
-              <li key={`c-${m.spot}`} className="rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2 text-slate-300">
-                {spotLabels[m.spot] && <span className="block truncate text-[11px] text-slate-500">{spotLabels[m.spot]}</span>}
-                You marked this as checked and benign. {m.note}
-              </li>
-            ))}
+            {otherFlags.map((f, n) => {
+              const o = FLAG_OUTCOME[f.outcome]!;
+              return (
+                <li key={`f-${f.spot}-${f.type}-${n}`} className={cn("rounded-lg border px-3 py-2 text-slate-300", o.cls)}>
+                  <span className="block truncate text-[11px] text-slate-500">{spotLabels[f.spot] ?? f.spot}</span>
+                  <span className="font-medium text-slate-100">{INDICATOR_TYPES[f.type].label}</span>
+                  <span className="ml-1.5 text-[11px] text-slate-400">{o.tag}</span>
+                  {(f.note ?? (f.outcome === "duplicate" ? "The same label twice, or more than three labels on one part." : undefined)) && (
+                    <span className="mt-0.5 block">{f.note ?? "The same label twice, or more than three labels on one part."}</span>
+                  )}
+                </li>
+              );
+            })}
+            {r.clearMarks.map(m => {
+              const o = CLEAR_OUTCOME[m.outcome];
+              return (
+                <li key={`c-${m.spot}`} className={cn("rounded-lg border px-3 py-2 text-slate-300", o.cls)}>
+                  <span className="block truncate text-[11px] text-slate-500">{spotLabels[m.spot] ?? m.spot}</span>
+                  <span className="font-medium text-slate-100">Checked: benign ({m.reasons.map(x => CLEAR_REASONS[x].label).join("; ")})</span>
+                  <span className="ml-1.5 text-[11px] text-slate-400">{o.tag}</span>
+                  {m.note && <span className="mt-0.5 block">{m.note}</span>}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

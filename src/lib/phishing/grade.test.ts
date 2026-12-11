@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { gradePhish, sameAccount, spotMarks, type PhishSubmission } from "./grade";
 import { PHISH_CASES } from "./cases";
-import { caseSpots } from "./collect";
+import { caseSpots, collectCase, targetCandidates, urlSources, urlToolEntries } from "./collect";
 import { clientCase } from "./clientCase";
 import { INDICATOR_TYPES, type IndicatorType, type PhishKey } from "./types";
 
@@ -129,7 +129,7 @@ describe("evidence for non-malicious verdicts and the worksheet", () => {
     expect(r.parts.scope).toBe(r.max.scope);
     expect(r.scope?.find(x => x.value === "a.b@org.example")?.optional).toBe(true);
     const r2 = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["x.y@org.example"] } });
-    expect(r2.parts.scope).toBeLessThan(r2.max.scope);
+    expect(r2.parts.scope ?? 0).toBeLessThan(r2.max.scope ?? 0);
   });
   it("DMARC none is its own answer (RFC 9989)", () => {
     const k3: PhishKey = { ...legit, auth: { ...auth, dmarcPolicy: "no record", dmarcResult: "none", explain: "e" } };
@@ -198,6 +198,31 @@ describe("every shipped case", () => {
       const cl = k.clears![0];
       const r = gradePhish(k, { ...base(k), clears: [{ spot: cl.spots[0], reason: cl.reason }] });
       expect(r.guessed, c.id).toBe(false);
+    }
+  });
+});
+
+describe("tools offer only what has been found (R2 G3)", () => {
+  const none = { tabs: new Set<string>(), ran: new Set<string>(), decoded: new Set<number>() };
+  it("a URL found only in a log or a sandbox run is not listed before it is opened", () => {
+    for (const c of PHISH_CASES.map(x => clientCase(x))) {
+      const listed = new Set(urlToolEntries(c, () => false, none).map(u => u.url));
+      for (const u of c.tools.urls) {
+        if (listed.has(u.url)) {
+          const src = urlSources(c, u.url);
+          const onArtifact = collectCase(c).urls.some(x => x.url === u.url);
+          expect(onArtifact || src.includes("ticket"), `${c.id} ${u.url}`).toBe(true);
+        }
+      }
+      // With everything opened, every entry is reachable (the gate's view).
+      const all = new Set(urlToolEntries(c).map(u => u.url));
+      for (const u of c.tools.urls) if (!collectCase(c).qrs.includes(u.url)) expect(all.has(u.url), `${c.id} ${u.url}`).toBe(true);
+    }
+  });
+  it("action targets grow with what is opened", () => {
+    for (const c of PHISH_CASES.map(x => clientCase(x))) {
+      const few = targetCandidates(c, none), all = targetCandidates(c);
+      for (const k of Object.keys(few) as (keyof typeof few)[]) for (const v of few[k]) expect(all[k], `${c.id} ${k} ${v}`).toContain(v);
     }
   });
 });

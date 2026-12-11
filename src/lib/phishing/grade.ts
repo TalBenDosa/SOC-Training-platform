@@ -250,7 +250,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   flags.forEach(({ f, dup }, n) => {
     if (dup || results[n]) return;
     if (decoys.has(f.spot)) { penalty += PENALTY.decoy; results[n] = { ...f, outcome: "decoy", note: decoys.get(f.spot) }; }
-    else { penalty += PENALTY.benign; results[n] = { ...f, outcome: "benign" }; }
+    else { penalty += PENALTY.benign; results[n] = { ...f, outcome: "benign", note: "Nothing on this part is an indicator in this case." }; }
   });
   const flagResults = results as PhishGradeResult["flags"];
 
