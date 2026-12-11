@@ -670,11 +670,16 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   // { domain, role: "org" | "brand" | "attacker" | "third-party" | "real-service", checkedOn, method, result }.
   // result: "unregistered" (required for org and attacker domains), "registered-no-site" (allowed for
   // brand and third-party), "real-service" (a real provider shown as data, e.g. a mail host).
-  const regFile = join(__dirname, "../research/phishing/domain-checks.json");
+  // Parallel authoring rounds may record their checks in domain-checks-<round>.json next to it; all are read.
+  const regDir = join(__dirname, "../research/phishing");
   let registry: Map<string, { role: string; result: string; checkedOn: string }> | null = null;
   try {
-    const j = JSON.parse(readFileSync(regFile, "utf8")) as { checked: { domain: string; role: string; result: string; checkedOn: string }[] };
-    registry = new Map(j.checked.map(x => [x.domain.toLowerCase(), x]));
+    registry = new Map();
+    for (const f of readdirSync(regDir).filter(f => /^domain-checks(-[\w-]+)?\.json$/.test(f))) {
+      const j = JSON.parse(readFileSync(join(regDir, f), "utf8")) as { checked: { domain: string; role: string; result: string; checkedOn: string }[] };
+      for (const x of j.checked) registry.set(x.domain.toLowerCase(), x);
+    }
+    if (!registry.size) registry = null;
   } catch { registry = null; }
   const RESERVED = /(^|\.)(example|test|invalid|localhost)$|\.example\.(com|net|org)$/;
   for (const c of PHISH_CASES) {
