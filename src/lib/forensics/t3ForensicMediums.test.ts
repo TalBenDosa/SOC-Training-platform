@@ -97,8 +97,11 @@ describe("T3V-025: EPROCESS offsets and counts", () => {
     const a = table(d.view(host, "memory", d.byId("csl05").atMs + 1_000), "windows.pslist")!;
     const b = table(d.view(host, "memory", d.lastOn(host) + 60_000), "windows.pslist")!;
     const off = (t: typeof a, pid: number) => t.rows.find(r => r[0] === pid)?.[3];
-    expect(off(a, 14080)).toBe(off(b, 14080));
-    expect(String(off(a, 14080))).toMatch(/^0xb20c[0-9a-f]{8}$/);
+    // The side-loading host's pid, as pslist prints it (the native pid generator assigns it; never pinned here).
+    const pid = Number(a.rows.find(r => r[2] === "Statement_Q3.exe")?.[0]);
+    expect(pid).toBeGreaterThan(4);
+    expect(off(a, pid)).toBe(off(b, pid));
+    expect(String(off(a, pid))).toMatch(/^0xb20c[0-9a-f]{8}$/);
     expect(eprocessOffset("H", 4, "System")).toBe(eprocessOffset("H", 4, "System"));
   });
   it("System runs with threads in the hundreds", () => {

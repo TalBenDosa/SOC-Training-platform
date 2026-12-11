@@ -3627,6 +3627,18 @@ const MEDCORE_ATTACKS: TelemetryEvent[] = [
     raw: { "dns.question.name": "cdn-medupdate.net", "dns.question.type": "A", "dns.response_code": "NOERROR", "dns.answers.data": "198.51.100.214", "dns.answers.ttl": "300", "action_result": "allowed" }
   },
   {
+    // The dump lands on disk first: comsvcs.dll MiniDump writes the file, and S1's storyline flags the
+    // LSASS read once the write completes (mc_a3b names this file).
+    id: "mc_a3a", ts: "2026-05-10T08:26:57.000Z", source: "edr", event_type: "file_create",
+    severity: "medium", vendor: "SentinelOne", hostname: "WS-MED-PETERS", user_email: "dr.peters@medcorehealth.org", src_ip: "192.168.10.78",
+    description: "rundll32.exe on WS-MED-PETERS created C:\\Users\\Public\\wer8812.dmp",
+    mitre_technique: "T1003.001",
+    process: { name: "rundll32.exe", pid: 4517, parent_name: "powershell.exe", parent_pid: 4422, user: "dr.peters", integrity: "high",
+               path: "C:\\Windows\\System32\\rundll32.exe", cmdline: "rundll32.exe C:\\Windows\\System32\\comsvcs.dll, MiniDump 712 C:\\Users\\Public\\wer8812.dmp full" },
+    file: { path: "C:\\Users\\Public\\wer8812.dmp", name: "wer8812.dmp" },
+    raw: { "s1.eventType": "File Creation", "action_result": "allowed" }
+  },
+  {
     // The way to the EMR server: k.devries (IT) had signed in to this desktop for a support call, so the
     // payload dumps LSASS for the cached admin credential. Dumping LSASS needs an elevated token: clinical
     // desktops give the signed-in clinician local admin with UAC off for the legacy EMR client, so the
@@ -3654,8 +3666,10 @@ const MEDCORE_ATTACKS: TelemetryEvent[] = [
   },
   {
     // PsExec installs its service on the target before it runs anything there.
+    // The System log's 7045 names the service, not the account: the installer is the SID in the record's
+    // Security element, and k.devries is found through the network logon two seconds earlier (mc_a3c).
     id: "mc_a3d", ts: "2026-05-10T08:47:00.000Z", source: "ad", event_type: "service_install",
-    severity: "high", vendor: "Windows Security", user_email: "k.devries@medcorehealth.org", src_ip: "192.168.10.200",
+    severity: "high", vendor: "Windows Security", src_ip: "192.168.10.200",
     hostname: "SRV-MEDCORE-EMR01",
     description: "The PSEXESVC service was installed on SRV-MEDCORE-EMR01 under the network session k.devries opened from WS-MED-PETERS",
     mitre_technique: "T1569.002",
@@ -4376,10 +4390,12 @@ const QUANTUMBANK_ATTACKS: TelemetryEvent[] = [
   {
     // The session the log clearing runs in: l.brunner opens RDP to the admin server through the CyberArk PSM.
     id: "qb_b3b", ts: "2026-05-10T11:27:00.000Z", source: "iam", event_type: "auth_success",
-    severity: "medium", vendor: "CyberArk PAM", user_email: "l.brunner@quantumbank.ch", src_ip: "10.100.1.20",
+    // A PSM Connect is written by the PSM server's Vault session: the record's station (shost) is the PSM server,
+    // the same address the target's logon (qb_b3c) shows as its source, not the analyst's desktop.
+    severity: "medium", vendor: "CyberArk PAM", user_email: "l.brunner@quantumbank.ch", src_ip: "10.100.0.45",
     description: "l.brunner opened an RDP session to SRV-QB-ADMIN01 through the CyberArk PSM with his own account (ad hoc connection), no change ticket",
     mitre_technique: "T1021.001",
-    raw: { "act": "PSM Connect", "cs2": "PSM-AdHoc", "duser": "l.brunner", "dhost": "SRV-QB-ADMIN01", "app": "PSM-RDP", "action_result": "allowed" }
+    raw: { "act": "PSM Connect", "shost": "10.100.0.45", "cs2": "PSM-AdHoc", "duser": "l.brunner", "dhost": "SRV-QB-ADMIN01", "app": "PSM-RDP", "action_result": "allowed" }
   },
   {
     id: "qb_b3c", ts: "2026-05-10T11:27:20.000Z", source: "edr", event_type: "auth_success",

@@ -2,7 +2,7 @@
  * EDR console collector (/edr and the dashboard's "Investigate in EDR").
  *
  * - Live Feed cases: buildInvestigationFromStory over the story's rows as the feed injected them
- *   (re-timed, labelled for the company's products), as page.tsx builds liveEdrInvestigation.
+ *   (re-timed, labelled for the company's products), one case per host as the EDR route builds it (hostView).
  * - Scenario cases: buildInvestigationsFromScenario over the events the page hands the client.
  * For each case: the RTR `ps` view (hostProcesses: the case's tree plus the host's background),
  * each process's network connections, and the Static Lab strings / FLOSS / capa output of each
@@ -56,12 +56,20 @@ export function collectEdr(out: Collected, scenarios: { slug: string; events: Te
     slot.events.push(r.meta.injected as TelemetryEvent);
   }
   let liveCases = 0, liveRows = 0;
+  // One case per host, as the product opens it (lib/edr/hostView buildHostCase, the solo EDR route; teamCases per
+  // host): a multi-host story is several device pages, never one `ps` that lists every host's processes (three
+  // hosts' services.exe in one process list read as one host running services.exe three times).
+  const hostOf = (e: TelemetryEvent) => (e.hostname ?? "").trim().toLowerCase().split(".")[0];
   for (const [id, s] of byStory) {
-    let inv: EdrInvestigation | null = null;
-    try { inv = buildInvestigationFromStory({ id, title: s.title, events: s.events }); } catch { inv = null; }
-    if (!inv) continue;
-    liveCases++;
-    liveRows += casesRows(out, inv, `live:${id}`, s.company, s.events);
+    const hosts = [...new Set(s.events.map(hostOf).filter(Boolean))];
+    for (const h of hosts.length ? hosts : [""]) {
+      const events = h ? s.events.filter(e => hostOf(e) === h) : s.events;
+      let inv: EdrInvestigation | null = null;
+      try { inv = buildInvestigationFromStory({ id, title: s.title, events }); } catch { inv = null; }
+      if (!inv) continue;
+      liveCases++;
+      liveRows += casesRows(out, inv, hosts.length > 1 ? `live:${id}@${h}` : `live:${id}`, s.company, s.events);
+    }
   }
   let scCases = 0, scRows = 0;
   for (const sc of scenarios) {

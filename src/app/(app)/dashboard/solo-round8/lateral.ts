@@ -133,7 +133,9 @@ function localAdminReuse(): TelemetryEvent[] {
       description: `Security log 5145 on ${hr.host}: svc-deploy wrote ccmsetup\\ccmsetup.exe on ADMIN$ from 10.10.20.60.`,
     }), "Client push copies ccmsetup.exe to ADMIN$\\ccmsetup by design; the file is Microsoft-signed and the folder is the product's own."),
     lookalike(winServiceInstall({
-      companyId: cx, id: "lla02", ts: T(-29_990), host: hr.host, targetUser: "svc-deploy", serviceName: "ccmsetup", imagePath: `${ccm} /source:http://SRV-NXC-CM01/CCM_Client`, startType: "auto start",
+      // 7045 names the service and its image only (the installer is a SID in the System element), and client push
+      // starts ccmsetup as a service with the settings file it copied next to it.
+      companyId: cx, id: "lla02", ts: T(-29_990), host: hr.host, targetUser: "svc-deploy", userEmail: null, serviceName: "ccmsetup", imagePath: `"${ccm}" /runservice /config:MobileClient.tcf`, startType: "auto start",
       installerSid: domainSidFor(cx, "svc-deploy"), logSource: "windows_security", severity: "low",
       description: `System log 7045 on ${hr.host}: service ccmsetup installed with image ${ccm}, account LocalSystem.`,
     }), "The ccmsetup service that client push creates to install the Configuration Manager agent, from its documented path."),
@@ -270,7 +272,7 @@ function winrmHopChain(): TelemetryEvent[] {
     lookalike(winLogon({
       companyId: cx, id: "lwh01", ts: T(-48_300), host: sql.host, targetUser: user, logonType: 3, srcIp: jmp.ip, authPackage: "Kerberos", logonProcess: "Kerberos",
       logSource: "windows_security", severity: "low",
-      description: `Security log 4624 on ${sql.host}: network logon for NEXACORP\\${user} from ${jmp.host} (${jmp.ip}) using Kerberos.`,
+      description: `Security log 4624 on ${sql.host}: network logon for NEXACORP\\${user} from ${jmp.host} (${jmp.ip}) using Kerberos, at 09:40 UTC.`,
     }), "The patch check under CHG0067311: from the jump server, in working hours."),
     lookalike(csProcess({
       companyId: cx, id: "lwh02", ts: T(-48_298), host: sql.host, user: em(user), srcIp: sql.ip, processName: "wsmprovhost.exe", pid: 3108, processPath: WSMP, cmdline: `${WSMP} -Embedding`,

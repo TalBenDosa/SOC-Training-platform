@@ -177,7 +177,7 @@ function delegatedGroupAdd(): TelemetryEvent[] {
   const group = "SRV-Admins";
   const groupDn = `CN=${group},OU=Server Groups,OU=IT,DC=nexacorp,DC=com`;
   const groupSid = domainSidFor(cx, group);
-  const userDn = `CN=Lucia Ferreira,OU=IT Support,OU=IT,DC=nexacorp,DC=com`;
+  const userDn = `CN=${user},OU=IT Support,OU=IT,DC=nexacorp,DC=com`;
   const engineer = "t.harris";
   const stage = "C:\\ProgramData\\fsync";
   const ROBO = "C:\\Windows\\System32\\Robocopy.exe", roboHash = makeSha256("windows_robocopy_exe_signed_microsoft");
@@ -198,7 +198,7 @@ function delegatedGroupAdd(): TelemetryEvent[] {
       "The approved access request that the identity management service fulfils."),
     lookalike(winGroupMemberAdd({
       companyId: cx, id: "pdg01", ts: T(-37_400), host: DC, targetUser: engineer, userEmail: em(engineer), subjectUser: "svc-idm", subjectSid: domainSidFor(cx, "svc-idm"),
-      memberName: `CN=Tom Harris,OU=Engineering,DC=nexacorp,DC=com`, memberSid: domainSidFor(cx, engineer), groupName: group, groupSid, srcIp: "10.10.20.65", severity: "low",
+      memberName: `CN=${engineer},OU=Engineering,DC=nexacorp,DC=com`, memberSid: domainSidFor(cx, engineer), groupName: group, groupSid, srcIp: "10.10.20.65", severity: "low",
       description: `DC log 4728 on ${DC}: svc-idm added t.harris to ${group}.`,
     }), "Identity management's service account fulfilling RITM0048812 during working hours; it is the only account meant to change this group."),
 
@@ -252,7 +252,7 @@ function delegatedGroupAdd(): TelemetryEvent[] {
     csFile({
       companyId: cx, id: "pdg23", ts: T(700), host: FS, user: em(user), srcIp: fsIp, path: `${stage}\\Budget\\FY27-board-pack.xlsx`, sha256: makeSha256("r8-pe-fy27-board-pack"), size: 2_240_512, action: "file_create",
       actorProcess: "Robocopy.exe", actorPid: 5310, actorPath: ROBO, actorSha256: roboHash, actorSigned: "valid", actorIntegrity: "high",
-      severity: "medium", mitre: "T1074.001", tactic: "Collection", description: `One of 11,842 files Robocopy.exe wrote under ${stage} on ${FS}: Budget\\FY27-board-pack.xlsx.`,
+      severity: "medium", mitre: "T1074.001", tactic: "Collection", description: `One of the thousands of files Robocopy.exe wrote under ${stage} on ${FS}: Budget\\FY27-board-pack.xlsx.`,
     }),
     csAlert({
       companyId: cx, id: "pdg24", ts: T(702), host: FS, user: em(user), srcIp: fsIp, threatName: "MassFileStagingByInteractiveAdmin",

@@ -1340,12 +1340,19 @@ function otherTenantPairs(companyId: string, others: string[] = Object.keys(COMP
     // Tenant identifiers the native records derive per company (Entra tenant / Azure subscription,
     // the Zscaler egress): a story authored with one tenant's ids reads as this tenant's.
     const ot = makeCtx(other), mt = makeCtx(companyId);
+    // The other tenant's derived Zscaler egress can be the very address of its office (NexaCorp's is 192.0.2.150):
+    // that address is the office egress, and on this company it becomes this company's office egress, the one
+    // instantiateStory gives the row's own src_ip. Mapping it to the derived egress instead split one address in
+    // two (an Entra ActorIpAddress 192.0.2.46 under a row from 192.0.2.220).
+    const otEgress = testNetIp(ot, `${other}:egress`);
+    const meOffice = COMPANY_ASSETS[companyId].office?.ip;
+    const mtEgress = otEgress === COMPANY_ASSETS[other].office?.ip && meOffice ? meOffice : testNetIp(mt, `${companyId}:egress`);
     pairs.push(
       [ot.tenant.azureTenantId, mt.tenant.azureTenantId],
       [ot.tenant.azureSubscriptionId, mt.tenant.azureSubscriptionId],
       [ot.tenant.azureSubscriptionId.toUpperCase(), mt.tenant.azureSubscriptionId.toUpperCase()],
       [ot.tenant.awsAccountId, mt.tenant.awsAccountId],
-      [testNetIp(ot, `${other}:egress`), testNetIp(mt, `${companyId}:egress`)],
+      [otEgress, mtEgress],
     );
   }
   return pairs;
@@ -1595,6 +1602,11 @@ function serverOs(h: string, events: TelemetryEvent[]): "linux" | "windows" | un
 
 /** A host name that says it is a person's machine (laptop, desktop, workstation), whatever OS it runs. */
 const WORKSTATION_NAME = /^(lap|ws|wks|lt|nb|desktop|laptop|macbook|mbp)([-_]|\d)/i;
+/** A Windows network or remote-interactive logon (4624 / 4625 type 3 or 10): the account reached the machine from elsewhere. */
+export function isRemoteLogon(e: TelemetryEvent): boolean {
+  const t = String(e.authentication?.logon_type ?? e.raw?.["winlog.event_data.LogonType"] ?? "");
+  return (e.event_type === "auth_success" || e.event_type === "auth_failure") && (t === "3" || t === "10");
+}
 /** The OS a story shows a host running, from any row on it (hostOs.ts); undefined when no row says. */
 export function storyHostOs(h: string, events: TelemetryEvent[]): HostOs | undefined {
   return hostOsFromRows(h, events);
@@ -1864,7 +1876,10 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     return allowReuse ? cands[start] : undefined;
   };
   const storyHostUsers = new Map<string, Set<string>>();
-  for (const e of s.events) if (e.hostname && e.user_email) {
+  // A network or remote desktop logon (4624 type 3 / 10) names who connected to the machine, not who sits at it: an
+  // IT technician's RDP session to a user's desktop made that desktop "the technician's", and re-homing then put the
+  // technician's session on the technician's own desk (lat-local-admin-reuse lla04).
+  for (const e of s.events) if (e.hostname && e.user_email && !isRemoteLogon(e)) {
     const set = storyHostUsers.get(e.hostname) ?? new Set<string>();
     set.add(e.user_email); storyHostUsers.set(e.hostname, set);
   }
@@ -1973,6 +1988,11 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       const m = poolCounts.get(e.hostname) ?? new Map<string, number>();
       m.set(e.src_ip, (m.get(e.src_ip) ?? 0) + 1); poolCounts.set(e.hostname, m);
     }
+    // Every address moves in one step: A→B then B→C must not chain (a story whose footprint desk lands on the company
+    // host that owns another story address renamed the 4624 IpAddress twice while the row's src_ip moved once).
+    // Each pair goes through a private-use marker, shorter than any address, so all addresses are parked first.
+    let ipSlot = 0;
+    const ipPair = (from: string, to: string) => { const mark = `\u0003${ipSlot++}\u0003`; pairs.push([from, mark], [mark, to]); };
     const taken = new Map<string, string>();   // ip → host that owns it
     const hostIp = new Map<string, string>();
     for (const [h, m] of poolCounts) { const ip = [...m].sort((x, y) => y[1] - x[1])[0][0]; hostIp.set(h, ip); if (!taken.has(ip)) taken.set(ip, h); }
@@ -1999,7 +2019,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       const target = hostMap.get(e.hostname) ?? e.hostname;
       const t = canonicalIp(target);
       ipMap.set(e.src_ip, t);
-      if (t !== e.src_ip) pairs.push([e.src_ip, t]);
+      if (t !== e.src_ip) ipPair(e.src_ip, t);
     }
     // Any other internal address (a server it reached, a peer): the company's /24, last
     // octet kept - never landing on an address another host already owns.
@@ -2014,7 +2034,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       if (!vpnPool && taken.has(t)) t = free(octet);
       taken.set(t, `ip:${ip}`);
       ipMap.set(ip, t);
-      if (t !== ip) pairs.push([ip, t]);
+      if (t !== ip) ipPair(ip, t);
     };
     for (const e of s.events) { remapIp(e.src_ip); remapIp(e.dst_ip); }
   }

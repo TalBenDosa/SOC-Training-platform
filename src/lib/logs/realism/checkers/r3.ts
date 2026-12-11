@@ -70,8 +70,14 @@ export const r3: Checker = c => {
         for (const [re, names] of SID_PAIRS) if (re.test(leaf)) {
           const nk = names(leaf).map(n => pm.get(par + n)).find(x => x !== undefined);
           if (!nk || SKIP_NAME.test(nk) || nk.endsWith("$")) continue;
-          const sam = samOf(nk);
+          let sam = samOf(nk);
           if (!sam || SKIP_NAME.test(sam) || /^s-1-\d/.test(sam)) continue;
+          // A local account is the machine's own (its realm, the XDomainName beside it, is the computer): the
+          // built-in Administrator of WS-FIN-2847 and of WS-ACC-4477 are two accounts with two machine SIDs,
+          // exactly as Windows writes them (SubjectUserName Administrator, SubjectDomainName WS-FIN-2847).
+          const dom = pm.get(par + leaf.replace(/(User)?Sid$/i, "DomainName"));
+          const own = (r.ev?.hostname ?? "").split(".")[0].toUpperCase();
+          if (dom && own && dom.toUpperCase() === own) sam = `${dom.toLowerCase()}\\${sam}`;
           note(sidByName, scope, sam, v); note(nameBySid, scope, v, sam);
           example.set(`${scope}|${sam}|${v}`, r.rowId);
         }
