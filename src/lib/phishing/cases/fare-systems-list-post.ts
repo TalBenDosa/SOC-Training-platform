@@ -52,6 +52,7 @@ export const case_: PhishCase = {
       { t: "small", inl: ["List information and archive: ", { t: "link", spot: "s14", text: INFO, href: INFO }] },
     ],
     headerSpots: [
+      { spot: "h9", header: "Authentication-Results", match: "spf=pass (sender IP is 192.0.2.245)" },
       { spot: "h1", header: "ARC-Seal", match: "d=lumetram.org; s=arc2026" },
       { spot: "h2", header: "ARC-Authentication-Results", match: "dmarc=pass (policy=reject)" },
       { spot: "h3", header: "DKIM-Signature", match: "d=halvemere-tramways.co.uk" },
@@ -80,7 +81,7 @@ Received: from mail.lists.lumetram.org (192.0.2.245) by
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Tue, 8 Dec 2026 09:42:00 +0000
 Received: from mail.lists.lumetram.org (localhost [IPv6:::1])
-	by mail.lists.lumetram.org (Postfix) with ESMTP id 4dQ7Yb2Hn6z9vRt;
+	by mail.lists.lumetram.org (Postfix) with ESMTP id 4jkDWp5DHPz9vRt;
 	Tue,  8 Dec 2026 10:41:58 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lumetram.org;
 	s=lm2026; t=1796722918;
@@ -117,7 +118,7 @@ Received: from mx2.halvemere-tramways.co.uk (mx2.halvemere-tramways.co.uk [192.0
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
-	by mail.lists.lumetram.org (Postfix) with ESMTPS id 4dQ7Xl3Rq8z9vRs
+	by mail.lists.lumetram.org (Postfix) with ESMTPS id 4jkDVx20Cbz9vRs
 	for <fare-ops@lists.lumetram.org>; Tue,  8 Dec 2026 10:41:13 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=halvemere-tramways.co.uk;
 	s=hm2025; t=1796722872;
@@ -130,7 +131,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=halvemere-tramways.co.uk;
 	 FLEOZ51vmHrbKXHGFwHDDkTNFJa8DavMppyNYi/L3lGLVQppfU0C2cRq4TY/vATPIg==
 Received: from [10.40.2.31] (unknown [10.40.2.31])
 	(Authenticated sender: owen.tredwell)
-	by mx2.halvemere-tramways.co.uk (Postfix) with ESMTPSA id 4dQ7Xk1Lm3z1bWp
+	by mx2.halvemere-tramways.co.uk (Postfix) with ESMTPSA id 4jkDVw6wJzz1bWp
 	for <fare-ops@lists.lumetram.org>; Tue,  8 Dec 2026 09:41:12 +0000 (GMT)
 Message-ID: <3f9c2a71-58d4-4b0e-9e1a-6c27d4b80f15@halvemere-tramways.co.uk>
 Date: Tue, 8 Dec 2026 09:41:10 +0000
@@ -162,14 +163,14 @@ List-Owner: <mailto:fare-ops-owner@lists.lumetram.org>
 List-Post: <mailto:fare-ops@lists.lumetram.org>
 List-Subscribe: <mailto:fare-ops-join@lists.lumetram.org>
 List-Unsubscribe: <mailto:fare-ops-leave@lists.lumetram.org>
-Return-Path: fare-ops-bounces@lists.lumetram.org
+Return-Path: <fare-ops-bounces@lists.lumetram.org>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 09:42:00.6231
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 8c903cb3-7bed-44e1-bb3c-9f4298bb48d4
+ 8c903cb3-7bed-44e1-bb3c-08de3699bb48
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 0c74758a-2547-47ac-82d1-18a4fe196b7d:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -179,14 +180,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  DB1PEPF000509F3.eurprd03.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 8c903cb3-7bed-44e1-bb3c-9f4298bb48d4
+X-MS-Office365-Filtering-Correlation-Id: 8c903cb3-7bed-44e1-bb3c-08de3699bb48
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|82310400026|376014;
 X-Forefront-Antispam-Report:
  CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;SFS:(13230040)(1800799024)(82310400026)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:42:00.4417
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 8c903cb3-7bed-44e1-bb3c-9f4298bb48d4
+X-MS-Exchange-CrossTenant-Network-Message-Id: 8c903cb3-7bed-44e1-bb3c-08de3699bb48
 X-MS-Exchange-CrossTenant-Id: 0c74758a-2547-47ac-82d1-18a4fe196b7d
 X-MS-Exchange-CrossTenant-AuthSource:
  DB1PEPF000509F3.eurprd03.prod.outlook.com
@@ -370,11 +371,14 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
           rawHeaders: `Received: from VI1PR03MB6588.eurprd03.prod.outlook.com (::1) by
  AS8PR03MB9046.eurprd03.prod.outlook.com with HTTPS; Thu, 26 Nov 2026 14:12:41
  +0000
+Received: from VI1PR04CA0103.eurprd04.prod.outlook.com (2603:10a6:803:64::44)
+ by VI1PR03MB6588.eurprd03.prod.outlook.com (2603:10a6:802:2e::17) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Thu, 26 Nov 2026 14:12:41 +0000
 Received: from DB1PEPF000509E8.eurprd03.prod.outlook.com
- (2603:10a6:10:2b1:cafe::51) by VI1PR03MB6588.outlook.office365.com
- (2603:10a6:802:2e::17) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Thu,
- 26 Nov 2026 14:12:40 +0000
+ (2603:10a6:803:64:cafe::51) by VI1PR04CA0103.outlook.office365.com
+ (2603:10a6:803:64::44) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Thu, 26 Nov 2026 14:12:40 +0000
 Authentication-Results: spf=pass (sender IP is 192.0.2.245)
  smtp.mailfrom=lists.lumetram.org; dkim=pass (signature was verified)
  header.d=lumetram.org;dmarc=pass action=none
@@ -387,7 +391,7 @@ Received: from mail.lists.lumetram.org (192.0.2.245) by
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Thu, 26 Nov 2026 14:12:40 +0000
 Received: from mail.lists.lumetram.org (localhost [IPv6:::1])
-	by mail.lists.lumetram.org (Postfix) with ESMTP id 4dM2Pq0Wx4z9vRb
+	by mail.lists.lumetram.org (Postfix) with ESMTP id 4jZz5f37YRz9vRb
 	for <t.vesela@dpkorvany.cz>; Thu, 26 Nov 2026 15:12:38 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lumetram.org;
 	s=lm2026; t=1795702358;
@@ -408,7 +412,7 @@ Date: Thu, 26 Nov 2026 14:12:38 -0000
 Message-ID: <179570235821.4127.9318620447152034418@lists.lumetram.org>
 Precedence: bulk
 X-Mailman-Version: 3.3.10
-Return-Path: fare-ops-bounces@lists.lumetram.org
+Return-Path: <fare-ops-bounces@lists.lumetram.org>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-Forefront-Antispam-Report:
  CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;DIR:INB;`,
@@ -429,11 +433,14 @@ X-Forefront-Antispam-Report:
           rawHeaders: `Received: from VI1PR03MB6588.eurprd03.prod.outlook.com (::1) by
  AS8PR03MB9046.eurprd03.prod.outlook.com with HTTPS; Tue, 1 Dec 2026 15:07:23
  +0000
+Received: from VI1PR04CA0088.eurprd04.prod.outlook.com (2603:10a6:803:3b::44)
+ by VI1PR03MB6588.eurprd03.prod.outlook.com (2603:10a6:802:2e::17) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 1 Dec 2026 15:07:23 +0000
 Received: from DB1PEPF000509E8.eurprd03.prod.outlook.com
- (2603:10a6:10:2b1:cafe::51) by VI1PR03MB6588.outlook.office365.com
- (2603:10a6:802:2e::17) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
- 1 Dec 2026 15:07:22 +0000
+ (2603:10a6:803:3b:cafe::51) by VI1PR04CA0088.outlook.office365.com
+ (2603:10a6:803:3b::44) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue, 1 Dec 2026 15:07:22 +0000
 ARC-Seal: i=2; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=pass;
  b=TzR7O8IGVrkrw5Bk4ailqg0ksPQTDis7jU1PkHe/D8SLu1XAB38tTcLBwEsg
 	 rUvILVr3WJCV6o+h0Gyq98cWRQAE2aGUCuVkh54/i7erit7qGwSJuz5X3WcQXdUlOzv0BQP7
@@ -471,7 +478,7 @@ Received: from mail.lists.lumetram.org (192.0.2.245) by
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Tue, 1 Dec 2026 15:07:21 +0000
 Received: from mail.lists.lumetram.org (localhost [IPv6:::1])
-	by mail.lists.lumetram.org (Postfix) with ESMTP id 4dLk7c5Tg2z9vRm;
+	by mail.lists.lumetram.org (Postfix) with ESMTP id 4jf44R72fbz9vRm;
 	Tue,  1 Dec 2026 16:07:19 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lumetram.org;
 	s=lm2026; t=1796137639;
@@ -508,7 +515,7 @@ Received: from mx2.halvemere-tramways.co.uk (mx2.halvemere-tramways.co.uk [192.0
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
-	by mail.lists.lumetram.org (Postfix) with ESMTPS id 4dLk7Z1Qd8z9vRk
+	by mail.lists.lumetram.org (Postfix) with ESMTPS id 4jf43X2Hfqz9vRk
 	for <fare-ops@lists.lumetram.org>; Tue,  1 Dec 2026 16:06:32 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=halvemere-tramways.co.uk;
 	s=hm2025; t=1796137591;
@@ -521,7 +528,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=halvemere-tramways.co.uk;
 	 WmM2g0Fi1RpiDfUfyL4pxjNYpYh0+x4ORCy6qDcTjTo4r8cAbtCFcaRWTYgOXLgSjw==
 Received: from [10.40.2.31] (unknown [10.40.2.31])
 	(Authenticated sender: owen.tredwell)
-	by mx2.halvemere-tramways.co.uk (Postfix) with ESMTPSA id 4dLk7Y6Hr0z1bWm
+	by mx2.halvemere-tramways.co.uk (Postfix) with ESMTPSA id 4jf43W27Bfz1bWm
 	for <fare-ops@lists.lumetram.org>; Tue,  1 Dec 2026 15:06:31 +0000 (GMT)
 Message-ID: <b72e0d4c-19af-4c63-8d05-f4a1e93c6b28@halvemere-tramways.co.uk>
 Date: Tue, 1 Dec 2026 15:06:29 +0000
@@ -540,7 +547,7 @@ X-Mailman-Version: 3.3.10
 Precedence: list
 List-Id: Fare systems operations <fare-ops.lists.lumetram.org>
 List-Unsubscribe: <mailto:fare-ops-leave@lists.lumetram.org>
-Return-Path: fare-ops-bounces@lists.lumetram.org
+Return-Path: <fare-ops-bounces@lists.lumetram.org>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-Forefront-Antispam-Report:
  CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;DIR:INB;`,

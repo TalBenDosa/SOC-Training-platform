@@ -71,6 +71,7 @@ export const case_: PhishCase = {
       },
     ],
     headerSpots: [
+      { spot: "h6", header: "Authentication-Results", match: "spf=pass (sender IP is 40.107.20.58)" },
       { spot: "h1", header: "DKIM-Signature", match: "d=lindqvistmedical.se" },
       { spot: "h2", header: "Reply-To", match: "lindqvist-medical.se" },
       { spot: "h3", header: "X-OriginatorOrg", match: "lindqvistmedical.se" },
@@ -163,7 +164,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
+ 4e9a13c7-b2d0-48f5-9a61-08de17e1c0a8
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: c393fd0e-1cc6-4be5-b836-46bf0324aac3:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -173,14 +174,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  AM4PEPF00027A63.eurprd04.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
+X-MS-Office365-Filtering-Correlation-Id: 4e9a13c7-b2d0-48f5-9a61-08de17e1c0a8
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014|82310400026;
 X-Forefront-Antispam-Report:
  CIP:40.107.20.58;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR05-DB8-obe.outbound.protection.outlook.com;PTR:mail-db8eur05on2058.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014)(82310400026);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 13:06:13.9012
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
+X-MS-Exchange-CrossTenant-Network-Message-Id: 4e9a13c7-b2d0-48f5-9a61-08de17e1c0a8
 X-MS-Exchange-CrossTenant-Id: c393fd0e-1cc6-4be5-b836-46bf0324aac3
 X-MS-Exchange-CrossTenant-AuthSource:
  AM4PEPF00027A63.eurprd04.prod.outlook.com
@@ -283,6 +284,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
         { spot: "e1", time: "2026-12-08 14:06:13", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox); forwarded to SOC 14:20", messageId: "<DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
         { spot: "e2", time: "2026-12-08 14:06:13", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
         { spot: "e3", time: "2026-12-07 11:12:39", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09@DB9PR08MB7146.eurprd08.prod.outlook.com>", open: "m1" },
+        { time: "2026-12-07 16:41:18", recipient: "anna.berg@lindqvistmedical.se", sender: "r.holmgaard@farmagros.dk", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Sent (outbound)", messageId: "<AM8PR04MB7745E1D2B9C04F6A8E3D7B1CF2A33@AM8PR04MB7745.eurprd04.prod.outlook.com>" },
         { time: "2026-11-12 09:41:05", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoice INV-2026-1122", status: "Delivered (Inbox)", messageId: "<DB9PR08MB7146C41437441147ED6230CA6@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
         { time: "2026-11-02 08:55:27", recipient: "m.kjaergaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Price list 2027 and delivery calendar", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71465E0B29D7C3A1F48B06D2E@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
         { time: "2026-10-08 10:03:51", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Statement of account September 2026", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71466ACB766D115B464C02E66@DB9PR08MB7146.eurprd08.prod.outlook.com>" },

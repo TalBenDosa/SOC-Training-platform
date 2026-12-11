@@ -63,6 +63,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s12", text: "Ardveigh Housing Association, People Team. Sent to every member of staff." }] },
     ],
     headerSpots: [
+      { spot: "h5", header: "Authentication-Results", match: "mx.google.com" },
       { spot: "h1", header: "DKIM-Signature", match: "d=ardveigh-housing.org.uk" },
       { spot: "h2", header: "Return-Path", match: "people@ardveigh-housing.org.uk" },
       { spot: "h3", header: "Received", match: "mail-sor-f41.google.com. [209.85.220.41]" },
@@ -253,16 +254,16 @@ Received: by 2002:a05:7300:5b14:b0:14c:2a1e:7d93 with SMTP id m20csp1102937dyb;
         Tue, 1 Dec 2026 02:05:41 -0800 (PST)
 X-Received: by 2002:a05:6000:4d2:b0:42c:9f31:8e60 with SMTP id ffacd0b85a97d-4307e1b9a42mr1190483f8f.22.1796119541208;
         Tue, 01 Dec 2026 02:05:41 -0800 (PST)
-Return-Path: <people@ardveigh-housing.org.uk>
-Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])
+Return-Path: <all-staff+bncBCP4WJ6TQYGBBM2H5XLQMGQEQ8RW2DY@ardveigh-housing.org.uk>
+Received: from mail-sor-f69.google.com (mail-sor-f69.google.com. [209.85.220.69])
         by mx.google.com with SMTPS id ffacd0b85a97d-4307d5c8e01sor902114f8f.3.2026.12.01.02.05.40
         for <r.ashdown@ardveigh-housing.org.uk>
         (Google Transport Security);
         Tue, 01 Dec 2026 02:05:41 -0800 (PST)
-Received-SPF: pass (google.com: domain of people@ardveigh-housing.org.uk designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41;
+Received-SPF: pass (google.com: domain of all-staff+bncBCP4WJ6TQYGBBM2H5XLQMGQEQ8RW2DY@ardveigh-housing.org.uk designates 209.85.220.69 as permitted sender) client-ip=209.85.220.69;
 Authentication-Results: mx.google.com;
        dkim=pass header.i=@ardveigh-housing.org.uk header.s=google header.b=yvXR8WC5;
-       spf=pass (google.com: domain of people@ardveigh-housing.org.uk designates 209.85.220.41 as permitted sender) smtp.mailfrom=people@ardveigh-housing.org.uk;
+       spf=pass (google.com: domain of all-staff+bncBCP4WJ6TQYGBBM2H5XLQMGQEQ8RW2DY@ardveigh-housing.org.uk designates 209.85.220.69 as permitted sender) smtp.mailfrom=all-staff+bncBCP4WJ6TQYGBBM2H5XLQMGQEQ8RW2DY@ardveigh-housing.org.uk;
        dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=ardveigh-housing.org.uk
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
         d=ardveigh-housing.org.uk; s=google; t=1796119540; x=1796724340;
@@ -280,6 +281,21 @@ Date: Tue, 1 Dec 2026 10:05:40 +0000
 Message-ID: <CAP9xpeLvlcS4MjXg5m1Nx83LBWSZwxeBjyrbw6ZcjlWzh0EKB@mail.gmail.com>
 Subject: Annual emergency contact check: 7 to 11 December
 To: All staff <all-staff@ardveigh-housing.org.uk>
+X-Original-Sender: people@ardveigh-housing.org.uk
+X-Original-Authentication-Results: mx.google.com;
+       dkim=pass header.i=@ardveigh-housing.org.uk header.s=google;
+       spf=pass (google.com: domain of people@ardveigh-housing.org.uk designates 209.85.220.41 as permitted sender) smtp.mailfrom=people@ardveigh-housing.org.uk;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=ardveigh-housing.org.uk
+Precedence: list
+Mailing-list: list all-staff@ardveigh-housing.org.uk; contact all-staff+owners@ardveigh-housing.org.uk
+List-ID: <all-staff.ardveigh-housing.org.uk>
+X-Spam-Checked-In-Group: all-staff@ardveigh-housing.org.uk
+X-Google-Group-Id: 771390482615
+List-Post: <https://groups.google.com/a/ardveigh-housing.org.uk/group/all-staff/post>, <mailto:all-staff@ardveigh-housing.org.uk>
+List-Help: <https://support.google.com/a/ardveigh-housing.org.uk/bin/topic.py?topic=25838>, <mailto:all-staff+help@ardveigh-housing.org.uk>
+List-Archive: <https://groups.google.com/a/ardveigh-housing.org.uk/group/all-staff/>
+List-Unsubscribe: <mailto:googlegroups-manage+771390482615+unsubscribe@googlegroups.com>,
+ <https://groups.google.com/a/ardveigh-housing.org.uk/group/all-staff/subscribe>
 Content-Type: multipart/alternative; boundary="000000000000f81a3c0618a07d52"`,
           body:
             "Dear colleagues,\n\nOnce a year we check that the emergency contacts we hold for every member of staff are up to date. This year the check runs from Monday 7 to Friday 11 December.\n\n" +

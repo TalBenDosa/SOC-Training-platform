@@ -43,7 +43,7 @@ export const key: PhishKey = {
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
   },
   clears: [
-    { spots: ["h1", "h4"], reason: "aligned_auth", accept: ["real_infrastructure"],
+    { spots: ["h1", "h4", "h6"], reason: "aligned_auth", accept: ["real_infrastructure"],
       explain: "Inkpath's DKIM signature (d=inkpath.net) and the Return-Path on mail.inkpath.net both align with the From domain; DMARC passes under p=reject." },
     { spots: ["h2", "s2", "s10", "e2", "e4"], reason: "known_thread", accept: ["expected_by_user"],
       explain: "The Reply-To and the sender's note match the 1 December mail from Talverra procurement, an established customer address on a 2011 domain, which announced this renewal through Inkpath." },

@@ -23,8 +23,8 @@ export const key: PhishKey = {
       explain: "A lock-out deadline two days away turns a request into a threat.",
     },
     {
-      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "new_domain", weight: "required", decides: true,
-      explain: "The domain behind both the sender and the QR code is four days old. ICT does not set up a new domain for an audit.",
+      spots: ["s1", "s10", "e1", "e10", "e11", "e2", "w1"], type: "new_domain", weight: "required", decides: true,
+      explain: "The domain behind both the sender and the QR code, azmeerhoven-it.com, is four days old. ICT does not set up a new domain for an audit.",
       proof: "WHOIS registered 2026-12-04; certificate notBefore and CT first seen 2026-12-04.",
     },
     {
@@ -67,6 +67,10 @@ export const key: PhishKey = {
     { spot: "h3", explain: "203.0.113.60 is exactly what the attacker's SPF record lists. A sending IP that matches SPF is expected when the attacker owns the domain." },
     { spot: "s9", explain: "The NIS2 audit is real: Belgian hospitals are in scope and staff have heard about it. Attackers borrow real context to sound credible." },
     { spot: "s16", explain: "ext. 3300 is the real ICT Service Desk number, copied to look genuine." },
+  ],
+  clears: [
+    { spots: ["h5", "h4"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for azmeerhoven-it.com: the message really left the mail system of azmeerhoven-it.com, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
   ],
   auth: {
     sendingIp: "203.0.113.60",

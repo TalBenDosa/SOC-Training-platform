@@ -137,6 +137,7 @@ export const case_: PhishCase = {
       },
     ],
     headerSpots: [
+      { spot: "h10", header: "Authentication-Results", match: "spf=pass (sender IP is 192.0.2.21)" },
       { spot: "h1", header: "From", match: "Brunnmatt Voice <info@felsrain.ch>" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
       { spot: "h3", header: "Received", match: "mx-out02.helvenmail.ch (192.0.2.21)" },
@@ -167,7 +168,7 @@ Received: from mx-out02.helvenmail.ch (192.0.2.21) by
  via Frontend Transport; Tue, 8 Dec 2026 07:12:03 +0000
 Received: from webmail.helvenmail.ch (webmail.helvenmail.ch [192.0.2.22])
 	(Authenticated sender: info@felsrain.ch)
-	by mx-out02.helvenmail.ch (Postfix) with ESMTPSA id 4dQ9mT2xKbz1xRq
+	by mx-out02.helvenmail.ch (Postfix) with ESMTPSA id 4jk9Bn573nz1xRq
 	for <c.zwyssig@brunnmatt-broker.ch>; Tue,  8 Dec 2026 08:12:01 +0100 (CET)
 Received: from [203.0.113.104]
 	by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST); Tue, 08 Dec 2026 08:11:58 +0100
@@ -197,7 +198,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- c2e81f04-7a9b-4d61-1f3a-08dd17b0a6e2
+ c2e81f04-7a9b-4d61-1f3a-08de17b0a6e2
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 3f8d6e57-9544-4bea-bb32-b2227869faaa:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -207,7 +208,7 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: c2e81f04-7a9b-4d61-1f3a-08dd17b0a6e2
+X-MS-Office365-Filtering-Correlation-Id: c2e81f04-7a9b-4d61-1f3a-08de17b0a6e2
 X-MS-Exchange-AtpMessageProperties: SA|SL
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
@@ -215,7 +216,7 @@ X-Forefront-Antispam-Report:
  CIP:192.0.2.21;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out02.helvenmail.ch;PTR:mx-out02.helvenmail.ch;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:12:03.9921
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: c2e81f04-7a9b-4d61-1f3a-08dd17b0a6e2
+X-MS-Exchange-CrossTenant-Network-Message-Id: c2e81f04-7a9b-4d61-1f3a-08de17b0a6e2
 X-MS-Exchange-CrossTenant-Id: 3f8d6e57-9544-4bea-bb32-b2227869faaa
 X-MS-Exchange-CrossTenant-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
@@ -299,7 +300,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       {
         domain: "rufvera.ch",
         registered: "2012-03-08",
-        registrar: "SWITCH Foundation (registry)",
+        registrar: "Hostpoint AG",
         registrant: "Not disclosed (.ch registry policy)",
         nameServers: ["ns1.rufvera.ch", "ns2.rufvera.ch"],
         mx: ["10 mx1.rufvera.ch"],
@@ -321,7 +322,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       {
         domain: "brunnmatt-broker.ch",
         registered: "2004-08-23",
-        registrar: "SWITCH Foundation (registry)",
+        registrar: "Hostpoint AG",
         registrant: "Not disclosed (.ch registry policy)",
         nameServers: ["ns1.brunnmatt-broker.ch", "ns2.brunnmatt-broker.ch"],
         mx: ["0 brunnmattbroker-ch.mail.protection.outlook.com"],
@@ -345,9 +346,9 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         a: ["203.0.113.117"],
         asn: "AS64532 (Kaskad Hosting Ltd, BG)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Receives periodic POST requests from DLLs run in sandboxes; first seen 2026-11-30" },
+          { engine: "Arclight", verdict: "malicious", note: "Communicating files: 3 (Win64 DLL), each POSTing to /api/v2/check; first seen 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Connections every 60 s from several customer networks since 2026-12-01" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Passive DNS: first resolution 2026-12-01, one A record (203.0.113.117)" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
@@ -467,14 +468,14 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 08:19:37", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: PLAY, status: 302, bytes: 418, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { spot: "e1", time: "2026-12-08 08:19:37", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: PLAY, status: 302, bytes: 418, location: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e2", time: "2026-12-08 08:19:38", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", status: 200, bytes: 1482915, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e9", time: "2026-12-08 08:19:39", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, bytes: 3120, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e10", time: "2026-12-08 08:21:12", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, action: "allowed", userAgent: EDGE_UA, category: "Web Conferencing" },
-      { spot: "e3", time: "2026-12-08 08:24:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
-      { spot: "e11", time: "2026-12-08 08:25:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
-      { spot: "e12", time: "2026-12-08 08:26:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
-      { spot: "e13", time: "2026-12-08 08:27:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 2604, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e3", time: "2026-12-08 08:24:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 1184, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e11", time: "2026-12-08 08:25:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e12", time: "2026-12-08 08:26:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e13", time: "2026-12-08 08:27:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 2604, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
     ],
     messageTrace: { recipients: 9, delivered: 9, clicked: 1 },
     mailboxSearch: {
@@ -496,7 +497,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       messages: [
         notice({
           id: "m1", date: "Mon, 16 Nov 2026 14:42:08 +0100", utcDay: "Mon, 16 Nov 2026", utc: "13:42:11", cet: "Mon, 16 Nov 2026 14:42:10", t: 1794836529,
-          qid: "4dHq2N0yZcz3wVn", ca: "ZR0P278CA0117", caIp: "2603:10a6:910:22::2a", msgId: "<vm.20261116134208.4127.5cff335b@rufvera.ch>",
+          qid: "4jSpv63tkdz3wVn", ca: "ZR0P278CA0117", caIp: "2603:10a6:910:22::2a", msgId: "<vm.20261116134208.4127.5cff335b@rufvera.ch>",
           subject: "Voice message from +44 20 7946 0512 (0:58)",
           bh: "KVPZnp03MzvxNQImXm7g7HaUgdYsQO7NrObgKeo81UI=",
           b: ["x0AY3+kSSxv8VYmct4BWU/jQbQQBi7trHl2liOFuROjPz/QQDOq5xoLJ4BTd", "jQ20goJ1W9xDPIiWjLY2mY45HKCeNsJaN6W85M01f4Mgvq0aLRYE4HEcE61XhmFWAQFvYS/J", "ePp+Bz50sQDE8iLzsvierd19rFo8wBVKQuHn5nR+oUcUX29+7kzGOWFCYvvtFhRdNO1scsZp", "bCaz4sLI02SqcpOu/7zM/qmuO/1w+ylTKu0lzJw3uJYhKHYfPXxrw/AFpI9ypKYvNz/mxKzJ", "x5ZS/C9cn3ebdWHjA6tDFYDAMf7ZJuTgYXTWHOPUIeIyNe7yiw+HJumid3SetsIZ2g=="],
@@ -504,7 +505,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         }),
         notice({
           id: "m2", date: "Tue, 24 Nov 2026 08:15:44 +0100", utcDay: "Tue, 24 Nov 2026", utc: "07:15:47", cet: "Tue, 24 Nov 2026 08:15:46", t: 1795504545,
-          qid: "4dK7mQ1zRbz3wVb", ca: "ZR0P278CA0064", caIp: "2603:10a6:910:22::11", msgId: "<vm.20261124071544.4127.4ef9faa1@rufvera.ch>",
+          qid: "4jYYxZ14ypz3wVb", ca: "ZR0P278CA0064", caIp: "2603:10a6:910:22::11", msgId: "<vm.20261124071544.4127.4ef9faa1@rufvera.ch>",
           subject: "Voice message from ext. 4310 (0:32)",
           bh: "OL3FBNCCa1j0vGx1OobClEZH4CW3GrJoiVY+Zfj2IEM=",
           b: ["g242fO+gcvLqT9uqU6JcZimX6Xr5uaAUb2gRF0/b8LZWyBn9l9/s0idXL8hL", "3mb6pDfNHso4gPmpzeACFEyYdyckres6W8GdSVNzMC7ohXaM5pKZGhWeU+LbcSA6OLol1dJC", "gZWmD5bT8QLbRONfbCSmEMxuCrXa2CQ+S/3qdtftQIoPbLCwdJVUgg6aC/cckE/1JIc/GgL2", "dG6BFISCvklUk/yzyPZoKUI9rkUVt4m4JIcGcmTCa3HTQD3CKdaO8gON73d9BUtCLePfcYal", "CVnQFkJaivglKkCt8g2cz3i1d3du4eNWkO+TX4S0CRBf6ajD3J4rx6llafuJ5JVVnQ=="],
@@ -512,7 +513,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         }),
         notice({
           id: "m3", date: "Wed, 2 Dec 2026 16:03:26 +0100", utcDay: "Wed, 2 Dec 2026", utc: "15:03:29", cet: "Wed,  2 Dec 2026 16:03:28", t: 1796223807,
-          qid: "4dQ1sT5kLpz3wVd", ca: "ZR0P278CA0091", caIp: "2603:10a6:910:22::18", msgId: "<vm.20261202150326.4127.052387c6@rufvera.ch>",
+          qid: "4jfgxX3BnPz3wVd", ca: "ZR0P278CA0091", caIp: "2603:10a6:910:22::18", msgId: "<vm.20261202150326.4127.052387c6@rufvera.ch>",
           subject: "Voice message from +44 20 7946 0233 (1:14)",
           bh: "c/09rwNF7WAlFY6MTUubn7TExMX0Pmnun3/iqT9ln4A=",
           b: ["Tmss1eIJHcTLKmK2E1RMfi1h70LzSDrgkL6FmoFVMmctCaAeUxNdQhQRrQyV", "F1kIFieot/97Rtu4WAdq3QbuNhOCLrUsym//sdCDJC3I4fXdnx3WgcPQvy0fQJ6Dsrn+/XvI", "Y5yoIj0B0i9UI6nf67UP9PGk19Pa2jxkuLB0le8oq8l3dcm/rbRv3bCEWngnlKT+OhapBYMa", "eGhFmooeteFXnY7R3MZPATHJrNAyyeX1WwapNVsm0DrEIDqZcCT3RbipGRkWNtvZ5zrYXJpJ", "jmXf5m+VnU2288ed8ngfm8HF/sErYKrcgW1Myv31vyOX/YS9H01u6UentyNVZ6/cvQ=="],

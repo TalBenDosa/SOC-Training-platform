@@ -36,7 +36,7 @@ export const key: PhishKey = {
       proof: "IP tool: Arclight and Kestrel malicious.",
     },
     {
-      spots: ["s7", "e8"], type: "new_domain", weight: "bonus",
+      spots: ["s7", "e8", "w1"], type: "new_domain", weight: "bonus",
       explain: "The collection domain was registered on 2026-12-03.",
       proof: "WHOIS formrelay-sync.xyz.",
     },

@@ -56,7 +56,7 @@ export const key: PhishKey = {
       explain: "'loose access' and 'Kindly upgrade' are not how our IT department writes its notices.",
     },
     {
-      spots: ["s1", "e1", "e2", "e3", "e12", "e13"], type: "new_domain", weight: "bonus",
+      spots: ["s1", "e1", "e2", "e3", "e12", "e13", "w2"], type: "new_domain", weight: "bonus",
       explain: "A domain three days old sending to 46 of our mailboxes is a campaign, not a service.",
       proof: "WHOIS 2026-12-05; link domain mailquota-upgrade.top registered 2026-12-06.",
     },
@@ -67,6 +67,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "h6", explain: "Our gateway's stamp says spf=pass and dmarc=bestguesspass for fenmarrow-itdesk.com. Nothing here fails: the sender's own domain publishes SPF and no DMARC record, and the mail came from its server. A pass for a domain that is not ours proves only who sent it; the look-alike name is the problem, not the authentication." },
     { spot: "e4", explain: "A genuine service-desk mail from inside our tenant the day before: the From domain is our own, the Message-ID was written by our own Exchange Online. It shows what a real Fenmarrow IT notice looks like, not a tell against this one." },
     { spot: "s15", explain: "ext. 2250 and the opening hours are the real IT Service Desk details. They are on the intranet for anyone to copy; they prove nothing either way. Calling that number yourself is the right check." },
     { spot: "s20", explain: "A ticket reference looks official, but anyone can invent one. It neither proves nor disproves anything." },

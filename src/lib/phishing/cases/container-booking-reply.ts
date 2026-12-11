@@ -79,6 +79,7 @@ export const case_: PhishCase = {
       },
     ],
     headerSpots: [
+      { spot: "h11", header: "Authentication-Results", match: "spf=pass (sender IP is 198.51.100.222)" },
       { spot: "h1", header: "From", match: "Marta Lindholm <m.lindholm@nordhavn-shipping.dk>" },
       { spot: "h2", header: "Received", match: "mail.nordhavn-shipping.dk (198.51.100.222)" },
       { spot: "h3", header: "In-Reply-To", match: "FR2P281MB2934" },
@@ -122,7 +123,7 @@ Received: from DESKTOP-JQ4M0TA (unknown [203.0.113.93])
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
 	(Authenticated sender: m.lindholm@nordhavn-shipping.dk)
-	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4dR2Kq6vWbz9tLm
+	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4jkBrD19hLz9tLm
 	for <t.ahlgrimm@elbquai-spedition.de>; Tue,  8 Dec 2026 09:26:04 +0100 (CET)
 Content-Type: multipart/mixed; boundary="===============6647057940298581573=="
 MIME-Version: 1.0
@@ -143,7 +144,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 3c9a71e2-58f0-4b17-1e44-08dd17acd8a1
+ 3c9a71e2-58f0-4b17-1e44-08de17acd8a1
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 683ddea5-e6b8-46d7-8a79-0261b69d996a:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -153,7 +154,7 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  FR1PEPF00000F7A.DEUP281.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 3c9a71e2-58f0-4b17-1e44-08dd17acd8a1
+X-MS-Office365-Filtering-Correlation-Id: 3c9a71e2-58f0-4b17-1e44-08de17acd8a1
 X-MS-Exchange-AtpMessageProperties: SA|SL
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
@@ -161,7 +162,7 @@ X-Forefront-Antispam-Report:
  CIP:198.51.100.222;CTRY:DK;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.nordhavn-shipping.dk;PTR:mail.nordhavn-shipping.dk;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:26:07.8820
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 3c9a71e2-58f0-4b17-1e44-08dd17acd8a1
+X-MS-Exchange-CrossTenant-Network-Message-Id: 3c9a71e2-58f0-4b17-1e44-08de17acd8a1
 X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a
 X-MS-Exchange-CrossTenant-AuthSource:
  FR1PEPF00000F7A.DEUP281.PROD.OUTLOOK.COM
@@ -193,7 +194,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
           { method: "GET", url: "http://203.0.113.86/gate/q8.dat", status: 404, note: "Sandbox browser user agent (Chrome on Windows): text/html, 162 bytes, nginx error page" },
           { method: "GET", url: "http://203.0.113.86/gate/q8.dat", status: 200, note: "Replayed with the script's user agent (Mozilla/4.0 (compatible; Win32; WinHttp.WinHttpRequest.5)): application/octet-stream, 412 KB, MZ header, PE32+ DLL, SHA-256 e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6" },
         ],
-        screenshotNote: "No page rendered. The address was found only inside the decoded script. A browser request gets a 404 error page; the script's own request gets a 412 KB DLL.",
+        screenshotNote: "Screenshot: blank (the response is not HTML). Request 1, browser user agent: HTTP 404, nginx error page, 162 bytes. Request 2, the script's user agent: HTTP 200, 412 KB, PE32+ DLL.",
       },
     ],
     domains: [
@@ -264,7 +265,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64522 (Coldharbor Servers EOOD)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Serves DLL files on /gate/ paths to script user agents since 2026-12-07" },
+          { engine: "Arclight", verdict: "malicious", note: "HTTP 200 application/octet-stream (PE32+ DLL) on /gate/*.dat for a WinHttp user agent, HTTP 404 for a browser; first seen 2026-12-07" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },
@@ -276,7 +277,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64522 (Coldharbor Servers EOOD)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "TLS on port 2222 with a self-signed certificate; contacted every 60 s by samples run in sandboxes" },
+          { engine: "Arclight", verdict: "malicious", note: "TLS on port 2222, self-signed certificate; first seen 2026-12-07" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
           { engine: "Kestrel", verdict: "malicious" },
@@ -336,7 +337,7 @@ Received: from NHPC-014 (gw.nordhavn-shipping.dk [198.51.100.221])
 	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
 	(No client certificate requested)
 	(Authenticated sender: m.lindholm@nordhavn-shipping.dk)
-	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4dB7Hk2Qx9z9sWp
+	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4j5g8P61Dlz9sWp
 	for <t.ahlgrimm@elbquai-spedition.de>; Fri, 16 Oct 2026 11:47:17 +0200 (CEST)
 From: "Marta Lindholm" <m.lindholm@nordhavn-shipping.dk>
 To: "Torben Ahlgrimm" <t.ahlgrimm@elbquai-spedition.de>
@@ -402,7 +403,7 @@ Received: from NHPC-014 (gw.nordhavn-shipping.dk [198.51.100.221])
 	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
 	(No client certificate requested)
 	(Authenticated sender: m.lindholm@nordhavn-shipping.dk)
-	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4dK3Pw1mRtz9sVc
+	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4jVXcY4C8Vz9sVc
 	for <t.ahlgrimm@elbquai-spedition.de>; Thu, 19 Nov 2026 10:05:33 +0100 (CET)
 From: "Marta Lindholm" <m.lindholm@nordhavn-shipping.dk>
 To: "Torben Ahlgrimm" <t.ahlgrimm@elbquai-spedition.de>

@@ -23,11 +23,11 @@ export const key: PhishKey = {
   },
   clears: [
     {
-      spots: ["e9", "s1"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      spots: ["e9", "s1", "w1", "w2"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
       explain: "WHOIS: registrant Kaurivale Growers Cooperative Limited, registrar MarkMonitor, the same as kaurivale.nz. The Route 53 export shows the zone on the cooperative's own delegation set (the same four name servers as kaurivale.nz) and login.kaurivale-id.nz as a CNAME to kaurivale.customdomains.okta.com with the verification TXT.",
     },
     {
-      spots: ["e3", "e4", "e10"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      spots: ["e3", "e4", "e20", "e21", "e10"], reason: "real_infrastructure", accept: ["brand_owned_domain", "usual_pattern"],
       explain: "The sign-in landed in the cooperative's own Okta tenant: a push sign-in and a session start at 08:47:29 from 192.0.2.62 (the Te Puke office, AS64599) with her own Chrome, eight seconds after her POST, and SSO only to our own apps. The admin console lists the domain as verified and in use.",
     },
     {

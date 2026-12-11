@@ -34,7 +34,7 @@ export const key: PhishKey = {
       proof: "URLs tool: the page asks for email and password, then a 6-digit code.",
     },
     {
-      spots: ["s13", "s12"], type: "trusted_host_abuse", accept: ["open_redirect"], weight: "bonus",
+      spots: ["s13", "s12"], type: "trusted_host_abuse", accept: ["open_redirect", "compromised_site"], weight: "bonus",
       explain: "The link first hits a script planted on the supplier's hacked website, which sends the visitor on to a page made with Pagerelle, a free site builder. circlo never hosts its appeal pages on a site builder or on a supplier's site.",
       proof: "URLs tool: 302 from www.brindora-hotelsupply.com to pagesupport-appeals.pagerellesites.com; the page shows 'Made with Pagerelle'; the form posts to the builder's own form handler.",
     },
@@ -72,6 +72,8 @@ export const key: PhishKey = {
     { spot: "s4", explain: "The external banner is on every outside mail, the real circlo's included." },
   ],
   clears: [
+    { spots: ["h8", "h2"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for brindora-hotelsupply.com: the message really left the mail system of brindora-hotelsupply.com, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     { spots: ["e4", "e5"], reason: "usual_pattern", accept: ["real_infrastructure"],
       explain: "Her own visits to www.circlo.network after the report, from her usual Mac and browser: she checked the page the right way, and nothing in the proxy went to the supplier's site or the site builder." },
     { spots: ["s15"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
@@ -95,7 +97,7 @@ export const key: PhishKey = {
       "DMARC (RFC 9989): _dmarc.brindora-hotelsupply.com 'p=none': both aligned checks pass, so DMARC passes. A perfect result, for a hotel supplier's domain that is not circlo.network.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_sender", "block_url", "report_brand", "notify_user"],
+    required: ["purge_mailboxes", "block_sender", "block_url", "report_brand", "notify_user", { action: "notify_partner", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
   skills: [

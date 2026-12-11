@@ -36,7 +36,7 @@ export const key: PhishKey = {
       proof: "Attachment tool: hash lookup Arclight detected, Kestrel suspicious; EDR timeline: the same ZIP hash (ee232de5...) in Downloads and vmsvc.dll (da150313...) written by PowerShell.",
     },
     {
-      spots: ["s16", "e1"], type: "new_domain", weight: "required",
+      spots: ["s16", "e1", "w6"], type: "new_domain", weight: "required",
       explain: "The Play button points at msg.voxpath-relay.com, registered two days ago; genuine notices link to voice.rufvera.ch. Our sandbox was sent to the genuine www.brunnmatt-broker.ch and saw nothing, but the proxy shows that c.zwyssig's browser went on to media.helioport-media.com.",
       proof: "WHOIS voxpath-relay.com registered 2026-12-06; URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET msg.voxpath-relay.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1482915 bytes).",
     },
@@ -69,8 +69,10 @@ export const key: PhishKey = {
     { spot: "s6", explain: "Copying our name and colours is free. The genuine notices show the same header, so it is neither proof of trust nor a tell." },
   ],
   clears: [
+    { spots: ["h10", "h6"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for felsrain.ch: the message really left the mail system of felsrain.ch, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     {
-      spots: ["e24", "e25", "e26"], reason: "real_infrastructure", accept: ["aligned_auth", "brand_owned_domain"],
+      spots: ["e24", "e25", "e26", "w2"], reason: "real_infrastructure", accept: ["aligned_auth", "brand_owned_domain"],
       explain: "The genuine voicemail notices from the provider: voicemail@rufvera.ch, Rufvera's notification platform and relay, DKIM aligned to rufvera.ch and passed by our stamp, a WAV recording attached. They are the twin to compare against.",
     },
     {
@@ -103,6 +105,8 @@ export const key: PhishKey = {
       { action: "block_url", targets: ["helioport-media.com", "voxpath-relay.com"] },
       { action: "reset_credentials", targets: ["c.zwyssig"] },
       "check_clicks",
+      { action: "block_sender", targets: ["info@felsrain.ch"], wrongTargets: ["rufvera.ch", "voicemail@rufvera.ch"] },
+      { action: "notify_partner", optional: true },
     ],
     wrong: ["release_message", "mark_spam"],
   },

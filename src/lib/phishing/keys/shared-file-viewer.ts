@@ -13,7 +13,7 @@ export const key: PhishKey = {
     "and the link points to www.alpstein-vv.ch, registered in 2009, with a valid certificate and a clean reputation apart from one engine that saw one URL under /wp-content/uploads/ today. The site was broken into and a kit was uploaded to its uploads folder; the asset manager has no client portal (its own contact page and our CRM record: reports come as PDF attachments). " +
     "What decides it is in the page source and the proxy. 'Continue with Aubrelle SSO' opens no window: it un-hides div#sso-window, drawn with a title bar, a padlock and the address of our real sign-in. The form inside posts to auth.php on the partner's site, not to login.fondation-aubrelle.org, and it asks for a password, which our sign-in policy has not accepted since May 2025 (FIDO2 keys only). " +
     "The proxy joins the two: at 10:24:12 a.fauvel's browser sent a 71-byte POST to that same auth.php and was sent on to the partner's homepage (her 'it went to their homepage'). Her password left the browser. It cannot sign in to our Okta, but the directory still uses it for staff Wi-Fi and the HR portal, so reset it. " +
-    "Nobody else is exposed: s.garnier's copy was held by the strict anti-spam policy and never reached her, and no other proxy row reaches the site. Block the kit's URLs, purge her copy, block that one sender address until the partner confirms the mailbox is clean (not the whole alpstein-vv.ch domain, which still sends genuine work), and tell the partner both the mailbox and the website are compromised.",
+    "Nobody else is exposed: s.garnier's copy was held by the strict anti-spam policy and never reached her, and no other proxy row reaches the site. Block the kit's URLs, purge her copy and tell the partner both the mailbox and the website are compromised. A temporary block of that one sender address until the partner confirms the mailbox is clean is reasonable but optional; never the whole alpstein-vv.ch domain, which still sends genuine work.",
   indicators: [
     {
       spots: ["s9", "s10"], type: "fake_browser_ui", weight: "required", decides: true,
@@ -36,9 +36,17 @@ export const key: PhishKey = {
       proof: "Records: the authentication policy 'All staff' accepts only FIDO2 since 2025-05-12; URLs tool: the genuine login.fondation-aubrelle.org page has no password field.",
     },
     {
-      spots: ["e12"], type: "unusual_request", accept: ["call_to_action"], weight: "bonus",
+      spots: ["e12"], type: "unusual_request", accept: ["call_to_action", "compromised_sender"], weight: "bonus",
       explain: "The partner sends its reports as PDF attachments and takes sign-offs by reply; this mail sends a link to a 'client portal' the partner does not have. A change in how a known contact works is worth a call to a known number.",
       proof: "Records: CRM partner record, document exchange by PDF attachment; URLs tool: the partner's contact page has no portal or sign-in link.",
+    },
+    {
+      spots: ["s1"], type: "compromised_site", weight: "bonus",
+      explain: "www.alpstein-vv.ch is the partner's real website: registered in 2009, a valid certificate, a clean reputation. The page sits in wp-content/uploads/2026/12/portal, the WordPress media folder, where no owner builds a client portal: someone broke into the site and uploaded the kit. The old domain is not the tell; the path and the page source are.",
+    },
+    {
+      spots: ["s4"], type: "compromised_sender", accept: ["unusual_request"], weight: "bonus",
+      explain: "Marco Brunner is a real contact at the partner, and the mail came from his real mailbox (the same Exchange Online mailbox server as his genuine report, with SPF, DKIM and DMARC passing). His mailbox is in someone else's hands: it now sends a portal link where he always attached PDFs. Warn his firm by phone.",
     },
     {
       spots: ["s13"], type: "prefilled_victim", weight: "bonus",
@@ -46,8 +54,6 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "s1", explain: "www.alpstein-vv.ch is the partner's real website: registered in 2009, a valid certificate, a clean reputation. An old, trusted domain can still host a kit after a break-in; the path in the uploads folder and the page source decide, not the domain." },
-    { spot: "s4", explain: "Marco Brunner is a real contact at the partner. The mail came from his real mailbox (the same Exchange Online mailbox server as his genuine November report, with SPF, DKIM and DMARC passing). His name is not the tell; his mailbox was taken over, so warn his firm." },
     { spot: "e13", explain: "s.garnier's copy was held by the strict anti-spam policy of the finance group (SCL 6). A spam score is not proof either way, and the held copy never reached her: she is not a recipient to scope and has nothing to reset." },
     { spot: "s17", explain: "The Datenschutz link goes to the partner's real privacy page. The kit sits on the partner's own site, so its real links work and prove nothing." },
     { spot: "s15", explain: "Ext. 4100 is our real IT Service Desk number, copied from public material." },
@@ -70,7 +76,7 @@ export const key: PhishKey = {
       "check_clicks",
       "purge_mailboxes",
       "notify_partner",
-      { action: "block_sender", targets: ["m.brunner@alpstein-vv.ch"], wrongTargets: ["alpstein-vv.ch"] },
+      { action: "block_sender", targets: ["m.brunner@alpstein-vv.ch"], wrongTargets: ["alpstein-vv.ch"], optional: true },
     ],
     wrong: ["isolate_host"],
   },

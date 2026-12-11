@@ -318,7 +318,7 @@ export const case_: PhishCase = {
         system: "Expense and card platform (finance, card ending 2290)",
         title: "Authorisations today, card ending 2290 (holder m.zajc, warehouse; courier and freight charges)",
         fields: [
-          { k: "2026-12-08 09:54:12", v: "EUR 0.89, merchant 'VLTR SERVICE', merchant order reference 4HX8PN, card not present, approved" },
+          { k: "2026-12-08 09:54:14", v: "Mobile wallet token request for card ending 2290 from a phone not registered to the holder (device name 'iPhone', wallet account created 2026-12-08); one-time code sent by SMS to the holder's mobile on file; code not entered within 10 minutes, token not activated" },
           { k: "2026-12-08 10:06:48", v: "EUR 1,186.00, merchant 'KORVINA TECH STORE', merchant order reference KT-558104, card not present, declined (3-D Secure not completed)" },
           { k: "2026-12-08 10:07:31", v: "EUR 1,186.00, merchant 'KORVINA TECH STORE', merchant order reference KT-558117, card not present, declined (3-D Secure not completed)" },
         ],

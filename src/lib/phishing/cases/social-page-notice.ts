@@ -62,6 +62,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "This message was sent by cirlo Page Support. (c) 2026 circlo Platforms Ltd., Dublin, Ireland. All rights reserved." }] },
     ],
     headerSpots: [
+      { spot: "h8", header: "Authentication-Results", match: "edge1.vescartahotels.it" },
       { spot: "h1", header: "Return-Path", match: "encomendas@brindora-hotelsupply.com" },
       { spot: "h2", header: "DKIM-Signature", match: "d=brindora-hotelsupply.com" },
       { spot: "h3", header: "Received", match: "cp7.ribaltahost.pt (cp7.ribaltahost.pt [203.0.113.161])" },
@@ -79,14 +80,14 @@ Received: from edge1.vescartahotels.it (10.30.0.21) by EXCH02.vescarta.local
  (10.30.2.12) with Microsoft SMTP Server (version=TLS1_2,
  cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.2.1748.10 via Frontend
  Transport; Tue, 8 Dec 2026 10:26:36 +0100
-X-Rspamd-Queue-Id: 4dR4Ht0Wb7z1Kp9
+X-Rspamd-Queue-Id: 4jkDB33QV0z1Kp9
 X-Rspamd-Server: edge1
 X-Spamd-Bar: +
 Received: from cp7.ribaltahost.pt (cp7.ribaltahost.pt [203.0.113.161])
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
-	by edge1.vescartahotels.it (Postfix) with ESMTPS id 4dR4Ht0Wb7z1Kp9
+	by edge1.vescartahotels.it (Postfix) with ESMTPS id 4jkDB33QV0z1Kp9
 	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 10:26:35 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed;
 	d=brindora-hotelsupply.com; s=default; h=Content-Type:MIME-Version:
@@ -125,9 +126,9 @@ X-Authenticated-Sender: cp7.ribaltahost.pt: encomendas@brindora-hotelsupply.com
 X-Source:
 X-Source-Args:
 X-Source-Dir:
-Return-Path: encomendas@brindora-hotelsupply.com
+Return-Path: <encomendas@brindora-hotelsupply.com>
 X-MS-Exchange-Organization-Network-Message-Id:
- 7d1e5a02-c4b8-4f39-91a6-08dd17c2b0e4
+ 7d1e5a02-c4b8-4f39-91a6-08de17c2b0e4
 X-MS-Exchange-Organization-AuthSource: EXCH02.vescarta.local
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-Organization-OriginalClientIPAddress: 10.30.0.21

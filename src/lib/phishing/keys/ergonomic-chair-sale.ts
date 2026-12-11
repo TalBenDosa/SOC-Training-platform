@@ -24,7 +24,7 @@ export const key: PhishKey = {
       proof: "Headers: X-Microsoft-Antispam BCL:6, Precedence: bulk, List-Unsubscribe and List-Unsubscribe-Post.",
     },
     {
-      spots: ["e11", "e12"], type: "bulk_marketing", accept: ["mass_recipients", "unusual_request"], weight: "bonus",
+      spots: ["e11", "e12"], type: "unsolicited_marketing", accept: ["bulk_marketing", "mass_recipients", "unusual_request"], weight: "bonus",
       explain: "The records answer the question the mail cannot: did anyone here ask for it? No customer, contact or newsletter sign-up in the CRM, and no supplier, order, quote or catalogue subscription in Purchasing. Bulk advertising that nobody agreed to receive is spam, even from a real shop.",
       proof: "Records: CRM search for Kadeo and kadeo-supply.com, 0 companies, 0 contacts, 0 sign-ups; Purchasing search, 0 suppliers, 0 orders, 0 subscriptions.",
     },
@@ -65,7 +65,7 @@ export const key: PhishKey = {
     wrong: ["reset_credentials", "isolate_host", "block_hash"],
   },
   clears: [
-    { spots: ["h5", "h1"], reason: "aligned_auth", accept: ["real_infrastructure"],
+    { spots: ["h5", "h1", "h6"], reason: "aligned_auth", accept: ["real_infrastructure"],
       explain: "The Return-Path is on bounce.kadeo-supply.com, the shop's own subdomain, and the shop's SPF includes its email provider's range, so SPF passes aligned; the shop's DKIM signature verifies too. It is the shop's own mail, not someone posing as it." },
     { spots: ["s11", "s13", "s16"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "Every link goes through the shop's own click-tracking host and ends on www.kadeo-supply.com, a shop domain registered in 2017. Nothing asks for a password, a card or a download: no attempt to steal or harm, so spam rather than an attack." },

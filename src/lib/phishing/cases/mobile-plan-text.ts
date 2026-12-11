@@ -124,6 +124,18 @@ export const case_: PhishCase = {
           { k: "Stop offer texts", v: "Send STOP to 4411 (free of charge)" },
         ],
       },
+      {
+        spot: "e2",
+        system: "IT asset register (mobile fleet, exported 2026-12-08 13:05)",
+        title: "Practice phone issued to m.verhoef",
+        fields: [
+          { k: "Device", v: "Android phone, practice-issued 2024-03-11" },
+          { k: "Line", v: "Velmaren Tandzorg company fleet contract" },
+          { k: "Telvio account or contract on this line", v: "None" },
+          { k: "Marketing consent recorded for this line", v: "None found" },
+          { k: "Number published", v: "Internal staff phone list only" },
+        ],
+      },
     ],
   },
 };

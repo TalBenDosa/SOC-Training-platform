@@ -67,6 +67,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s18", text: "Kadeo Supply GmbH, Hafenstrasse 12, 20457 Hamburg, Germany. Managing director: Lena Kadow. Register court Hamburg HRB 158822." }] },
     ],
     headerSpots: [
+      { spot: "h6", header: "Authentication-Results", match: "spf=pass (sender IP is 198.51.100.202)" },
       { spot: "h1", header: "Received", match: "mta202.sendrift.net (198.51.100.202)" },
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:6" },
       { spot: "h3", header: "List-Unsubscribe", match: "<https://kadeo-supply.com/u/8f2kq7" },
@@ -123,7 +124,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
+ b2e7d410-6c3a-4f81-0e92-08de17b8a3c4
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 212ea872-3788-4228-bd62-e8d735fc13b4:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -133,14 +134,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
+X-MS-Office365-Filtering-Correlation-Id: b2e7d410-6c3a-4f81-0e92-08de17b8a3c4
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:6;ARA:13230040|1800799024|376014|69100299015;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.202;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta202.sendrift.net;PTR:mta202.sendrift.net;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:02:12.2127
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
+X-MS-Exchange-CrossTenant-Network-Message-Id: b2e7d410-6c3a-4f81-0e92-08de17b8a3c4
 X-MS-Exchange-CrossTenant-Id: 212ea872-3788-4228-bd62-e8d735fc13b4
 X-MS-Exchange-CrossTenant-AuthSource:
  FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
@@ -297,9 +298,9 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e7", time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
+      { spot: "e7", time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, location: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
       { spot: "e8", time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
-      { spot: "e5", time: "2026-12-08 10:14:52", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP_TW, status: 302, bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
+      { spot: "e5", time: "2026-12-08 10:14:52", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP_TW, status: 302, location: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
       { spot: "e6", time: "2026-12-08 10:14:53", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
     ],
     businessRecords: [

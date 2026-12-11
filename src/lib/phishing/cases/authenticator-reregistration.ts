@@ -49,6 +49,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Call the ICT Service Desk on ext. 3300." }] },
     ],
     headerSpots: [
+      { spot: "h5", header: "Authentication-Results", match: "spf=pass (sender IP is 203.0.113.60)" },
       { spot: "h1", header: "Return-Path", match: "security@azmeerhoven-it.com" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
       { spot: "h3", header: "Received", match: "mail.azmeerhoven-it.com (203.0.113.60)" },
@@ -73,7 +74,7 @@ Received: from mail.azmeerhoven-it.com (203.0.113.60) by
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
 Received: from [10.0.0.4] (unknown [203.0.113.61])
-	by mail.azmeerhoven-it.com (Postfix) with ESMTPSA id 4dQ9Bz3VxPz1xKq
+	by mail.azmeerhoven-it.com (Postfix) with ESMTPSA id 4jk8HV54f7z1xKq
 	for <l.declercq@azmeerhoven.be>; Tue,  8 Dec 2026 07:31:02 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=azmeerhoven-it.com;
 	s=mail; t=1796711462;
@@ -99,7 +100,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 9c41e7a2-3b5d-4f06-2a77-08dd179b6e15
+ 9c41e7a2-3b5d-4f06-2a77-08de179b6e15
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 077ef0ab-8f58-4910-b464-e52392bd743c:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -109,14 +110,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  AM4PEPF00027A6C.eurprd04.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 9c41e7a2-3b5d-4f06-2a77-08dd179b6e15
+X-MS-Office365-Filtering-Correlation-Id: 9c41e7a2-3b5d-4f06-2a77-08de179b6e15
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
  CIP:203.0.113.60;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.azmeerhoven-it.com;PTR:mail.azmeerhoven-it.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:31:04.8803
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 9c41e7a2-3b5d-4f06-2a77-08dd179b6e15
+X-MS-Exchange-CrossTenant-Network-Message-Id: 9c41e7a2-3b5d-4f06-2a77-08de179b6e15
 X-MS-Exchange-CrossTenant-Id: 077ef0ab-8f58-4910-b464-e52392bd743c
 X-MS-Exchange-CrossTenant-AuthSource:
  AM4PEPF00027A6C.eurprd04.prod.outlook.com
@@ -159,7 +160,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         formAction: "https://login.azmeerhoven-it.com/adfs/ls/?client-request-id=4f1d9a2e-7c30-4b8e-9d51-a6e2f0c3b718&wa=wsignin1.0",
         screenshotNote:
           "QR payload opened with a mobile user agent (iPhone, Safari). Rendered an AD FS style page titled 'Sign In' with the AZ Meerhoven logo and illustration; " +
-          "the user name box holds l.declercq@azmeerhoven.be and the password box is empty. All requests went to login.azmeerhoven-it.com (203.0.113.62). Nothing was downloaded.",
+          "the user name box holds l.declercq@azmeerhoven.be and the password box is empty. Requests: 6, all to login.azmeerhoven-it.com (203.0.113.62). File downloads: 0.",
       },
     ],
     domains: [

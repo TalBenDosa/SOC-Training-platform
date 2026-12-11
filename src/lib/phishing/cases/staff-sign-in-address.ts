@@ -202,10 +202,10 @@ export const case_: PhishCase = {
       { time: "2026-12-08 08:46:58", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "GET", url: "https://intranet.kaurivale.nz/", status: 200, bytes: 48113, action: "allowed", userAgent: WIN_UA, category: "Business" },
       { spot: "e1", time: "2026-12-08 08:47:05", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "GET", url: PAGE, status: 200, bytes: 61204, referer: "https://intranet.kaurivale.nz/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
       { time: "2026-12-08 08:47:06", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "GET", url: WIDGET, status: 200, bytes: 1203447, action: "allowed", userAgent: WIN_UA, category: "Content Delivery Networks" },
-      { time: "2026-12-08 08:47:07", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: `https://${HOST}/idp/idx/introspect`, status: 200, bytes: 3164, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:47:07", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: `https://${HOST}/idp/idx/introspect`, status: 200, bytes: 3164, requestBytes: 187, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
       { spot: "e2", time: "2026-12-08 08:47:21", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: IDENTIFY, status: 200, bytes: 4810, requestBytes: 412, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:47:24", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: `https://${HOST}/idp/idx/challenge`, status: 200, bytes: 3977, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:47:28", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 2214, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:47:24", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: `https://${HOST}/idp/idx/challenge`, status: 200, bytes: 3977, requestBytes: 96, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:47:28", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 2214, requestBytes: 88, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
       { time: "2026-12-08 08:47:30", user: "j.mcalister@kaurivale.nz", host: "KG-TP-WS-044", method: "GET", url: `https://${HOST}/app/UserHome`, status: 200, bytes: 88305, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
     ],
     signInLog: {
@@ -240,16 +240,16 @@ Received: by 2002:a05:7208:3184:b0:a1:5c2e:9d07 with SMTP id k4csp712093rbf;
         Thu, 3 Dec 2026 12:15:09 -0800 (PST)
 X-Received: by 2002:a17:90a:c88:b0:2fe:91d3:6a14 with SMTP id 98e67ed59e1d1-30a8c41b2c7mr2214871a91.12.1796328909113;
         Thu, 03 Dec 2026 12:15:09 -0800 (PST)
-Return-Path: <it-servicedesk@kaurivale.nz>
-Received: from mail-sor-f41.google.com (mail-sor-f41.google.com. [209.85.220.41])
+Return-Path: <all-staff+bncBDK7RZ3MXQFBBG4T2YMQMGQE5NV3JSA@kaurivale.nz>
+Received: from mail-sor-f69.google.com (mail-sor-f69.google.com. [209.85.220.69])
         by mx.google.com with SMTPS id 98e67ed59e1d1-30a8b9f2d14sor1182736a91.9.2026.12.03.12.15.08
         for <j.mcalister@kaurivale.nz>
         (Google Transport Security);
         Thu, 03 Dec 2026 12:15:09 -0800 (PST)
-Received-SPF: pass (google.com: domain of it-servicedesk@kaurivale.nz designates 209.85.220.41 as permitted sender) client-ip=209.85.220.41;
+Received-SPF: pass (google.com: domain of all-staff+bncBDK7RZ3MXQFBBG4T2YMQMGQE5NV3JSA@kaurivale.nz designates 209.85.220.69 as permitted sender) client-ip=209.85.220.69;
 Authentication-Results: mx.google.com;
        dkim=pass header.i=@kaurivale.nz header.s=google header.b=0dM2ewwO;
-       spf=pass (google.com: domain of it-servicedesk@kaurivale.nz designates 209.85.220.41 as permitted sender) smtp.mailfrom=it-servicedesk@kaurivale.nz;
+       spf=pass (google.com: domain of all-staff+bncBDK7RZ3MXQFBBG4T2YMQMGQE5NV3JSA@kaurivale.nz designates 209.85.220.69 as permitted sender) smtp.mailfrom=all-staff+bncBDK7RZ3MXQFBBG4T2YMQMGQE5NV3JSA@kaurivale.nz;
        dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=kaurivale.nz
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
         d=kaurivale.nz; s=google; t=1796328908; x=1796933708;
@@ -267,6 +267,21 @@ Date: Fri, 4 Dec 2026 09:15:08 +1300
 Message-ID: <CAH7pQx3Lr9vK2mW8tZ5nB4cY6dF1gJ0sE7aU3iO9pXqR2wT5vN@mail.gmail.com>
 Subject: Staff sign-in moves to login.kaurivale-id.nz on Tuesday 8 December
 To: All staff <all-staff@kaurivale.nz>
+X-Original-Sender: it-servicedesk@kaurivale.nz
+X-Original-Authentication-Results: mx.google.com;
+       dkim=pass header.i=@kaurivale.nz header.s=google;
+       spf=pass (google.com: domain of it-servicedesk@kaurivale.nz designates 209.85.220.41 as permitted sender) smtp.mailfrom=it-servicedesk@kaurivale.nz;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=kaurivale.nz
+Precedence: list
+Mailing-list: list all-staff@kaurivale.nz; contact all-staff+owners@kaurivale.nz
+List-ID: <all-staff.kaurivale.nz>
+X-Spam-Checked-In-Group: all-staff@kaurivale.nz
+X-Google-Group-Id: 508214379936
+List-Post: <https://groups.google.com/a/kaurivale.nz/group/all-staff/post>, <mailto:all-staff@kaurivale.nz>
+List-Help: <https://support.google.com/a/kaurivale.nz/bin/topic.py?topic=25838>, <mailto:all-staff+help@kaurivale.nz>
+List-Archive: <https://groups.google.com/a/kaurivale.nz/group/all-staff/>
+List-Unsubscribe: <mailto:googlegroups-manage+508214379936+unsubscribe@googlegroups.com>,
+ <https://groups.google.com/a/kaurivale.nz/group/all-staff/subscribe>
 Content-Type: multipart/alternative; boundary="000000000000a41c7e0618d2b5f3"`,
           body:
             "Kia ora koutou,\n\nFrom Tuesday 8 December you will sign in to staff apps at https://login.kaurivale-id.nz instead of the old address. " +

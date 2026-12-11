@@ -40,11 +40,11 @@ export const key: PhishKey = {
   },
   clears: [
     {
-      spots: ["s1", "h1", "h2", "h3"], reason: "aligned_auth", accept: ["real_infrastructure"],
+      spots: ["s1", "h1", "h2", "h3", "h5"], reason: "aligned_auth", accept: ["real_infrastructure"],
       explain: "The sender is our own people@ mailbox. Our gateway's stamp (Authentication-Results from mx.google.com) shows spf=pass, dkim=pass and dmarc=pass for ardveigh-housing.org.uk, and the mail came from Google's server for our own Workspace users. No outside-sender banner, because it never came from outside.",
     },
     {
-      spots: ["s9", "s8"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      spots: ["s9", "s8", "w1"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "Both links go to people.ardveigh-housing.org.uk. Domain lookup: ardveigh-housing.org.uk belongs to Ardveigh Housing Association since 2009. The URLs tool lands on our own portal's sign-in page, which only offers 'Sign in with your Ardveigh account' and has no password box of its own.",
     },
     {

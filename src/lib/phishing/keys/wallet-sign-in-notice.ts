@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "A genuine Paylio login alert. It has the same layout as the copies phishing kits make of it (green wordmark, pill button, Luxembourg footer), which is the point: the look decides nothing. " +
     "What decides is the infrastructure and the facts. It was sent by Paylio's own server mta-21.em.paylio.money (192.0.2.141, inside the em.paylio.money SPF range), signed d=paylio.money, " +
     "and passes DMARC aligned under p=reject. Its links go through Paylio's own click-tracking host and end on www.paylio.money. " +
-    "And the login it reports is ours: s.roth's replacement phone enrolled at 07:41 (device record MV-MOB-0447), the Paylio app was installed at 07:52, and the same phone signed in to api.paylio.money through our web proxy at 08:04, the minute in the alert. The mail followed a minute later.",
+    "And the login it reports is ours: s.roth's replacement phone enrolled at 07:41 (device record MV-MOB-0447), the Paylio app was installed at 07:52, and the same phone opened a connection to api.paylio.money through our web proxy at 08:04, the minute in the alert. The mail followed a minute later.",
   indicators: [],
   decoys: [
     { spot: "s17", explain: "The footer links are genuine paylio.money pages, and a copied phishing mail keeps them too. Footer links decide nothing either way; the sending infrastructure and the device records do." },
@@ -41,12 +41,12 @@ export const key: PhishKey = {
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
   },
   clears: [
-    { spots: ["h3", "h2"], reason: "aligned_auth", accept: ["real_infrastructure"],
+    { spots: ["h3", "h2", "h5"], reason: "aligned_auth", accept: ["real_infrastructure"],
       explain: "The signature is d=paylio.money and the Return-Path is on em.paylio.money, both aligned with From; DMARC passes under p=reject." },
     { spots: ["h4", "s13"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "192.0.2.141 is Paylio's own sending server (inside the em.paylio.money SPF range, matching reverse DNS), and the button ends on www.paylio.money through Paylio's own tracking host." },
     { spots: ["s9", "s7", "e2", "e3"], reason: "expected_by_user",
-      explain: "The login it reports is the user's own: the replacement phone enrolled that morning (device record MV-MOB-0447), got the Paylio app from the managed store, and its session POST to api.paylio.money through our proxy is at 08:04, the minute in the alert." },
+      explain: "The login it reports is the user's own: the replacement phone enrolled that morning (device record MV-MOB-0447), got the Paylio app from the managed store, and its tunnel to api.paylio.money through our proxy opens at 08:04, the minute in the alert. The app pins its certificate, so the proxy sees only the host and the byte counts, not the request." },
   ],
   scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["s.roth@mercavia.ch"] } },
   skills: ["Recognising a brand's real mail", "Aligned DKIM and SPF on a mail subdomain", "Correlating an alert with device records", "Click-tracking hosts on the brand's own domain"],

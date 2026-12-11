@@ -12,7 +12,7 @@ export const key: PhishKey = {
     "Do not release it; keep all 31 copies in quarantine (none reached a mailbox), block the sender and the payment site, and tell the two requesters why.",
   indicators: [
     {
-      spots: ["h1", "s1", "h4"], type: "dmarc_fail", accept: ["dkim_fail"], weight: "required", decides: true,
+      spots: ["h1", "s1", "h4", "h8"], type: "dmarc_fail", accept: ["dkim_fail"], weight: "required", decides: true,
       explain: "DMARC asks: did SPF or DKIM pass for a domain aligned with From? Here neither did, so cartwell.co.uk never sent this. Cartwell's p=quarantine told our gateway to hold it, and the release request asks us to overrule the brand.",
       proof: "Headers: our stamp (Authentication-Results) spf=pass smtp.mailfrom=trivanto-mail.com, dkim=none, dmarc=fail action=quarantine, compauth=fail; DNS query: _dmarc.cartwell.co.uk p=quarantine.",
     },
@@ -29,7 +29,7 @@ export const key: PhishKey = {
       proof: "Headers: Return-Path; Domain lookup: trivanto-mail.com registered 2026-11-19.",
     },
     {
-      spots: ["s10", "s11"], type: "new_domain", weight: "required",
+      spots: ["s10", "s11", "w5"], type: "new_domain", weight: "required",
       explain: "The tracker is only the first hop. Followed to the end, the button and the text link land on plusrenew-uk.com, registered two days before the mail, which asks for the Cartwell password and then the card.",
       proof: "URLs tool: e.postwyn.net 302 to plusrenew-uk.com/cartwell/membership/payment, then the sign-in page; Domain lookup: plusrenew-uk.com created 2026-12-06, certificate and CT 2026-12-06.",
     },
@@ -72,7 +72,7 @@ export const key: PhishKey = {
     { spot: "s16", explain: "The 'replies are not read' line is copied from real Cartwell mail. It proves nothing either way; it only discourages the user from replying and asking." },
   ],
   clears: [
-    { spots: ["e3"], reason: "real_infrastructure", accept: ["aligned_auth", "brand_owned_domain"],
+    { spots: ["e3", "w1"], reason: "real_infrastructure", accept: ["aligned_auth", "brand_owned_domain"],
       explain: "The 9 November receipt is Cartwell's own mail: mx-out6.cartwell.co.uk (192.0.2.166, inside _spf.cartwell.co.uk), DKIM d=cartwell.co.uk s=cw2026 verifies, and our stamp on it says dmarc=pass. It is the yardstick the held copy fails." },
   ],
   auth: {

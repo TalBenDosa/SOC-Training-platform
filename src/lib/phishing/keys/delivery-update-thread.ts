@@ -8,7 +8,7 @@ export const key: PhishKey = {
     "The difference is the path: genuine links are vltr.post/t/<code> and open a tracking page; this one is vltr.post/r?u=<base64>, a redirect endpoint that sends the visitor to whatever address is encoded in u=. Decoded, and confirmed by the URLs tool and her own proxy row, it is https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/: a ceramics shop's WordPress site, registered in 2014 with a valid certificate and a mostly clean reputation, broken into and carrying the kit in a plugin folder. Nothing in the chain is a new domain. " +
     "The tracking number in the text, VP 7350 2186 04, is not the parcel in the order log (VP 6031 4482 19): a mass sender writes any number in the brand's format. The page asks for name, address and phone, then for a card to pay EUR 0.89, then for the one-time code the bank sends. " +
     "n.hribar opened it and sent nothing (two GETs, no POST). The join that proves the loss is elsewhere: m.zajc, a warehouse colleague who did not report, reached the same kit through her own vltr.post/r link with the session token 4HX8PN, posted the address form at 09:52:40 and the card form at 09:54:06; " +
-    "six seconds later, at 09:54:12, the card platform shows EUR 0.89 approved on her company card ending 2290 with merchant order reference 4HX8PN (the same token as her kit path), and from 10:06 two EUR 1,186.00 card-not-present attempts at another merchant, stopped only by 3-D Secure. " +
+    "eight seconds later, at 09:54:14, the card platform shows someone asking to add her company card ending 2290 to a mobile wallet on a phone that is not hers, and the bank texting her the one-time code for it: the 'code to approve EUR 0.89' the kit's third page asks for. She did not type it, so the wallet token was never activated; from 10:06 two EUR 1,186.00 card-not-present attempts at another merchant followed, stopped only by 3-D Secure. " +
     "Block the compromised site, not Veltra Post's own domains; contact m.zajc and have finance call the card issuer on the number on the card to block card ending 2290; check who else opened the redirect; report the open redirect to Veltra Post and the kit to the site's host. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
   indicators: [
     {
@@ -23,8 +23,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["e16"], type: "account_misused", accept: ["payment_request"], weight: "required", decides: true,
-      explain: "Six seconds after her card form left the phone, the card was charged EUR 0.89 under an order reference that is the kit's session token from her own URLs, and twelve minutes later it was tried twice for EUR 1,186.00 at an electronics merchant. The small approved charge tests the card; 3-D Secure stopped the large ones, which also means the attacker may try again where it is not asked.",
-      proof: "Records, card platform (e16): 09:54:12 EUR 0.89 approved, merchant order reference 4HX8PN, joined to the proxy POST at 09:54:06 on /si/4HX8PN/fee by time and token; 10:06:48 and 10:07:31 EUR 1,186.00 declined (3-D Secure not completed).",
+      explain: "Eight seconds after her card form left the phone, someone asked to add the card to a mobile wallet on a phone that is not hers, and the bank sent her the one-time code for it. That code is what the kit's next page asks for, dressed up as approval of the EUR 0.89 fee: typed into the kit, it would have put her card in the attacker's phone wallet. She stopped before the code, so the token was not activated, and twelve minutes later the card was tried twice for EUR 1,186.00 at an electronics merchant. 3-D Secure stopped those, which also means the attacker may try again where it is not asked. The card details are in someone else's hands either way.",
+      proof: "Records, card platform (e16): 09:54:14 mobile wallet token request from a phone not registered to the holder, one-time code sent, not entered, joined to the proxy POST at 09:54:06 on /si/4HX8PN/fee by time and card; URLs tool: the next kit page asks for 'a one-time code by SMS'; 10:06:48 and 10:07:31 EUR 1,186.00 declined (3-D Secure not completed).",
     },
     {
       spots: ["s1", "s10"], type: "spoofed_sender_id", weight: "required",
@@ -35,6 +35,11 @@ export const key: PhishKey = {
       spots: ["s11", "e14"], type: "unusual_request", accept: ["brand_inconsistency"], weight: "bonus",
       explain: "The parcel number in the 09:37 text is not one the company is waiting for. Mass smishing texts carry a made-up number in the brand's format; the genuine 08:12 text and the order log both have the real parcel, VP 6031 4482 19.",
       proof: "Records, order log PO-2026-0931 (e14): tracking VP 6031 4482 19; the 09:37 text: VP 7350 2186 04.",
+    },
+    {
+      spots: ["e4", "e7", "w3"], type: "compromised_site", weight: "bonus",
+      explain: "The kit sits in a plugin cache folder of www.torvanel-ceramics.com, a ceramics shop registered in 2014 with an ordinary certificate. The owner did not build this page; someone broke into the WordPress site and uses its good name. Block it now, tell the site's host, and lift the block once the owner has cleaned the site.",
+      proof: "WHOIS torvanel-ceramics.com: created 2014-04-11; reputation mostly clean, one engine with '2 URLs under /wp-content/plugins/ reported since 2026-12-07'; proxy rows 09:38:55 and 09:51:17: kit path /wp-content/plugins/tc-gallery/cache/si/.",
     },
     {
       spots: ["s13"], type: "urgency", weight: "bonus",
@@ -49,7 +54,7 @@ export const key: PhishKey = {
   ],
   clears: [
     {
-      spots: ["s4", "s8"], reason: "real_infrastructure", accept: ["known_thread", "brand_owned_domain"],
+      spots: ["s4", "s8", "w1"], reason: "real_infrastructure", accept: ["known_thread", "brand_owned_domain"],
       explain: "The 26 November and 08:12 links are vltr.post/t/<code> tracking links that end on www.veltrapost.com for the parcels the company really ordered: the genuine texts in the thread, and the pattern the 09:37 link departs from.",
     },
     {
@@ -74,7 +79,7 @@ export const key: PhishKey = {
     "Compromised legitimate websites as phishing hosts (no new domain anywhere)",
     "Forged alphanumeric sender IDs in a genuine thread",
     "Joining proxy POSTs with card authorisations on time and a session token",
-    "Card data theft: small test charge, then card-not-present attempts",
+    "Card data theft: mobile wallet token request with a one-time code, then card-not-present attempts",
   ],
   reference:
     "Open-redirect delivery on trusted domains (Microsoft Threat Intelligence, 'Widespread credential phishing campaign abuses open redirector links', Aug 2021; OWASP 'Unvalidated Redirects and Forwards'); parcel and delivery smishing with forged sender IDs and small 'redelivery fees' to capture cards (the Smishing Triad kit family described by Resecurity 2023 and Palo Alto Networks Unit 42 2025; national CERT and police warnings 2023 to 2026); " +

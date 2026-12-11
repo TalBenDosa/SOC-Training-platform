@@ -45,9 +45,9 @@ export const key: PhishKey = {
       proof: "URL tool: the form on card.php asks for card number, expiry, CVV and date of birth and posts to save.php.",
     },
     {
-      spots: ["s1", "h1", "s11", "s12", "e3", "e5", "e4", "e6", "e1", "e2", "e7", "e8"], type: "new_domain", weight: "bonus",
-      explain: "Two days old and already sending to 118 mailboxes in one organisation.",
-      proof: "WHOIS 2026-12-06.",
+      spots: ["s1", "h1", "s11", "s12", "e3", "e5", "e4", "e6", "e1", "e2", "e7", "e8", "w1"], type: "new_domain", weight: "bonus",
+      explain: "flikwave-billing.com is two days old and already sending to 118 mailboxes in one organisation.",
+      proof: "WHOIS flikwave-billing.com: created 2026-12-06.",
     },
     {
       spots: ["h3"], type: "sending_software", accept: ["brand_inconsistency"], weight: "bonus",
@@ -61,6 +61,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "h5", explain: "Our gateway's stamp: spf=pass for flikwave-billing.com, dkim=none, dmarc=none. The domain has no DMARC record, so DMARC is not applied rather than failed. The authentication is weak, but it does not fail; the giveaway is whose domain it is." },
     { spot: "s17", explain: "The Privacy link reaches the genuine flickwave.tv through an old path that still forwards (301 to /legal/privacy-statement). Kits copy an older genuine mail, footer included; the footer proves nothing either way." },
     { spot: "h4", explain: "Our gateway's spam score (++) is low: rspamd let it through to the inbox. A low score is not a clean verdict; the domain and the link decide." },
     { spot: "s19", explain: "Flickwave's real postal address, copied from a genuine mail. Public details prove nothing either way." },

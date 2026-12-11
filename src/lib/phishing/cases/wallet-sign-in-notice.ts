@@ -58,6 +58,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s20", text: "Paylio Payments Europe S.A., 7 rue Lumen, L-1350 Luxembourg." }] },
     ],
     headerSpots: [
+      { spot: "h5", header: "Authentication-Results", match: "spf=pass (sender IP is 192.0.2.141)" },
       { spot: "h1", header: "From", match: "service@paylio.money" },
       { spot: "h2", header: "Return-Path", match: "bounce-q8f2k1@em.paylio.money" },
       { spot: "h3", header: "DKIM-Signature", match: "d=paylio.money" },
@@ -90,13 +91,13 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio.money;
 	 4+j76YKkDvZG3FQryU+C3x2hyek8/fqZimoH+6OOPMgBsokEnN6L1Ey2bW+WpYJl+3guUmVP
 	 O2ZtPAvC9pFEQ/xGiICQWq6FwwF0F0xh0T78D4+lcjPqces0gTyZfHgAap1MsAruJA==
 Received: from pl-notify-14.int.paylio.money (pl-notify-14.int.paylio.money [10.62.4.14])
-	by mta-21.em.paylio.money (Postfix) with ESMTP id 4dQBm52vKpz9xRt
+	by mta-21.em.paylio.money (Postfix) with ESMTP id 4jk92z3rPKz9xRt
 	for <s.roth@mercavia.ch>; Tue,  8 Dec 2026 07:05:15 +0000 (UTC)
 From: Paylio <service@paylio.money>
 To: s.roth@mercavia.ch
 Subject: New login to your Paylio account
 Date: Tue, 08 Dec 2026 07:05:15 +0000
-Message-ID: <4dQBm52vKpz9xRt@mta-21.em.paylio.money>
+Message-ID: <4jk92z3rPKz9xRt@mta-21.em.paylio.money>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="--=_pl_3b7e91c0d2"
 Feedback-ID: security.new_login:paylio:pl
@@ -107,7 +108,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
+ 3fa0d6c1-8e27-4b95-5c02-08de17ae1b48
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 374f469f-e3e0-4eda-9a6b-b5639dfcfbd4:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -117,14 +118,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
+X-MS-Office365-Filtering-Correlation-Id: 3fa0d6c1-8e27-4b95-5c02-08de17ae1b48
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
 X-Forefront-Antispam-Report:
  CIP:192.0.2.141;CTRY:LU;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta-21.em.paylio.money;PTR:mta-21.em.paylio.money;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:05:17.7734
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
+X-MS-Exchange-CrossTenant-Network-Message-Id: 3fa0d6c1-8e27-4b95-5c02-08de17ae1b48
 X-MS-Exchange-CrossTenant-Id: 374f469f-e3e0-4eda-9a6b-b5639dfcfbd4
 X-MS-Exchange-CrossTenant-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
@@ -244,7 +245,6 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
       },
       {
         domain: "em.paylio.money",
-        registrant: "Paylio Payments Europe S.A. (mail subdomain)",
         mx: ["10 mta-20.em.paylio.money", "10 mta-21.em.paylio.money"],
         spf: "v=spf1 ip4:192.0.2.136/29 -all",
         a: ["192.0.2.141"],
@@ -278,7 +278,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
     mailboxSearch: {
       tz: "CET/CEST (Europe/Zurich)",
       rows: [
-        { spot: "e1", time: "2026-12-08 08:05:17", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox); reported 08:20", messageId: "<4dQBm52vKpz9xRt@mta-21.em.paylio.money>" },
+        { spot: "e1", time: "2026-12-08 08:05:17", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox); reported 08:20", messageId: "<4jk92z3rPKz9xRt@mta-21.em.paylio.money>" },
         { time: "2026-12-01 06:00:41", recipient: "treasury@mercavia.ch", sender: "service@paylio.money", subject: "Your November business wallet statement", status: "Delivered (Inbox)", messageId: "<4dJ3Rp0wXnz2kTb@mta-22.em.paylio.money>" },
         { time: "2026-11-19 14:12:09", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "You sent a refund of CHF 84.90", status: "Delivered (Inbox)", messageId: "<4dC8Vw3hMqz6pLs@mta-21.em.paylio.money>" },
         { time: "2026-09-22 10:31:55", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox)", messageId: "<4cT1Hn7bGkz9rWd@mta-23.em.paylio.money>" },
@@ -300,9 +300,8 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/config", status: 200, bytes: 2210, action: "allowed", userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
-      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "POST", url: "https://api.paylio.money/v3/session", status: 200, bytes: 1488, action: "allowed", userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
-      { time: "2026-12-08 08:04:06", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/business/wallets", status: 200, bytes: 6104, action: "allowed", userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 6418, requestBytes: 2304, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
+      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 11872, requestBytes: 4196, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
     ],
   },
 };

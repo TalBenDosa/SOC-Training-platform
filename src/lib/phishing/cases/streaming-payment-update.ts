@@ -60,6 +60,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s19", text: "Flickwave Media B.V., Rozenhof 14, 1012 AB Amsterdam, the Netherlands" }] },
     ],
     headerSpots: [
+      { spot: "h5", header: "Authentication-Results", match: "mx1.traunfeld-uni.at" },
       { spot: "h1", header: "Return-Path", match: "billing@flikwave-billing.com" },
       { spot: "h2", header: "Received", match: "mail.flikwave-billing.com [203.0.113.83]" },
       { spot: "h3", header: "X-Mailer", match: "PHPMailer 6.9.1" },
@@ -73,7 +74,7 @@ Received: from mx1.traunfeld-uni.at ([10.20.1.11])
 	id kB3xF2x1NmcYQwAAxN0Vmg
 	(envelope-from <billing@flikwave-billing.com>)
 	for <s.pichler@traunfeld-uni.at>; Tue, 08 Dec 2026 06:58:24 +0100
-X-Rspamd-Queue-Id: 4dQ9Bv3Lk2z5Rm1
+X-Rspamd-Queue-Id: 4jk7Yp1RFZz5Rm1
 X-Rspamd-Server: mx1
 X-Spamd-Bar: ++
 X-Spam-Level: **
@@ -81,10 +82,10 @@ Received: from mail.flikwave-billing.com (mail.flikwave-billing.com [203.0.113.8
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
-	by mx1.traunfeld-uni.at (Postfix) with ESMTPS id 4dQ9Bv3Lk2z5Rm1
+	by mx1.traunfeld-uni.at (Postfix) with ESMTPS id 4jk7Yp1RFZz5Rm1
 	for <s.pichler@traunfeld-uni.at>; Tue,  8 Dec 2026 06:58:22 +0100 (CET)
 Received: from localhost (localhost [127.0.0.1])
-	by mail.flikwave-billing.com (Postfix) with ESMTPSA id 4dQ8Wd0Mq7z2bTn
+	by mail.flikwave-billing.com (Postfix) with ESMTPSA id 4jk7Ym45Bjz2bTn
 	for <s.pichler@traunfeld-uni.at>; Tue,  8 Dec 2026 05:58:20 +0000 (UTC)
 From: Flikwave <billing@flikwave-billing.com>
 To: s.pichler@traunfeld-uni.at
@@ -234,9 +235,9 @@ Content-Type: multipart/alternative;
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, location: "card.php?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, location: "card.php?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
     ],
   },

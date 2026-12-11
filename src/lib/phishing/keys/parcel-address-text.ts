@@ -35,8 +35,8 @@ export const key: PhishKey = {
       explain: "The phone disables links from unknown senders until you reply. Asking for a 'Y' reply is how this kit gets around that protection, and also confirms the number is live.",
     },
     {
-      spots: ["s6", "s10"], type: "new_domain", weight: "bonus",
-      explain: "The landing domain is one day old; the real courier uses veltrapost.com, registered in 2008.",
+      spots: ["s6", "s10", "w2"], type: "new_domain", weight: "bonus",
+      explain: "The landing domain veltra-post-redelivery.com is one day old; the real courier uses veltrapost.com, registered in 2008.",
       proof: "WHOIS 2026-12-07; certificate and CT first seen 2026-12-07.",
     },
     {

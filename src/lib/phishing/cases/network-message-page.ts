@@ -96,7 +96,7 @@ export const case_: PhishCase = {
         formAction: FORM,
         screenshotNote:
           "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds i.haugen@fjordrekrutt.no, taken from the u= parameter by a script. " +
-          "A small badge at the bottom reads 'Made with Boxlane Pages'. The page loads nothing from workvine.io.",
+          "A small badge at the bottom reads 'Made with Boxlane Pages'. Hosts requested: pages.boxlane.net (3 requests).",
       },
       {
         url: FORM,

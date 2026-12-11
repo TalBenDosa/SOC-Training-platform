@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "At 09:47 she signed in on our device page from her own laptop, consented to mail-cli (her first consent to that client) and verified the code. Three seconds later the VPS, which had been polling, exchanged the code for her tokens, including an offline refresh token, and has refreshed them every five to ten minutes since. " +
     "The two other codes expired unused exactly ten minutes after they were requested (the realm's device code lifespan), so only her account is in the attacker's hands. " +
     "The join is in the sign-in log alone: same client (mail-cli), the code lifetime (requested 09:41:52, verified 09:47:43, inside ten minutes), and the session id that her browser created at 09:47:31 and the VPS carried from 09:47:46. " +
-    "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent, then block the VPS and clean up the two unused invitations.",
+    "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent, then block the VPS, clean up the two unused invitations and tell the organiser that the mailbox is in someone else's hands.",
   indicators: [
     {
       spots: ["e24", "e25", "e28", "e30", "e31"], type: "account_misused", weight: "required", decides: true, accept: ["odd_timing"],
@@ -40,7 +40,7 @@ export const key: PhishKey = {
         "Sign-ins: 09:47:31 LOGIN, 09:47:43 GRANT_CONSENT (openid email imap smtp offline_access) and OAUTH2_DEVICE_VERIFY_USER_CODE for mail-cli, all from her laptop 10.71.14.37 with her Firefox, session 46621846-dc45-4cba-b8fe-4dad096ff584. Records: mail-cli requires consent, rooms-display does not.",
     },
     {
-      spots: ["s9", "s10"], type: "unusual_request", weight: "required", accept: ["call_to_action", "credential_request"],
+      spots: ["s9", "s10"], type: "device_code_consent", weight: "required", accept: ["unusual_request", "call_to_action", "credential_request"],
       explain:
         "The direction is backwards. A room screen shows its own code and the person in the room types that code on our device page. Here an outside organiser mails the code and asks the reader to sign in with it, so whoever generated the code, not a room screen, receives the sign-in. " +
         "RFC 8628 section 5.4 describes exactly this remote phishing of the device flow. Our device page link with a user_code filled in is the same move as the device-login links in the public device code campaigns.",
@@ -52,6 +52,11 @@ export const key: PhishKey = {
       proof: "Mail search: deliveries to h.brennvik, j.solbakk and e.mortensby at 09:42:04, 09:43:21 and 09:44:40; message trace: 3 recipients.",
     },
     {
+      spots: ["s1"], type: "compromised_sender", accept: ["unexpected_thread"], weight: "bonus",
+      explain: "Ailsa Corrigall is the real organiser and this is her real mailbox: the same address and server as her genuine registration mail of 19 November, written in the organiser's own Roundcube webmail. " +
+        "Someone else is typing in it: the mail carries device codes that a VPS requested seconds before each delivery. Tell the organiser their mailbox is compromised; the speaker list they hold is what the attacker used.",
+    },
+    {
       spots: ["s7", "s12"], type: "urgency", weight: "bonus",
       explain: "A device code lives ten minutes, so the lure needs the reader to act now: a call starting eight minutes after delivery and a code 'valid for 10 minutes', with an offer to send a new one when it runs out.",
     },
@@ -59,27 +64,35 @@ export const key: PhishKey = {
   decoys: [
     { spot: "e11", explain: "A device code request from a room screen on the rooms network (10.71.40.22) on Monday afternoon. That is how rooms-display works." },
     { spot: "e14", explain: "h.brennvik's own room-screen sign-in on Monday: she booked Seminar room B2.14 for 13:30, entered the screen's code from her laptop at 13:58, and the token went to the screen at 10.71.40.22. Same flow, all on our network: this is her baseline for the device flow." },
+    { spot: "e8", explain: "j.solbakk signing in from his desktop on Monday to approve the mail-cli code his own mutt session on the compute cluster had asked for. Same session as the token collected on the cluster three seconds later: a device flow that stays on our network." },
+    { spot: "e9", explain: "j.solbakk verifying the code of his own cluster session on Monday from his desktop, inside the code's lifetime, in the same session as the token the cluster then collected. This is what the device flow looks like when the device is ours." },
+    { spot: "e12", explain: "h.brennvik signing in from her laptop on Monday at 13:58 to approve the code shown on the screen in Seminar room B2.14. Same browser session as her morning webmail sign-in; the token went to the screen." },
+    { spot: "e13", explain: "h.brennvik verifying the room screen's code on Monday, 35 seconds after the screen asked for it, from her laptop in the same session; the token then went to the screen at 10.71.40.22. Her baseline for the device flow." },
+    { spot: "e29", explain: "e.mortensby's webmail session refreshing its token: the webmail app's server-side client (GuzzleHttp, from 10.71.2.15 on our own network) in the session she opened from home at 08:39. A refresh by our own webmail is routine." },
     { spot: "e7", explain: "A mail-cli device code request from the compute cluster login node (10.71.8.10), the use the client was built for." },
     { spot: "e10", explain: "j.solbakk's mutt on the cluster collecting its mail-cli token after he verified the code from his desktop. An offline token for mail-cli is normal when the device is ours." },
     { spot: "e17", explain: "e.mortensby signing in to webmail from home over a Norwegian broadband line with her Mac. A public IP is not a problem in itself; the client, the device and the time are what matter." },
     { spot: "s8", explain: "A real meetro meeting link. The meeting exists and waits for a host who never starts it; it only makes the invitation look complete." },
   ],
   clears: [
+    { spots: ["h5", "h3"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for larnmoor-congress.co.uk: the message really left the mail system of larnmoor-congress.co.uk, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     {
       spots: ["e15", "e6"], reason: "usual_pattern",
       explain: "Her own morning webmail sign-ins on Monday and Tuesday: her laptop 10.71.14.37, Firefox on Linux, office hours. They give the baseline that the 09:47 consent row matches (her browser) and the 09:47:46 token row does not (the VPS).",
     },
     {
       spots: ["e4"], reason: "known_thread", accept: ["expected_by_user", "consented_sender"],
-      explain: "The registration confirmation of 19 November from the same organiser address is genuine and even announces a speakers' check-in in December. That is what made the lure credible, and why the sender, not the domain, is what to block.",
+      explain: "The registration confirmation of 19 November from the same organiser address is genuine and even announces a speakers' check-in in December. That is what made the lure credible, and why the organiser must hear that the mailbox is compromised; if you block anything, block that one sender until they confirm it is clean, never the organiser's domain.",
     },
   ],
   actions: {
     required: [
-      { action: "revoke_downstream", targets: ["h.brennvik@isbrevik.no"], wrongTargets: ["j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"] },
+      { action: "revoke_app_consent", alt: ["revoke_downstream"], targets: ["h.brennvik@isbrevik.no"], wrongTargets: ["j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"] },
       { action: "reset_credentials", targets: ["h.brennvik@isbrevik.no"], wrongTargets: ["j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"] },
       { action: "block_ip", targets: ["203.0.113.241"], wrongTargets: ["10.71.40.22", "10.71.8.10", "10.71.14.37"] },
-      { action: "block_sender", targets: ["a.corrigall@larnmoor-congress.co.uk"], wrongTargets: ["meetro.io", "isbrevik.no"] },
+      { action: "block_sender", targets: ["a.corrigall@larnmoor-congress.co.uk"], wrongTargets: ["meetro.io", "isbrevik.no", "larnmoor-congress.co.uk"], optional: true },
+      "notify_partner",
       "check_clicks",
       "purge_mailboxes",
       "notify_user",

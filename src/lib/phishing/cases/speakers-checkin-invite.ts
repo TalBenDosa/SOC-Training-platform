@@ -89,6 +89,7 @@ export const case_: PhishCase = {
       ] },
     ],
     headerSpots: [
+      { spot: "h5", header: "Authentication-Results", match: "mx1.isbrevik.no" },
       { spot: "h1", header: "Return-Path", match: "a.corrigall@larnmoor-congress.co.uk" },
       { spot: "h2", header: "Received", match: "mail.larnmoor-congress.co.uk [203.0.113.236]" },
       { spot: "h3", header: "DKIM-Signature", match: "d=larnmoor-congress.co.uk" },
@@ -102,14 +103,14 @@ Received: from mx1.isbrevik.no ([10.71.1.11])
 	id WR5acCQL0hlZtbiU8pNvpg
 	(envelope-from <a.corrigall@larnmoor-congress.co.uk>)
 	for <h.brennvik@isbrevik.no>; Tue, 08 Dec 2026 09:42:05 +0100
-X-Rspamd-Queue-Id: 4dRB0LsgpV2XZPW
+X-Rspamd-Queue-Id: 4jkCBh0nRXzCWmx
 X-Rspamd-Server: mx1
 X-Spamd-Bar: --
 Received: from mail.larnmoor-congress.co.uk (mail.larnmoor-congress.co.uk [203.0.113.236])
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
-	by mx1.isbrevik.no (Postfix) with ESMTPS id 4dRB0LsgpV2XZPW
+	by mx1.isbrevik.no (Postfix) with ESMTPS id 4jkCBh0nRXzCWmx
 	for <h.brennvik@isbrevik.no>; Tue,  8 Dec 2026 09:42:04 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=larnmoor-congress.co.uk;
 	s=mail2026; t=1796719321;
@@ -121,7 +122,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=larnmoor-congress.co.uk;
 	 ic3TVaX7qDPg7D3KC6/D7kfTlx07E/QjuNMNSMuFV1ZC/4agPqNppTtsC+bceyufH0IxeEg6TfjfF+
 	 Y0qLU1LPQNKMC95DGL8P26si+7ZQVQ==
 Received: from webmail.larnmoor-congress.co.uk (localhost [127.0.0.1])
-	by mail.larnmoor-congress.co.uk (Postfix) with ESMTPSA id 4dRdxpwzhfb1px5
+	by mail.larnmoor-congress.co.uk (Postfix) with ESMTPSA id 4jkCBf1Bzbzn0FK
 	for <h.brennvik@isbrevik.no>; Tue,  8 Dec 2026 08:42:02 +0000 (GMT)
 MIME-Version: 1.0
 Date: Tue, 08 Dec 2026 08:42:01 +0000
@@ -328,7 +329,7 @@ Received: from mx1.isbrevik.no ([10.71.1.11])
 	id k8PHZo7FBljhNhlsoSxYde
 	(envelope-from <a.corrigall@larnmoor-congress.co.uk>)
 	for <h.brennvik@isbrevik.no>; Thu, 19 Nov 2026 15:06:15 +0100
-X-Rspamd-Queue-Id: 4dJ2sP6vNcz8Rqx
+X-Rspamd-Queue-Id: 4jVgHV1fp1z8Rqx
 X-Rspamd-Server: mx1
 X-Spamd-Bar: --
 Authentication-Results: mx1.isbrevik.no;
@@ -339,7 +340,7 @@ Received: from mail.larnmoor-congress.co.uk (mail.larnmoor-congress.co.uk [203.0
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
-	by mx1.isbrevik.no (Postfix) with ESMTPS id 4dJ2sP6vNcz8Rqx
+	by mx1.isbrevik.no (Postfix) with ESMTPS id 4jVgHV1fp1z8Rqx
 	for <h.brennvik@isbrevik.no>; Thu, 19 Nov 2026 15:06:14 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=larnmoor-congress.co.uk;
 	s=mail2026; t=1795097172;
@@ -351,7 +352,7 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=larnmoor-congress.co.uk;
 	 BkYQ6H1gj0yVfZHqdicbnoPixIZqGPfH/uFzqX4NiRblgO/7Sis580G5G03RIuLOngUZQS6JKNayvaj
 	 FrOMDB+rdeHjLKQEAASOoYFHqYwOw==
 Received: from webmail.larnmoor-congress.co.uk (localhost [127.0.0.1])
-	by mail.larnmoor-congress.co.uk (Postfix) with ESMTPSA id 4dJ2sN1qWbz4Lmc
+	by mail.larnmoor-congress.co.uk (Postfix) with ESMTPSA id 4jVgHT6Skxz4Lmc
 	for <h.brennvik@isbrevik.no>; Thu, 19 Nov 2026 14:06:13 +0000 (GMT)
 MIME-Version: 1.0
 Date: Thu, 19 Nov 2026 14:06:12 +0000

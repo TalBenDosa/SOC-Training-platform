@@ -24,7 +24,12 @@ export const key: PhishKey = {
       explain: "Gift cards are cash that cannot be recalled once the codes are shared. No business process buys client gifts by sending photos of card codes.",
     },
     {
-      spots: ["s16", "h1"], type: "new_domain", weight: "bonus",
+      spots: ["e3"], type: "user_replied", accept: ["unexpected_thread"], weight: "bonus",
+      explain: "Someone already answered: n.oduya's reply left at 08:11 for gareth.pennock@quillbarrow-ceo.com. The attacker now has a willing contact, so call her before the gift-card codes follow.",
+      proof: "Mail search: 08:11:26, RE: Are you at your desk?, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound).",
+    },
+    {
+      spots: ["s16", "h1", "w3"], type: "new_domain", weight: "bonus",
       explain: "The reply domain is three days old and only wears the company name. A real executive office does not live on a fresh look-alike domain.",
       proof: "WHOIS quillbarrow-ceo.com: registered 2026-12-05, privacy-masked, parking name servers; first seen 2026-12-06.",
     },
@@ -56,6 +61,10 @@ export const key: PhishKey = {
     { spot: "s14", explain: "Name and title are correct; they are on the public website. A correct signature is not evidence either way." },
     { spot: "e4", explain: "A genuine mail from the CEO yesterday, from gareth.pennock@quillbarrow.co.uk inside our tenant. It shows his real address; it is not a tell." },
     { spot: "h4", explain: "Return-Path matches From. That is normal for webmail; the mismatch that matters is Reply-To." },
+  ],
+  clears: [
+    { spots: ["h7", "h2"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for orbimail.io: the message really left the mail system of orbimail.io, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
   ],
   auth: {
     sendingIp: "198.51.100.211",

@@ -41,9 +41,9 @@ export const key: PhishKey = {
     wrong: ["purge_mailboxes", "block_sender", "block_url", "report_brand", "reset_credentials", "mark_spam"],
   },
   clears: [
-    { spots: ["s1", "h1"], reason: "brand_owned_domain",
+    { spots: ["s1", "h1", "w1"], reason: "brand_owned_domain",
       explain: "Domain lookup: paylio-notices.com is registered by Paylio Payments Europe S.A. at MarkMonitor, uses ns1 to ns3.paylio.money, and its certificate names O=Paylio Payments Europe S.A. Registrant, registrar and name servers are the same as Paylio's main domain." },
-    { spots: ["h3"], reason: "aligned_auth",
+    { spots: ["h3", "h5"], reason: "aligned_auth",
       explain: "The DKIM signature d=paylio-notices.com verifies against the key at pn2026._domainkey and is aligned with From; SPF passes and aligns too, and DMARC passes under p=reject." },
     { spots: ["h4", "s10"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "The mail left from mta-21.em.paylio.money (192.0.2.141), inside em.paylio.money's SPF range and the same server that writes Paylio's statements. The button redirects to www.paylio.money/business/review and on to the Paylio login, whose form posts to www.paylio.money." },

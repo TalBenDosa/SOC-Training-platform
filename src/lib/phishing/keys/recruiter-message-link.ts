@@ -31,9 +31,9 @@ export const key: PhishKey = {
       proof: "Domain lookup / WHOIS workvine-careers.com: NameSilo, redacted, A 203.0.113.230 (AS64596 Quarrion Hosting LLC); WHOIS workvine.io: MarkMonitor, Workvine Inc.",
     },
     {
-      spots: ["e3", "e4", "e5"], type: "new_domain", weight: "bonus",
-      explain: "Registered on 6 December, certificate and first CT entry the same evening: two days old when the recruiter wrote.",
-      proof: "WHOIS 2026-12-06; Let's Encrypt YE1 notBefore 2026-12-06 19:40 UTC; CT first seen 2026-12-06.",
+      spots: ["e3", "e4", "e5", "w3"], type: "new_domain", weight: "bonus",
+      explain: "workvine-careers.com was registered on 6 December, certificate and first CT entry the same evening: two days old when the recruiter wrote.",
+      proof: "WHOIS workvine-careers.com 2026-12-06; Let's Encrypt YE1 notBefore 2026-12-06 19:40 UTC; CT first seen 2026-12-06.",
     },
   ],
   decoys: [

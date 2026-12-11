@@ -44,9 +44,9 @@ export const key: PhishKey = {
   },
   authDecisive: true,
   clears: [
-    { spots: ["h1"], reason: "aligned_auth",
+    { spots: ["h1", "h6"], reason: "aligned_auth",
       explain: "The organiser's own DKIM signature (d=alpinefintechforum.ch) verifies against the key published at sr1._domainkey and is aligned with From, so DMARC passes even though SPF fails." },
-    { spots: ["s10", "s11"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+    { spots: ["s10", "s11", "w1"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "The links go through the organiser's own click-tracking host and end on alpinefintechforum.ch, a domain registered in 2016 that also hosts the registration and checkout pages." },
     { spots: ["s9", "e4", "e2", "e3"], reason: "consented_sender", accept: ["known_thread"],
       explain: "The reporter and 13 colleagues attended the 2026 forum (Procurement register, PO-2026-0311), and the same sender has written roughly once a month since: a newsletter from a registration, not a cold lure. The 14 recipients today are exactly the 14 attendees." },

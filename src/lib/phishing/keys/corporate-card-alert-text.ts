@@ -10,7 +10,7 @@ export const key: PhishKey = {
     "A card payment cannot be cancelled with an online-banking payee code, and the bank's own texts say staff never ask for codes. The caller ID will show the bank's real number because caller ID is forged too. " +
     "The raw rows show how. The bank's audit log has a sign-in today at 09:58 from 203.0.113.140, a Bulgarian hosting address, with her password and the 'trusted browser' token tb-5c21e8 that her laptop received on 3 December, so no sign-in code was texted; then TRADEWAVE LTD was added as a payee at 10:04 and the approval code went out at 10:05. " +
     "Her laptop's proxy rows show her working in the ERP at that time and no request to the bank, and every office and VPN client leaves through 192.0.2.96. Someone else holds her password and the browser token, and her laptop shows how: on 5 December BPViewer.exe started from her Downloads folder, read Chrome's Local State, saved logins and cookies within seven seconds, and connected out to 198.51.100.57 (an info-stealer pattern: it takes the browser's saved passwords and its session cookies, the trusted-browser token among them). " +
-    "Call the bank on the number on the card to reject the payee and lock the access, isolate her laptop, reset her online-banking password and revoke the trusted browsers, and review payments since 3 December.",
+    "Call the bank on the number on the card to reject the payee and lock the access, isolate her laptop, reset her online-banking password and revoke the trusted browsers, and escalate to finance leadership: a payee was added to the company's business account, so payments since 3 December need a review by people who can stop them.",
   indicators: [
     {
       spots: ["e13", "e14", "e15", "e16", "e17"], type: "payload_ran", weight: "required", decides: true,
@@ -55,7 +55,7 @@ export const key: PhishKey = {
     { spot: "e7", explain: "Her own ERP work at 09:46 from IB-NB-0217. It is the alibi, not the attack: at 09:58 the bank sign-in came from another address while her laptop sent nothing to the bank." },
   ],
   actions: {
-    required: ["call_bank_known_number", { action: "reset_credentials", targets: ["c.lehner"] }, { action: "isolate_host", targets: ["IB-NB-0217"] }],
+    required: ["call_bank_known_number", { action: "reset_credentials", targets: ["c.lehner"] }, { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance"],
     wrong: ["mark_spam", "block_number_mdm"],
   },
   scope: { recipients: [], accounts: ["c.lehner"], hosts: ["IB-NB-0217"] },

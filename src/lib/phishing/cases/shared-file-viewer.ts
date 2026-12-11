@@ -120,18 +120,18 @@ export const case_: PhishCase = {
           { method: "GET", url: `${BASE}/viewer.js`, status: 200, note: "application/javascript, 14 KB" },
           { method: "GET", url: `${BASE}/img/preview-blur.jpg`, status: 200, note: "image/jpeg, 88 KB" },
         ],
-        screenshotNote: "A document viewer with a blurred first page behind a sign-in prompt. No PDF is downloaded at any point in the session.",
+        screenshotNote: "A document viewer with a blurred first page (img/preview-blur.jpg, a JPEG image) behind a sign-in prompt. Requests in the session: the page, viewer.js and that image.",
       },
       {
         url: SSO_BTN,
         finalUrl: SSO_BTN,
         finalTitle: "Q4 mandate review.pdf - Alpstein Client Portal",
         httpRequests: [
-          { method: "GET", url: SSO_BTN, status: 200, note: "application/json, 0.4 KB, {\"show\":\"sso-frame\"}; no other host contacted" },
+          { method: "GET", url: SSO_BTN, status: 200, note: "application/json, 0.4 KB, {\"show\":\"sso-frame\"}" },
         ],
         formAction: FORM_ACTION,
         screenshotNote:
-          "Pressing the button opens no new browser window or tab. A box with a title bar, a padlock icon and an address line appears inside the same tab (the element #sso-window in the page source, hidden until the click).",
+          "Pressing the button opens no new browser window or tab. A box with a title bar, a padlock icon and an address line appears inside the same tab (the element #sso-window in the page source, hidden until the click). Hosts contacted in this session: www.alpstein-vv.ch.",
       },
       {
         url: WINDOW_URL,
@@ -142,7 +142,7 @@ export const case_: PhishCase = {
         ],
         screenshotNote:
           "Opened directly, this address shows the Fondation Aubrelle sign-in on Okta: a username box, then a prompt to touch a FIDO2 security key. It has no password field. " +
-          "During the sandbox session no request was made to login.fondation-aubrelle.org.",
+          "The sandbox session of the button page (above) contacted www.alpstein-vv.ch only.",
       },
       {
         url: FORM_ACTION,
@@ -309,10 +309,10 @@ X-MS-Exchange-SenderADCheck: 1
 Content-Type: multipart/alternative;
 	boundary="_000_ZR0P278MB1294CA75C98C070E44A58131ZR0P278MB1294CHEP_"
 MIME-Version: 1.0
-Return-Path: m.brunner@alpstein-vv.ch
+Return-Path: <m.brunner@alpstein-vv.ch>
 X-OriginatorOrg: alpstein-vv.ch
 X-MS-Exchange-Organization-Network-Message-Id:
- 7b2d41e0-93c6-4af8-b1d5-08dd17c6f2e1
+ 7b2d41e0-93c6-4af8-b1d5-08de17c6f2e1
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-Exchange-Organization-AuthSource:
  DU2PEPF0001E9C3.eurprd03.prod.outlook.com

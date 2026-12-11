@@ -12,8 +12,8 @@ export const key: PhishKey = {
     "Torben's claim holds: his EDR timeline shows how an opened Outlook attachment looks (a FileCreated in Content.Outlook, then the viewer started by OUTLOOK.EXE) and nothing of the kind for the ZIP, so no host is in scope. Purge, block the payload, and warn Nordhavn Shipping by phone that Marta's mailbox is in someone else's hands.",
   indicators: [
     {
-      spots: ["h7"], type: "odd_timing", accept: ["account_misused", "sending_software"], weight: "required", decides: true,
-      explain: "Odd location for the sender: the message entered Nordhavn's server through an authenticated submission (ESMTPSA) with Marta's account from 203.0.113.93, a residential proxy in Indonesia. Marta's own mail always arrives from the office line in Esbjerg. A valid password used from somewhere else is what a stolen mailbox looks like from the outside.",
+      spots: ["h7"], type: "compromised_sender", accept: ["odd_timing", "account_misused", "sending_software"], weight: "required", decides: true,
+      explain: "A real partner's mailbox in someone else's hands, and the place it shows: the message entered Nordhavn's server through an authenticated submission (ESMTPSA) with Marta's account from 203.0.113.93, a residential proxy in Indonesia. Marta's own mail always arrives from the office line in Esbjerg. A valid password used from somewhere else is what a stolen mailbox looks like from the outside.",
       proof: "Headers: Received: from DESKTOP-JQ4M0TA (unknown [203.0.113.93]) (Authenticated sender: m.lindholm@nordhavn-shipping.dk) ... with ESMTPSA. Mail search, m1 and m2: from NHPC-014 (gw.nordhavn-shipping.dk [198.51.100.221]). IP lookup: 203.0.113.93 AS64523, Indonesia, residential proxy exit.",
     },
     {
@@ -41,9 +41,12 @@ export const key: PhishKey = {
       explain: "Booking_48817_docs.pdf.js is shown as 'Booking_48817_docs.pdf' by Explorer, which hides known extensions by default. Double-clicking it runs a script, not a PDF reader.",
       proof: "Attachment tool: entry name and the Explorer note.",
     },
+    {
+      spots: ["s1"], type: "compromised_sender", accept: ["unexpected_thread"], weight: "bonus",
+      explain: "The From address is Marta's real address, and that is the point of this attack: her mailbox itself was taken over. The address alone proves nothing either way; the ESMTPSA hop from 203.0.113.93 and the script fingerprints show that someone else is using it.",
+    },
   ],
   decoys: [
-    { spot: "s1", explain: "The From address is Marta's real address. That is the point of this attack: the mailbox itself was taken over, so the address proves nothing either way." },
     { spot: "h2", explain: "198.51.100.222 is Nordhavn's own mail server, in its SPF record, the same hop as in every genuine message from Marta." },
     { spot: "h6", explain: "The DKIM signature is Nordhavn's own (nh2026._domainkey.nordhavn-shipping.dk) and verifies: the server signs every message a logged-in user sends, including one sent with a stolen password." },
     { spot: "h4", explain: "Return-Path is Marta's own address, aligned with From. Nothing was changed there." },
@@ -52,6 +55,8 @@ export const key: PhishKey = {
     { spot: "s15", explain: "The quoted signature in the October message is genuine; it came with the stolen thread." },
   ],
   clears: [
+    { spots: ["h11", "h6"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for nordhavn-shipping.dk: the message really left the mail system of nordhavn-shipping.dk, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     {
       spots: ["e4", "e2"], reason: "known_thread", accept: ["real_infrastructure", "aligned_auth"],
       explain: "Marta's genuine messages of 16 October and 19 November: submitted from the office line, written by Outlook, signed by Nordhavn's server, passed by our stamp. They are the yardstick for the reply.",
@@ -90,6 +95,7 @@ export const key: PhishKey = {
       { action: "block_ip", targets: ["203.0.113.87"] },
       "notify_partner",
       "check_clicks",
+      { action: "block_sender", targets: ["m.lindholm@nordhavn-shipping.dk"], wrongTargets: ["nordhavn-shipping.dk"], optional: true },
     ],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },

@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "Nobody clicked; purge the three copies, block the sender domain and the landing and collection hosts, and report the domain.",
   indicators: [
     {
-      spots: ["s1", "h1", "h2", "s11", "e1", "e2", "e3"], type: "new_domain", accept: ["lookalike_domain"], weight: "required", decides: true,
+      spots: ["s1", "h1", "h2", "s11", "e1", "e2", "e3", "w1"], type: "new_domain", accept: ["lookalike_domain"], weight: "required", decides: true,
       explain:
         "The name alone proves nothing: Paylio could own a domain like paylio-alerts.com. Ownership does. The domain was created three days before the mail, at a retail registrar, with the registrant hidden and the registrar's default name servers. " +
         "Paylio's domains are registered by the company itself at MarkMonitor and use Paylio's own name servers. A new name with none of the owner's fingerprints is not Paylio's.",
@@ -56,6 +56,8 @@ export const key: PhishKey = {
     { spot: "s12", explain: "A case reference looks official, but anyone can invent one." },
   ],
   clears: [
+    { spots: ["h5", "h3"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for paylio-alerts.com: the message really left the mail system of paylio-alerts.com, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     { spots: ["e4"], reason: "real_infrastructure", accept: ["brand_owned_domain", "aligned_auth"],
       explain: "The 30 November statement is Paylio's own mail: service@paylio.money, written by mta-22.em.paylio.money. It is the yardstick for what Paylio's mail looks like in the headers." },
   ],

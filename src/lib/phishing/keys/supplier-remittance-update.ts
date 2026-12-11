@@ -16,7 +16,7 @@ export const key: PhishKey = {
       proof: "Headers: Reply-To: Anna Berg <anna.berg@lindqvist-medical.se> against From and Return-Path anna.berg@lindqvistmedical.se; the genuine 7 December message in the mail search (m1) carries no Reply-To.",
     },
     {
-      spots: ["h2"], type: "new_domain", weight: "required", decides: true,
+      spots: ["h2", "w3"], type: "new_domain", weight: "required", decides: true,
       explain: "The Reply-To domain is six days old, registered by a private person, hosted far from the supplier, with no DMARC record. The supplier has used lindqvistmedical.se since 2004.",
       proof: "WHOIS lindqvist-medical.se: registered 2026-12-02, registrant private person, name servers hostinglane-dns.net; WHOIS lindqvistmedical.se: registered 2004-09-21, registrant Lindqvist Medical Supplies AB.",
     },
@@ -42,9 +42,12 @@ export const key: PhishKey = {
       spots: ["s10"], type: "urgency", weight: "bonus",
       explain: "'Before Friday's payment run' uses the date the attacker read in our own reply to leave no time for checks.",
     },
+    {
+      spots: ["s1"], type: "compromised_sender", accept: ["unexpected_thread"], weight: "bonus",
+      explain: "The From address is the supplier's real address, and that is the finding: Anna's mailbox is in someone else's hands. The attacker read the thread, including Rasmus's reply of 7 December 16:41 with the payment-run date, and answered from inside it. It is not a look-alike address; authentication passes because the real account sent it.",
+    },
   ],
   decoys: [
-    { spot: "s1", explain: "The From address is the real supplier address. Flagging it as a look-alike is wrong: the account itself is compromised." },
     { spot: "h1", explain: "The DKIM signature d=lindqvistmedical.se verifies against the supplier's published key and is aligned, so DMARC passes: the real account sent it. Pass proves the domain, not the intent." },
     { spot: "h4", explain: "40.107.20.58 is an Exchange Online outbound server, inside spf.protection.outlook.com, which the supplier's SPF record includes. Every message from this supplier arrives this way, m1 included." },
     { spot: "h5", explain: "Return-Path is the supplier's own address, the same domain as From. Only the Reply-To was changed." },
@@ -57,6 +60,8 @@ export const key: PhishKey = {
       spots: ["e3"], reason: "known_thread", accept: ["aligned_auth", "real_infrastructure"],
       explain: "The genuine 7 December request from Anna: same tenant, same outbound path, aligned authentication in our stamp, no Reply-To, the old phone number. It is the twin the reply must be compared with.",
     },
+    { spots: ["h6", "h1"], reason: "aligned_auth",
+      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for lindqvistmedical.se: the message really left the mail system of lindqvistmedical.se, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
   ],
   auth: {
     sendingIp: "40.107.20.58",
@@ -80,7 +85,8 @@ export const key: PhishKey = {
       "hold_payment",
       "verify_out_of_band",
       "notify_partner",
-      { action: "block_sender", targets: ["lindqvist-medical.se"], wrongTargets: ["lindqvistmedical.se", "anna.berg@lindqvistmedical.se"] },
+      { action: "block_sender", targets: ["lindqvist-medical.se"], wrongTargets: ["lindqvistmedical.se"] },
+      "escalate_finance",
       "purge_mailboxes",
       "notify_user",
     ],

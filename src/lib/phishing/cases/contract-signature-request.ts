@@ -55,6 +55,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "Inkpath Systems Ltd., 9 Harbour Lane, Cork T12 X7K2, Ireland" }] },
     ],
     headerSpots: [
+      { spot: "h6", header: "Authentication-Results", match: "mx.google.com" },
       { spot: "h1", header: "DKIM-Signature", match: "d=inkpath.net" },
       { spot: "h2", header: "Reply-To", match: "procurement@talverra.eu" },
       { spot: "h3", header: "Received", match: "mta-03.mail.inkpath.net. [198.51.100.179]" },
@@ -83,14 +84,14 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=inkpath.net; s=ip2026;
 	 YPI0NHv/70PYR+EorNt3ASv8BVpN6Jt/qPNetnbHUX4j08tR348q/vbUj0fZWwN8mG5dtJ2b
 	 DP+NQjRnuts4xGKzqZ3qgw1sIvZEGsDb1jLkrajvN2nIDF9dBOtyY+yJ4GF2i7WTtg==
 Received: from sign-mailer-12 (unknown [10.48.6.12])
-        by mta-03.mail.inkpath.net (Postfix) with ESMTP id 4dR9Lm7Kq2z8vTx
+        by mta-03.mail.inkpath.net (Postfix) with ESMTP id 4jkBc267Pqz8vTx
         for <t.mokoena@trekvault.co.za>; Tue,  8 Dec 2026 08:15:30 +0000 (UTC)
 From: Talverra Procurement via Inkpath <sign@inkpath.net>
 Reply-To: Talverra Procurement <procurement@talverra.eu>
 To: Thandi Mokoena <t.mokoena@trekvault.co.za>
 Subject: Talverra Logistics sent you a document to review and sign: MSA renewal 2027
 Date: Tue, 08 Dec 2026 08:15:30 +0000
-Message-ID: <4dR9Lm7Kq2z8vTx@mta-03.mail.inkpath.net>
+Message-ID: <4jkBc267Pqz8vTx@mta-03.mail.inkpath.net>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="ip_alt_5c2e81d09b"
 X-Inkpath-Envelope: 7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3
@@ -256,7 +257,7 @@ Authentication-Results: mx.google.com;
     mailboxSearch: {
       tz: "SAST (UTC+2)",
       rows: [
-        { spot: "e1", time: "2026-12-08 10:15:31", recipient: "t.mokoena@trekvault.co.za", sender: "sign@inkpath.net", subject: "Talverra Logistics sent you a document to review and sign: MSA renewal 2027", status: "Delivered (Inbox); reported 10:24", messageId: "<4dR9Lm7Kq2z8vTx@mta-03.mail.inkpath.net>" },
+        { spot: "e1", time: "2026-12-08 10:15:31", recipient: "t.mokoena@trekvault.co.za", sender: "sign@inkpath.net", subject: "Talverra Logistics sent you a document to review and sign: MSA renewal 2027", status: "Delivered (Inbox); reported 10:24", messageId: "<4jkBc267Pqz8vTx@mta-03.mail.inkpath.net>" },
         { spot: "e2", time: "2026-12-01 14:02:18", recipient: "t.mokoena@trekvault.co.za", sender: "procurement@talverra.eu", subject: "RE: MSA renewal 2027", status: "Delivered (Inbox)", messageId: "<ca3f3e28-fc49-4b81-93c1-988d63b9dc62@talverra.eu>", open: "m1" },
         { time: "2026-11-24 09:37:52", recipient: "procurement@talverra.eu", sender: "t.mokoena@trekvault.co.za", subject: "MSA renewal 2027", status: "Sent", messageId: "<CAKnPplAYCT0pKghZfgJSY6tUBocuQ4tzNgGTOqH2dnxj9vRRskc2lL@mail.gmail.com>" },
       ],

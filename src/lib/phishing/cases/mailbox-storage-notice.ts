@@ -58,6 +58,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "This is an automated message. Please do not reply to this email." }] },
     ],
     headerSpots: [
+      { spot: "h6", header: "Authentication-Results", match: "spf=pass (sender IP is 203.0.113.41)" },
       { spot: "h1", header: "Return-Path", match: "it-servicedesk@fenmarrow-itdesk.com" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
       { spot: "h3", header: "X-Mailer", match: "PHPMailer 6.9.1" },
@@ -83,7 +84,7 @@ Received: from mail.fenmarrow-itdesk.com (203.0.113.41) by
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 06:47:19 +0000
 Received: from localhost (localhost [127.0.0.1])
-	by mail.fenmarrow-itdesk.com (Postfix) with ESMTPSA id 4dQ7Hk1Lm3z9sWx
+	by mail.fenmarrow-itdesk.com (Postfix) with ESMTPSA id 4jk8fF56PHz9sWx
 	for <r.ashworth@fenmarrow-water.co.uk>; Tue,  8 Dec 2026 06:47:17 +0000 (UTC)
 From: "Fenmarrow IT Service Desk" <it-servicedesk@fenmarrow-itdesk.com>
 To: r.ashworth@fenmarrow-water.co.uk
@@ -101,7 +102,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 5f0c2b7e-91d4-4a3e-6c18-08dd17a4c2f1
+ 5f0c2b7e-91d4-4a3e-6c18-08de17a4c2f1
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: cfb53888-97c5-4db5-948d-090231f8830c:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -111,14 +112,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 5f0c2b7e-91d4-4a3e-6c18-08dd17a4c2f1
+X-MS-Office365-Filtering-Correlation-Id: 5f0c2b7e-91d4-4a3e-6c18-08de17a4c2f1
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
  CIP:203.0.113.41;CTRY:NL;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.fenmarrow-itdesk.com;PTR:mail.fenmarrow-itdesk.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:47:19.8832
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 5f0c2b7e-91d4-4a3e-6c18-08dd17a4c2f1
+X-MS-Exchange-CrossTenant-Network-Message-Id: 5f0c2b7e-91d4-4a3e-6c18-08de17a4c2f1
 X-MS-Exchange-CrossTenant-Id: cfb53888-97c5-4db5-948d-090231f8830c
 X-MS-Exchange-CrossTenant-AuthSource:
  LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
@@ -159,7 +160,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         formAction: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/post.php",
         screenshotNote:
           "A white sign-in card with a blue Fenmarrow logo image and the heading 'Sign in to Fenmarrow Water'. The email box holds r.ashworth@fenmarrow-water.co.uk (taken from the u= parameter); " +
-          "the password box is empty. The address bar shows 'Not secure' (plain HTTP). All requests go to the same host; nothing was downloaded.",
+          "the password box is empty. The address bar shows 'Not secure' (plain HTTP). Requests: 4, all to portal.fenmarrow-water.co.uk.mailquota-upgrade.top. Downloads: none.",
       },
     ],
     domains: [
@@ -262,11 +263,11 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
     },
     proxyTz: "UTC",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, location: "/mail/signin.php?u=d.mensah%40fenmarrow-water.co.uk", bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 06:58:41", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: SIGNIN.replace("r.ashworth", "d.mensah"), status: 200, bytes: 6247, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
-      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, location: "/mail/signin.php?u=k.oyelaran%40fenmarrow-water.co.uk", bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:03:16", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: SIGNIN.replace("r.ashworth", "k.oyelaran"), status: 200, bytes: 6247, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
-      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, location: "/mail/signin.php?u=r.ashworth%40fenmarrow-water.co.uk", bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:09:53", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: SIGNIN, status: 200, bytes: 6247, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:10:30", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: "https://intranet.fenmarrow-water.co.uk/it/service-desk", status: 200, bytes: 48113, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Business" },
     ],

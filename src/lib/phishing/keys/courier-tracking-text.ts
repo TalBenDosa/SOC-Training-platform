@@ -20,7 +20,7 @@ export const key: PhishKey = {
     wrong: ["block_url", "report_brand", "reset_credentials", "isolate_host", "block_number_mdm"],
   },
   clears: [
-    { spots: ["s9"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+    { spots: ["s9", "w1", "w2"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
       explain: "The short link is on vltr.post: WHOIS shows Veltra Post N.V. as registrant since 2021, and the URL tool shows it ends on the tracking page at veltrapost.com, which asks for nothing." },
     { spots: ["e1", "s6"], reason: "expected_by_user",
       explain: "The order log shows PO-2026-1187 from Northbeam Electronics with exactly this tracking number, VP 4108 3392 71, ordered by the user herself on 1 December. The text announces a parcel she is waiting for." },

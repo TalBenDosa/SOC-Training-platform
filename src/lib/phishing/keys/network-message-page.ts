@@ -25,7 +25,7 @@ export const key: PhishKey = {
       proof: "URLs tool: HTTP headers x-bxp-owner u_93be41c7 and x-bxp-published 2026-12-07T21:14:08Z (a Boxlane user page); the Workvine sign-in lives on www.workvine.io.",
     },
     {
-      spots: ["s5", "e3"], type: "new_domain", weight: "bonus",
+      spots: ["s5", "e3", "w2"], type: "new_domain", weight: "bonus",
       explain: "The collection domain was registered and got its certificate the evening before the mail. A fact that fits, not the proof: the form target and the POST are.",
       proof: "Domain lookup / WHOIS inmail-relay.top 2026-12-07; Let's Encrypt notBefore 2026-12-07 20:58, CT the same day.",
     },
@@ -39,7 +39,7 @@ export const key: PhishKey = {
       explain: "The page exists to collect the password: 'Sign in to read your message' in front of a message that is not there.",
     },
     {
-      spots: ["e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13"], type: "lookalike_domain", accept: ["new_domain"], weight: "bonus",
+      spots: ["e6", "e7", "e8", "e9", "e10", "e11", "e12", "e13", "w3"], type: "lookalike_domain", accept: ["new_domain"], weight: "bonus",
       explain: "The notice that carried the link came from workvine-inbox.com, a domain built to read as the network's own (workvine.io) and registered two days before the mail. The network's notices come from its own domain.",
       proof: "Mail search: sender messages-noreply@workvine-inbox.com on every delivery row; Domain lookup workvine-inbox.com: registered 2026-12-06, privacy-redacted owner.",
     },

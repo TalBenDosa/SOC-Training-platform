@@ -25,7 +25,7 @@ export const key: PhishKey = {
       explain: "An unknown mobile number that only claims to be a colleague. A real colleague with a new phone is common, which is why the number alone does not decide; it is the reason to check by a channel you already have.",
     },
     {
-      spots: ["s6"], type: "new_domain", weight: "bonus",
+      spots: ["s6", "w1"], type: "new_domain", weight: "bonus",
       explain: "The contest site was registered the day before the text and shares its server with other 'vote' domains from the same month. New on its own proves little; here it fits what the page does.",
       proof: "Domain lookup / WHOIS kidsart-vote.com 2026-12-07; certificate and CT 2026-12-07; IP lookup 203.0.113.122 hosts 9 'vote' and 'contest' domains.",
     },

@@ -17,9 +17,9 @@ export const key: PhishKey = {
       proof: "Domain tool: Unicode form pakkasrạnta.com; our real sign-in is login.pakkasranta.com.",
     },
     {
-      spots: ["s1", "s5", "s9", "e1", "e12", "e13", "e14", "e2", "e15", "e16", "e3", "e17", "e18", "e19", "e20", "e4", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30"], type: "new_domain", weight: "required", decides: true,
-      explain: "Registered the day before the email, with a certificate issued the same day. Our own domain has been ours since 2014.",
-      proof: "WHOIS 2026-12-07; Let's Encrypt certificate notBefore 2026-12-07; CT first seen 2026-12-07; FortiGate categorised it 'Newly Registered Domain' in t.salmi's proxy log.",
+      spots: ["s1", "s5", "s9", "e1", "e12", "e13", "e14", "e2", "e15", "e16", "e3", "e17", "e18", "e19", "e20", "e4", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "w1"], type: "new_domain", weight: "required", decides: true,
+      explain: "xn--pakkasrnta-kj3e.com (pakkasrạnta.com, with a dotted a) was registered the day before the email, with a certificate issued the same day. Our own domain has been ours since 2014.",
+      proof: "WHOIS xn--pakkasrnta-kj3e.com 2026-12-07; Let's Encrypt certificate notBefore 2026-12-07; CT first seen 2026-12-07; FortiGate categorised it 'Newly Registered Domain' in t.salmi's proxy log.",
     },
     {
       spots: ["s6"], type: "prefilled_victim", weight: "required",

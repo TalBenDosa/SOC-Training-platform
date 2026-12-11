@@ -57,6 +57,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s19", text: "Paylio Payments Europe S.A., 7 rue Lumen, L-1350 Luxembourg." }] },
     ],
     headerSpots: [
+      { spot: "h5", header: "Authentication-Results", match: "spf=pass (sender IP is 192.0.2.141)" },
       { spot: "h1", header: "From", match: "business@paylio-notices.com" },
       { spot: "h2", header: "Return-Path", match: "bounce-r7k2m9@em.paylio-notices.com" },
       { spot: "h3", header: "DKIM-Signature", match: "d=paylio-notices.com" },
@@ -89,13 +90,13 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio-notices.com;
 	 OKe4x8PstvCtFkzJMmdBfzte+4g3RzKZFDL3lyZak9uuaDRyeuE0JJ9RYadqbVAAzXQ1JOMq
 	 B44ZNGNGaR6PRziV+MXazkJjxmfXV9WsWSg7+9Eu9FmUWL6RbUmLiZyc7+0jGZ8dfQ==;
 Received: from pl-notify-09.int.paylio.money (pl-notify-09.int.paylio.money [10.62.4.9])
-	by mta-21.em.paylio.money (Postfix) with ESMTP id 4dQGx81RvTz3mKp
+	by mta-21.em.paylio.money (Postfix) with ESMTP id 4jkDdq1LM9z3mKp
 	for <o.keaveny@rathmoy-ceramics.ie>; Tue,  8 Dec 2026 09:47:11 +0000 (UTC)
 From: Paylio Business <business@paylio-notices.com>
 To: o.keaveny@rathmoy-ceramics.ie
 Subject: Your Paylio Business annual review is due by 31 December
 Date: Tue, 08 Dec 2026 09:47:11 +0000
-Message-ID: <4dQGx81RvTz3mKp@mta-21.em.paylio.money>
+Message-ID: <4jkDdq1LM9z3mKp@mta-21.em.paylio.money>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="--=_pl_8e1c47a90b"
 Feedback-ID: business.annual_review:paylio:pl
@@ -106,7 +107,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 67545f0b-c317-44d4-ad4c-08dd17c29b71
+ 67545f0b-c317-44d4-ad4c-08de17c29b71
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 42cc8d10-3b48-4fc5-8fbb-724c47a2b6a5:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -116,14 +117,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  AM3PEPF0000A79B.eurprd03.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 67545f0b-c317-44d4-ad4c-08dd17c29b71
+X-MS-Office365-Filtering-Correlation-Id: 67545f0b-c317-44d4-ad4c-08de17c29b71
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
 X-Forefront-Antispam-Report:
  CIP:192.0.2.141;CTRY:LU;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta-21.em.paylio.money;PTR:mta-21.em.paylio.money;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:47:13.1906
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 67545f0b-c317-44d4-ad4c-08dd17c29b71
+X-MS-Exchange-CrossTenant-Network-Message-Id: 67545f0b-c317-44d4-ad4c-08de17c29b71
 X-MS-Exchange-CrossTenant-Id: 42cc8d10-3b48-4fc5-8fbb-724c47a2b6a5
 X-MS-Exchange-CrossTenant-AuthSource:
  AM3PEPF0000A79B.eurprd03.prod.outlook.com
@@ -230,7 +231,6 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
       },
       {
         domain: "em.paylio-notices.com",
-        registrant: "Paylio Payments Europe S.A. (mail subdomain)",
         mx: ["10 mta-20.em.paylio.money", "10 mta-21.em.paylio.money"],
         spf: "v=spf1 include:em.paylio.money -all",
         reputation: [
@@ -244,7 +244,6 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
       },
       {
         domain: "em.paylio.money",
-        registrant: "Paylio Payments Europe S.A. (mail subdomain)",
         mx: ["10 mta-20.em.paylio.money", "10 mta-21.em.paylio.money"],
         spf: "v=spf1 ip4:192.0.2.136/29 -all",
         a: ["192.0.2.141"],
@@ -260,9 +259,6 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
       },
       {
         domain: "www.paylio.money",
-        registered: "2015-03-02",
-        registrar: "MarkMonitor Inc.",
-        registrant: "Paylio Payments Europe S.A.",
         nameServers: ["ns1.paylio.money", "ns2.paylio.money", "ns3.paylio.money"],
         a: ["192.0.2.130"],
         asn: "AS64626 (Paylio Payments Europe S.A., LU)",
@@ -316,7 +312,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
     mailboxSearch: {
       tz: "GMT (UTC+0)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:47:13", recipient: "o.keaveny@rathmoy-ceramics.ie", sender: "business@paylio-notices.com", subject: "Your Paylio Business annual review is due by 31 December", status: "Delivered (Inbox); reported 10:12, moved to Deleted Items", messageId: "<4dQGx81RvTz3mKp@mta-21.em.paylio.money>" },
+        { spot: "e1", time: "2026-12-08 09:47:13", recipient: "o.keaveny@rathmoy-ceramics.ie", sender: "business@paylio-notices.com", subject: "Your Paylio Business annual review is due by 31 December", status: "Delivered (Inbox); reported 10:12, moved to Deleted Items", messageId: "<4jkDdq1LM9z3mKp@mta-21.em.paylio.money>" },
         { spot: "e2", time: "2026-12-01 06:02:10", recipient: "o.keaveny@rathmoy-ceramics.ie", sender: "service@paylio.money", subject: "Your November business wallet statement", status: "Delivered (Inbox)", messageId: "<4dJ3Sk5yHqz1vNc@mta-22.em.paylio.money>" },
         { spot: "e3", time: "2026-11-24 10:05:44", recipient: "o.keaveny@rathmoy-ceramics.ie", sender: "business@paylio-notices.com", subject: "Changes to the Paylio Business terms from 1 February 2027", status: "Delivered (Inbox)", messageId: "<4dDw7c0LmPz8qRf@mta-20.em.paylio.money>" },
         { spot: "e4", time: "2026-11-02 06:01:37", recipient: "o.keaveny@rathmoy-ceramics.ie", sender: "service@paylio.money", subject: "Your October business wallet statement", status: "Delivered (Inbox)", messageId: "<4cZp2Lw9Tkz5mRb@mta-21.em.paylio.money>" },

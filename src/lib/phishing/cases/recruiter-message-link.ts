@@ -207,7 +207,6 @@ export const case_: PhishCase = {
       },
       {
         domain: "mail.workvine.io",
-        registrant: "Workvine Inc. (mail subdomain)",
         mx: ["10 mta-07.mail.workvine.io", "10 mta-08.mail.workvine.io"],
         spf: "v=spf1 ip4:198.51.100.101 ip4:198.51.100.102 -all",
         dkim: [{ selector: "wv2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjToJo+KwR6dm0q1l84GXW8b7r7ABfvemBIq4a1liVG7L4cphF0N9uhe4RfEfL4WMGYU8CmOJ9UUh/GWplLnYidDPoYytv26nXuGV7OiXfTSWvpsR0E1sFOz/H0lFpALYZ88n/7kdM112rylNAeh0szXsTHiBWtj9YPfOMGEEVLdg4ZaigY3kgifP58POtBrq5PNq1/iZMaPHytUD4yl4ednlGnpEluHtH/l5BgMguxrl4HH+pK6z9G7thSL/FYNMB9PpAXfDqBfPMuHfzaihGjn/FmfzWqFdXx7SWyRdaDY9WMH/r6LczTdmyaAhqQk8vRturEAm6eOkx7Dsnn1jkwIDAQAB" }],
