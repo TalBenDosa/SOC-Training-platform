@@ -1,13 +1,20 @@
 /**
  * Gate for /phishing cases: npx tsx scripts/validate-phishing.ts
  * Mechanical checks only (soc-phishing-lead does the professional review).
+ *
+ * Two severities. FAIL blocks. PENDING lists what the current content still owes to Wave 3
+ * and Wave 4 (playtest fix list 2026-12-11, checks G2 to G11 and the W2 model); it does not
+ * block today. PHISH_GATE_STRICT=1 turns every PENDING into a FAIL: that is the acceptance bar
+ * for the Wave 3 and Wave 4 case rewrites.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PHISH_CASES } from "../src/lib/phishing/cases";
-import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
-import { caseSpots, collectCase } from "../src/lib/phishing/collect";
+import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, specAction, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
+import { caseSpots, collectCase, scopeCandidates, targetCandidates, urlToolEntries } from "../src/lib/phishing/collect";
+import { clientCase, fieldStart, stampShownAt } from "../src/lib/phishing/clientCase";
+import { normTarget } from "../src/lib/phishing/grade";
 import { parseHeaders } from "../src/lib/phishing/headers";
 import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
 import { COMPANY_ASSETS } from "../src/lib/sim/companyProfilesMeta";
@@ -25,10 +32,15 @@ async function loadKeys(): Promise<PhishKey[]> {
 
 const errors: string[] = [];
 const warns: string[] = [];
+const pending: string[] = [];
 const err = (id: string, m: string) => errors.push(`${id}: ${m}`);
+const STRICT = process.env.PHISH_GATE_STRICT === "1";
+/** A check the current content still owes to a later wave: PENDING now, FAIL in strict mode. */
+const pend = (code: string, id: string, m: string) => (STRICT ? errors : pending).push(`${id}: [${code}] ${m}`);
 
+/** Spots of the case AS SHIPPED (clientCase): a spot that exists only in a hidden stamp does not count. */
 function spotsOf(c: PhishCase): Map<string, string> {
-  const { spots, duplicates } = caseSpots(c);
+  const { spots, duplicates } = caseSpots(clientCase(c));
   for (const d of duplicates) err(c.id, `duplicate spot id "${d}"`);
   const a = c.artifact;
   if (a.kind === "email") a.headerSpots?.forEach(h => {
@@ -103,6 +115,227 @@ function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   if (result !== au.dmarcResult) err(c.id, `auth.dmarcResult=${au.dmarcResult} but the record and the aligned results give ${result}`);
 }
 
+// ─── Playtest 2026-12-11: G2 to G11 and the Wave 2 model ────────────────────────────
+
+/** Unfolded header fields of a raw block (stops at the body). */
+function fields(raw: string): { name: string; value: string; line: number }[] {
+  const out: { name: string; value: string; line: number }[] = [];
+  const lines = raw.replace(/\r\n/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    if (l === "") break;
+    if (/^[ \t]/.test(l) && out.length) { out[out.length - 1].value += " " + l.trim(); continue; }
+    const m = /^([!-9;-~]+):\s?(.*)$/.exec(l);
+    if (m) out.push({ name: m[1], value: m[2], line: i });
+  }
+  return out;
+}
+const tag = (v: string, t: string) => new RegExp(`(?:^|;)\\s*${t}=([^;]*)`).exec(v)?.[1]?.replace(/\s+/g, "");
+
+/** G2: words that judge or name the technique; tool text shows raw facts only. */
+const G2_WORDS = /\b(malicious|phishing|verdict|credential harvest(ing)?|scam|smuggl(ing|ed)|hides|drawn by|styled as|real mailbox|which is why|one letter|brand name|resembles|spoof(ing|ed)?|variant of|of record|look-?alike|typosquat|impersonat\w*|fake|fraud\w*|lure)\b/i;
+
+/** G4: every DKIM / ARC blob of the whole set, so a 16-character run shared between any two is caught. */
+const blobOwner = new Map<string, string>();
+
+function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; country: string; id: string }>) {
+  const t = c.tools;
+  const a = c.artifact;
+
+  // G2: tool text.
+  const g2: [string, string | undefined][] = [];
+  for (const u of t.urls) { g2.push([`sandbox ${u.url} screenshot`, u.screenshotNote], [`sandbox ${u.url} title`, u.finalTitle]); u.httpRequests?.forEach(r => g2.push([`sandbox ${u.url} request note`, r.note])); }
+  for (const d of t.domains) d.reputation.forEach(r => g2.push([`${d.domain} reputation note (${r.engine})`, r.note]));
+  for (const ip of t.ips ?? []) ip.reputation.forEach(r => g2.push([`${ip.ip} reputation note (${r.engine})`, r.note]));
+  if (a.kind === "email") for (const f of a.attachments ?? []) { f.analysis.details.forEach(x => g2.push([`${f.name} details`, x])); f.analysis.sandbox?.forEach(x => g2.push([`${f.name} sandbox`, x])); }
+  g2.push(["message trace note", t.messageTrace?.note]);
+  for (const [where, txt] of g2) { const m = txt?.match(G2_WORDS); if (m) pend("G2", c.id, `${where} judges or names the technique ("${m[0]}"): "${txt!.slice(0, 90)}"`); }
+  // The Wave 2 tools are new: conclusions there fail at once.
+  const fresh: [string, string | undefined][] = [];
+  t.businessRecords?.forEach(r => r.fields.forEach(f => fresh.push([`${r.system} ${f.k}`, f.v])));
+  t.signInLog?.rows.forEach(r => fresh.push([`sign-in ${r.time} outcome`, r.outcome]));
+  for (const [where, txt] of fresh) { const m = txt?.match(G2_WORDS); if (m) err(c.id, `[G2] ${where} judges or names the technique ("${m[0]}")`); }
+  if (t.messageTrace?.note) pend("W2-2", c.id, "messageTrace.note carries prose; move the facts into mailboxSearch, signInLog, endpointEvents or businessRecords");
+
+  // G3: one IP = one ASN and one country across all cases (IP lookups and the A records of domains).
+  const asnNo = (x?: string) => /^AS\d+/.exec(x ?? "")?.[0] ?? "";
+  const seenIp = (ip: string, asn: string, country: string | undefined, where: string) => {
+    const prev = ipSeen.get(ip);
+    if (!prev) { ipSeen.set(ip, { asn, country: country ?? "", id: `${c.id} (${where})` }); return; }
+    if ((asn && prev.asn && asnNo(asn) !== asnNo(prev.asn)) || (country && prev.country && country !== prev.country))
+      pend("G3", c.id, `${ip} is ${asn || "?"}${country ? ` / ${country}` : ""} in ${where}, but ${prev.asn || "?"}${prev.country ? ` / ${prev.country}` : ""} in ${prev.id}`);
+    else if (!prev.country && country) prev.country = country;
+  };
+  for (const ip of t.ips ?? []) seenIp(ip.ip, ip.asn, ip.country, "IP lookup");
+  for (const d of t.domains) for (const ip of d.a ?? []) if (d.asn) seenIp(ip, d.asn, undefined, `A record of ${d.domain}`);
+  for (const r of t.signInLog?.rows ?? []) {
+    const ipi = t.ips?.find(x => x.ip === r.clientIp);
+    if (ipi && r.asn && !r.asn.includes(/^AS\d+/.exec(ipi.asn)?.[0] ?? "\u0000")) err(c.id, `[G3] sign-in row ${r.time}: ${r.clientIp} has ASN ${r.asn}, IP lookup says ${ipi.asn}`);
+  }
+
+  // G4: DKIM and ARC blobs.
+  const raws: [string, string][] = [];
+  if (a.kind === "email") { raws.push(["headers", a.rawHeaders]); if (a.gateway?.stamp) raws.push(["stamp", a.gateway.stamp]); }
+  t.mailboxSearch?.messages?.forEach(m => raws.push([`thread ${m.id}`, m.rawHeaders]));
+  const blobs: { id: string; v: string; kind: "b" | "bh" | "p"; alg?: string }[] = [];
+  for (const [where, raw] of raws) for (const f of fields(raw)) {
+    if (!/^(DKIM-Signature|ARC-Message-Signature|ARC-Seal)$/i.test(f.name)) continue;
+    const b = tag(f.value, "b"), bh = tag(f.value, "bh"), alg = tag(f.value, "a");
+    if (b) blobs.push({ id: `${where} ${f.name} b=`, v: b, kind: "b", alg });
+    if (bh) blobs.push({ id: `${where} ${f.name} bh=`, v: bh, kind: "bh" });
+  }
+  for (const d of t.domains) for (const key of d.dkim ?? []) {
+    const p = tag(key.record, "p");
+    if (p) blobs.push({ id: `${key.selector}._domainkey.${d.domain} p=`, v: p, kind: "p", alg: tag(key.record, "k") });
+  }
+  const near = (n: number, xs: number[], tol: number) => xs.some(x => Math.abs(n - x) <= tol);
+  for (const bl of blobs) {
+    const L = bl.v.length;
+    if (bl.kind === "p" && !near(L, bl.alg === "ed25519" ? [44] : [216, 392], 4)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (RSA-2048 about 392, RSA-1024 about 216, Ed25519 44)`);
+    if (bl.kind === "b" && !near(L, bl.alg?.includes("ed25519") ? [88] : [172, 344], 4)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (RSA-2048 about 344)`);
+    if (bl.kind === "bh" && !near(L, [44, 28], 1)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (SHA-256 body hash is 44)`);
+    const seen = new Set<string>();
+    for (let i = 0; i + 10 <= L; i++) { const g = bl.v.slice(i, i + 10); if (seen.has(g)) { pend("G4", c.id, `${bl.id} repeats the run "${g}" inside itself`); break; } seen.add(g); }
+    const owner = `${c.id}: ${bl.id}`;
+    for (let i = 0; i + 16 <= L; i++) {
+      const g = bl.v.slice(i, i + 16);
+      const prev = blobOwner.get(g);
+      if (prev && prev !== owner && !(prev.startsWith(`${c.id}:`) && bl.kind === "p")) { pend("G4", c.id, `${bl.id} shares the run "${g}" with ${prev}`); break; }
+      if (!prev) blobOwner.set(g, owner);
+    }
+  }
+
+  // G5: an ARC instance is all three headers or none (the raw source and the stamp each on their own).
+  for (const [where, raw] of raws) {
+    const inst = new Map<string, Set<string>>();
+    for (const f of fields(raw)) {
+      if (!/^ARC-(Seal|Message-Signature|Authentication-Results)$/i.test(f.name)) continue;
+      const i = /\bi=(\d+)/.exec(f.value)?.[1] ?? "?";
+      inst.set(i, (inst.get(i) ?? new Set()).add(f.name.toLowerCase()));
+    }
+    for (const [i, set] of inst) if (set.size !== 3) pend("G5", c.id, `${where}: ARC instance i=${i} has ${[...set].join(", ")} only (all three or none)`);
+  }
+
+  // G6: an iPhone thread with an alphanumeric sender ID cannot hold replies.
+  if (a.kind === "sms" && a.device === "ios" && /[A-Za-z]/.test(a.sender) && a.messages.some(m => m.from === "me"))
+    pend("G6", c.id, `iOS thread with the alphanumeric sender "${a.sender}" holds a reply from the user`);
+
+  // G7: proxy rows.
+  const src = a.kind === "web" ? a.source : "";
+  for (const r of t.proxyLogs ?? []) {
+    if (r.method === "OPTIONS" && !/fetch\(|XMLHttpRequest/.test(src)) pend("G7", c.id, `proxy OPTIONS ${r.url}: a preflight needs fetch() or XMLHttpRequest in the page source`);
+    if (!r.userAgent) pend("G7", c.id, `proxy row ${r.time} ${r.method} ${r.url} has no user agent`);
+  }
+  if (t.proxyLogs?.length && !t.proxyTz) pend("G7", c.id, "proxy logs without proxyTz");
+
+  // G8: Let's Encrypt classic profile moved to Generation Y on 2026-05-27.
+  for (const d of t.domains) if (d.cert && /let'?s encrypt/i.test(d.cert.issuer) && d.cert.notBefore.slice(0, 10) > "2026-05-27" && !/\b(YR1|YR2|YE1|YE2)\b/.test(d.cert.issuer))
+    pend("G8", c.id, `${d.domain}: Let's Encrypt certificate from ${d.cert.notBefore.slice(0, 10)} names "${d.cert.issuer}", not a Gen Y intermediate (YR1, YR2, YE1, YE2)`);
+
+  // G9: a quarantined copy never reached the mailbox store.
+  if (a.kind === "email" && a.folder === "Quarantine") {
+    const all = a.rawHeaders + "\n" + (a.gateway?.stamp ?? "");
+    if (fields(a.rawHeaders).some(f => /^Received$/i.test(f.name) && /\bwith HTTPS\b/.test(f.value))) pend("G9", c.id, "quarantined message carries a mailbox-store hop (with HTTPS)");
+    if (/EndToEndLatency/.test(all)) pend("G9", c.id, "quarantined message carries EndToEndLatency");
+  }
+
+  // G10: what a proof quotes must be on screen.
+  const shipped = JSON.stringify(clientCase(c));
+  const bytes = new Set((t.proxyLogs ?? []).map(r => String(r.bytes ?? "")));
+  const reach = new Set(urlToolEntries(c).map(u => u.url));
+  for (const u of t.urls) { u.redirects?.forEach(r => reach.add(r.url)); if (u.finalUrl) reach.add(u.finalUrl); u.httpRequests?.forEach(r => reach.add(r.url)); }
+  for (const ind of k.indicators) {
+    const proof = ind.proof ?? "";
+    for (const m of proof.matchAll(/(\d[\d,]*)\s*(?:bytes|B)\b/g)) { const n = m[1].replace(/,/g, ""); if (!bytes.has(n)) pend("G10", c.id, `${ind.type} proof quotes ${m[0]}, which no proxy row shows`); }
+    for (const m of proof.matchAll(/(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])/g)) if (!shipped.includes(m[0])) pend("G10", c.id, `${ind.type} proof quotes ${m[0]}, which the page does not show`);
+    for (const m of proof.matchAll(/https?:\/\/[^\s"'),;]+/g)) { const u = m[0].replace(/[.]$/, ""); if (!reach.has(u) && !shipped.includes(u)) pend("G10", c.id, `${ind.type} proof quotes ${u}, which the URLs tool cannot reach`); }
+    for (const m of proof.matchAll(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|app|co|me|info|biz|xyz|top|online|site|live|link|page|cloud|support|services|help|tv|money|network|post|shop|store|uk|de|nl|eu|fr|se|ie|ch|at|be|pl|cz|lt|lv|ee|fi|dk|no|es|it|pt|il)\b/gi))
+      if (!shipped.toLowerCase().includes(m[0].toLowerCase())) pend("G10", c.id, `${ind.type} proof quotes ${m[0]}, which the page does not show`);
+  }
+
+  // G11: every tools.urls entry can be opened in the URLs tool.
+  for (const u of t.urls) if (!reach.has(u.url)) err(c.id, `[G11] tools.urls ${u.url} is not reachable in the URLs tool`);
+}
+
+/** W2-1: the gateway, its stamp, and the planted expert trap. */
+function checkGateway(c: PhishCase, k: PhishKey) {
+  const a = c.artifact;
+  if (a.kind !== "email") return;
+  if (a.stampView) err(c.id, "stampView is set by clientCase(), never authored");
+  const g = a.gateway;
+  if (!g) { pend("W2-1", c.id, "email case without artifact.gateway (mxHop, authservId, stamp)"); }
+  else {
+    const hops = fields(a.rawHeaders).filter(f => /^Received$/i.test(f.name) && f.value.includes(g.mxHop));
+    if (hops.length !== 1) err(c.id, `[W2-1] gateway.mxHop "${g.mxHop}" matches ${hops.length} Received headers (needs exactly one)`);
+    if (g.stamp) {
+      const sf = fields(g.stamp);
+      for (const f of sf) if (!/^(Authentication-Results|Received-SPF|ARC-Seal|ARC-Message-Signature|ARC-Authentication-Results)$/i.test(f.name)) err(c.id, `[W2-1] the stamp holds ${f.name}; only Authentication-Results, Received-SPF and one ARC set belong there`);
+      const ar = sf.find(f => /^Authentication-Results$/i.test(f.name));
+      if (!ar) err(c.id, "[W2-1] the stamp has no Authentication-Results");
+      else {
+        if (g.authservId && !ar.value.trim().toLowerCase().startsWith(g.authservId.toLowerCase())) err(c.id, `[W2-1] the stamp's Authentication-Results does not start with our authserv-id ${g.authservId}`);
+        const au = k.auth;
+        if (au) {
+          const res = (m: string) => new RegExp(`\\b${m}=(\\w+)`, "i").exec(ar.value)?.[1]?.toLowerCase();
+          const spf = res("spf"), dkim = res("dkim"), dmarc = res("dmarc");
+          if (spf && (spf === "pass") !== au.spfAuthorizes) err(c.id, `[W2-1] stamp spf=${spf} but the worksheet key says spfAuthorizes=${au.spfAuthorizes}`);
+          if (dkim && (dkim === "pass") !== (au.dkimValid && au.dkimDomain !== "none")) err(c.id, `[W2-1] stamp dkim=${dkim} but the worksheet key says dkimValid=${au.dkimValid}`);
+          const want = au.dmarcResult === "none" ? ["none", "bestguesspass"] : [au.dmarcResult];
+          if (dmarc && !want.includes(dmarc)) err(c.id, `[W2-1] stamp dmarc=${dmarc} but the worksheet key says ${au.dmarcResult}`);
+          const from = /header\.from=([^\s;]+)/i.exec(ar.value)?.[1]?.toLowerCase();
+          if (from && from !== au.fromDomain.toLowerCase()) err(c.id, `[W2-1] stamp header.from=${from} is not the From domain ${au.fromDomain}`);
+          const mf = /smtp\.mailfrom=([^\s;]+)/i.exec(ar.value)?.[1]?.toLowerCase().replace(/.*@/, "");
+          if (mf && mf !== au.envelopeDomain.toLowerCase()) err(c.id, `[W2-1] stamp smtp.mailfrom=${mf} is not the envelope domain ${au.envelopeDomain}`);
+          const hd = /header\.d=([^\s;]+)/i.exec(ar.value)?.[1]?.toLowerCase();
+          if (hd && au.dkimDomain !== "none" && hd !== au.dkimDomain.toLowerCase()) err(c.id, `[W2-1] stamp header.d=${hd} is not the DKIM d= ${au.dkimDomain}`);
+        }
+      }
+    } else if (stampShownAt(c.level)) pend("W2-1", c.id, "beginner or intermediate email case without gateway.stamp (the stamp is shown at these levels)");
+  }
+  // The planted trap: every Authentication-Results / Received-SPF in the raw source (expert only).
+  const mx = g ? fieldStart(a.rawHeaders, "Received", g.mxHop) : -1;
+  for (const f of fields(a.rawHeaders)) {
+    if (!/^(Authentication-Results|Received-SPF)$/i.test(f.name)) continue;
+    if (c.level !== "expert") continue; // already failed above
+    if (!g) { err(c.id, `[W2-7] planted ${f.name} needs artifact.gateway.mxHop to prove it sits below our MX`); continue; }
+    if (f.line < mx) err(c.id, `[W2-7] ${f.name} sits above our MX hop: that is where OUR stamp goes, not a planted one`);
+    const id = /^\s*([^\s;]+)/.exec(f.value)?.[1] ?? "";
+    if (/^Authentication-Results$/i.test(f.name) && (!id || id.includes("=") || (g.authservId && id.toLowerCase() === g.authservId.toLowerCase())))
+      err(c.id, `[W2-7] the planted Authentication-Results must carry another authserv-id than ours (found "${id}")`);
+    const spots = (a.headerSpots ?? []).filter(h => h.header.toLowerCase() === f.name.toLowerCase() && f.value.includes(h.match.trim())).map(h => h.spot);
+    const keyed = spots.some(sp => k.indicators.some(i => i.spots.includes(sp)) || (k.decoys ?? []).some(d => d.spot === sp));
+    if (!keyed) err(c.id, `[W2-7] the planted ${f.name} has no header spot that the key explains (indicator forged_auth_stamp or a decoy)`);
+  }
+  // ARC-Authentication-Results in the raw source belongs to an upstream forwarder's complete set (G5).
+}
+
+/** W2-4 and W2-5: actions by channel and target, scope. */
+function checkActionsScope(c: PhishCase, k: PhishKey) {
+  const deep = c.level === "advanced" || c.level === "expert";
+  const shipped = clientCase(c);
+  const tc = targetCandidates(shipped);
+  for (const s of k.actions.required) {
+    const id = specAction(s);
+    if (!RESPONSE_ACTIONS[id]) continue;
+    if (!actionOffered(id, c.channel)) err(c.id, `[W2-4] required action ${id} is not offered for ${c.channel} cases`);
+    if (typeof s === "string") continue;
+    if (!deep && (s.targets?.length || s.wrongTargets?.length)) err(c.id, `[W2-4] ${id} has targets, but targets are asked only at advanced and expert`);
+    const kinds = actionTargets(id);
+    if ((s.targets?.length || s.wrongTargets?.length) && !kinds.length) err(c.id, `[W2-4] ${id} takes no target`);
+    const pool = new Set(kinds.flatMap(kd => tc[kd]).map(normTarget));
+    for (const v of [...(s.targets ?? []), ...(s.wrongTargets ?? [])]) if (!pool.has(normTarget(v))) err(c.id, `[W2-4] ${id} target "${v}" is not among the ${kinds.join("/")} candidates the page offers`);
+  }
+  for (const w of k.actions.wrong) if (RESPONSE_ACTIONS[w] && !actionOffered(w, c.channel)) pend("W2-4", c.id, `wrong action ${w} is not offered for ${c.channel} cases (drop it from the key)`);
+  if (k.scope) {
+    if (!deep) err(c.id, "[W2-5] scope is asked only at advanced and expert");
+    const sc = scopeCandidates(shipped);
+    for (const kind of ["recipients", "accounts", "hosts"] as const) for (const v of k.scope[kind]) {
+      if (!sc[kind].some(x => normTarget(x) === normTarget(v))) err(c.id, `[W2-5] scope ${kind} "${v}" is not a row value the page offers`);
+    }
+  } else if (deep && k.verdict === "malicious") pend("W2-5", c.id, "advanced or expert malicious case without key.scope");
+  else if (deep) pend("W2-5", c.id, "advanced or expert case without key.scope (an empty scope proves nothing else was touched)");
+}
+
 const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)?|legit(imate)?|spam|benign|look-?alike|typosquat|smish(ing)?|quish(ing)?|BEC)\b/i;
 
 (async () => {
@@ -156,8 +389,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       if (!spots.has(d.spot)) err(c.id, `decoy points at missing spot "${d.spot}"`);
       if (keySpots.has(d.spot)) err(c.id, `spot "${d.spot}" is both an indicator and a decoy`);
     }
-    for (const a of [...k.actions.required, ...k.actions.wrong]) if (!RESPONSE_ACTIONS[a]) err(c.id, `unknown action ${a}`);
-    if (k.actions.required.some(a => k.actions.wrong.includes(a))) err(c.id, "an action is both required and wrong");
+    for (const a of [...k.actions.required.map(specAction), ...k.actions.wrong]) if (!RESPONSE_ACTIONS[a]) err(c.id, `unknown action ${a}`);
+    if (k.actions.required.some(a => k.actions.wrong.includes(specAction(a)))) err(c.id, "an action is both required and wrong");
     if (k.verdict === "malicious" && !k.indicators.some(i => i.weight === "required")) err(c.id, "malicious case with no required indicator");
     const benignSpots = [...spots.keys()].filter(s => !keySpots.has(s)).length;
     if (benignSpots < Math.ceil(keySpots.size * 0.6)) warns.push(`${c.id}: only ${benignSpots} benign spots for ${keySpots.size} indicator spots (the spots alone may give the answer)`);
@@ -203,8 +436,10 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     // Tal 2026-12-08: no handed-over verdicts. Raw headers carry no stamps; the sandbox report
     // carries no verdict; the worksheet key agrees with the headers and DNS.
     if (a.kind === "email") {
-      for (const hdr of ["Authentication-Results", "ARC-Authentication-Results", "Received-SPF"]) {
-        if (new RegExp(`^${hdr}:`, "im").test(a.rawHeaders)) err(c.id, `raw headers contain ${hdr} (the analyst must derive it)`);
+      // W2-1: our gateway's stamp lives in artifact.gateway.stamp; an Authentication-Results or
+      // Received-SPF in the raw source is only allowed as the expert trap (checked in checkGateway).
+      for (const hdr of ["Authentication-Results", "Received-SPF"]) {
+        if (new RegExp(`^${hdr}:`, "im").test(a.rawHeaders) && c.level !== "expert") err(c.id, `raw headers contain ${hdr}: our gateway's stamp belongs in artifact.gateway.stamp; a planted one is an expert trap only`);
       }
       if (!k.auth) err(c.id, "email case without an authentication worksheet key (key.auth)");
       else checkAuth(c, k, a.rawHeaders);
@@ -379,6 +614,53 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   for (const [st, names] of stems) if (names.size > 1) err(st, `one provider name, several legal entities: ${[...names].join(" / ")}`);
   for (const [org, asns] of orgAsns) if (asns.size > 1) err(org, `one organisation, several ASNs: ${[...asns].map(([n, id]) => `AS${n} (${id})`).join(", ")}`);
 
+  // Playtest 2026-12-11 checks (G2 to G11) and the Wave 2 model (W2-1, W2-4, W2-5).
+  const ipSeen = new Map<string, { asn: string; country: string; id: string }>();
+  for (const c of PHISH_CASES) {
+    const k = keyById.get(c.id);
+    if (!k) continue;
+    checkG(c, k, ipSeen);
+    checkGateway(c, k);
+    checkActionsScope(c, k);
+    // W2-2: tool rows say their time zone; signInLog and endpointEvents name their source.
+    for (const [n, x] of [["signInLog", c.tools.signInLog], ["endpointEvents", c.tools.endpointEvents], ["mailboxSearch", c.tools.mailboxSearch]] as const)
+      if (x && !x.tz) err(c.id, `[W2-2] ${n} has no time zone`);
+    for (const r of c.tools.mailboxSearch?.rows ?? []) if (r.open && !c.tools.mailboxSearch?.messages?.some(m => m.id === r.open)) err(c.id, `[W2-2] mail search row opens a missing message ${r.open}`);
+    // The shipped case never carries the gateway object or a hidden stamp.
+    const sa = clientCase(c).artifact;
+    if (sa.kind === "email" && "gateway" in sa) err(c.id, "clientCase ships artifact.gateway");
+    const st = c.artifact.kind === "email" ? c.artifact.gateway?.stamp : undefined;
+    if (st && !stampShownAt(c.level) && JSON.stringify(clientCase(c)).includes(st.split("\n")[0])) err(c.id, "the hidden gateway stamp ships with the case");
+  }
+
+  // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry
+  // before use. research/phishing/domain-checks.json holds one record per registrable domain:
+  // { domain, role: "org" | "brand" | "attacker" | "third-party" | "real-service", checkedOn, method, result }.
+  // result: "unregistered" (required for org and attacker domains), "registered-no-site" (allowed for
+  // brand and third-party), "real-service" (a real provider shown as data, e.g. a mail host).
+  const regFile = join(__dirname, "../research/phishing/domain-checks.json");
+  let registry: Map<string, { role: string; result: string; checkedOn: string }> | null = null;
+  try {
+    const j = JSON.parse(readFileSync(regFile, "utf8")) as { checked: { domain: string; role: string; result: string; checkedOn: string }[] };
+    registry = new Map(j.checked.map(x => [x.domain.toLowerCase(), x]));
+  } catch { registry = null; }
+  const RESERVED = /(^|\.)(example|test|invalid|localhost)$|\.example\.(com|net|org)$/;
+  for (const c of PHISH_CASES) {
+    const doms = new Set<string>();
+    const addHost = (h?: string) => { if (!h) return; const r = registrableDomain(h.toLowerCase()); if (r && !RESERVED.test(r) && /\./.test(r) && !/^\d+(\.\d+){3}$/.test(r)) doms.add(r); };
+    c.tools.domains.forEach(d => addHost(d.domain));
+    urlToolEntries(c).forEach(u => addHost(parseUrl(u.url)?.host));
+    if (c.org) addHost(c.org.domain);
+    const a = c.artifact;
+    if (a.kind === "email") [a.fromAddress, a.replyTo, a.to, a.cc].forEach(x => (x?.match(/@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g) ?? []).forEach(m => addHost(m.slice(1))));
+    for (const d of doms) {
+      const rec = registry?.get(d);
+      if (!rec) { pend("G12", c.id, `${d}: no registry check recorded in research/phishing/domain-checks.json`); continue; }
+      if ((rec.role === "org" || rec.role === "attacker") && rec.result !== "unregistered") err(c.id, `[G12] ${d} is an ${rec.role} domain but the registry check says ${rec.result}`);
+      if (!["unregistered", "registered-no-site", "real-service"].includes(rec.result)) err(c.id, `[G12] ${d}: registry result "${rec.result}" is not allowed`);
+    }
+  }
+
   for (const k of keys) if (!PHISH_CASES.some(c => c.id === k.id)) err(k.id, "key without a registered case");
 
   // The client bundle must never import the keys.
@@ -391,7 +673,13 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   if (!keysIndex.includes('import "server-only"')) errors.push("keys/index.ts must import \"server-only\"");
 
   for (const w of warns) console.log(`warn  ${w}`);
+  for (const p of pending) console.log(`PENDING  ${p}`);
   for (const e of errors) console.log(`FAIL  ${e}`);
+  if (pending.length) {
+    const by = new Map<string, number>();
+    for (const p of pending) { const code = /\[([A-Z0-9-]+)\]/.exec(p)?.[1] ?? "?"; by.set(code, (by.get(code) ?? 0) + 1); }
+    console.log(`\nPENDING for Wave 3/4 (not blocking; PHISH_GATE_STRICT=1 makes them FAIL): ${[...by].map(([k, n]) => `${k} ${n}`).join(", ")}`);
+  }
   console.log(errors.length ? `\n${errors.length} blocking problem(s) in ${PHISH_CASES.length} cases.` : `\nPASS: ${PHISH_CASES.length} cases, ${keys.length} keys.`);
   process.exit(errors.length ? 1 : 0);
 })();

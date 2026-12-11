@@ -4,11 +4,11 @@
  * suspicious items), so opening a tool is investigation, not a hint.
  */
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText } from "lucide-react";
+import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase } from "@/lib/phishing/types";
-import { collectCase } from "@/lib/phishing/collect";
+import { collectCase, urlToolEntries } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
 
@@ -18,7 +18,7 @@ const FILL_LABEL: Record<FillField, string> = {
   sendingIp: "sending IP", envelopeDomain: "envelope sender domain", fromDomain: "header From domain", dkimDomain: "DKIM signing domain (d=)",
 };
 
-type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy";
+type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy" | "signin" | "endpoint" | "mailbox" | "records";
 
 const VERDICT_CLS = {
   malicious: "border-rose-500/50 bg-rose-500/10 text-rose-300",
@@ -71,7 +71,11 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
   if (a.kind === "email" && a.attachments?.length) tabs.push({ id: "files", label: "Attachments", Icon: FileSearch });
   if (qrs.length) tabs.push({ id: "qr", label: "QR decoder", Icon: QrCode });
   if (c.tools.messageTrace) tabs.push({ id: "trace", label: "Message trace", Icon: Search });
+  if (c.tools.mailboxSearch?.rows.length) tabs.push({ id: "mailbox", label: "Mail search", Icon: Inbox });
   if (c.tools.proxyLogs?.length) tabs.push({ id: "proxy", label: "Proxy logs", Icon: ScrollText });
+  if (c.tools.signInLog?.rows.length) tabs.push({ id: "signin", label: "Sign-ins", Icon: KeyRound });
+  if (c.tools.endpointEvents?.rows.length) tabs.push({ id: "endpoint", label: "Endpoint", Icon: MonitorSmartphone });
+  if (c.tools.businessRecords?.length) tabs.push({ id: "records", label: "Records", Icon: Database });
   const [tab, setTabState] = useState<Tab>(tabs[0].id);
   // Below xl the tabs stick under the top bar. When the learner switches tools from there, the
   // new tool opens at its top, right under the tabs, instead of the page jumping.
@@ -89,15 +93,9 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
   }, [tab]);
   // A decoded QR payload joins the URL list, so the analyst can break it down and detonate it.
   const [decoded, setDecoded] = useState<Record<number, boolean>>({});
-  const allUrls = useMemo(() => [
-    ...urls,
-    ...qrs.filter((p, i) => decoded[i] && /^https?:\/\//i.test(p)).map(p => ({ url: p, where: "QR code payload" })),
-  ], [urls, qrs, decoded]);
-  // URLs the case knows from outside the artifact (the ticket, logs, a later step), so every
-  // tools.urls entry can be looked at. QR payloads stay behind the decoder.
-  const otherUrls = useMemo(() => c.tools.urls
-    .filter(u => !urls.some(x => x.url === u.url) && !qrs.includes(u.url))
-    .map(u => ({ url: u.url, where: "From the ticket / other evidence" })), [c.tools.urls, urls, qrs]);
+  // Artifact URLs, decoded QR payloads, then tools.urls entries found elsewhere (the ticket, logs,
+  // a later step). One shared list (collect.ts), which the gate also checks (G11).
+  const urlRows = useMemo(() => urlToolEntries(c, i => !!decoded[i]), [c, decoded]);
 
   return (
     <div ref={rootRef} className="flex min-h-0 flex-col">
@@ -113,16 +111,20 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
         ))}
       </div>
       <div className="min-h-[calc(100vh-140px)] space-y-4 pt-3 xl:min-h-0" role="tabpanel">
-        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} />}
+        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} level={c.level} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
           </Section>
         )}
-        {tab === "urls" && (allUrls.length || otherUrls.length ? <UrlTool c={c} urls={[...allUrls, ...otherUrls]} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
+        {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
         {tab === "domains" && <DomainTool domains={c.tools.domains} />}
         {tab === "dns" && <DnsTool domains={c.tools.domains} />}
         {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} />}
+        {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} />}
+        {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} />}
+        {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} />}
+        {tab === "records" && c.tools.businessRecords && <RecordsTool records={c.tools.businessRecords} />}
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
             <KV k="ASN" v={ip.asn} /><KV k="Country" v={ip.country} mono={false} /><KV k="Reverse DNS" v={ip.rdns} />
@@ -207,7 +209,7 @@ function fillTokens(raw: string): FillToken[] {
   return out;
 }
 
-function HeadersTool({ raw: full, spots = [], onFill }: { raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void }) {
+function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; level: PhishCase["level"] }) {
   // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
   // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
   // values that can be flagged are spots like any other (benign ones too).
@@ -310,7 +312,15 @@ function HeadersTool({ raw: full, spots = [], onFill }: { raw: string; spots?: {
   return (
     <>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-[11.5px] leading-relaxed text-slate-400">The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line. The verification stamps are not part of this copy: read the identifiers, check them with DNS query, and click a value to flag it.{onFill && " Dotted values (IPs, addresses, d=) can be copied into the authentication worksheet."}</p>
+        <p className="text-[11.5px] leading-relaxed text-slate-400">
+          The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line.{" "}
+          {stamp
+            ? "This copy includes our gateway's verification stamp (Authentication-Results, right above our MX hop). Check it against DNS query: only the stamp our own gateway added counts."
+            : level === "advanced" || level === "expert"
+              ? "At this level our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC yourself with DNS query."
+              : "Our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC with DNS query."}
+          {" "}Click a value to flag it.{onFill && " Dotted values (IPs, addresses, d=) can be copied into the authentication worksheet."}
+        </p>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <button type="button" onClick={() => setWide(true)} className="rounded-md border border-border px-2 py-1 text-[11.5px] font-medium text-slate-200 hover:bg-white/5">Full screen</button>
           {xSwitch}
@@ -460,7 +470,13 @@ function DomainTool({ domains }: { domains: DomainIntel[] }) {
           <Section title="DNS (TXT)">
             <TxtRow name={d.domain} value={d.spf} />
             <TxtRow name={`_dmarc.${d.domain}`} value={d.dmarc} />
-            {d.dkim?.map(k => <TxtRow key={k.selector} name={`${k.selector}._domainkey.${d.domain}`} value={k.record} />)}
+            {d.dkim?.map(k => k.cname ? (
+              <div key={k.selector} className="py-1 font-mono text-[11px] leading-relaxed">
+                <div className="break-all text-slate-400">{k.selector}._domainkey.{d.domain} CNAME</div>
+                <div className="break-all text-slate-100">{k.cname}</div>
+                <TxtRow name={k.cname} value={k.record} />
+              </div>
+            ) : <TxtRow key={k.selector} name={`${k.selector}._domainkey.${d.domain}`} value={k.record} />)}
           </Section>
           {d.cert && (
             <Section title="TLS certificate">
@@ -499,9 +515,9 @@ function ProxyTool({ rows, tz }: { rows: NonNullable<PhishCase["tools"]["proxyLo
       <ul className="space-y-2 sm:hidden xl:block">
         {rows.map((r, i) => (
           <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
-            <div className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}</span></div>
+            <div className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}</span></div>
             <div className="mt-0.5"><span className="text-slate-400">{r.method}</span> <span>{r.status}</span> <span className="text-slate-400">{r.bytes !== undefined ? `${r.bytes} B` : ""}</span></div>
-            <div className="mt-0.5 break-all">{r.url}</div>
+            <div className="mt-0.5 break-all"><RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>{r.url}</RowSpot></div>
             {r.category && <div className="mt-0.5 font-sans text-slate-400">{r.category}</div>}
             <div className="mt-0.5">{ua(r.userAgent, i)}</div>
           </li>
@@ -516,8 +532,8 @@ function ProxyTool({ rows, tz }: { rows: NonNullable<PhishCase["tools"]["proxyLo
           </tr></thead>
           <tbody>{rows.map((r, i) => (
             <tr key={i} className="border-t border-border/50 align-top text-slate-200">
-              <td className="whitespace-nowrap py-1 pr-2">{r.time}</td><td className="pr-2">{r.user}</td><td className="pr-2">{r.method}</td><td className="pr-2">{r.status}</td>
-              <td className="pr-2 text-right tabular-nums">{r.bytes ?? ""}</td><td className="min-w-[240px] break-all pr-2">{r.url}</td>
+              <td className="whitespace-nowrap py-1 pr-2">{r.time}</td><td className="pr-2">{r.user}{r.host ? <span className="block text-slate-500">{r.host}</span> : null}</td><td className="pr-2">{r.method}</td><td className="pr-2">{r.status}</td>
+              <td className="pr-2 text-right tabular-nums">{r.bytes ?? ""}</td><td className="min-w-[240px] break-all pr-2"><RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>{r.url}</RowSpot></td>
               <td className="pr-2 font-sans text-slate-400">{r.category ?? ""}</td><td>{ua(r.userAgent, i)}</td>
             </tr>))}</tbody>
         </table>
@@ -563,7 +579,7 @@ function QrTool({ payloads, open, setOpen }: { payloads: string[]; open: Record<
 /** A dig-style TXT/MX/A query box: SPF, _dmarc and <selector>._domainkey records are proven here. */
 function DnsTool({ domains }: { domains: DomainIntel[] }) {
   const [name, setName] = useState("");
-  const [type, setType] = useState<"TXT" | "MX" | "A">("TXT");
+  const [type, setType] = useState<"TXT" | "MX" | "A" | "CNAME">("TXT");
   const [out, setOut] = useState<{ q: string; lines: string[] }[]>([]);
   const run = () => {
     const q = name.trim().toLowerCase().replace(/\.$/, "");
@@ -573,9 +589,19 @@ function DnsTool({ domains }: { domains: DomainIntel[] }) {
     const dk = /^([^.]+)\._domainkey\.(.+)$/.exec(q);
     const find = (d: string) => domains.find(x => x.domain.toLowerCase() === d);
     if (type === "TXT" && dm) { const d = find(dm[1]); if (d?.dmarc) lines.push(`"${d.dmarc}"`); }
-    else if (type === "TXT" && dk) { const d = find(dk[2]); const rec = d?.dkim?.find(k => k.selector.toLowerCase() === dk[1]); if (rec) lines.push(`"${rec.record}"`); }
+    else if ((type === "TXT" || type === "CNAME") && dk) {
+      const d = find(dk[2]); const rec = d?.dkim?.find(k => k.selector.toLowerCase() === dk[1]);
+      // A CNAME'd selector (Microsoft 365): dig shows the alias, then the TXT at its target.
+      if (rec?.cname) { lines.push(`${q}. CNAME ${rec.cname}.`); if (type === "TXT") lines.push(`${rec.cname}. TXT "${rec.record}"`); }
+      else if (rec && type === "TXT") lines.push(`"${rec.record}"`);
+    }
+    else if (type === "TXT" || type === "CNAME") {
+      // The provider side of a CNAME'd selector can be queried directly too.
+      const hit = domains.flatMap(d => d.dkim ?? []).find(k => k.cname?.toLowerCase() === q);
+      if (hit && type === "TXT") lines.push(`"${hit.record}"`);
+      else if (type === "TXT") { const d = find(q); if (d?.spf) lines.push(`"${d.spf}"`); }
+    }
     else { const d = find(q);
-      if (d && type === "TXT" && d.spf) lines.push(`"${d.spf}"`);
       if (d && type === "MX") d.mx?.forEach(m => lines.push(m));
       if (d && type === "A") d.a?.forEach(a => lines.push(a)); }
     setOut(o => [{ q: `${type} ${q}`, lines }, ...o].slice(0, 12));
@@ -584,8 +610,8 @@ function DnsTool({ domains }: { domains: DomainIntel[] }) {
     <>
       <form className="flex gap-2" onSubmit={e => { e.preventDefault(); run(); }}>
         <label className="sr-only" htmlFor="dns-type">Record type</label>
-        <select id="dns-type" value={type} onChange={e => setType(e.target.value as "TXT" | "MX" | "A")} className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-[12px] text-slate-100">
-          <option>TXT</option><option>MX</option><option>A</option>
+        <select id="dns-type" value={type} onChange={e => setType(e.target.value as "TXT" | "MX" | "A" | "CNAME")} className="rounded-md border border-border bg-bg px-2 py-1.5 font-mono text-[12px] text-slate-100">
+          <option>TXT</option><option>MX</option><option>A</option><option>CNAME</option>
         </select>
         <label className="sr-only" htmlFor="dns-name">Name</label>
         <input id="dns-name" value={name} onChange={e => setName(e.target.value)} placeholder="example.com, _dmarc.example.com, s1._domainkey.example.com"
@@ -601,6 +627,114 @@ function DnsTool({ domains }: { domains: DomainIntel[] }) {
           </div>
         ))}
       </div>
+    </>
+  );
+}
+
+/** An evidence row that can be flagged like any part of the artifact (W2-2). Rows without a spot are plain text. */
+function RowSpot({ spot, label, children }: { spot?: string; label: string; children: React.ReactNode }) {
+  if (!spot) return <>{children}</>;
+  return <Spot id={spot} label={label} inline>{children}</Spot>;
+}
+
+/** Raw rows in a fixed set of columns: cards in the side column and on phones, a table between. */
+function RowsTool<T extends { spot?: string }>({ title, rows, cols, label }: {
+  title: string; rows: T[]; cols: { k: string; get: (r: T) => string | undefined; wide?: boolean }[]; label: (r: T) => string;
+}) {
+  return (
+    <Section title={title}>
+      <ul className="space-y-2 sm:hidden xl:block">
+        {rows.map((r, i) => (
+          <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
+            <RowSpot spot={r.spot} label={label(r)}>
+              <span className="block space-y-0.5">
+                {cols.map(c => { const v = c.get(r); return v ? <span key={c.k} className="block break-all"><span className="font-sans text-slate-500">{c.k} </span>{v}</span> : null; })}
+              </span>
+            </RowSpot>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto sm:block xl:hidden">
+        <table className="w-full min-w-[720px] text-left font-mono text-[10.5px]">
+          <thead className="text-slate-500"><tr>{cols.map(c => <th key={c.k} className="py-1 pr-2 font-medium">{c.k}</th>)}</tr></thead>
+          <tbody>{rows.map((r, i) => (
+            <tr key={i} className="border-t border-border/50 align-top text-slate-200">
+              {cols.map((c, j) => (
+                <td key={c.k} className={cn("py-1 pr-2", c.wide ? "min-w-[200px] break-all" : "whitespace-nowrap")}>
+                  {j === 0 ? <RowSpot spot={r.spot} label={label(r)}>{c.get(r) ?? ""}</RowSpot> : c.get(r) ?? ""}
+                </td>
+              ))}
+            </tr>))}</tbody>
+        </table>
+      </div>
+    </Section>
+  );
+}
+
+type Tools = PhishCase["tools"];
+function SignInTool({ log }: { log: NonNullable<Tools["signInLog"]> }) {
+  return <RowsTool title={`${log.source} sign-in log (times in ${log.tz})`} rows={log.rows} label={r => `Sign-in ${r.time} ${r.user} ${r.eventType}`}
+    cols={[
+      { k: "time", get: r => r.time }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "event", get: r => r.eventType },
+      { k: "outcome", get: r => r.outcome }, { k: "client IP", get: r => r.clientIp }, { k: "ASN", get: r => r.asn }, { k: "location", get: r => r.location },
+      { k: "session", get: r => r.sessionId }, { k: "user agent", get: r => r.userAgent, wide: true },
+    ]} />;
+}
+function EndpointTool({ log }: { log: NonNullable<Tools["endpointEvents"]> }) {
+  return <RowsTool title={`${log.source} endpoint events (times in ${log.tz})`} rows={log.rows} label={r => `Endpoint ${r.time} ${r.host} ${r.action}`}
+    cols={[
+      { k: "time", get: r => r.time }, { k: "host", get: r => r.host }, { k: "user", get: r => r.user }, { k: "action", get: r => r.action },
+      { k: "process", get: r => r.process }, { k: "parent", get: r => r.parent }, { k: "command line", get: r => r.commandLine, wide: true },
+      { k: "path", get: r => r.path, wide: true }, { k: "SHA-256", get: r => r.sha256, wide: true }, { k: "remote", get: r => r.remote },
+    ]} />;
+}
+function MailboxTool({ search }: { search: NonNullable<Tools["mailboxSearch"]> }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const msg = search.messages?.find(m => m.id === open);
+  return (
+    <>
+      <Section title={`Mail search, delivery rows (times in ${search.tz})`}>
+        <ul className="space-y-2">
+          {search.rows.map((r, i) => (
+            <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
+              <RowSpot spot={r.spot} label={`Mail ${r.time} ${r.recipient} ${r.status}`}>
+                <span className="block space-y-0.5">
+                  <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.status}</span></span>
+                  <span className="block break-all"><span className="font-sans text-slate-500">to </span>{r.recipient}</span>
+                  <span className="block break-all"><span className="font-sans text-slate-500">from </span>{r.sender}</span>
+                  <span className="block break-words font-sans">{r.subject}</span>
+                  <span className="block break-all text-slate-500">{r.messageId}</span>
+                </span>
+              </RowSpot>
+              {r.open && search.messages?.some(m => m.id === r.open) && (
+                <button type="button" onClick={() => setOpen(o => (o === r.open ? null : r.open!))} aria-expanded={open === r.open}
+                  className="mt-1.5 rounded-md border border-border px-2 py-0.5 font-sans text-[11.5px] text-slate-200 hover:bg-white/5">
+                  {open === r.open ? "Close the message" : "Open the message"}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Section>
+      {msg && (
+        <Section title={`Message: ${msg.subject}`}>
+          <KV k="From" v={msg.from} /><KV k="To" v={msg.to} /><KV k="Date" v={msg.date} />
+          <pre className="mt-1 max-h-[260px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-border/60 bg-bg/60 p-2 font-mono text-[10.5px] leading-relaxed text-slate-300">{msg.rawHeaders}</pre>
+          <p className="mt-2 whitespace-pre-wrap text-[12px] leading-relaxed text-slate-200">{msg.body}</p>
+        </Section>
+      )}
+    </>
+  );
+}
+function RecordsTool({ records }: { records: NonNullable<Tools["businessRecords"]> }) {
+  return (
+    <>
+      {records.map((r, i) => (
+        <Section key={i} title={r.system}>
+          <RowSpot spot={r.spot} label={`${r.system}: ${r.title}`}><span className="block py-1 text-[12.5px] font-semibold text-slate-100">{r.title}</span></RowSpot>
+          {r.fields.map(f => <KV key={f.k} k={f.k} v={f.v} mono={false} />)}
+        </Section>
+      ))}
     </>
   );
 }

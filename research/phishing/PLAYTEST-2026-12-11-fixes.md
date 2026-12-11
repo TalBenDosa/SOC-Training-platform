@@ -12,7 +12,9 @@ Tal's summary and the reasoning are in `research/phishing/PLAYTEST-2026-12-11-he
 5. XP: **yes**, first attempt only, computed on the server. Built with W1-8 (`progress.ts` first) plus a server route; scheduled with Wave 2.
 
 **Wave 1 status (2026-12-11, soc-phishing-lead):** W1-1, W1-2, W1-3, W1-4 (dkimValid worded for option B), W1-5, W1-6 and W1-7 built on the branch. W1-8, W1-9 (except G1, built with W1-1) and W1-10 are open.
-After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `npx vitest run src/lib/phishing`, and a browser check.
+**Wave 1 closed and Wave 2 built (2026-12-11, soc-phishing-lead, local only):** W1-8, W1-9 (G2 to G11, plus G12 domain registry), W1-10 and every Wave 2 item (W2-1 to W2-7) are built as code and data model. Case content was not changed: what the 23 cases still owe is listed by the gate as PENDING (Wave 3 and Wave 4). `PHISH_GATE_STRICT=1` turns every PENDING into a FAIL and is the acceptance bar for Waves 3 and 4. XP needs migration `0156_phishing_progress_xp.sql` (written, tested in PGlite, NOT applied to any database). Wave 3 and Wave 4 briefs: `research/phishing/WAVE3-BRIEF.md`.
+
+After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `npx vitest run src/lib/phishing src/app/api/phishing`, `node scripts/test-phishing-xp-db.mjs`, and a browser check.
 
 ## Wave 1: grader, leak, UI (code only, no case content)
 

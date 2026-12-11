@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { gradePhish, spotMarks, type PhishSubmission } from "./grade";
 import { PHISH_CASES } from "./cases";
 import { caseSpots } from "./collect";
+import { clientCase } from "./clientCase";
 import { INDICATOR_TYPES, type IndicatorType, type PhishKey } from "./types";
 
 const key: PhishKey = {
@@ -131,13 +132,13 @@ describe("every shipped case", () => {
       keys.set(mod.key.id, mod.key);
     }
   });
-  const base = (k: PhishKey): PhishSubmission => ({ verdict: k.verdict, actions: k.actions.required, flags: [] });
+  const base = (k: PhishKey): PhishSubmission => ({ verdict: k.verdict, actions: k.actions.required.map(a => (typeof a === "string" ? a : { action: a.action, targets: a.targets })), flags: [] });
 
   it("a spray of every spot with one label scores below flagging nothing (every label of the channel)", () => {
     for (const c of PHISH_CASES) {
       const k = keys.get(c.id)!;
       const guess = gradePhish(k, base(k)).score;
-      const spots = [...caseSpots(c).spots.keys()];
+      const spots = [...caseSpots(clientCase(c)).spots.keys()];
       for (const t of Object.keys(INDICATOR_TYPES) as IndicatorType[]) {
         if (!(INDICATOR_TYPES[t].channels as readonly string[]).includes(c.channel)) continue;
         const spray = gradePhish(k, { ...base(k), flags: spots.map(spot => ({ spot, type: t })) });

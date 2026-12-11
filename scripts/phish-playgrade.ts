@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { gradePhish, type AuthAnswer } from "../src/lib/phishing/grade";
+import { gradePhish, type AuthAnswer, type ScopeAnswer } from "../src/lib/phishing/grade";
 import type { PhishKey } from "../src/lib/phishing/types";
 
 // keys/index.ts imports "server-only"; load the key files directly, as the gate does.
@@ -43,16 +43,20 @@ for (const tester of readdirSync(dir)) {
   const td = join(dir, tester);
   if (!statSync(td).isDirectory()) continue;
   for (const f of readdirSync(td).filter(f => f.endsWith(".json"))) {
-    let sub: { case: string; verdict: never; flags?: { spot: string; type: never }[]; clears?: { spot: string; reason: never }[]; actions?: never[]; auth?: OldAuth };
+    // Current form (W1-10): flags with up to three labels per spot, clears with reasons, actions as
+    // ids or { action, targets }, scope, auth with dmarcResult. Older packs (dmarcPass) are upgraded.
+    let sub: { case: string; verdict: never; flags?: { spot: string; type: never }[]; clears?: { spot: string; reason: never }[]; actions?: (never | { action: never; targets?: string[] })[]; scope?: ScopeAnswer; auth?: OldAuth };
     try { sub = JSON.parse(readFileSync(join(td, f), "utf8")); } catch { console.log(`BAD JSON ${tester}/${f}`); continue; }
     const key = keys.get(sub.case);
     if (!key) { console.log(`NO KEY ${tester}/${f} (${sub.case})`); continue; }
-    const r = gradePhish(key, { verdict: sub.verdict, flags: (sub.flags ?? []).map(x => ({ spot: x.spot, type: x.type })), clears: sub.clears ?? [], actions: sub.actions ?? [], auth: upgradeAuth(sub.auth) });
+    const r = gradePhish(key, { verdict: sub.verdict, flags: (sub.flags ?? []).map(x => ({ spot: x.spot, type: x.type })), clears: (sub.clears ?? []).map(x => ({ spot: x.spot, reason: x.reason })),
+      actions: sub.actions ?? [], scope: sub.scope, auth: upgradeAuth(sub.auth) });
     rows.push({ tester, case: sub.case, score: r.score, verdictOk: r.verdictCorrect, guessed: r.guessed, truth: r.truth, given: sub.verdict,
       found: r.indicators.filter(i => i.weight === "required" && i.found).length, required: r.indicators.filter(i => i.weight === "required").length,
       decoys: r.flags.filter(x => x.outcome === "decoy").length, benign: r.flags.filter(x => x.outcome === "benign").length,
       ind: `${r.parts.indicators}/${r.max.indicators}`, verdictPts: `${r.parts.verdict}/${r.max.verdict}`,
-      auth: r.parts.auth !== undefined ? `${r.parts.auth}/${r.max.auth}` : "", actions: `${r.parts.actions}/${r.max.actions}`,
+      auth: r.parts.auth !== undefined ? `${r.parts.auth}/${r.max.auth}` : "", scope: r.parts.scope !== undefined ? `${r.parts.scope}/${r.max.scope}` : "",
+      clears: r.clearMarks.filter(m => m.outcome === "right").length, actions: `${r.parts.actions}/${r.max.actions}`,
       missed: r.indicators.filter(i => i.weight === "required" && !i.found).map(i => i.type).join(",") });
   }
 }

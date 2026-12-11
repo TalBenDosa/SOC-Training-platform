@@ -2,8 +2,12 @@
  * Grading for a phishing investigation. Pure and isomorphic (the grade API calls it with the
  * server-only key; tests call it directly). The client never holds the key before it submits.
  *
- * Score out of 100. Email cases with an authentication worksheet: verdict 30, indicators 30,
- * worksheet 20, actions 20. Other cases: verdict 35, indicators 45, actions 20.
+ * Score out of 100 (W2-5 rebalance, Tal 2026-12-11):
+ *   email with worksheet:            verdict 30, indicators 30, worksheet 20, actions 20;
+ *   email with worksheet and scope:  verdict 20, indicators 30, worksheet 15, scope 15, actions 20;
+ *   SMS and web:                     verdict 35, indicators 45, actions 20;
+ *   SMS and web with scope:          verdict 25, indicators 40, scope 15, actions 20.
+ * The scope step exists when the key has `scope` (advanced and expert only, the gate checks).
  *
  *  - Verdict: right disposition. "spam" for a legitimate message (or the reverse) earns a quarter,
  *    a miss on malicious earns 0 (the costly error in a SOC). EVIDENCE RULE (Tal, 2026-12-08 and
@@ -11,6 +15,7 @@
  *      malicious: at least one required indicator found with the right label, and the flags
  *        together earn more than they cost (a spray of flags cites nothing);
  *      legitimate or spam: at least one key "clear" marked as "Checked: benign" with the right reason;
+ *      spam also: a bulk_marketing indicator found with the right label (W2-3);
  *      any verdict: the worksheet at least 60% right, but only when key.authDecisive is true.
  *  - Worksheet: one share per field (sending IP, envelope domain, From domain, DKIM d=, SPF
  *    authorises the IP, DKIM verifies, SPF aligned, DKIM aligned, DMARC policy, DMARC result).
@@ -27,10 +32,13 @@
  *      The indicator part can drop below zero (to minus a third of its max), so flagging everything
  *      scores below flagging nothing.
  *    A case with no required indicators starts at the max and only loses for wrong flags.
- *  - Actions 20: share of required actions chosen, minus 5 per wrong action. A case with no
- *    required actions starts at 20.
+ *  - Scope 15 (W2-5): the recipients, accounts and hosts selected against the key; each right
+ *    pick earns its share, each wrong pick costs half a share. Nothing expected and nothing picked is full marks.
+ *  - Actions 20: share of required actions chosen, minus 5 per wrong action. A required action
+ *    with targets (W2-4, advanced and expert) earns its share times the part of its targets named;
+ *    each wrong target named costs 5. A case with no required actions starts at 20.
  */
-import { CLEAR_REASONS, INDICATOR_TYPES, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
+import { CLEAR_REASONS, INDICATOR_TYPES, type ActionSpec, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
 
 export type AuthAnswer = Partial<Omit<AuthKey, "explain">>;
 export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
@@ -50,7 +58,7 @@ export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; 
   { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
     help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208)." },
   { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
-    help: "RFC 6376: the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where our own gateway's Authentication-Results stamp is shown (our authserv-id, above our MX hop), it records the result as dkim=pass; otherwise prove the key with DNS query." },
+    help: "RFC 6376: the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where our own gateway's Authentication-Results stamp is shown (our authserv-id, above our MX hop), it records the result as dkim=pass; otherwise prove the key with DNS query. A stamp below our MX hop or with another authserv-id was written by someone else and proves nothing (RFC 8601)." },
   { key: "spfAligned", label: "Envelope domain aligns with the From domain", kind: "bool",
     help: "Same organisational domain as the From domain (relaxed, the default); exact match if aspf=s. Only a passing result counts for DMARC." },
   { key: "dkimAligned", label: "DKIM d= aligns with the From domain", kind: "bool",
@@ -63,14 +71,26 @@ export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; 
 
 export const MAX_LABELS_PER_SPOT = 3;
 
+export interface ActionChoice { action: ResponseAction; targets?: string[] }
+export interface ScopeAnswer { recipients?: string[]; accounts?: string[]; hosts?: string[] }
+export type ScopeKind = keyof ScopeAnswer;
+export const SCOPE_KINDS: { key: ScopeKind; label: string; help: string }[] = [
+  { key: "recipients", label: "Who received it", help: "Mailboxes the message was delivered to (not the ones the gateway held back)." },
+  { key: "accounts", label: "Accounts affected", help: "Accounts that gave something away, replied, or signed in for someone else." },
+  { key: "hosts", label: "Hosts affected", help: "Devices that saved or ran what the message delivered." },
+];
+
 export interface PhishSubmission {
   verdict: Verdict;
   /** One entry per label; a spot may appear up to three times with different labels. */
   flags: { spot: string; type: IndicatorType }[];
   /** "Checked: benign" marks: the learner checked this spot and it proves the message is fine. */
   clears?: { spot: string; reason: ClearReason }[];
-  actions: ResponseAction[];
+  /** Plain ids, or an action with the targets it is aimed at (advanced and expert). */
+  actions: (ResponseAction | ActionChoice)[];
   auth?: AuthAnswer;
+  /** Scope step (advanced and expert). */
+  scope?: ScopeAnswer;
 }
 
 const normDomain = (v: string) => v.trim().toLowerCase().replace(/^.*@/, "").replace(/^<|>$/g, "").replace(/\.$/, "");
@@ -98,8 +118,8 @@ export type ClearOutcome =
 
 export interface PhishGradeResult {
   score: number;
-  parts: { verdict: number; indicators: number; actions: number; auth?: number };
-  max: { verdict: number; indicators: number; actions: number; auth?: number };
+  parts: { verdict: number; indicators: number; actions: number; auth?: number; scope?: number };
+  max: { verdict: number; indicators: number; actions: number; auth?: number; scope?: number };
   verdictCorrect: boolean;
   /** Right verdict without a cited identifier (graded as a guess). */
   guessed: boolean;
@@ -119,10 +139,25 @@ export interface PhishGradeResult {
   clears: { spots: string[]; reason: ClearReason; explain: string; found: boolean; foundOn: string | null }[];
   /** Per learner "Checked: benign" mark. */
   clearMarks: { spot: string; reason: ClearReason; outcome: ClearOutcome; note?: string }[];
-  actions: { action: ResponseAction; chosen: boolean; expected: "required" | "wrong" | "neutral" }[];
+  actions: {
+    action: ResponseAction; chosen: boolean; expected: "required" | "wrong" | "neutral";
+    /** Actions with targets: each target named or expected, and how it was judged. */
+    targets?: { value: string; chosen: boolean; expected: "required" | "wrong" | "neutral" }[];
+  }[];
+  /** Scope step: every expected or selected entry, and how it was judged. */
+  scope?: { kind: ScopeKind; value: string; chosen: boolean; expected: boolean }[];
   /** Learning topics (from the key; never shipped before grading). */
   skills: string[];
+  /** Our gateway's verification stamp, shown in the debrief at every level (set by the grade route). */
+  gatewayStamp?: string;
+  /** XP credited for this case (set by the grade route; first attempt only, signed-in learners). */
+  xp?: { earned: number; firstAttempt: boolean; total: number | null } | null;
 }
+
+/** Scope and target values compare without case and surrounding space; URLs also without a trailing slash. */
+export const normTarget = (v: string) => v.trim().toLowerCase().replace(/^<|>$/g, "").replace(/\/$/, "");
+const toChoice = (a: ResponseAction | ActionChoice): ActionChoice => (typeof a === "string" ? { action: a } : a);
+const toSpec = (s: ActionSpec) => (typeof s === "string" ? { action: s, targets: undefined, wrongTargets: undefined } : { action: s.action, targets: s.targets, wrongTargets: s.wrongTargets });
 
 const round = (n: number) => Math.round(n * 10) / 10;
 const PENALTY = { benign: 3, decoy: 5, clearedIndicator: 5 } as const;
@@ -130,7 +165,10 @@ const PRECISION_FLOOR = 0.75;
 
 export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResult {
   const hasAuth = !!key.auth;
-  const MAX = hasAuth ? { verdict: 30, indicators: 30, auth: 20, actions: 20 } : { verdict: 35, indicators: 45, actions: 20 };
+  const hasScope = !!key.scope;
+  const MAX: PhishGradeResult["max"] = hasAuth
+    ? (hasScope ? { verdict: 20, indicators: 30, auth: 15, scope: 15, actions: 20 } : { verdict: 30, indicators: 30, auth: 20, actions: 20 })
+    : (hasScope ? { verdict: 25, indicators: 40, scope: 15, actions: 20 } : { verdict: 35, indicators: 45, actions: 20 });
 
   // ── Indicators: one flag claims one indicator ──
   const indSpots = new Set(key.indicators.flatMap(k => k.spots));
@@ -236,30 +274,80 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     authShare = authRows.filter(r => r.ok).length / authRows.length;
   }
 
+  // ── Scope (W2-5) ──
+  let scopeRows: PhishGradeResult["scope"];
+  let scopeShare = 0;
+  if (key.scope) {
+    scopeRows = [];
+    let tp = 0, fp = 0, expectedN = 0;
+    for (const { key: kind } of SCOPE_KINDS) {
+      const want = new Map(key.scope[kind].map(v => [normTarget(v), v]));
+      const got = new Map((sub.scope?.[kind] ?? []).map(v => [normTarget(v), v]));
+      expectedN += want.size;
+      for (const [n, v] of want) { const chosen = got.has(n); if (chosen) tp++; scopeRows.push({ kind, value: v, chosen, expected: true }); }
+      for (const [n, v] of got) if (!want.has(n)) { fp++; scopeRows.push({ kind, value: v, chosen: true, expected: false }); }
+    }
+    scopeShare = expectedN === 0 ? (fp === 0 ? 1 : Math.max(0, 1 - 0.5 * fp)) : Math.max(0, (tp - 0.5 * fp) / expectedN);
+  }
+
   // ── Verdict, with the evidence rule ──
   const verdictCorrect = sub.verdict === key.verdict;
   const citedIndicator = required.some(({ i }) => found.get(i)?.full === true) && indPts > 0;
-  const citedClear = clearFound.size > 0;
+  // W2-3: bulk marketing signals found with the right label prove a spam verdict.
+  const citedBulk = key.verdict === "spam" && key.indicators.some((k, i) => k.type === "bulk_marketing" && found.get(i)?.full === true) && indPts > 0;
+  const citedClear = clearFound.size > 0 || citedBulk;
   const citedAuth = !!key.authDecisive && hasAuth && authShare >= 0.6;
   const cited = citedAuth || (key.verdict === "malicious" ? citedIndicator : citedClear);
   let verdictPts = 0;
   if (verdictCorrect) verdictPts = cited ? MAX.verdict : MAX.verdict / 2;
   else if (key.verdict !== "malicious" && sub.verdict !== "malicious") verdictPts = MAX.verdict / 4;
 
-  // ── Actions ──
-  const chosen = new Set(sub.actions);
-  const req = key.actions.required, wrong = new Set(key.actions.wrong);
-  let actPts = req.length ? (20 * req.filter(a => chosen.has(a)).length) / req.length : 20;
-  actPts = Math.max(0, actPts - 5 * sub.actions.filter(a => wrong.has(a)).length);
-  const allActs = new Set<ResponseAction>([...req, ...key.actions.wrong, ...sub.actions]);
-  const actions = [...allActs].map(a => ({
-    action: a, chosen: chosen.has(a),
-    expected: (req.includes(a) ? "required" : wrong.has(a) ? "wrong" : "neutral") as "required" | "wrong" | "neutral",
+  // ── Actions (W2-4: with targets at advanced and expert) ──
+  const choices = new Map<ResponseAction, Set<string>>();
+  const shownTarget = new Map<string, string>();
+  for (const a of sub.actions.map(toChoice)) {
+    const t = choices.get(a.action) ?? new Set<string>();
+    for (const v of a.targets ?? []) { t.add(normTarget(v)); if (!shownTarget.has(normTarget(v))) shownTarget.set(normTarget(v), v); }
+    choices.set(a.action, t);
+  }
+  const req = key.actions.required.map(toSpec), wrong = new Set(key.actions.wrong);
+  const share = req.length ? 20 / req.length : 0;
+  let actPts = req.length ? 0 : 20;
+  let wrongTargets = 0;
+  const targetRows = new Map<ResponseAction, NonNullable<PhishGradeResult["actions"][number]["targets"]>>();
+  for (const r of req) {
+    const got = choices.get(r.action);
+    const want = (r.targets ?? []).map(normTarget), bad = (r.wrongTargets ?? []).map(normTarget);
+    if (got) actPts += want.length ? share * want.filter(t => got.has(t)).length / want.length : share;
+    if (want.length || bad.length || got?.size) {
+      const rows: NonNullable<PhishGradeResult["actions"][number]["targets"]> = [];
+      const all = new Set([...want, ...bad, ...(got ?? [])]);
+      for (const t of all) {
+        const chosenT = !!got?.has(t);
+        const exp = want.includes(t) ? "required" : bad.includes(t) ? "wrong" : "neutral";
+        if (chosenT && exp === "wrong") wrongTargets++;
+        const display = (r.targets ?? []).find(v => normTarget(v) === t) ?? (r.wrongTargets ?? []).find(v => normTarget(v) === t) ?? shownTarget.get(t) ?? t;
+        rows.push({ value: display, chosen: chosenT, expected: exp });
+      }
+      targetRows.set(r.action, rows);
+    }
+  }
+  actPts = Math.max(0, actPts - 5 * [...choices.keys()].filter(a => wrong.has(a)).length - 5 * wrongTargets);
+  const reqIds = req.map(r => r.action);
+  const allActs = new Set<ResponseAction>([...reqIds, ...key.actions.wrong, ...choices.keys()]);
+  const actions: PhishGradeResult["actions"] = [...allActs].map(a => ({
+    action: a, chosen: choices.has(a),
+    expected: (reqIds.includes(a) ? "required" : wrong.has(a) ? "wrong" : "neutral") as "required" | "wrong" | "neutral",
+    ...(targetRows.has(a) ? { targets: targetRows.get(a) } : {}),
   }));
 
-  const parts = { verdict: round(verdictPts), indicators: round(indPts), actions: round(actPts), ...(hasAuth ? { auth: round(authShare * 20) } : {}) };
+  const parts: PhishGradeResult["parts"] = {
+    verdict: round(verdictPts), indicators: round(indPts), actions: round(actPts),
+    ...(hasAuth ? { auth: round(authShare * MAX.auth!) } : {}),
+    ...(hasScope ? { scope: round(scopeShare * MAX.scope!) } : {}),
+  };
   return {
-    score: Math.max(0, Math.round(parts.verdict + parts.indicators + parts.actions + (parts.auth ?? 0))),
+    score: Math.max(0, Math.round(parts.verdict + parts.indicators + parts.actions + (parts.auth ?? 0) + (parts.scope ?? 0))),
     parts,
     max: MAX,
     verdictCorrect,
@@ -278,6 +366,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     clears: keyClears.map((c, i) => ({ spots: c.spots, reason: c.reason, explain: c.explain, found: clearFound.has(i), foundOn: clearFound.get(i) ?? null })),
     clearMarks,
     actions,
+    ...(scopeRows ? { scope: scopeRows } : {}),
     skills: key.skills,
   };
 }

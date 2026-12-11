@@ -1,14 +1,27 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPhishKey } from "@/lib/phishing/keys";
-import { gradePhish, MAX_LABELS_PER_SPOT } from "@/lib/phishing/grade";
-import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS } from "@/lib/phishing/types";
+import { getPhishCase } from "@/lib/phishing/cases";
+import { gradePhish, MAX_LABELS_PER_SPOT, type PhishGradeResult } from "@/lib/phishing/grade";
+import { phishXp } from "@/lib/phishing/xp";
+import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type Level } from "@/lib/phishing/types";
+import { getAuthedUser } from "@/lib/auth/apiGuard";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isMissingSchema } from "@/lib/progress/record";
+
+export const runtime = "nodejs";
 
 // The answer key lives only here (server). The browser sends its findings and gets the
 // grade and the debrief back; it never holds the key before it submits. Auth and rate
-// limiting come from the middleware (default-deny for /api/*). No AI, no database write:
-// progress is kept on the learner's device.
+// limiting come from the middleware (default-deny for /api/*). No AI.
+//
+// XP (W2-6, Tal 2026-12-11): credited once per learner and case, from the FIRST graded attempt,
+// through record_phishing_attempt() (migration 0156, service role only). Later attempts are
+// graded and counted but never change the XP. Guests, and databases without 0156, get the
+// grade with xp: null.
 const Spot = z.string().min(1).max(40);
+const Target = z.string().trim().min(1).max(300);
+const ActionId = z.enum(Object.keys(RESPONSE_ACTIONS) as [keyof typeof RESPONSE_ACTIONS, ...(keyof typeof RESPONSE_ACTIONS)[]]);
 const Body = z.object({
   verdict: z.enum(["malicious", "spam", "legitimate"]),
   // One entry per label; a spot may carry up to three different labels.
@@ -36,17 +49,47 @@ const Body = z.object({
     dmarcPolicy: z.enum(["none", "quarantine", "reject", "no record"]),
     dmarcResult: z.enum(["pass", "fail", "none"]),
   }).partial().optional(),
-  actions: z.array(z.enum(Object.keys(RESPONSE_ACTIONS) as [keyof typeof RESPONSE_ACTIONS, ...(keyof typeof RESPONSE_ACTIONS)[]])).max(20),
+  // Plain ids, or { action, targets } at advanced and expert (W2-4).
+  actions: z.array(z.union([ActionId, z.object({ action: ActionId, targets: z.array(Target).max(12).optional() })])).max(24),
+  scope: z.object({
+    recipients: z.array(Target).max(60), accounts: z.array(Target).max(60), hosts: z.array(Target).max(60),
+  }).partial().optional(),
 });
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const key = getPhishKey(id);
-  if (!key) return NextResponse.json({ error: "Not found." }, { status: 404 });
+  const c = getPhishCase(id);
+  if (!key || !c) return NextResponse.json({ error: "Not found." }, { status: 404 });
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "Invalid JSON." }, { status: 400 }); }
   const parsed = Body.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid submission." }, { status: 400 });
-  const actions = [...new Set(parsed.data.actions)];
-  return NextResponse.json(gradePhish(key, { ...parsed.data, actions }));
+  // One entry per action: the first one wins, later repeats are dropped.
+  const seen = new Set<string>();
+  const actions = parsed.data.actions.filter(a => { const n = typeof a === "string" ? a : a.action; if (seen.has(n)) return false; seen.add(n); return true; });
+  const r: PhishGradeResult = gradePhish(key, { ...parsed.data, actions });
+  // W2-1: the debrief shows our gateway's stamp at every level, after grading.
+  if (c.artifact.kind === "email" && c.artifact.gateway?.stamp) r.gatewayStamp = c.artifact.gateway.stamp;
+  r.xp = await creditXp(id, c.level, r.score);
+  return NextResponse.json(r);
+}
+
+/** First attempt only: the database keeps the first score and its XP; later calls only count. */
+async function creditXp(caseId: string, level: Level, score: number): Promise<PhishGradeResult["xp"]> {
+  const user = await getAuthedUser();
+  if (!user) return null;
+  const admin = getSupabaseAdminClient();
+  if (!admin) return null;
+  const { data, error } = await admin.rpc("record_phishing_attempt", {
+    p_user: user.id, p_case: caseId, p_org: user.orgId ?? null, p_score: Math.round(score), p_xp: phishXp(level, score),
+  });
+  if (error) {
+    // Before 0156 is applied the function does not exist: the grade still stands, without XP.
+    if (!isMissingSchema(error) && !/record_phishing_attempt/.test(error.message ?? "")) console.error("[phishing grade] record_phishing_attempt failed:", error.message);
+    return null;
+  }
+  const row = (Array.isArray(data) ? data[0] : data) as { first_attempt: boolean; xp_earned: number; total_xp: number | null } | undefined;
+  if (!row) return null;
+  return { earned: row.first_attempt ? row.xp_earned : 0, firstAttempt: row.first_attempt, total: typeof row.total_xp === "number" ? row.total_xp : null };
 }

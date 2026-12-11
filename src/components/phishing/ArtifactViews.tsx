@@ -50,7 +50,13 @@ function initials(name: string): string {
 
 export function EmailView({ a, company }: { a: EmailArtifact; company: string }) {
   const [href, setHref] = useState<string | null>(null);
+  // Tal 7 (2026-12-11): like a real mail client, the reading pane does not show Reply-To. It
+  // shows when the learner presses Reply: the draft is addressed to where an answer would go.
+  const [replying, setReplying] = useState(false);
+  const replyAddr = a.replyTo ?? a.fromAddress;
+  // After grading, a marked Reply-To spot is shown without pressing Reply.
   const ctx = useContext(SpotContext);
+  const draftOpen = replying || (!!a.replyToSpot && !!ctx.marks?.[a.replyToSpot]);
   return (
     <SpotContext.Provider value={{ ...ctx, hover: setHref }}>
       <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)]">
@@ -60,8 +66,12 @@ export function EmailView({ a, company }: { a: EmailArtifact; company: string })
             <span className="h-2.5 w-2.5 rounded-full bg-[#d4d7dd]" /><span className="h-2.5 w-2.5 rounded-full bg-[#d4d7dd]" /><span className="h-2.5 w-2.5 rounded-full bg-[#d4d7dd]" />
             <span className="ml-3 text-[12px] font-medium text-[#4b5563]">Mail · {company} · {a.folder}</span>
           </div>
-          <div className="flex items-center gap-3 text-[#6b7280]" aria-hidden>
-            <Reply className="h-4 w-4" /><Forward className="h-4 w-4" /><Archive className="h-4 w-4" /><Trash2 className="h-4 w-4" /><MoreHorizontal className="h-4 w-4" />
+          <div className="flex items-center gap-3 text-[#6b7280]">
+            <button type="button" onClick={() => setReplying(r => !r)} aria-expanded={draftOpen} aria-controls="reply-draft"
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-[#374151] hover:bg-[#e9ecf1]">
+              <Reply className="h-4 w-4" aria-hidden />Reply
+            </button>
+            <span className="flex items-center gap-3" aria-hidden><Forward className="h-4 w-4" /><Archive className="h-4 w-4" /><Trash2 className="h-4 w-4" /><MoreHorizontal className="h-4 w-4" /></span>
           </div>
         </div>
 
@@ -85,15 +95,23 @@ export function EmailView({ a, company }: { a: EmailArtifact; company: string })
                 </Spot>
                 <Spot id={a.dateSpot} label={`Date: ${a.date}`} inline className="px-0.5"><span className="text-[12px] text-[#6b7280]">{a.date}</span></Spot>
               </div>
-              {a.replyTo && (
-                <div><span className="text-[#6b7280]">Reply-To: </span>
-                  {a.replyToSpot ? <Spot id={a.replyToSpot} label={`Reply-To: ${a.replyTo}`} inline className="px-0.5">{a.replyTo}</Spot> : a.replyTo}
-                </div>
-              )}
               <div className="truncate"><span className="text-[#6b7280]">To: </span>{a.to}</div>
               {a.cc && <div className="truncate"><span className="text-[#6b7280]">Cc: </span>{a.cc}</div>}
             </div>
           </div>
+          {draftOpen && (
+            <div id="reply-draft" className="rounded-md border border-[#d9dde4] bg-[#f8f9fb] px-3 py-2.5 text-[13px] text-[#374151]">
+              <div className="flex items-center justify-between gap-2 pb-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">Reply (draft, not sent)</span>
+                <button type="button" onClick={() => setReplying(false)} className="rounded px-1.5 text-[12px] text-[#6b7280] hover:bg-[#e9ecf1]">Discard</button>
+              </div>
+              <div><span className="text-[#6b7280]">To: </span>
+                {/* Always a spot, so the draft looks the same with or without a Reply-To header. */}
+                <Spot id={a.replyTo && a.replyToSpot ? a.replyToSpot : a.fromSpot} label={`Reply goes to: ${replyAddr}`} inline className="px-0.5">{replyAddr}</Spot>
+              </div>
+              <div className="truncate"><span className="text-[#6b7280]">Subject: </span>{/^re:/i.test(a.subject) ? a.subject : `RE: ${a.subject}`}</div>
+            </div>
+          )}
           {a.clientBanners?.map(b => (
             <Spot key={b.spot} id={b.spot} label={`Mail banner: ${b.text}`}>
               <div className="flex items-start gap-2 rounded-md border border-[#f1d08a] bg-[#fff9eb] px-3 py-2 text-[12.5px] text-[#7a4b00]">

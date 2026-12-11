@@ -30,11 +30,14 @@ export const INDICATOR_TYPES = {
   reply_to_mismatch: { family: "Sender", label: "Reply-To differs from the sender", channels: ["email"] as Channel[], help: "Answers go to an address other than the one that sent the message." },
   return_path_mismatch: { family: "Sender", label: "Return-Path / envelope sender differs from From", channels: ["email"] as Channel[], help: "The envelope sender (where bounces go, what SPF checks) is another domain than From." },
   sender_number: { family: "Sender", label: "Unexpected sender number or ID for this brand", channels: ["sms"] as Channel[], help: "The number or sender name is not the one this organisation texts from." },
+  impersonates_contact: { family: "Sender", label: "Claims to be a known colleague or contact from a new number or address", channels: ["email", "sms"] as Channel[], help: "Someone you know, writing from an address or number they have never used with you." },
+  sending_software: { family: "Sender", label: "Sent with software or a server the claimed sender does not use", channels: ["email"] as Channel[], help: "The mailer, client or relay in the headers is not what this sender's real mail comes from." },
   spoofed_sender_id: { family: "Sender", label: "Forged sender ID or caller ID (lands in the genuine thread)", channels: ["sms"] as Channel[], help: "The sender name or caller ID was set by someone else, so it can join a real thread." },
   // Authentication
   spf_fail: { family: "Authentication", label: "SPF fail or softfail", channels: ["email"] as Channel[], help: "The envelope domain's SPF record does not authorise the sending IP." },
   dkim_fail: { family: "Authentication", label: "DKIM fail, missing, or signed by an unaligned domain", channels: ["email"] as Channel[], help: "No signature that verifies for the From domain's organisation." },
   dmarc_fail: { family: "Authentication", label: "DMARC fail", channels: ["email"] as Channel[], help: "Neither SPF nor DKIM passes in alignment with the From domain, and a DMARC record exists." },
+  forged_auth_stamp: { family: "Authentication", label: "Authentication result stamped outside our gateway", channels: ["email"] as Channel[], help: "An Authentication-Results line that our own gateway did not add (another authserv-id, or below our MX hop)." },
   external_origin: { family: "Authentication", label: "Claims to be internal but came from outside", channels: ["email"] as Channel[], help: "The message says it is from inside the company, the transport says it came from the internet." },
   // Content
   urgency: { family: "Content", label: "Urgency or deadline pressure", channels: ["email", "sms", "web"] as Channel[], help: "A short deadline that leaves no time to check." },
@@ -56,6 +59,7 @@ export const INDICATOR_TYPES = {
   new_domain: { family: "Links", label: "Newly registered domain", channels: ["email", "sms", "web"] as Channel[], help: "The domain was registered days or weeks ago." },
   bad_reputation: { family: "Links", label: "Domain, URL or IP with bad reputation", channels: ["email", "sms", "web"] as Channel[], help: "Intel sources already list the domain, URL or IP." },
   open_redirect: { family: "Links", label: "Trusted site used as a redirect to another site", channels: ["email", "sms", "web"] as Channel[], help: "A known site's redirect sends the visitor on to another site." },
+  cloaking: { family: "Links", label: "Link shows scanners a different page than the victim", channels: ["email", "sms", "web"] as Channel[], help: "A sandbox or scanner gets a harmless page; the user's own browser gets another one." },
   subdomain_trick: { family: "Links", label: "Brand name placed in a subdomain or path of another domain", channels: ["email", "sms", "web"] as Channel[], help: "A known name sits left of the real domain or in the path." },
   // QR
   qr_code: { family: "QR", label: "QR code that moves the victim off the protected device", channels: ["email", "web"] as Channel[], help: "A code to scan with a phone, outside the company's link checks." },
@@ -73,26 +77,63 @@ export const INDICATOR_TYPES = {
   // Context
   unexpected_thread: { family: "Context", label: "Hijacked or unexpected reply in an old thread", channels: ["email", "sms"] as Channel[], help: "A reply that does not fit the conversation it joins." },
   odd_timing: { family: "Context", label: "Sent at an odd time or from an odd location", channels: ["email", "sms", "web"] as Channel[], help: "Time or place does not fit the claimed sender." },
-  mass_recipients: { family: "Context", label: "Many hidden recipients", channels: ["email", "sms"] as Channel[], help: "The same message went to many people at once." },
+  mass_recipients: { family: "Context", label: "Sent to many recipients at once", channels: ["email", "sms"] as Channel[], help: "The same message went to many people at once (hidden copies, a long To line, the message trace)." },
+  bulk_marketing: { family: "Context", label: "Bulk marketing signals (bulk score, Precedence: bulk, List-Unsubscribe)", channels: ["email"] as Channel[], help: "The headers mark a mass mailing: a bulk complaint level, Precedence: bulk, an unsubscribe header." },
 } as const;
 export type IndicatorType = keyof typeof INDICATOR_TYPES;
 
-/** Response actions the analyst may choose after the verdict. */
+/**
+ * What an action is aimed at (W2-4). At advanced and expert the learner names the target from
+ * the case's own data (every candidate of that kind is offered, never only the right one).
+ *  address: a sender address; domain: a whole domain or URL host; url: one exact URL;
+ *  ip: an IP address; account: a user account; host: an endpoint; number: a phone number or sender ID.
+ */
+export type TargetKind = "address" | "domain" | "url" | "ip" | "account" | "host" | "number";
+export const TARGET_KIND_LABEL: Record<TargetKind, string> = {
+  address: "Sender address", domain: "Whole domain or host", url: "Exact URL", ip: "IP address",
+  account: "Account", host: "Host", number: "Number or sender ID",
+};
+
+const ALL: Channel[] = ["email", "sms", "web"];
+/**
+ * Response actions the analyst may choose after the verdict (W2-4, Tal 2026-12-11). `channels`
+ * filters the list per case; `targets` are the kinds of target the action takes at advanced and expert.
+ */
 export const RESPONSE_ACTIONS = {
-  purge_mailboxes:   "Purge the message from all mailboxes",
-  block_sender:      "Block the sender address or domain at the mail gateway",
-  block_url:         "Block the URL / domain at the web proxy",
-  block_hash:        "Block the attachment hash on endpoints",
-  reset_credentials: "Reset the user's password and revoke sessions",
-  check_clicks:      "Search proxy and mail logs for who else clicked or replied",
-  isolate_host:      "Isolate the host that opened the attachment",
-  notify_user:       "Tell the reporting user the result",
-  report_brand:      "Report the abuse to the impersonated brand / hosting provider",
-  verify_out_of_band:"Verify the request with the sender by a known phone number",
-  release_message:   "Release the message to the user (no action needed)",
-  mark_spam:         "Move to junk and tune the spam filter",
-} as const;
+  purge_mailboxes:        { label: "Purge the message from all mailboxes", channels: ["email", "web"] as Channel[] },
+  block_sender:           { label: "Block the sender at the mail gateway", channels: ["email"] as Channel[], targets: ["address", "domain"] as TargetKind[] },
+  block_url:              { label: "Block at the web proxy", channels: ALL, targets: ["url", "domain"] as TargetKind[] },
+  block_ip:               { label: "Block the IP address at the firewall and proxy", channels: ALL, targets: ["ip"] as TargetKind[] },
+  block_hash:             { label: "Block the attachment hash on endpoints", channels: ["email"] as Channel[] },
+  reset_credentials:      { label: "Reset the password and revoke sessions", channels: ALL, targets: ["account"] as TargetKind[] },
+  revoke_downstream:      { label: "Revoke sessions and tokens in connected apps", channels: ALL, targets: ["account"] as TargetKind[] },
+  review_mfa_methods:     { label: "Review and remove sign-in methods the user did not add", channels: ALL, targets: ["account"] as TargetKind[] },
+  check_clicks:           { label: "Search proxy and mail logs for who else clicked or replied", channels: ALL },
+  isolate_host:           { label: "Isolate the affected host", channels: ALL, targets: ["host"] as TargetKind[] },
+  contact_actor_user:     { label: "Contact the user who replied or acted", channels: ALL, targets: ["account"] as TargetKind[] },
+  hold_payment:           { label: "Hold the payment and freeze the vendor change", channels: ["email"] as Channel[] },
+  notify_partner:         { label: "Tell the partner or supplier their mailbox is compromised", channels: ["email", "web"] as Channel[] },
+  call_bank_known_number: { label: "Call the bank on the number printed on the card", channels: ["sms", "email"] as Channel[] },
+  block_number_mdm:       { label: "Block the number on managed phones (MDM)", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
+  report_carrier:         { label: "Report the number to the mobile carrier's spam service", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
+  user_guidance:          { label: "Tell the user never to share codes and to enable the app PIN", channels: ["sms"] as Channel[] },
+  notify_user:            { label: "Tell the reporting user the result", channels: ALL },
+  report_brand:           { label: "Report the abuse to the impersonated brand or hosting provider", channels: ALL },
+  verify_out_of_band:     { label: "Verify the request with the sender by a known phone number", channels: ALL },
+  release_message:        { label: "Release the message to the user (no action needed)", channels: ["email"] as Channel[] },
+  mark_spam:              { label: "Move to junk and tune the spam filter", channels: ["email", "sms"] as Channel[] },
+} as const satisfies Record<string, { label: string; channels: Channel[]; targets?: TargetKind[] }>;
 export type ResponseAction = keyof typeof RESPONSE_ACTIONS;
+export const actionTargets = (a: ResponseAction): readonly TargetKind[] => (RESPONSE_ACTIONS[a] as { targets?: readonly TargetKind[] }).targets ?? [];
+export const actionOffered = (a: ResponseAction, ch: Channel): boolean => (RESPONSE_ACTIONS[a].channels as readonly Channel[]).includes(ch);
+
+/**
+ * A required action in the key. A plain id when any target (or none) will do. With `targets`
+ * (advanced and expert only): the targets it must name, credit is the share named; `wrongTargets`
+ * cost like a wrong action (the whole trusted host, the partner's whole domain).
+ */
+export type ActionSpec = ResponseAction | { action: ResponseAction; targets?: string[]; wrongTargets?: string[] };
+export const specAction = (s: ActionSpec): ResponseAction => (typeof s === "string" ? s : s.action);
 
 // ─── Text with clickable spots ─────────────────────────────────────────────────
 
@@ -199,6 +240,23 @@ export interface EmailArtifact {
   headerSpots?: { spot: string; header: string; match: string }[];
   /** Who reported it and how (the ticket the analyst picked up). */
   reportedBy?: string;
+  /**
+   * Our own receiving gateway (W2-1, Tal 2026-12-11, option B). Server data: clientCase() never
+   * ships this object.
+   *  - `mxHop`: a substring that identifies the Received header our MX added (the first hop into
+   *    our organisation). The stamp is inserted right above that header.
+   *  - `authservId`: the authserv-id our gateway writes (RFC 8601). Omit for Exchange Online, which writes none.
+   *  - `stamp`: what our gateway added, folded exactly as stamped: Authentication-Results,
+   *    Received-SPF and, when the gateway ARC-seals, its whole ARC set of one instance (ARC-Seal,
+   *    ARC-Message-Signature, ARC-Authentication-Results). Shown in the Headers tool at beginner
+   *    and intermediate, stripped before the page ships at advanced and expert, shown in the
+   *    debrief at every level.
+   * An Authentication-Results line in `rawHeaders` is never ours: at expert it is the planted trap
+   * (added by an outside hop below our MX, with another authserv-id; RFC 8601 section 5).
+   */
+  gateway?: { mxHop: string; authservId?: string; stamp?: string };
+  /** Set by clientCase() only, never authored: whether the Headers tool shows our gateway's stamp. */
+  stampView?: "shown" | "hidden";
 }
 
 export interface SmsMessage { from: "them" | "me"; time: string; inl: Inline[] }
@@ -264,8 +322,12 @@ export interface DomainIntel {
   categories?: string[];
   firstSeen?: string;
   cert?: { issuer: string; subject: string; san: string[]; notBefore: string; notAfter: string; ctFirstSeen?: string };
-  /** DKIM public keys published at <selector>._domainkey.<domain>. Missing selector = no key. */
-  dkim?: { selector: string; record: string }[];
+  /**
+   * DKIM public keys published at <selector>._domainkey.<domain>. Missing selector = no key.
+   * `cname`: the name is a CNAME to a provider's key (Microsoft 365 selector1/selector2 point to
+   * selector1-<domain>._domainkey.<tenant>.onmicrosoft.com); `record` is then the TXT at that target.
+   */
+  dkim?: { selector: string; record: string; cname?: string }[];
 }
 export interface IpIntel {
   ip: string;
@@ -280,11 +342,95 @@ export interface PhishTools {
   domains: DomainIntel[];
   ips?: IpIntel[];
   /** Web proxy log rows for the reporting user around the click (cloaking cases need them). */
-  proxyLogs?: { time: string; user: string; method: string; url: string; status: number; bytes?: number; userAgent?: string; category?: string }[];
+  proxyLogs?: { spot?: string; time: string; user: string; host?: string; method: string; url: string; status: number; bytes?: number; userAgent?: string; category?: string }[];
   /** Time zone of the proxy `time` column, e.g. "UTC" or "CET (UTC+1)". Shown in the table header. */
   proxyTz?: string;
-  /** Mailbox search: how many users got the same message (for scoping). */
+  /**
+   * Mailbox search, counts only: how many users got the same message. `note` is legacy (it
+   * carried conclusions and non-mail evidence); Wave 3 moves that into the tools below and drops it.
+   */
   messageTrace?: { recipients: number; delivered: number; clicked?: number; replied?: number; note?: string };
+  // ── W2-2: structured evidence. Raw rows only, never a conclusion; every row may carry a
+  // neutral spot id (e1..eN) so it can be flagged like any part of the artifact. ──
+  /** Identity provider sign-in log around the report. */
+  signInLog?: { source: string; tz: string; rows: SignInRow[] };
+  /** EDR file, process and network events per host. */
+  endpointEvents?: { source: string; tz: string; rows: EndpointRow[] };
+  /** Mail search: who got the message (delivery rows) and earlier thread mail that can be opened. */
+  mailboxSearch?: { tz: string; rows: MailboxRow[]; messages?: ThreadMessage[] };
+  /** Business systems: ERP vendor master, CRM, MDM, directory, calendar. Key-value records. */
+  businessRecords?: BusinessRecord[];
+}
+
+export interface SignInRow {
+  spot?: string;
+  time: string;
+  user: string;
+  app: string;
+  eventType: string;
+  outcome: string;
+  clientIp: string;
+  userAgent?: string;
+  sessionId?: string;
+  asn?: string;
+  location?: string;
+}
+export interface EndpointRow {
+  spot?: string;
+  time: string;
+  host: string;
+  user?: string;
+  kind: "file" | "process" | "network";
+  /** Event name as the EDR writes it (FileCreated, ProcessCreated, ConnectionSuccess...). */
+  action: string;
+  process?: string;
+  parent?: string;
+  commandLine?: string;
+  path?: string;
+  sha256?: string;
+  remote?: string;
+}
+export interface MailboxRow {
+  spot?: string;
+  time: string;
+  recipient: string;
+  sender: string;
+  subject: string;
+  /** Delivered, Quarantined, Junk, Failed... as the trace writes it. */
+  status: string;
+  messageId: string;
+  /** Opens ThreadMessage with this id. */
+  open?: string;
+}
+export interface ThreadMessage {
+  id: string;
+  from: string;
+  to: string;
+  date: string;
+  subject: string;
+  rawHeaders: string;
+  /** Plain text body. */
+  body: string;
+}
+export interface BusinessRecord {
+  spot?: string;
+  system: string;
+  title: string;
+  fields: { k: string; v: string }[];
+}
+
+/**
+ * The organisation the analyst works for (Tal 2026-12-11: 23 varied fictional organisations
+ * replace the five platform companies in Wave 3). Optional until then; `company` stays the fallback.
+ */
+export interface PhishOrg {
+  name: string;
+  sector: string;
+  country: string;
+  size: string;
+  /** Mail platform the headers must match (Exchange Online, Google Workspace, Postfix with a gateway...). */
+  mailPlatform: string;
+  domain: string;
 }
 
 // ─── The case ──────────────────────────────────────────────────────────────────
@@ -294,8 +440,10 @@ export interface PhishCase {
   title: string;                      // neutral title, never "Fake invoice" (no answer words)
   channel: Channel;
   level: Level;
-  /** Company the analyst works for (from the platform worlds). */
+  /** Company the analyst works for (from the platform worlds). Replaced by `org` in Wave 3. */
   company: string;
+  /** The analyst's organisation (Wave 3). When present it is shown instead of `company`. */
+  org?: PhishOrg;
   /** The ticket text the analyst opens with. Neutral; never hints at the verdict. */
   brief: string;
   artifact: Artifact;
@@ -319,7 +467,8 @@ export interface KeyIndicator {
 
 /**
  * Authentication worksheet answers (email cases). The analyst derives each value from the raw
- * headers and the DNS tool; there is no Authentication-Results line to copy from.
+ * headers and the DNS tool. At beginner and intermediate our gateway's stamp is shown and the
+ * worksheet checks it against DNS; at advanced and expert it is hidden (W2-1).
  */
 export interface AuthKey {
   /** Connecting IP: the `from` IP of the Received header added by our own MX (equals CIP in X-Forefront-Antispam-Report). */
@@ -375,7 +524,14 @@ export interface PhishKey {
   indicators: KeyIndicator[];
   /** Spots that look suspicious but are fine (the trap list). Flagging one costs a little. */
   decoys?: { spot: string; explain: string }[];
-  actions: { required: ResponseAction[]; wrong: ResponseAction[] };
+  actions: { required: ActionSpec[]; wrong: ResponseAction[] };
+  /**
+   * Scope step (W2-5, advanced and expert): what the learner must select from the tool rows.
+   * recipients: who received the message (delivered, not quarantined); accounts: accounts that
+   * gave something away or signed in for the attacker; hosts: endpoints that ran or saved the payload.
+   * An empty list means "none", and selecting anything there costs.
+   */
+  scope?: { recipients: string[]; accounts: string[]; hosts: string[] };
   /** Email cases: the authentication worksheet answers. */
   auth?: AuthKey;
   /**
