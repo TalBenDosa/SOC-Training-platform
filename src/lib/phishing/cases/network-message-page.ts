@@ -263,14 +263,14 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", method: "GET", url: PAGE, status: 200, bytes: 6041, userAgent: EDGE_UA, category: "File Sharing" },
-      { time: "2026-12-08 09:45:13", user: "i.haugen", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, userAgent: EDGE_UA, category: "File Sharing" },
-      { spot: "e2", time: "2026-12-08 09:47:31", user: "i.haugen", method: "POST", url: FORM, status: 302, bytes: 0, userAgent: EDGE_UA, category: "Newly Registered Domains (request body 84 bytes; Location: https://www.workvine.io/feed/)" },
-      { time: "2026-12-08 09:47:32", user: "i.haugen", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, userAgent: EDGE_UA, category: "Professional Networking" },
-      { time: "2026-12-08 09:47:33", user: "i.haugen", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, userAgent: EDGE_UA, category: "Professional Networking" },
-      { spot: "e3", time: "2026-12-08 09:52:40", user: "e.solberg", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=e.solberg%40fjordrekrutt.no", status: 200, bytes: 6041, userAgent: EDGE_UA, category: "File Sharing" },
+      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", method: "GET", url: PAGE, status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
+      { time: "2026-12-08 09:45:13", user: "i.haugen", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
+      { spot: "e2", time: "2026-12-08 09:47:31", user: "i.haugen", method: "POST", url: FORM, status: 302, bytes: 0, requestBytes: 84, location: "https://www.workvine.io/feed/", action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 09:47:32", user: "i.haugen", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
+      { time: "2026-12-08 09:47:33", user: "i.haugen", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
+      { spot: "e3", time: "2026-12-08 09:52:40", user: "e.solberg", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=e.solberg%40fjordrekrutt.no", status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
     ],
-    messageTrace: { recipients: 8, delivered: 7, clicked: 2 },
+    messageTrace: { recipients: 8, delivered: 7 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [

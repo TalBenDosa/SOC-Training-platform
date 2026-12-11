@@ -221,9 +221,10 @@ Content-Type: multipart/alternative;
         ],
       },
     ],
-    messageTrace: { recipients: 118, delivered: 118, clicked: 2 },
+    messageTrace: { recipients: 118, delivered: 118 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
+      total: 118,
       rows: [
         { spot: "e1", time: "2026-12-08 06:58:22", recipient: "s.pichler@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<Wm2Hq7Ta9VxL0eKc5RbY3gNo8SiFd1Ju6Pz4tQkAvE@mail.flikwave-billing.com>" },
         { spot: "e2", time: "2026-12-08 06:58:25", recipient: "geo-office@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<Kf8Nc3Yw1RpT6aXm0LdV9sHe2jUq5GbZ7oIk4EtBrQ@mail.flikwave-billing.com>" },
@@ -233,10 +234,10 @@ Content-Type: multipart/alternative;
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
     ],
   },
 };

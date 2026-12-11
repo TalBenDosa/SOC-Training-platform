@@ -44,7 +44,7 @@ export const key: PhishKey = {
       explain: "Marta writes 'Dear Torben' and signs with her full signature; this reply is 'Hello', one generic line and a bare first name. Hijack replies are templated across thousands of threads.",
     },
     {
-      spots: ["h7"], type: "sending_software", weight: "bonus",
+      spots: ["h7"], type: "sending_software", accept: ["odd_timing"], weight: "bonus",
       explain: "The message entered the studio's server through an authenticated login (ESMTPSA) from 203.0.113.93, not from the studio's office. Someone logged in with the studio's password from a residential proxy and sent it.",
       proof: "Received: from [203.0.113.93] (unknown [203.0.113.93]) by mx.brunvik-atelier.no (Postfix) with ESMTPSA; IP tool: 203.0.113.93 residential proxy.",
     },

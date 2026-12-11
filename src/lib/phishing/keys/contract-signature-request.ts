@@ -8,7 +8,7 @@ export const key: PhishKey = {
     "the Reply-To is the customer's own address so that replies reach a person, the link is a long single-use token, and the envelope is protected by an access code that the sender gives by phone. " +
     "The mail comes from Inkpath's own server (198.51.100.179, inside the mail.inkpath.net SPF range), is DKIM-signed by inkpath.net and passes DMARC under p=reject; the link ends on app.inkpath.net, " +
     "which asks for the access code and nothing else. The correlation settles it: on 1 December Talverra's procurement team wrote to t.mokoena that the 2027 renewal would come through Inkpath with the code by phone, " +
-    "the Reply-To is that same established address on a 2011 domain, Talverra is a customer whose contract ends this month, and the call is in her calendar at 10:30. Tell her it is genuine and to take the code on the call.",
+    "the Reply-To is that same established address on a 2011 domain, Talverra is a customer whose contract ends this month, and the call is in her calendar at 10:30. Tell her it is genuine and to take the code on the call. No separate call-back is needed: her scheduled call with Talverra is that out-of-band check.",
   indicators: [],
   decoys: [
     { spot: "s2", explain: "The Reply-To differs from the From address by design: e-signature services send from their own domain and set Reply-To to the person who sent the envelope. procurement@talverra.eu is the address of the existing thread, on a domain from 2011." },
@@ -39,7 +39,7 @@ export const key: PhishKey = {
       "DMARC (RFC 9989): _dmarc.inkpath.net p=reject; both checks pass aligned: pass. Authentication proves Inkpath sent it. Whether the envelope is expected is decided by the thread history, the CRM and the calendar.",
   },
   actions: {
-    required: ["notify_user", "verify_out_of_band"],
+    required: ["notify_user"],
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
   },
   clears: [
@@ -52,7 +52,7 @@ export const key: PhishKey = {
     { spots: ["s9", "h3"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "The mail came from Inkpath's own server inside the mail.inkpath.net SPF range, and the link ends on app.inkpath.net, which asks only for the access code." },
   ],
-  scope: { recipients: [], accounts: [], hosts: [] },
+  scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["t.mokoena@trekvault.co.za"] } },
   skills: ["E-signature requests that are genuine", "Reply-To that is by design", "Access codes given out of band", "Correlating a request with the user's own thread history", "DKIM alignment with a sending subdomain"],
   reference:
     "E-signature requests are among the most imitated business lures, so genuine ones are reported often; the analyst skill is to verify by infrastructure and by the business context (an expected contract, an established counterpart, an out-of-band code), " +

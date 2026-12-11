@@ -14,7 +14,7 @@ export const key: PhishKey = {
       explain: "The logo and the display name say 'Flikwave'. The real brand is Flickwave; a brand never misspells its own name.",
     },
     {
-      spots: ["s1"], type: "lookalike_domain", weight: "required",
+      spots: ["s1", "h1", "s11", "s12", "e3", "e5", "e4", "e6", "e1", "e2", "e7", "e8"], type: "lookalike_domain", weight: "required",
       explain: "flikwave-billing.com drops one letter of the brand and adds a word. Flickwave mails from flickwave.tv.",
       proof: "WHOIS: registered 2026-12-06, privacy-masked; flickwave.tv belongs to Flickwave Media B.V. since 2013.",
     },
@@ -45,7 +45,7 @@ export const key: PhishKey = {
       proof: "URL tool: the form on card.php asks for card number, expiry, CVV and date of birth and posts to save.php.",
     },
     {
-      spots: ["s1"], type: "new_domain", weight: "bonus",
+      spots: ["s1", "h1", "s11", "s12", "e3", "e5", "e4", "e6", "e1", "e2", "e7", "e8"], type: "new_domain", weight: "bonus",
       explain: "Two days old and already sending to 118 mailboxes in one organisation.",
       proof: "WHOIS 2026-12-06.",
     },
@@ -53,6 +53,11 @@ export const key: PhishKey = {
       spots: ["h3"], type: "sending_software", accept: ["brand_inconsistency"], weight: "bonus",
       explain: "A streaming service sends billing mail from its own mail platform, not from a PHP script on a rented server.",
       proof: "X-Mailer: PHPMailer 6.9.1.",
+    },
+    {
+      spots: ["e1", "e2", "e7", "e8"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
+      explain: "The same message went to 118 mailboxes within minutes. The mail search shows it delivered to personal and shared mailboxes alike: a notice about one person's own account does not go to a whole organisation at once.",
+      proof: "Message trace: 118 recipients, 118 delivered; Mail search delivery rows minutes apart.",
     },
   ],
   decoys: [

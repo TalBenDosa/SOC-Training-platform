@@ -243,6 +243,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
     messageTrace: { recipients: 212, delivered: 212 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
+      total: 212,
       rows: [
         { spot: "e1", time: "2026-12-08 07:31:05", recipient: "l.declercq@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<9c41e7b20d5a4f86b3e1f07a2c58d913@azmeerhoven-it.com>" },
         { time: "2026-12-08 07:31:09", recipient: "n.peeters@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<3e0a5c71f29b4d18a6c4e2b90d7f1a35@azmeerhoven-it.com>" },

@@ -11,10 +11,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PHISH_CASES } from "../src/lib/phishing/cases";
-import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, specAction, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
-import { caseSpots, collectCase, scopeCandidates, targetCandidates, urlToolEntries } from "../src/lib/phishing/collect";
+import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, specAction, type Block, type Inline, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
+import { caseSpots, collectCase, scopeCandidates, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
 import { clientCase, fieldStart, stampShownAt } from "../src/lib/phishing/clientCase";
-import { normTarget } from "../src/lib/phishing/grade";
+import { normTarget, sameAccount } from "../src/lib/phishing/grade";
 import { parseHeaders } from "../src/lib/phishing/headers";
 import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
 import { COMPANY_ASSETS, COMPANY_PROFILES } from "../src/lib/sim/companyProfilesMeta";
@@ -104,11 +104,11 @@ function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   const spf = spfAuthorises(c, au.envelopeDomain, au.sendingIp);
   if (spf === null) warns.push(`${c.id}: could not resolve SPF for ${au.envelopeDomain} fully (include not in tools.domains); check spfAuthorizes by hand`);
   else if (spf !== au.spfAuthorizes) err(c.id, `auth.spfAuthorizes=${au.spfAuthorizes} but the SPF record of ${au.envelopeDomain} says ${spf} for ${au.sendingIp}`);
+  // R2 W1: an alignment field means "passes and aligns" (what DMARC counts), never a bare domain match.
   const fromReg = registrableDomain(au.fromDomain);
-  if ((registrableDomain(au.envelopeDomain) === fromReg) !== au.spfAligned) err(c.id, "auth.spfAligned disagrees with relaxed alignment of the domains");
-  if (au.dkimDomain !== "none" && (registrableDomain(au.dkimDomain) === fromReg) !== au.dkimAligned) err(c.id, "auth.dkimAligned disagrees with relaxed alignment of the domains");
-  if (au.dkimDomain === "none" && au.dkimAligned) err(c.id, "auth.dkimAligned true without a signature");
-  const pass = (au.spfAuthorizes && au.spfAligned) || (au.dkimValid && au.dkimAligned);
+  if ((au.spfAuthorizes && registrableDomain(au.envelopeDomain) === fromReg) !== au.spfAligned) err(c.id, `[W1] auth.spfAligned must be SPF passes AND relaxed alignment (${au.spfAuthorizes} and ${registrableDomain(au.envelopeDomain) === fromReg})`);
+  if ((au.dkimValid && au.dkimDomain !== "none" && registrableDomain(au.dkimDomain) === fromReg) !== au.dkimAligned) err(c.id, `[W1] auth.dkimAligned must be DKIM verifies AND relaxed alignment`);
+  const pass = au.spfAligned || au.dkimAligned;
   // RFC 9989: no record -> none (DMARC not applied); otherwise pass on one aligned pass, else fail.
   const result = pol_of(c, au.fromDomain) === "no record" ? "none" : pass ? "pass" : "fail";
   const pol = pol_of(c, au.fromDomain);
@@ -136,6 +136,9 @@ const tag = (v: string, t: string) => new RegExp(`(?:^|;)\\s*${t}=([^;]*)`).exec
 /** G2: words that judge or name the technique; tool text shows raw facts only. */
 const G2_WORDS = /\b(malicious|phishing|verdict|credential harvest(ing)?|scam|smuggl(ing|ed)|hides|drawn by|styled as|real mailbox|which is why|one letter|brand name|resembles|spoof(ing|ed)?|variant of|of record|look-?alike|typosquat|impersonat\w*|fake|fraud\w*|lure|no request goes to|nothing from \S+ was rendered)\b/i;
 
+/** G16 (R2 G8): words that judge in tool text (outside quotes). "real" only as an adjective before a noun. */
+const G16_WORDS = /\b(genuine|real (?:\w+ )?(?:domain|site|page|brand|sender|bank|company|carrier|account|number|address|one)|never|not authori[sz]ed|brand-owned|attacker'?s?|fake|legitimate|look-?alike|typo\w*|one letter)\b/i;
+
 /** G4: every DKIM / ARC blob of the whole set, so a 16-character run shared between any two is caught. */
 const blobOwner = new Map<string, string>();
 /** Base64 of the fixed DER head of an RSA SubjectPublicKeyInfo (RSA-2048: 33 bytes; RSA-1024: the first 27 of 29 bytes). */
@@ -160,6 +163,23 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
   t.signInLog?.rows.forEach(r => fresh.push([`sign-in ${r.time} outcome`, r.outcome]));
   for (const [where, txt] of fresh) { const m = txt?.match(G2_WORDS); if (m) err(c.id, `[G2] ${where} judges or names the technique ("${m[0]}")`); }
   if (t.messageTrace?.note) pend("W2-2", c.id, "messageTrace.note carries prose; move the facts into mailboxSearch, signInLog, endpointEvents or businessRecords");
+
+  // G16 (R2 G8): narration words in tool data. Tool text shows what a tool shows, never the
+  // author's judgement. Text in quotes is what the page, record or sender itself says and is skipped.
+  const g16: [string, string | undefined][] = [];
+  for (const u of t.urls) { g16.push([`sandbox ${u.url} screenshot`, u.screenshotNote], [`sandbox ${u.url} title`, u.finalTitle]); u.httpRequests?.forEach(r => g16.push([`sandbox ${u.url} request note`, r.note])); }
+  for (const d of t.domains) { d.reputation.forEach(r => g16.push([`${d.domain} reputation note (${r.engine})`, r.note])); d.categories?.forEach(x => g16.push([`${d.domain} category`, x])); }
+  for (const ip of t.ips ?? []) ip.reputation.forEach(r => g16.push([`${ip.ip} reputation note (${r.engine})`, r.note]));
+  if (a.kind === "email") for (const f of a.attachments ?? []) { f.analysis.details.forEach(x => g16.push([`${f.name} details`, x])); f.analysis.sandbox?.forEach(x => g16.push([`${f.name} sandbox`, x])); }
+  t.businessRecords?.forEach(r => { g16.push([`${r.system} title`, r.title]); r.fields.forEach(f => g16.push([`${r.system} ${f.k}`, f.v])); });
+  t.proxyLogs?.forEach(r => g16.push([`proxy ${r.time} category`, r.category], [`proxy ${r.time} action`, r.action]));
+  g16.push(["message trace note", t.messageTrace?.note]);
+  for (const [where, txt] of g16) {
+    if (!txt) continue;
+    const bare = txt.replace(/'[^']*'/g, "''").replace(/"[^"]*"/g, '""');
+    const m = bare.match(G16_WORDS);
+    if (m) pend("G16", c.id, `${where} narrates ("${m[0]}"): "${txt.slice(0, 100)}"`);
+  }
 
   // G3: one IP = one ASN and one country across all cases (IP lookups and the A records of domains).
   const asnNo = (x?: string) => /^AS\d+/.exec(x ?? "")?.[0] ?? "";
@@ -246,6 +266,19 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
     if (!r.userAgent) pend("G7", c.id, `proxy row ${r.time} ${r.method} ${r.url} has no user agent`);
   }
   if (t.proxyLogs?.length && !t.proxyTz) pend("G7", c.id, "proxy logs without proxyTz");
+  // D8 (R2): a sample of delivery rows says it is a sample.
+  if (t.messageTrace && t.mailboxSearch) {
+    const subj = a.kind === "email" ? a.subject : undefined;
+    const lure = t.mailboxSearch.rows.filter(r => !subj || r.subject === subj).length;
+    if (subj && lure < t.messageTrace.delivered && t.mailboxSearch.total !== t.messageTrace.recipients)
+      pend("D8", c.id, `mail search shows ${lure} rows of the reported message but the trace counts ${t.messageTrace.recipients}; set mailboxSearch.total`);
+  }
+  // D9 (R2): request size, Location, Referer and the proxy's decision have their own fields.
+  for (const r of t.proxyLogs ?? []) {
+    if (/request body|Location:|Referer:|caution/i.test(r.category ?? "")) err(c.id, `[D9] proxy row ${r.time} keeps "${r.category}" in category; use requestBytes, location, referer or action`);
+    if (!r.action) pend("D9", c.id, `proxy row ${r.time} ${r.method} ${r.url} has no action (allowed, blocked, warned)`);
+    if (r.status >= 300 && r.status < 400 && r.method === "POST" && !r.location) pend("D9", c.id, `proxy row ${r.time} POST ${r.status} has no location`);
+  }
 
   // G8: Let's Encrypt classic profile moved to Generation Y on 2026-05-27.
   for (const d of t.domains) if (d.cert && /let'?s encrypt/i.test(d.cert.issuer) && d.cert.notBefore.slice(0, 10) > "2026-05-27" && !/\b(YR1|YR2|YE1|YE2)\b/.test(d.cert.issuer))
@@ -260,7 +293,7 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
 
   // G10: what a proof quotes must be on screen.
   const shipped = JSON.stringify(clientCase(c));
-  const bytes = new Set((t.proxyLogs ?? []).map(r => String(r.bytes ?? "")));
+  const bytes = new Set((t.proxyLogs ?? []).flatMap(r => [String(r.bytes ?? ""), String(r.requestBytes ?? "")]));
   const reach = new Set(urlToolEntries(c).map(u => u.url));
   for (const u of t.urls) { u.redirects?.forEach(r => reach.add(r.url)); if (u.finalUrl) reach.add(u.finalUrl); u.httpRequests?.forEach(r => reach.add(r.url)); }
   for (const ind of k.indicators) {
@@ -274,6 +307,94 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
 
   // G11: every tools.urls entry can be opened in the URLs tool.
   for (const u of t.urls) if (!reach.has(u.url)) err(c.id, `[G11] tools.urls ${u.url} is not reachable in the URLs tool`);
+  // G13 (R2 G3): a URL that is not on the artifact is listed only once the learner opened where it
+  // sits (the ticket, a tool's rows, a sandbox report). One with no such place can never be found.
+  {
+    const { urls: onArtifact, qrs } = collectCase(c);
+    for (const u of t.urls) {
+      if (onArtifact.some(x => x.url === u.url) || qrs.includes(u.url)) continue;
+      if (!urlSources(c, u.url).length) err(c.id, `[G13] tools.urls ${u.url} is not on the artifact, in the ticket or in any tool row, so the learner cannot find it`);
+    }
+    const closed = urlToolEntries(c, () => false, { tabs: new Set(), ran: new Set() }).map(u => u.url);
+    for (const u of closed) if (!onArtifact.some(x => x.url === u) && !urlSources(c, u).includes("ticket")) err(c.id, `[G13] ${u} is listed before any tool is opened`);
+  }
+}
+
+/**
+ * Text of every spot (G14): what the learner sees on it. `targets` keeps only what a spot points
+ * at (a link's href, not its text; a header value; a row's URL or sender), so a link whose text
+ * shows the genuine domain does not make that domain an indicator.
+ */
+function spotTexts(c: PhishCase, targets = false): Map<string, string> {
+  const m = new Map<string, string>();
+  const add = (id: string | undefined, ...xs: unknown[]) => { if (id) m.set(id, ((m.get(id) ?? "") + " " + xs.map(x => typeof x === "string" ? x : JSON.stringify(x ?? "")).join(" ")).toLowerCase()); };
+  const inl = (xs: Inline[]) => xs.forEach(i => { if (typeof i !== "string" && i.t === "spot" && !targets) add(i.spot, i.text); if (typeof i !== "string" && i.t === "link") add(i.spot, targets ? "" : i.text, i.href); });
+  const blocks = (bs: Block[]) => bs.forEach(b => {
+    if (b.t === "p" || b.t === "h" || b.t === "small") inl(b.inl);
+    else if (b.t === "list") b.items.forEach(inl);
+    else if (b.t === "table") b.rows.forEach(r => r.forEach(inl));
+    else if (b.t === "button") add(b.spot, targets ? "" : b.text, b.href);
+    else if (b.t === "form") { add(b.spot, b.action); if (!targets) b.fields.forEach(f => add(f.spot, f.label, f.value)); }
+    else if (b.t === "popup") { add(b.spot, targets ? "" : b.title); add(b.urlSpot, b.url); blocks(b.body); }
+    else if (b.t === "footerlinks") b.links.forEach(l => add(l.spot, targets ? "" : l.text, l.href));
+    else if (b.t === "hero") { inl(b.inl); if (b.sub) inl(b.sub); }
+    else if (b.t === "qr") add(b.spot, b.payload);
+  });
+  const a = clientCase(c).artifact;
+  if (a.kind === "email") {
+    add(a.fromSpot, targets ? "" : a.fromName, a.fromAddress); add(a.replyToSpot, a.replyTo);
+    a.headerSpots?.forEach(h => add(h.spot, h.match));
+    blocks(a.body);
+  } else if (a.kind === "web") { add(a.urlSpot, a.url); blocks(a.body); }
+  else { add(a.senderSpot, a.sender); a.messages.forEach(x => inl(x.inl)); }
+  const t = c.tools;
+  t.proxyLogs?.forEach(r => add(r.spot, r.url));
+  t.mailboxSearch?.rows.forEach(r => add(r.spot, r.sender));
+  return m;
+}
+const DOMAIN_LEVEL = new Set(["new_domain", "lookalike_domain", "bad_reputation"]);
+const domainRe = (d: string) => new RegExp(`(^|[^a-z0-9-])([a-z0-9-]+\\.)*${d.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z])`);
+const HOST_IN_TEXT = /(?:[a-z0-9-]+\.)+[a-z]{2,}/g;
+
+/**
+ * G14 (R2 K1): in a malicious case, every spot that shows a domain the key treats as the
+ * attacker's (a domain a required action blocks, or the domain on a domain-level indicator's
+ * spots) is an indicator spot or a decoy. (A blocked sender address alone does not count: it may be a
+ * partner's real, hijacked mailbox, which is not evidence on every row.) A learner who flags the same evidence where it appears again is right.
+ */
+function checkG14(c: PhishCase, k: PhishKey) {
+  if (k.verdict !== "malicious") return;
+  const own = registrableDomain((c.org?.domain ?? "").toLowerCase());
+  const domains = new Set<string>();
+  for (const s of k.actions.required) {
+    if (typeof s === "string" || !s.targets) continue;
+    if (!["block_sender", "block_url"].includes(s.action)) continue;
+    for (const v of s.targets) {
+      if (/^https?:\/\//i.test(v)) continue; // an exact URL on a shared host blocks that URL, not the domain
+      if (v.includes("@")) continue;
+      else if (!/^\d+(\.\d+){3}$/.test(v)) domains.add(registrableDomain(v.toLowerCase()));
+    }
+  }
+  const strict = spotTexts(c, true);
+  for (const ind of k.indicators) if (DOMAIN_LEVEL.has(ind.type)) for (const sp of ind.spots) {
+    for (const h of strict.get(sp)?.match(HOST_IN_TEXT) ?? []) { const r = registrableDomain(h); if (r !== own && c.tools.domains.some(d => registrableDomain(d.domain.toLowerCase()) === r)) domains.add(r); }
+  }
+  domains.delete(own);
+  if (!domains.size) return;
+  const keyed = new Set([...k.indicators.flatMap(i => i.spots), ...(k.decoys ?? []).map(d => d.spot)]);
+  const decoy = new Set((k.decoys ?? []).map(d => d.spot));
+  for (const [spot, text] of strict) {
+    for (const d of domains) {
+      if (!domainRe(d).test(text)) continue;
+      if (!keyed.has(spot)) pend("G14", c.id, `spot ${spot} shows ${d}, which the key treats as the attacker's domain, but lists it as neither an indicator spot nor a decoy`);
+      // Every domain-level indicator about this domain lists every spot that shows it.
+      if (decoy.has(spot)) continue;
+      for (const ind of k.indicators) {
+        if (!DOMAIN_LEVEL.has(ind.type) || ind.spots.includes(spot)) continue;
+        if (ind.spots.some(sp => domainRe(d).test(strict.get(sp) ?? ""))) pend("G14", c.id, `${ind.type} is about ${d}, which spot ${spot} also shows, but ${spot} is not one of its spots`);
+      }
+    }
+  }
 }
 
 /** W2-1: the gateway, its stamp, and the planted expert trap. */
@@ -341,15 +462,15 @@ function checkActionsScope(c: PhishCase, k: PhishKey) {
     if (!deep && (s.targets?.length || s.wrongTargets?.length)) err(c.id, `[W2-4] ${id} has targets, but targets are asked only at advanced and expert`);
     const kinds = actionTargets(id);
     if ((s.targets?.length || s.wrongTargets?.length) && !kinds.length) err(c.id, `[W2-4] ${id} takes no target`);
-    const pool = new Set(kinds.flatMap(kd => tc[kd]).map(normTarget));
-    for (const v of [...(s.targets ?? []), ...(s.wrongTargets ?? [])]) if (!pool.has(normTarget(v))) err(c.id, `[W2-4] ${id} target "${v}" is not among the ${kinds.join("/")} candidates the page offers`);
+    const pool = kinds.flatMap(kd => tc[kd].map(x => ({ kd, x })));
+    for (const v of [...(s.targets ?? []), ...(s.wrongTargets ?? [])]) if (!pool.some(({ kd, x }) => kd === "account" ? sameAccount(x, v) : normTarget(x) === normTarget(v))) err(c.id, `[W2-4] ${id} target "${v}" is not among the ${kinds.join("/")} candidates the page offers`);
   }
   for (const w of k.actions.wrong) if (RESPONSE_ACTIONS[w] && !actionOffered(w, c.channel)) pend("W2-4", c.id, `wrong action ${w} is not offered for ${c.channel} cases (drop it from the key)`);
   if (k.scope) {
     if (!deep) err(c.id, "[W2-5] scope is asked only at advanced and expert");
     const sc = scopeCandidates(shipped);
-    for (const kind of ["recipients", "accounts", "hosts"] as const) for (const v of k.scope[kind]) {
-      if (!sc[kind].some(x => normTarget(x) === normTarget(v))) err(c.id, `[W2-5] scope ${kind} "${v}" is not a row value the page offers`);
+    for (const kind of ["recipients", "accounts", "hosts"] as const) for (const v of [...k.scope[kind], ...(k.scope.optional?.[kind] ?? [])]) {
+      if (!sc[kind].some(x => kind === "accounts" ? sameAccount(x, v) : normTarget(x) === normTarget(v))) err(c.id, `[W2-5] scope ${kind} "${v}" is not a row value the page offers`);
     }
   } else if (deep && k.verdict === "malicious") pend("W2-5", c.id, "advanced or expert malicious case without key.scope");
   else if (deep) pend("W2-5", c.id, "advanced or expert case without key.scope (an empty scope proves nothing else was touched)");
@@ -542,10 +663,15 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
 
     // Benign spots at least as many as indicator spots (CASE-DESIGN section 1), so the spot count gives nothing away.
     if (k) {
+      // Every tool row is a spot (withRowSpots), so a row that is evidence looks like any other row:
+      // only the spans an author placed on the artifact can give the answer away. Count those
+      // indicator spans against every non-indicator spot the learner can click (artifact and rows).
+      const rowSpots = new Set<string>([...(c.tools.proxyLogs ?? []), ...(c.tools.signInLog?.rows ?? []), ...(c.tools.endpointEvents?.rows ?? []), ...(c.tools.mailboxSearch?.rows ?? []), ...(c.tools.businessRecords ?? [])].map(r => r.spot ?? ""));
       const all = [...spotsOf(c).keys()];
-      const ind = new Set(k.indicators.flatMap(i => i.spots));
-      const benign = all.filter(sp => !ind.has(sp)).length;
-      if (benign < ind.size) pend("SPOTS", c.id, `${ind.size} indicator spots but only ${benign} benign spots`);
+      const ind = new Set(k.indicators.flatMap(i => i.spots).filter(sp => !rowSpots.has(sp)));
+      const allInd = new Set(k.indicators.flatMap(i => i.spots));
+      const benign = all.filter(sp => !allInd.has(sp)).length;
+      if (benign < ind.size) pend("SPOTS", c.id, `${ind.size} indicator spots on the artifact but only ${benign} benign spots in all`);
     }
 
     // The organisation (Wave 3): every field filled, one organisation per case, its domain in the case.
@@ -655,6 +781,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkG(c, k, ipSeen);
     checkGateway(c, k);
     checkActionsScope(c, k);
+    checkG14(c, k);
     // G15, G17, G18, G19 (playtest round 2): time zones, weekdays, sending-software clocks, click after delivery.
     checkTimeRealism(c, k, (code, id, m) => err(id, `[${code}] ${m}`));
     // W2-2: tool rows say their time zone; signInLog and endpointEvents name their source.

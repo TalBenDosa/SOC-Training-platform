@@ -35,7 +35,7 @@ export const key: PhishKey = {
       proof: "Signature Tel. +46 8 465 004 90 against +46 8 465 004 70 in the quoted thread, in the genuine 7 December message and as the ERP call-back number.",
     },
     {
-      spots: ["s5"], type: "lookalike_domain", weight: "bonus",
+      spots: ["s5", "h2"], type: "lookalike_domain", weight: "bonus",
       explain: "lindqvist-medical.se differs from lindqvistmedical.se only by a hyphen.",
     },
     {

@@ -137,7 +137,7 @@ export function ToolsPanel({ c, onFill }: { c: PhishCase; onFill?: (field: FillF
           <Section title="Message trace (same sender and subject, last 24 hours)">
             <KV k="Recipients" v={String(c.tools.messageTrace.recipients)} />
             <KV k="Delivered" v={String(c.tools.messageTrace.delivered)} />
-            <KV k="Clicked" v={c.tools.messageTrace.clicked !== undefined ? String(c.tools.messageTrace.clicked) : undefined} />
+            <KV k="Safe Links clicks" v={c.tools.messageTrace.clicked !== undefined ? String(c.tools.messageTrace.clicked) : undefined} />
             <KV k="Replied" v={c.tools.messageTrace.replied !== undefined ? String(c.tools.messageTrace.replied) : undefined} />
             <KV k="Note" v={c.tools.messageTrace.note} mono={false} />
           </Section>
@@ -315,7 +315,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: str
         <p className="text-[11.5px] leading-relaxed text-slate-400">
           The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line.{" "}
           {stamp
-            ? "This copy includes our gateway's verification stamp (Authentication-Results, next to our MX hop). Check it against DNS query: only the stamp our own gateway added counts."
+            ? "This copy includes our gateway's verification stamp: the Authentication-Results and Received-SPF next to our MX's Received line (above it on Exchange Online and Postfix, below it on Google). Exchange Online writes no authserv-id, so its line starts with spf=; a gateway that writes one starts with its own host name. A result line anywhere else was written by someone else and proves nothing. Check our stamp against DNS query."
             : level === "advanced" || level === "expert"
               ? "At this level our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC yourself with DNS query."
               : "Our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC with DNS query."}
@@ -468,8 +468,8 @@ function DomainTool({ domains }: { domains: DomainIntel[] }) {
             {!d.a && !d.mx && <p className="py-1 text-[12px] text-slate-400">No A or MX records returned.</p>}
           </Section>
           <Section title="DNS (TXT)">
-            <TxtRow name={d.domain} value={d.spf} />
-            <TxtRow name={`_dmarc.${d.domain}`} value={d.dmarc} />
+            <TxtRow name={d.domain} value={d.spf} empty="no v=spf1 TXT record (no SPF policy)" />
+            <TxtRow name={`_dmarc.${d.domain}`} value={d.dmarc} empty="no TXT record (NXDOMAIN)" />
             {d.dkim?.map(k => k.cname ? (
               <div key={k.selector} className="py-1 font-mono text-[11px] leading-relaxed">
                 <div className="break-all text-slate-400">{k.selector}._domainkey.{d.domain} CNAME</div>
@@ -491,11 +491,11 @@ function DomainTool({ domains }: { domains: DomainIntel[] }) {
   );
 }
 
-function TxtRow({ name, value }: { name: string; value?: string }) {
+function TxtRow({ name, value, empty = "no record" }: { name: string; value?: string; empty?: string }) {
   return (
     <div className="py-1 font-mono text-[11px] leading-relaxed">
       <div className="break-all text-slate-400">{name} TXT</div>
-      <div className={cn("break-all", value ? "text-slate-100" : "text-amber-300")}>{value ? `"${value}"` : "no record"}</div>
+      <div className={cn("break-all", value ? "text-slate-100" : "text-amber-300")}>{value ? `"${value}"` : empty}</div>
     </div>
   );
 }
@@ -676,7 +676,7 @@ type Tools = PhishCase["tools"];
 function SignInTool({ log }: { log: NonNullable<Tools["signInLog"]> }) {
   return <RowsTool title={`${/sign-in/i.test(log.source) ? log.source : `${log.source} sign-in log`} (times in ${log.tz})`} rows={log.rows} label={r => `Sign-in ${r.time} ${r.user} ${r.eventType}`}
     cols={[
-      { k: "time", get: r => r.time }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "event", get: r => r.eventType },
+      { k: "time", get: r => r.time }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "resource", get: r => r.resource }, { k: "event", get: r => r.eventType },
       { k: "outcome", get: r => r.outcome }, { k: "client IP", get: r => r.clientIp }, { k: "ASN", get: r => r.asn }, { k: "location", get: r => r.location },
       { k: "session", get: r => r.sessionId }, { k: "user agent", get: r => r.userAgent, wide: true },
     ]} />;
@@ -695,6 +695,11 @@ function MailboxTool({ search }: { search: NonNullable<Tools["mailboxSearch"]> }
   return (
     <>
       <Section title={`Mail search, delivery rows (times in ${search.tz})`}>
+        {search.total !== undefined && (
+          <p className="mb-2 text-[11px] text-slate-400">
+            {search.total} delivery rows match the reported message. A sample is shown here; Message trace counts them all.
+          </p>
+        )}
         <ul className="space-y-2">
           {search.rows.map((r, i) => (
             <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">

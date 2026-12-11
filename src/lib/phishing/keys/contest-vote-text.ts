@@ -24,7 +24,7 @@ export const key: PhishKey = {
       proof: "WHOIS 2026-12-07; certificate and CT 2026-12-07; IP 203.0.113.122 hosts 9 such domains.",
     },
     {
-      spots: ["s9"], type: "unusual_request", weight: "required",
+      spots: ["s9", "s8"], type: "unusual_request", weight: "required",
       explain: "A favour from a 'colleague' that ends in forwarding a security code is the account-takeover script, not a normal request.",
     },
     {
@@ -35,6 +35,10 @@ export const key: PhishKey = {
       spots: ["s2", "s3", "e1"], type: "impersonates_contact", accept: ["display_name_spoof"], weight: "required",
       explain: "'Hannah from the office, this is my new number': a known colleague's name on a number she has never used with him. The directory lists one Hannah, whose trust phone is +44 7700 900128, not this number. Check with her on the known number or the staff chat, never by replying.",
       proof: "Staff directory: h.pryce, mobile +44 7700 900128.",
+    },
+    {
+      spots: ["s5"], type: "call_to_action", weight: "bonus",
+      explain: "'It takes one tap' sets up the one action the whole thread leads to: open the page and trigger the code.",
     },
   ],
   decoys: [

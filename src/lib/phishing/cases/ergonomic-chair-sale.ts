@@ -256,7 +256,6 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
       },
       {
         domain: "_spf.sendrift.net",
-        registrant: "Sendrift Ltd. (SPF include for customer bounce domains)",
         spf: "v=spf1 ip4:198.51.100.200/29 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -283,9 +282,10 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
         ],
       },
     ],
-    messageTrace: { recipients: 312, delivered: 312, clicked: 4 },
+    messageTrace: { recipients: 187, delivered: 187, clicked: 4 },
     mailboxSearch: {
       tz: "UTC",
+      total: 187,
       rows: [
         { spot: "e1", time: "2026-12-08 09:02:12", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>" },
         { spot: "e2", time: "2026-12-08 09:02:15", recipient: "info@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zc.winter-sale-2026.a8f3@sendrift.net>" },
@@ -297,10 +297,10 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e7", time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
-      { spot: "e8", time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
-      { spot: "e5", time: "2026-12-08 10:14:52", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP_TW, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
-      { spot: "e6", time: "2026-12-08 10:14:53", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
+      { spot: "e7", time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
+      { spot: "e8", time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
+      { spot: "e5", time: "2026-12-08 10:14:52", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP_TW, status: 302, bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
+      { spot: "e6", time: "2026-12-08 10:14:53", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
     ],
   },
 };

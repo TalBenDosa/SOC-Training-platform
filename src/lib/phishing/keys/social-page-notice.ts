@@ -14,7 +14,7 @@ export const key: PhishKey = {
       explain: "'cirlo' in the logo, the display name and the signature. The network is called circlo; the copy gets its own name wrong.",
     },
     {
-      spots: ["s1"], type: "lookalike_domain", weight: "required",
+      spots: ["s1", "h1", "s12", "s13", "e1", "e2", "e3"], type: "lookalike_domain", weight: "required",
       explain: "cirlo-security.net drops a letter and adds 'security'. circlo mails from circlo.network.",
       proof: "WHOIS: registered 2026-12-05, privacy-masked; circlo.network belongs to circlo Inc. since 2016.",
     },
@@ -40,7 +40,7 @@ export const key: PhishKey = {
       explain: "'Hello Page Admin': the sender only knows the address from the page's public contact list.",
     },
     {
-      spots: ["s1"], type: "new_domain", weight: "bonus",
+      spots: ["s1", "h1", "s12", "s13", "e1", "e2", "e3"], type: "new_domain", weight: "bonus",
       explain: "The domain and its certificate are three days old.",
       proof: "WHOIS 2026-12-05; Let's Encrypt notBefore 2026-12-05, CT first seen the same day.",
     },

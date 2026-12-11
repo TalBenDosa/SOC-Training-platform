@@ -283,7 +283,6 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
       },
       {
         domain: "_spf.sendrift.net",
-        registrant: "Sendrift Ltd. (SPF include for customer bounce domains)",
         spf: "v=spf1 ip4:198.51.100.200/29 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },

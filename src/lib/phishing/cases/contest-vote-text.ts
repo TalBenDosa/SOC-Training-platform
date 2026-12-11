@@ -22,7 +22,8 @@ export const case_: PhishCase = {
         from: "them",
         time: "Today 13:02",
         inl: [
-          { t: "spot", spot: "s2", text: "Hi! It's Hannah from the office" },
+          { t: "spot", spot: "s15", text: "Hi!" }, " ",
+          { t: "spot", spot: "s2", text: "It's Hannah from the office" },
           ", ", { t: "spot", spot: "s3", text: "this is my new number" }, ". ",
           { t: "spot", spot: "s4", text: "My niece is in the final of a kids' drawing contest" },
           " and the votes close tonight. ",
@@ -35,7 +36,8 @@ export const case_: PhishCase = {
         from: "them",
         time: "Today 13:05",
         inl: [
-          { t: "spot", spot: "s7", text: "Number 14, the blue whale" },
+          { t: "spot", spot: "s7", text: "Number 14" }, ", ",
+          { t: "spot", spot: "s16", text: "the blue whale" },
           ". ", { t: "spot", spot: "s8", text: "When you tap Vote it sends you a Chirpa code to check you're a real person" },
           ", ", { t: "spot", spot: "s9", text: "just type it on the page or send it to me here and I'll add your vote" },
           " ", { t: "spot", spot: "s10", text: "Thank you so much!!" },
@@ -67,7 +69,7 @@ export const case_: PhishCase = {
         formAction: "https://kidsart-vote.com/api/confirm",
         screenshotNote:
           "A gallery of 16 children's drawings with 'Vote' buttons. Pressing 'Vote' on number 14 opens a box with a yellow round 'c' logo: 'Log in with Chirpa to vote' and a phone number field. " +
-          "The next screen asks for the 6-digit code 'Chirpa sent you'. The page never contacts chirpa.net; it sends the phone number to its own /api/vote.",
+          "The next screen asks for the 6-digit code 'Chirpa sent you'. Every request of the run goes to kidsart-vote.com: the phone number is posted to /api/vote.",
       },
     ],
     domains: [
@@ -83,7 +85,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered; voting pages that ask for a messaging-app login code" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered; first seen 2026-12-07" },
           { engine: "Bastion", verdict: "unrated" },
         ],
         categories: ["Newly registered domain"],

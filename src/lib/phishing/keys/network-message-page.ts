@@ -20,7 +20,7 @@ export const key: PhishKey = {
       proof: "Page source: <form method=\"POST\" action=\"https://inmail-relay.top/api/v2/collect\">; proxy log POST 09:47:31 with an 84-byte request body, then the Workvine sign-in.",
     },
     {
-      spots: ["s5"], type: "new_domain", weight: "required",
+      spots: ["s5", "e2"], type: "new_domain", weight: "required",
       explain: "The collection domain was registered and got its certificate the evening before the mail.",
       proof: "WHOIS inmail-relay.top 2026-12-07; Let's Encrypt notBefore 2026-12-07 20:58, CT the same day.",
     },
@@ -30,8 +30,13 @@ export const key: PhishKey = {
       proof: "Page source: URLSearchParams(location.search).get('u').",
     },
     {
-      spots: ["s5"], type: "credential_request", weight: "bonus",
+      spots: ["s5", "s3", "s7"], type: "credential_request", weight: "bonus",
       explain: "The page exists to collect the password; the collector answers the POST with a redirect to the real Workvine feed, which then asks her to sign in again, to hide what happened.",
+    },
+    {
+      spots: ["e4", "e5", "e10", "e11", "e12", "e13", "e14", "e15"], type: "lookalike_domain", accept: ["new_domain"], weight: "bonus",
+      explain: "The notice that carried the link came from workvine-inbox.com, a domain built to read as the network's own (workvine.io) and registered two days before the mail. The network's real notices come from its own domain.",
+      proof: "Mail search: sender messages-noreply@workvine-inbox.com on every delivery row; Domain lookup workvine-inbox.com: registered 2026-12-06, privacy-redacted owner.",
     },
   ],
   decoys: [

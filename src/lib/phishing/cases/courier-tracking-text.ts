@@ -98,7 +98,7 @@ export const case_: PhishCase = {
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["URL shortener (brand-owned)", "Shipping and logistics"],
+        categories: ["URL shortener", "Shipping and logistics"],
         firstSeen: "2021-04-02",
         cert: {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",

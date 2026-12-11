@@ -32,7 +32,7 @@ export const key: PhishKey = {
       proof: "Headers: X-MS-Exchange-Organization-AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mx-out02.helvenmail.ch.",
     },
     {
-      spots: ["s16"], type: "new_domain", weight: "required",
+      spots: ["s16", "e1"], type: "new_domain", weight: "required",
       explain: "The Play button points at msg.voxpath-relay.com, registered two days ago. Our sandbox was sent to the genuine www.brunnmatt-broker.ch and saw nothing, but the proxy log shows that c.zwyssig's browser was sent somewhere else: " +
         "media.helioport-media.com, which returned a 1,482,915-byte page that wrote VM_0812.zip to Downloads (same hash as the archive inside the attachment), and from 08:24 the same domain receives POSTs every minute. The link judges who is asking (hosting IP versus office user) and cloaks itself from scanners.",
       proof: "WHOIS voxpath-relay.com registered 2026-12-06; URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy logs: 08:19:37 GET msg.voxpath-relay.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1,482,915 bytes), 08:24:06 onwards POST cdn-sync.helioport-media.com/api/v2/check.",
@@ -46,8 +46,8 @@ export const key: PhishKey = {
       explain: "Real voicemail notifications let you play the message in the company phone app or by phone. 'Play it in your browser from an attachment' is not how our system works.",
     },
     {
-      spots: ["h5"], type: "brand_inconsistency", weight: "bonus",
-      explain: "A broker's telephony system does not send through a hosting provider's Roundcube webmail.",
+      spots: ["h5"], type: "sending_software", accept: ["brand_inconsistency"], weight: "bonus",
+      explain: "A broker's telephony system does not send through a hosting provider's Roundcube webmail: the mailer in the headers is a webmail client typed into by a person.",
       proof: "User-Agent: Roundcube Webmail/1.6.9; first Received hop is an HTTP POST from 203.0.113.104.",
     },
     {
@@ -56,14 +56,19 @@ export const key: PhishKey = {
       proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; Proxy logs 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1,482,915 bytes).",
     },
     {
-      spots: ["e6", "e8"], type: "payload_ran", weight: "required",
-      explain: "The payload ran: explorer.exe started a hidden PowerShell, which wrote a DLL and started rundll32, and the host connected out to the new domain. This is an endpoint incident now.",
-      proof: "EDR timeline 08:23:51 powershell.exe -w hidden (parent explorer.exe); 08:24:06 rundll32.exe ConnectionSuccess 203.0.113.117:443.",
+      spots: ["e6", "e7", "e14", "e15", "e8", "e3", "e11", "e12", "e13"], type: "payload_ran", weight: "required",
+      explain: "The payload ran: explorer.exe started a hidden PowerShell, which wrote a DLL and started rundll32; a scheduled task was created to start it again at logon, and the host connected out to the new domain and has POSTed to it every minute since. Every row of that chain proves it. This is an endpoint incident now.",
+      proof: "EDR timeline 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll, 08:23:55 task HelioMediaSync, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy logs: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06.",
     },
     {
-      spots: ["h7"], type: "sending_software", weight: "bonus",
-      explain: "The mail was typed into the hosting provider's webmail from 203.0.113.104, a cloud address in the Netherlands that logs in to many unrelated small-business mailboxes. That is a stolen webmail password, not a phone system.",
+      spots: ["h7"], type: "odd_timing", accept: ["sending_software"], weight: "bonus",
+      explain: "Odd location: the webmail session that wrote this mail came from 203.0.113.104, a cloud server in the Netherlands, not from a Swiss real-estate office, and that address logs in to many unrelated small-business mailboxes. That is a stolen webmail password in use, not a phone system.",
       proof: "Received: from [203.0.113.104] by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST); IP tool: 203.0.113.104 AS64548, Netherlands.",
+    },
+    {
+      spots: ["e2", "e9", "e3", "e11", "e12", "e13", "e8"], type: "bad_reputation", weight: "bonus",
+      explain: "helioport-media.com, the domain the cloaked link sent the browser to and the DLL now calls, is already listed by intel: one engine has seen DLLs from sandboxes POST to it, another sees connections every 60 seconds from several customer networks.",
+      proof: "Domain lookup helioport-media.com: Arclight malicious, Northwatch suspicious; registered 2026-11-29.",
     },
   ],
   decoys: [

@@ -180,7 +180,6 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
       },
       {
         domain: "_spf.orbimail.io",
-        registrant: "Orbimail GmbH (SPF include of orbimail.io)",
         spf: "v=spf1 ip4:198.51.100.208/29 ip4:198.51.100.216/30 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },

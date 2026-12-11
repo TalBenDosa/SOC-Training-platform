@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "Real quota warnings for Fenmarrow mailboxes are generated inside our own tenant, carry no link to 'upgrade' storage, and Fenmarrow raises quota by IT ticket.",
   indicators: [
     {
-      spots: ["s1"], type: "lookalike_domain", weight: "required",
+      spots: ["s1", "e1", "e2", "e3", "e12", "e13"], type: "lookalike_domain", weight: "required",
       explain: "fenmarrow-itdesk.com is not our domain (fenmarrow-water.co.uk): it adds '-itdesk' to our name. Anyone can register a domain that contains a company name; only the part before the last dot pair that we own counts.",
       proof: "WHOIS: registered 2026-12-05 through a retail registrar, privacy-masked; fenmarrow-water.co.uk dates from 2001.",
     },
@@ -56,7 +56,7 @@ export const key: PhishKey = {
       explain: "'loose access' and 'Kindly upgrade' are not how our IT department writes its notices.",
     },
     {
-      spots: ["s1"], type: "new_domain", weight: "bonus",
+      spots: ["s1", "e1", "e2", "e3", "e12", "e13"], type: "new_domain", weight: "bonus",
       explain: "A domain three days old sending to 46 of our mailboxes is a campaign, not a service.",
       proof: "WHOIS 2026-12-05; link domain mailquota-upgrade.top registered 2026-12-06.",
     },
@@ -91,7 +91,7 @@ export const key: PhishKey = {
       "Sending IP: the lowest gateway hop says 'Received: from mail.fenmarrow-itdesk.com (203.0.113.41)'; the Postfix hop below it is the attacker's own server talking to itself. " +
       "Envelope: Return-Path it-servicedesk@fenmarrow-itdesk.com. SPF: TXT fenmarrow-itdesk.com is 'v=spf1 ip4:203.0.113.41 -all', so 203.0.113.41 is authorised (pass), and the envelope domain equals the From domain (aligned). " +
       "DKIM: there is no DKIM-Signature header at all, so there is nothing to verify (none). " +
-      "DMARC (RFC 9989): _dmarc.fenmarrow-itdesk.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. " +
+      "DMARC (RFC 9989): _dmarc.fenmarrow-itdesk.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. Exchange Online still prints dmarc=bestguesspass with compauth reason 109 in the stamp: its own guess that the message would have passed had a record existed, not a DMARC result. " +
       "Every check is about the attacker's own domain: none of it says anything about fenmarrow-water.co.uk.",
   },
   actions: {

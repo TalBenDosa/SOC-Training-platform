@@ -59,6 +59,8 @@ export const case_: PhishCase = {
       { spot: "h3", header: "Received", match: "mta2.trivanto-mail.com (203.0.113.94)" },
       { spot: "h4", header: "X-Forefront-Antispam-Report", match: "CAT:SPOOF" },
       { spot: "h5", header: "Message-ID", match: "@mta2.trivanto-mail.com" },
+      { spot: "h6", header: "To", match: "j.pengelly@tollmere-shipping.co.uk" },
+      { spot: "h7", header: "Date", match: "Tue, 8 Dec 2026 07:36:40 +0000" },
     ],
     reportedBy: "j.pengelly@tollmere-shipping.co.uk, release request from the quarantine notification, Tue 08/12/2026 08:02",
     rawHeaders: `Received: from LO2P265CA0377.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:1a0::1b)
@@ -176,7 +178,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { method: "GET", url: "https://www.cartwell.co.uk/orders", status: 302, note: "No session cookie; Location: /signin?return_to=%2Forders" },
           { method: "GET", url: "https://www.cartwell.co.uk/signin?return_to=%2Forders", status: 200, note: "text/html, 33 KB" },
         ],
-        screenshotNote: "The genuine Cartwell sign-in page on www.cartwell.co.uk with the dark header bar and the orange 'Continue' button.",
+        screenshotNote: "A Cartwell sign-in page on www.cartwell.co.uk with the dark header bar and the orange 'Continue' button.",
       },
       {
         url: "https://www.cartwell.co.uk/account",
@@ -190,7 +192,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { method: "GET", url: "https://www.cartwell.co.uk/account", status: 302, note: "No session cookie; Location: /signin?return_to=%2Faccount" },
           { method: "GET", url: "https://www.cartwell.co.uk/signin?return_to=%2Faccount", status: 200, note: "text/html, 33 KB" },
         ],
-        screenshotNote: "The same genuine Cartwell sign-in page, this time returning to the account page after sign-in.",
+        screenshotNote: "The same Cartwell sign-in page on www.cartwell.co.uk, this time returning to the account page after sign-in.",
       },
       {
         url: "https://www.cartwell.co.uk/help",
@@ -199,7 +201,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         httpRequests: [
           { method: "GET", url: "https://www.cartwell.co.uk/help", status: 200, note: "text/html, 61 KB; x-cache: Hit from edge" },
         ],
-        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says membership payments are only managed under Your account, never through a link in an email.",
+        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says: 'Membership payments are only managed under Your account, never through a link in an email.'",
       },
     ],
     domains: [
@@ -226,7 +228,6 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
       },
       {
         domain: "_spf.cartwell.co.uk",
-        registrant: "Cartwell UK Ltd. (SPF include)",
         spf: "v=spf1 ip4:192.0.2.160/28 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -290,7 +291,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         country: "Moldova",
         rdns: "mta2.trivanto-mail.com",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Sends with From domains it is not authorised for" },
+          { engine: "Arclight", verdict: "suspicious", note: "Sent mail under the From domains of 40 unrelated organisations since 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after spam-trap hits" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -301,6 +302,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
     messageTrace: { recipients: 31, delivered: 0 },
     mailboxSearch: {
       tz: "UTC",
+      total: 31,
       rows: [
         { spot: "e1", time: "2026-12-08 07:36:42", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 08:02", messageId: "<4dQBz81TmLz7wPq@mta2.trivanto-mail.com>" },
         { spot: "e2", time: "2026-12-08 07:36:44", recipient: "r.mcbride@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 07:58", messageId: "<4dQBz83RkNz2xLm@mta2.trivanto-mail.com>" },
@@ -324,6 +326,13 @@ Received: from LO1PEPF00002A2E.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:a5::14) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.10297.9 via Frontend Transport; Mon,
  9 Nov 2026 10:12:31 +0000
+Authentication-Results: spf=pass (sender IP is 192.0.2.166)
+ smtp.mailfrom=cartwell.co.uk; dkim=pass (signature was verified)
+ header.d=cartwell.co.uk;dmarc=pass action=none
+ header.from=cartwell.co.uk;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of cartwell.co.uk designates
+ 192.0.2.166 as permitted sender) receiver=protection.outlook.com;
+ client-ip=192.0.2.166; helo=mx-out6.cartwell.co.uk; pr=C
 Received: from mx-out6.cartwell.co.uk (192.0.2.166) by
  LO1PEPF00002A2E.mail.protection.outlook.com (10.167.242.52) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10297.9
@@ -343,7 +352,7 @@ Date: Mon, 9 Nov 2026 10:12:29 +0000
 Message-ID: <20261109101229.cw.5f1e02a7c4@mx-out6.cartwell.co.uk>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="cw_b_5f1e02"
-Return-Path: <bounces+cw-uk@mail.cartwell.co.uk>
+Return-Path: <bounces+cw-uk@cartwell.co.uk>
 X-Forefront-Antispam-Report:
  CIP:192.0.2.166;CTRY:GB;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out6.cartwell.co.uk;PTR:mx-out6.cartwell.co.uk;CAT:NONE;SFS:(13230040)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ff8677bf-8a61-4578-a7dc-a223bdae5e52`,

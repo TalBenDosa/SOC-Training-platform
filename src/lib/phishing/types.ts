@@ -26,7 +26,7 @@ export const INDICATOR_TYPES = {
   // Sender
   display_name_spoof: { family: "Sender", label: "Display name does not match the sending address", channels: ["email", "sms"] as Channel[], help: "The name shown and the address or number behind it belong to different owners." },
   lookalike_domain: { family: "Sender", label: "Look-alike domain (typo, homoglyph, punycode, extra word)", channels: ["email", "sms", "web"] as Channel[], help: "A domain built to be read as another one: a swapped letter, an added word, another alphabet." },
-  freemail_sender: { family: "Sender", label: "Free webmail account claiming to be an organization", channels: ["email"] as Channel[], help: "A personal mailbox at a free provider, used for what should be company mail." },
+  freemail_sender: { family: "Sender", label: "Free webmail account claiming to be an organization", channels: ["email", "web"] as Channel[], help: "A personal mailbox at a free provider, used for what should be company mail." },
   reply_to_mismatch: { family: "Sender", label: "Reply-To differs from the sender", channels: ["email"] as Channel[], help: "Answers go to an address other than the one that sent the message." },
   return_path_mismatch: { family: "Sender", label: "Return-Path / envelope sender differs from From", channels: ["email"] as Channel[], help: "The envelope sender (where bounces go, what SPF checks) is another domain than From." },
   sender_number: { family: "Sender", label: "Unexpected sender number or ID for this brand", channels: ["sms"] as Channel[], help: "The number or sender name is not the one this organisation texts from." },
@@ -346,7 +346,13 @@ export interface PhishTools {
   domains: DomainIntel[];
   ips?: IpIntel[];
   /** Web proxy log rows for the reporting user around the click (cloaking cases need them). */
-  proxyLogs?: { spot?: string; time: string; user: string; host?: string; method: string; url: string; status: number; bytes?: number; userAgent?: string; category?: string }[];
+  /**
+   * D9 (playtest R2): request size, redirect target, referrer and the proxy's decision each have
+   * their own field. `bytes` is the response size, `requestBytes` the request body (POST rows),
+   * `location` the Location header of a 3xx, `action` what the proxy did ("allowed", "blocked",
+   * "warned", "warned, user continued"). `category` holds the URL category only.
+   */
+  proxyLogs?: { spot?: string; time: string; user: string; host?: string; method: string; url: string; status: number; bytes?: number; requestBytes?: number; location?: string; referer?: string; action?: string; userAgent?: string; category?: string }[];
   /** Time zone of the proxy `time` column, e.g. "UTC" or "CET (UTC+1)". Shown in the table header. */
   proxyTz?: string;
   /**
@@ -361,7 +367,11 @@ export interface PhishTools {
   /** EDR file, process and network events per host. */
   endpointEvents?: { source: string; tz: string; rows: EndpointRow[] };
   /** Mail search: who got the message (delivery rows) and earlier thread mail that can be opened. */
-  mailboxSearch?: { tz: string; rows: MailboxRow[]; messages?: ThreadMessage[] };
+  mailboxSearch?: {
+    tz: string; rows: MailboxRow[]; messages?: ThreadMessage[];
+    /** R2 D8: how many delivery rows the search found for the reported message when `rows` shows a sample. */
+    total?: number;
+  };
   /** Business systems: ERP vendor master, CRM, MDM, directory, calendar. Key-value records. */
   businessRecords?: BusinessRecord[];
 }
@@ -371,6 +381,9 @@ export interface SignInRow {
   time: string;
   user: string;
   app: string;
+  /** The resource the token is for, where the IdP logs one (Entra: "Office 365 Exchange Online"). */
+  resource?: string;
+  /** As the IdP writes it; for Entra the sign-in type ("Interactive user sign-in", "Non-interactive user sign-in"). */
   eventType: string;
   outcome: string;
   clientIp: string;
@@ -482,9 +495,12 @@ export interface AuthKey {
   spfAuthorizes: boolean;            // does the envelope domain's SPF record authorise sendingIp?
   /** RFC 6376: the signature verifies against the key published at <s=>._domainkey.<d=>. No key (or an empty p=) means it cannot pass. */
   dkimValid: boolean;
-  /** Same organisational domain as From (relaxed, the default); exact match if aspf=s. Only a passing SPF counts for DMARC. */
+  /**
+   * R2 W1: SPF PASSES and the envelope domain aligns with From (relaxed, the default; exact if
+   * aspf=s), i.e. SPF counts for DMARC. A domain match with a failing SPF is false.
+   */
   spfAligned: boolean;
-  /** Same organisational domain as From (relaxed, the default); exact match if adkim=s. Only a passing DKIM counts for DMARC. */
+  /** R2 W1: the DKIM signature VERIFIES and d= aligns with From (relaxed; exact if adkim=s), i.e. DKIM counts for DMARC. */
   dkimAligned: boolean;
   dmarcPolicy: "none" | "quarantine" | "reject" | "no record";
   /**
@@ -505,7 +521,12 @@ export const CLEAR_REASONS = {
   expected_by_user:    { label: "The user expected this message", help: "The user or a record shows they asked for or were told to expect it." },
   consented_sender:    { label: "The user signed up for this sender", help: "A registration, subscription or account explains why it arrived." },
   real_infrastructure: { label: "Sent or hosted on the sender's real infrastructure", help: "Servers, links and pages are the ones this sender really uses." },
-} as const;
+  // R2 G7: reasons that fit a log row or a record.
+  usual_pattern:       { label: "Matches the user's usual device, network and time", help: "The same device, network and working hours as the user's earlier rows.", row: true },
+  approved_change:     { label: "An approved change or request explains it", help: "A ticket, change record or the user's own request accounts for this row.", row: true },
+} as const satisfies Record<string, { label: string; help: string; row?: boolean }>;
+/** Reasons that fit log rows and records first (the picker lists them first on a row). */
+export const isRowReason = (r: ClearReason): boolean => !!(CLEAR_REASONS[r] as { row?: boolean }).row;
 export type ClearReason = keyof typeof CLEAR_REASONS;
 
 export interface KeyClear {
@@ -533,7 +554,14 @@ export interface PhishKey {
    * gave something away or signed in for the attacker; hosts: endpoints that ran or saved the payload.
    * An empty list means "none", and selecting anything there costs.
    */
-  scope?: { recipients: string[]; accounts: string[]; hosts: string[] };
+  scope?: {
+    recipients: string[]; accounts: string[]; hosts: string[];
+    /**
+     * R2 G4: values that are true but not needed (in a legitimate case, the mailboxes the genuine
+     * message reached). Picking one earns nothing and costs nothing.
+     */
+    optional?: { recipients?: string[]; accounts?: string[]; hosts?: string[] };
+  };
   /** Email cases: the authentication worksheet answers. */
   auth?: AuthKey;
   /**

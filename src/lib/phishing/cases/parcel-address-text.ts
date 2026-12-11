@@ -182,7 +182,7 @@ export const case_: PhishCase = {
           { k: "Text sender", v: "VeltraPost (sender name); no mobile numbers" },
           { k: "Links in texts", v: "vltr.post and veltrapost.com only" },
           { k: "Redelivery", v: "Free of charge; book it in the app or at veltrapost.com/redelivery" },
-          { k: "Customs or duty", v: "Shown in your account at veltrapost.com; payment is never requested by text" },
+          { k: "Customs or duty", v: "'Shown in your account at veltrapost.com; payment is never requested by text.'" },
         ],
       },
       {

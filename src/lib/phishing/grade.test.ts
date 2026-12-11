@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { gradePhish, spotMarks, type PhishSubmission } from "./grade";
+import { gradePhish, sameAccount, spotMarks, type PhishSubmission } from "./grade";
 import { PHISH_CASES } from "./cases";
 import { caseSpots } from "./collect";
 import { clientCase } from "./clientCase";
@@ -116,10 +116,41 @@ describe("evidence for non-malicious verdicts and the worksheet", () => {
     expect(r.clearMarks[0].outcome).toBe("indicator");
     expect(r.parts.indicators).toBe(40);
   });
+  it("up to two reasons on one spot: right when either matches, and one mark per spot", () => {
+    const r = gradePhish(legit, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "known_thread" }, { spot: "h1", reason: "aligned_auth" }] });
+    expect(r.guessed).toBe(false);
+    expect(r.clearMarks).toHaveLength(1);
+    expect(r.clearMarks[0].outcome).toBe("right");
+    expect(r.clearMarks[0].reasons).toEqual(["known_thread", "aligned_auth"]);
+  });
+  it("optional scope values cost nothing and earn nothing", () => {
+    const k: PhishKey = { ...legit, scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["a.b@org.example"] } } };
+    const r = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["a.b@org.example"] } });
+    expect(r.parts.scope).toBe(r.max.scope);
+    expect(r.scope?.find(x => x.value === "a.b@org.example")?.optional).toBe(true);
+    const r2 = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["x.y@org.example"] } });
+    expect(r2.parts.scope).toBeLessThan(r2.max.scope);
+  });
   it("DMARC none is its own answer (RFC 9989)", () => {
     const k3: PhishKey = { ...legit, auth: { ...auth, dmarcPolicy: "no record", dmarcResult: "none", explain: "e" } };
     const r = gradePhish(k3, { verdict: "legitimate", actions: [], flags: [], auth: { dmarcResult: "fail" } });
     expect(r.auth?.find(a => a.key === "dmarcResult")?.ok).toBe(false);
+  });
+});
+
+describe("account matching in scope and targets", () => {
+  it("a bare name equals the UPN with the same local part; two UPNs must match whole", () => {
+    expect(sameAccount("c.lehner", "c.lehner@isarkant.de")).toBe(true);
+    expect(sameAccount("C.Lehner@isarkant.de", "c.lehner@isarkant.de")).toBe(true);
+    expect(sameAccount("c.lehner@other.example", "c.lehner@isarkant.de")).toBe(false);
+  });
+  it("picking the bare name and the UPN of one account is one pick, not an extra", () => {
+    const k: PhishKey = { ...key, scope: { recipients: [], accounts: ["a.fauvel"], hosts: [] },
+      actions: { required: [{ action: "reset_credentials", targets: ["a.fauvel"] }], wrong: [] } };
+    const r = gradePhish(k, { ...model, actions: [{ action: "reset_credentials", targets: ["a.fauvel@fondation.example", "a.fauvel"] }],
+      scope: { accounts: ["a.fauvel@fondation.example", "a.fauvel"] } });
+    expect(r.parts.scope).toBe(r.max.scope);
+    expect(r.parts.actions).toBe(r.max.actions);
   });
 });
 

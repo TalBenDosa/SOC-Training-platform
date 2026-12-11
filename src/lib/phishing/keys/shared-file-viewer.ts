@@ -20,7 +20,7 @@ export const key: PhishKey = {
       proof: "Page source: <form method=\"post\" action=\"https://boxlane-share.com/auth/session\">.",
     },
     {
-      spots: ["s1"], type: "new_domain", weight: "required",
+      spots: ["s1", "s7", "s8", "s12", "e7", "e1", "e8", "e9", "e10", "e2"], type: "new_domain", weight: "required",
       explain: "boxlane-share.com is two days old. A file-sharing brand serves shares from its own long-lived domain, not from a fresh one with a hyphenated word.",
       proof: "WHOIS 2026-12-06; Let's Encrypt certificate notBefore 2026-12-06, CT first seen the same day; genuine boxlane.net dates from 2012.",
     },
@@ -30,7 +30,7 @@ export const key: PhishKey = {
       proof: "URL tool: the genuine login.fondation-aubrelle.org page has no password field.",
     },
     {
-      spots: ["s1"], type: "lookalike_domain", weight: "bonus",
+      spots: ["s1", "s7", "s8", "s12", "e7", "e1", "e8", "e9", "e10", "e2"], type: "lookalike_domain", weight: "bonus",
       explain: "boxlane-share.com borrows the Boxlane name; the real service is boxlane.net.",
     },
     {

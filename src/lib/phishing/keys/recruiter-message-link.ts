@@ -16,7 +16,7 @@ export const key: PhishKey = {
       proof: "URLs tool: the link redirects the sandbox to www.workvine.io (0-byte 302). Proxy row 10:05:12: GET of the same link from KT-LT-0112, 200, 8163 bytes, category Newly Registered Domains.",
     },
     {
-      spots: ["e1", "e2"], type: "lookalike_domain", weight: "required",
+      spots: ["e1", "e2", "e11", "e12"], type: "lookalike_domain", weight: "required",
       explain: "workvine-careers.com adds a word to the network's name. Workvine's only domain is workvine.io (registrant Workvine Inc. since 2012); the careers host has a redacted registrant at a budget registrar and a single small VPS.",
       proof: "WHOIS workvine-careers.com: NameSilo, redacted, A 203.0.113.230 (AS64596 Quarrion Hosting LLC); WHOIS workvine.io: MarkMonitor, Workvine Inc.",
     },
@@ -31,7 +31,7 @@ export const key: PhishKey = {
       proof: "Proxy row 10:05:58: POST https://jobs.workvine-careers.com/session, 302, a 118-byte request body, Location https://www.workvine.io/feed/.",
     },
     {
-      spots: ["e1", "e2"], type: "new_domain", weight: "bonus",
+      spots: ["e1", "e2", "e11", "e12"], type: "new_domain", weight: "bonus",
       explain: "Registered on 6 December, certificate and first CT entry the same evening: two days old when the recruiter wrote.",
       proof: "WHOIS 2026-12-06; Let's Encrypt YE1 notBefore 2026-12-06 19:40 UTC; CT first seen 2026-12-06.",
     },

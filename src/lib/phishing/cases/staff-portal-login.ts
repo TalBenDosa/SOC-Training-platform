@@ -3,6 +3,7 @@ import type { PhishCase } from "../types";
 const PAGE = "http://203.0.113.55/osmarby/personal/login.php?u=e.sjoberg%40osmarby.se&ref=roster";
 const ACTION = "http://formrelay-sync.xyz/collect.php?src=osm";
 const RESET = "http://203.0.113.55/osmarby/personal/reset.php";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
 const PRIVACY = "http://203.0.113.55/osmarby/personal/privacy.html";
 
 export const case_: PhishCase = {
@@ -24,7 +25,7 @@ export const case_: PhishCase = {
     theme: { page: "#eef4f3", text: "#1f2937", font: "sans" },
     arrivedFrom:
       "Check Point gateway GW-OSM-01 log: URL Filtering blade, rule 'Staff web access', action Accept, category Uncategorized: e.sjoberg on WS-HC-033 (10.42.16.33) opened this page at 09:14, " +
-      "referred from the municipal web mail (Outlook on the web). At 09:15 the custom rule 'Credentials over HTTP' (severity High, action Detect) logged an HTTP POST with a password field from the same host to formrelay-sync.xyz.",
+      "referred from the municipal web mail (Outlook on the web). At 09:15 the custom rule 'Credentials over HTTP' (severity High, action Detect) fired on the same host; its log rows are in the gateway log.",
     body: [
       { t: "logo", spot: "s2", brand: "Ösmarby", color: "#1d4e89", sub: "Staff Portal" },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "Sign in with your Ösmarby account", bold: true }] },
@@ -111,7 +112,7 @@ export const case_: PhishCase = {
           { method: "GET", url: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", status: 200, note: "text/html, 19 KB; valid certificate for sts.osmarby.se" },
         ],
         screenshotNote:
-          "After the POST the browser is redirected to the municipality's real staff sign-in on sts.osmarby.se: the same dark blue logo, an empty username box and a password box. No message about the first form is shown.",
+          "After the POST the browser is redirected to the staff sign-in on sts.osmarby.se: the same dark blue logo, an empty username box and a password box. No message about the first form is shown.",
       },
       {
         url: RESET,
@@ -193,13 +194,20 @@ export const case_: PhishCase = {
         ],
       },
     ],
+    proxyTz: "CET (UTC+1)",
+    proxyLogs: [
+      { spot: "e6", time: "2026-12-08 09:14:22", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: PAGE, status: 200, bytes: 2458, referer: "https://webmail.osmarby.se/owa/", action: "allowed", userAgent: UA, category: "Uncategorized" },
+      { spot: "e7", time: "2026-12-08 09:14:22", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: "http://203.0.113.55/osmarby/personal/assets/portal.css", status: 200, bytes: 4096, referer: PAGE, action: "allowed", userAgent: UA, category: "Uncategorized" },
+      { spot: "e8", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", method: "POST", url: ACTION, status: 302, bytes: 312, requestBytes: 61, location: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", referer: PAGE, action: "allowed", userAgent: UA, category: "Uncategorized" },
+      { spot: "e9", time: "2026-12-08 09:15:08", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", status: 200, bytes: 19412, referer: PAGE, action: "allowed", userAgent: UA, category: "Business" },
+    ],
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e1", time: "2026-12-08 09:02:41", recipient: "e.sjoberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716961.Lw4Qe8Nd2Xc7@orbimail.io>" },
         { spot: "e2", time: "2026-12-08 09:02:43", recipient: "j.holmqvist@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716963.Fz1Tb6Kp9Vr3@orbimail.io>" },
-        { time: "2026-12-08 09:02:44", recipient: "s.nyberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Junk", messageId: "<pm.1796716964.Hc8Ym2Ws5Ja0@orbimail.io>" },
-        { time: "2026-12-08 09:02:46", recipient: "k.ostlund@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716966.Pd3Rn7Gv1Ue9@orbimail.io>" },
+        { spot: "e4", time: "2026-12-08 09:02:44", recipient: "s.nyberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Junk", messageId: "<pm.1796716964.Hc8Ym2Ws5Ja0@orbimail.io>" },
+        { spot: "e5", time: "2026-12-08 09:02:46", recipient: "k.ostlund@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716966.Pd3Rn7Gv1Ue9@orbimail.io>" },
         { spot: "e3", time: "2026-12-07 15:30:12", recipient: "hemtjanst-norra@osmarby.se", sender: "schema@osmarby.se", subject: "Rota changes week 50", status: "Delivered", messageId: "<4c91d0e2a7b34f6e8d15b2c09a7e3f61@EXCH01.osmarby.local>" },
       ],
     },

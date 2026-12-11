@@ -300,9 +300,9 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/config", status: 200, bytes: 2210, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
-      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "POST", url: "https://api.paylio.money/v3/session", status: 200, bytes: 1488, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
-      { time: "2026-12-08 08:04:06", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/business/wallets", status: 200, bytes: 6104, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/config", status: 200, bytes: 2210, action: "allowed", userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "POST", url: "https://api.paylio.money/v3/session", status: 200, bytes: 1488, action: "allowed", userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { time: "2026-12-08 08:04:06", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/business/wallets", status: 200, bytes: 6104, action: "allowed", userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
     ],
   },
 };

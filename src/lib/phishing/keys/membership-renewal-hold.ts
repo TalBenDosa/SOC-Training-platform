@@ -15,7 +15,7 @@ export const key: PhishKey = {
       proof: "Message-ID header against the earlier genuine message in the mail search (open it).",
     },
     {
-      spots: ["h1", "s1", "h4"], type: "dmarc_fail", weight: "required",
+      spots: ["h1", "s1", "h4"], type: "dmarc_fail", accept: ["dkim_fail"], weight: "required",
       explain: "DMARC asks: did SPF or DKIM pass for a domain aligned with From? Here neither did, so the real cartwell.co.uk never sent this. Cartwell's p=quarantine told our gateway to hold it.",
       proof: "Worksheet: SPF pass only for trivanto-mail.com (unaligned), no DKIM-Signature, _dmarc.cartwell.co.uk p=quarantine: DMARC fail.",
     },
@@ -34,8 +34,8 @@ export const key: PhishKey = {
       proof: "WHOIS plusrenew-uk.com 2026-12-06; certificate and CT 2026-12-06.",
     },
     {
-      spots: ["h3"], type: "bad_reputation", weight: "bonus",
-      explain: "Two engines already list the sending address for mail with From domains it is not authorised for, and it is not in Cartwell's SPF range (192.0.2.160/28).",
+      spots: ["h3", "h2", "h5"], type: "bad_reputation", weight: "bonus",
+      explain: "Intel already lists the sending address: it has sent mail under the From domains of dozens of unrelated organisations, which no single sender is entitled to do, and it is not in Cartwell's SPF range (192.0.2.160/28).",
       proof: "IP tool: Northwatch malicious, Arclight suspicious; _spf.cartwell.co.uk lists 192.0.2.160/28 only.",
     },
     {

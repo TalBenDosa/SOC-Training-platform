@@ -4,7 +4,7 @@ export const key: PhishKey = {
   id: "ergonomic-chair-sale",
   verdict: "spam",
   summary:
-    "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through its email service provider, Sendrift, to 312 Kessring addresses taken from directories. " +
+    "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through its email service provider, Sendrift, to 187 Kessring addresses taken from directories. " +
     "The headers are clean and simple: Sendrift's server 198.51.100.202 handed the mail to us, the shop's own bounce subdomain is the envelope, SPF passes through the shop's include of Sendrift, the shop's DKIM signature verifies, and both align, so DMARC passes. " +
     "The tracking links end on the shop's own pages, nothing asks for a password, payment details or a download, and the unsubscribe works. Exchange Online gave it a bulk complaint level of 6, one point under the default bulk threshold of 7, so it reached the inbox. Junk it and tune the bulk filter (a threshold of 6 would have caught it), then tell the user; there is no incident.",
   indicators: [
@@ -24,7 +24,7 @@ export const key: PhishKey = {
     {
       spots: ["s15", "e2", "e3"], type: "mass_recipients", weight: "bonus",
       explain: "Addresses taken from a directory and 'Precedence: bulk' mark a mass mailing nobody here signed up for: that is what makes it spam.",
-      proof: "Message trace: 312 recipients; header Precedence: bulk, BCL 6.",
+      proof: "Message trace: 187 recipients; header Precedence: bulk, BCL 6.",
     },
   ],
   decoys: [

@@ -38,17 +38,18 @@
  *    with targets (W2-4, advanced and expert) earns its share times the part of its targets named;
  *    each wrong target named costs 5. A case with no required actions starts at 20.
  */
-import { CLEAR_REASONS, INDICATOR_TYPES, type ActionSpec, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
+import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, type ActionSpec, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
 
 export type AuthAnswer = Partial<Omit<AuthKey, "explain">>;
 export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
 /**
  * The worksheet. `label` is the question, `help` the definition shown under it (W1-4). One
  * definition per field holds whether or not the receiver's Authentication-Results stamp is shown.
+ * R2 W1: the two alignment fields mean "passes AND aligns" (what DMARC counts), never a bare domain match.
  */
 export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
   { key: "sendingIp", label: "Sending IP", kind: "text", fill: "ip",
-    help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up; it equals CIP in X-Forefront-Antispam-Report." },
+    help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up. On Exchange Online it also appears as CIP in X-Forefront-Antispam-Report." },
   { key: "envelopeDomain", label: "Envelope sender domain", kind: "text", fill: "envelope",
     help: "The domain of the Return-Path address. SPF is checked against this domain." },
   { key: "fromDomain", label: "Header From domain", kind: "text", fill: "from",
@@ -58,33 +59,37 @@ export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; 
   { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
     help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208)." },
   { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
-    help: "RFC 6376: the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where our own gateway's Authentication-Results stamp is shown (our authserv-id, above our MX hop), it records the result as dkim=pass; otherwise prove the key with DNS query. A stamp below our MX hop or with another authserv-id was written by someone else and proves nothing (RFC 8601)." },
-  { key: "spfAligned", label: "Envelope domain aligns with the From domain", kind: "bool",
-    help: "Same organisational domain as the From domain (relaxed, the default); exact match if aspf=s. Only a passing result counts for DMARC." },
-  { key: "dkimAligned", label: "DKIM d= aligns with the From domain", kind: "bool",
-    help: "Same organisational domain as the From domain (relaxed, the default); exact match if adkim=s. Only a passing result counts for DMARC." },
+    help: "Yes when the body hash (bh=) matches the body and b= verifies with the public key at <s=>._domainkey.<d=> (RFC 6376, section 6.1.3). No key, or an empty p= (a revoked key), means No. A published key alone does not prove the signature verifies: where our gateway's stamp is shown, its dkim= result is that check. Where it is not shown, DNS can only tell you whether a usable key exists." },
+  { key: "spfAligned", label: "SPF passes and aligns with From (counts for DMARC)", kind: "bool",
+    help: "Yes only when SPF passes (the envelope domain authorises the sending IP) and the envelope domain has the same organisational domain as From (relaxed, the default; exact match if aspf=s). Matching domains with a failing SPF is No: DMARC counts only identifiers that passed (RFC 9989)." },
+  { key: "dkimAligned", label: "DKIM passes and aligns with From (counts for DMARC)", kind: "bool",
+    help: "Yes only when the DKIM signature verifies and its d= has the same organisational domain as From (relaxed, the default; exact match if adkim=s). No signature, or one that does not verify, is No." },
   { key: "dmarcPolicy", label: "DMARC policy published for the From domain", kind: "policy",
     help: "The p= tag of the TXT record at _dmarc.<From domain>, or no record." },
   { key: "dmarcResult", label: "DMARC result", kind: "dmarc",
-    help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online writes none or bestguesspass)." },
+    help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed)." },
 ];
 
 export const MAX_LABELS_PER_SPOT = 3;
+export const MAX_CLEAR_REASONS_PER_SPOT = 2;
 
 export interface ActionChoice { action: ResponseAction; targets?: string[] }
 export interface ScopeAnswer { recipients?: string[]; accounts?: string[]; hosts?: string[] }
 export type ScopeKind = keyof ScopeAnswer;
 export const SCOPE_KINDS: { key: ScopeKind; label: string; help: string }[] = [
   { key: "recipients", label: "Who received it", help: "Mailboxes the message was delivered to (not the ones the gateway held back)." },
-  { key: "accounts", label: "Accounts affected", help: "Accounts that gave something away, replied, or signed in for someone else." },
-  { key: "hosts", label: "Hosts affected", help: "Devices that saved or ran what the message delivered." },
+  { key: "accounts", label: "Accounts affected", help: "Accounts that gave something away or replied to the sender, or that someone else used." },
+  { key: "hosts", label: "Hosts affected", help: "Devices the attack ran on, saved files to, or stole data from." },
 ];
 
 export interface PhishSubmission {
   verdict: Verdict;
   /** One entry per label; a spot may appear up to three times with different labels. */
   flags: { spot: string; type: IndicatorType }[];
-  /** "Checked: benign" marks: the learner checked this spot and it proves the message is fine. */
+  /**
+   * "Checked: benign" marks: the learner checked this spot and it proves the message is fine. A
+   * spot may carry up to two reasons (one entry each, R2 G7); the mark is right when either is.
+   */
   clears?: { spot: string; reason: ClearReason }[];
   /** Plain ids, or an action with the targets it is aimed at (advanced and expert). */
   actions: (ResponseAction | ActionChoice)[];
@@ -137,15 +142,15 @@ export interface PhishGradeResult {
   flags: { spot: string; type: IndicatorType; outcome: FlagOutcome; note?: string }[];
   /** Per key clear (legitimate and spam cases): what proves it is fine, and whether the learner showed it. */
   clears: { spots: string[]; reason: ClearReason; explain: string; found: boolean; foundOn: string | null }[];
-  /** Per learner "Checked: benign" mark. */
-  clearMarks: { spot: string; reason: ClearReason; outcome: ClearOutcome; note?: string }[];
+  /** Per learner "Checked: benign" mark (one per spot; `reasons` holds every reason given, `reason` the first). */
+  clearMarks: { spot: string; reason: ClearReason; reasons: ClearReason[]; outcome: ClearOutcome; note?: string }[];
   actions: {
     action: ResponseAction; chosen: boolean; expected: "required" | "wrong" | "neutral";
     /** Actions with targets: each target named or expected, and how it was judged. */
     targets?: { value: string; chosen: boolean; expected: "required" | "wrong" | "neutral" }[];
   }[];
   /** Scope step: every expected or selected entry, and how it was judged. */
-  scope?: { kind: ScopeKind; value: string; chosen: boolean; expected: boolean }[];
+  scope?: { kind: ScopeKind; value: string; chosen: boolean; expected: boolean; optional?: boolean }[];
   /** Learning topics (from the key; never shipped before grading). */
   skills: string[];
   /** Our gateway's verification stamp, shown in the debrief at every level (set by the grade route). */
@@ -156,6 +161,37 @@ export interface PhishGradeResult {
 
 /** Scope and target values compare without case and surrounding space; URLs also without a trailing slash. */
 export const normTarget = (v: string) => v.trim().toLowerCase().replace(/^<|>$/g, "").replace(/\/$/, "");
+/**
+ * Accounts (R2 G4): logs write a user as a bare name (a.fauvel) or as a UPN (a.fauvel@org). A bare
+ * name equals the UPN with that local part; two UPNs must match whole.
+ */
+export function sameAccount(a: string, b: string): boolean {
+  const x = normTarget(a), y = normTarget(b);
+  if (x === y) return true;
+  if (x.includes("@") && y.includes("@")) return false;
+  return x.replace(/@.*$/, "") === y.replace(/@.*$/, "");
+}
+const sameExact = (a: string, b: string) => normTarget(a) === normTarget(b);
+/** Actions whose every target is an account compare their targets as accounts. */
+const accountOnly = (a: ResponseAction) => { const k = actionTargets(a); return k.length > 0 && k.every(x => x === "account"); };
+
+/**
+ * Matches the learner's picks against the expected values with `eq`. Each expected value takes at
+ * most one pick; picks that name a value already matched (both forms of one account) are ignored,
+ * not counted as wrong.
+ */
+function matchPicks(want: string[], got: string[], eq: (a: string, b: string) => boolean) {
+  const usedGot = new Set<number>();
+  const hits = want.map(w => { const i = got.findIndex((g, j) => !usedGot.has(j) && eq(w, g)); if (i >= 0) usedGot.add(i); return i >= 0; });
+  const extra: string[] = [];
+  got.forEach((g, j) => {
+    if (usedGot.has(j)) return;
+    if (want.some(w => eq(w, g))) return; // a second form of a value already matched
+    if (extra.some(e => eq(e, g))) return;
+    extra.push(g);
+  });
+  return { hits, extra };
+}
 const toChoice = (a: ResponseAction | ActionChoice): ActionChoice => (typeof a === "string" ? { action: a } : a);
 const toSpec = (s: ActionSpec) => (typeof s === "string" ? { action: s, targets: undefined, wrongTargets: undefined } : { action: s.action, targets: s.targets, wrongTargets: s.wrongTargets });
 
@@ -221,25 +257,30 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   // ── "Checked: benign" marks ──
   const keyClears = key.clears ?? [];
   const clearFound = new Map<number, string>();
-  const clearSeen = new Set<string>();
   const clearMarks: PhishGradeResult["clearMarks"] = [];
+  const reasonsBySpot = new Map<string, ClearReason[]>();
   for (const c of sub.clears ?? []) {
-    if (clearSeen.has(c.spot)) continue;
-    clearSeen.add(c.spot);
-    if (indSpots.has(c.spot)) {
+    const rs = reasonsBySpot.get(c.spot) ?? [];
+    if (!rs.includes(c.reason) && rs.length < MAX_CLEAR_REASONS_PER_SPOT) rs.push(c.reason);
+    reasonsBySpot.set(c.spot, rs);
+  }
+  for (const [spot, reasons] of reasonsBySpot) {
+    const base = { spot, reason: reasons[0], reasons };
+    if (indSpots.has(spot)) {
       penalty += PENALTY.clearedIndicator;
-      const k = onSpot(c.spot)[0].k;
-      clearMarks.push({ ...c, outcome: "indicator", note: `This spot is an indicator: ${INDICATOR_TYPES[k.type].label}.` });
+      const k = onSpot(spot)[0].k;
+      clearMarks.push({ ...base, outcome: "indicator", note: `This spot is an indicator: ${INDICATOR_TYPES[k.type].label}.` });
       continue;
     }
-    const idx = keyClears.findIndex(k => k.spots.includes(c.spot));
-    if (idx < 0) { clearMarks.push({ ...c, outcome: "neutral", note: decoys.get(c.spot) }); continue; }
+    const idx = keyClears.findIndex(k => k.spots.includes(spot));
+    if (idx < 0) { clearMarks.push({ ...base, outcome: "neutral", note: decoys.get(spot) }); continue; }
     const kc = keyClears[idx];
-    if (kc.reason === c.reason || kc.accept?.includes(c.reason)) {
-      if (!clearFound.has(idx)) clearFound.set(idx, c.spot);
-      clearMarks.push({ ...c, outcome: "right" });
+    const ok = reasons.find(r => kc.reason === r || kc.accept?.includes(r));
+    if (ok) {
+      if (!clearFound.has(idx)) clearFound.set(idx, spot);
+      clearMarks.push({ ...base, reason: ok, outcome: "right" });
     } else {
-      clearMarks.push({ ...c, outcome: "right_spot", note: `The check is right; the reason that proves it is "${CLEAR_REASONS[kc.reason].label}".` });
+      clearMarks.push({ ...base, outcome: "right_spot", note: `The check is right; the reason that proves it is "${CLEAR_REASONS[kc.reason].label}".` });
     }
   }
 
@@ -281,11 +322,16 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     scopeRows = [];
     let tp = 0, fp = 0, expectedN = 0;
     for (const { key: kind } of SCOPE_KINDS) {
-      const want = new Map(key.scope[kind].map(v => [normTarget(v), v]));
-      const got = new Map((sub.scope?.[kind] ?? []).map(v => [normTarget(v), v]));
-      expectedN += want.size;
-      for (const [n, v] of want) { const chosen = got.has(n); if (chosen) tp++; scopeRows.push({ kind, value: v, chosen, expected: true }); }
-      for (const [n, v] of got) if (!want.has(n)) { fp++; scopeRows.push({ kind, value: v, chosen: true, expected: false }); }
+      const want = key.scope[kind], got = sub.scope?.[kind] ?? [];
+      const { hits, extra } = matchPicks(want, got, kind === "accounts" ? sameAccount : sameExact);
+      expectedN += want.length;
+      want.forEach((v, i) => { if (hits[i]) tp++; scopeRows!.push({ kind, value: v, chosen: hits[i], expected: true }); });
+      const eq = kind === "accounts" ? sameAccount : sameExact;
+      for (const v of extra) {
+        const ok = (key.scope.optional?.[kind] ?? []).some(o => eq(o, v));
+        if (!ok) fp++;
+        scopeRows.push({ kind, value: v, chosen: true, expected: false, ...(ok ? { optional: true } : {}) });
+      }
     }
     scopeShare = expectedN === 0 ? (fp === 0 ? 1 : Math.max(0, 1 - 0.5 * fp)) : Math.max(0, (tp - 0.5 * fp) / expectedN);
   }
@@ -303,11 +349,10 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   else if (key.verdict !== "malicious" && sub.verdict !== "malicious") verdictPts = MAX.verdict / 4;
 
   // ── Actions (W2-4: with targets at advanced and expert) ──
-  const choices = new Map<ResponseAction, Set<string>>();
-  const shownTarget = new Map<string, string>();
+  const choices = new Map<ResponseAction, string[]>();
   for (const a of sub.actions.map(toChoice)) {
-    const t = choices.get(a.action) ?? new Set<string>();
-    for (const v of a.targets ?? []) { t.add(normTarget(v)); if (!shownTarget.has(normTarget(v))) shownTarget.set(normTarget(v), v); }
+    const t = choices.get(a.action) ?? [];
+    for (const v of a.targets ?? []) if (!t.some(x => sameExact(x, v))) t.push(v);
     choices.set(a.action, t);
   }
   const req = key.actions.required.map(toSpec), wrong = new Set(key.actions.wrong);
@@ -317,18 +362,19 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   const targetRows = new Map<ResponseAction, NonNullable<PhishGradeResult["actions"][number]["targets"]>>();
   for (const r of req) {
     const got = choices.get(r.action);
-    const want = (r.targets ?? []).map(normTarget), bad = (r.wrongTargets ?? []).map(normTarget);
-    if (got) actPts += want.length ? share * want.filter(t => got.has(t)).length / want.length : share;
-    if (want.length || bad.length || got?.size) {
+    const eq = accountOnly(r.action) ? sameAccount : sameExact;
+    const want = r.targets ?? [], bad = r.wrongTargets ?? [];
+    const { hits, extra } = matchPicks(want, got ?? [], eq);
+    if (got) actPts += want.length ? share * hits.filter(Boolean).length / want.length : share;
+    if (want.length || bad.length || got?.length) {
       const rows: NonNullable<PhishGradeResult["actions"][number]["targets"]> = [];
-      const all = new Set([...want, ...bad, ...(got ?? [])]);
-      for (const t of all) {
-        const chosenT = !!got?.has(t);
-        const exp = want.includes(t) ? "required" : bad.includes(t) ? "wrong" : "neutral";
-        if (chosenT && exp === "wrong") wrongTargets++;
-        const display = (r.targets ?? []).find(v => normTarget(v) === t) ?? (r.wrongTargets ?? []).find(v => normTarget(v) === t) ?? shownTarget.get(t) ?? t;
-        rows.push({ value: display, chosen: chosenT, expected: exp });
+      want.forEach((v, i) => rows.push({ value: v, chosen: hits[i], expected: "required" }));
+      for (const v of bad) {
+        const chosenT = extra.some(e => eq(e, v));
+        if (chosenT) wrongTargets++;
+        rows.push({ value: v, chosen: chosenT, expected: "wrong" });
       }
+      for (const v of extra) if (!bad.some(b => eq(b, v))) rows.push({ value: v, chosen: true, expected: "neutral" });
       targetRows.set(r.action, rows);
     }
   }

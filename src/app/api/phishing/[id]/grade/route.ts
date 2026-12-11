@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPhishKey } from "@/lib/phishing/keys";
 import { getPhishCase } from "@/lib/phishing/cases";
-import { gradePhish, MAX_LABELS_PER_SPOT, type PhishGradeResult } from "@/lib/phishing/grade";
+import { gradePhish, MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, type PhishGradeResult } from "@/lib/phishing/grade";
 import { phishXp } from "@/lib/phishing/xp";
 import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type Level } from "@/lib/phishing/types";
 import { getAuthedUser } from "@/lib/auth/apiGuard";
@@ -39,10 +39,21 @@ const Body = z.object({
       if (n.get(x.spot)! > MAX_LABELS_PER_SPOT) { ctx.addIssue({ code: "custom", message: "too many labels on a spot" }); return; }
     }
   }),
+  // One entry per reason; a spot may carry up to two different reasons (R2 G7).
   clears: z.array(z.object({
     spot: Spot,
     reason: z.enum(Object.keys(CLEAR_REASONS) as [keyof typeof CLEAR_REASONS, ...(keyof typeof CLEAR_REASONS)[]]),
-  })).max(60).optional(),
+  })).max(120).superRefine((xs, ctx) => {
+    const n = new Map<string, number>();
+    const seen = new Set<string>();
+    for (const x of xs) {
+      const k = `${x.spot}\u0000${x.reason}`;
+      if (seen.has(k)) { ctx.addIssue({ code: "custom", message: "same reason twice on a spot" }); return; }
+      seen.add(k);
+      n.set(x.spot, (n.get(x.spot) ?? 0) + 1);
+      if (n.get(x.spot)! > MAX_CLEAR_REASONS_PER_SPOT) { ctx.addIssue({ code: "custom", message: "too many reasons on a spot" }); return; }
+    }
+  }).optional(),
   auth: z.object({
     sendingIp: z.string().max(64), envelopeDomain: z.string().max(255), fromDomain: z.string().max(255), dkimDomain: z.string().max(255),
     spfAuthorizes: z.boolean(), dkimValid: z.boolean(), spfAligned: z.boolean(), dkimAligned: z.boolean(),

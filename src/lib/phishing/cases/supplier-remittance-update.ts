@@ -232,7 +232,6 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
       },
       {
         domain: "spf.protection.outlook.com",
-        registrant: "Microsoft Corporation (Exchange Online outbound, SPF include; record as published on 2026-12-08)",
         spf: "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },

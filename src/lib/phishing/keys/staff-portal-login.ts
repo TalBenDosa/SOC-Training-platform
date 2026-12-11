@@ -6,7 +6,7 @@ export const key: PhishKey = {
   summary:
     "A credential harvesting page that copies the Ösmarby staff sign-in: the dark blue logo, 'Staff Portal' and the ICT Service Desk extension. It is served over plain HTTP from a bare IP address on a rented Romanian VPS, the home-care nurse's address is already " +
     "filled in from the tracked link, and the form posts the password to formrelay-sync.xyz, a domain registered five days ago, which then bounces the victim to the real " +
-    "staff sign-in on sts.osmarby.se so the attempt looks like a typo. The gateway logged a POST from WS-HC-033 to that domain: her password must be treated as stolen.",
+    "staff sign-in on sts.osmarby.se so the attempt looks like a typo. The gateway log shows a POST from WS-HC-033 to that domain at 09:15:07, a minute after she opened the page: her password must be treated as stolen.",
   indicators: [
     {
       spots: ["s1"], type: "ip_literal_url", weight: "required",
@@ -18,9 +18,9 @@ export const key: PhishKey = {
       explain: "http:// with 'Not secure': anything typed travels in clear text. The real staff sign-in is never served without TLS.",
     },
     {
-      spots: ["s7"], type: "form_offsite", weight: "required",
-      explain: "The form sends the password to formrelay-sync.xyz, a different host from the page and nothing to do with Ösmarby.",
-      proof: "View source: form action http://formrelay-sync.xyz/collect.php; URL tool shows it bounces to the real SSO afterwards.",
+      spots: ["s7", "e8"], type: "form_offsite", weight: "required",
+      explain: "The form sends the password to formrelay-sync.xyz, a different host from the page and nothing to do with Ösmarby, and the gateway log shows her browser did send it: a POST from WS-HC-033 to that host at 09:15:07.",
+      proof: "View source: form action http://formrelay-sync.xyz/collect.php; gateway log 09:15:07 POST collect.php, 61-byte body, 302 to sts.osmarby.se.",
     },
     {
       spots: ["s8"], type: "prefilled_victim", weight: "required",
@@ -36,9 +36,14 @@ export const key: PhishKey = {
       proof: "IP tool: Arclight and Kestrel malicious.",
     },
     {
-      spots: ["s7"], type: "new_domain", weight: "bonus",
+      spots: ["s7", "e8"], type: "new_domain", weight: "bonus",
       explain: "The collection domain was registered on 2026-12-03.",
       proof: "WHOIS formrelay-sync.xyz.",
+    },
+    {
+      spots: ["e1", "e2", "e4", "e5"], type: "freemail_sender", accept: ["brand_inconsistency"], weight: "bonus",
+      explain: "The rota link reached the staff from schema.planering@orbimail.io, a personal mailbox at a free provider, while the Scheduling Office's own rota mail comes from schema@osmarby.se on the municipality's own Exchange server (e3).",
+      proof: "Mail search: the four delivery rows of 8 Dec against the 7 Dec rota mail.",
     },
   ],
   decoys: [

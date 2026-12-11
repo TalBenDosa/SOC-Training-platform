@@ -73,19 +73,76 @@ export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicate
   return { spots: m, duplicates };
 }
 
+/**
+ * What the learner has opened so far (R2 G3). A URL or domain that sits only in a tool's rows is
+ * listed in the URLs tool and offered as a target only after that tool was opened (or, for a
+ * sandbox report, after that sandbox run). "all" = everything opened (the gate and the grader).
+ *  tabs: tool tabs opened ("headers", "source", "proxy", "endpoint", "mailbox", "signin", "records", "files", "trace");
+ *  ran: sandbox runs ("url:<url>", "file:<attachment spot>").
+ */
+export type Found = "all" | { tabs: ReadonlySet<string>; ran: ReadonlySet<string> };
+
 export interface UrlEntry { url: string; where: string; qr?: number }
+
+const SOURCE_LABEL: Record<string, string> = {
+  ticket: "From the ticket", headers: "From the message headers", source: "From the page source",
+  proxy: "From the proxy log", endpoint: "From the endpoint events", mailbox: "From the mail search",
+  signin: "From the sign-in log", records: "From the records", files: "From the attachment analysis",
+  trace: "From the message trace",
+};
+
+/**
+ * Where each tools.urls entry that is not on the artifact can be found: "ticket", a tool tab, or
+ * "url:<other url>" / "file:<spot>" (a sandbox report). Empty = nowhere (the gate fails it, G13).
+ */
+export function urlSources(c: PhishCase, url: string): string[] {
+  const out: string[] = [];
+  const has = (x: unknown) => typeof x === "string" ? x.includes(url) : JSON.stringify(x ?? "").includes(url);
+  const a = c.artifact;
+  if (has(c.brief) || (a.kind === "web" && has(a.arrivedFrom))) out.push("ticket");
+  if (a.kind === "email" && has(a.rawHeaders)) out.push("headers");
+  if (a.kind === "web" && has(a.source)) out.push("source");
+  const t = c.tools;
+  if (t.proxyLogs?.some(r => has(r))) out.push("proxy");
+  if (t.endpointEvents?.rows.some(r => has(r))) out.push("endpoint");
+  if (t.mailboxSearch && has(t.mailboxSearch)) out.push("mailbox");
+  if (t.signInLog?.rows.some(r => has(r))) out.push("signin");
+  if (t.businessRecords?.some(r => has(r))) out.push("records");
+  if (t.messageTrace && has(t.messageTrace)) out.push("trace");
+  if (a.kind === "email") for (const f of a.attachments ?? []) {
+    if (has(f.analysis.details)) out.push("files");
+    else if (has(f.analysis.sandbox)) out.push(`file:${f.spot}`);
+  }
+  for (const u of t.urls) {
+    if (u.url === url) continue;
+    if (has(u.redirects) || has(u.finalUrl) || has(u.httpRequests) || has(u.formAction)) out.push(`url:${u.url}`);
+  }
+  return out;
+}
+const opened = (src: string, found: Found) =>
+  found === "all" || src === "ticket" || (/^(url|file):/.test(src) ? found.ran.has(src) : found.tabs.has(src));
+
 /**
  * Every row of the URLs tool, in the order the tool lists them (W1-6): each place a URL sits in
  * the artifact, decoded QR payloads (only once decoded, unless `allDecoded`), then every
- * tools.urls entry found elsewhere (the ticket, logs, a later step). The gate (G11) uses the
- * same list, so a URL the key relies on is always one the learner can open.
+ * tools.urls entry found elsewhere, but only once the learner has opened where it is (R2 G3).
+ * The gate (G11, G13) uses the same list with everything opened.
  */
-export function urlToolEntries(c: PhishCase, decoded: (i: number) => boolean = () => true): UrlEntry[] {
+export function urlToolEntries(c: PhishCase, decoded: (i: number) => boolean = () => true, found: Found = "all"): UrlEntry[] {
   const { urls, qrs } = collectCase(c);
   const fromQr = qrs.map((p, i) => ({ url: p, where: "QR code payload", qr: i })).filter(x => decoded(x.qr) && /^https?:\/\//i.test(x.url));
-  const other = c.tools.urls
-    .filter(u => !urls.some(x => x.url === u.url) && !qrs.includes(u.url))
-    .map(u => ({ url: u.url, where: "From the ticket / other evidence" }));
+  const shown = new Set([...urls.map(x => x.url), ...fromQr.map(x => x.url)]);
+  const other: UrlEntry[] = [];
+  // Several passes: a URL found in the sandbox report of a URL found only in the proxy log.
+  for (let pass = 0; pass < 4; pass++) {
+    for (const u of c.tools.urls) {
+      if (shown.has(u.url) || qrs.includes(u.url)) continue;
+      const src = urlSources(c, u.url).find(x => opened(x, found) && (!x.startsWith("url:") || shown.has(x.slice(4))));
+      if (!src) continue;
+      shown.add(u.url);
+      other.push({ url: u.url, where: src.startsWith("url:") ? "From the sandbox run of another URL" : src.startsWith("file:") ? "From the attachment sandbox run" : SOURCE_LABEL[src] ?? "From other evidence" });
+    }
+  }
   return [...urls, ...fromQr, ...other];
 }
 
@@ -95,48 +152,135 @@ const uniq = (xs: (string | undefined)[]): string[] => {
   return out;
 };
 
+/** Service principals and machine accounts are not people to scope or reset (R2 G4). */
+const SERVICE_ACCOUNT = /^(system|local service|network service|nt authority\\.*|.*\$|anonymous|-)$/i;
+/** A user as the logs write it, as a UPN: a bare name gets the organisation's domain (R2 G4). */
+function upn(c: PhishCase, user: string): string | null {
+  const v = user.trim().replace(/^[A-Za-z0-9-]+\\/, "");
+  if (!v || SERVICE_ACCOUNT.test(user.trim()) || SERVICE_ACCOUNT.test(v)) return null;
+  if (v.includes("@")) return v.toLowerCase();
+  return c.org?.domain ? `${v.toLowerCase()}@${c.org.domain.toLowerCase()}` : v.toLowerCase();
+}
+const HOST_RE = /\b[A-Z]{2,5}(?:-[A-Z0-9]{1,5})?-\d{3,4}\b/g;
+const USER_FIELD = /^(primary user|user|owner|requested by|ordered by|requester|assigned to)$/i;
+const USER_TOKEN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[a-z]\.[a-z]+\b/g;
+
 /**
- * Scope step candidates (W2-5): every recipient, account and host that appears in the tool rows,
- * affected or not, so the list itself gives nothing away.
+ * Scope step candidates (W2-5): every recipient, account and host that appears in the tool rows
+ * and records, affected or not, so the list itself gives nothing away. Accounts are UPNs, one
+ * entry per person (R2 G4); service principals are left out.
  */
 export function scopeCandidates(c: PhishCase): { recipients: string[]; accounts: string[]; hosts: string[] } {
   const t = c.tools;
+  const recUsers: string[] = [], recHosts: string[] = [];
+  for (const r of t.businessRecords ?? []) {
+    recHosts.push(...(r.title.match(HOST_RE) ?? []));
+    for (const f of r.fields) {
+      recHosts.push(...(f.v.match(HOST_RE) ?? []));
+      if (USER_FIELD.test(f.k)) recUsers.push(...(f.v.match(USER_TOKEN) ?? []));
+    }
+  }
+  const users = [
+    ...(t.signInLog?.rows.map(r => r.user) ?? []),
+    ...(t.proxyLogs?.map(r => r.user) ?? []),
+    ...(t.endpointEvents?.rows.map(r => r.user ?? "") ?? []),
+    ...recUsers,
+  ].map(u => upn(c, u) ?? undefined);
   return {
     recipients: uniq(t.mailboxSearch?.rows.map(r => r.recipient) ?? []),
-    accounts: uniq([
-      ...(t.signInLog?.rows.map(r => r.user) ?? []),
-      ...(t.proxyLogs?.map(r => r.user) ?? []),
-      ...(t.endpointEvents?.rows.map(r => r.user) ?? []),
-    ]),
-    hosts: uniq([...(t.endpointEvents?.rows.map(r => r.host) ?? []), ...(t.proxyLogs?.map(r => r.host) ?? [])]),
+    accounts: uniq(users),
+    hosts: uniq([...(t.endpointEvents?.rows.map(r => r.host) ?? []), ...(t.proxyLogs?.map(r => r.host) ?? []), ...recHosts]),
   };
 }
 
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+/** An address list as written in a header: the addr-spec of each mailbox, never the display name or a VERP fragment (R2 G4). */
+export function addresses(value: string): string[] {
+  const out: string[] = [];
+  const angle = [...value.matchAll(/<([^<>\s]+@[^<>\s]+)>/g)].map(m => m[1]);
+  if (angle.length) out.push(...angle);
+  else out.push(...(value.match(/[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) ?? []));
+  return out.map(x => x.replace(/^mailto:/i, "").toLowerCase());
+}
 const IS_IP = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const PHONE_RE = /\+\d[\d ]{6,}\d/g;
+/** Records that only resolve SPF or DKIM (an include target, a provider's key host) are not blockable domains (R2 G4). */
+const DNS_HELPER = /^(_[a-z0-9-]+\.|spf\d*\.)|(^|\.)protection\.outlook\.com$|\._domainkey\./i;
+
+/** Text the learner can read so far: the artifact (attachment analysis only once opened), the ticket and the opened tools. */
+function visibleText(c: PhishCase, found: Found): string {
+  const a = c.artifact;
+  const parts: unknown[] = [c.brief];
+  if (a.kind === "email") {
+    const { attachments, ...rest } = a;
+    parts.push(rest, attachments?.map(f => ({ name: f.name, mime: f.mime, sha256: f.sha256 })));
+    for (const f of attachments ?? []) {
+      if (found === "all" || found.tabs.has("files")) parts.push(f.analysis.magic, f.analysis.details);
+      if (found === "all" || found.ran.has(`file:${f.spot}`)) parts.push(f.analysis.sandbox);
+    }
+  } else parts.push(a);
+  const t = c.tools;
+  const tab = (id: string) => found === "all" || found.tabs.has(id);
+  if (tab("proxy")) parts.push(t.proxyLogs);
+  if (tab("endpoint")) parts.push(t.endpointEvents);
+  if (tab("mailbox")) parts.push(t.mailboxSearch);
+  if (tab("signin")) parts.push(t.signInLog);
+  if (tab("records")) parts.push(t.businessRecords);
+  if (tab("trace")) parts.push(t.messageTrace);
+  for (const u of t.urls) if (found === "all" || found.ran.has(`url:${u.url}`)) parts.push(u.redirects, u.finalUrl, u.httpRequests, u.formAction);
+  return JSON.stringify(parts).toLowerCase();
+}
 
 /**
- * Target candidates for actions with a target (W2-4), per kind, from the shipped case only:
- * every sender address in the headers, every domain and URL host, every URL, every IP, every
- * account and host in the tool rows, the SMS sender and every number in the thread.
+ * Domains of tools.domains the learner can know of so far (R2 G3): named in what they can read, a
+ * host of a listed URL, or named in the DNS answers of such a domain (an SPF include, a CNAME).
  */
-export function targetCandidates(c: PhishCase): Record<TargetKind, string[]> {
-  const a = c.artifact;
-  const urls = uniq(urlToolEntries(c).map(u => u.url));
-  const hosts = urls.map(u => parseUrl(u)).filter(p => p && !p.isIp).map(p => p!.host.toLowerCase());
-  const scope = scopeCandidates(c);
-  const addresses: string[] = [];
-  if (a.kind === "email") {
-    addresses.push(a.fromAddress, a.replyTo ?? "");
-    for (const line of a.rawHeaders.split("\n")) {
-      if (line === "") break;
-      if (/^(From|Reply-To|Return-Path|Sender):/i.test(line)) addresses.push(...(line.match(EMAIL_RE) ?? []));
+export function knownDomains(c: PhishCase, found: Found = "all"): string[] {
+  const text = visibleText(c, found);
+  const known = new Set<string>();
+  for (const u of urlToolEntries(c, () => true, found)) { const p = parseUrl(u.url); if (p && !p.isIp) known.add(p.host.toLowerCase()); }
+  const named = (d: string) => new RegExp(`(^|[^a-z0-9.-])${d.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z0-9])`).test(text);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const d of c.tools.domains) {
+      const n = d.domain.toLowerCase();
+      if (known.has(n)) continue;
+      const viaDns = c.tools.domains.some(o => known.has(o.domain.toLowerCase()) && JSON.stringify([o.spf, o.mx, o.nameServers, o.dkim]).toLowerCase().includes(n));
+      const viaHost = [...known].some(h => h.endsWith(`.${n}`));
+      if (named(n) || viaDns || viaHost) { known.add(n); grew = true; }
     }
   }
+  return c.tools.domains.map(d => d.domain).filter(d => known.has(d.toLowerCase()));
+}
+
+/**
+ * Target candidates for actions with a target (W2-4), per kind, from the shipped case only: every
+ * sender address in the headers and the mail search, every domain and URL host the learner can
+ * know of, every URL listed in the URLs tool, every IP, every account and host in the tool rows,
+ * the SMS sender and every number in the thread. `found` limits URLs and domains to what was
+ * opened (R2 G3); the gate passes "all".
+ */
+export function targetCandidates(c: PhishCase, found: Found = "all"): Record<TargetKind, string[]> {
+  const a = c.artifact;
+  const urls = uniq(urlToolEntries(c, () => true, found).map(u => u.url));
+  const hosts = urls.map(u => parseUrl(u)).filter(p => p && !p.isIp).map(p => p!.host.toLowerCase());
+  const scope = scopeCandidates(c);
+  const addrs: string[] = [];
+  if (a.kind === "email") {
+    addrs.push(...addresses(a.fromAddress), ...addresses(a.replyTo ?? ""));
+    let name = "";
+    const hdr: Record<string, string> = {};
+    for (const line of a.rawHeaders.split("\n")) {
+      if (line === "") break;
+      const m = /^([A-Za-z0-9-]+):\s?(.*)$/.exec(line);
+      if (m) { name = m[1].toLowerCase(); hdr[name] = (hdr[name] ? hdr[name] + ", " : "") + m[2]; }
+      else if (/^[ \t]/.test(line) && name) hdr[name] += " " + line.trim();
+    }
+    for (const h of ["from", "reply-to", "return-path", "sender"]) if (hdr[h]) addrs.push(...addresses(hdr[h]));
+  }
   // The mail that carried a web or SMS lure is in the mail search: its senders are block targets too.
-  for (const r of c.tools.mailboxSearch?.rows ?? []) addresses.push(...(r.sender.match(EMAIL_RE) ?? []));
-  for (const m of c.tools.mailboxSearch?.messages ?? []) addresses.push(...(m.from.match(EMAIL_RE) ?? []));
+  for (const r of c.tools.mailboxSearch?.rows ?? []) addrs.push(...addresses(r.sender));
+  for (const m of c.tools.mailboxSearch?.messages ?? []) addrs.push(...addresses(m.from));
   const ips: string[] = [...(c.tools.ips?.map(i => i.ip) ?? []), ...(c.tools.signInLog?.rows.map(r => r.clientIp) ?? [])];
   for (const d of c.tools.domains) ips.push(...(d.a ?? []));
   const numbers: string[] = [];
@@ -145,8 +289,8 @@ export function targetCandidates(c: PhishCase): Record<TargetKind, string[]> {
     for (const m of a.messages) for (const i of m.inl) { const txt = typeof i === "string" ? i : "text" in i ? i.text : ""; numbers.push(...(txt.match(PHONE_RE) ?? [])); }
   }
   return {
-    address: uniq(addresses.map(x => x.toLowerCase())),
-    domain: uniq([...c.tools.domains.map(d => d.domain.toLowerCase()), ...hosts]),
+    address: uniq(addrs),
+    domain: uniq([...knownDomains(c, found).map(d => d.toLowerCase()), ...hosts]).filter(d => !DNS_HELPER.test(d)),
     url: urls,
     ip: uniq(ips.filter(ip => IS_IP.test(ip))),
     account: scope.accounts,

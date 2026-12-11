@@ -152,7 +152,7 @@ Authentication-Results: mx.google.com;
         finalTitle: "Access codes on envelopes | Inkpath Help",
         httpRequests: [{ method: "GET", url: HELP, status: 200, note: "text/html, 37 KB" }],
         screenshotNote:
-          "Help article: a sender can protect an envelope with an access code; Inkpath never sends the code, the sender gives it to the signer by phone or another channel. Signers never need an Inkpath password to sign.",
+          "Help article: 'A sender can protect an envelope with an access code. Inkpath never sends the code; the sender gives it to the signer by phone or another channel. Signers never need an Inkpath password to sign.'",
       },
       {
         url: PRIVACY,

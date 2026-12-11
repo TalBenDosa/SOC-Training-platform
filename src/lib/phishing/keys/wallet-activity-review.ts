@@ -11,11 +11,11 @@ export const key: PhishKey = {
     "A real limitation notice tells you to open the app or type paylio.money yourself.",
   indicators: [
     {
-      spots: ["s1", "h1"], type: "lookalike_domain", weight: "required",
+      spots: ["s1", "h1", "h2", "s11", "s13", "e1", "e2", "e5"], type: "lookalike_domain", weight: "required",
       explain: "paylio-resolution.com is not paylio.money. Adding a word like 'resolution', 'secure' or 'support' to a brand name (a combo-squat) is the most common look-alike pattern, and the logo being right does not change the domain.",
     },
     {
-      spots: ["s1", "s11", "s13"], type: "new_domain", weight: "required",
+      spots: ["s1", "s11", "s13", "h1", "h2", "e1", "e2", "e5"], type: "new_domain", weight: "required",
       explain: "The sending and landing domain was registered two days before the mail and got its certificate the same evening.",
       proof: "WHOIS 2026-12-06 (privacy-masked); Let's Encrypt notBefore 2026-12-06, CT first seen 2026-12-06; paylio.money dates from 2015.",
     },

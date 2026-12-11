@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "QR-code phishing (quishing) aimed at hospital staff. The only call to action is a QR code, so the mail gateway has no link to scan and the victim moves to a phone, outside the hospital proxy. " +
     "The sender domain azmeerhoven-it.com was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
     "The QR payload opens an adversary-in-the-middle copy of the AZ Meerhoven AD FS sign-in that relays the password and the MFA approval and keeps the session cookie. " +
-    "Two accounts already signed in through the proxy address: those sessions are the attacker's.",
+    "Two accounts already signed in through the proxy address: those sessions are the attacker's. The same session id then appears with another device (Safari 26.1, then 26.0): that is the stolen session being replayed from the attacker's own browser.",
   indicators: [
     {
       spots: ["s10", "s12"], type: "qr_code", weight: "required",
@@ -15,7 +15,7 @@ export const key: PhishKey = {
       proof: "QR tool: payload https://login.azmeerhoven-it.com/mfa/register?id=bGRlY2xlcmNx",
     },
     {
-      spots: ["s1"], type: "lookalike_domain", weight: "required",
+      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "lookalike_domain", weight: "required",
       explain: "AZ Meerhoven mail comes from @azmeerhoven.be. azmeerhoven-it.com only adds '-it' to the real name. SPF, DKIM and DMARC all pass and align, but they align to azmeerhoven-it.com: the authentication is perfect for the wrong brand.",
     },
     {
@@ -23,7 +23,7 @@ export const key: PhishKey = {
       explain: "A lock-out deadline two days away turns a request into a threat.",
     },
     {
-      spots: ["s1", "s10"], type: "new_domain", weight: "required",
+      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "new_domain", weight: "required",
       explain: "The domain behind both the sender and the QR code is four days old. ICT does not set up a new domain for an audit.",
       proof: "WHOIS registered 2026-12-04; certificate notBefore and CT first seen 2026-12-04.",
     },
@@ -53,6 +53,11 @@ export const key: PhishKey = {
     {
       spots: ["s2", "s11"], type: "urgency", weight: "bonus",
       explain: "'Action required' and a deadline in the subject.",
+    },
+    {
+      spots: ["e1", "e10", "e11", "e2"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
+      explain: "The same message went to 212 mailboxes within minutes. The mail search shows it reaching nursing staff and a ward mailbox alike: a notice about one person's own account does not go to a whole organisation at once.",
+      proof: "Message trace: 212 recipients, 212 delivered; Mail search delivery rows minutes apart.",
     },
   ],
   decoys: [

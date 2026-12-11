@@ -15,12 +15,12 @@ export const key: PhishKey = {
       proof: "Thread history: the 26 Nov and 08:12 texts link to vltr.post; the Veltra Post help page and the carrier account record (e9) list vltr.post as the only link domain and say texts never ask for address confirmation or payment.",
     },
     {
-      spots: ["s14", "e2"], type: "lookalike_domain", weight: "required",
+      spots: ["s14", "e2", "e11", "e3", "e4", "e12", "e5", "e13"], type: "lookalike_domain", weight: "required",
       explain: "vltr-post.com copies the brand's short domain vltr.post with a hyphen and .com. Read side by side with the genuine links two messages up, the difference is one character and a TLD.",
       proof: "WHOIS vltr.post: registrant Veltra Post N.V. since 2021; WHOIS vltr-post.com: redacted, Gname.com, A 203.0.113.233 (AS64598 Ilmora Hosting SRL, Romania).",
     },
     {
-      spots: ["s14"], type: "new_domain", weight: "required",
+      spots: ["s14", "e2", "e11", "e3", "e4", "e12", "e5", "e13"], type: "new_domain", weight: "required",
       explain: "Registered the day before the text, certificate and first CT entry the same morning: the classic profile of a smishing domain that will be dropped within days.",
       proof: "WHOIS vltr-post.com 2026-12-07; Let's Encrypt YR2 notBefore 2026-12-07 06:12 UTC; CT first seen 2026-12-07.",
     },

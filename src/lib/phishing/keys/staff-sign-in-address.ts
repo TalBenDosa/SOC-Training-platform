@@ -35,7 +35,7 @@ export const key: PhishKey = {
       explain: "Change CHG0041187 (approved 26 November, implemented 7 December 22:41) registered the domain and moved the intranet tile; the all-staff announcement of 4 December and the reminder of 7 December named login.kaurivale-id.nz. She was told to expect this address; she had not read the mail.",
     },
   ],
-  scope: { recipients: [], accounts: [], hosts: [] },
+  scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["j.mcalister@kaurivale.nz", "t.harland@kaurivale.nz", "r.devlin@kaurivale.nz"] } },
   skills: [
     "Telling an organisation's own new domain from a look-alike (WHOIS registrant, name servers, CNAME)",
     "Custom sign-in domains on an identity provider",

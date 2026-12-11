@@ -279,7 +279,6 @@ Received-SPF: Pass (protection.outlook.com: domain of alpenrand-immobilien.ch
       },
       {
         domain: "spf.helvenmail.ch",
-        registrant: "Helvenmail GmbH (SPF include for hosted customer domains)",
         spf: "v=spf1 ip4:192.0.2.16/29 ip4:192.0.2.24/30 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -370,14 +369,14 @@ Received-SPF: Pass (protection.outlook.com: domain of alpenrand-immobilien.ch
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 08:19:37", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: PLAY, status: 302, bytes: 418, userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { spot: "e2", time: "2026-12-08 08:19:38", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", status: 200, bytes: 1482915, userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:19:39", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, bytes: 3120, userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:21:12", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, userAgent: EDGE_UA, category: "Web Conferencing" },
-      { spot: "e3", time: "2026-12-08 08:24:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, userAgent: DLL_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:25:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, userAgent: DLL_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:26:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, userAgent: DLL_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 08:27:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 2604, userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e1", time: "2026-12-08 08:19:37", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: PLAY, status: 302, bytes: 418, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { spot: "e2", time: "2026-12-08 08:19:38", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", status: 200, bytes: 1482915, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:19:39", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, bytes: 3120, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:21:12", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, action: "allowed", userAgent: EDGE_UA, category: "Web Conferencing" },
+      { spot: "e3", time: "2026-12-08 08:24:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:25:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:26:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 08:27:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 2604, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
     ],
     messageTrace: { recipients: 9, delivered: 9, clicked: 1 },
     mailboxSearch: {
