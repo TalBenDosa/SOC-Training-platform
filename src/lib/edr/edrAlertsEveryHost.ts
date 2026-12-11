@@ -189,7 +189,7 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
       const a = edrAlertFor({ ...e, ts: new Date(stepEnd).toISOString() }, vendor, notAfter);
       // Detect only (the story goes on on this host), and no Critical from an engine-added alert (tuned queue).
       const sev = a.severity === "critical" ? "high" : a.severity;
-      out.push({ ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev) });
+      out.push({ ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev ?? "medium") });
       coveredPid.add(e.process!.pid);
       coveredTech.add(tech);
       added++;
