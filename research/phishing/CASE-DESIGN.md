@@ -367,3 +367,579 @@ Added in the review rework (2026-12-09), same method: nexacorp-itdesk.com, xn--r
 - IBAN: Latvian IBAN structure LVkk BBBB + 13 characters, BBBB = the first four letters of the bank's BIC. Latvian bank list checked against Wikipedia "List of banks in Latvia" (current and defunct): no bank uses DGML. Check digits computed with the ISO 13616 mod-97 method (LV31 DGML 0000 4417 2093 8 validates).
 - Okta Identity Engine endpoints used in sso-session-page: /idp/idx/introspect, /idp/idx/identify, /idp/idx/challenge, /idp/idx/authenticators/poll, with `identifier` and `credentials.passcode` (Okta Identity Engine API reference).
 - Voicemail delivery chain: INKY / Kaseya, "Fake voicemails, real malware: inside a 26,000-email SVG smuggling campaign" (2026); IBM X-Force, "Weaponized SVGs: inside a global phishing campaign targeting financial institutions" (2025); Check Point Research, "ZipLine phishing campaign" (Aug 2025); Blackpoint, "Paperwork to Payload: from shortcut clicks to rundll32 execution" (2025). Since the November 2022 Windows update Mark-of-the-Web reaches files inside ISO images, which moved campaigns away from ISO; ZIP plus LNK keeps a warning the user can click through, which is what the case teaches.
+
+## 10. Round 3 (2026-12-11): level rework and new cases
+
+Brief: `research/phishing/R3-RUN-BRIEF.md`. Tal's decisions 2026-12-11: our gateway stamp at every level; Verify signatures and ARC make advanced and expert hard; guidance fades by level; a right "Checked: benign" in a malicious case earns up to 2 points; the 7 cases the safety filter blocked are dropped.
+
+Level rule (gate L1 to L5, `src/lib/phishing/levelRule.ts`): at intermediate and above every malicious key marks the deciding indicator(s) with `decides`; each is required, its proof names a tool, it needs a tool (type in TOOL_PROVEN or only header/row spots), the ticket does not hand it over, and loud artifact cues among required indicators are at most 1 at intermediate and 0 above.
+
+Stopped by the safety filter in this round (dropped, not retried): the sso-session-page rework and the corporate-card-alert-text rework. Both keep their earlier content; only their keys were brought to the level rule (deciding indicators marked; sso look-alike made bonus; corporate-card account_misused required).
+
+The designers' notes follow (organisation rows, authentication rows, case notes, domain checks; the checks themselves are in `domain-checks-r3*.json`).
+
+### Designer a notes
+
+#### Round 3, designer A: notes for the lead (2026-12-11)
+
+Cases: emergency-contacts-check (NEW, beginner, email, legitimate), social-page-notice (rework, beginner, email, malicious), ergonomic-chair-sale (rework, intermediate, email, spam).
+Acceptance on 2026-12-11: `PHISH_GATE_STRICT=1 npx tsx scripts/validate-phishing.ts` has no line for any of the three (the remaining FAILs belong to other designers' cases), `npx tsc --noEmit` clean, `npx vitest run src/lib/phishing` 41 passed, `npx eslint src/lib/phishing` clean.
+
+#### Organisation row (CASE-DESIGN section 5)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Ardveigh Housing Association | Social housing provider | United Kingdom | about 380 staff | Google Workspace | ardveigh-housing.org.uk | emergency-contacts-check |
+
+No external banner (the case's mail is internal; Gmail adds none). Vescarta Hotels and Kessring Ingenieure are kept for the two reworks.
+
+#### Network allocations used (block A)
+
+| IP | ASN | Country | Role |
+|---|---|---|---|
+| 192.0.2.200 | AS64653 (Pagerelle Inc., US) | United States | A record of pagerellesites.com (free site builder, fictional) |
+| 192.0.2.201 | AS64650 (Calderbank Cloud Ltd, GB) | United Kingdom | people.ardveigh-housing.org.uk (the association's HR portal) |
+| 192.0.2.202 | AS64650 (Calderbank Cloud Ltd, GB) | United Kingdom | www of ardveigh-housing.org.uk |
+| 203.0.113.161 | AS64651 (Ribalta Hosting Lda, PT) | Portugal | cp7.ribaltahost.pt, the supplier's shared cPanel host (web, mail, DKIM signer) |
+| 203.0.113.162 | AS64652 (Graywater VPS LLC, US) | United States | the VPS that logged in to the supplier's mailbox (esmtpsa) |
+| 209.85.220.41 | AS15169 (Google LLC, US) | United States | real Google outbound (mail-sor-f41.google.com, reverse DNS checked live); data only |
+
+Freed by the rework: 203.0.113.88 and AS64533 (Thanh Viet Cloud JSC, VN) and the domain cirlo-security.net are no longer used anywhere.
+
+#### Authentication rows (CASE-DESIGN section 6 table)
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | DMARC | Stamp |
+|---|---|---|---|---|---|---|---|---|
+| emergency-contacts-check | 209.85.220.41 | ardveigh-housing.org.uk | ardveigh-housing.org.uk | ardveigh-housing.org.uk (s=google) | pass, aligned (_spf.google.com holds 209.85.128.0/17) | pass, aligned | pass (p=quarantine) | mx.google.com ARC i=1 + Received-SPF + Authentication-Results |
+| social-page-notice | 203.0.113.161 | brindora-hotelsupply.com | brindora-hotelsupply.com | brindora-hotelsupply.com (s=default, cPanel Exim) | pass, aligned (+a, A record = sending IP) | pass, aligned | pass (p=none) | rspamd on edge1.vescartahotels.it |
+| ergonomic-chair-sale | unchanged | | | | | | | |
+
+`_spf.google.com` is now a `tools.domains` entry with its live record of 2026-12-11, so the gate resolves SPF for the Workspace case instead of warning. `google.com` is recorded as real-service in domain-checks-r3a.json.
+
+#### Case notes
+
+### emergency-contacts-check (NEW; email, beginner, legitimate)
+- Story: the People Team's yearly emergency-contact check. Each member of staff gets a personal Gmail mail-merge copy from people@ardveigh-housing.org.uk with an amber "Action required by Friday 11 December" banner, a Friday 5 pm deadline, a big button and "your line manager will be asked to remind you". r.ashdown (Housing Officer) reported it; reporting moved it out of her inbox (Gmail moves a reported message to Spam), so it sits in Reported.
+- Deciding evidence (all reachable by a beginner): (1) the sender is our own mailbox, sent from Google's server for our own users (mail-sor-f41.google.com, 209.85.220.41) and the shown stamp says spf, dkim and dmarc pass for ardveigh-housing.org.uk; no outside banner; (2) button and text link go to people.ardveigh-housing.org.uk (our domain since 2009; the URLs tool lands on our portal's sign-in page that only offers "Sign in with your Ardveigh account", no password box); (3) Mail search: the People Team's 1 December announcement (openable m1, with our stamp) told staff this personal email would come on Tuesday 8 December from people@, and the 4 December staff bulletin repeated it.
+- Key: no indicators; 4 decoys (s5 banner, s7 deadline, s8 button, s10 manager reminder); 3 clears: aligned_auth (s1, h1, h2, h3; accept real_infrastructure), real_infrastructure (s9, s8; accept brand_owned_domain), expected_by_user (e4, e5; accept known_thread). Required actions release_message and notify_user (both in BEGINNER_ACTIONS); wrong purge_mailboxes, block_sender, block_url, reset_credentials, mark_spam.
+- Why Google Workspace: Exchange Online intra-organisation mail carries no MX hop and stamps `dkim=none ... dmarc=none`, so "internal sender with aligned authentication" would not be true there. Gmail routes even internal mail through mx.google.com with full SPF, DKIM and DMARC results, as the lead-approved staff-sign-in-address m1 already shows.
+- Simplification to know: the 1 December announcement to all-staff@ is modelled as a direct delivery (Return-Path people@, no Google Groups headers), the same as staff-sign-in-address m1. Real Google Groups delivery rewrites the Return-Path to a +bnc address and adds List-ID, Precedence: list and its own ARC instance. The reported message itself is a mail-merge copy (one message per person, To: the person), which is exactly what Gmail sends.
+- Reference: over-reporting of genuine internal notices in reported-message queues (APWG and awareness vendors' 2024 and 2025 reports); routine HR self-service emergency-contact checks.
+
+### social-page-notice (rework; email, beginner, malicious)
+- What changed: the attacker's new look-alike domain (cirlo-security.net, 3 days old) is gone. The mail now comes from the hijacked order mailbox of a small Portuguese hotel supplier, encomendas@brindora-hotelsupply.com (domain registered 2012, real-looking history, clean everywhere except one engine that lists the uploaded file's URL on 2026-12-08). The attacker logged in from 203.0.113.162 (US VPS) to the supplier's cPanel Exim (esmtpsa, X-Authenticated-Sender, X-AntiAbuse lines) and sent with PHPMailer 6.9.3, so SPF, DKIM and DMARC pass for the supplier's own domain. The link runs a redirector planted in the supplier's WordPress plugins folder (302) and lands on pagesupport-appeals.pagerellesites.com, a page on Pagerelle (fictional free site builder, domain since 2014, wildcard certificate, clean); its form posts to the builder's own form handler. No attacker-registered domain exists anywhere, and `new_domain` is gone from the key.
+- Visible cues kept for the beginner: display name 'cirlo Page Support' on a supplier's address (display_name_spoof, also on mail rows e1 to e3), the 'cirlo' spelling in the wordmark, name and signature, a footer that is not circlo's fixed footer (no Unsubscribe, 'circlo Platforms Ltd., Dublin' instead of 'circlo Inc., 500 Tidewater Lane, Austin, TX 78701'), link text circlo.network/help/appeals that hovers to brindora-hotelsupply.com, '24 hours', 'verify your login details and the security code'.
+- Required indicators: display_name_spoof (s1, e1, e2, e3), brand_inconsistency (s5, s1, s14, s17; accept language_errors), link_text_mismatch (s13, s12), urgency (s10, s2), credential_request (s11). Bonus: trusted_host_abuse (s13, s12; accept open_redirect; proven in the URLs tool), threat_consequence, generic_greeting, language_errors (s9, "Community Standard's"), sending_software (h4 X-Mailer), odd_timing (h5, the esmtpsa login from the US VPS).
+- G14: every spot that shows brindora-hotelsupply.com is keyed (s1, s12, s13, e1 to e3 as indicators; h1, h2 as decoys; h3 shows the host name only, also a decoy). pagerellesites.com appears only in the URLs tool. There is no domain-level indicator and beginner actions take no targets, so the gate's G14 has nothing to enforce; the coverage is by hand.
+- Decoys: e4, e5 (her own visits to the real circlo), s15 (real Help Centre link), s8, h1, h2, h3, s4. Clears (malicious bonus): e4 and e5 usual_pattern (accept real_infrastructure), s15 real_infrastructure (accept brand_owned_domain).
+- Actions: purge_mailboxes, block_sender, block_url, report_brand (new: report the page to the site builder and the hacked site to its host), notify_user; wrong release_message, mark_spam. All in BEGINNER_ACTIONS. Notifying the supplier would be notify_partner, which the beginner list does not offer; the summary mentions telling the host instead.
+- Two benign header spots added (h6 X-Spamd-Bar, h7 To) so benign spots outnumber indicator spots (gate SPOTS).
+- Reference: business-page takeover notices (Trustwave SpiderLabs, Guardio Labs, 2023 to 2025), hijacked small-business mailboxes and compromised WordPress sites and free site builders as hosts (APWG Phishing Activity Trends reports 2024 and 2025).
+
+### ergonomic-chair-sale (rework; email, intermediate, spam)
+- What changed: the footer line "your business address is listed in a public company directory" is gone (s15 now reads "You can stop Kadeo offers at any time."). The Vigilo reputation note no longer says "unsolicited". Consent is now decided by two records: e11 CRM search (0 companies, 0 contacts, 0 newsletter or event sign-ups for kadeo-supply.com, 0 activities) and e12 Purchasing search (0 suppliers, 0 orders or quotes, 0 catalogue subscriptions; office furniture is bought under a framework agreement with supplier no. 70412). Together with the bulk headers (BCL 6, Precedence: bulk, List-Unsubscribe) and the role-mailbox pattern in Mail search (info@, karriere@, einkauf@), the verdict is spam, not a wanted newsletter.
+- Mail search rows that had no spot now carry explicit ones (einkauf@ e9, t.wagenknecht e10) so the record spots e11 and e12 are stable. D2 untouched: t.wagenknecht's delivery 09:11:37 UTC, his click 10:14:52 CET (09:14:52 UTC) with his own token u=3vr6wd; f.brenner's token u=8f2kq7.
+- Key: bulk_marketing (h2, h3, h4) unchanged; a second bonus bulk_marketing on the records (e11, e12; accept mass_recipients, unusual_request), so a learner who cites the record cites the spam verdict (W2-3); mass_recipients now on e2, e3, e9 (s15 removed). Clears unchanged in spots, their explanations now say why the evidence means "not an attack". Plain action ids (mark_spam, notify_user), no targets, no scope.
+
+#### Open for the lead
+1. Missing label: there is no indicator type for "the user never agreed to this sender" (no consent, unsolicited). Workaround in ergonomic-chair-sale: the CRM and Purchasing rows carry a bonus bulk_marketing indicator with accepts. Proposal: an `unsolicited` type (family Context, label "No sign-up, order or relationship explains this bulk mail", help "A record shows nobody here asked for it"), which W2-3 could also count as citing a spam verdict.
+2. ergonomic-chair-sale (pre-existing, not changed): the trace says `clicked: 4` while the proxy shows two users clicking once each. Either two clicks happened off the proxy (phones) or the count should be 2.
+3. ergonomic-chair-sale (pre-existing): the footer names a managing director "Lena Kadow". I did not check that name against real people; consider a role line instead.
+4. social-page-notice now requires report_brand. If beginner playtests show it is missed for the wrong reason, make it neutral.
+5. CASE-DESIGN section 6 case-23 summary line and the coverage matrix still describe the old social-page-notice (look-alike domain, new domain); replace with the note above. Add Pagerelle (pagerellesites.com) and Brindora Hotel Supply to the "one-off fictional organisations" line in section 7.
+6. No case was stopped by the safety filter.
+
+### Designer b notes
+
+#### Round 3, designer B: notes for the lead
+
+Branch `feat/phishing-investigation`, local only, nothing committed. Gate (strict), tsc, vitest and eslint clean for these three cases on 2026-12-11.
+
+Cases: `wallet-activity-review` (reworked), `business-wallet-review` (new, its legitimate twin), `membership-renewal-hold` (reworked). All intermediate, email, plain action ids, no targets, no scope.
+
+#### Organisation rows (CASE-DESIGN section 5)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Rathmoy Ceramics | Ceramics studio and online shop | Ireland | about 30 staff | Exchange Online (EU region) | rathmoy-ceramics.ie | business-wallet-review |
+
+Banner (one per organisation): "[External] This email came from outside Rathmoy Ceramics. Take care with links and attachments from senders you do not know."
+Tenant GUID 42cc8d10-3b48-4fc5-8fbb-724c47a2b6a5, eurprd03 hosts. Reporter o.keaveny (Orla Keaveny), new person.
+Paekivi Studio and Tollmere Shipping are unchanged.
+
+#### Case notes
+
+### wallet-activity-review (malicious, Paekivi Studio, Google Workspace)
+What changed: the link-text mismatch is gone (the "paylio.money/resolution" text link is now a plain line about the app), the greeting names the studio, the sender moved from paylio-resolution.com to paylio-alerts.com, a name a wallet company could own. Paylio's fixed look is kept (green wordmark, pill #05704F, Help / Security Centre / Privacy, never-ask line, Luxembourg footer). SPF, DKIM and DMARC pass for paylio-alerts.com through the ESP Sendrift (unchanged IP 198.51.100.205). The button now goes paylio-alerts.com/account/review, 302 to /signin, and both forms post to a script on brackwater-campsite.com, an old campsite site on shared hosting (Tarnwick Hosting). The finance register record now only shows that the studio has a Paylio wallet (a decoy: a relation, not proof). Nobody clicked (no proxy rows); one of three copies went to Spam.
+Deciding evidence:
+- `new_domain` (accept `lookalike_domain`), decides: Domain lookup / WHOIS. paylio-alerts.com created 2026-12-05, NameCheap, registrant redacted, dns1/dns2.registrar-servers.com, Let's Encrypt DV cert; www.paylio.money: 2015, MarkMonitor, Paylio Payments Europe S.A., ns1 to ns3.paylio.money.
+- `form_offsite` (accept `credential_request`), decides: URLs tool. formAction and both POSTs go to brackwater-campsite.com/wp-content/uploads/2026/12/pl/next.php.
+Why the artifact and ticket do not decide: the name, layout, greeting and authentication all pass a careful read; the twin `business-wallet-review` has the same shape and is genuine.
+Required: new_domain (decides), form_offsite (decides), credential_request. Loud required cues: 0. Bonus: sending_software (h4, Sendrift pool vs mta-22.em.paylio.money), urgency, threat_consequence.
+Clears (bonus): e4, the 30 November Paylio statement (real_infrastructure). Decoys: e5, h3, s4, s6, s17, s19, s20, s12.
+Actions: purge_mailboxes, block_sender, block_url, report_brand. Wrong: release_message, mark_spam, isolate_host.
+
+### business-wallet-review (legitimate, NEW, Rathmoy Ceramics, Exchange Online EU)
+A genuine Paylio Business annual review notice (regulatory "know your customer" refresh) from business@paylio-notices.com, a domain Paylio registered on 2026-11-17 (three weeks before the case day). Paylio's fixed look. Sent from Paylio's own MTA mta-21.em.paylio.money (192.0.2.141, the same server as Paylio's statements); Return-Path em.paylio-notices.com (SPF include:em.paylio.money); DKIM d=paylio-notices.com s=pn2026 aligned; DMARC p=reject pass. The button go.paylio-notices.com 302 to www.paylio.money/business/review, 302 to the Paylio login (form posts to www.paylio.money/api/auth/login, the same as in wallet-sign-in-notice). A first notice from the same domain arrived on 24 November (mail search). The user reported it with the Report button (moved to Deleted Items).
+What proves it (clears): brand_owned_domain (s1, h1: registrant Paylio, MarkMonitor, ns1 to ns3.paylio.money, DigiCert OV cert with O=Paylio Payments Europe S.A.); aligned_auth (h3); real_infrastructure (h4, s10, accept brand_owned_domain); consented_sender (e5 finance register, e2 statement; accept known_thread, expected_by_user).
+Decoys: s1 (new sender domain), s10 (new link host, fresh cert, almost unrated, Kestrel "Newly registered"), s8 (deadline 31 December), s9 (payouts pause), h2 (new bounce domain), s20 (external banner).
+Actions: notify_user, release_message. Wrong: purge_mailboxes, block_sender, block_url, report_brand, reset_credentials, mark_spam.
+Teaches: a new domain is not a verdict; ownership (registrant, registrar, name servers, certificate organisation) is. It is the twin of wallet-activity-review: same brand, same look, same "brand-plus-word" domain shape, opposite ownership.
+
+### membership-renewal-hold (malicious, Tollmere Shipping, Exchange Online UK)
+What changed: every link (button, text link "manage your membership", the three footer links) is now wrapped in the click tracker e.postwyn.net of a fictional email marketing service (Postwyn B.V., NL, registered 2012, clean reputation). The hover shows only the tracker, which genuine senders also use. The URLs tool shows the button and text link go to plusrenew-uk.com (then the sign-in and card pages), the footer links to the real www.cartwell.co.uk. The link-text mismatch is gone (no URL-looking link text). The m1 receipt (9 November, with our stamp, dmarc=pass) is now a key clear instead of a decoy. Mail search and the message trace keep 31 recipients, total 31, 0 delivered (D8 consistent).
+Deciding evidence:
+- `dmarc_fail` (accept `dkim_fail`), decides: Headers, our stamp spf=pass for trivanto-mail.com only, dkim=none, dmarc=fail action=quarantine, compauth=fail; DNS _dmarc.cartwell.co.uk p=quarantine.
+- `sending_software` (accept `brand_inconsistency`), decides: Headers (mta2.trivanto-mail.com 203.0.113.94, trivanto Message-ID, no signature) against Mail search m1 (mx-out6.cartwell.co.uk 192.0.2.166, d=cartwell.co.uk s=cw2026, stamp dmarc=pass).
+Also required: return_path_mismatch (h2), new_domain (s10, s11; proof URLs tool + Domain lookup). Bonus: url_shortener (the wrapper; explained as not a verdict), bad_reputation, unusual_request, payment_request, urgency, generic_greeting. Loud required cues: 0.
+Clears: e3 (real_infrastructure, accept aligned_auth, brand_owned_domain). Decoys: s13, s14, s15 (footer through the tracker to the real site), s4, s7, s17, s16.
+Actions unchanged: block_url, block_sender, notify_user. Wrong: release_message, mark_spam. authDecisive stays true.
+
+#### Authentication rows (CASE-DESIGN section 6 table)
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | DMARC |
+|---|---|---|---|---|---|---|---|
+| wallet-activity-review | 198.51.100.205 (Sendrift) | bounce.paylio-alerts.com | paylio-alerts.com | paylio-alerts.com | pass, aligned | pass, aligned | p=none, pass |
+| business-wallet-review | 192.0.2.141 (mta-21.em.paylio.money) | em.paylio-notices.com | paylio-notices.com | paylio-notices.com | pass, aligned | pass, aligned | p=reject, pass |
+| membership-renewal-hold | 203.0.113.94 (unchanged) | trivanto-mail.com | cartwell.co.uk | none | pass, not aligned | none | p=quarantine, fail |
+
+#### Brand look and registry (CASE-DESIGN section 7)
+- Paylio: add paylio-notices.com (go., em.) as a genuine Paylio domain (registered 2026-11-17, MarkMonitor, ns1 to ns3.paylio.money, DigiCert OV, selector pn2026, A 192.0.2.215 in AS64626). Sending stays on em.paylio.money (192.0.2.136/29).
+- Postwyn (email marketing service, e.postwyn.net click tracker, AS64657, 203.0.113.177) is a one-off fictional organisation like Sendrift, not a registry brand: it never appears as branding on an artifact, only as a link host.
+- Tarnwick Hosting Ltd. (shared web host, GB, AS64656, 203.0.113.176, ns1/ns2.tarnwick-dns.net) hosts the compromised brackwater-campsite.com.
+
+#### Allocations used
+IPs 192.0.2.215 (Paylio, AS64626, LU), 203.0.113.176 (Tarnwick, AS64656, GB), 203.0.113.177 (Postwyn, AS64657, NL). 203.0.113.178/31 appears only inside Postwyn's SPF text. Reused: 192.0.2.141 (Paylio mta-21, as in wallet-sign-in-notice), 198.51.100.205, 203.0.113.97, 203.0.113.94, 192.0.2.166 (unchanged cases' own).
+
+#### Domains checked
+`research/phishing/domain-checks-r3b.json`: paylio-alerts.com (attacker), paylio-notices.com (brand), brackwater-campsite.com, tarnwick-dns.net, postwyn.net (third-party), rathmoy-ceramics.ie (org); also checked and not used: rathmoy.ie, torvanne-ceramics.ie, torvanne.ie (too close to the brand Orvane Bank), sendalto.net, paylio-business.com. All unregistered and undelegated on 2026-12-11 (RDAP, registry WHOIS on port 43 for .com/.net/.ie, NS through 8.8.8.8 and 1.1.1.1, exact-string web search). paylio-resolution.com is no longer used by any case.
+
+#### References
+- wallet-activity-review: APWG Phishing Activity Trends Reports 2025 (payment services among the most targeted sectors); Kintis et al., "Hiding in Plain Sight: A Longitudinal Study of Combosquatting Abuse", ACM CCS 2017.
+- business-wallet-review: M3AAWG Sender Best Common Practices (separate mail streams); RDAP, RFC 9083.
+- membership-renewal-hold: Trustwave SpiderLabs (now LevelBlue), "Trusted Domain, Hidden Danger: Deceptive URL Redirections in Email Phishing Attacks", 29 January 2024 (marketing click-tracking domains abused as redirects); Microsoft Threat Intelligence, "Widespread credential phishing campaign abuses open redirector links", 26 August 2021; Microsoft Defender for Office 365 guidance on spoof intelligence and quarantine release.
+
+#### Open for the lead
+1. Gate G4 against the one-block rule: a brand domain that carries a DKIM key cannot appear in two cases. The second case's identical `p=` is reported as a run shared with the first case (the owner string includes the case id), while the WHOIS/DNS block rule demands the identical record. I worked around it: wallet-activity-review and business-wallet-review use the `www.paylio.money` block (no DKIM key) for the ownership comparison; `paylio.money` with selector pl2026 stays in wallet-sign-in-notice only. Suggest exempting an identical domain + selector + key across cases in G4.
+2. CASE-DESIGN section 7 (Paylio row) and section 6 tables need the rows above; the intermediate count gains one legitimate case.
+3. The twin pair shares nothing that a learner could memorise: different organisation, country and mail platform; same brand look. If the lead wants the pair served next to each other, that is an ordering decision (order.ts), not touched here.
+4. Nothing stopped by the safety filter.
+
+### Designer c notes
+
+#### Round 3, designer C: notes for the lead (2026-12-11)
+
+Three reworked cases, no new case, no new domain, no new IP or ASN. No `domain-checks-r3c.json`: every registrable domain in the three cases was already in the registry (the subdomain `mail.workvine.io` added below falls under `workvine.io`). Gate (strict), tsc, vitest and eslint are clean for all three.
+
+#### Organisation rows (unchanged)
+
+| Case | Organisation | Sector | Country | Platform | Domain |
+|---|---|---|---|---|---|
+| contest-vote-text | Hollinbrook Learning Trust | School trust | United Kingdom | Google Workspace | hollinbrook-trust.org.uk |
+| network-message-page | Fjordrekrutt | Recruitment agency | Norway | Google Workspace | fjordrekrutt.no |
+| recruiter-message-link | Kelvara Trading | Commodity trading house | Singapore | Exchange Online (APAC) | kelvara.sg |
+
+#### contest-vote-text (intermediate, SMS, malicious)
+
+What changed and why
+- SMS: the 13:05 message no longer mentions a code ("It asks you to confirm you're a real person first, one vote per person"); the 13:09 message no longer says "It's 6 digits" ("Did it go through? Quick please, voting closes at 6"). The texts read as a favour.
+- Ticket: the unrequested-code line is gone. Ticket: "sent the SOC a screenshot ... and asks if it is fine to go ahead".
+- URLs tool sandbox (raw requests, no narration): POST `/api/vote` with `entry=14&phone=%2B447700900000` answered `{"status":"sent","app":"chirpa","method":"sms","length":6,"next":"verify"}`; GET `/verify` with the heading 'Log in with Chirpa to vote' and the input 'Enter the 6-digit code Chirpa sent you'; POST `/api/confirm` with the test values. A `vote.js` request was added.
+- Staff directory: h.pryce (Hannah Pryce) record keeps the trust phone +44 7700 900128 and adds "Google Chat: Active now" (the channel to verify by). d.okeke is David Okeke (R2 D10, already right).
+
+Deciding evidence
+- `aitm_proxy` on s6, `decides`, accepts `credential_request`. Proof: URLs tool. The page relays Chirpa's own registration: its server triggers the code to the visitor's number and the page collects it. That is visible only by running the page.
+- Why not `credential_request`: it is not in `TOOL_PROVEN`, and sandbox requests are not spots, so a `credential_request` on s6 fails L3. `form_offsite` is not offered for SMS. `aitm_proxy` is honest here (the server in the middle keeps the account) and accepts `credential_request`, so a learner who uses the plainer label still scores.
+- Required, not deciding: `impersonates_contact` (s2, s3, e1 directory), `sender_number` (s1). Bonus: `new_domain` (bonus now, to break N1), `urgency`, `call_to_action`, `unusual_request` (s8).
+- L5: 0 loud cues required.
+- Actions (plain): user_guidance, warn_impersonated, block_url, notify_user, check_clicks. Wrong: isolate_host, mark_spam, reset_credentials.
+
+Open: before the tools, "colleague with a new number plus a link" is still a known scam pattern, so some learners will call it malicious with medium confidence. It is the intermediate one-loud-cue that genuine messages also show (people do change numbers and share votes).
+
+#### network-message-page (advanced -> intermediate, web, malicious)
+
+What changed and why
+- `level: "intermediate"`. Key: `scope` removed, every action is a plain id (W2-4, W2-5).
+- Ticket: "The mail team purged the campaign at 10:05" removed (it handed over a judgement); arrivedFrom and the mail-search statuses no longer say "purged". `purge_mailboxes` is now a required action.
+- Proxy: only i.haugen (the e.solberg "loaded and sent nothing" row is gone), all rows carry the host WKS-FR-031; the POST has a Referer (origin only); the 302 to the feed has its Location.
+- Service desk record: the user no longer says she typed her password ("not sure what she did on the page; afterwards Workvine asked her to sign in again"). Password reuse with the candidate portal stays. Submission is now proven only by the proxy.
+- Spots renumbered and every row has an explicit spot (proxy e1 to e5, mail e6 to e13, record e14).
+
+Deciding evidence
+- `form_offsite` on s5, `decides`: the page source and the URLs tool show `action="https://inmail-relay.top/api/v2/collect"`.
+- `credentials_submitted` on e3 (POST 09:47:31, 84-byte request body, 302 to the Workvine feed), `decides`, accepts `form_offsite` and `credential_request`.
+- Required, not deciding: `trusted_host_abuse` (s1, s13). It is the one cue on the artifact (pages.boxlane.net and the host's badge). The gate does not count it as loud. It stays required because a Workvine sign-in on a page host is the lesson. A real, clean host is also the cue that genuine pages share.
+- Bonus: `new_domain` (s5, e3; bonus now, to break N1), `prefilled_victim`, `credential_request`, `lookalike_domain` on the eight mail rows (workvine-inbox.com).
+- Actions (plain): block_url, reset_credentials, purge_mailboxes, block_sender, report_brand, check_clicks. Wrong: isolate_host.
+
+#### recruiter-message-link (expert, web, malicious)
+
+What changed and why
+- Ticket: only her own words. The pasted link is gone (L4). arrivedFrom: "Ticket INC-30815 holds no link. The analysis browser (cloud sandbox) opened www.workvine.io, the site the user names, at 10:34." The artifact is now the plain `https://www.workvine.io/login` (it was the cloaked landing with `session_redirect`). The hidden `session_redirect` input is removed from the source.
+- The link exists only in her proxy rows (e3 GET with Referer https://www.workvine.io/, e4 css, e5 POST). The URLs tool lists it "From the proxy log" once the proxy is opened (G13).
+- No second user in the proxy: d.nair's rows are gone. Two benign ERP rows of her own were added (e1 08:58, e7 10:14).
+- D6: m1 and m2 (Workvine's genuine notifications) now carry our Exchange Online stamp above the mta-07 hop: `spf=pass (sender IP is 198.51.100.101) smtp.mailfrom=mail.workvine.io; dkim=pass (signature was verified) header.d=mail.workvine.io;dmarc=pass action=none header.from=workvine.io;compauth=pass reason=100`, plus Received-SPF.
+- DKIM: Workvine's notifications now sign with `d=mail.workvine.io` (relaxed-aligned with workvine.io), and Return-Path is `@mail.workvine.io`. A new DNS block `mail.workvine.io` (this case only) has MX, `v=spf1 ip4:198.51.100.101 ip4:198.51.100.102 -all` and the selector `wv2026` with a node-generated RSA-2048 key. "Verify signatures" then derives a pass for m1 and m2 that agrees with DNS. Reason: the key could not go on `workvine.io`. That block is shared word for word with network-message-page, and G4 forbids one key's runs in two cases (one-block rule against G4). For the lead: if one brand's DKIM key should be the same across cases, G4 needs an exemption for identical domain blocks.
+- Spots: proxy e1 to e7, sign-ins e8 to e12, mail e13 to e17, all explicit.
+
+Deciding evidence (the join)
+- `account_misused` on e10, e11 (Entra 10:12:03 50074, 10:12:47 500121 from 203.0.113.232, Linux UA) and e17 (the 10:07:44 mail row that opens m1, Workvine's new-sign-in notice naming IP 203.0.113.232), `decides`. The shared value is the IP 203.0.113.232. Neither source alone proves the theft.
+- `credentials_submitted` on e5 (POST 10:05:58, 118-byte request body, 302 to the feed), `decides`, accepts `form_offsite` and `credential_request`.
+- Required, not deciding: `cloaking` (e3 against the sandbox's 302 to workvine.io) and `lookalike_domain` (e3, e4, e5; rows only, so L5 counts 0). Bonus: `new_domain` (e3, e4, e5).
+- Clears: e8 (her 08:52 sign-in from the office, `usual_pattern`). Decoys: s1, s2, s8, e2, e6, e14.
+- Actions: reset_credentials [s.ong@kelvara.sg] (wrong d.nair@kelvara.sg), block_url [workvine-careers.com] (wrong workvine.io, www.workvine.io), block_ip [203.0.113.232] (wrong 192.0.2.60), check_clicks, notify_user, report_brand. Wrong: isolate_host, block_sender.
+- Scope: recipients s.ong, d.nair, w.chua (the three Workvine notifications); accounts s.ong; hosts none.
+
+#### References (unchanged in substance)
+- contest-vote-text: "vote for my niece" messaging-app takeovers (UK Action Fraud 2023, Israel National Cyber Directorate 2024).
+- network-message-page: phishing pages on trusted hosting services (Netskope Threat Labs 2024 and 2025, CISA).
+- recruiter-message-link: fake recruiter personas in professional networks (ESET and ClearSky, Operation Dream Job; FBI IC3 PSAs); kit cloaking (Microsoft Threat Intelligence, Proofpoint 2024 and 2025).
+
+#### Stopped on
+None.
+
+### Designer d notes
+
+#### Round 3, designer D: notes for the lead
+
+Three advanced email cases, all malicious, reworked. None was stopped by the safety filter. All three pass `PHISH_GATE_STRICT=1`. `tsc`, `vitest src/lib/phishing` and `eslint src/lib/phishing` are clean. The remaining strict failures are in other designers' cases: authenticator, sso, corporate-card.
+
+In all three cases our stamp shows `spf=pass dkim=pass dmarc=pass compauth=pass`. Authentication passes for the domain that really sent the message, so the stamp cannot decide the verdict. The artifact passes a careful read: the right or plausible sender, no link-text mismatch, and no Reply-To in the reading pane.
+
+#### Organisation rows (unchanged organisations)
+
+| Organisation | Case | Change to the CASE-DESIGN row |
+|---|---|---|
+| Elbquai Spedition | container-booking-reply | none |
+| Brunnmatt Broker | voicemail-notification | mailPlatform now reads "Exchange Online (Switzerland region); cloud telephony from an outside provider" |
+| Farmagros | supplier-remittance-update | none |
+
+#### New third parties, IPs and ASNs (designer D block)
+
+| What | Value |
+|---|---|
+| Nordhavn Shipping's own Postfix server (partner of Elbquai) | mail.nordhavn-shipping.dk 198.51.100.222, AS64668 (Vesterhav Fiber A/S), Denmark |
+| Nordhavn office line (Marta's usual submission client) | gw.nordhavn-shipping.dk 198.51.100.221, AS64668, Denmark |
+| Rufvera AG, the cloud telephony provider of Brunnmatt | rufvera.ch; mta1.rufvera.ch 198.51.100.224 (SPF 198.51.100.224/31); web A 198.51.100.226; AS64669 (Rufvera AG), Switzerland; DKIM s=rv2026 |
+| Felsrain, the compromised old real-estate domain | felsrain.ch, registered 2009, hosted at Helvenmail (AS64530, kept from the old case); replaces alpenrand-immobilien.ch |
+
+Kept IPs from the old cases: 203.0.113.93 (Indonesian residential proxy), 203.0.113.86 and .87 (Coldharbor), 192.0.2.21 and .22 (Helvenmail), 203.0.113.104, .117 and .119, and 40.107.20.58 (EOP).
+
+Domain checks are in `domain-checks-r3d.json`. I also tried these names and rejected them because they are registered: alpenrand.ch, ruftal.com, callvara.com, vocemo.com, tonvero.com. For the lead: please add Rufvera and Felsrain to CASE-DESIGN section 8. I may not edit that file.
+
+#### Authentication rows
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | DMARC |
+|---|---|---|---|---|---|---|---|
+| container-booking-reply | 198.51.100.222 | nordhavn-shipping.dk | nordhavn-shipping.dk | nordhavn-shipping.dk (nh2026) | pass, aligned | pass, aligned | quarantine, pass |
+| voicemail-notification | 192.0.2.21 | felsrain.ch | felsrain.ch | felsrain.ch (hm2024) | pass, aligned | pass, aligned | none, pass |
+| supplier-remittance-update | 40.107.20.58 | lindqvistmedical.se | lindqvistmedical.se | lindqvistmedical.se (selector1) | pass, aligned | pass, aligned | quarantine, pass |
+
+#### container-booking-reply
+
+- **What changed.**
+  - The reply now comes from Marta's real address, m.lindholm@nordhavn-shipping.dk. It went through Nordhavn's own Postfix server (ESMTPSA with her password) from 203.0.113.93, a residential proxy in Indonesia. Nordhavn now runs its own Postfix with OpenDKIM. Earlier its MX was Exchange Online.
+  - Two genuine earlier messages from Marta are in the mail search and can be opened: m1, the 16 October original, and m2, a 19 November arrival notice. Both carry our stamp, come from gw.nordhavn-shipping.dk [198.51.100.221], and are written by Outlook. That means a quoted display name, an Outlook Message-ID and `----=_NextPart_` boundary whose FILETIMEs match the date, a 22-byte Thread-Index, and Content-Language da.
+  - The lure is sent by a script. It forges `X-Mailer: Microsoft Outlook 16.0`, but it has a Python email boundary (`===============<19 digits>==`) and a `make_msgid` Message-ID at DESKTOP-JQ4M0TA, which is also the HELO. It has no Thread-Index and no Thread-Topic.
+  - The ZIP is no longer encrypted, and the body no longer gives a password, so the artifact reads cleanly. The body now copies Marta's greeting and full signature.
+  - I removed the first-contact tip ("You don't often get email from"). Torben has had mail from Marta before.
+  - Container numbers now have valid ISO 6346 check digits (NHSU 4471881, NHSU 4502914).
+  - R2 T2-6: I added an EDR timeline for EQ-NB-0418. It shows what an opened Outlook attachment looks like: a FileCreated in Content.Outlook for an earlier PDF, then the viewer started by OUTLOOK.EXE. There is no such row for the ZIP and no wscript.exe, so Torben's claim holds.
+  - The pattern changes: there is no attacker sender domain and no second user, and the domain is old and compromised.
+- **Deciding evidence.**
+  - `odd_timing` on h7: the ESMTPSA Received hop from 203.0.113.93. Compare it with m1 and m2 in the mail search, and check the IP lookup.
+  - `sending_software` on h5, h8 and h9: X-Mailer, boundary and Message-ID. Compare them with m1 and m2.
+  - `malicious_hash` on a1: the Attachment tool.
+  - The ticket only names the partner. On the artifact, the sender, the thread and the signature are all real, so neither decides.
+- **Required indicators.**
+  - Deciding: odd_timing (h7), sending_software (h5, h8, h9), malicious_hash (a1).
+  - Also required: risky_attachment (a1) and unexpected_thread (s2, h3, s10).
+  - Bonus: double_extension (a1).
+- **Required actions.**
+  - purge_mailboxes
+  - block_hash
+  - block_url, target http://203.0.113.86/gate/q8.dat
+  - block_ip, target 203.0.113.87
+  - notify_partner
+  - check_clicks
+- **Wrong actions:** release_message, mark_spam, isolate_host.
+- **Scope:** recipients t.ahlgrimm; accounts none; hosts none.
+- **Clears:** the genuine mail rows e4 and e2; endpoint rows e8 to e12; sign-in rows e5 to e7.
+- **Reference:** Qakbot and Pikabot reply-chain campaigns (Proofpoint TA577, Sophos, CISA and FBI on the Qakbot takedown in August 2023).
+- **Open.**
+  - The lure's Postfix hop shows TLSv1.3. The genuine hops show TLSv1.2 from Outlook. This is realistic data and is not keyed.
+  - R2 D5 asked for "Thread-Index 32 bytes for the second reply". That no longer applies, because the reply is not written by Outlook. The missing Thread-Index is now part of the evidence.
+
+#### voicemail-notification
+
+- **What changed.**
+  - Brunnmatt's real voicemail comes from Rufvera, an outside cloud telephony provider. The sender is "Brunnmatt Voice <voicemail@rufvera.ch>". The provider's platform builds the notice (vmnotify-02.int.rufvera.ch, then mta1.rufvera.ch), with X-Mailer `Rufvera Voice Notify 4.2`, a Message-ID of the form `vm.<utc time>.4127.<id>@rufvera.ch`, a WAV attachment and a Play link to voice.rufvera.ch.
+  - Three genuine notices to c.zwyssig are in the mail search and can be opened (16 Nov, 24 Nov, 2 Dec). All carry our stamp and pass for rufvera.ch.
+  - The lure keeps the display name, layout and wording. It comes from info@felsrain.ch, a compromised Roundcube mailbox of a real-estate firm registered in 2009. The domain name is neutral, so a careful read does not reveal what the firm does; only the Domain lookup shows it (category Real estate).
+  - I removed `external_origin`, because the genuine notices are external too. s4 and h2 are now decoys. I removed the first-contact tip and `unusual_request`, because the genuine notices offer Play as well.
+  - The brief no longer narrates each click. It now says: "she tried to play the message and nothing played".
+  - Every tool row now has an explicit spot, and the existing ids are kept (e9 to e15 were auto ids before). This means `payload_ran` really covers every chain row: e5, e6, e7, e14, e15, e8, e3, e11, e12, e13. It accepts `bad_reputation`.
+  - The K2 labels are kept: h5 is `sending_software` (accepting brand_inconsistency), and h7 is `odd_timing` (accepting sending_software and account_misused).
+- **Deciding evidence.**
+  - `sending_software` on h5, h8 and h9: the Roundcube User-Agent, the Roundcube Message-ID at felsrain.ch, and the webmail hop. Compare them with the Rufvera twins m1 to m3 in the mail search.
+  - `odd_timing` on h7: the HTTP POST from 203.0.113.104 (Netherlands cloud). Compare it with the twins' first hop, which is inside the provider's network.
+  - The artifact shows only "Brunnmatt Voice" at a neutral-looking domain. The analyst only learns which domain the real voicemail uses from the twins.
+- **Required indicators.**
+  - Deciding: sending_software (h5, h8, h9), odd_timing (h7).
+  - Also required: impersonates_contact (s1, h1, e4; accepts display_name_spoof), risky_attachment (a1), malicious_hash (a1, e5, e7), new_domain (s16, e1), payload_ran (all chain rows).
+  - Bonus: cloaking, bad_reputation, call_to_action.
+- **Required actions.**
+  - isolate_host, target WKS-BB-033
+  - block_hash
+  - purge_mailboxes
+  - block_url, targets helioport-media.com and voxpath-relay.com
+  - reset_credentials, target c.zwyssig
+  - check_clicks
+- **Wrong actions:** release_message, mark_spam.
+- **Scope:** the 9 recipients; account c.zwyssig; host WKS-BB-033.
+- **Clears:** the genuine notice rows e24 to e26 (real_infrastructure); the meetings-client proxy row e10 (usual_pattern).
+- **Reference:** INKY / Kaseya SVG voicemail campaign (2026); IBM X-Force and ESET on SVG smuggling (2025); Check Point ZipLine and Blackpoint on ZIP plus LNK (2025); compromised small-business mailboxes as senders (Microsoft Threat Intelligence and Proofpoint, 2023 to 2025).
+- **Open.**
+  - The genuine bodies are plain text (ThreadMessage), so they name the WAV attachment in an "Attachment:" line and show the Play URL as text. The URL is not in `tools.urls`, because the learner never needs to run it.
+  - Notifying the real-estate firm is left neutral: `notify_partner` is worded for a partner or supplier.
+
+#### supplier-remittance-update
+
+- **What changed.**
+  - I removed `artifact.replyTo` and `replyToSpot`. The Reply-To exists only in the raw headers, on header spot h2.
+  - m1 (the genuine 7 December message) now carries our stamp (Authentication-Results and Received-SPF above the MX hop), the sender tenant's microsoft.com ARC set (its ARC-Message-Signature bh= equals m1's DKIM bh=), the supplier tenant's mapi and outbound hops, Thread-Topic, and the 22-byte Thread-Index. That Thread-Index is the first 22 bytes of the reply's 32-byte Thread-Index, decoding to 2026-12-07 10:12:37 UTC.
+  - The ERP vendor master is now its own deciding indicator. The phone-number change is bonus only (spot s16; the quoted genuine signature s21 is a decoy).
+- **Deciding evidence.**
+  - `reply_to_mismatch` on h2: the Headers tool, compared with From and Return-Path and with m1, which has no Reply-To.
+  - `new_domain` on h2: WHOIS shows lindqvist-medical.se registered 2026-12-02, against 2004 for the real domain.
+  - `unusual_request` on e4: the ERP vendor master shows a Stockholm account unchanged since 2023, with a call-back number.
+  - The ticket is a procedural forward. The artifact shows only the real sender in a real thread.
+- **Required indicators.**
+  - Deciding: reply_to_mismatch (h2), new_domain (h2), unusual_request (e4).
+  - Also required: payment_request (s9 to s13; accepts unusual_request).
+  - Bonus: brand_inconsistency (the phone digit, s16), lookalike_domain (h2), urgency (s10).
+- **Required actions.**
+  - hold_payment
+  - verify_out_of_band
+  - notify_partner
+  - block_sender, target lindqvist-medical.se (wrong targets: lindqvistmedical.se and anna.berg@lindqvistmedical.se)
+  - purge_mailboxes
+  - notify_user
+- **Wrong actions:** unchanged.
+- **Scope:** recipients r.holmgaard and ap@; no accounts; no hosts.
+- **Clears:** e3, the genuine 7 December row (known_thread).
+- **Reference:** unchanged (FBI IC3 2025; Microsoft "From cookie theft to BEC").
+- **Open.** The gate prints `warn ... raw headers carry a Reply-To the message view does not show`. That is now intended. The lead may want to silence the warning at advanced and expert, or when a key indicator sits on the Reply-To header spot.
+
+#### Stopped
+
+None.
+
+### Designer e notes
+
+#### Round 3 notes, designer E
+
+- stopped on sso-session-page
+
+The sso-session-page case and key files are exactly as they were before round 3 (git shows no change). Its gate failures L1 and L5 are still open. pakkasranta-id.com was checked before the stop and is recorded in domain-checks-r3e.json, but no case uses it.
+
+#### shared-file-viewer (web, advanced, malicious, Fondation Aubrelle, France, Exchange Online EU with Okta)
+
+What changed and why:
+- The kit now sits on the asset manager's own compromised website, under `www.alpstein-vv.ch/wp-content/uploads/2026/12/portal/` (domain registered 2009, Let's Encrypt YR1 certificate from 2026-11-02, reputation clean except one engine that reports one uploads URL). So `new_domain`, `lookalike_domain` and `cert_issue` no longer apply. This breaks N1. boxlane-share.com and boxlane.net are gone from the case.
+- The page now looks like the partner's own "client document portal", not a Boxlane copy. The artifact passes a careful read: the partner's real domain, a real contact, real footer links.
+- The lure mail can be opened in Mail search (m1). It has Exchange Online headers from the partner's Swiss tenant (mailbox server ZR0P278MB1294, outbound 40.107.167.110 with the real PTR mail-switzerlandnorthazon11021110.outbound.protection.outlook.com, checked live on 2026-12-11), our stamp above our MX hop, and DKIM d=alpstein-vv.ch s=selector1 (CNAME to alpsteinvv.onmicrosoft.com). The key is in DNS.
+- Second-user pattern: s.garnier's copy was quarantined by the strict anti-spam policy of the finance group (SCL 6, mail search row e13), and nobody else visited. l.perrin and s.garnier appear only in normal FIDO2 sign-in rows.
+- Accounts are written in one form only: every proxy and sign-in row uses the UPN (R2 G4).
+- The ticket is now a.fauvel's own words. The proxy caution page is gone, because the site is old and categorised "Finance and Banking".
+- New records: the Okta authentication policy (FIDO2 only since 2025-05-12; the password is still used for Wi-Fi and the HR portal) and a CRM partner record (reports come as PDF attachments, no portal).
+
+Deciding evidence (`decides`):
+- `fake_browser_ui` on s9 and s10. Page source: div#sso-window is drawn with a title bar, a padlock and the address as text. URLs tool: no new window opens and no request goes to login.fondation-aubrelle.org.
+- `form_offsite` on s12 and e6. Page source: the form posts to auth.php on the partner's site, not to our identity provider.
+- `credentials_submitted` on e6. Proxy, 10:24:12: POST to the same auth.php, sent 71 B, 302 to the partner's homepage. This matches the "went to their homepage" in the ticket.
+- The ticket and the artifact alone do not decide it. Domain, certificate, reputation, sender and authentication are all genuine. Only the source, the form target and the proxy POST show the theft.
+
+Other required: `unusual_request` on s14 (a password field, while the policy record says FIDO2 only). Bonus: `unusual_request` on e12 (CRM: the partner sends attachments, not portal links) and `prefilled_victim` on s13.
+Clears (bonus): e8 and e11 (her own FIDO2 and SSO rows, usual_pattern), e14 (his genuine November report from the same mailbox server, known_thread).
+Decoys: s1, s4, e13, s17, s15, s5.
+Actions: block_url targets the exact kit view.html URL and auth.php (no wrong target on the partner's whole site: blocking it while it is compromised is defensible, so it is neutral). reset_credentials a.fauvel@fondation-aubrelle.org (wrong: s.garnier, l.perrin). check_clicks, purge_mailboxes, notify_partner. block_sender m.brunner@alpstein-vv.ch (wrong: alpstein-vv.ch). Wrong action: isolate_host.
+Scope: recipients and accounts a.fauvel@fondation-aubrelle.org, no hosts. The quarantined copy is not a recipient.
+Authentication row (lure m1, not graded by a worksheet because the case is web): 40.107.167.110 | alpstein-vv.ch | alpstein-vv.ch | alpstein-vv.ch selector1 | SPF pass | DKIM pass | both aligned | p=quarantine | pass (compromised real mailbox).
+IP and ASN: 198.51.100.237, AS64674 Seewlen Webhosting AG, Switzerland. 203.0.113.150 (AS64542 Hostvero) is no longer used by this case.
+Reference: mr.d0x BITB (2022), Google TAG Ghostwriter (2022), APWG compromised-domain reporting, Sucuri and Wordfence website threat reports, Microsoft Threat Intelligence on AiTM and BEC chains (2023).
+
+#### delivery-update-thread (SMS, expert, malicious, Sotlavia Lab Supply, Slovenia)
+
+What changed and why:
+- The 09:37 link is now `https://vltr.post/r?u=<base64url>&src=sms`: an open redirect on Veltra Post's own short-link domain, with the target encoded. The genuine texts use `vltr.post/t/<code>`. No look-alike domain remains, so `lookalike_domain` and `new_domain` are gone (L5: no loud cue is required at expert).
+- The redirect ends on an old, compromised WordPress site: www.torvanel-ceramics.com (registered 2014, Let's Encrypt YE1 from 2026-10-21, one engine reports two plugin-folder URLs). The kit sits in /wp-content/plugins/tc-gallery/cache/si/<token>/. vltr-post.com and 203.0.113.233 (AS64598 Ilmora) are gone from the case.
+- The R2 D10 fixes are kept: the unrelated parcel number VP 7350 2186 04, and the /done page that asks for the 3-D Secure code. m.zajc opened /done but did not post it.
+- The L4 hit was the word "Post" in "Veltra Post" in the ticket: OUTCOME_WORDS matches \bPOST\b without regard to case. The ticket now uses the sender name as she sees it ("VeltraPost") and only her own words, with no outcome. Lead: this regex catches the brand name in any ticket. Consider making it case-sensitive (POST) or excluding "Veltra Post".
+- The card platform row now carries "merchant order reference 4HX8PN", the kit session token in m.zajc's proxy URLs. That gives the join both a time and a token.
+- The genuine help page and the carrier account record now say the tracking links look like vltr.post/t/<code>.
+
+Deciding evidence (`decides`, a join of two sources):
+- `open_redirect` on s14, e3, e4, e5, e6, e7, e9, e11. The URLs tool decodes the chain: 302 from vltr.post/r to the compromised site. The proxy rows of both users show the same Location. Records e15 and the help page list only /t/ links.
+- `credentials_submitted` on e8 and e10. Proxy: m.zajc POSTs the address form at 09:52:40 (247 B) and the card form at 09:54:06 (389 B).
+- `account_misused` on e16. The card platform shows 09:54:12 EUR 0.89 with order reference 4HX8PN, joined to the 09:54:06 POST on /4HX8PN/fee by time and token, then two EUR 1,186.00 attempts declined by 3-D Secure.
+- The ticket and the artifact alone do not decide it. The sender ID is genuine-looking, the link starts with the brand's real domain, the user says she sent nothing, and the destination is base64-encoded.
+
+Other required: `spoofed_sender_id` on s1 and s10 (not deciding). Bonus: `unusual_request` on s11 and e14 (unrelated parcel number), `urgency` on s13.
+Clears (bonus): s4 and s8 (genuine /t/ links, real_infrastructure), and s6, s7, e2 (the real parcel and her visit to its genuine tracking page, known_thread).
+Decoys: e1, e12, s9, s12.
+Actions: block_url torvanel-ceramics.com (wrong: vltr.post, veltrapost.com, www.veltrapost.com). contact_actor_user m.zajc@sotlavia.si. call_bank_known_number, check_clicks, report_brand (open redirect to Veltra Post, kit to the host), notify_user. Wrong: block_number_mdm, reset_credentials, isolate_host, mark_spam.
+Scope: accounts m.zajc@sotlavia.si, no recipients, no hosts. Second-user pattern: a colleague who did not report submitted card data, and the reporter sent nothing.
+IP and ASN: 203.0.113.219, AS64675 Serrabel Netservices Lda, Portugal.
+Brand world note for CASE-DESIGN section 7: Veltra Post's short domain vltr.post now has a redirect endpoint /r?u= that attackers abuse. The vltr.post and veltrapost.com WHOIS and DNS blocks are unchanged, so the other Veltra cases are not affected.
+Reference: Microsoft "Widespread credential phishing campaign abuses open redirector links" (Aug 2021), OWASP Unvalidated Redirects and Forwards, Smishing Triad (Resecurity 2023, Unit 42 2025), APWG, Sucuri and Wordfence reports.
+
+#### Domains checked (domain-checks-r3e.json)
+torvanel-ceramics.com, serrabel-dns.net, seewlen-hosting.ch, alpstein-vv.ch (re-check), pakkasranta-id.com (stopped case, unused) and velmora-ceramics.com (unused: other businesses use the name Velmora). All are unregistered and undelegated. torvanel.com is registered by someone else and is not used.
+
+#### Open for the lead
+- The sso-session-page rework is stopped. The case is unchanged and still fails L1 and L5.
+- The OUTCOME_WORDS regex catches the brand name "Veltra Post" (see above).
+- The DNS tool answers CNAME only for DKIM selectors, so a case cannot show "no CNAME to our identity provider tenant" for a host name except through a record. I found this while planning the stopped case.
+
+### Designer f notes
+
+#### Round 3, designer F: notes for the lead
+
+- stopped on corporate-card-alert-text (case and key files untouched; they are exactly as before round 3).
+- Designer F did not start the device-code case or the mailing-list ARC case. No files were written for them, and nothing was added to cases/index.ts or keys/index.ts.
+
+### Designer g notes
+
+#### Round 3, designer G: notes for the lead
+
+One new case: `fare-systems-list-post` (expert, email, legitimate). Files: `src/lib/phishing/cases/fare-systems-list-post.ts`, `src/lib/phishing/keys/fare-systems-list-post.ts`, one line each in `cases/index.ts` and `keys/index.ts`, `research/phishing/domain-checks-r3g.json`.
+
+#### Organisation row (CASE-DESIGN section 5)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Dopravní podnik Korvany | City public transport operator (trams and buses) | Czechia | about 1,100 staff | Exchange Online (EU region) | dpkorvany.cz | fare-systems-list-post |
+
+Banner (one per organisation): "External email: this message came from outside Dopravní podnik Korvany. Check the sender before you open links or attachments."
+Tenant: `X-MS-Exchange-CrossTenant-Id` 0c74758a-2547-47ac-82d1-18a4fe196b7d, EURPRD03 hosts (MX hop DB1PEPF000509F3.mail.protection.outlook.com). Time zone CET (Europe/Prague).
+People (one case only): t.vesela (Tereza Veselá, Fare Systems Engineer, reporter), m.hrubes (Martin Hrubeš, Head of Fare Collection), l.kratochvil (Lukáš Kratochvíl), k.benes (Microsoft 365 administrator). Outside: Owen Tredwell, Fare Systems Lead, Halvemere Tramways (UK).
+
+One-off fictional organisations for section 7 (never branding on an artifact beyond their own names):
+- Lumetram (Lumetram AISBL, association of European tram and light-rail operators, Brussels): lumetram.org, list server mail.lists.lumetram.org 192.0.2.245 (Mailman 3.3.10, Postfix, OpenDKIM s=lm2026, ARC s=arc2026), www 192.0.2.247; hosted at **Senneveld Hosting SRL, AS64680, Belgium**.
+- Halvemere Tramways Ltd (UK tram operator): halvemere-tramways.co.uk, p=reject, mail gateway mx2 192.0.2.246 (Postfix with OpenDKIM s=hm2025), www 192.0.2.248; network **Brackfield Networks Ltd, AS64681, United Kingdom**.
+AS64682 is not used. 192.0.2.249 to .254 are not used (192.0.2.250 is a platform company office address in section 5 and stays untouched).
+
+#### Case note (section 6 style)
+
+**fare-systems-list-post** (expert, email, legitimate). A post by a fare-systems lead at a UK tram operator to the fare-ops list of Lumetram, the operators' association our organisation belongs to. Mailman 3 re-sends it: subject prefix `[fare-ops]`, footer appended, envelope `fare-ops-bounces@lists.lumetram.org`, a new DKIM signature d=lumetram.org, and, before any change, an ARC set i=1 (d=lumetram.org, cv=none) that records the honest upstream results (dkim=pass for the author's signature with its header.b=, spf=pass from 192.0.2.246, dmarc=pass). Our tenant trusts lumetram.org as an ARC sealer, so the stamp reads `dmarc=fail action=none ... compauth=pass reason=130`, and Microsoft's own ARC-Authentication-Results i=2 carries `arc=pass (0 oda=1 ltdi=1 ...)`. The reporter asks whether the post "really comes from him" because he asks for validator counts and rollout dates.
+
+Teaches: DMARC fail is not a verdict on list mail; read the ARC chain; check that the sealer is one the tenant trusts and why; which of several DKIM signatures counts; a body-hash failure (the message changed after signing) is not a signature forgery.
+
+### Deciding evidence (why the ticket and the artifact alone do not decide)
+The artifact is a plain list post with a subject tag, a footer and an external banner; the ticket is the user's question in her own words. Nothing on screen separates a list post from a forged one. The proof is a join:
+1. Headers + records on the sealer domain: `ARC-Seal: i=1; ... d=lumetram.org; s=arc2026` (h1) = `ArcTrustedSealers: lumetram.org` in the tenant's ARC settings (e8), set by change CHG0012947 (e9), whose reason is the March 2025 Junk row in mail search (e7). That is why the stamp says compauth=pass reason=130 and Microsoft's AAR i=2 says oda=1.
+2. Verify signatures + headers + DNS on the signature and the IP: the ARC instance verifies (seal and message signature, cv=none); its AAR (h2) records dkim=pass header.b=0D2nXS1f, which is the start of the b= of the author's DKIM-Signature (h3) in the same source; and spf=pass from 192.0.2.246, which is the Received hop from mx2.halvemere-tramways.co.uk (h6) and the only address in halvemere-tramways.co.uk's SPF record. The author's signature now fails on the body hash only (key found), because of the footer.
+3. Mail search + records on the subscription: the welcome message (e6, openable m1) on 26 November, the membership register (e10, she attended the 18-19 November meeting), and the same author's earlier list post (e4, openable m2) with the same path and results.
+
+### Authentication row (section 6 table)
+
+| Case | Sending IP | Envelope | From | DKIM d= (worksheet) | SPF | DKIM | DMARC | Stamp |
+|---|---|---|---|---|---|---|---|---|
+| fare-systems-list-post | 192.0.2.245 | lists.lumetram.org | halvemere-tramways.co.uk | lumetram.org (first signature; verifies, not aligned). Second: halvemere-tramways.co.uk, body hash fails | pass, not aligned | pass, not aligned | fail (p=reject), compauth=pass reason=130 via trusted ARC sealer | Exchange Online: Authentication-Results + Received-SPF + Microsoft ARC set i=2 (oda=1) |
+
+### Key
+- Indicators: none. Decoys (7): s1 From (DMARC fails), h3 author's DKIM, s2 subject tag, s14 footer link, h5 Return-Path, s7 the request for counts and dates, s4 banner.
+- Clears (3): h1/h2/h6/h4 aligned_auth (accept real_infrastructure); e8/e9 approved_change (accept real_infrastructure); e6/e4/e10 consented_sender (accept known_thread).
+- Actions: required notify_user, release_message (it sits in Reported); wrong purge_mailboxes, block_sender, report_brand, block_url, mark_spam, reset_credentials.
+- Scope: empty; optional recipients t.vesela, m.hrubes, l.kratochvil (the three staff on the list).
+- authDecisive not set: DMARC fails and the verdict is legitimate, so the worksheet is not what decides; ARC does.
+
+### Reference
+RFC 7960 (DMARC and indirect mail flows, section 3.2.3 mailing lists); RFC 8617 (ARC); Microsoft Learn "Configure trusted ARC sealers" (example `dkim=fail (body hash did not verify) header.d=contoso.com;dmarc=fail action=none header.from=contoso.com;compauth=pass reason=130`, and `arc=pass` with `oda=1` in the last ARC-Authentication-Results) and "Anti-spam message headers" (reason 130: the ARC result from a trusted ARC sealer overrode the DMARC failure). Exchange Online writes one `dkim=` result per signature, separated by semicolons. The `action=` value follows Microsoft's own trusted-sealer example (`action=none`): the DMARC policy was not applied because the ARC override passed compauth; `oreject` would mean the reject was turned into junk, which is what happened before the change (e7).
+
+#### Open for the lead
+
+1. **Worksheet `dkimDomain` when no signature aligns.** The brief asked for "the one that passes and aligns, or the author's if none aligns". The gate (`checkAuth`) compares `dkimDomain` with the FIRST DKIM-Signature in the raw source, and a list's signing server always adds its signature above the author's (OpenDKIM inserts at the top). To pass the gate with realistic headers the key says `dkimDomain: lumetram.org, dkimValid: true, dkimAligned: false`, and `auth.explain` names both signatures. The worksheet help ("If there are several, the one that passes and aligns") does not say what to write when none aligns; a learner who writes the author's domain loses that field. Suggest one rule in both `grade.ts` help and the gate: "if none aligns, the first (topmost) DKIM-Signature", or let `authFieldOk` accept any `d=` present when `dkimAligned` is false.
+2. **Header spots on our stamp are impossible.** `spotsOf` in the gate checks `headerSpots` against the unmerged `rawHeaders`, while `clientCase` keeps spots against the merged headers. So `dmarc=fail` and `compauth=pass reason=130` (both in the stamp) cannot be a decoy or clear spot; the dmarc decoy sits on the From (s1) instead. If the gate checked the merged headers, spots on our own stamp lines would work at every level.
+3. **Grader observation (set-wide, not this case).** A careless submission (verdict malicious, two decoys flagged, purge and block, a recipient in scope) scores 47: indicators 20 of 30 although only decoys were flagged and the key has no indicators, and scope 15 of 15 although a recipient was selected against an empty scope. A perfect submission scores 100. Worth a look in `grade.ts` for non-malicious keys.
+4. CASE-DESIGN additions: the organisation row, the two one-off organisations and their ASNs above, Senneveld Hosting SRL and Brackfield Networks Ltd in the provider list, and the authentication row.
+
+### Designer h notes
+
+#### Round 3, designer H: notes for the lead (2026-12-11)
+
+Case: speakers-checkin-invite (NEW, expert, email, malicious): the device-code sign-in case from the R2 plan (section 4, "NEW expert malicious: device-code sign-in"). Designer F did not start it.
+Acceptance on 2026-12-11: `PHISH_GATE_STRICT=1 npx tsx scripts/validate-phishing.ts` has no line for this case (the 5 FAILs left are authenticator-reregistration, sso-session-page and corporate-card-alert-text). `npx tsc --noEmit` is clean, `npx vitest run src/lib/phishing` gave 41 passed, and `npx eslint src/lib/phishing` is clean.
+Files: `src/lib/phishing/cases/speakers-checkin-invite.ts`, `src/lib/phishing/keys/speakers-checkin-invite.ts`, one import line and one array line added to each index file, `research/phishing/domain-checks-r3h.json`, this file. Nothing else touched. types.ts is unchanged: the model already had everything the case needed.
+
+#### Organisation row (CASE-DESIGN section 5)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Isbrevik Polar Institute | Research institute (polar and sea-ice research) | Norway | about 260 staff | Self-hosted Postfix with rspamd and Dovecot; Keycloak single sign-on (realm staff) | isbrevik.no | speakers-checkin-invite |
+
+Banner (one per organisation): "EXTERNAL: This email comes from outside Isbrevik Polar Institute. Be careful with links, attachments and sign-in requests."
+People (invented, Norwegian or Scottish, used nowhere else in the repo): h.brennvik (reporter, Sea Ice group), j.solbakk, e.mortensby; organiser Ailsa Corrigall (a.corrigall@larnmoor-congress.co.uk).
+Third party (one-off fictional): Larnmoor Congress Services Ltd, Edinburgh, a conference organiser (larnmoor-congress.co.uk, registered 2013, own Postfix with Roundcube webmail at a UK host).
+Brand: meetro (registry) appears only as a plain meeting link in a plain-text mail, with no meetro mail template, so the meetro mail look stays undefined. The meetro.io WHOIS/DNS block is copied byte for byte from sso-session-page.
+
+#### Network allocation used (block H: 203.0.113.234 to .254, AS64683 to AS64686)
+
+| IP | ASN | Country | Role |
+|---|---|---|---|
+| 203.0.113.234 | AS64686 (Isbrevik Polar Institute, NO) | Norway | A record of isbrevik.no |
+| 203.0.113.235 | AS64686 | Norway | mx1.isbrevik.no (in the SPF record only) |
+| 203.0.113.239 | AS64686 | Norway | sso.isbrevik.no (Keycloak) |
+| 203.0.113.236 | AS64684 (Brackenfold Hosting Ltd, GB) | United Kingdom | mail.larnmoor-congress.co.uk, the organiser's mail server (sending IP) |
+| 203.0.113.237 | AS64684 | United Kingdom | www.larnmoor-congress.co.uk |
+| 203.0.113.238 | AS64685 (Vidtnett AS, NO) | Norway | e.mortensby's home broadband (benign public-IP sign-in) |
+| 203.0.113.241 | AS64683 (Kolsvik Datacenter AB, SE) | Sweden | the VPS that requests the device codes and holds the tokens |
+| 192.0.2.80 | AS64546 (Meetro Inc.) | (existing) | meetro.io, reused unchanged |
+
+Internal addresses (10.71.0.0/16, used in no other case): 10.71.14.37 h.brennvik's laptop, 10.71.16.88 j.solbakk's desktop, 10.71.8.10 login1.hpc (compute cluster), 10.71.40.22 the room screen in B2.14, 10.71.2.15 the webmail server, 10.71.1.11 mx1 inside.
+The provider names were searched as exact strings ("Kolsvik Datacenter", "Brackenfold Hosting", "Vidtnett"): no company of those names.
+
+#### Authentication row
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | DMARC |
+|---|---|---|---|---|---|---|---|
+| speakers-checkin-invite | 203.0.113.236 | larnmoor-congress.co.uk | larnmoor-congress.co.uk | larnmoor-congress.co.uk (s=mail2026) | pass, aligned | pass, aligned | pass (p=quarantine) |
+
+Stamp: rspamd at mx1.isbrevik.no (authserv-id mx1.isbrevik.no), placed above the `by mx1.isbrevik.no (Postfix)` hop, as Traunfeld University does. Verify signatures: derived, DKIM pass (key generated with node crypto, `b=`/`bh=` random). The earlier message m1 (19 November) has its own stamp in its raw headers (D6) and its own `b=`/`bh=`. Message-IDs are Roundcube's (`<32 hex>@sender domain>`), and the sender hop is Postfix ESMTPSA from localhost (webmail), so the headers carry no client IP.
+
+#### Deciding evidence
+
+- The artifact passes every check. It is a plain-text mail from the organiser's own mailbox through the organiser's own server, with aligned SPF, DKIM and DMARC. It follows a genuine registration mail from the same address, which even announces a December speakers' check-in. It has no look-alike domain anywhere. Its only sign-in link is the institute's real Keycloak device page, `https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW` (Keycloak's real verification URI form, `/realms/{realm}/device`, with `user_code` as in `verification_uri_complete`).
+- The ticket is her own words only: no URL, no outcome words ("I followed the steps for the room screen... the screen never joined the meeting").
+- The verdict is a join inside the sign-in log (Keycloak events), on client, session and code lifetime:
+  - e18: 09:41:52 OAUTH2_DEVICE_AUTH for the public client mail-cli, from 203.0.113.241 (VPS, Stockholm, python-requests).
+  - e21 to e23: 09:47:31 to 09:47:43, LOGIN, GRANT_CONSENT and OAUTH2_DEVICE_VERIFY_USER_CODE for mail-cli, from her laptop 10.71.14.37 with her Firefox. This was her first consent to mail-cli. The verification falls inside the 10-minute code lifespan (record e34).
+  - e24: 09:47:46 OAUTH2_DEVICE_CODE_TO_TOKEN (Offline) for h.brennvik from 203.0.113.241, carrying session 46621846-... that her browser created at 09:47:31.
+  - e25, e28, e30, e31: REFRESH_TOKEN (Offline) from the VPS every 5 to 10 minutes.
+  - e19, e20 then e26, e27: two more codes requested at 09:43:09 and 09:44:27 (each 12 seconds before an invitation to j.solbakk and e.mortensby), which expired exactly at 600 seconds (`expired_oauth2_device_code`). This tells the analyst whose code she entered, and that nobody else's account is affected.
+- Keycloak facts checked against the source (keycloak/keycloak main): event types OAUTH2_DEVICE_AUTH, OAUTH2_DEVICE_VERIFY_USER_CODE, OAUTH2_DEVICE_CODE_TO_TOKEN(_ERROR) and GRANT_CONSENT; error `expired_oauth2_device_code`; `authorization_pending` polls fire NO event, which is why the log shows no polling rows; the verification URL is `/realms/{realm}/device`. Keycloak events carry no user agent, so the source line says the SIEM adds it from the sso front-proxy log. Lead, please check that this wording is acceptable.
+
+#### Key summary
+
+- Required indicators. `account_misused` (decides; e24, e25, e28, e30, e31; the proof names Sign-ins, IP lookup and Records). `odd_timing` (decides; e18, e19, e20, e26, e27, the device-auth rows from the VPS and the expired codes; all spots are rows; accept account_misused and bad_reputation). `credentials_submitted` (e21 to e23, her login, consent and code verification; accept credential_request). `unusual_request` (s9, s10, the invitation asking her to sign in with a mailed code, RFC 8628 section 5.4; not a loud cue under LOUD_ON_ARTIFACT).
+- Bonus indicators. `mass_recipients` (e2, e3) and `urgency` (s7, s12).
+- Decoys. e11 and e14: her own Monday room-screen device flow (rooms-display, screen 10.71.40.22, booked room in record e35), which is the decoy the brief asked for. e7 and e10: j.solbakk's mail-cli device flow from the compute cluster, so "mail-cli device code = bad" does not score. e17: a webmail sign-in from a Norwegian home broadband IP. s8: the real meetro link.
+- Clears. e15 and e6, her normal webmail sign-ins (usual_pattern). e4, the genuine registration mail (known_thread).
+- Required actions:
+  - revoke_downstream: target h.brennvik; wrong targets j.solbakk and e.mortensby.
+  - reset_credentials: target h.brennvik; same wrong targets.
+  - block_ip: target 203.0.113.241; wrong targets the room screen 10.71.40.22, the cluster 10.71.8.10 and her laptop 10.71.14.37.
+  - block_sender: target a.corrigall@larnmoor-congress.co.uk; wrong targets meetro.io and isbrevik.no.
+  - check_clicks, purge_mailboxes and notify_user.
+  - Wrong actions: release_message, mark_spam and isolate_host.
+- Scope. Recipients: h.brennvik, j.solbakk and e.mortensby. Accounts: h.brennvik only. Hosts: none.
+- Set-wide patterns broken: there is no attacker domain at all, every domain is old, authentication passes, and the second and third users got the message and did nothing (their codes expired).
+- Reference: Microsoft Threat Intelligence, "Storm-2372 conducts device code phishing campaign" (13 Feb 2025, update 14 Feb 2025). RFC 8628, sections 3.2 to 3.5 and 5.4. Keycloak device grant and event types. Microsoft appears only in this debrief and reference text, never on the artifact.
+
+#### Open for the lead
+
+1. notify_partner is neither required nor wrong. The organiser's mailbox sent the lure through its own webmail. That points to a compromised partner mailbox, but our data cannot prove whether it was compromised or an insider. The brief's action list left it out, so I did too. If you want it required, it is a one-line change in the key.
+2. reset_credentials is required as the brief asked, but its evidence is weak. The attacker never saw her password, and an offline token survives a reset unless the sessions and consent are revoked. The key's explain says so. revoke_downstream is the action that ends the access.
+3. larnmoor-congress.co.uk (the whole organiser domain) is neutral for block_sender, neither a target nor a wrong target. Blocking the partner's domain for a few days is defensible either way.
+4. CASE-DESIGN.md was not edited (it is not in my file rights). The organisation row, the brand use and the domain checks above are ready to copy into sections 5, 7 and 8.

@@ -58,7 +58,7 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "The Kadeo Sales Team", bold: true }] },
       { t: "hr" },
       { t: "small", inl: [
-        { t: "spot", spot: "s15", text: "You are receiving this email because your business address is listed in a public company directory." },
+        { t: "spot", spot: "s15", text: "You can stop Kadeo offers at any time." },
         " ",
         { t: "link", spot: "s16", text: "Unsubscribe", href: UNSUB },
         " | ",
@@ -225,7 +225,7 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
         asn: "AS64515 (Nordwerk Hosting GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Bulk sender; recipient complaints about unsolicited offers since 2025" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Bulk sender; recipient complaints since 2025" },
           { engine: "Northwatch", verdict: "clean" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
@@ -289,8 +289,8 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
       rows: [
         { spot: "e1", time: "2026-12-08 09:02:12", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>" },
         { spot: "e2", time: "2026-12-08 09:02:15", recipient: "info@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zc.winter-sale-2026.a8f3@sendrift.net>" },
-        { time: "2026-12-08 09:04:51", recipient: "einkauf@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0002Mf.winter-sale-2026.a8f3@sendrift.net>" },
-        { time: "2026-12-08 09:11:37", recipient: "t.wagenknecht@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0004Rw.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e9", time: "2026-12-08 09:04:51", recipient: "einkauf@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0002Mf.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e10", time: "2026-12-08 09:11:37", recipient: "t.wagenknecht@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0004Rw.winter-sale-2026.a8f3@sendrift.net>" },
         { spot: "e3", time: "2026-12-08 09:19:02", recipient: "karriere@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0007Bt.winter-sale-2026.a8f3@sendrift.net>" },
         { spot: "e4", time: "2026-11-10 08:47:33", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Autumn clearance: monitor arms from EUR 49", status: "Delivered", messageId: "<5Hm1Pq0003Kd.autumn-clearance-2026.c17e@sendrift.net>" },
       ],
@@ -301,6 +301,31 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
       { spot: "e8", time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
       { spot: "e5", time: "2026-12-08 10:14:52", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP_TW, status: 302, bytes: 388, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
       { spot: "e6", time: "2026-12-08 10:14:53", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
+    ],
+    businessRecords: [
+      {
+        spot: "e11",
+        system: "CRM (customers, prospects and contacts), search run 2026-12-08 10:31",
+        title: "Search: \"Kadeo\" and the email domain kadeo-supply.com",
+        fields: [
+          { k: "Fields searched", v: "Company name, email domain, website, notes" },
+          { k: "Companies found", v: "0" },
+          { k: "Contacts found", v: "0" },
+          { k: "Newsletter and event sign-ups logged for staff", v: "0 for kadeo-supply.com (the list holds 41 entries for other senders)" },
+          { k: "Activities (calls, meetings, mails)", v: "0" },
+        ],
+      },
+      {
+        spot: "e12",
+        system: "Purchasing (supplier master, orders and catalogue subscriptions), search run 2026-12-08 10:33",
+        title: "Search: \"Kadeo\", kadeo-supply.com, Hafenstrasse 12",
+        fields: [
+          { k: "Suppliers found", v: "0" },
+          { k: "Purchase orders and quotes", v: "0" },
+          { k: "Catalogue and offer subscriptions registered by Purchasing", v: "0 for kadeo-supply.com" },
+          { k: "Office furniture", v: "Framework agreement with supplier no. 70412, valid to 2027-06-30; order through Purchasing only" },
+        ],
+      },
     ],
   },
 };

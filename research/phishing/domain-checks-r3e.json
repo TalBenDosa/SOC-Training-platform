@@ -1,0 +1,46 @@
+{
+  "checked": [
+    {
+      "domain": "torvanel-ceramics.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search for \"Torvanel\" ceramics: no business or site of that name (torvanel.com is registered by a third party, RDAP 200, DNS SERVFAIL; not used)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "serrabel-dns.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search for \"Serrabel Netservices\": no provider of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "seewlen-hosting.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404 (control swisscom.ch 200); NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search for \"Seewlen Webhosting\": no provider of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "alpstein-vv.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Re-check for round 3 (now also the compromised website): RDAP rdap.nic.ch 404 (control swisscom.ch 200); NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; www.alpstein-vv.ch ENOTFOUND",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pakkasranta-id.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.verisign.com 404 (control okta.com 200); NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search: no page. Checked for the sso-session-page rework, which was stopped; not used in any case",
+      "result": "unregistered"
+    },
+    {
+      "domain": "velmora-ceramics.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search found other businesses named Velmora (marble, jewellery), so the name was not used",
+      "result": "unregistered"
+    }
+  ]
+}

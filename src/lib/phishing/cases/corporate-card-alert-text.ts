@@ -9,7 +9,7 @@ export const case_: PhishCase = {
   brief:
     "c.lehner (Accounts Payable) brought her company iPhone to the SOC desk at 10:11. The thread is with Orvane Bank, which issues the Isarkant Bau corporate cards and runs the Business Online account she uses for supplier payments. " +
     "At 10:07 a man called from +49 69 90009 770, said he was calling from the bank about a held payment and asked for 'the code'; she hung up and has not called anyone back. " +
-    "Asked about the 3 December texts, she says the card payment was her train ticket and the sign-in code was her own sign-in from her office laptop. Decide, flag what supports your decision and choose the response.",
+    "Asked about the 3 December texts, she says the card payment was her train ticket and the sign-in code was hers, when she signed in on her office laptop. Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "OrvaneBank",
@@ -132,7 +132,7 @@ export const case_: PhishCase = {
       source: "Microsoft Defender for Endpoint (device timeline)",
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e13", time: "2026-12-05 17:41:56", host: "IB-NB-0217", user: "c.lehner", kind: "process", action: "ProcessCreated", process: "BPViewer.exe", parent: "explorer.exe", commandLine: "\"C:\\Users\\c.lehner\\Downloads\\Bauplan-Viewer-2.4\\BPViewer.exe\"", path: "C:\\Users\\c.lehner\\Downloads\\Bauplan-Viewer-2.4\\BPViewer.exe", sha256: "4b9e2d71c0a35f8e6d1b27c94a0f5e83d6c2b19a7e04f3d85c61a2b9e7f04c3d" },
+        { spot: "e13", time: "2026-12-05 17:41:56", host: "IB-NB-0217", user: "c.lehner", kind: "process", action: "ProcessCreated", process: "BPViewer.exe", parent: "explorer.exe", commandLine: "\"C:\\Users\\c.lehner\\Downloads\\Bauplan-Viewer-2.4\\BPViewer.exe\"", path: "C:\\Users\\c.lehner\\Downloads\\Bauplan-Viewer-2.4\\BPViewer.exe", sha256: "e83666061c68112daf5b4790d6e66015217df814c884c0b554d34143f741ecef" },
         { spot: "e14", time: "2026-12-05 17:42:03", host: "IB-NB-0217", user: "c.lehner", kind: "file", action: "SensitiveFileRead", process: "BPViewer.exe", path: "C:\\Users\\c.lehner\\AppData\\Local\\Google\\Chrome\\User Data\\Local State" },
         { spot: "e15", time: "2026-12-05 17:42:03", host: "IB-NB-0217", user: "c.lehner", kind: "file", action: "SensitiveFileRead", process: "BPViewer.exe", path: "C:\\Users\\c.lehner\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Login Data" },
         { spot: "e16", time: "2026-12-05 17:42:04", host: "IB-NB-0217", user: "c.lehner", kind: "file", action: "SensitiveFileRead", process: "BPViewer.exe", path: "C:\\Users\\c.lehner\\AppData\\Local\\Google\\Chrome\\User Data\\Default\\Network\\Cookies" },

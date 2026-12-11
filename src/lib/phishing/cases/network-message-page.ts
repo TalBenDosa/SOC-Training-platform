@@ -10,11 +10,11 @@ export const case_: PhishCase = {
   id: "network-message-page",
   title: "Professional network sign-in page",
   channel: "web",
-  level: "advanced",
+  level: "intermediate",
   org: { name: "Fjordrekrutt", sector: "Recruitment agency", country: "Norway", size: "about 90 staff", mailPlatform: "Google Workspace", domain: "fjordrekrutt.no" },
   brief:
-    "i.haugen (Recruitment Consultant, WKS-FR-031) reported a 'new message on Workvine' email at 09:58 and says she opened the link before reporting it. The mail team purged the campaign at 10:05. " +
-    "The page she opened was replayed in the analysis browser. Decide what happened, flag what supports your decision and choose the response.",
+    "i.haugen (Recruitment Consultant, WKS-FR-031) reported a 'You have 1 new message from a recruiter' email at 09:58 and says she opened the link before reporting it. " +
+    "The page she opened was replayed in the analysis browser. Decide what this is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,
@@ -25,7 +25,7 @@ export const case_: PhishCase = {
     faviconBrand: "workvine",
     theme: { page: "#f4f2ee", text: "#1d2226", font: "sans" },
     arrivedFrom:
-      "Link in an email 'You have 1 new message from a recruiter' delivered to i.haugen at 09:39 and purged at 10:05. Sandbox replay 10:12.",
+      "Link in an email 'You have 1 new message from a recruiter' delivered to i.haugen at 09:39. Sandbox replay 10:12.",
     body: [
       { t: "brandmark", spot: "s2", brand: "workvine", size: 28 },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in to read your message" }] },
@@ -263,35 +263,34 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", method: "GET", url: PAGE, status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
-      { time: "2026-12-08 09:45:13", user: "i.haugen", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
-      { spot: "e2", time: "2026-12-08 09:47:31", user: "i.haugen", method: "POST", url: FORM, status: 302, bytes: 0, requestBytes: 84, location: "https://www.workvine.io/feed/", action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:47:32", user: "i.haugen", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
-      { time: "2026-12-08 09:47:33", user: "i.haugen", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
-      { spot: "e3", time: "2026-12-08 09:52:40", user: "e.solberg", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=e.solberg%40fjordrekrutt.no", status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
+      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: PAGE, status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
+      { spot: "e2", time: "2026-12-08 09:45:13", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
+      { spot: "e3", time: "2026-12-08 09:47:31", user: "i.haugen", host: "WKS-FR-031", method: "POST", url: FORM, status: 302, bytes: 0, requestBytes: 84, location: "https://www.workvine.io/feed/", referer: "https://pages.boxlane.net/", action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { spot: "e4", time: "2026-12-08 09:47:32", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, location: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
+      { spot: "e5", time: "2026-12-08 09:47:33", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
     ],
     messageTrace: { recipients: 8, delivered: 7 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e4", time: "2026-12-08 09:39:10", recipient: "i.haugen@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<5d087e96ba87.6efcdf@workvine-inbox.com>" },
-        { spot: "e5", time: "2026-12-08 09:39:13", recipient: "e.solberg@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<962e5213dcb1.a455d9@workvine-inbox.com>" },
-        { time: "2026-12-08 09:39:16", recipient: "k.nygaard@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<f8ea0718c1a4.b70099@workvine-inbox.com>" },
-        { time: "2026-12-08 09:39:19", recipient: "post@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<21575bfe0688.cf9db3@workvine-inbox.com>" },
-        { time: "2026-12-08 09:39:22", recipient: "m.lie@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<a8db76191b38.55ce21@workvine-inbox.com>" },
-        { time: "2026-12-08 09:39:25", recipient: "t.berge@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<acd32c9defd8.0d8187@workvine-inbox.com>" },
-        { time: "2026-12-08 09:39:26", recipient: "h.dahl@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Bounced (550 5.1.1 The email account that you tried to reach does not exist)", messageId: "<3c91e07bd5a2.7f20e4@workvine-inbox.com>" },
-        { time: "2026-12-08 09:39:28", recipient: "oppdrag@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<417b24e83219.ce6ba6@workvine-inbox.com>" },
+        { spot: "e6", time: "2026-12-08 09:39:10", recipient: "i.haugen@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<5d087e96ba87.6efcdf@workvine-inbox.com>" },
+        { spot: "e7", time: "2026-12-08 09:39:13", recipient: "e.solberg@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<962e5213dcb1.a455d9@workvine-inbox.com>" },
+        { spot: "e8", time: "2026-12-08 09:39:16", recipient: "k.nygaard@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<f8ea0718c1a4.b70099@workvine-inbox.com>" },
+        { spot: "e9", time: "2026-12-08 09:39:19", recipient: "post@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<21575bfe0688.cf9db3@workvine-inbox.com>" },
+        { spot: "e10", time: "2026-12-08 09:39:22", recipient: "m.lie@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<a8db76191b38.55ce21@workvine-inbox.com>" },
+        { spot: "e11", time: "2026-12-08 09:39:25", recipient: "t.berge@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<acd32c9defd8.0d8187@workvine-inbox.com>" },
+        { spot: "e12", time: "2026-12-08 09:39:26", recipient: "h.dahl@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Bounced (550 5.1.1 The email account that you tried to reach does not exist)", messageId: "<3c91e07bd5a2.7f20e4@workvine-inbox.com>" },
+        { spot: "e13", time: "2026-12-08 09:39:28", recipient: "oppdrag@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered", messageId: "<417b24e83219.ce6ba6@workvine-inbox.com>" },
       ],
     },
     businessRecords: [
       {
-        spot: "e6",
+        spot: "e14",
         system: "Service desk ticket INC-20431 (call with i.haugen, 10:20)",
         title: "Reported Workvine message",
         fields: [
-          { k: "User statement", v: "Typed her Workvine password on the page; the next screen was the normal Workvine sign-in" },
-          { k: "Password reuse", v: "Says she uses the same password for Workvine and for the candidate portal" },
+          { k: "User statement", v: "Opened the link from the email at about 09:45; not sure what she did on the page; afterwards Workvine asked her to sign in again" },
+          { k: "Password reuse", v: "Says her Workvine password is also her candidate portal password" },
           { k: "Candidate portal account", v: "i.haugen (single sign-on not enabled; password and SMS code)" },
         ],
       },

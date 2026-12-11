@@ -15,8 +15,6 @@ export const case_: PhishCase = {
     fromName: "Anna Berg",
     fromAddress: "anna.berg@lindqvistmedical.se",
     fromSpot: "s1",
-    replyTo: "Anna Berg <anna.berg@lindqvist-medical.se>",
-    replyToSpot: "s5",
     to: "r.holmgaard@farmagros.dk",
     cc: "Accounts Payable <ap@farmagros.dk>",
     date: "Tue 08/12/2026 14:06",
@@ -296,10 +294,50 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
           to: "Rasmus Holmgaard <r.holmgaard@farmagros.dk>",
           date: "Mon, 7 Dec 2026 10:12:38 +0000",
           subject: "Invoices INV-2026-1184 and INV-2026-1201 - payment status",
-          rawHeaders: `Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
+          rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
+ AM9PR04MB8411.eurprd04.prod.outlook.com with HTTPS; Mon, 7 Dec 2026 10:12:41
+ +0000
+Received: from AS9PR06CA0219.eurprd06.prod.outlook.com (2603:10a6:20b:45e::26)
+ by AM8PR04MB7745.eurprd04.prod.outlook.com (2603:10a6:20b:3c4::16) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Mon, 7 Dec
+ 2026 10:12:40 +0000
+Received: from AM4PEPF00027A63.eurprd04.prod.outlook.com
+ (2603:10a6:20b:45e:cafe::7b) by AS9PR06CA0219.outlook.office365.com
+ (2603:10a6:20b:45e::26) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Mon,
+ 7 Dec 2026 10:12:40 +0000
+Authentication-Results: spf=pass (sender IP is 40.107.20.58)
+ smtp.mailfrom=lindqvistmedical.se; dkim=pass (signature was verified)
+ header.d=lindqvistmedical.se;dmarc=pass action=none
+ header.from=lindqvistmedical.se;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
+ designates 40.107.20.58 as permitted sender) receiver=protection.outlook.com;
+ client-ip=40.107.20.58; helo=EUR05-DB8-obe.outbound.protection.outlook.com;
+ pr=C
+Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
  AM4PEPF00027A63.mail.protection.outlook.com (10.167.16.81) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Mon, 7 Dec 2026 10:12:39 +0000
+ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
+ b=H+SxlPnTmq9HUZ6ZOF2g8YBtZCNUDif4Xfdn0xn8Qmpk8O8/SLR1k9an9bdN
+	 NvK82afduNt+0dhZyLckd1B7G74xgGQdf9163DCcRg1kjCx6chBiqIoK7+PdRI9Gqis75QVy
+	 wGcvoDwewXYIR4Q26GX4iElDMLenExMEXisyZC/nhEg2W1sSdOv0aJ59rFzst5vE/7+qkfON
+	 /C0JLF9L0/82mgw8Fae9aWk22u/nKVnPfgA/3ozqDGj5l5SnvNaJz+HeBB6OVPKkGJSTfUX4
+	 Orby/ILUB5mNyN9CU2p61gIM+KIoIRBBxdnaeqY5DYvKNqlNpp97bcFbDVcRCoB6HQ==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=pass
+ smtp.mailfrom=lindqvistmedical.se; dmarc=pass action=none
+ header.from=lindqvistmedical.se; dkim=pass header.d=lindqvistmedical.se;
+ arc=none
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=sMwyZ2OMA0Pb45mb2GrVGIodC+m5nOtfEbb/4f0M9G4=;
+ b=FPPGvMQFM8aYaHujLAFgzi9tp5KsRZnmTmiWQouf8xShQowkEwRrVXSfmCqJ
+	 PE61IebU+PskjLVhF/ni0nd2b1nCW+TIeMv8VglzydXKlxrnELTKBuVlck16OxzSbjuqZtv3
+	 smSeSv8RBTMjzoqMG0QufnGZt024Ct37Lffsi0vpB3TeVWSwaNjOmdnnJ7N2J1GGjIVm6Ynl
+	 fCGpow2fge6H/hyOPuQjx63Fer4omfcSIhVBSCY2dstgLGZPZFYCAofkE75OPi4ZimljbpQo
+	 9KH680s5osYKfacipB5ftXeegLGpWxGMWLhBHZnJDI8YjDe0iQTW8CNsVrhF+okIqQ==
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
  s=selector1;
  h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
@@ -309,16 +347,36 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
 	 X7lIzPGkxY3PIYb6ME9424JwMPxm31a5RxTl1uVjKM8NViUPhGQzRwhEBqw4UBFKQJ5/RnKV
 	 TsVvVOg1gKW92yvwZBocuqYYdcmntlLEojXcY4wWFnn5wRGGOinUNDK09B3J/YXtE7ys3nhy
 	 4LIBhaLxdEsVXW6Vif7B9q8MzsmSzjcTKUYHv3I/T9G2YylPrvpK1fQCFcuGu7vnBw==
+Received: from DB9PR08MB7146.eurprd08.prod.outlook.com (2603:10a6:10:2a4::18)
+ by DU0PR08MB9301.eurprd08.prod.outlook.com (2603:10a6:10:47d::9) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Mon, 7 Dec
+ 2026 10:12:38 +0000
+Received: from DB9PR08MB7146.eurprd08.prod.outlook.com
+ ([fe80::5c1a:9b2e:41d0:7c3e]) by DB9PR08MB7146.eurprd08.prod.outlook.com
+ ([fe80::5c1a:9b2e:41d0:7c3e%5]) with mapi id 15.20.10412.012; Mon, 7 Dec 2026
+ 10:12:38 +0000
 From: Anna Berg <anna.berg@lindqvistmedical.se>
 To: Rasmus Holmgaard <r.holmgaard@farmagros.dk>
 Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status
+Thread-Topic: Invoices INV-2026-1184 and INV-2026-1201 - payment status
+Thread-Index: AQHdhjN8CEKgSxn3PI1k+/b5Dg4TsQ==
 Date: Mon, 7 Dec 2026 10:12:38 +0000
 Message-ID:
  <DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09@DB9PR08MB7146.eurprd08.prod.outlook.com>
+Accept-Language: sv-SE, en-US
 Content-Language: en-US
+X-MS-Has-Attach:
+X-MS-Exchange-SenderADCheck: 1
+Content-Type: multipart/alternative;
+	boundary="_000_DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09DB9PR08MB7146eurp_"
 MIME-Version: 1.0
 Return-Path: <anna.berg@lindqvistmedical.se>
-X-OriginatorOrg: lindqvistmedical.se`,
+X-OriginatorOrg: lindqvistmedical.se
+X-MS-Exchange-Organization-AuthAs: Anonymous
+X-Forefront-Antispam-Report:
+ CIP:40.107.20.58;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR05-DB8-obe.outbound.protection.outlook.com;PTR:mail-db8eur05on2058.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014);DIR:INB;
+X-MS-Exchange-CrossTenant-Id: c393fd0e-1cc6-4be5-b836-46bf0324aac3`,
           body: "Dear Rasmus, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance.\n\nAnna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 70 | Sveavägen 41, 111 34 Stockholm",
         },
       ],

@@ -10,7 +10,7 @@ export const case_: PhishCase = {
   level: "intermediate",
   org: { name: "Hollinbrook Learning Trust", sector: "School trust (six schools)", country: "United Kingdom", size: "about 900 staff", mailPlatform: "Google Workspace", domain: "hollinbrook-trust.org.uk" },
   brief:
-    "d.okeke (IT Technician) sent the SOC a screenshot of a text thread on his trust-issued phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
+    "d.okeke (IT Technician) sent the SOC a screenshot of a text thread on his trust-issued phone and asks if it is fine to go ahead. " +
     "Decide what this is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
@@ -38,8 +38,8 @@ export const case_: PhishCase = {
         inl: [
           { t: "spot", spot: "s7", text: "Number 14" }, ", ",
           { t: "spot", spot: "s16", text: "the blue whale" },
-          ". ", { t: "spot", spot: "s8", text: "When you tap Vote it sends you a Chirpa code to check you're a real person" },
-          ", ", { t: "spot", spot: "s9", text: "just type it on the page or send it to me here and I'll add your vote" },
+          ". ", { t: "spot", spot: "s8", text: "It asks you to confirm you're a real person first" },
+          ", ", { t: "spot", spot: "s9", text: "one vote per person" },
           " ", { t: "spot", spot: "s10", text: "Thank you so much!!" },
         ],
       },
@@ -47,8 +47,8 @@ export const case_: PhishCase = {
         from: "them",
         time: "Today 13:09",
         inl: [
-          { t: "spot", spot: "s11", text: "Did it come? It's 6 digits" },
-          ", ", { t: "spot", spot: "s12", text: "quick please, it expires in a few minutes" },
+          { t: "spot", spot: "s11", text: "Did it go through?" },
+          " ", { t: "spot", spot: "s12", text: "Quick please, voting closes at 6" },
         ],
       },
     ],
@@ -61,15 +61,16 @@ export const case_: PhishCase = {
         finalTitle: "Vote | Young Artists Cup 2026",
         httpRequests: [
           { method: "GET", url: VOTE, status: 200, note: "text/html, 22 KB, Server: nginx" },
+          { method: "GET", url: "https://kidsart-vote.com/static/js/vote.js", status: 200, note: "application/javascript, 9 KB" },
           { method: "GET", url: "https://kidsart-vote.com/static/gallery/14.jpg", status: 200, note: "image/jpeg, 61 KB" },
-          { method: "POST", url: "https://kidsart-vote.com/api/vote", status: 200, note: "Body phone=+447700900000 (sandbox test number); response {\"next\":\"verify\"}" },
-          { method: "GET", url: VERIFY, status: 200, note: "text/html, 6 KB: one input 'Enter the 6-digit code Chirpa sent you'" },
-          { method: "POST", url: "https://kidsart-vote.com/api/confirm", status: 200, note: "Body code=000000 (sandbox test value); response {\"status\":\"pending\"}" },
+          { method: "POST", url: "https://kidsart-vote.com/api/vote", status: 200, note: "Request body: entry=14&phone=%2B447700900000 (sandbox test number); response {\"status\":\"sent\",\"app\":\"chirpa\",\"method\":\"sms\",\"length\":6,\"next\":\"verify\"}" },
+          { method: "GET", url: VERIFY, status: 200, note: "text/html, 6 KB; heading 'Log in with Chirpa to vote'; one input 'Enter the 6-digit code Chirpa sent you'" },
+          { method: "POST", url: "https://kidsart-vote.com/api/confirm", status: 200, note: "Request body: phone=%2B447700900000&code=000000 (sandbox test values); response {\"status\":\"pending\"}" },
         ],
         formAction: "https://kidsart-vote.com/api/confirm",
         screenshotNote:
-          "A gallery of 16 children's drawings with 'Vote' buttons. Pressing 'Vote' on number 14 opens a box with a yellow round 'c' logo: 'Log in with Chirpa to vote' and a phone number field. " +
-          "The next screen asks for the 6-digit code 'Chirpa sent you'. Every request of the run goes to kidsart-vote.com: the phone number is posted to /api/vote.",
+          "A gallery of 16 children's drawings, each with a 'Vote' button. Pressing 'Vote' on number 14 opens a box with a round yellow 'c' mark: 'Log in with Chirpa to vote' and a phone number field. " +
+          "The next screen reads 'Enter the 6-digit code Chirpa sent you' with one input. Every request of the run goes to kidsart-vote.com.",
       },
     ],
     domains: [
@@ -142,6 +143,7 @@ export const case_: PhishCase = {
           { k: "Role", v: "Business Manager, Trust central office" },
           { k: "Mobile (trust phone)", v: "+44 7700 900128" },
           { k: "Location", v: "Central office" },
+          { k: "Google Chat", v: "Active now" },
         ],
       },
       {

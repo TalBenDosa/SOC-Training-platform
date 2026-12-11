@@ -1,0 +1,81 @@
+{
+  "checked": [
+    {
+      "domain": "ardveigh-housing.org.uk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nominet.uk 404 (rdap.org answered 429, rate-limited, so the registry RDAP was queried directly); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS whois.nic.uk: 'No match ... This domain name has not been registered'; exact-string web search for \"Ardveigh Housing\": no organisation of that name (only other housing associations with other names). Control: bbc.co.uk answered 200 on the same RDAP server",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ardveigh.org.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Checked as an alternative organisation domain, not used in a case. RDAP rdap.nominet.uk 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.nic.uk 'No match'",
+      "result": "unregistered"
+    },
+    {
+      "domain": "calderbank-dns.co.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Name servers of the organisation's hosting provider (Calderbank Cloud Ltd, fictional). RDAP rdap.nominet.uk 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.nic.uk 'No match'; exact-string web search for \"Calderbank Cloud\": no company of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "calderbankcloud.co.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Checked with calderbank-dns.co.uk, not used. RDAP rdap.nominet.uk 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.nic.uk 'No match'",
+      "result": "unregistered"
+    },
+    {
+      "domain": "google.com",
+      "role": "real-service",
+      "checkedOn": "2026-12-11",
+      "method": "Real mail infrastructure shown as data only (Google Workspace hops, _spf.google.com). Live TXT of _spf.google.com through 8.8.8.8 on 2026-12-11: 'v=spf1 ip4:74.125.0.0/16 ip4:192.178.47.0/24 ip4:192.179.92.0/22 ip4:209.85.128.0/17 ip6:... ~all'; reverse DNS of 209.85.220.41: mail-sor-f41.google.com. Never a brand on an artifact",
+      "result": "real-service"
+    },
+    {
+      "domain": "brindora-hotelsupply.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "The small hotel supplier whose old site and mailbox the case shows as compromised. RDAP rdap.verisign.com 404 (control google.com 200); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.verisign-grs.com: 'No match for \"BRINDORA-HOTELSUPPLY.COM\"'; exact-string web search for \"Brindora\" hotel supply: no company of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ribaltahost.pt",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Host name of the supplier's shared hosting server (cp7.ribaltahost.pt, Ribalta Hosting Lda, fictional), shown in rDNS, name servers and the Exim Received line. RDAP: .pt has no public RDAP service reachable (rdap.dns.pt did not answer); whois.dns.pt: 'ribaltahost.pt - No Match'; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN (control sapo.pt resolves); exact-string web search for \"Ribalta Hosting\" / \"ribaltahost\": no company of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ribaltahost.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Checked with ribaltahost.pt, not used. RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.verisign-grs.com 'No match'",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pagerellesites.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "The free site builder's user-site domain (Pagerelle, fictional). RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.verisign-grs.com 'No match'; exact-string web search for \"Pagerelle\" website builder: no product of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pagerelle.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "The site builder's own domain (name servers of pagerellesites.com). RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; whois.verisign-grs.com 'No match'",
+      "result": "unregistered"
+    },
+    {
+      "domain": "siteorra.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Site-builder name candidate, unregistered (RDAP rdap.verisign.com 404, NS NXDOMAIN, whois 'No match'). Not used",
+      "result": "unregistered"
+    }
+  ]
+}

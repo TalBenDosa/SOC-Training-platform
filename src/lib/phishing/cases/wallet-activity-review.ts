@@ -1,7 +1,9 @@
 import type { PhishCase } from "../types";
 
-const SIGNIN = "https://paylio-resolution.com/signin?case=PL-7741-2026&lang=en";
-const CARD = "https://paylio-resolution.com/verify/card?case=PL-7741-2026";
+const BTN = "https://paylio-alerts.com/account/review?ref=PL-7741-2026";
+const SIGNIN = "https://paylio-alerts.com/signin?ref=PL-7741-2026&lang=en";
+const POST = "https://brackwater-campsite.com/wp-content/uploads/2026/12/pl/next.php";
+const CARD = "https://paylio-alerts.com/verify/card?ref=PL-7741-2026";
 
 export const case_: PhishCase = {
   id: "wallet-activity-review",
@@ -16,7 +18,7 @@ export const case_: PhishCase = {
     kind: "email",
     folder: "Reported",
     fromName: "Paylio",
-    fromAddress: "service@paylio-resolution.com",
+    fromAddress: "service@paylio-alerts.com",
     fromSpot: "s1",
     avatar: "paylio",
     to: "k.tamm@paekivi-studio.ee",
@@ -28,20 +30,20 @@ export const case_: PhishCase = {
     body: [
       { t: "brandmark", spot: "s4", brand: "paylio", size: 26 },
       { t: "h", inl: [{ t: "spot", spot: "s5", text: "We've limited what you can do with your account" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hello Customer," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hello Paekivi Studio," }] },
       { t: "p", inl: [
-        "We noticed ", { t: "spot", spot: "s7", text: "a login from a new device in Lagos, Nigeria" },
-        " and an attempted payment of ", { t: "spot", spot: "s15", text: "EUR 749.00" }, " from your wallet. For your protection, sending and withdrawing are paused.",
+        "We noticed ", { t: "spot", spot: "s7", text: "a login to your business wallet from a new device (Windows, Riga, Latvia)" },
+        " and an attempted payout of ", { t: "spot", spot: "s15", text: "EUR 749.00" }, " to a recipient you haven't paid before. For your protection, sending and withdrawing are paused.",
       ] },
       { t: "p", inl: [
-        "To restore full access, ", { t: "spot", spot: "s8", text: "please confirm your identity and your payment card" },
+        "To restore full access, ", { t: "spot", spot: "s8", text: "please sign in and confirm your identity and the card linked to the wallet" },
         ". ", { t: "spot", spot: "s9", text: "If we don't hear from you within 72 hours", bold: true },
-        ", ", { t: "spot", spot: "s10", text: "your account will remain permanently limited and the balance held for 180 days" }, ".",
+        ", ", { t: "spot", spot: "s10", text: "the payout will be released and the wallet will stay limited while we review it" }, ".",
       ] },
-      { t: "button", spot: "s11", text: "Confirm my identity", href: SIGNIN, color: "#05704F", shape: "pill" },
+      { t: "button", spot: "s11", text: "Review activity", href: BTN, color: "#05704F", shape: "pill" },
       { t: "p", inl: [
-        "Reference: ", { t: "spot", spot: "s12", text: "PL-7741-2026" }, ". You can also go to ",
-        { t: "link", spot: "s13", text: "paylio.money/resolution", href: SIGNIN }, ".",
+        "Reference: ", { t: "spot", spot: "s12", text: "PL-7741-2026" }, ". ",
+        { t: "spot", spot: "s13", text: "You can also see this alert in the Paylio app under Security." },
       ] },
       { t: "p", inl: ["Thanks,", " ", { t: "spot", spot: "s14", text: "Paylio Account Security" }] },
       { t: "hr" },
@@ -54,9 +56,9 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s20", text: "Paylio Payments Europe S.A., 7 rue Lumen, L-1350 Luxembourg." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "From", match: "service@paylio-resolution.com" },
-      { spot: "h2", header: "Return-Path", match: "bounce.paylio-resolution.com" },
-      { spot: "h3", header: "DKIM-Signature", match: "d=paylio-resolution.com" },
+      { spot: "h1", header: "From", match: "service@paylio-alerts.com" },
+      { spot: "h2", header: "Return-Path", match: "bounce.paylio-alerts.com" },
+      { spot: "h3", header: "DKIM-Signature", match: "d=paylio-alerts.com" },
       { spot: "h4", header: "Received", match: "mta205.sendrift.net. [198.51.100.205]" },
     ],
     reportedBy: "k.tamm@paekivi-studio.ee, forwarded as an attachment to soc@paekivi-studio.ee, Tue 08/12/2026 08:31",
@@ -66,13 +68,13 @@ Received: by 2002:a05:7208:3c91:b0:9b:1f2a:7e44 with SMTP id k17csp1201377rbb;
 X-Google-Smtp-Source: AGHT+IGx7kP2mQ9vR4tY1zW6nB3sL8eC0aD5uH2jK7oF4iT9xV1qMp3
 X-Received: by 2002:a17:90b:4c47:b0:2ef:1d3a:8c21 with SMTP id np7-20020a17090b4c4700b002ef1d3a8c21mr40327712pjb.44.1796710449221;
         Mon, 07 Dec 2026 22:14:09 -0800 (PST)
-Return-Path: <bounce-28817.pl@bounce.paylio-resolution.com>
+Return-Path: <bounce-28817.pl@bounce.paylio-alerts.com>
 Received: from mta205.sendrift.net (mta205.sendrift.net. [198.51.100.205])
         by mx.google.com with ESMTPS id 41be03b00d2f7-7f9a3c2d5e1si3118204a12.198.2026.12.07.22.14.08
         for <k.tamm@paekivi-studio.ee>
         (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
         Mon, 07 Dec 2026 22:14:08 -0800 (PST)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio-resolution.com;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio-alerts.com;
         s=sr1; t=1796710447; h=from:to:subject:date:message-id:mime-version;
         bh=Bf8W8dvYT7yha+oTVfZs4lUXPZ5bUT3/R3MaWWnMIEc=;
         b=sf+sxfG60a0w9c3bP+f4XHthZeuWM7NdATxE0FgFmo2WAzMx8LBN0Jn3QFVU
@@ -82,14 +84,14 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio-resolution.com;
 	 zqsgOVvLwKTL+T7eV44byV2YOiOrhHqjDIu7ac1RLuF9U6LQErwZDpFucMOIRWf1cQ==
 Received: by mta205.sendrift.net id 9Rk4Tx0002Lp for <k.tamm@paekivi-studio.ee>;
         Tue, 8 Dec 2026 06:14:07 +0000 (UTC)
-From: Paylio <service@paylio-resolution.com>
+From: Paylio <service@paylio-alerts.com>
 To: k.tamm@paekivi-studio.ee
 Subject: Your Paylio account has been limited
 Date: Tue, 08 Dec 2026 06:14:07 +0000
 Message-ID: <9Rk4Tx0002Lp.acct-review.c1e7@sendrift.net>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="=_sr_93d0a7c1b5"
-Feedback-ID: acct-review:paylio-resolution:sendrift
+Feedback-ID: acct-review:paylio-alerts:sendrift
 X-Sendrift-Campaign: acct-review`,
     gateway: {
       mxHop: "by mx.google.com with ESMTPS id 41be03b00d2f7",
@@ -111,33 +113,39 @@ ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc
 	 2h3mQCF48Di0fYFo4CtyewqCnZpTvIrOKaivN4DXIRR6CDGf/uGMpdJdzeV+5ivX+qFIQ/dN
 	 7EdDRK01JB3sPhoRWxxqh+oe0sJSGWwYiFe44hoEUigLJtKKJhdcG0+xOy28zYOawA==
 ARC-Authentication-Results: i=1; mx.google.com;
-       dkim=pass header.i=@paylio-resolution.com header.s=sr1 header.b=sf+sxfG6;
-       spf=pass (google.com: domain of bounce-28817.pl@bounce.paylio-resolution.com designates 198.51.100.205 as permitted sender) smtp.mailfrom=bounce-28817.pl@bounce.paylio-resolution.com;
-       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=paylio-resolution.com
-Received-SPF: pass (google.com: domain of bounce-28817.pl@bounce.paylio-resolution.com designates 198.51.100.205 as permitted sender) client-ip=198.51.100.205;
+       dkim=pass header.i=@paylio-alerts.com header.s=sr1 header.b=sf+sxfG6;
+       spf=pass (google.com: domain of bounce-28817.pl@bounce.paylio-alerts.com designates 198.51.100.205 as permitted sender) smtp.mailfrom=bounce-28817.pl@bounce.paylio-alerts.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=paylio-alerts.com
+Received-SPF: pass (google.com: domain of bounce-28817.pl@bounce.paylio-alerts.com designates 198.51.100.205 as permitted sender) client-ip=198.51.100.205;
 Authentication-Results: mx.google.com;
-       dkim=pass header.i=@paylio-resolution.com header.s=sr1 header.b=sf+sxfG6;
-       spf=pass (google.com: domain of bounce-28817.pl@bounce.paylio-resolution.com designates 198.51.100.205 as permitted sender) smtp.mailfrom=bounce-28817.pl@bounce.paylio-resolution.com;
-       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=paylio-resolution.com`,
+       dkim=pass header.i=@paylio-alerts.com header.s=sr1 header.b=sf+sxfG6;
+       spf=pass (google.com: domain of bounce-28817.pl@bounce.paylio-alerts.com designates 198.51.100.205 as permitted sender) smtp.mailfrom=bounce-28817.pl@bounce.paylio-alerts.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=paylio-alerts.com`,
     },
   },
   tools: {
     urls: [
       {
-        url: SIGNIN,
+        url: BTN,
+        redirects: [
+          { url: BTN, status: 302 },
+          { url: SIGNIN, status: 200 },
+        ],
         finalUrl: SIGNIN,
         finalTitle: "Log in to your Paylio account",
         httpRequests: [
+          { method: "GET", url: BTN, status: 302, note: "Location: /signin?ref=PL-7741-2026&lang=en; Server: nginx" },
           { method: "GET", url: SIGNIN, status: 200, note: "text/html, 14.6 KB, Server: nginx" },
-          { method: "GET", url: "https://paylio-resolution.com/static/pl-app.css", status: 200, note: "text/css, 8.8 KB" },
-          { method: "GET", url: "https://paylio-resolution.com/static/pl-logo.svg", status: 200, note: "image/svg+xml, 2.1 KB" },
-          { method: "POST", url: "https://paylio-resolution.com/api/session", status: 302, note: "Sandbox test values email=test@example.org, password=Test1234; Location: /verify/card?case=PL-7741-2026" },
+          { method: "GET", url: "https://paylio-alerts.com/static/pl-app.css", status: 200, note: "text/css, 8.8 KB" },
+          { method: "GET", url: "https://paylio-alerts.com/static/pl-logo.svg", status: 200, note: "image/svg+xml, 2.1 KB" },
+          { method: "POST", url: POST, status: 302, note: "Sandbox test values email=test@example.org, password=Test1234; Location: https://paylio-alerts.com/verify/card?ref=PL-7741-2026" },
           { method: "GET", url: CARD, status: 200, note: "text/html, 9.3 KB: fields cardholder, card number, expiry, CVV, date of birth" },
+          { method: "POST", url: POST, status: 302, note: "Sandbox test card values; Location: https://www.paylio.money/" },
         ],
-        formAction: "https://paylio-resolution.com/api/session",
+        formAction: POST,
         screenshotNote:
-          "A white page with a green 'Paylio' wordmark and a green pill button 'Log in'. It asks for email and password, then on a second page for the full card number, expiry, CVV and date of birth. " +
-          "Every request goes to paylio-resolution.com.",
+          "A white page with a green 'Paylio' wordmark and a green pill button 'Log in'. It asks for email and password, then on a second page for the full card number, expiry, CVV and date of birth, then loads www.paylio.money. " +
+          "Both forms post to brackwater-campsite.com; the pages load from paylio-alerts.com.",
       },
       {
         url: "https://www.paylio.money/help",
@@ -175,14 +183,14 @@ Authentication-Results: mx.google.com;
     ],
     domains: [
       {
-        domain: "paylio-resolution.com",
-        registered: "2026-12-06",
+        domain: "paylio-alerts.com",
+        registered: "2026-12-05",
         registrar: "NameCheap, Inc.",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["dns1.registrar-servers.com", "dns2.registrar-servers.com"],
         mx: ["10 mx.bounce.sendrift.net"],
         spf: "v=spf1 include:_spf.sendrift.net -all",
-        dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@paylio-resolution.com",
+        dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@paylio-alerts.com",
         dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkdGkXjbEk51nHFm1Iy5y4rY1Im/d7PPM4sWbiv45k0WPtukhFEF0Umbr1Km0tu0svmMHWGzel95bv67fuNA8WJBcsIiL5F34LV5K2Hpr78WalaQ6bbVtnlxmOHVuLjl+F6sGN3Yl1AmWo0Nev7HB71LZisaKgpqRRbPYdZcjjGrocUT1odiuuiCJXnBaiPMJePDDJGohrJG1Wkf3zXWlEwD+avyPDXLFmtrfefqQ7pGSzhuIrQEGoGKQmPnQUjDy/esSUhzgJoAXmlBrhdumJxaCGVwUhcErWLwraOIRr+GerV2N5spYUMc+Y67IHwNLronPgNgRRgaX3TYdVxv6fQIDAQAB" }],
         a: ["203.0.113.97"],
         asn: "AS64535 (Pentrel Cloud Ltd., GB)",
@@ -197,15 +205,15 @@ Authentication-Results: mx.google.com;
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR2",
-          subject: "CN=paylio-resolution.com",
-          san: ["paylio-resolution.com", "www.paylio-resolution.com"],
-          notBefore: "2026-12-06T21:40:15Z",
-          notAfter: "2027-03-06T21:40:14Z",
-          ctFirstSeen: "2026-12-06",
+          subject: "CN=paylio-alerts.com",
+          san: ["paylio-alerts.com", "www.paylio-alerts.com"],
+          notBefore: "2026-12-05T19:12:07Z",
+          notAfter: "2027-03-05T19:12:06Z",
+          ctFirstSeen: "2026-12-05",
         },
       },
       {
-        domain: "bounce.paylio-resolution.com",
+        domain: "bounce.paylio-alerts.com",
         mx: ["10 mx.bounce.sendrift.net"],
         spf: "v=spf1 include:_spf.sendrift.net -all",
         asn: "AS64600 (Sendrift Ltd., IE)",
@@ -229,6 +237,34 @@ Authentication-Results: mx.google.com;
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Email service provider"],
+      },
+      {
+        domain: "brackwater-campsite.com",
+        registered: "2014-04-22",
+        registrar: "Tucows Domains Inc.",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.tarnwick-dns.net", "ns2.tarnwick-dns.net"],
+        mx: ["10 mail.brackwater-campsite.com"],
+        spf: "v=spf1 a mx -all",
+        a: ["203.0.113.176"],
+        asn: "AS64656 (Tarnwick Hosting Ltd., GB)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "suspicious", note: "Path /wp-content/uploads/2026/12/ seen in 3 submissions since 2026-12-06" },
+        ],
+        categories: ["Travel", "Camping and caravan sites"],
+        firstSeen: "2014-05-03",
+        cert: {
+          issuer: "Let's Encrypt YR1",
+          subject: "CN=brackwater-campsite.com",
+          san: ["brackwater-campsite.com", "www.brackwater-campsite.com"],
+          notBefore: "2026-10-30T04:11:52Z",
+          notAfter: "2027-01-28T04:11:51Z",
+          ctFirstSeen: "2026-10-30",
+        },
       },
       {
         domain: "www.paylio.money",
@@ -278,8 +314,21 @@ Authentication-Results: mx.google.com;
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "A record of paylio-resolution.com since 2026-12-06" },
+          { engine: "Kestrel", verdict: "suspicious", note: "A record of paylio-alerts.com since 2026-12-05" },
           { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+      {
+        ip: "203.0.113.176",
+        asn: "AS64656 (Tarnwick Hosting Ltd.)",
+        country: "United Kingdom",
+        rdns: "shared14.tarnwick-dns.net",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean", note: "Shared web hosting, 212 domains on this address" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
         ],
       },
     ],
@@ -287,22 +336,23 @@ Authentication-Results: mx.google.com;
     mailboxSearch: {
       tz: "EET (UTC+2)",
       rows: [
-        { spot: "e1", time: "2026-12-08 08:14:08", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lp.acct-review.c1e7@sendrift.net>" },
-        { spot: "e2", time: "2026-12-08 08:14:09", recipient: "info@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lq.acct-review.c1e7@sendrift.net>" },
-        { time: "2026-12-08 08:14:11", recipient: "arved@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Spam", messageId: "<9Rk4Tx0002Lr.acct-review.c1e7@sendrift.net>" },
-        { spot: "e3", time: "2026-11-30 10:02:51", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio.money", subject: "Your monthly business wallet statement", status: "Delivered (Inbox)", messageId: "<4dH6Qc2tPmz4nVb@mta-22.em.paylio.money>" },
+        { spot: "e1", time: "2026-12-08 08:14:08", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio-alerts.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox); forwarded to soc@ 08:31", messageId: "<9Rk4Tx0002Lp.acct-review.c1e7@sendrift.net>" },
+        { spot: "e2", time: "2026-12-08 08:14:09", recipient: "info@paekivi-studio.ee", sender: "service@paylio-alerts.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lq.acct-review.c1e7@sendrift.net>" },
+        { spot: "e3", time: "2026-12-08 08:14:11", recipient: "arved@paekivi-studio.ee", sender: "service@paylio-alerts.com", subject: "Your Paylio account has been limited", status: "Spam", messageId: "<9Rk4Tx0002Lr.acct-review.c1e7@sendrift.net>" },
+        { spot: "e4", time: "2026-11-30 10:02:51", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio.money", subject: "Your monthly business wallet statement", status: "Delivered (Inbox)", messageId: "<4dH6Qc2tPmz4nVb@mta-22.em.paylio.money>" },
       ],
     },
     businessRecords: [
       {
-        spot: "e4",
-        system: "Paylio Business (account settings, opened by k.tamm in a new browser tab)",
-        title: "Paekivi Studio wallet",
+        spot: "e5",
+        system: "Finance register (Paekivi Studio, payment providers)",
+        title: "Paylio Business wallet",
         fields: [
-          { k: "Status", v: "Active, no limitations" },
-          { k: "Last sign-in", v: "2026-12-07 16:40 EET, Tallinn, Chrome on Windows" },
-          { k: "Recent activity", v: "2026-12-04 payout EUR 1,200.00 to a freelancer; no payments since" },
-          { k: "Messages", v: "No messages in the account inbox" },
+          { k: "Account", v: "Paylio Business, Paekivi Studio OU" },
+          { k: "Account owner", v: "k.tamm@paekivi-studio.ee" },
+          { k: "Opened", v: "2023-03-14" },
+          { k: "Used for", v: "Payouts to freelance renderers (EUR)" },
+          { k: "Last payout", v: "2026-12-04, EUR 1,200.00" },
         ],
       },
     ],

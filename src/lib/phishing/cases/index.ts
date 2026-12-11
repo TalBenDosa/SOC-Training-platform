@@ -20,6 +20,7 @@ import { case_ as corporateCardAlertText } from "./corporate-card-alert-text";
 import { case_ as streamingPaymentUpdate } from "./streaming-payment-update";
 import { case_ as socialPageNotice } from "./social-page-notice";
 import { case_ as walletActivityReview } from "./wallet-activity-review";
+import { case_ as businessWalletReview } from "./business-wallet-review";
 import { case_ as contestVoteText } from "./contest-vote-text";
 import { case_ as membershipRenewalHold } from "./membership-renewal-hold";
 import { case_ as walletSignInNotice } from "./wallet-sign-in-notice";
@@ -28,6 +29,9 @@ import { case_ as recruiterMessageLink } from "./recruiter-message-link";
 import { case_ as deliveryUpdateThread } from "./delivery-update-thread";
 import { case_ as staffSignInAddress } from "./staff-sign-in-address";
 import { case_ as bankDeviceText } from "./bank-device-text";
+import { case_ as emergencyContactsCheck } from "./emergency-contacts-check";
+import { case_ as fareSystemsListPost } from "./fare-systems-list-post";
+import { case_ as speakersCheckinInvite } from "./speakers-checkin-invite";
 
 export const PHISH_CASES: PhishCase[] = [
   mailboxStorageNotice,
@@ -49,6 +53,7 @@ export const PHISH_CASES: PhishCase[] = [
   streamingPaymentUpdate,
   socialPageNotice,
   walletActivityReview,
+  businessWalletReview,
   contestVoteText,
   membershipRenewalHold,
   walletSignInNotice,
@@ -57,6 +62,9 @@ export const PHISH_CASES: PhishCase[] = [
   deliveryUpdateThread,
   staffSignInAddress,
   bankDeviceText,
+  emergencyContactsCheck,
+  fareSystemsListPost,
+  speakersCheckinInvite,
 ].map(withRowSpots);
 
 export function getPhishCase(id: string): PhishCase | undefined {

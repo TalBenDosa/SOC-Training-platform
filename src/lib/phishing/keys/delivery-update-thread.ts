@@ -4,40 +4,37 @@ export const key: PhishKey = {
   id: "delivery-update-thread",
   verdict: "malicious",
   summary:
-    "Parcel smishing under a forged sender ID. The 09:37 text was sent with the alphanumeric sender 'VeltraPost', so the iPhone filed it in the same thread as Veltra Post's genuine texts from 26 November and from 08:12 this morning. The thread makes it look trusted; the content does not fit it. " +
-    "Every genuine Veltra Post text links to vltr.post, which the brand has owned since 2021, and its help page says delivery texts never ask for card details, payments or address confirmation. The 09:37 link goes to vltr-post.com, registered yesterday with a redacted owner on a Romanian VPS. The tracking number in it, VP 7350 2186 04, is not the parcel in the order log (VP 6031 4482 19) or in the genuine 08:12 text: a mass sender writes any number in the brand's format. " +
-    "The landing page asks for name, address and phone, then for a card to pay EUR 0.89, then for the one-time code the bank sends to approve the payment. n.hribar opened it and stopped. The proxy shows that m.zajc, a warehouse colleague who did not report anything, posted the address form at 09:52 and the card form at 09:54; the card platform then shows EUR 0.89 approved and two EUR 1,186.00 card-not-present attempts at another merchant from 10:06, declined only by 3-D Secure. " +
-    "Block vltr-post.com (not Veltra Post's own domains), contact m.zajc and have finance call the card issuer on the number on the card to block card ending 2290, check who else opened the link, report the domain. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
+    "Parcel smishing under a forged sender ID, routed through Veltra Post's own short-link domain. The 09:37 text was sent with the alphanumeric sender 'VeltraPost', so the iPhone filed it in the same thread as Veltra Post's genuine texts from 26 November and from 08:12 this morning. Even its link starts with vltr.post, the brand's own domain since 2021, which is why the user thought it looked like their usual link. " +
+    "The difference is the path: genuine links are vltr.post/t/<code> and open a tracking page; this one is vltr.post/r?u=<base64>, a redirect endpoint that sends the visitor to whatever address is encoded in u=. Decoded, and confirmed by the URLs tool and her own proxy row, it is https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/: a ceramics shop's WordPress site, registered in 2014 with a valid certificate and a mostly clean reputation, broken into and carrying the kit in a plugin folder. Nothing in the chain is a new domain. " +
+    "The tracking number in the text, VP 7350 2186 04, is not the parcel in the order log (VP 6031 4482 19): a mass sender writes any number in the brand's format. The page asks for name, address and phone, then for a card to pay EUR 0.89, then for the one-time code the bank sends. " +
+    "n.hribar opened it and sent nothing (two GETs, no POST). The join that proves the loss is elsewhere: m.zajc, a warehouse colleague who did not report, reached the same kit through her own vltr.post/r link with the session token 4HX8PN, posted the address form at 09:52:40 and the card form at 09:54:06; " +
+    "six seconds later, at 09:54:12, the card platform shows EUR 0.89 approved on her company card ending 2290 with merchant order reference 4HX8PN (the same token as her kit path), and from 10:06 two EUR 1,186.00 card-not-present attempts at another merchant, stopped only by 3-D Secure. " +
+    "Block the compromised site, not Veltra Post's own domains; contact m.zajc and have finance call the card issuer on the number on the card to block card ending 2290; check who else opened the redirect; report the open redirect to Veltra Post and the kit to the site's host. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
   indicators: [
     {
+      spots: ["s14", "e3", "e4", "e5", "e6", "e7", "e9", "e11"], type: "open_redirect", weight: "required", decides: true,
+      explain: "The link uses a redirect endpoint on the brand's real short-link domain. vltr.post/r takes any address in u= (here base64url-encoded, so the destination cannot be read in the text) and answers with a 302 to it. The trusted first hop is what made the link look like the usual one and pass the web filter.",
+      proof: "URLs tool: GET vltr.post/r?u=... 302, Location https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/; proxy rows 09:38:55 (n.hribar) and 09:51:16 (m.zajc): 302 with that Location, then the page on www.torvanel-ceramics.com. Records: the carrier account (e15) and the help page list only vltr.post/t/<code> tracking links.",
+    },
+    {
+      spots: ["e8", "e10"], type: "credentials_submitted", accept: ["credential_request", "payment_request"], weight: "required", decides: true,
+      explain: "m.zajc's phone posted the address form (a 247-byte body) and, 86 seconds later, the card form (a 389-byte body). The page asks for a tiny fee so that card number, expiry and security code are typed in.",
+      proof: "Proxy rows 09:52:40 and 09:54:06 from SLS-IPH-022 (POST, sent 247 B and 389 B, 302 to the next step); URLs tool: the fee page holds card number, expiry, security code and cardholder fields.",
+    },
+    {
+      spots: ["e16"], type: "account_misused", accept: ["payment_request"], weight: "required", decides: true,
+      explain: "Six seconds after her card form left the phone, the card was charged EUR 0.89 under an order reference that is the kit's session token from her own URLs, and twelve minutes later it was tried twice for EUR 1,186.00 at an electronics merchant. The small approved charge tests the card; 3-D Secure stopped the large ones, which also means the attacker may try again where it is not asked.",
+      proof: "Records, card platform (e16): 09:54:12 EUR 0.89 approved, merchant order reference 4HX8PN, joined to the proxy POST at 09:54:06 on /si/4HX8PN/fee by time and token; 10:06:48 and 10:07:31 EUR 1,186.00 declined (3-D Secure not completed).",
+    },
+    {
       spots: ["s1", "s10"], type: "spoofed_sender_id", weight: "required",
-      explain: "An alphanumeric sender ID is a free-text label set by whoever submits the text to an SMS gateway; the phone threads every message with that label together. Being in the genuine thread proves nothing. What proves the 09:37 text is not Veltra Post's is that it breaks the brand's own rules: another link domain and an address request by text.",
-      proof: "Thread history: the 26 Nov and 08:12 texts link to vltr.post; the Veltra Post help page and the carrier account record (e9) list vltr.post as the only link domain and say texts never ask for address confirmation or payment.",
+      explain: "An alphanumeric sender ID is a free-text label set by whoever submits the text to an SMS gateway; the phone threads every message with that label together. Being in the genuine thread proves nothing. What shows the 09:37 text is not Veltra Post's is that it breaks the brand's own rules: a redirect link instead of a tracking link, an address request and a fee by text.",
+      proof: "Thread history against the records: the 26 Nov and 08:12 texts link to vltr.post/t/<code>; the carrier account record (e15) and the Veltra Post help page say texts never ask for address confirmation or payment.",
     },
     {
-      spots: ["s14", "e2", "e11", "e3", "e4", "e12", "e5", "e13"], type: "lookalike_domain", weight: "required",
-      explain: "vltr-post.com copies the brand's short domain vltr.post with a hyphen and .com. Read side by side with the genuine links two messages up, the difference is one character and a TLD.",
-      proof: "WHOIS vltr.post: registrant Veltra Post N.V. since 2021; WHOIS vltr-post.com: redacted, Gname.com, A 203.0.113.233 (AS64598 Ilmora Hosting SRL, Romania).",
-    },
-    {
-      spots: ["s14", "e2", "e11", "e3", "e4", "e12", "e5", "e13"], type: "new_domain", weight: "required",
-      explain: "Registered the day before the text, certificate and first CT entry the same morning: the classic profile of a smishing domain that will be dropped within days.",
-      proof: "WHOIS vltr-post.com 2026-12-07; Let's Encrypt YR2 notBefore 2026-12-07 06:12 UTC; CT first seen 2026-12-07.",
-    },
-    {
-      spots: ["s11", "e6"], type: "unusual_request", accept: ["brand_inconsistency"], weight: "bonus",
+      spots: ["s11", "e14"], type: "unusual_request", accept: ["brand_inconsistency"], weight: "bonus",
       explain: "The parcel number in the 09:37 text is not one the company is waiting for. Mass smishing texts carry a made-up number in the brand's format; the genuine 08:12 text and the order log both have the real parcel, VP 6031 4482 19.",
-      proof: "Order log PO-2026-0931 (e6): tracking VP 6031 4482 19; the 09:37 text: VP 7350 2186 04.",
-    },
-    {
-      spots: ["e4", "e5"], type: "credential_request", accept: ["payment_request"], weight: "bonus",
-      explain: "m.zajc's phone posted the address form (a 247-byte body) and, 86 seconds later, the card form (a 389-byte body). The page asks for a tiny fee so that the card number, expiry and code are typed in.",
-      proof: "Proxy rows 09:52:40 and 09:54:06 from SLS-IPH-022; URL tool: the fee page holds card number, expiry, security code and cardholder fields.",
-    },
-    {
-      spots: ["e7"], type: "account_misused", weight: "bonus",
-      explain: "Twelve minutes after the card form was sent, the card was tried for EUR 1,186.00 at an electronics merchant, twice. The small approved charge confirmed the card works; 3-D Secure stopped the large ones, which also means the attacker may try again with a merchant that does not ask for it.",
-      proof: "Card platform (e7): 09:54:12 EUR 0.89 approved; 10:06:48 and 10:07:31 EUR 1,186.00 declined (3-D Secure not completed).",
+      proof: "Records, order log PO-2026-0931 (e14): tracking VP 6031 4482 19; the 09:37 text: VP 7350 2186 04.",
     },
     {
       spots: ["s13"], type: "urgency", weight: "bonus",
@@ -45,15 +42,24 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "s8", explain: "The 08:12 link is on vltr.post, the brand's own short domain, and ends on the genuine tracking page for the parcel in the order log. That text is genuine." },
-    { spot: "s4", explain: "The 26 November proof-of-delivery link is genuine: vltr.post to veltrapost.com tracking, no form." },
-    { spot: "e1", explain: "n.hribar's 08:14 visit went through vltr.post to the genuine tracking page. Nothing was sent." },
-    { spot: "e8", explain: "p.kos followed a genuine vltr.post link for another parcel at 10:03. Same sender ID, genuine domain, genuine tracking page." },
+    { spot: "e1", explain: "n.hribar's 08:14 visit went through vltr.post/t/ to the genuine tracking page. Nothing was sent." },
+    { spot: "e12", explain: "p.kos followed a genuine vltr.post/t/ link for another parcel at 10:03. Same sender ID, same domain, genuine tracking page." },
     { spot: "s9", explain: "A pointer to switch off delivery texts in the app is normal in Veltra Post's genuine texts and asks for nothing." },
+    { spot: "s12", explain: "'Address could not be confirmed' sounds like a carrier problem, and genuine carriers do have address problems. The wording proves nothing; the link and the request decide." },
+  ],
+  clears: [
+    {
+      spots: ["s4", "s8"], reason: "real_infrastructure", accept: ["known_thread", "brand_owned_domain"],
+      explain: "The 26 November and 08:12 links are vltr.post/t/<code> tracking links that end on www.veltrapost.com for the parcels the company really ordered: the genuine texts in the thread, and the pattern the 09:37 link departs from.",
+    },
+    {
+      spots: ["s6", "s7", "e2"], reason: "known_thread", accept: ["expected_by_user", "usual_pattern"],
+      explain: "The 08:12 text names parcel VP 6031 4482 19, the one in the order log, and her 08:14 visit landed on its genuine tracking page. That is the real delivery the forged text leans on.",
+    },
   ],
   actions: {
     required: [
-      { action: "block_url", targets: ["vltr-post.com"], wrongTargets: ["vltr.post", "veltrapost.com", "www.veltrapost.com"] },
+      { action: "block_url", targets: ["torvanel-ceramics.com"], wrongTargets: ["vltr.post", "veltrapost.com", "www.veltrapost.com"] },
       { action: "contact_actor_user", targets: ["m.zajc@sotlavia.si"] },
       "call_bank_known_number",
       "check_clicks",
@@ -64,12 +70,13 @@ export const key: PhishKey = {
   },
   scope: { recipients: [], accounts: ["m.zajc@sotlavia.si"], hosts: [] },
   skills: [
+    "Open redirects on a brand's own domain with an encoded target",
+    "Compromised legitimate websites as phishing hosts (no new domain anywhere)",
     "Forged alphanumeric sender IDs in a genuine thread",
-    "Comparing a new text with the brand's own earlier texts and published rules",
-    "Finding the colleague who did not report from proxy rows",
+    "Joining proxy POSTs with card authorisations on time and a session token",
     "Card data theft: small test charge, then card-not-present attempts",
   ],
   reference:
-    "Parcel and delivery smishing with forged sender IDs (national CERT and police warnings on delivery smishing 2023 to 2026; the Smishing Triad kit family described by Resecurity 2023 and Palo Alto Networks Unit 42 2025, with small 'redelivery fees' to capture cards); " +
-    "sender ID protection registries exist because the ID itself is not authenticated (UK Mobile Ecosystem Forum SMS SenderID Protection Registry; Singapore SMS Sender ID Registry since 2023). Brands and people are fictional.",
+    "Open-redirect delivery on trusted domains (Microsoft Threat Intelligence, 'Widespread credential phishing campaign abuses open redirector links', Aug 2021; OWASP 'Unvalidated Redirects and Forwards'); parcel and delivery smishing with forged sender IDs and small 'redelivery fees' to capture cards (the Smishing Triad kit family described by Resecurity 2023 and Palo Alto Networks Unit 42 2025; national CERT and police warnings 2023 to 2026); " +
+    "kits placed on compromised WordPress sites (APWG Phishing Activity Trends reports; Sucuri and Wordfence website threat reports). Brands, organisations and people are fictional.",
 };

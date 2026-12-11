@@ -1,7 +1,11 @@
 import type { PhishCase } from "../types";
 
-const BTN = "https://plusrenew-uk.com/cartwell/membership/payment?acct=CW-UK-5520913";
-const TXT = "https://plusrenew-uk.com/cartwell/plus?acct=CW-UK-5520913";
+const BTN = "https://e.postwyn.net/c/7Hq2vXk9/l1?r=cw-plus-renewal&u=Nz2pW8rTq4mB";
+const TXT = "https://e.postwyn.net/c/7Hq2vXk9/l2?r=cw-plus-renewal&u=Nz2pW8rTq4mB";
+const F1 = "https://e.postwyn.net/c/7Hq2vXk9/l3?r=cw-plus-renewal&u=Nz2pW8rTq4mB";
+const F2 = "https://e.postwyn.net/c/7Hq2vXk9/l4?r=cw-plus-renewal&u=Nz2pW8rTq4mB";
+const F3 = "https://e.postwyn.net/c/7Hq2vXk9/l5?r=cw-plus-renewal&u=Nz2pW8rTq4mB";
+const LAND = "https://plusrenew-uk.com/cartwell/membership/payment?acct=CW-UK-5520913";
 const PAGE = "https://plusrenew-uk.com/cartwell/membership/signin?acct=CW-UK-5520913";
 
 export const case_: PhishCase = {
@@ -41,14 +45,14 @@ export const case_: PhishCase = {
       ] },
       { t: "button", spot: "s10", text: "Update payment method", href: BTN, color: "#E2571B", shape: "rect" },
       { t: "p", inl: [
-        "You can also manage your membership at ", { t: "link", spot: "s11", text: "cartwell.co.uk/plus", href: TXT }, ".",
+        "You can also ", { t: "link", spot: "s11", text: "manage your membership", href: TXT }, " in your account.",
       ] },
       { t: "p", inl: ["Thanks for shopping with us.", " ", { t: "spot", spot: "s12", text: "Cartwell Customer Service" }] },
       { t: "hr" },
       { t: "footerlinks", links: [
-        { spot: "s13", text: "Your orders", href: "https://www.cartwell.co.uk/orders" },
-        { spot: "s14", text: "Your account", href: "https://www.cartwell.co.uk/account" },
-        { spot: "s15", text: "Help", href: "https://www.cartwell.co.uk/help" },
+        { spot: "s13", text: "Your orders", href: F1 },
+        { spot: "s14", text: "Your account", href: F2 },
+        { spot: "s15", text: "Help", href: F3 },
       ] },
       { t: "small", inl: [{ t: "spot", spot: "s16", text: "Replies to this address are not read. For help with your membership, go to Help in your Cartwell account." }] },
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "Cartwell UK Ltd., 3 Ferrymead Way, Leeds LS1 4DY, United Kingdom." }] },
@@ -135,12 +139,14 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         url: BTN,
         redirects: [
           { url: BTN, status: 302 },
+          { url: LAND, status: 302 },
           { url: PAGE, status: 200 },
         ],
         finalUrl: PAGE,
         finalTitle: "Cartwell Sign-In",
         httpRequests: [
-          { method: "GET", url: BTN, status: 302, note: "Location: /cartwell/membership/signin?acct=CW-UK-5520913" },
+          { method: "GET", url: BTN, status: 302, note: "Location: https://plusrenew-uk.com/cartwell/membership/payment?acct=CW-UK-5520913; Server: pw-click" },
+          { method: "GET", url: LAND, status: 302, note: "Location: /cartwell/membership/signin?acct=CW-UK-5520913; Server: nginx" },
           { method: "GET", url: PAGE, status: 200, note: "text/html, 12.7 KB, Server: nginx" },
           { method: "GET", url: "https://plusrenew-uk.com/cartwell/static/cw.css", status: 200, note: "text/css, 6.0 KB" },
           { method: "POST", url: "https://plusrenew-uk.com/cartwell/api/login", status: 302, note: "Sandbox test values email=test@example.org, password=Test1234; Location: /cartwell/membership/card" },
@@ -149,7 +155,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         formAction: "https://plusrenew-uk.com/cartwell/api/login",
         screenshotNote:
           "A grey and white page with an orange and dark 'Cartwell' wordmark asks for the account email and password, then for a payment card with CVV and billing postcode. " +
-          "All requests stay on plusrenew-uk.com.",
+          "After the first redirect every request goes to plusrenew-uk.com.",
       },
       {
         url: TXT,
@@ -160,45 +166,56 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         finalUrl: PAGE,
         finalTitle: "Cartwell Sign-In",
         httpRequests: [
-          { method: "GET", url: TXT, status: 302, note: "Location: /cartwell/membership/signin?acct=CW-UK-5520913" },
+          { method: "GET", url: TXT, status: 302, note: "Location: https://plusrenew-uk.com/cartwell/membership/signin?acct=CW-UK-5520913; Server: pw-click" },
           { method: "GET", url: PAGE, status: 200, note: "text/html, 12.7 KB, the same page as the button" },
         ],
         formAction: "https://plusrenew-uk.com/cartwell/api/login",
         screenshotNote: "The same sign-in page as the button.",
       },
       {
-        url: "https://www.cartwell.co.uk/orders",
+        url: F1,
         redirects: [
+          { url: F1, status: 302 },
           { url: "https://www.cartwell.co.uk/orders", status: 302 },
           { url: "https://www.cartwell.co.uk/signin?return_to=%2Forders", status: 200 },
         ],
         finalUrl: "https://www.cartwell.co.uk/signin?return_to=%2Forders",
         finalTitle: "Cartwell Sign-In",
         httpRequests: [
+          { method: "GET", url: F1, status: 302, note: "Location: https://www.cartwell.co.uk/orders; Server: pw-click" },
           { method: "GET", url: "https://www.cartwell.co.uk/orders", status: 302, note: "No session cookie; Location: /signin?return_to=%2Forders" },
           { method: "GET", url: "https://www.cartwell.co.uk/signin?return_to=%2Forders", status: 200, note: "text/html, 33 KB" },
         ],
+        formAction: "https://www.cartwell.co.uk/signin",
         screenshotNote: "A Cartwell sign-in page on www.cartwell.co.uk with the dark header bar and the orange 'Continue' button.",
       },
       {
-        url: "https://www.cartwell.co.uk/account",
+        url: F2,
         redirects: [
+          { url: F2, status: 302 },
           { url: "https://www.cartwell.co.uk/account", status: 302 },
           { url: "https://www.cartwell.co.uk/signin?return_to=%2Faccount", status: 200 },
         ],
         finalUrl: "https://www.cartwell.co.uk/signin?return_to=%2Faccount",
         finalTitle: "Cartwell Sign-In",
         httpRequests: [
+          { method: "GET", url: F2, status: 302, note: "Location: https://www.cartwell.co.uk/account; Server: pw-click" },
           { method: "GET", url: "https://www.cartwell.co.uk/account", status: 302, note: "No session cookie; Location: /signin?return_to=%2Faccount" },
           { method: "GET", url: "https://www.cartwell.co.uk/signin?return_to=%2Faccount", status: 200, note: "text/html, 33 KB" },
         ],
+        formAction: "https://www.cartwell.co.uk/signin",
         screenshotNote: "The same Cartwell sign-in page on www.cartwell.co.uk, this time returning to the account page after sign-in.",
       },
       {
-        url: "https://www.cartwell.co.uk/help",
+        url: F3,
+        redirects: [
+          { url: F3, status: 302 },
+          { url: "https://www.cartwell.co.uk/help", status: 200 },
+        ],
         finalUrl: "https://www.cartwell.co.uk/help",
         finalTitle: "Help and Customer Service | Cartwell",
         httpRequests: [
+          { method: "GET", url: F3, status: 302, note: "Location: https://www.cartwell.co.uk/help; Server: pw-click" },
           { method: "GET", url: "https://www.cartwell.co.uk/help", status: 200, note: "text/html, 61 KB; x-cache: Hit from edge" },
         ],
         screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says: 'Membership payments are only managed under Your account, never through a link in an email.'",
@@ -236,6 +253,34 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
+      },
+      {
+        domain: "postwyn.net",
+        registered: "2012-05-09",
+        registrar: "Gandi SAS",
+        registrant: "Postwyn B.V.",
+        nameServers: ["ns1.postwyn.net", "ns2.postwyn.net"],
+        mx: ["10 mx1.postwyn.net", "20 mx2.postwyn.net"],
+        spf: "v=spf1 ip4:203.0.113.178/31 -all",
+        a: ["203.0.113.177"],
+        asn: "AS64657 (Postwyn B.V., NL)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean", note: "Click-tracking host of an email marketing service, used by many senders" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Email marketing", "Web analytics"],
+        firstSeen: "2012-06-14",
+        cert: {
+          issuer: "Sectigo RSA Domain Validation Secure Server CA",
+          subject: "CN=*.postwyn.net",
+          san: ["*.postwyn.net", "postwyn.net"],
+          notBefore: "2026-09-21",
+          notAfter: "2027-04-08",
+          ctFirstSeen: "2026-09-21",
+        },
       },
       {
         domain: "trivanto-mail.com",
@@ -296,6 +341,19 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after spam-trap hits" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+      {
+        ip: "203.0.113.177",
+        asn: "AS64657 (Postwyn B.V.)",
+        country: "Netherlands",
+        rdns: "e.postwyn.net",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
         ],
       },
     ],

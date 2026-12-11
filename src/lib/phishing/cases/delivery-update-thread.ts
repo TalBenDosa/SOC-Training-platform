@@ -2,11 +2,19 @@ import type { PhishCase } from "../types";
 
 const OLD_LINK = "https://vltr.post/t/6RM4QZ";
 const TODAY_LINK = "https://vltr.post/t/9DW2KT";
-const NEW_LINK = "https://vltr-post.com/si/9DW7RX";
-const NEW_FEE = "https://vltr-post.com/si/4HX8PN/fee";
-const NEW_DONE = "https://vltr-post.com/si/4HX8PN/done";
+const KIT = "https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si";
+const LAND = `${KIT}/9DW7RX/`;
+const NEW_LINK = "https://vltr.post/r?u=aHR0cHM6Ly93d3cudG9ydmFuZWwtY2VyYW1pY3MuY29tL3dwLWNvbnRlbnQvcGx1Z2lucy90Yy1nYWxsZXJ5L2NhY2hlL3NpLzlEVzdSWC8&src=sms";
+const MZ_LINK = "https://vltr.post/r?u=aHR0cHM6Ly93d3cudG9ydmFuZWwtY2VyYW1pY3MuY29tL3dwLWNvbnRlbnQvcGx1Z2lucy90Yy1nYWxsZXJ5L2NhY2hlL3NpLzRIWDhQTi8&src=sms";
+const MZ_LAND = `${KIT}/4HX8PN/`;
+const MZ_ADDRESS = `${KIT}/4HX8PN/address`;
+const NEW_FEE = `${KIT}/4HX8PN/fee`;
+const NEW_DONE = `${KIT}/4HX8PN/done`;
+const CSS = `${KIT}/assets/vp.css`;
 const HELP = "https://www.veltrapost.com/help/texts";
 const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+const NH = "n.hribar@sotlavia.si";
+const MZ = "m.zajc@sotlavia.si";
 
 export const case_: PhishCase = {
   id: "delivery-update-thread",
@@ -15,8 +23,8 @@ export const case_: PhishCase = {
   level: "expert",
   org: { name: "Sotlavia Lab Supply", sector: "Laboratory equipment distributor", country: "Slovenia", size: "about 45 staff", mailPlatform: "Google Workspace", domain: "sotlavia.si" },
   brief:
-    "n.hribar (Customer Service Lead) mailed the SOC at 09:46 with a screenshot of the Veltra Post thread on her company iPhone (SLS-IPH-014). Her words: " +
-    "'Two texts from Veltra Post this morning about the Kestner delivery. The second one asks me to confirm our address before 12:00. I opened the page but did not type anything. Is it real?' " +
+    "n.hribar (Customer Service Lead) mailed the SOC at 09:46 with a screenshot of the courier thread on her company iPhone (SLS-IPH-014). Her words: " +
+    "'Two texts from VeltraPost this morning about the Kestner delivery. The second one asks me to confirm our address before 12:00. The link looks like their usual one. I opened it and closed it again without typing anything. Is it real?' " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
@@ -102,15 +110,35 @@ export const case_: PhishCase = {
       },
       {
         url: NEW_LINK,
-        finalUrl: NEW_LINK,
+        redirects: [
+          { url: NEW_LINK, status: 302 },
+          { url: LAND, status: 200 },
+        ],
+        finalUrl: LAND,
         finalTitle: "Veltra Post | Confirm delivery address",
         httpRequests: [
-          { method: "GET", url: NEW_LINK, status: 200, note: "text/html, 7,342 bytes; Server: nginx; requested with an iPhone user agent" },
-          { method: "GET", url: "https://vltr-post.com/si/assets/vp.css", status: 200, note: "text/css, 4.3 KB" },
+          { method: "GET", url: NEW_LINK, status: 302, note: `0 bytes; Location: ${LAND}` },
+          { method: "GET", url: LAND, status: 200, note: "text/html, 7,342 bytes; Server: Apache; requested with an iPhone user agent" },
+          { method: "GET", url: CSS, status: 200, note: "text/css, 4.3 KB" },
         ],
-        formAction: "https://vltr-post.com/si/9DW7RX/address",
+        formAction: `${KIT}/9DW7RX/address`,
         screenshotNote:
           "A page with a dark blue 'Veltra Post' block and a lime bar. Heading 'Confirm your delivery address', parcel 'VP 7350 2186 04', fields for full name, street, postcode, town and mobile number, button 'Confirm'.",
+      },
+      {
+        url: MZ_LINK,
+        redirects: [
+          { url: MZ_LINK, status: 302 },
+          { url: MZ_LAND, status: 200 },
+        ],
+        finalUrl: MZ_LAND,
+        finalTitle: "Veltra Post | Confirm delivery address",
+        httpRequests: [
+          { method: "GET", url: MZ_LINK, status: 302, note: `0 bytes; Location: ${MZ_LAND}` },
+          { method: "GET", url: MZ_LAND, status: 200, note: "text/html, 7,342 bytes; Server: Apache; requested with an iPhone user agent" },
+        ],
+        formAction: MZ_ADDRESS,
+        screenshotNote: "The same address form, for parcel 'VP 2914 6083 57'.",
       },
       {
         url: NEW_FEE,
@@ -140,7 +168,7 @@ export const case_: PhishCase = {
         finalTitle: "How we contact you | Veltra Post",
         httpRequests: [{ method: "GET", url: HELP, status: 200, note: "text/html, 44 KB; Last-Modified: Mon, 02 Nov 2026 09:00:00 GMT" }],
         screenshotNote:
-          "Veltra Post help page 'How we contact you'. Text: 'Our delivery texts come from the sender name VeltraPost. Links in our texts always start with https://vltr.post/. " +
+          "Veltra Post help page 'How we contact you'. Text: 'Our delivery texts come from the sender name VeltraPost. Our tracking links look like https://vltr.post/t/ followed by a short code and open your parcel on veltrapost.com. " +
           "We never ask for card details, payments or address confirmation by text; delivery changes are made on the tracking page or in the Veltra Post app.'",
       },
     ],
@@ -200,63 +228,67 @@ export const case_: PhishCase = {
         },
       },
       {
-        domain: "vltr-post.com",
-        registered: "2026-12-07",
-        registrar: "Gname.com Pte. Ltd.",
+        domain: "torvanel-ceramics.com",
+        registered: "2014-04-11",
+        registrar: "Tucows Domains Inc.",
         registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.gname-dns.com", "ns2.gname-dns.com"],
-        a: ["203.0.113.233"],
-        asn: "AS64598 (Ilmora Hosting SRL, RO)",
+        nameServers: ["ns1.serrabel-dns.net", "ns2.serrabel-dns.net"],
+        mx: ["10 mail.torvanel-ceramics.com"],
+        a: ["203.0.113.219"],
+        asn: "AS64675 (Serrabel Netservices Lda, PT)",
         reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Newly registered" },
-          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "suspicious", note: "2 URLs under /wp-content/plugins/ reported since 2026-12-07" },
+          { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
-        firstSeen: "2026-12-07",
+        categories: ["Arts and crafts", "Shopping"],
+        firstSeen: "2014-05-02",
         cert: {
-          issuer: "Let's Encrypt YR2",
-          subject: "CN=vltr-post.com",
-          san: ["vltr-post.com"],
-          notBefore: "2026-12-07T06:12:55Z",
-          notAfter: "2027-03-07T06:12:54Z",
-          ctFirstSeen: "2026-12-07",
+          issuer: "Let's Encrypt YE1",
+          subject: "CN=torvanel-ceramics.com",
+          san: ["torvanel-ceramics.com", "www.torvanel-ceramics.com"],
+          notBefore: "2026-10-21T02:09:33Z",
+          notAfter: "2027-01-19T02:09:32Z",
+          ctFirstSeen: "2026-10-21",
         },
       },
     ],
     ips: [
       {
-        ip: "203.0.113.233",
-        asn: "AS64598 (Ilmora Hosting SRL)",
-        country: "Romania",
+        ip: "203.0.113.219",
+        asn: "AS64675 (Serrabel Netservices Lda)",
+        country: "Portugal",
+        rdns: "sh-219.serrabel-dns.net",
         reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "unrated", note: "Shared web hosting; 340 domains resolve here" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
         ],
       },
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 08:14:31", user: "n.hribar@sotlavia.si", host: "SLS-IPH-014", method: "GET", url: TODAY_LINK, status: 301, bytes: 0, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { time: "2026-12-08 08:14:32", user: "n.hribar@sotlavia.si", host: "SLS-IPH-014", method: "GET", url: "https://www.veltrapost.com/track/VP6031448219?src=sms", status: 200, bytes: 59812, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e2", time: "2026-12-08 09:38:55", user: "n.hribar@sotlavia.si", host: "SLS-IPH-014", method: "GET", url: NEW_LINK, status: 200, bytes: 7342, action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:38:56", user: "n.hribar@sotlavia.si", host: "SLS-IPH-014", method: "GET", url: "https://vltr-post.com/si/assets/vp.css", status: 200, bytes: 4410, action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { spot: "e3", time: "2026-12-08 09:51:17", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "GET", url: "https://vltr-post.com/si/4HX8PN", status: 200, bytes: 7342, action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { spot: "e4", time: "2026-12-08 09:52:40", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "POST", url: "https://vltr-post.com/si/4HX8PN/address", status: 302, bytes: 0, requestBytes: 247, location: "/si/4HX8PN/fee", action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:52:41", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "GET", url: "https://vltr-post.com/si/4HX8PN/fee", status: 200, bytes: 9120, action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { spot: "e5", time: "2026-12-08 09:54:06", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "POST", url: "https://vltr-post.com/si/4HX8PN/fee", status: 302, bytes: 0, requestBytes: 389, location: "/si/4HX8PN/done", action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:54:07", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "GET", url: NEW_DONE, status: 200, bytes: 2210, action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
-      { spot: "e8", time: "2026-12-08 10:03:12", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://vltr.post/t/2QF8MB", status: 301, bytes: 0, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { time: "2026-12-08 10:03:13", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://www.veltrapost.com/track/VP6031771904?src=sms", status: 200, bytes: 58210, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e1", time: "2026-12-08 08:14:31", user: NH, host: "SLS-IPH-014", method: "GET", url: TODAY_LINK, status: 301, bytes: 0, location: "https://www.veltrapost.com/track/VP6031448219?src=sms", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e2", time: "2026-12-08 08:14:32", user: NH, host: "SLS-IPH-014", method: "GET", url: "https://www.veltrapost.com/track/VP6031448219?src=sms", status: 200, bytes: 59812, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e3", time: "2026-12-08 09:38:55", user: NH, host: "SLS-IPH-014", method: "GET", url: NEW_LINK, status: 302, bytes: 0, location: LAND, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e4", time: "2026-12-08 09:38:55", user: NH, host: "SLS-IPH-014", method: "GET", url: LAND, status: 200, bytes: 7342, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e5", time: "2026-12-08 09:38:56", user: NH, host: "SLS-IPH-014", method: "GET", url: CSS, status: 200, bytes: 4410, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e6", time: "2026-12-08 09:51:16", user: MZ, host: "SLS-IPH-022", method: "GET", url: MZ_LINK, status: 302, bytes: 0, location: MZ_LAND, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e7", time: "2026-12-08 09:51:17", user: MZ, host: "SLS-IPH-022", method: "GET", url: MZ_LAND, status: 200, bytes: 7342, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e8", time: "2026-12-08 09:52:40", user: MZ, host: "SLS-IPH-022", method: "POST", url: MZ_ADDRESS, status: 302, bytes: 0, requestBytes: 247, location: NEW_FEE, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e9", time: "2026-12-08 09:52:41", user: MZ, host: "SLS-IPH-022", method: "GET", url: NEW_FEE, status: 200, bytes: 9120, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e10", time: "2026-12-08 09:54:06", user: MZ, host: "SLS-IPH-022", method: "POST", url: NEW_FEE, status: 302, bytes: 0, requestBytes: 389, location: NEW_DONE, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e11", time: "2026-12-08 09:54:07", user: MZ, host: "SLS-IPH-022", method: "GET", url: NEW_DONE, status: 200, bytes: 2210, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e12", time: "2026-12-08 10:03:12", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://vltr.post/t/2QF8MB", status: 301, bytes: 0, location: "https://www.veltrapost.com/track/VP6031771904?src=sms", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e13", time: "2026-12-08 10:03:13", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://www.veltrapost.com/track/VP6031771904?src=sms", status: 200, bytes: 58210, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
     ],
     businessRecords: [
       {
-        spot: "e6",
+        spot: "e14",
         system: "Purchasing (order log)",
         title: "PO-2026-0931",
         fields: [
@@ -270,25 +302,25 @@ export const case_: PhishCase = {
         ],
       },
       {
-        spot: "e9",
+        spot: "e15",
         system: "Purchasing (carrier accounts)",
         title: "Veltra Post business account VP-SI-20418",
         fields: [
           { k: "Account since", v: "2019-06-03" },
           { k: "Notification texts", v: "Sender ID 'VeltraPost' to the ordering staff member's company mobile" },
-          { k: "Links in texts", v: "vltr.post (tracking pages on www.veltrapost.com)" },
+          { k: "Links in texts", v: "vltr.post/t/<code> (tracking pages on www.veltrapost.com)" },
           { k: "Carrier's page on its texts", v: "https://www.veltrapost.com/help/texts" },
           { k: "Charges", v: "Invoiced monthly to the account; no card payments" },
         ],
       },
       {
-        spot: "e7",
+        spot: "e16",
         system: "Expense and card platform (finance, card ending 2290)",
         title: "Authorisations today, card ending 2290 (holder m.zajc, warehouse; courier and freight charges)",
         fields: [
-          { k: "2026-12-08 09:54:12", v: "EUR 0.89, merchant 'VLTR SERVICE', card not present, approved" },
-          { k: "2026-12-08 10:06:48", v: "EUR 1,186.00, merchant 'KORVINA TECH STORE', card not present, declined (3-D Secure not completed)" },
-          { k: "2026-12-08 10:07:31", v: "EUR 1,186.00, merchant 'KORVINA TECH STORE', card not present, declined (3-D Secure not completed)" },
+          { k: "2026-12-08 09:54:12", v: "EUR 0.89, merchant 'VLTR SERVICE', merchant order reference 4HX8PN, card not present, approved" },
+          { k: "2026-12-08 10:06:48", v: "EUR 1,186.00, merchant 'KORVINA TECH STORE', merchant order reference KT-558104, card not present, declined (3-D Secure not completed)" },
+          { k: "2026-12-08 10:07:31", v: "EUR 1,186.00, merchant 'KORVINA TECH STORE', merchant order reference KT-558117, card not present, declined (3-D Secure not completed)" },
         ],
       },
     ],

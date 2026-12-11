@@ -20,6 +20,7 @@ import { key as corporateCardAlertText } from "./corporate-card-alert-text";
 import { key as streamingPaymentUpdate } from "./streaming-payment-update";
 import { key as socialPageNotice } from "./social-page-notice";
 import { key as walletActivityReview } from "./wallet-activity-review";
+import { key as businessWalletReview } from "./business-wallet-review";
 import { key as contestVoteText } from "./contest-vote-text";
 import { key as membershipRenewalHold } from "./membership-renewal-hold";
 import { key as walletSignInNotice } from "./wallet-sign-in-notice";
@@ -28,6 +29,9 @@ import { key as recruiterMessageLink } from "./recruiter-message-link";
 import { key as deliveryUpdateThread } from "./delivery-update-thread";
 import { key as staffSignInAddress } from "./staff-sign-in-address";
 import { key as bankDeviceText } from "./bank-device-text";
+import { key as emergencyContactsCheck } from "./emergency-contacts-check";
+import { key as fareSystemsListPost } from "./fare-systems-list-post";
+import { key as speakersCheckinInvite } from "./speakers-checkin-invite";
 
 export const PHISH_KEYS: PhishKey[] = [
   mailboxStorageNotice,
@@ -49,6 +53,7 @@ export const PHISH_KEYS: PhishKey[] = [
   streamingPaymentUpdate,
   socialPageNotice,
   walletActivityReview,
+  businessWalletReview,
   contestVoteText,
   membershipRenewalHold,
   walletSignInNotice,
@@ -57,6 +62,9 @@ export const PHISH_KEYS: PhishKey[] = [
   deliveryUpdateThread,
   staffSignInAddress,
   bankDeviceText,
+  emergencyContactsCheck,
+  fareSystemsListPost,
+  speakersCheckinInvite,
 ];
 
 export function getPhishKey(id: string): PhishKey | undefined {

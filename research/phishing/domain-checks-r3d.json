@@ -1,0 +1,102 @@
+{
+  "checked": [
+    {
+      "domain": "rufvera.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404 (control alpenrand.ch: 200); NS 8.8.8.8 and 9.9.9.9 NXDOMAIN (1.1.1.1 timed out from this network); exact-string web search for \"Rufvera\": no organisation, product or page of that name. Used as the fictional cloud telephony provider of Brunnmatt Broker (voicemail-notification).",
+      "result": "unregistered"
+    },
+    {
+      "domain": "felsrain.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN; exact-string web search for \"Felsrain\" Immobilien: no company of that name (nearest hit Feldrueti Immobilien AG, a different name). Used as the compromised, old real-estate domain (voicemail-notification); replaces alpenrand-immobilien.ch in that case.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "nordhavn-shipping.dk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: rdap.org gives no answer for .dk (control google.dk also 404); registry WHOIS whois.punktum.dk: 'No entries found'; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN. The partner's real, compromised mailbox domain (container-booking-reply).",
+      "result": "unregistered"
+    },
+    {
+      "domain": "elbquai-spedition.de",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: RDAP rdap.denic.de 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brunnmatt-broker.ch",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: RDAP rdap.nic.ch 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "farmagros.dk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: registry WHOIS whois.punktum.dk: 'No entries found'; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lindqvistmedical.se",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: registry WHOIS whois.iis.se: 'domain not found'; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN. The supplier's real, compromised domain (supplier-remittance-update).",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lindqvist-medical.se",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: registry WHOIS whois.iis.se: 'domain not found'; rdap.org 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "helvenmail.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: RDAP rdap.nic.ch 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "voxpath-relay.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: RDAP rdap.org 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "helioport-media.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: RDAP rdap.org 404; NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "hostinglane-dns.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: RDAP rdap.org 404 (after a 429 retry); NS 8.8.8.8 and 9.9.9.9 NXDOMAIN.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "nordreg-dns.se",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "Re-checked: NS 8.8.8.8 and 9.9.9.9 NXDOMAIN (rdap.org gives no answer for .se).",
+      "result": "unregistered"
+    }
+  ],
+  "rejected": [
+    { "domain": "alpenrand.ch", "checkedOn": "2026-12-11", "method": "RDAP rdap.nic.ch 200; NS dns.ronet.de", "result": "registered by someone else; not used" },
+    { "domain": "ruftal.com", "checkedOn": "2026-12-11", "method": "RDAP rdap.org 200; NS on Cloudflare", "result": "registered by someone else; the name Ruftal was dropped (ruftal.ch itself was free)" },
+    { "domain": "callvara.com", "checkedOn": "2026-12-11", "method": "RDAP rdap.org 200; NS present", "result": "registered; not used" },
+    { "domain": "vocemo.com", "checkedOn": "2026-12-11", "method": "RDAP rdap.org 200; NS present", "result": "registered; not used" },
+    { "domain": "tonvero.com", "checkedOn": "2026-12-11", "method": "NS present (RDAP timed out)", "result": "registered; not used" }
+  ]
+}

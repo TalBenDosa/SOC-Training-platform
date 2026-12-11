@@ -1,8 +1,15 @@
 import type { PhishCase } from "../types";
 
-const APPEAL = "https://cirlo-security.net/appeal/page/?pid=6158843021&lang=en";
-const LOGIN = "https://cirlo-security.net/appeal/page/login.php?pid=6158843021";
-const CODE = "https://cirlo-security.net/appeal/page/verify.php?pid=6158843021";
+/** A redirector uploaded into the WordPress plugins folder of a small hotel supplier's old website. */
+const LURE = "https://www.brindora-hotelsupply.com/wp-content/plugins/wp-gallery-lite/inc/go.php?pid=6158843021";
+/** The page itself, published on a free site builder. */
+const PAGE = "https://pagesupport-appeals.pagerellesites.com/appeal?pid=6158843021";
+const FORM = "https://pagesupport-appeals.pagerellesites.com/_api/forms/submit";
+const CODE = "https://pagesupport-appeals.pagerellesites.com/appeal-verify";
+const HELP = "https://help.circlo.network/";
+const PRIVACY = "https://www.circlo.network/privacy";
+const KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAyuRN8kUoJtV/0jEudJitEM20TLp/dro+LEpgQBziUlzqMr+FOHZgDUxwm6XPBnc5Gx0CXZtOd267sFA5urjMFdexdi9WQS98EdWwAvjQ3Q3Kij07lAl1vysdKIRFIdeohhjr9fDzmPOLl86U+RkSRkyxj9mCyGnQfh9xA8RhtW1xyH8L2lnXAQxXgLjG4tz8qiqRB/wJ0LyxQR7Pi/s0mNyJE41UDSLSgIJUHD/tlbmT/uF25x2HmqBRjuj9pG+M3Zzyl01/3HuPnY6TwG082+XSCoS1I0jmGf8i5BCJbqogV3WUymiKnKxLXvyNfQhHkI5C2GhUaCeQPVAV1tVTxQIDAQAB";
+const SUBJECT = "Final warning: your Page will be disabled";
 
 export const case_: PhishCase = {
   id: "social-page-notice",
@@ -17,13 +24,13 @@ export const case_: PhishCase = {
     kind: "email",
     folder: "Reported",
     fromName: "cirlo Page Support",
-    fromAddress: "no-reply@cirlo-security.net",
+    fromAddress: "encomendas@brindora-hotelsupply.com",
     fromSpot: "s1",
     avatar: "circlo",
     to: "g.ferraris@vescartahotels.it",
     date: "Tue 08/12/2026 10:26",
     dateSpot: "s3",
-    subject: "Final warning: your Page will be disabled",
+    subject: SUBJECT,
     subjectSpot: "s2",
     clientBanners: [
       { spot: "s4", text: "[EXTERNAL] Message from outside Vescarta Hotels. Do not open links or attachments you were not expecting." },
@@ -35,30 +42,33 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hello Page Admin," }] },
       { t: "p", inl: [
         "We received several reports that your Page ", { t: "spot", spot: "s8", text: "Vescarta Hotels" },
-        " ", { t: "spot", spot: "s9", text: "violates our Community Standards on intellectual property" }, ".",
+        " ", { t: "spot", spot: "s9", text: "is violating our Community Standard's on intellectual property" }, ".",
       ] },
       { t: "p", inl: [
         { t: "spot", spot: "s10", text: "Your Page will be permanently disabled in 24 hours", bold: true },
         " unless you submit an appeal. ",
         { t: "spot", spot: "s11", text: "To confirm you are the owner, you will need to verify your login details and the security code we send you." },
       ] },
-      { t: "button", spot: "s12", text: "Submit appeal", href: APPEAL, color: "#0E9F9A", shape: "pill" },
+      { t: "button", spot: "s12", text: "Submit appeal", href: LURE, color: "#0E9F9A", shape: "pill" },
       { t: "p", inl: [
-        "Or open ", { t: "link", spot: "s13", text: "circlo.network/help/appeals", href: APPEAL }, ".",
+        "Or open ", { t: "link", spot: "s13", text: "circlo.network/help/appeals", href: LURE }, ".",
       ] },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "Thanks, The cirlo Page Support Team" }] },
       { t: "hr" },
       { t: "footerlinks", links: [
-        { spot: "s15", text: "Help Centre", href: "https://help.circlo.network/" },
-        { spot: "s16", text: "Privacy", href: "https://www.circlo.network/privacy" },
-        { spot: "s17", text: "Unsubscribe", href: "https://www.circlo.network/settings/notifications" },
+        { spot: "s15", text: "Help Centre", href: HELP },
+        { spot: "s16", text: "Privacy", href: PRIVACY },
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This message was sent to g.ferraris@vescartahotels.it. circlo Inc., 500 Tidewater Lane, Austin, TX 78701, USA" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s17", text: "This message was sent by cirlo Page Support. (c) 2026 circlo Platforms Ltd., Dublin, Ireland. All rights reserved." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Return-Path", match: "no-reply@cirlo-security.net" },
-      { spot: "h2", header: "DKIM-Signature", match: "d=cirlo-security.net" },
-      { spot: "h3", header: "Received", match: "mail.cirlo-security.net [203.0.113.88]" },
+      { spot: "h1", header: "Return-Path", match: "encomendas@brindora-hotelsupply.com" },
+      { spot: "h2", header: "DKIM-Signature", match: "d=brindora-hotelsupply.com" },
+      { spot: "h3", header: "Received", match: "cp7.ribaltahost.pt (cp7.ribaltahost.pt [203.0.113.161])" },
+      { spot: "h4", header: "X-Mailer", match: "PHPMailer 6.9.3" },
+      { spot: "h5", header: "Received", match: "from [203.0.113.162] (port=50644 helo=vps-4c7a2e)" },
+      { spot: "h6", header: "X-Spamd-Bar", match: "+" },
+      { spot: "h7", header: "To", match: "g.ferraris@vescartahotels.it" },
     ],
     reportedBy: "g.ferraris@vescartahotels.it via the Report button in the mail client, Tue 08/12/2026 10:41",
     rawHeaders: `Received: from EXCH02.vescarta.local (10.30.2.12) by EXCH01.vescarta.local
@@ -72,32 +82,50 @@ Received: from edge1.vescartahotels.it (10.30.0.21) by EXCH02.vescarta.local
 X-Rspamd-Queue-Id: 4dR4Ht0Wb7z1Kp9
 X-Rspamd-Server: edge1
 X-Spamd-Bar: +
-Received: from mail.cirlo-security.net (mail.cirlo-security.net [203.0.113.88])
+Received: from cp7.ribaltahost.pt (cp7.ribaltahost.pt [203.0.113.161])
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
 	by edge1.vescartahotels.it (Postfix) with ESMTPS id 4dR4Ht0Wb7z1Kp9
 	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 10:26:35 +0100 (CET)
-Received: from [127.0.0.1] (localhost [127.0.0.1])
-	by mail.cirlo-security.net (Postfix) with ESMTPSA id 4dR4Hs5kPzz3qLv
-	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 09:26:33 +0000 (UTC)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cirlo-security.net;
-	s=default; t=1796721993; h=from:to:subject:date:message-id:mime-version:
-	content-type; bh=6rGHmT+MKy1nn3g+G/HbVom84WXq7bDiqVQFeGj2zDQ=;
-	b=4IQOYkoONyAKeTiTB8yaC6b8bTmsWLZB5izoTeKeuVkdHRwA7+ft5uNeQeH+
-	 7uyabEkFg9gqjbG53JN5hWqmUOrP9sqFnz4g4pzJmf4qLxIi5NzDxOQN4QmrxymDgs9ZDdaR
-	 Lzp1DgRzTOX/bqNyScv8Qui87y+5RQZNaHI9p9eTiR7ZnkTG4RuHgCYsAMzA+T2FtTDQuxvu
-	 GsJlEeExIbQo8t2cWdIKVhYum7iSlHc3DYy9w+ItUtZozNaZkWLlkufP+noIbu8ZoTLaCRt/
-	 YaWe++LKR22+SxQe5GqR5o7/BWqQfXe5GiYBRSdneQegqEl+pCVR/HsKp46pJzSBYw==
-From: cirlo Page Support <no-reply@cirlo-security.net>
+DKIM-Signature: v=1; a=rsa-sha256; q=dns/txt; c=relaxed/relaxed;
+	d=brindora-hotelsupply.com; s=default; h=Content-Type:MIME-Version:
+	Message-ID:Subject:To:From:Date:Sender:Reply-To:Cc:Content-Transfer-Encoding:
+	Content-ID:Content-Description:Resent-Date:Resent-From:Resent-Sender:
+	Resent-To:Resent-Cc:Resent-Message-ID:In-Reply-To:References:List-Id:
+	List-Help:List-Unsubscribe:List-Subscribe:List-Post:List-Owner:List-Archive;
+	bh=7Lbb1xLJUM+RF627KjDAqNYw9sEl5n1EIIiHCMZ7yu8=; b=MmUIuC7n3z+JknfsVyQ/w2xDrj+UfVQKcMp4YhgoUNXE2Nno8LyAjVz49eflP1
+	 ka7F6aPtnVh2QIWw40uX8CStzx12ezEn9+HVGJulE0nkTfg10cP17HujRo6i08CYXCd1ngnT
+	 D20trZkAbEojnVQRkac9dOXsqp6mFox5JrqevUjV0o675j/dyyKi5uFeAqp3rSv6QhM5LIjG
+	 ZeVMjGcsSVsqr5K7CjRC7GF/54LrSu+sfm815LHSp9Rgcaiz/Yh5M0mrRPYU4fzn9BVgKliI
+	 I1X7DZdGmius9Rz+UqHecEiDMKUuc2dOnTF2LWNhFtIqzasNFu6o+rxNN5EbMrvw==;
+Received: from [203.0.113.162] (port=50644 helo=vps-4c7a2e)
+	by cp7.ribaltahost.pt with esmtpsa  (TLS1.3) tls TLS_AES_256_GCM_SHA384
+	(Exim 4.98)
+	(envelope-from <encomendas@brindora-hotelsupply.com>)
+	id 1wQx7c-00000004Lm2-3Hk9
+	for g.ferraris@vescartahotels.it;
+	Tue, 08 Dec 2026 09:26:32 +0000
+Date: Tue, 8 Dec 2026 09:26:30 +0000
 To: g.ferraris@vescartahotels.it
-Subject: Final warning: your Page will be disabled
-Date: Tue, 8 Dec 2026 09:26:33 +0000
-Message-ID: <e5a90c3f71b24d6e8f12a4c7d09b3e65@cirlo-security.net>
+From: cirlo Page Support <encomendas@brindora-hotelsupply.com>
+Subject: ${SUBJECT}
+Message-ID: <WyJvSeGZngYMEQHGEivF2Ese2nmEANAzx8F4aGnDL3Y@vps-4c7a2e>
+X-Mailer: PHPMailer 6.9.3 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
-	boundary="=_cs_7d2b91e0f4"
-Return-Path: no-reply@cirlo-security.net
+	boundary="b1=_WyJvSeGZngYMEQHGEivF2Ese2nmEANAzx8F4aGnDL3Y"
+X-AntiAbuse: This header was added to track abuse, please include it with any abuse report
+X-AntiAbuse: Primary Hostname - cp7.ribaltahost.pt
+X-AntiAbuse: Original Domain - vescartahotels.it
+X-AntiAbuse: Originator/Caller UID/GID - [47 12] / [47 12]
+X-AntiAbuse: Sender Address Domain - brindora-hotelsupply.com
+X-Get-Message-Sender-Via: cp7.ribaltahost.pt: authenticated_id: encomendas@brindora-hotelsupply.com
+X-Authenticated-Sender: cp7.ribaltahost.pt: encomendas@brindora-hotelsupply.com
+X-Source:
+X-Source-Args:
+X-Source-Dir:
+Return-Path: encomendas@brindora-hotelsupply.com
 X-MS-Exchange-Organization-Network-Message-Id:
  7d1e5a02-c4b8-4f39-91a6-08dd17c2b0e4
 X-MS-Exchange-Organization-AuthSource: EXCH02.vescarta.local
@@ -111,96 +139,106 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
       mxHop: "by edge1.vescartahotels.it (Postfix)",
       authservId: "edge1.vescartahotels.it",
       stamp: `Authentication-Results: edge1.vescartahotels.it;
-	dkim=pass header.d=cirlo-security.net header.s=default header.b=4IQOYkoO;
-	spf=pass (edge1.vescartahotels.it: domain of no-reply@cirlo-security.net designates 203.0.113.88 as permitted sender) smtp.mailfrom=no-reply@cirlo-security.net;
-	dmarc=pass (policy=none) header.from=cirlo-security.net`,
+	dkim=pass header.d=brindora-hotelsupply.com header.s=default header.b=MmUIuC7n;
+	spf=pass (edge1.vescartahotels.it: domain of encomendas@brindora-hotelsupply.com designates 203.0.113.161 as permitted sender) smtp.mailfrom=encomendas@brindora-hotelsupply.com;
+	dmarc=pass (policy=none) header.from=brindora-hotelsupply.com`,
     },
   },
   tools: {
     urls: [
       {
-        url: APPEAL,
+        url: LURE,
         redirects: [
-          { url: APPEAL, status: 302 },
-          { url: LOGIN, status: 200 },
+          { url: LURE, status: 302 },
+          { url: PAGE, status: 200 },
         ],
-        finalUrl: LOGIN,
+        finalUrl: PAGE,
         finalTitle: "Appeal center | cirlo",
         httpRequests: [
-          { method: "GET", url: APPEAL, status: 302, note: "Location: login.php?pid=6158843021" },
-          { method: "GET", url: LOGIN, status: 200, note: "text/html, 11.2 KB, Server: LiteSpeed" },
-          { method: "GET", url: "https://cirlo-security.net/appeal/page/static/app.css", status: 200, note: "text/css, 5.1 KB" },
-          { method: "POST", url: LOGIN, status: 302, note: "Sandbox test values email=test@example.org, pass=Test1234; Location: verify.php?pid=6158843021" },
-          { method: "GET", url: CODE, status: 200, note: "text/html, 4.0 KB: one 6-digit input 'Enter the code from your authenticator or text message'" },
+          { method: "GET", url: LURE, status: 302, note: "Server: Apache; Location: https://pagesupport-appeals.pagerellesites.com/appeal?pid=6158843021" },
+          { method: "GET", url: PAGE, status: 200, note: "text/html, 38 KB, Server: pagerelle-edge" },
+          { method: "GET", url: "https://static.pagerellesites.com/sites/7f41c2/theme.css", status: 200, note: "text/css, 12 KB" },
+          { method: "POST", url: FORM, status: 302, note: "Sandbox test values email=test@example.org, pass=Test1234; Location: /appeal-verify" },
+          { method: "GET", url: CODE, status: 200, note: "text/html, 9 KB: one 6-digit input 'Enter the code from your authenticator or text message'" },
         ],
-        formAction: LOGIN,
+        formAction: FORM,
         screenshotNote:
-          "A teal and white page titled 'Appeal center' with a round 'c' logo asks for the page admin's email or phone and password, a 'reason for appeal' box, " +
-          "then a second page asks for a 6-digit login code. Every request goes to cirlo-security.net.",
+          "A teal and white page titled 'Appeal center' with a round 'c' logo and the words 'cirlo Business Support' asks for the page admin's email or phone, password and a 'reason for appeal'. " +
+          "After the test values a second page asks for a 6-digit login code. A strip at the foot of both pages reads 'Made with Pagerelle'.",
       },
       {
-        url: "https://help.circlo.network/",
-        finalUrl: "https://help.circlo.network/",
+        url: HELP,
+        finalUrl: HELP,
         finalTitle: "circlo Help Centre",
         httpRequests: [
-          { method: "GET", url: "https://help.circlo.network/", status: 200, note: "text/html, 49 KB; Content-Security-Policy present; set-cookie: cl_locale=en_US" },
+          { method: "GET", url: HELP, status: 200, note: "text/html, 49 KB; Content-Security-Policy present; set-cookie: cl_locale=en_US" },
         ],
         screenshotNote: "The circlo Help Centre: a teal header, a search box and topics including 'Pages and business tools' and 'Appeals'. The Appeals article says appeals are made only from the Account Status screen inside the circlo app.",
       },
       {
-        url: "https://www.circlo.network/privacy",
-        finalUrl: "https://www.circlo.network/privacy",
+        url: PRIVACY,
+        finalUrl: PRIVACY,
         finalTitle: "Privacy Policy | circlo",
         httpRequests: [
-          { method: "GET", url: "https://www.circlo.network/privacy", status: 200, note: "text/html, 83 KB" },
+          { method: "GET", url: PRIVACY, status: 200, note: "text/html, 83 KB" },
           { method: "GET", url: "https://static.circlo.network/rsrc/privacy.5e02.js", status: 200, note: "application/javascript, 37 KB" },
         ],
-        screenshotNote: "The circlo Privacy Policy with a contents list on the left. No sign-in box.",
-      },
-      {
-        url: "https://www.circlo.network/settings/notifications",
-        redirects: [
-          { url: "https://www.circlo.network/settings/notifications", status: 302 },
-          { url: "https://www.circlo.network/login?next=%2Fsettings%2Fnotifications", status: 200 },
-        ],
-        finalUrl: "https://www.circlo.network/login?next=%2Fsettings%2Fnotifications",
-        finalTitle: "Log in | circlo",
-        httpRequests: [
-          { method: "GET", url: "https://www.circlo.network/settings/notifications", status: 302, note: "No session cookie; Location: /login?next=%2Fsettings%2Fnotifications" },
-          { method: "GET", url: "https://www.circlo.network/login?next=%2Fsettings%2Fnotifications", status: 200, note: "text/html, 29 KB" },
-        ],
-        screenshotNote: "A circlo log-in page on www.circlo.network, asking the sandbox to sign in before it can show notification settings.",
+        screenshotNote: "The circlo Privacy Policy with a contents list on the left. No sign-in box. The page footer reads 'circlo Inc., 500 Tidewater Lane, Austin, TX 78701'.",
       },
     ],
     domains: [
       {
-        domain: "cirlo-security.net",
-        registered: "2026-12-05",
-        registrar: "Hostinger Operations, UAB",
+        domain: "brindora-hotelsupply.com",
+        registered: "2012-03-19",
+        registrar: "NameCheap, Inc.",
         registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.dns-parking.com", "ns2.dns-parking.com"],
-        mx: ["10 mail.cirlo-security.net"],
-        spf: "v=spf1 ip4:203.0.113.88 -all",
-        dmarc: "v=DMARC1; p=none",
-        dkim: [{ selector: "default", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4e9JqNho/cup/p9221NaCE/jrfw0DDhOc5zDE2HlmIhCo4RyJxDFBJ3x4XQiAZMrrX2uX7aO0cAiPshCU3+qbu1Cx2BE8I97X6tX1LgpdfRbgk6KiQEeiWHPXeIOkZDkeWqH8AfgfNKTJC69TfUh5zHJyfheh7AcBqEt+JFIZmvM1l0HZFxZZcM5zlHoP24l0I5qa3oo0baWVOXYZmy/kqITASV/VSisuYZklgeHeb/X6RAQj4j8p2O46Kmu7H9KQyG97BbCjD8x9oGcs/RGfVTSGq9tzyrQ0oKD9ljT5QVZ+SE7Wb3g8GGrk31fY8LH3/9T4Fi4rF59Rqt1hZ03iwIDAQAB" }],
-        a: ["203.0.113.88"],
-        asn: "AS64533 (Thanh Viet Cloud JSC, VN)",
+        nameServers: ["ns1.ribaltahost.pt", "ns2.ribaltahost.pt"],
+        mx: ["0 brindora-hotelsupply.com"],
+        spf: "v=spf1 +a +mx +ip4:203.0.113.161 ~all",
+        dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@brindora-hotelsupply.com",
+        dkim: [{ selector: "default", record: `v=DKIM1; k=rsa; p=${KEY}` }],
+        a: ["203.0.113.161"],
+        asn: "AS64651 (Ribalta Hosting Lda, PT)",
         reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "suspicious", note: "1 URL under /wp-content/plugins/wp-gallery-lite/ reported on 2026-12-08" },
+          { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Newly registered domain"],
-        firstSeen: "2026-12-06",
+        categories: ["Business", "Shopping"],
+        firstSeen: "2012-04-02",
         cert: {
           issuer: "Let's Encrypt YR1",
-          subject: "CN=cirlo-security.net",
-          san: ["cirlo-security.net", "mail.cirlo-security.net"],
-          notBefore: "2026-12-05T18:02:10Z",
-          notAfter: "2027-03-05T18:02:09Z",
-          ctFirstSeen: "2026-12-05",
+          subject: "CN=brindora-hotelsupply.com",
+          san: ["brindora-hotelsupply.com", "www.brindora-hotelsupply.com", "mail.brindora-hotelsupply.com"],
+          notBefore: "2026-11-02T03:41:17Z",
+          notAfter: "2027-01-31T03:41:16Z",
+        },
+      },
+      {
+        domain: "pagerellesites.com",
+        registered: "2014-05-06",
+        registrar: "MarkMonitor Inc.",
+        registrant: "Pagerelle Inc.",
+        nameServers: ["ns1.pagerelle.com", "ns2.pagerelle.com"],
+        a: ["192.0.2.200"],
+        asn: "AS64653 (Pagerelle Inc., US)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Web hosting", "Personal sites and blogs"],
+        firstSeen: "2014-05-20",
+        cert: {
+          issuer: "Sectigo Public Server Authentication CA DV R36",
+          subject: "CN=*.pagerellesites.com",
+          san: ["*.pagerellesites.com", "pagerellesites.com"],
+          notBefore: "2026-09-14T00:00:00Z",
+          notAfter: "2027-03-31T23:59:59Z",
         },
       },
       {
@@ -226,14 +264,26 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
     ],
     ips: [
       {
-        ip: "203.0.113.88",
-        asn: "AS64533 (Thanh Viet Cloud JSC)",
-        country: "Vietnam",
-        rdns: "mail.cirlo-security.net",
+        ip: "203.0.113.161",
+        asn: "AS64651 (Ribalta Hosting Lda)",
+        country: "Portugal",
+        rdns: "cp7.ribaltahost.pt",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "unrated", note: "Shared web and mail hosting server" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+      },
+      {
+        ip: "203.0.113.162",
+        asn: "AS64652 (Graywater VPS LLC)",
+        country: "United States",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Hosts several 2026-12 domains with 'appeal' pages" },
+          { engine: "Vigilo", verdict: "suspicious", note: "SMTP AUTH logins to several unrelated mail hosts since 2026-12-03" },
+          { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
@@ -243,15 +293,15 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 10:26:35", recipient: "g.ferraris@vescartahotels.it", sender: "no-reply@cirlo-security.net", subject: "Final warning: your Page will be disabled", status: "Delivered", messageId: "<e5a90c3f71b24d6e8f12a4c7d09b3e65@cirlo-security.net>" },
-        { spot: "e2", time: "2026-12-08 10:26:38", recipient: "marketing@vescartahotels.it", sender: "no-reply@cirlo-security.net", subject: "Final warning: your Page will be disabled", status: "Delivered", messageId: "<9a4b1d6e02c74f3a8b55e1d07c2f9a40@cirlo-security.net>" },
-        { spot: "e3", time: "2026-12-08 10:26:40", recipient: "press@vescartahotels.it", sender: "no-reply@cirlo-security.net", subject: "Final warning: your Page will be disabled", status: "Delivered", messageId: "<41c7e09d5b3a4e2f96d8a0b7e1c3f652@cirlo-security.net>" },
+        { spot: "e1", time: "2026-12-08 10:26:35", recipient: "g.ferraris@vescartahotels.it", sender: "encomendas@brindora-hotelsupply.com", subject: SUBJECT, status: "Delivered", messageId: "<WyJvSeGZngYMEQHGEivF2Ese2nmEANAzx8F4aGnDL3Y@vps-4c7a2e>" },
+        { spot: "e2", time: "2026-12-08 10:26:38", recipient: "marketing@vescartahotels.it", sender: "encomendas@brindora-hotelsupply.com", subject: SUBJECT, status: "Delivered", messageId: "<pmeoJukXSzn4JPzx9fuP4iR8YIZdLINIIjL0wZhfg9E@vps-4c7a2e>" },
+        { spot: "e3", time: "2026-12-08 10:26:40", recipient: "press@vescartahotels.it", sender: "encomendas@brindora-hotelsupply.com", subject: SUBJECT, status: "Delivered", messageId: "<ivfbyVm4khCklfWV05tTtcI6DM6IAGITk2RnybxDOdw@vps-4c7a2e>" },
       ],
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
       { spot: "e4", time: "2026-12-08 10:33:12", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/vescartahotels", status: 200, bytes: 214733, action: "allowed", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15", category: "Social Networking" },
-      { time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/settings/page/notifications", status: 200, bytes: 88120, action: "allowed", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15", category: "Social Networking" },
+      { spot: "e5", time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/settings/page/notifications", status: 200, bytes: 88120, action: "allowed", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15", category: "Social Networking" },
     ],
   },
 };

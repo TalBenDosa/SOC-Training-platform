@@ -4,76 +4,83 @@ export const key: PhishKey = {
   id: "container-booking-reply",
   verdict: "malicious",
   summary:
-    "Reply-chain (thread hijacking) malware delivery. The attacker stole an October conversation between Torben Ahlgrimm and Nordhavn Shipping, probably from an infected mailbox, " +
-    "and replied to it seven weeks later from a different compromised mailbox, office@brunvik-atelier.no, with Marta's name in the display field. SPF, DKIM and DMARC pass, " +
-    "but for brunvik-atelier.no, a Norwegian craft studio with nothing to do with shipping, and the message was submitted from a residential proxy in Indonesia. " +
-    "The short generic text does not sound like Marta, the attachment is an encrypted ZIP whose password is in the body so the gateway cannot scan it, and inside is " +
-    "Booking_48817_docs.pdf.js, a JScript downloader that pulls a loader DLL and runs it with rundll32. Qakbot and Pikabot campaigns worked exactly this way. The stolen thread may have leaked from either side, including t.ahlgrimm's own mailbox, so check his mailbox for compromise too and warn Nordhavn Shipping through a known contact.",
+    "Reply-chain (thread hijacking) malware delivery from the partner's own, compromised mailbox. Someone holds Marta Lindholm's mail password: they read her October thread with Torben and answered it seven weeks later, " +
+    "from her real address, through Nordhavn Shipping's own Postfix server. That is why SPF, DKIM and DMARC all pass and why nothing on the reading pane looks wrong: the right sender, the right thread, her own signature. " +
+    "The proof is in the transport and in the file. Marta's genuine mail (two messages in the mail search) is submitted from Nordhavn's office line (gw.nordhavn-shipping.dk, 198.51.100.221) by Outlook, which writes a quoted display name, an Outlook Message-ID, a ----=_NextPart_ boundary and a Thread-Index. " +
+    "The reply was submitted with her password (ESMTPSA) from 203.0.113.93, a residential proxy in Indonesia, by a script: the X-Mailer still says Outlook 16.0, but the boundary and the Message-ID are what Python's email library writes and there is no Thread-Index. " +
+    "The ZIP holds Booking_48817_docs.pdf.js, a JScript downloader that fetches a loader DLL and runs it with rundll32: the Qakbot and Pikabot reply-chain playbook. " +
+    "Torben's claim holds: his EDR timeline shows how an opened Outlook attachment looks (a FileCreated in Content.Outlook, then the viewer started by OUTLOOK.EXE) and nothing of the kind for the ZIP, so no host is in scope. Purge, block the payload, and warn Nordhavn Shipping by phone that Marta's mailbox is in someone else's hands.",
   indicators: [
     {
-      spots: ["s2", "h3", "s12"], type: "unexpected_thread", weight: "required",
-      explain: "A real thread, quiet since 16 October, suddenly gets an answer that ignores Torben's last question (the MRN) and only pushes an archive. Stolen threads make a lure feel expected.",
-      proof: "Headers: In-Reply-To and References point to Torben's October message, but the reply comes from a mailbox that was never in the thread.",
+      spots: ["h7"], type: "odd_timing", accept: ["account_misused", "sending_software"], weight: "required", decides: true,
+      explain: "Odd location for the sender: the message entered Nordhavn's server through an authenticated submission (ESMTPSA) with Marta's account from 203.0.113.93, a residential proxy in Indonesia. Marta's own mail always arrives from the office line in Esbjerg. A valid password used from somewhere else is what a stolen mailbox looks like from the outside.",
+      proof: "Headers: Received: from DESKTOP-JQ4M0TA (unknown [203.0.113.93]) (Authenticated sender: m.lindholm@nordhavn-shipping.dk) ... with ESMTPSA. Mail search, m1 and m2: from NHPC-014 (gw.nordhavn-shipping.dk [198.51.100.221]). IP lookup: 203.0.113.93 AS64523, Indonesia, residential proxy exit.",
     },
     {
-      spots: ["s1", "h1", "s5"], type: "display_name_spoof", weight: "required",
-      explain: "The name is Marta Lindholm; the address is office@brunvik-atelier.no. Marta writes from nordhavn-shipping.dk, as the quoted text shows. The mail client even warns that this address is new to the recipient.",
-      proof: "From header and DKIM d=: the address and the signature belong to brunvik-atelier.no, an unrelated small business (WHOIS registrant Brunvik Atelier AS); the thread partner is nordhavn-shipping.dk.",
+      spots: ["h5", "h8", "h9"], type: "sending_software", accept: ["brand_inconsistency"], weight: "required", decides: true,
+      explain: "The X-Mailer claims Microsoft Outlook 16.0, but Outlook never writes a boundary of fifteen equals signs and nineteen digits, a Message-ID of the form <time.pid.random@DESKTOP-...>, or a reply without Thread-Index and Thread-Topic. Those are the defaults of Python's email library. Marta's genuine messages carry Outlook's own fingerprints. A header can be typed; the rest of the structure gives the software away.",
+      proof: "Headers: boundary \"===============6647057940298581573==\", Message-ID <179671836255.6236.8944194919809382952@DESKTOP-JQ4M0TA>, no Thread-Index. Mail search m1 and m2: Message-ID <0001...$...$...$@nordhavn-shipping.dk>, boundary ----=_NextPart_000_..., Thread-Index, From with a quoted display name.",
     },
     {
-      spots: ["a1", "s8"], type: "password_archive", weight: "required",
-      explain: "Encrypting the ZIP and giving the password in the same mail has one purpose: stop the mail gateway from looking inside. Real partners send PDFs.",
-      proof: "Attachment tool: ZipCrypto-encrypted, so the gateway could not open the entry. X-MS-Exchange-AtpMessageProperties SA|SL only records that Safe Attachments and Safe Links processed the message; it does not mean the content inside the archive was inspected.",
+      spots: ["a1"], type: "malicious_hash", weight: "required", decides: true,
+      explain: "The archive's only entry is a JScript file whose hash was first seen this morning and is already tagged as a downloader by one engine; detonated, it fetches a DLL and starts a beacon. No customs release looks like this.",
+      proof: "Attachment tool: inner SHA-256 2570e299... (Kestrel JS/Downloader); sandbox: wscript.exe, GET http://203.0.113.86/gate/q8.dat, rundll32 on q8.dat, TLS to 203.0.113.87:2222 every 60 seconds.",
     },
     {
-      spots: ["a1"], type: "double_extension", weight: "required",
-      explain: "Booking_48817_docs.pdf.js shows as 'Booking_48817_docs.pdf' in Explorer because Windows does not show known file name extensions by default. Double-clicking runs a script, not a PDF reader.",
-      proof: "Attachment tool: the only entry is a JScript file; the sandbox shows wscript.exe, a download and rundll32.",
+      spots: ["a1"], type: "risky_attachment", weight: "required",
+      explain: "A script inside a ZIP runs with the user's rights through Windows Script Host. Marta sends PDFs (m1 and m2 carry a bill of lading and an arrival notice as PDF), never archives.",
+      proof: "Attachment tool: Zip archive with one entry, Booking_48817_docs.pdf.js, Windows Script Host JScript.",
     },
     {
-      spots: ["a1"], type: "risky_attachment", weight: "bonus",
-      explain: "JScript inside an archive runs with the user's rights through Windows Script Host; there is no business reason to receive one.",
+      spots: ["s2", "h3", "s10"], type: "unexpected_thread", weight: "required",
+      explain: "A thread that went quiet on 16 October gets an answer seven weeks later, after the container was collected on 21 October, and the answer only pushes an archive. Reply-chain attacks pick old threads from a stolen mailbox because a reply in a known conversation is opened without a second thought.",
+      proof: "Headers: In-Reply-To and References point to the October messages; Mail search: nothing between 16 October and 8 December in this thread.",
     },
     {
-      spots: ["a1"], type: "malicious_hash", weight: "bonus",
-      explain: "The inner script hash was first seen this morning and is already tagged as a loader downloader; the dropped DLL talks to a known C2.",
-      proof: "Attachment tool: inner SHA-256 2570e299...; sandbox DLL e8345de5...; C2 203.0.113.87:2222.",
-    },
-    {
-      spots: ["s6", "s7", "s10"], type: "brand_inconsistency", weight: "bonus",
-      explain: "Marta writes 'Dear Torben' and signs with her full signature; this reply is 'Hello', one generic line and a bare first name. Hijack replies are templated across thousands of threads.",
-    },
-    {
-      spots: ["h7"], type: "sending_software", accept: ["odd_timing"], weight: "bonus",
-      explain: "The message entered the studio's server through an authenticated login (ESMTPSA) from 203.0.113.93, not from the studio's office. Someone logged in with the studio's password from a residential proxy and sent it.",
-      proof: "Received: from [203.0.113.93] (unknown [203.0.113.93]) by mx.brunvik-atelier.no (Postfix) with ESMTPSA; IP tool: 203.0.113.93 residential proxy.",
+      spots: ["a1"], type: "double_extension", weight: "bonus",
+      explain: "Booking_48817_docs.pdf.js is shown as 'Booking_48817_docs.pdf' by Explorer, which hides known extensions by default. Double-clicking it runs a script, not a PDF reader.",
+      proof: "Attachment tool: entry name and the Explorer note.",
     },
   ],
   decoys: [
-    { spot: "e4", explain: "Torben's own sign-ins: the office address, his Outlook client, nothing new. The stolen thread could have leaked from Nordhavn's side; nothing here says his mailbox was taken, but keep watching it." },
-    { spot: "e3", explain: "Marta's genuine October message from nordhavn-shipping.dk. It is the yardstick for the reply: different domain, different tenant, a full signature." },
-    { spot: "s4", explain: "The external banner is correct but says nothing new: Marta's genuine mails are external too." },
-    { spot: "s17", explain: "Marta's quoted signature is genuine; it was copied from the stolen thread. Comparing it with the new message is useful, but the quoted text itself is not an indicator." },
-    { spot: "h2", explain: "203.0.113.78 is the studio's own mail server and it is in the studio's SPF record, so SPF passes. The mailbox was compromised, so authentication cannot help here." },
-    { spot: "h6", explain: "The DKIM signature is the studio's own (key at mail._domainkey.brunvik-atelier.no) and it verifies. A stolen mailbox signs with the real key." },
-    { spot: "s15", explain: "The quoted From line of Marta's October mail is the genuine partner address." },
+    { spot: "s1", explain: "The From address is Marta's real address. That is the point of this attack: the mailbox itself was taken over, so the address proves nothing either way." },
+    { spot: "h2", explain: "198.51.100.222 is Nordhavn's own mail server, in its SPF record, the same hop as in every genuine message from Marta." },
+    { spot: "h6", explain: "The DKIM signature is Nordhavn's own (nh2026._domainkey.nordhavn-shipping.dk) and verifies: the server signs every message a logged-in user sends, including one sent with a stolen password." },
+    { spot: "h4", explain: "Return-Path is Marta's own address, aligned with From. Nothing was changed there." },
+    { spot: "s4", explain: "The external banner is correct and appears on every genuine mail from Nordhavn as well." },
+    { spot: "s8", explain: "Marta's signature, copied from her own sent mail. It matches the genuine one, which is why a careful read of the body finds nothing." },
+    { spot: "s15", explain: "The quoted signature in the October message is genuine; it came with the stolen thread." },
+  ],
+  clears: [
+    {
+      spots: ["e4", "e2"], reason: "known_thread", accept: ["real_infrastructure", "aligned_auth"],
+      explain: "Marta's genuine messages of 16 October and 19 November: submitted from the office line, written by Outlook, signed by Nordhavn's server, passed by our stamp. They are the yardstick for the reply.",
+    },
+    {
+      spots: ["e8", "e9", "e10", "e11", "e12"], reason: "usual_pattern",
+      explain: "Torben's morning on EQ-NB-0418: Outlook, an earlier PDF opened from Outlook (FileCreated in Content.Outlook, then the viewer), Excel. No FileCreated for Booking_48817_docs.zip, no wscript.exe: his claim that he did not open it holds.",
+    },
+    {
+      spots: ["e5", "e6", "e7"], reason: "usual_pattern",
+      explain: "Torben's own sign-ins: the office address, his Outlook client, the same pattern every day. Nothing says his side of the thread leaked.",
+    },
   ],
   auth: {
-    sendingIp: "203.0.113.78",
-    envelopeDomain: "brunvik-atelier.no",
-    fromDomain: "brunvik-atelier.no",
-    dkimDomain: "brunvik-atelier.no",
+    sendingIp: "198.51.100.222",
+    envelopeDomain: "nordhavn-shipping.dk",
+    fromDomain: "nordhavn-shipping.dk",
+    dkimDomain: "nordhavn-shipping.dk",
     spfAuthorizes: true,
     dkimValid: true,
     spfAligned: true,
     dkimAligned: true,
-    dmarcPolicy: "none",
+    dmarcPolicy: "quarantine",
     dmarcResult: "pass",
     explain:
-      "Sending IP: 'Received: from mx.brunvik-atelier.no (203.0.113.78)' is the hop into Microsoft; [203.0.113.93] below it is the client that logged in to the studio's server (ESMTPSA), a residential proxy in Indonesia. " +
-      "SPF: Return-Path office@brunvik-atelier.no; TXT brunvik-atelier.no is 'v=spf1 a mx ip4:203.0.113.78 -all': authorised by the a and ip4 terms, aligned with From. " +
-      "DKIM: d=brunvik-atelier.no s=mail, key published, signature verifies, aligned. DMARC (RFC 9989): _dmarc.brunvik-atelier.no p=none, both pass aligned: pass. " +
-      "Authentication proves the studio's server sent it with the studio's key. It cannot tell that the studio's password was stolen, and it says nothing about Nordhavn Shipping.",
+      "Sending IP: 'Received: from mail.nordhavn-shipping.dk (198.51.100.222)' is the hop into Microsoft (CIP:198.51.100.222); [203.0.113.93] below it is the client that logged in to Nordhavn's server with Marta's password (ESMTPSA). " +
+      "SPF: Return-Path m.lindholm@nordhavn-shipping.dk; TXT nordhavn-shipping.dk is 'v=spf1 mx ip4:198.51.100.222 -all': authorised, aligned with From. " +
+      "DKIM: d=nordhavn-shipping.dk s=nh2026, key published, signature verifies, aligned. DMARC (RFC 9989): _dmarc.nordhavn-shipping.dk p=quarantine, both pass aligned: pass. " +
+      "Authentication proves that Nordhavn's server accepted the message from a client that knew Marta's password. It cannot say who that client was; the Received chain and the mail structure can.",
   },
   actions: {
     required: [
@@ -87,7 +94,7 @@ export const key: PhishKey = {
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
   scope: { recipients: ["t.ahlgrimm@elbquai-spedition.de"], accounts: [], hosts: [] },
-  skills: ["Thread hijacking", "Display name versus address", "Password-protected archives", "Hidden double extensions", "Reading In-Reply-To and References"],
+  skills: ["Thread hijacking from a compromised partner mailbox", "Reading the Received chain against the sender's earlier mail", "Sending-software fingerprints (boundary, Message-ID, Thread-Index)", "Script files inside archives", "Checking the user's claim on the endpoint"],
   reference:
-    "Qakbot and Pikabot reply-chain (thread hijacking) campaigns with password-protected archives and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research); password-protected archives as described in CISA AA20-280A (Emotet).",
+    "Qakbot and Pikabot reply-chain (thread hijacking) campaigns that answer stolen threads from compromised mailboxes with archive and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research; CISA and FBI on the Qakbot infrastructure takedown, August 2023).",
 };

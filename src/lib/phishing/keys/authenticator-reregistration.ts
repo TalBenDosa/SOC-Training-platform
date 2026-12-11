@@ -23,7 +23,7 @@ export const key: PhishKey = {
       explain: "A lock-out deadline two days away turns a request into a threat.",
     },
     {
-      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "new_domain", weight: "required",
+      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "new_domain", weight: "required", decides: true,
       explain: "The domain behind both the sender and the QR code is four days old. ICT does not set up a new domain for an audit.",
       proof: "WHOIS registered 2026-12-04; certificate notBefore and CT first seen 2026-12-04.",
     },

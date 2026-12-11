@@ -11,32 +11,32 @@ export const key: PhishKey = {
     "Note for finance: a Verification of Payee check (mandatory for payment providers in the euro area since 9 October 2025, and in non-euro EU states such as Denmark from 9 July 2027, Regulation (EU) 2024/886) would not save you here: the name 'LMS Trading SIA' really is the holder of the Latvian account, so it returns a match and gives false comfort.",
   indicators: [
     {
-      spots: ["s10", "s13"], type: "payment_request", weight: "required",
-      explain: "A request to redirect payment of approved invoices to new bank details is the core of every BEC fraud. It is what makes this an incident, whoever sent it.",
+      spots: ["h2"], type: "reply_to_mismatch", weight: "required", decides: true,
+      explain: "From and Return-Path are the real supplier, lindqvistmedical.se, but the Reply-To header points to lindqvist-medical.se (with a hyphen). The reading pane does not show Reply-To; pressing Reply would quietly address the answer, and any confirmation question, to the impostor.",
+      proof: "Headers: Reply-To: Anna Berg <anna.berg@lindqvist-medical.se> against From and Return-Path anna.berg@lindqvistmedical.se; the genuine 7 December message in the mail search (m1) carries no Reply-To.",
     },
     {
-      spots: ["s9", "s11", "s12", "e4"], type: "unusual_request", weight: "required",
-      explain: "Our supplier-change procedure needs a signed form and a call-back on the number already in the ERP. A Swedish supplier moving to a Latvian bank, under the account name 'LMS Trading SIA', breaks the pattern of every earlier message from this supplier in the mail search.",
-      proof: "ERP vendor master: account at Varnsund Bank AB in Stockholm, last bank change 2023-02-14; the earlier messages in the mail search never mention a new bank.",
+      spots: ["h2"], type: "new_domain", weight: "required", decides: true,
+      explain: "The Reply-To domain is six days old, registered by a private person, hosted far from the supplier, with no DMARC record. The supplier has used lindqvistmedical.se since 2004.",
+      proof: "WHOIS lindqvist-medical.se: registered 2026-12-02, registrant private person, name servers hostinglane-dns.net; WHOIS lindqvistmedical.se: registered 2004-09-21, registrant Lindqvist Medical Supplies AB.",
     },
     {
-      spots: ["s5", "h2"], type: "reply_to_mismatch", weight: "required",
-      explain: "From is the real supplier, but Reply-To points to lindqvist-medical.se (with a hyphen). Pressing Reply would send the answer to the attacker. The mail client does not show Reply-To until you reply.",
-      proof: "Headers: Reply-To: anna.berg@lindqvist-medical.se; the genuine 7 December message in the mail search (open it) carries no Reply-To.",
+      spots: ["e4"], type: "unusual_request", weight: "required", decides: true,
+      explain: "Our records contradict the request: the supplier's account is at Varnsund Bank in Stockholm, unchanged since 2023, and a bank change needs a signed form and a call-back on the number in the ERP. A move to a Latvian account in another company's name, by email, three days before the run, is outside that process.",
+      proof: "Records: ERP vendor master, vendor 40217: Varnsund Bank AB, Stockholm; last bank change 2023-02-14; call-back number +46 8 465 004 70 (verified at onboarding); open items INV-2026-1184 and INV-2026-1201 for the run on Friday 11 December.",
     },
     {
-      spots: ["s5", "h2"], type: "new_domain", weight: "required",
-      explain: "The Reply-To domain is six days old, registered privately, hosted far from the supplier, with no DMARC record.",
-      proof: "WHOIS lindqvist-medical.se: registered 2026-12-02; real domain lindqvistmedical.se: 2004.",
+      spots: ["s10", "s13", "s11", "s12", "s9"], type: "payment_request", accept: ["unusual_request"], weight: "required",
+      explain: "A request to redirect payment of approved invoices to new bank details, under another account holder's name, is the core of every vendor email compromise. It is what makes this an incident, whoever sent it.",
     },
     {
-      spots: ["s16", "e4"], type: "brand_inconsistency", weight: "bonus",
-      explain: "The new signature gives +46 8 465 004 90. The quoted signature from yesterday and the ERP both say +46 8 465 004 70: a call to the new number would reach the attacker.",
-      proof: "Signature Tel. +46 8 465 004 90 against +46 8 465 004 70 in the quoted thread, in the genuine 7 December message and as the ERP call-back number.",
+      spots: ["s16"], type: "brand_inconsistency", weight: "bonus",
+      explain: "Expert-grade detail: the new signature gives +46 8 465 004 90. The quoted signature from yesterday, the genuine 7 December message and the ERP call-back number all say +46 8 465 004 70. A call to the new number would reach the attacker, which is why a call-back always uses the number on file.",
+      proof: "Signature Tel. +46 8 465 004 90 against +46 8 465 004 70 in the quoted thread (s21), in m1 and as the ERP call-back number.",
     },
     {
-      spots: ["s5", "h2"], type: "lookalike_domain", weight: "bonus",
-      explain: "lindqvist-medical.se differs from lindqvistmedical.se only by a hyphen.",
+      spots: ["h2"], type: "lookalike_domain", weight: "bonus",
+      explain: "lindqvist-medical.se differs from lindqvistmedical.se only by a hyphen: chosen so that a glance at a reply address does not notice it.",
     },
     {
       spots: ["s10"], type: "urgency", weight: "bonus",
@@ -44,13 +44,19 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "e3", explain: "The genuine 7 December request from Anna: same account, same tenant, no Reply-To, the old phone number. It is the yardstick for the reply, not evidence against it." },
     { spot: "s1", explain: "The From address is the real supplier address. Flagging it as a look-alike is wrong: the account itself is compromised." },
     { spot: "h1", explain: "The DKIM signature d=lindqvistmedical.se verifies against the supplier's published key and is aligned, so DMARC passes: the real account sent it. Pass proves the domain, not the intent." },
-    { spot: "h4", explain: "40.107.20.58 is an Exchange Online outbound server, inside spf.protection.outlook.com, which the supplier's SPF record includes. Every message from this supplier arrives this way." },
+    { spot: "h4", explain: "40.107.20.58 is an Exchange Online outbound server, inside spf.protection.outlook.com, which the supplier's SPF record includes. Every message from this supplier arrives this way, m1 included." },
     { spot: "h5", explain: "Return-Path is the supplier's own address, the same domain as From. Only the Reply-To was changed." },
     { spot: "a1", explain: "The PDF is clean: no script, no links. The fraud is in the bank details it repeats, not in the file." },
     { spot: "s4", explain: "The external banner is on every supplier mail and says nothing here." },
+    { spot: "s21", explain: "The quoted signature of the genuine 7 December message, with the number on file. It is the yardstick for the new signature, not evidence against the thread." },
+  ],
+  clears: [
+    {
+      spots: ["e3"], reason: "known_thread", accept: ["aligned_auth", "real_infrastructure"],
+      explain: "The genuine 7 December request from Anna: same tenant, same outbound path, aligned authentication in our stamp, no Reply-To, the old phone number. It is the twin the reply must be compared with.",
+    },
   ],
   auth: {
     sendingIp: "40.107.20.58",

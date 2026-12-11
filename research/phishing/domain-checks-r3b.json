@@ -1,0 +1,81 @@
+{
+  "checked": [
+    {
+      "domain": "paylio-alerts.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.verisign-grs.com: 'No match for domain'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"paylio-alerts.com\": no page about it (wallet-activity-review)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brackwater-campsite.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.verisign-grs.com: 'No match for domain'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Brackwater\" campsite: no campsite or organisation of that name (wallet-activity-review, the compromised collection site)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "tarnwick-dns.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.verisign-grs.com: 'No match for domain'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Tarnwick\" hosting: no provider of that name (name servers and rDNS of the shared host in wallet-activity-review)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "paylio-notices.com",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.verisign.com 404 (control google.com 200); registry WHOIS whois.verisign-grs.com: 'No match for domain'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"paylio-notices.com\": no page about it (paylio-business-review, the fictional brand's new notice domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "rathmoy-ceramics.ie",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.weare.ie: 'Not found' (control google.ie found, Markmonitor); NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Rathmoy Ceramics\": no organisation of that name (paylio-business-review)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "rathmoy.ie",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.weare.ie: 'Not found'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND (checked as an alternative, not used)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "postwyn.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.verisign-grs.com: 'No match for domain'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Postwyn\": only the Welsh hill Post Gwyn, no company (membership-renewal-hold, the email service provider's click tracker)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "torvanne-ceramics.ie",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.weare.ie: 'Not found'; NS ENOTFOUND; web search \"Torvanne\": no organisation. Not used: too close to the registry brand Orvane Bank",
+      "result": "unregistered"
+    },
+    {
+      "domain": "torvanne.ie",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; registry WHOIS whois.weare.ie: 'Not found'; NS ENOTFOUND. Not used",
+      "result": "unregistered"
+    },
+    {
+      "domain": "sendalto.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND. Checked as an ESP name, not used",
+      "result": "unregistered"
+    },
+    {
+      "domain": "paylio-business.com",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.verisign.com 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND. Checked as a notice-domain name, not used",
+      "result": "unregistered"
+    }
+  ]
+}

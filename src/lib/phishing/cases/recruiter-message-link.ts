@@ -1,10 +1,10 @@
 import type { PhishCase } from "../types";
 
 const LINK = "https://jobs.workvine-careers.com/r/48213?m=dm";
-const LINK_DN = "https://jobs.workvine-careers.com/r/48217?m=dm";
 const POST = "https://jobs.workvine-careers.com/session";
 const JOB = "https://www.workvine.io/jobs/view/48213";
 const LOGIN = "https://www.workvine.io/login?session_redirect=%2Fjobs%2Fview%2F48213";
+const SIGNIN = "https://www.workvine.io/login";
 const SUBMIT = "https://www.workvine.io/login/submit";
 const RESET = "https://www.workvine.io/password/reset";
 const SIGNUP = "https://www.workvine.io/signup";
@@ -21,11 +21,10 @@ export const case_: PhishCase = {
   brief:
     "Ticket INC-30815, opened at 10:21 by s.ong (Head of Treasury, laptop KT-LT-0112) through the service portal. Her words: " +
     "'I clicked a link in a recruiter message on Workvine, the page looked normal, then it sent me to my feed. Just letting you know.' " +
-    `Link pasted into the ticket by the user: ${LINK}. ` +
     "Decide what happened, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
-    url: LOGIN,
+    url: SIGNIN,
     urlSpot: "s1",
     secure: true,
     tabTitle: "Sign in | Workvine",
@@ -33,7 +32,7 @@ export const case_: PhishCase = {
     faviconBrand: "workvine",
     theme: { page: "#f4f2ee", text: "#1d2226", font: "sans" },
     arrivedFrom:
-      "The link from ticket INC-30815, opened in the analysis browser (cloud sandbox) at 10:34. The browser ended on the page below.",
+      "Ticket INC-30815 holds no link. The analysis browser (cloud sandbox) opened www.workvine.io, the site the user names, at 10:34.",
     body: [
       { t: "brandmark", spot: "s2", brand: "workvine", size: 28 },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in" }] },
@@ -55,7 +54,7 @@ export const case_: PhishCase = {
         { spot: "s13", text: "Cookie Policy", href: "https://www.workvine.io/legal/cookies" },
       ] },
     ],
-    source: `<!-- ${LOGIN} (excerpt, as saved by the analysis browser at 10:34) -->
+    source: `<!-- ${SIGNIN} (excerpt, as saved by the analysis browser at 10:34) -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,7 +72,6 @@ export const case_: PhishCase = {
     <input type="email" name="session_key" autocomplete="username">
     <input type="password" name="session_password" autocomplete="current-password">
     <input type="hidden" name="loginCsrfParam" value="b7c41e06-5d2a-4f3e-8a19-60c2d9e1f4a7">
-    <input type="hidden" name="session_redirect" value="/jobs/view/48213">
     <button type="submit">Sign in</button>
   </form>
   <a href="${RESET}">Forgot password?</a>
@@ -89,11 +87,11 @@ export const case_: PhishCase = {
   tools: {
     urls: [
       {
-        url: LOGIN,
-        finalUrl: LOGIN,
+        url: SIGNIN,
+        finalUrl: SIGNIN,
         finalTitle: "Sign in | Workvine",
         httpRequests: [
-          { method: "GET", url: LOGIN, status: 200, note: "text/html, 41,877 bytes; served from 192.0.2.180" },
+          { method: "GET", url: SIGNIN, status: 200, note: "text/html, 41,877 bytes; served from 192.0.2.180" },
           { method: "GET", url: "https://static.workvine.io/sc/h/login.8f2c41.css", status: 200, note: "text/css, 18 KB" },
         ],
         formAction: SUBMIT,
@@ -208,6 +206,21 @@ export const case_: PhishCase = {
         categories: ["Professional networking"],
       },
       {
+        domain: "mail.workvine.io",
+        registrant: "Workvine Inc. (mail subdomain)",
+        mx: ["10 mta-07.mail.workvine.io", "10 mta-08.mail.workvine.io"],
+        spf: "v=spf1 ip4:198.51.100.101 ip4:198.51.100.102 -all",
+        dkim: [{ selector: "wv2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjToJo+KwR6dm0q1l84GXW8b7r7ABfvemBIq4a1liVG7L4cphF0N9uhe4RfEfL4WMGYU8CmOJ9UUh/GWplLnYidDPoYytv26nXuGV7OiXfTSWvpsR0E1sFOz/H0lFpALYZ88n/7kdM112rylNAeh0szXsTHiBWtj9YPfOMGEEVLdg4ZaigY3kgifP58POtBrq5PNq1/iZMaPHytUD4yl4ednlGnpEluHtH/l5BgMguxrl4HH+pK6z9G7thSL/FYNMB9PpAXfDqBfPMuHfzaihGjn/FmfzWqFdXx7SWyRdaDY9WMH/r6LczTdmyaAhqQk8vRturEAm6eOkx7Dsnn1jkwIDAQAB" }],
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Professional networking", "Transactional email"],
+      },
+      {
         domain: "workvine-careers.com",
         registered: "2026-12-06",
         registrar: "NameSilo, LLC",
@@ -292,34 +305,33 @@ export const case_: PhishCase = {
     ],
     proxyTz: "SGT (UTC+8)",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 09:40:52", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://www.workvine.io/messaging/thread/2-MTQ4MjEzX2RtX3Nvbmc/", status: 200, bytes: 118402, action: "allowed", userAgent: WIN_UA, category: "Professional Networking" },
-      { spot: "e1", time: "2026-12-08 10:05:12", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: LINK, status: 200, bytes: 8163, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 10:05:13", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://jobs.workvine-careers.com/static/wv.css", status: 200, bytes: 5120, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { spot: "e2", time: "2026-12-08 10:05:58", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "POST", url: POST, status: 302, bytes: 0, requestBytes: 118, location: "https://www.workvine.io/feed/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { spot: "e3", time: "2026-12-08 10:05:59", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: FEED, status: 200, bytes: 231904, action: "allowed", userAgent: WIN_UA, category: "Professional Networking" },
-      { spot: "e4", time: "2026-12-08 10:16:40", user: "d.nair@kelvara.sg", host: "KT-LT-0087", method: "GET", url: LINK_DN, status: 200, bytes: 8163, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 10:16:41", user: "d.nair@kelvara.sg", host: "KT-LT-0087", method: "GET", url: "https://jobs.workvine-careers.com/static/wv.css", status: 200, bytes: 5120, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 10:17:25", user: "d.nair@kelvara.sg", host: "KT-LT-0087", method: "GET", url: "https://erp.kelvara.sg/fin/positions", status: 200, bytes: 64118, action: "allowed", userAgent: WIN_UA, category: "Business" },
+      { spot: "e1", time: "2026-12-08 08:58:20", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://erp.kelvara.sg/fin/positions", status: 200, bytes: 63902, action: "allowed", userAgent: WIN_UA, category: "Business" },
+      { spot: "e2", time: "2026-12-08 09:40:52", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://www.workvine.io/messaging/thread/2-MTQ4MjEzX2RtX3Nvbmc/", status: 200, bytes: 118402, action: "allowed", userAgent: WIN_UA, category: "Professional Networking" },
+      { spot: "e3", time: "2026-12-08 10:05:12", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: LINK, status: 200, bytes: 8163, referer: "https://www.workvine.io/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { spot: "e4", time: "2026-12-08 10:05:13", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://jobs.workvine-careers.com/static/wv.css", status: 200, bytes: 5120, referer: "https://jobs.workvine-careers.com/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { spot: "e5", time: "2026-12-08 10:05:58", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "POST", url: POST, status: 302, bytes: 0, requestBytes: 118, location: FEED, referer: "https://jobs.workvine-careers.com/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { spot: "e6", time: "2026-12-08 10:05:59", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: FEED, status: 200, bytes: 231904, action: "allowed", userAgent: WIN_UA, category: "Professional Networking" },
+      { spot: "e7", time: "2026-12-08 10:14:36", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://erp.kelvara.sg/fin/fx-exposure", status: 200, bytes: 48217, action: "allowed", userAgent: WIN_UA, category: "Business" },
     ],
     signInLog: {
       source: "Microsoft Entra ID sign-in logs (interactive)",
       tz: "SGT (UTC+8)",
       rows: [
-        { spot: "e6", time: "2026-12-08 08:52:10", user: "s.ong@kelvara.sg", app: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Success (MFA: Authenticator app, number matching)", clientIp: "192.0.2.60", userAgent: WIN_UA, sessionId: "4c1e9a07-62d8-4b5f-9e31-0a7d2c58b9f4", asn: "AS64595 (Tembalink Pte. Ltd.)", location: "Singapore, SG" },
-        { time: "2026-12-08 09:30:44", user: "d.nair@kelvara.sg", app: "Microsoft Teams", eventType: "Interactive user sign-in", outcome: "Success (MFA: Authenticator app, number matching)", clientIp: "192.0.2.60", userAgent: WIN_UA, sessionId: "a95f20c3-17be-4d0e-b6a4-3e8d71c0f2a9", asn: "AS64595 (Tembalink Pte. Ltd.)", location: "Singapore, SG" },
-        { spot: "e7", time: "2026-12-08 10:12:03", user: "s.ong@kelvara.sg", app: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Interrupted (50074: Strong Authentication is required)", clientIp: "203.0.113.232", userAgent: LNX_UA, sessionId: "e2b7c914-08af-4f6d-a3c5-9d1e6f04b28a", asn: "AS64597 (Brennholt Rechenzentrum GmbH)", location: "Frankfurt am Main, DE" },
-        { spot: "e8", time: "2026-12-08 10:12:47", user: "s.ong@kelvara.sg", app: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Failure (500121: Authentication failed during strong authentication request; number not entered)", clientIp: "203.0.113.232", userAgent: LNX_UA, sessionId: "e2b7c914-08af-4f6d-a3c5-9d1e6f04b28a", asn: "AS64597 (Brennholt Rechenzentrum GmbH)", location: "Frankfurt am Main, DE" },
-        { time: "2026-12-08 10:20:15", user: "w.chua@kelvara.sg", app: "Office 365 Exchange Online", eventType: "Interactive user sign-in", outcome: "Success (MFA: Authenticator app, number matching)", clientIp: "192.0.2.60", userAgent: WIN_UA, sessionId: "7d03f6b1-c4a2-4e98-8b57-21f9e0d3a6c5", asn: "AS64595 (Tembalink Pte. Ltd.)", location: "Singapore, SG" },
+        { spot: "e8", time: "2026-12-08 08:52:10", user: "s.ong@kelvara.sg", app: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Success (MFA: Authenticator app, number matching)", clientIp: "192.0.2.60", userAgent: WIN_UA, sessionId: "4c1e9a07-62d8-4b5f-9e31-0a7d2c58b9f4", asn: "AS64595 (Tembalink Pte. Ltd.)", location: "Singapore, SG" },
+        { spot: "e9", time: "2026-12-08 09:30:44", user: "d.nair@kelvara.sg", app: "Microsoft Teams", eventType: "Interactive user sign-in", outcome: "Success (MFA: Authenticator app, number matching)", clientIp: "192.0.2.60", userAgent: WIN_UA, sessionId: "a95f20c3-17be-4d0e-b6a4-3e8d71c0f2a9", asn: "AS64595 (Tembalink Pte. Ltd.)", location: "Singapore, SG" },
+        { spot: "e10", time: "2026-12-08 10:12:03", user: "s.ong@kelvara.sg", app: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Interrupted (50074: Strong Authentication is required)", clientIp: "203.0.113.232", userAgent: LNX_UA, sessionId: "e2b7c914-08af-4f6d-a3c5-9d1e6f04b28a", asn: "AS64597 (Brennholt Rechenzentrum GmbH)", location: "Frankfurt am Main, DE" },
+        { spot: "e11", time: "2026-12-08 10:12:47", user: "s.ong@kelvara.sg", app: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Failure (500121: Authentication failed during strong authentication request; number not entered)", clientIp: "203.0.113.232", userAgent: LNX_UA, sessionId: "e2b7c914-08af-4f6d-a3c5-9d1e6f04b28a", asn: "AS64597 (Brennholt Rechenzentrum GmbH)", location: "Frankfurt am Main, DE" },
+        { spot: "e12", time: "2026-12-08 10:20:15", user: "w.chua@kelvara.sg", app: "Office 365 Exchange Online", eventType: "Interactive user sign-in", outcome: "Success (MFA: Authenticator app, number matching)", clientIp: "192.0.2.60", userAgent: WIN_UA, sessionId: "7d03f6b1-c4a2-4e98-8b57-21f9e0d3a6c5", asn: "AS64595 (Tembalink Pte. Ltd.)", location: "Singapore, SG" },
       ],
     },
     mailboxSearch: {
       tz: "SGT (UTC+8)",
       rows: [
-        { time: "2026-12-08 08:05:12", recipient: "k.rajan@kelvara.sg", sender: "jobs-noreply@workvine.io", subject: "Your job alert: 12 new treasury roles", status: "Delivered", messageId: "<1796688311402.2207.wv-jobs@workvine.io>" },
-        { spot: "e9", time: "2026-12-08 09:38:19", recipient: "s.ong@kelvara.sg", sender: "messages-noreply@workvine.io", subject: "Marcus Wee sent you a new message", status: "Delivered", messageId: "<1796693898124.5591.wv-notify@workvine.io>", open: "m2" },
-        { time: "2026-12-08 09:41:02", recipient: "d.nair@kelvara.sg", sender: "messages-noreply@workvine.io", subject: "Marcus Wee sent you a new message", status: "Delivered", messageId: "<1796694061588.5604.wv-notify@workvine.io>" },
-        { time: "2026-12-08 09:44:37", recipient: "w.chua@kelvara.sg", sender: "messages-noreply@workvine.io", subject: "Marcus Wee sent you a new message", status: "Delivered", messageId: "<1796694276930.5617.wv-notify@workvine.io>" },
-        { spot: "e10", time: "2026-12-08 10:07:44", recipient: "s.ong@kelvara.sg", sender: "security-noreply@workvine.io", subject: "New sign-in to your Workvine account", status: "Delivered", messageId: "<1796695663317.8840.wv-sec@workvine.io>", open: "m1" },
+        { spot: "e13", time: "2026-12-08 08:05:12", recipient: "k.rajan@kelvara.sg", sender: "jobs-noreply@workvine.io", subject: "Your job alert: 12 new treasury roles", status: "Delivered", messageId: "<1796688311402.2207.wv-jobs@workvine.io>" },
+        { spot: "e14", time: "2026-12-08 09:38:19", recipient: "s.ong@kelvara.sg", sender: "messages-noreply@workvine.io", subject: "Marcus Wee sent you a new message", status: "Delivered", messageId: "<1796693898124.5591.wv-notify@workvine.io>", open: "m2" },
+        { spot: "e15", time: "2026-12-08 09:41:02", recipient: "d.nair@kelvara.sg", sender: "messages-noreply@workvine.io", subject: "Marcus Wee sent you a new message", status: "Delivered", messageId: "<1796694061588.5604.wv-notify@workvine.io>" },
+        { spot: "e16", time: "2026-12-08 09:44:37", recipient: "w.chua@kelvara.sg", sender: "messages-noreply@workvine.io", subject: "Marcus Wee sent you a new message", status: "Delivered", messageId: "<1796694276930.5617.wv-notify@workvine.io>" },
+        { spot: "e17", time: "2026-12-08 10:07:44", recipient: "s.ong@kelvara.sg", sender: "security-noreply@workvine.io", subject: "New sign-in to your Workvine account", status: "Delivered", messageId: "<1796695663317.8840.wv-sec@workvine.io>", open: "m1" },
       ],
       messages: [
         {
@@ -335,11 +347,19 @@ Received: from SG2PEPF000B66CD.apcprd03.prod.outlook.com (2603:1096:4:1ab::8)
  by SG2PR04MB9811.apcprd04.prod.outlook.com (2603:1096:4:1d2::9) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21;
  Tue, 8 Dec 2026 02:07:44 +0000
+Authentication-Results: spf=pass (sender IP is 198.51.100.101)
+ smtp.mailfrom=mail.workvine.io; dkim=pass (signature was verified)
+ header.d=mail.workvine.io;dmarc=pass action=none
+ header.from=workvine.io;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of mail.workvine.io
+ designates 198.51.100.101 as permitted sender)
+ receiver=protection.outlook.com; client-ip=198.51.100.101;
+ helo=mta-07.mail.workvine.io; pr=C
 Received: from mta-07.mail.workvine.io (198.51.100.101) by
  SG2PEPF000B66CD.mail.protection.outlook.com (10.167.240.26) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21
  via Frontend Transport; Tue, 8 Dec 2026 02:07:44 +0000
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=workvine.io; s=wv2026;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mail.workvine.io; s=wv2026;
  t=1796695663; h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
  bh=O/jqH+lNMYk6o0WJfpM9Fu5CoQzcCslway4qWaDmths=;
  b=klqfmZJz8Rua4C92SXz9G2eHIXtArOI9jx9VamuqwvN6B8sJz/5I2CIAWlU/ksqGWFkslB
@@ -354,7 +374,7 @@ Date: Tue, 8 Dec 2026 02:07:43 +0000 (UTC)
 Message-ID: <1796695663317.8840.wv-sec@workvine.io>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="----=_Part_8840_1196254410.1796695663317"
-Return-Path: <s-7hq2mz4kd1xc@bounce.workvine.io>
+Return-Path: <s-7hq2mz4kd1xc@mail.workvine.io>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-Organization-Network-Message-Id: 3f9c6d21-8a4e-4b07-d2f5-08de1a7c44b9`,
           body:
@@ -376,11 +396,19 @@ Received: from SG2PEPF000B66CD.apcprd03.prod.outlook.com (2603:1096:4:1ab::8)
  by SG2PR04MB9811.apcprd04.prod.outlook.com (2603:1096:4:1d2::9) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21;
  Tue, 8 Dec 2026 01:38:19 +0000
+Authentication-Results: spf=pass (sender IP is 198.51.100.101)
+ smtp.mailfrom=mail.workvine.io; dkim=pass (signature was verified)
+ header.d=mail.workvine.io;dmarc=pass action=none
+ header.from=workvine.io;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of mail.workvine.io
+ designates 198.51.100.101 as permitted sender)
+ receiver=protection.outlook.com; client-ip=198.51.100.101;
+ helo=mta-07.mail.workvine.io; pr=C
 Received: from mta-07.mail.workvine.io (198.51.100.101) by
  SG2PEPF000B66CD.mail.protection.outlook.com (10.167.240.26) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21
  via Frontend Transport; Tue, 8 Dec 2026 01:38:19 +0000
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=workvine.io; s=wv2026;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mail.workvine.io; s=wv2026;
  t=1796693898; h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
  bh=tNRkblsPvAdZL+Cs+fUZh2M14v4k3keuOquRsiJ7Yyo=;
  b=yXe72QXzaYxMTkP7/GCu/NEqURVOoky3BVCwmVytr98+7729RapaQdbV3axCQIL0rD382v
@@ -395,7 +423,7 @@ Date: Tue, 8 Dec 2026 01:38:18 +0000 (UTC)
 Message-ID: <1796693898124.5591.wv-notify@workvine.io>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="----=_Part_5591_1022684317.1796693898124"
-Return-Path: <s-2kq7xw3v9mtd@bounce.workvine.io>
+Return-Path: <s-2kq7xw3v9mtd@mail.workvine.io>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-Organization-Network-Message-Id: 9b41e7c0-2d5f-4a13-71c8-08de1a783a16`,
           body:

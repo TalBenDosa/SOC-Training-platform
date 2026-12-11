@@ -1,13 +1,29 @@
 import type { PhishCase } from "../types";
 
-const PAGE = "https://boxlane-share.com/s/7Kq2mX9aRb/view";
-const SSO_BTN = "https://boxlane-share.com/auth/sso?org=fondation-aubrelle.org&file=7Kq2mX9aRb";
-const EMAIL_SIGNIN = "https://boxlane-share.com/auth/email?file=7Kq2mX9aRb";
+const SITE = "https://www.alpstein-vv.ch";
+const BASE = `${SITE}/wp-content/uploads/2026/12/portal`;
+const PAGE = `${BASE}/view.html?doc=7Kq2mX9aRb&u=a.fauvel%40fondation-aubrelle.org`;
+const SSO_BTN = `${BASE}/sso.php?doc=7Kq2mX9aRb`;
+const FORM_ACTION = `${BASE}/auth.php`;
+const HOME = `${SITE}/`;
+const CONTACT = `${SITE}/kontakt`;
+const PRIVACY = `${SITE}/datenschutz`;
 const WINDOW_URL =
-  "https://login.fondation-aubrelle.org/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fapp.boxlane.net%2Fsso%2Fcallback&state=7Kq2mX9aRb";
-const FORM_ACTION = "https://boxlane-share.com/auth/session";
+  "https://login.fondation-aubrelle.org/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fwww.alpstein-vv.ch%2Fportal%2Fsso%2Fcallback&state=7Kq2mX9aRb";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
-const PRIVACY = "https://www.boxlane.net/legal/privacy";
+const U = "a.fauvel@fondation-aubrelle.org";
+const WKS = "WKS-AU-012";
+const MSGID = "<ZR0P278MB1294CA75C98C070E44A58131@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>";
+const SUBJECT = "Q4 mandate review - please sign off by Thursday";
+const DKIM_KEY =
+  "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp58SSXyUJ902ZhJpm+gKplWo0eDx1ta4Mh73NLkZuw2melVYZhGGPF2koov/DMOR68mci4uVVV7IqyT7nHMPsY7Lyh/wOGClyPvHYTWvBT965VATFq3yMBBQ6Rb1ouXyG5GGgle3YkVMzq08NKY/L2aDyb5/r4RgKsNvX5DyMBTUxGIBnFlAO4iYrBfPumYl9+CavaZUin1BOj2NjLHzXZcMugpqBKqXNdNe5DDFEre9+4gg78t5NF6jryAzqZBxkrUQRY0A7ZE8Fko9VqkyTORo5BKuJmUMKxrU9ab9NWE1sJHro1Yj2+OXLl2E3jj5IORm0MLM0DlHC3rskh4yrQIDAQAB";
+const CLEAN = [
+  { engine: "Arclight", verdict: "clean" as const },
+  { engine: "Vigilo", verdict: "clean" as const },
+  { engine: "Northwatch", verdict: "clean" as const },
+  { engine: "Kestrel", verdict: "clean" as const },
+  { engine: "Bastion", verdict: "clean" as const },
+];
 
 export const case_: PhishCase = {
   id: "shared-file-viewer",
@@ -16,31 +32,31 @@ export const case_: PhishCase = {
   level: "advanced",
   org: { name: "Fondation Aubrelle", sector: "Non-profit foundation", country: "France", size: "about 1,200 staff", mailPlatform: "Exchange Online (EU region) with Okta single sign-on", domain: "fondation-aubrelle.org" },
   brief:
-    "The web proxy showed a.fauvel (Operations Manager, WKS-AU-012) a caution page at 10:22 for a site she opened from a link in an email sent by the foundation's external asset manager; she continued. " +
-    "The sandbox browser loaded the same link and pressed the page's main button; this is what it captured. Decide, flag what supports your decision and choose the response.",
+    "a.fauvel (Operations Manager, WKS-AU-012) opened a ticket at 10:40. Her words: 'Marco Brunner from our asset manager sent me the Q4 mandate review this morning. The link opened their document portal, I signed in with our SSO window, and then it went to their homepage without showing the document. Can you check whether something is wrong with their portal before I ask him again?' " +
+    "The sandbox browser loaded the page from her mail and pressed its main button; this is what it captured. The proxy log, the Okta System Log, the mail search and the identity team's records are attached. " +
+    "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,
     urlSpot: "s1",
     secure: true,
-    tabTitle: "Q4 mandate review.pdf - Boxlane",
-    favicon: "B",
-    faviconBrand: "boxlane",
-    theme: { page: "#f7f9fb", text: "#1e293b", font: "sans" },
+    tabTitle: "Q4 mandate review.pdf - Alpstein Client Portal",
+    favicon: "A",
+    theme: { page: "#f4f6f5", text: "#1e293b", font: "sans" },
     arrivedFrom:
-      "Link in an email from m.brunner@alpstein-vv.ch ('Q4 mandate review - please sign off by Thursday') to a.fauvel and three colleagues, opened at 10:22. Sandbox replay at 10:31.",
+      "Link in a mail to a.fauvel received at 10:14, opened at 10:22. Sandbox replay at 10:51.",
     body: [
-      { t: "brandmark", spot: "s2", brand: "boxlane", size: 24 },
+      { t: "logo", spot: "s2", brand: "Alpstein Vermögensverwaltung", color: "#1f4e5f", sub: "Client document portal" },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Q4 mandate review.pdf" }] },
       { t: "p", inl: [
         "Shared with you by ", { t: "spot", spot: "s4", text: "Marco Brunner (Alpstein Vermögensverwaltung AG)" },
         " | 2.4 MB | PDF | ", { t: "spot", spot: "s5", text: "Link expires in 7 days" },
       ] },
-      { t: "banner", spot: "s6", tone: "info", text: "This file is protected. Sign in with your organisation account to view it." },
-      { t: "button", spot: "s7", text: "Continue with Aubrelle SSO", href: SSO_BTN, color: "#0369A1", shape: "rect", full: true },
+      { t: "banner", spot: "s6", tone: "info", text: "This document is protected. Sign in with your organisation account to view it." },
+      { t: "button", spot: "s7", text: "Continue with Aubrelle SSO", href: SSO_BTN, color: "#1f4e5f", shape: "rect", full: true },
       { t: "small", inl: [
-        "Not with Fondation Aubrelle? ",
-        { t: "link", spot: "s8", text: "Continue with email", href: EMAIL_SIGNIN },
+        "Questions about your mandate? ",
+        { t: "link", spot: "s8", text: "Contact us", href: CONTACT },
       ] },
       {
         t: "popup", spot: "s9", title: "Sign in - Fondation Aubrelle", url: WINDOW_URL, urlSpot: "s10", secure: true,
@@ -50,7 +66,7 @@ export const case_: PhishCase = {
           {
             t: "form", spot: "s12", action: FORM_ACTION, submit: "Sign in",
             fields: [
-              { label: "Username", type: "email", value: "a.fauvel@fondation-aubrelle.org", spot: "s13" },
+              { label: "Username", type: "email", value: U, spot: "s13" },
               { label: "Password", type: "password", spot: "s14" },
             ],
           },
@@ -59,67 +75,63 @@ export const case_: PhishCase = {
       },
       { t: "hr" },
       { t: "small", inl: [
-        { t: "spot", spot: "s16", text: "© 2026 Boxlane Inc. All rights reserved." }, " ",
-        { t: "link", spot: "s17", text: "Privacy", href: PRIVACY },
+        { t: "spot", spot: "s16", text: "© 2026 Alpstein Vermögensverwaltung AG, Zug" }, " ",
+        { t: "link", spot: "s17", text: "Datenschutz", href: PRIVACY },
       ] },
     ],
     source: `<!-- ${PAGE} (excerpt, as saved by the sandbox browser) -->
-<title>Q4 mandate review.pdf - Boxlane</title>
+<title>Q4 mandate review.pdf - Alpstein Client Portal</title>
+<script src="viewer.js"></script>
 <button id="sso-btn" class="fv-btn-primary">Continue with Aubrelle SSO</button>
 
 <div id="sso-window" class="win win-chrome-light" hidden>
   <div class="win-titlebar">
-    <img class="win-favicon" src="/static/fa-favicon.png">
+    <img class="win-favicon" src="img/fa-favicon.png">
     <span class="win-title">Sign in - Fondation Aubrelle</span>
     <span class="win-controls">_ &#9633; &#10005;</span>
   </div>
   <div class="win-addressbar">
-    <img class="win-lock" src="/static/lock.svg">
+    <img class="win-lock" src="img/lock.svg">
     <span class="win-url">https://login.fondation-aubrelle.org/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&amp;...</span>
   </div>
   <div class="win-body">
-    <img src="/static/fa-logo.svg" alt="Fondation Aubrelle">
+    <img src="img/fa-logo.svg" alt="Fondation Aubrelle">
     <h2>Sign in</h2>
     <form method="post" action="${FORM_ACTION}">
-      <input type="email" name="username" value="a.fauvel@fondation-aubrelle.org">
+      <input type="email" name="username" id="u">
       <input type="password" name="password">
       <button type="submit">Sign in</button>
     </form>
   </div>
 </div>
-<footer>&copy; 2026 Boxlane Inc. All rights reserved. <a href="${PRIVACY}">Privacy</a></footer>`,
+<script>
+  // viewer.js: fills #u from the u= parameter; #sso-btn calls sso.php, then removes "hidden" from #sso-window
+</script>
+<footer>&copy; 2026 Alpstein Verm&ouml;gensverwaltung AG, Zug <a href="${PRIVACY}">Datenschutz</a></footer>`,
   },
   tools: {
     urls: [
       {
         url: PAGE,
         finalUrl: PAGE,
-        finalTitle: "Q4 mandate review.pdf - Boxlane",
+        finalTitle: "Q4 mandate review.pdf - Alpstein Client Portal",
         httpRequests: [
-          { method: "GET", url: PAGE, status: 200, note: "text/html, 19 KB, Server: nginx" },
-          { method: "GET", url: "https://boxlane-share.com/s/7Kq2mX9aRb/preview-blur.jpg", status: 200, note: "image/jpeg, 88 KB" },
-          { method: "GET", url: "https://boxlane-share.com/static/viewer.js", status: 200, note: "application/javascript, 14 KB" },
+          { method: "GET", url: PAGE, status: 200, note: "text/html, 19 KB, Server: Apache" },
+          { method: "GET", url: `${BASE}/viewer.js`, status: 200, note: "application/javascript, 14 KB" },
+          { method: "GET", url: `${BASE}/img/preview-blur.jpg`, status: 200, note: "image/jpeg, 88 KB" },
         ],
         screenshotNote: "A document viewer with a blurred first page behind a sign-in prompt. No PDF is downloaded at any point in the session.",
       },
       {
         url: SSO_BTN,
         finalUrl: SSO_BTN,
-        finalTitle: "Q4 mandate review.pdf - Boxlane",
+        finalTitle: "Q4 mandate review.pdf - Alpstein Client Portal",
         httpRequests: [
           { method: "GET", url: SSO_BTN, status: 200, note: "application/json, 0.4 KB, {\"show\":\"sso-frame\"}; no other host contacted" },
         ],
         formAction: FORM_ACTION,
         screenshotNote:
-          "Pressing the button does not open a new browser window or tab. A box with a title bar, a padlock icon and an address line appears inside the same tab (the element #sso-window in the page source, hidden until the click).",
-      },
-      {
-        url: EMAIL_SIGNIN,
-        finalUrl: EMAIL_SIGNIN,
-        finalTitle: "Sign in - Boxlane",
-        httpRequests: [{ method: "GET", url: EMAIL_SIGNIN, status: 200, note: "text/html, 7 KB" }],
-        formAction: FORM_ACTION,
-        screenshotNote: "An email and password form on boxlane-share.com.",
+          "Pressing the button opens no new browser window or tab. A box with a title bar, a padlock icon and an address line appears inside the same tab (the element #sso-window in the page source, hidden until the click).",
       },
       {
         url: WINDOW_URL,
@@ -134,70 +146,69 @@ export const case_: PhishCase = {
       },
       {
         url: FORM_ACTION,
-        finalUrl: FORM_ACTION,
-        finalTitle: "405 Method Not Allowed",
-        httpRequests: [{ method: "GET", url: FORM_ACTION, status: 405, note: "Allow: POST; text/plain, 18 bytes" }],
-        screenshotNote: "Endpoint on boxlane-share.com that accepts only POST. The username and password fields in the window are submitted here.",
+        redirects: [
+          { url: FORM_ACTION, status: 302 },
+          { url: HOME, status: 200 },
+        ],
+        finalUrl: HOME,
+        finalTitle: "Alpstein Vermögensverwaltung AG | Zug",
+        httpRequests: [
+          { method: "GET", url: FORM_ACTION, status: 302, note: "Location: https://www.alpstein-vv.ch/" },
+          { method: "GET", url: HOME, status: 200, note: "text/html, 64 KB" },
+        ],
+        screenshotNote: "A GET to the form address lands on the homepage of www.alpstein-vv.ch.",
+      },
+      {
+        url: CONTACT,
+        finalUrl: CONTACT,
+        finalTitle: "Kontakt | Alpstein Vermögensverwaltung AG",
+        httpRequests: [{ method: "GET", url: CONTACT, status: 200, note: "text/html, 41 KB" }],
+        screenshotNote: "Contact page of the asset manager in Zug: address, switchboard and a contact form. No client portal or sign-in link anywhere in the menu.",
       },
       {
         url: PRIVACY,
         finalUrl: PRIVACY,
-        finalTitle: "Privacy Policy | Boxlane",
-        httpRequests: [{ method: "GET", url: PRIVACY, status: 200, note: "text/html, 44 KB" }],
-        screenshotNote: "The Boxlane privacy policy on www.boxlane.net, linked from the page footer.",
+        finalTitle: "Datenschutz | Alpstein Vermögensverwaltung AG",
+        httpRequests: [{ method: "GET", url: PRIVACY, status: 200, note: "text/html, 52 KB" }],
+        screenshotNote: "The privacy statement of the asset manager on www.alpstein-vv.ch.",
       },
     ],
     domains: [
       {
-        domain: "boxlane-share.com",
-        registered: "2026-12-06",
-        registrar: "Tucows Domains Inc.",
-        registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.hostvero-dns.net", "ns2.hostvero-dns.net"],
-        a: ["203.0.113.150"],
-        asn: "AS64542 (Hostvero SRL, RO)",
-        reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
-          { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["Newly registered domain"],
-        firstSeen: "2026-12-07",
-        cert: {
-          issuer: "Let's Encrypt YR2",
-          subject: "CN=boxlane-share.com",
-          san: ["boxlane-share.com", "www.boxlane-share.com"],
-          notBefore: "2026-12-06",
-          notAfter: "2027-03-06",
-          ctFirstSeen: "2026-12-06",
-        },
-      },
-      {
-        domain: "boxlane.net",
-        registered: "2012-02-21",
-        registrar: "MarkMonitor Inc.",
-        registrant: "Boxlane Inc.",
-        nameServers: ["ns-310.awsdns-38.com", "ns-1544.awsdns-01.co.uk"],
-        a: ["192.0.2.70"],
-        asn: "AS64544 (Boxlane Inc.)",
+        domain: "alpstein-vv.ch",
+        registered: "2009-10-02",
+        registrar: "Infomaniak Network SA",
+        registrant: "Not disclosed (.ch registry policy)",
+        nameServers: ["ns1.alpstein-vv.ch", "ns2.alpstein-vv.ch"],
+        mx: ["0 alpstein-vv-ch.mail.protection.outlook.com"],
+        spf: "v=spf1 include:spf.protection.outlook.com -all",
+        dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@alpstein-vv.ch",
+        a: ["198.51.100.237"],
+        asn: "AS64674 (Seewlen Webhosting AG, CH)",
+        dkim: [{ selector: "selector1", cname: "selector1-alpstein-vv-ch._domainkey.alpsteinvv.onmicrosoft.com", record: `v=DKIM1; k=rsa; p=${DKIM_KEY}` }],
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
           { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Kestrel", verdict: "suspicious", note: "1 URL under /wp-content/uploads/2026/12/ reported on 2026-12-08" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["File sharing", "Business software"],
+        categories: ["Finance", "Asset management"],
+        firstSeen: "2009-11-20",
         cert: {
-          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
-          subject: "CN=*.boxlane.net, O=Boxlane Inc., C=US",
-          san: ["*.boxlane.net", "boxlane.net"],
-          notBefore: "2026-08-26",
-          notAfter: "2027-03-13",
-          ctFirstSeen: "2026-08-26",
+          issuer: "Let's Encrypt YR1",
+          subject: "CN=alpstein-vv.ch",
+          san: ["alpstein-vv.ch", "www.alpstein-vv.ch"],
+          notBefore: "2026-11-02T04:17:52Z",
+          notAfter: "2027-01-31T04:17:51Z",
+          ctFirstSeen: "2026-11-02",
         },
+      },
+      {
+        domain: "spf.protection.outlook.com",
+        spf: "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all",
+        reputation: CLEAN,
+        categories: ["Email hosting"],
       },
       {
         domain: "fondation-aubrelle.org",
@@ -208,79 +219,161 @@ export const case_: PhishCase = {
         mx: ["0 fondation-aubrelle-org.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-rua@fondation-aubrelle.org",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
+        reputation: CLEAN,
         categories: ["Non-profit"],
-      },
-      {
-        domain: "alpstein-vv.ch",
-        registered: "2009-10-02",
-        registrar: "Infomaniak Network SA",
-        registrant: "Not disclosed (.ch registry policy)",
-        nameServers: ["ns1.alpstein-vv.ch", "ns2.alpstein-vv.ch"],
-        mx: ["0 alpstein-vv-ch.mail.protection.outlook.com"],
-        spf: "v=spf1 include:spf.protection.outlook.com -all",
-        dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@alpstein-vv.ch",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["Finance", "Asset management"],
-        firstSeen: "2009-11-20",
       },
     ],
     ips: [
       {
-        ip: "203.0.113.150",
-        asn: "AS64542 (Hostvero SRL)",
-        country: "Romania",
+        ip: "198.51.100.237",
+        asn: "AS64674 (Seewlen Webhosting AG)",
+        country: "Switzerland",
+        rdns: "web-237.seewlen-hosting.ch",
         reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Shared hosting; 14 domains registered since 2026-12-01 point here" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "unrated", note: "Shared web hosting; 212 domains resolve here" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
         ],
       },
     ],
-    messageTrace: { recipients: 5, delivered: 4, clicked: 2 },
+    messageTrace: { recipients: 2, delivered: 1 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e5", time: "2026-12-08 10:14:20", recipient: "a.fauvel@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB1294CA75C98C070E44A58131@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
-        { spot: "e6", time: "2026-12-08 10:14:21", recipient: "l.perrin@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB1294D962BF40334518A705D1@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
-        { time: "2026-12-08 10:14:22", recipient: "s.garnier@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB12949C432D0FC70242ECD800@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
-        { time: "2026-12-08 10:14:23", recipient: "j.marchal@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Failed (550 5.1.10 RESOLVER.ADR.RecipientNotFound)", messageId: "<ZR0P278MB1294B07E5C3A19D2F6E48A90@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
-        { time: "2026-12-08 10:14:23", recipient: "finance-direction@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB1294EA542134D2D377DBEDE2@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
-        { time: "2026-12-01 16:47:03", recipient: "a.fauvel@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "November performance report", status: "Delivered (Inbox)", messageId: "<ZR0P278MB12947C1E04A9D3F5B28E61A4@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
+        { spot: "e12", time: "2026-12-08 10:14:20", recipient: U, sender: "m.brunner@alpstein-vv.ch", subject: SUBJECT, status: "Delivered (Inbox)", messageId: MSGID, open: "m1" },
+        { spot: "e13", time: "2026-12-08 10:14:20", recipient: "s.garnier@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: SUBJECT, status: "Quarantined (anti-spam policy 'Strict - Finance', SCL 6)", messageId: MSGID },
+        { spot: "e14", time: "2026-12-01 16:47:03", recipient: U, sender: "m.brunner@alpstein-vv.ch", subject: "November performance report", status: "Delivered (Inbox)", messageId: "<ZR0P278MB12947C1E04A9D3F5B28E61A4@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
+      ],
+      messages: [
+        {
+          id: "m1",
+          from: "Marco Brunner <m.brunner@alpstein-vv.ch>",
+          to: "a.fauvel@fondation-aubrelle.org; s.garnier@fondation-aubrelle.org",
+          date: "Tue, 8 Dec 2026 09:14:16 +0000",
+          subject: SUBJECT,
+          rawHeaders: `Received: from AM8PR02MB7311.eurprd02.prod.outlook.com (::1) by
+ AS2PR02MB9624.eurprd02.prod.outlook.com with HTTPS; Tue, 8 Dec 2026 09:14:21
+ +0000
+Received: from DU2PR04CA0187.eurprd04.prod.outlook.com (2603:10a6:10:28d::12)
+ by AM8PR02MB7311.eurprd02.prod.outlook.com (2603:10a6:20b:3d1::9) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ 2026 09:14:20 +0000
+Received: from DU2PEPF0001E9C3.eurprd03.prod.outlook.com
+ (2603:10a6:10:28d:cafe::4a) by DU2PR04CA0187.outlook.office365.com
+ (2603:10a6:10:28d::12) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ 8 Dec 2026 09:14:20 +0000
+Authentication-Results: spf=pass (sender IP is 40.107.167.110)
+ smtp.mailfrom=alpstein-vv.ch; dkim=pass (signature was verified)
+ header.d=alpstein-vv.ch;dmarc=pass action=none
+ header.from=alpstein-vv.ch;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of alpstein-vv.ch
+ designates 40.107.167.110 as permitted sender)
+ receiver=protection.outlook.com; client-ip=40.107.167.110;
+ helo=ZRAP278CU002.outbound.protection.outlook.com; pr=C
+Received: from ZRAP278CU002.outbound.protection.outlook.com (40.107.167.110) by
+ DU2PEPF0001E9C3.mail.protection.outlook.com (10.167.8.68) with Microsoft
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ via Frontend Transport; Tue, 8 Dec 2026 09:14:20 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpstein-vv.ch;
+ s=selector1;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
+ bh=wU2uRKSJpQdHRM6iSgY0B63zPQnZ3T83uYbhjl2+GgY=;
+ b=57xWmGOJwauqiv0Qyz2z82D8ZFCgI/9/resna8xcxRG3+Tgf6+V0ZfEal0we1efrVE4U
+	 cwbppedVY6cqnf6BtNxyncLyyWhiN/s83gkrp/RiabwevtzJcBuENSFwjzKt7PNtBQzv/CvX
+	 o4TetdIIzDiAVzTl3FyAP5gkQpAzMtNUBGI0GveWjcNDD2S8oZ2ePdOhBAr/U9ydR5Y/oy5M
+	 Vvy6C+z0OaX5ubdX/KwvDGVeTege1YyGFgpQftmo4AdrIe9bJ6ZTyWI4E2VauEzbDzCqoADR
+	 D22/Z3SzGIbwpMqlUpVphbfw4EvFUGRZoy20hM3+DuTyW8dARtZ0eVdDAQ==
+Received: from ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:2c::9)
+ by ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:46::14) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ 2026 09:14:18 +0000
+Received: from ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM
+ ([fe80::3d41:7a2e:9c15:b06f]) by ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM
+ ([fe80::3d41:7a2e:9c15:b06f%4]) with mapi id 15.20.10412.012; Tue, 8 Dec 2026
+ 09:14:17 +0000
+From: Marco Brunner <m.brunner@alpstein-vv.ch>
+To: "a.fauvel@fondation-aubrelle.org" <a.fauvel@fondation-aubrelle.org>, "s.garnier@fondation-aubrelle.org" <s.garnier@fondation-aubrelle.org>
+Subject: ${SUBJECT}
+Date: Tue, 8 Dec 2026 09:14:16 +0000
+Message-ID:
+ ${MSGID}
+Accept-Language: de-CH, en-US
+Content-Language: en-US
+X-MS-Has-Attach:
+X-MS-Exchange-SenderADCheck: 1
+Content-Type: multipart/alternative;
+	boundary="_000_ZR0P278MB1294CA75C98C070E44A58131ZR0P278MB1294CHEP_"
+MIME-Version: 1.0
+Return-Path: m.brunner@alpstein-vv.ch
+X-OriginatorOrg: alpstein-vv.ch
+X-MS-Exchange-Organization-Network-Message-Id:
+ 7b2d41e0-93c6-4af8-b1d5-08dd17c6f2e1
+X-MS-Exchange-Organization-MessageDirectionality: Incoming
+X-MS-Exchange-Organization-AuthSource:
+ DU2PEPF0001E9C3.eurprd03.prod.outlook.com
+X-MS-Exchange-Organization-AuthAs: Anonymous
+X-MS-Exchange-Organization-SCL: 1
+X-Forefront-Antispam-Report:
+ CIP:40.107.167.110;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:ZRAP278CU002.outbound.protection.outlook.com;PTR:mail-switzerlandnorthazon11021110.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014);DIR:INB;
+X-MS-Exchange-CrossTenant-Id: 5e81c2a4-0f37-4b9d-a6c8-2d94e17b30f5
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: Internet`,
+          body:
+            "Dear Ms Fauvel, dear Ms Garnier,\n\nplease find the Q4 mandate review in our client portal:\n\n" +
+            `${PAGE}\n\n` +
+            "We would be grateful for your sign-off by Thursday so that the rebalancing can be executed before the year-end freeze.\n\n" +
+            "Best regards\nMarco Brunner\nSenior Portfolio Manager | Alpstein Vermögensverwaltung AG | Zug",
+        },
       ],
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { time: "2026-12-08 10:22:01", user: "a.fauvel", method: "GET", url: PAGE, status: 200, bytes: 4210, action: "warned", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { spot: "e1", time: "2026-12-08 10:22:09", user: "a.fauvel", method: "GET", url: PAGE, status: 200, bytes: 19455, action: "warned, user continued", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 10:22:09", user: "a.fauvel", method: "GET", url: "https://boxlane-share.com/static/viewer.js", status: 200, bytes: 14336, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 10:22:10", user: "a.fauvel", method: "GET", url: "https://boxlane-share.com/s/7Kq2mX9aRb/preview-blur.jpg", status: 200, bytes: 90112, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { time: "2026-12-08 10:23:40", user: "a.fauvel", method: "GET", url: SSO_BTN, status: 200, bytes: 412, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { spot: "e2", time: "2026-12-08 10:24:12", user: "a.fauvel", method: "POST", url: FORM_ACTION, status: 200, bytes: 96, requestBytes: 64, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { spot: "e3", time: "2026-12-08 10:41:55", user: "l.perrin", method: "GET", url: PAGE, status: 200, bytes: 4210, action: "warned", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { spot: "e1", time: "2026-12-08 09:46:51", user: U, host: WKS, method: "GET", url: "https://intranet.fondation-aubrelle.org/", status: 200, bytes: 51208, action: "allowed", userAgent: EDGE_UA, category: "Business" },
+      { spot: "e2", time: "2026-12-08 10:22:01", user: U, host: WKS, method: "GET", url: PAGE, status: 200, bytes: 19455, referer: "https://outlook.office.com/", action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e3", time: "2026-12-08 10:22:02", user: U, host: WKS, method: "GET", url: `${BASE}/viewer.js`, status: 200, bytes: 14336, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e4", time: "2026-12-08 10:22:02", user: U, host: WKS, method: "GET", url: `${BASE}/img/preview-blur.jpg`, status: 200, bytes: 90112, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e5", time: "2026-12-08 10:23:40", user: U, host: WKS, method: "GET", url: SSO_BTN, status: 200, bytes: 412, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e6", time: "2026-12-08 10:24:12", user: U, host: WKS, method: "POST", url: FORM_ACTION, status: 302, bytes: 0, requestBytes: 71, location: HOME, referer: PAGE, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e7", time: "2026-12-08 10:24:13", user: U, host: WKS, method: "GET", url: HOME, status: 200, bytes: 65530, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
     ],
     signInLog: {
-      source: "Okta System Log",
+      source: "Okta System Log (tenant aubrelle)",
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e4", time: "2026-12-08 08:02:37", user: "a.fauvel@fondation-aubrelle.org", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Lq7Tz4mBn0WcXzYh8sF5dL", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
-        { time: "2026-12-08 08:31:15", user: "l.perrin@fondation-aubrelle.org", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Vc2Ph8kRs5YdEauYHOEAkC", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
-        { time: "2026-12-08 09:47:02", user: "a.fauvel@fondation-aubrelle.org", app: "Microsoft Office 365", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Lq7Tz4mBn0WcXzYh8sF5dL", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
+        { spot: "e8", time: "2026-12-08 08:02:37", user: U, app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Lq7Tz4mBn0WcXzYh8sF5dL", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
+        { spot: "e9", time: "2026-12-08 08:31:15", user: "l.perrin@fondation-aubrelle.org", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Vc2Ph8kRs5YdEauYHOEAkC", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
+        { spot: "e10", time: "2026-12-08 08:44:09", user: "s.garnier@fondation-aubrelle.org", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Mx5Rb2Ty8WqLnPZaoHdKcE", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
+        { spot: "e11", time: "2026-12-08 09:47:02", user: U, app: "Microsoft Office 365", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Lq7Tz4mBn0WcXzYh8sF5dL", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
       ],
     },
+    businessRecords: [
+      {
+        spot: "e15",
+        system: "Identity provider admin console (Security > Authentication policies)",
+        title: "Policy 'All staff' (priority 1)",
+        fields: [
+          { k: "Authenticators", v: "FIDO2 (WebAuthn) security key, required for every sign-in" },
+          { k: "Password", v: "Not accepted by this policy since 2025-05-12; still held in the directory for staff Wi-Fi (802.1X) and the HR portal" },
+          { k: "Applies to", v: "Group 'All staff' (1,184 members)" },
+          { k: "Last change", v: "2025-05-12, change CHG-2025-0419" },
+        ],
+      },
+      {
+        spot: "e16",
+        system: "CRM (partner record)",
+        title: "Alpstein Vermögensverwaltung AG, Zug",
+        fields: [
+          { k: "Relationship", v: "External asset manager since 2015 (mandate for the endowment fund)" },
+          { k: "Contacts", v: "Marco Brunner (Senior Portfolio Manager), m.brunner@alpstein-vv.ch" },
+          { k: "Document exchange", v: "Monthly and quarterly reports as PDF attachments by email; sign-offs by reply" },
+          { k: "Owner", v: "a.fauvel" },
+        ],
+      },
+    ],
   },
 };
