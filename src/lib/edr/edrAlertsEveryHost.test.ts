@@ -14,6 +14,8 @@ import { toWire } from "@/lib/dashboard/feedWire";
 import type { NativeLog } from "@/lib/logs/native/types";
 import { edrAlertFor } from "./processStart";
 import { buildInvestigationFromStory } from "./fromLiveStory";
+import { hostOsOf } from "@/lib/team/hostOs";
+import { MDE_ALERT_TITLES, MDE_FALLBACK_TITLE, mdeBehaviourTitle } from "@/lib/logs/native/sources/mde-alert-titles";
 
 /**
  * Every endpoint runs the session's EDR (Tal, 2026-12-11, T3V-011 kept): a detectable attack step a host logged
@@ -232,4 +234,156 @@ describe("edrAlertsEveryHost: in the team timeline", () => {
       expect(rows.some(r => String(r.ans.original_id ?? "").includes("_sensor") && r.due < silentAt), edr).toBe(true);
     }
   }, 300_000);
+});
+
+// ── Fix round 2026-12-11 (TSA-047, 048, 049, 050, 051, 054, 058) ─────────────────────────────────────────────
+
+const COMPANIES = ["nexacorp", "rocketstack", "medcore", "globallogis", "quantumbank"];
+type FeedRow = { ev: TelemetryEvent; ans: Record<string, unknown> };
+const feedRows = (co: string, storyId: string, seed = `pin-${storyId}`, difficulty: "easy" | "medium" | "hard" = "hard", opts: Record<string, unknown> = {}): FeedRow[] =>
+  buildTeamTimeline(co, difficulty, seed, storyId, undefined, {}, null, null, opts as never)
+    .filter(e => e.channel === "feed").map(e => ({ ev: e.body as unknown as TelemetryEvent, ans: (e.answer ?? {}) as Record<string, unknown> }));
+const sensorOf = (rows: FeedRow[]) => rows.filter(r => String(r.ans.original_id ?? "").includes("_sensor"));
+const triggerOf = (rows: FeedRow[], alert: FeedRow) => {
+  const base = String(alert.ans.original_id).replace(/_sensor(__\d+)?$/, "");
+  return rows.find(x => String(x.ans.original_id ?? "").replace(/__\d+$/, "") === base);
+};
+const fits = (co: string, id: string) => teamStoryFilter(co, {} as never, null)(ATTACK_STORIES.find(s => s.id === id)!);
+
+describe("edrAlertsEveryHost: TSA-047 the alert carries the trigger's pid", () => {
+  const STORIES = ["ai-agent-prod-delete-azure", "ai-agent-skill-host-cloud-aws", "ai-agent-skill-host-cloud-azure", "core-adcs-esc1",
+    "core-wmi-remote-exec", "tech-support-scam", "web-inj-cmdi-pdfexport", "web-inj-proto-shell", "web-template-injection-wiki", "web-upload-webshell"];
+  it("every engine alert, every changed story, every company: alert pid == trigger pid, in the row and in the native record", () => {
+    let checked = 0;
+    for (const id of STORIES) for (const co of COMPANIES) {
+      if (!fits(co, id)) continue;
+      const rows = feedRows(co, id);
+      for (const a of sensorOf(rows)) {
+        const trig = triggerOf(rows, a);
+        expect(trig, `${id} ${co}`).toBeTruthy();
+        expect(a.ev.process?.pid, `${id} ${co} ${a.ans.original_id}`).toBe(trig!.ev.process?.pid);
+        expect(a.ev.process?.parent_pid, `${id} ${co} ${a.ans.original_id}`).toBe(trig!.ev.process?.parent_pid);
+        // The native record prints the same pid wherever it prints one
+        const native = nativize(a.ev, co);
+        // (a SentinelOne threat and a Sophos Central behavioural event print none either).
+        const rec = native ? JSON.stringify(native.record) : "";
+        if (/"([\w.]*[._])?pid"\s*:|ProcessId"\s*:|local_process_id/i.test(rec)) expect(rec, `${id} ${co}`).toContain(String(trig!.ev.process?.pid));
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
+  }, 600_000);
+});
+
+describe("hostOs: TSA-058 only the host's endpoint records decide its OS", () => {
+  const ev = (over: Partial<TelemetryEvent>) => ({ id: "x", ts: "2026-10-12T10:00:00.000Z", severity: "low", raw: {}, description: "", hostname: "WS-ENG-2093", ...over }) as TelemetryEvent;
+  it("a proxy row's URL path is not a Unix path", () => {
+    const rows = [
+      ev({ source: "proxy", event_type: "http_request", file: { path: "/pdf-tools-2.3.1.zip" } as never }),
+      ev({ source: "edr", event_type: "process_create", process: { pid: 1, name: "cmd.exe", path: "C:\\Windows\\System32\\cmd.exe" } }),
+    ];
+    expect(hostOsOf("WS-ENG-2093", rows)).toBe("windows");
+    expect(hostOsOf("WS-ENG-2093", [rows[0]])).toBe("windows");
+    expect(hostOsOf("web-01", [ev({ source: "linux_audit", event_type: "linux_execve", process: { pid: 1, name: "bash", path: "/usr/bin/bash" } })])).toBe("linux");
+    expect(hostOsOf("mbp-ana", [ev({ source: "edr", event_type: "process_create", process: { pid: 1, name: "zsh", path: "/bin/zsh" } })])).toBe("mac");
+    expect(hostOsOf("web-02", [ev({ source: "web_server", event_type: "http_request" })])).toBe("linux");
+  });
+
+  it("ai-agent-skill-host-cloud-azure: the new-persistence twist never puts Linux persistence on a Windows host", () => {
+    let twists = 0;
+    for (const co of COMPANIES) for (const d of ["easy", "medium", "hard"] as const) for (let s = 0; s < 4; s++) {
+      const rows = feedRows(co, "ai-agent-skill-host-cloud-azure", `tw-${s}`, d, { force: { twist: "new_persistence" } });
+      const tw = rows.filter(r => String(r.ans.original_id ?? "").startsWith("msel_twist"));
+      if (!tw.length) continue;
+      twists++;
+      const host = tw[0].ev.hostname;
+      const windowsHost = rows.some(r => r.ev.hostname === host && /\.exe$/i.test(r.ev.process?.name ?? ""));
+      if (!windowsHost) continue;
+      for (const r of tw) {
+        expect(r.ev.process?.name ?? "", `${co} ${d} ${s}`).not.toMatch(/^(bash|sh|zsh|systemctl|crontab|launchctl|systemd|cron|launchd)$/);
+        expect(r.ev.process?.parent_name ?? "", `${co} ${d} ${s}`).not.toMatch(/^(bash|sh|zsh|systemd|cron|launchd)$/);
+      }
+    }
+    expect(twists).toBeGreaterThan(5);
+  }, 600_000);
+});
+
+describe("MDE titles: TSA-048 real Defender for Endpoint titles, never built from ATT&CK names", () => {
+  it("maps behaviours to cited Defender titles and falls back to a real generic one", () => {
+    for (const e of MDE_ALERT_TITLES) expect(e.src, e.title).toMatch(/[A-Z]/);
+    expect(mdeBehaviourTitle({ technique: "T1059.001", image: "powershell.exe", cmdline: "powershell -w hidden -c iex x" })).toBe("Suspicious PowerShell command line");
+    expect(mdeBehaviourTitle({ technique: "T1490", image: "vssadmin.exe" })).toBe("File backups were deleted");
+    expect(mdeBehaviourTitle({ technique: "T1555.003", image: "cmd.exe" })).toBe("Possible theft of passwords and other sensitive web browser information");
+    expect(mdeBehaviourTitle({ technique: "T1543.003", image: "AnyDesk.exe" })).toBe("Suspicious usage of remote management software");
+    expect(mdeBehaviourTitle({ technique: "T1053.005", image: "schtasks.exe" })).toBe("Suspicious Scheduled Task Process Launched");
+    expect(mdeBehaviourTitle({ technique: "T1105", image: "dash", unix: true })).toBe("Suspicious file or content ingress");
+    expect(mdeBehaviourTitle({ technique: "T1649", image: "cfy.exe" })).toBe(MDE_FALLBACK_TITLE);
+  });
+
+  it("every engine-added alert on a Defender company carries a table title", () => {
+    const allowed = new Set([...MDE_ALERT_TITLES.map(e => e.title), MDE_FALLBACK_TITLE]);
+    let n = 0;
+    for (const id of ["core-rmm-first-stage", "core-teams-helpdesk-vishing", "core-gpo-scheduled-task", "net-c2-tunnel-connector-rdp-loopback", "core-byovd-edr-killer"]) {
+      if (!fits("nexacorp", id)) continue;
+      for (const a of sensorOf(feedRows("nexacorp", id))) {
+        const rec = nativize(a.ev, "nexacorp")!.record as Record<string, unknown>;
+        const title = String(rec.Title ?? (rec as { properties?: { Title?: string } }).properties?.Title);
+        expect(allowed.has(title), `${id}: ${title}`).toBe(true);
+        expect(title).not.toMatch(/\bstealth\b/i);
+        n++;
+      }
+    }
+    expect(n).toBeGreaterThan(0);
+  }, 600_000);
+});
+
+describe("Sophos and SentinelOne: TSA-049, 050, 051 engine alerts are truthful detect-only records", () => {
+  it("Sophos prints a stable XDR detection (WIN-DET), not a blocking runtime rule", () => {
+    const s = row({ mitre_technique: "T1555.003", mitre_tactic: "Credential Access", process: { pid: 4321, name: "cmd.exe", path: "C:\\Windows\\System32\\cmd.exe", cmdline: "cmd.exe /c copy [redacted]", parent_name: "node.exe" } });
+    const a = sensorAlertsForStory([s], "Sophos Intercept X", attack)[0];
+    const recOf = (ev: TelemetryEvent) => nativize(ev, "globallogis", { edr: "sophos" } as never)!.record as Record<string, unknown>;
+    const r1 = recOf(a);
+    expect(String(r1.detectionRule)).toMatch(/^WIN-DET-CREDS-/);
+    const name = String((r1.rawData as Record<string, unknown>).detection_name);
+    expect(name).not.toMatch(/^(Creds|Exec|Evade|Persist|C2|Impact)_\d+[a-l]/);
+    // One behaviour, one name: another row of the same act gets the same rule.
+    const r2 = recOf({ ...a, id: "other_sensor" });
+    expect(r2.detectionRule).toBe(r1.detectionRule);
+  });
+
+  it("SentinelOne prints a suspicious, not-mitigated threat under the Protect policy", () => {
+    const a = sensorAlertsForStory([row({ mitre_technique: "T1003.002", severity: "high" })], "SentinelOne", attack)[0];
+    expect(a.severity).toBe("high");
+    const rec = nativize(a, "medcore", { edr: "sentinelone" } as never)!.record as { threatInfo: Record<string, unknown>; agentDetectionInfo: Record<string, unknown> };
+    expect(rec.threatInfo.confidenceLevel).toBe("suspicious");
+    expect(rec.threatInfo.mitigationStatus).toBe("not_mitigated");
+  });
+});
+
+describe("edrAlertsEveryHost: TSA-054 signed side-load host and image dedupe", () => {
+  it("no engine alert on a validly signed image the user started (T1204.002)", () => {
+    const signed = row({ mitre_technique: "T1204.002", process: { pid: 7116, name: "Statement_Q3.exe", path: "C:\\Users\\a\\Downloads\\Statement_Q3.exe", parent_name: "explorer.exe" },
+      raw: { "process.code_signature.exists": true, "process.code_signature.trusted": true } });
+    expect(isDetectableStep(signed)).toBe(false);
+    expect(isDetectableStep({ ...signed, raw: { "process.code_signature.exists": false } })).toBe(true);
+  });
+
+  it("an authored alert naming the image only in its raw block covers every row of that image", () => {
+    const exe = "C:\\Users\\a\\Downloads\\Statement_Q3.exe";
+    const s = row({ mitre_technique: "T1036.005", process: { pid: 7116, name: "Statement_Q3.exe", path: exe, parent_name: "explorer.exe", hash: { sha256: "b".repeat(64) } } });
+    const own = row({ source: "edr", vendor: "CrowdStrike Falcon", event_type: "edr_alert", is_detection: true, mitre_technique: "T1574.001", process: undefined,
+      raw: { "process.executable": exe, "process.hash.sha256": "b".repeat(64) } });
+    expect(sensorAlertsForStory([s, own], "CrowdStrike Falcon", attack)).toEqual([]);
+  });
+
+  it("core-dll-sideload: no engine alert on the signed host binary, on any company", () => {
+    let ran = 0;
+    for (const co of COMPANIES) {
+      if (!fits(co, "core-dll-sideload")) continue;
+      ran++;
+      const alerts = sensorOf(feedRows(co, "core-dll-sideload"));
+      expect(alerts.filter(a => /statement_q3\.exe/i.test(a.ev.process?.name ?? "")), co).toEqual([]);
+    }
+    expect(ran).toBeGreaterThan(0);
+  }, 600_000);
 });
