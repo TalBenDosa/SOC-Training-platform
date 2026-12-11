@@ -121,11 +121,12 @@ export function soloCandidates(companyId: string, difficulty: SoloDifficulty): A
 /**
  * Which story a built-in company deals. `recent` is the learner's deal history, newest first, one entry per deal
  * (this training's stories, then their recorded trainings and incidents; dealHistory.ts); `seed` makes the draw
- * reproducible. A guest's history may name stories by tag (storyIdsOf).
+ * reproducible. A guest's history may name stories by tag (storyIdsOf). `own`: the stories this training already
+ * dealt, never dealt again in it while the pool holds another (VAR-A01).
  */
-export function pickBuiltInStoryId(companyId: string, difficulty: SoloDifficulty, recent: string[], seed: string): string {
+export function pickBuiltInStoryId(companyId: string, difficulty: SoloDifficulty, recent: string[], seed: string, own: string[] = []): string {
   const rnd = mulberry32(hashSeed(`${companyId}:${difficulty}:${seed}`));
-  return pickSoloStory(soloCandidates(companyId, difficulty), storyIdsOf(recent), rnd).id;
+  return pickSoloStory(soloCandidates(companyId, difficulty), storyIdsOf(recent), rnd, own).id;
 }
 
 let ID_BY_TAG: Map<string, string> | null = null;

@@ -42,9 +42,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const seed = randomUUID();
     let story;
     if (isBuiltInCompany(row.company_id)) {
-      // ENG-002: this training's deals first (newest first), then every earlier deal; the 2nd attack counts the 1st.
+      // ENG-002: this training's deals first (newest first), then every earlier deal; the 2nd attack counts the 1st,
+      // and never repeats a story of this training while the pool holds another (VAR-A01).
       const recent = [...own, ...(await recentStoryIds(admin, user.id, { excludeShiftId: row.id }))];
-      story = buildBuiltInStory(row.company_id, pickBuiltInStoryId(row.company_id, row.difficulty, recent, seed), seed);
+      story = buildBuiltInStory(row.company_id, pickBuiltInStoryId(row.company_id, row.difficulty, recent, seed, own), seed);
     } else {
       if (!h.org) return NextResponse.json({ error: "Unknown company." }, { status: 404, headers: NO_STORE });
       story = dealOrgStory(h.org, seed);

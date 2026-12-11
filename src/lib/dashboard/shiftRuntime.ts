@@ -70,7 +70,7 @@ export function guestPlan(g: GuestShift): ShiftPlan {
   const stories = g.deals.map((d, k) => {
     // ENG-002: this training's deals, newest first, then every deal of the history it started with.
     const recent = [...[...picks].reverse(), ...history];
-    const storyId = isBuiltInCompany(g.c) ? pickBuiltInStoryId(g.c, g.d, recent, secretHex(`guest-pick:${g.s}:${k}`)) : `org:${g.c}`;
+    const storyId = isBuiltInCompany(g.c) ? pickBuiltInStoryId(g.c, g.d, recent, secretHex(`guest-pick:${g.s}:${k}`), picks) : `org:${g.c}`;
     picks.push(storyId);
     // The arming offset comes from the secret too: the token says when a story was dealt, never when it starts.
     return { storyId, seed: secretHex(`guest-story:${g.s}:${k}`), dealAt: d.at, startAt: startAfterDeal(secretHex(`guest-arm:${g.s}:${k}`), d.at) };

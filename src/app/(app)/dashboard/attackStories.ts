@@ -1254,34 +1254,42 @@ export const RECENT_KIND_WEIGHT = 0.3;
 
 /**
  * The stories the next solo deal draws from, and their weights (pickSoloStory; exported for the deal gates).
- * `recent` is the learner's deal history, newest first, one entry per deal (dealHistory.ts).
+ * `recent` is the learner's deal history, newest first, one entry per deal (dealHistory.ts); `own` the stories this
+ * training already dealt.
  *
- * ENG-002 / VAR-001, a shuffle bag per learner x company x level: only the stories of the pool dealt the fewest
- * times are eligible, so no story comes back before every story of the pool was dealt, and none is ever dealt
- * twice more than another. Within a first round, a story of a template family not met yet comes first; within a
- * later round, the stories met longest ago (none dealt in the last half pool of deals), so the order is new each
- * round and the end of one round never runs into the start of the next.
+ * ENG-002 / VAR-001 / VAR-A01, a shuffle bag per learner x company x level that reads recency, not totals (stories
+ * are shared between companies and levels, so a total counted on another company says nothing about this pool):
+ *  - never a story this training already dealt, unless the pool holds nothing else;
+ *  - a story of the pool never dealt to the learner comes first (a template family not met yet before it);
+ *  - once every story was dealt, only the half of the pool met longest ago: no story within floor(P/2) deals of
+ *    its own last deal in this pool, whatever happened on other companies;
+ *  - inside that half, the stories dealt the fewest times (on one company x level this keeps the plain bag: first
+ *    repeat at deal P+1, no story dealt more than ceil(D/P) times).
  *
  * ENG-003, inside the eligible set only (never repeat a story to rotate the kind): never the kind of attack of
  * the last deal while another kind is left, and the kinds of the last three deals weigh RECENT_KIND_WEIGHT.
  */
-export function soloDrawPool(candidates: AttackStory[], recent: string[]): { pool: AttackStory[]; weight: (s: AttackStory) => number } {
+export function soloDrawPool(candidates: AttackStory[], recent: string[], own: string[] = []): { pool: AttackStory[]; weight: (s: AttackStory) => number } {
+  const fresh = candidates.filter(s => !own.includes(s.id));
+  const cands = fresh.length ? fresh : candidates;
   const ids = new Set(candidates.map(s => s.id));
   const mine = recent.filter(id => ids.has(id));
   const count = new Map<string, number>();
   const lastAt = new Map<string, number>();
   mine.forEach((id, i) => { count.set(id, (count.get(id) ?? 0) + 1); if (!lastAt.has(id)) lastAt.set(id, i); });
-  const dealt = (s: AttackStory) => count.get(s.id) ?? 0;
-  const least = Math.min(...candidates.map(dealt));
-  let pool = candidates.filter(s => dealt(s) === least);
-  if (least === 0) {
+  const unseen = cands.filter(s => !lastAt.has(s.id));
+  let pool: AttackStory[];
+  if (unseen.length) {
     const metFamilies = new Set(recent.map(familyOfId));
-    const fresh = pool.filter(s => !metFamilies.has(familyOf(s)));
-    if (fresh.length) pool = fresh;
+    const newFamily = unseen.filter(s => !metFamilies.has(familyOf(s)));
+    pool = newFamily.length ? newFamily : unseen;
   } else {
+    // P stories hold P distinct last-deal positions, so at least ceil(P/2) of them sit at floor(P/2) or older.
     const gap = Math.floor(candidates.length / 2);
-    const old = pool.filter(s => (lastAt.get(s.id) ?? Infinity) >= gap);
-    if (old.length) pool = old;
+    const old = cands.filter(s => lastAt.get(s.id)! >= gap);
+    const half = old.length ? old : cands;
+    const least = Math.min(...half.map(s => count.get(s.id) ?? 0));
+    pool = half.filter(s => (count.get(s.id) ?? 0) === least);
   }
   // A kind is the story's category and the attack it is a variant of (storyThemes: an AI help-desk voice reset
   // is also an identity takeover).
@@ -1295,11 +1303,12 @@ export function soloDrawPool(candidates: AttackStory[], recent: string[]): { poo
 
 /**
  * The single-player draw over a company's candidates, given the learner's deal history (newest first, one entry
- * per deal): soloDrawPool's eligible stories, a family as likely as a single story, then one of its variants,
- * each by weight. Pure: the server (/api/dashboard/shift) passes the learner's recorded history and a seeded rnd.
+ * per deal) and this training's own deals: soloDrawPool's eligible stories, a family as likely as a single story,
+ * then one of its variants, each by weight. Pure: the server (/api/dashboard/shift) passes the learner's recorded
+ * history and a seeded rnd.
  */
-export function pickSoloStory(candidates: AttackStory[], recent: string[], rnd: () => number): AttackStory {
-  const { pool, weight } = soloDrawPool(candidates, recent);
+export function pickSoloStory(candidates: AttackStory[], recent: string[], rnd: () => number, own: string[] = []): AttackStory {
+  const { pool, weight } = soloDrawPool(candidates, recent, own);
   const fams = new Map<string, AttackStory[]>();
   for (const s of pool) fams.set(familyOf(s), [...(fams.get(familyOf(s)) ?? []), s]);
   const members = pickWeighted([...fams.values()], m => Math.max(...m.map(weight)), rnd);

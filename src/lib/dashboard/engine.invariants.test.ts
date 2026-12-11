@@ -4,6 +4,8 @@
 //  G1  one learner, company x level: no story repeats within one pool's worth of deals; over 3x the pool none is
 //      dealt more than ceil(deals/P)+1 times; the history is carried through the real deal path (the start and
 //      /next routes, the recorded history query, the guest's sealed history).
+//  G1b a long stay on one company, then another: never one story twice in a training, no repeat within half
+//      the new pool (VAR-A01; stories are shared between companies).
 //  G2  pool size per company x level: a warning below 16, a failure below 8.
 //  G6  no two EDR alerts on one host and pid in a training when the engine raised one of them (ENG-006).
 //  G7  no benign EDR alert on a host of an attack dealt by then (ENG-005).
@@ -123,7 +125,7 @@ describe("G1: a learner is never dealt a story again before the pool is used up"
         deals.push(first);
         // POST /shift/[id]/next: this training's deals, then the earlier ones (the running training excluded).
         const own = row.stories.map(s => s.storyId).reverse();
-        const second = pickBuiltInStoryId(c, d, [...own, ...(await recentStoryIds(admin, user, { excludeShiftId: row.id }))], `${user}-${deals.length}`);
+        const second = pickBuiltInStoryId(c, d, [...own, ...(await recentStoryIds(admin, user, { excludeShiftId: row.id }))], `${user}-${deals.length}`, own);
         row.stories.push({ storyId: second });
         deals.push(second);
       }
@@ -186,6 +188,63 @@ describe("G1: a learner is never dealt a story again before the pool is used up"
     expect(decodeGuestToken(token)).not.toBeNull();
     expect(DEAL_HISTORY_CAP).toBeGreaterThanOrEqual(3 * Math.max(...POOLS.map(p => soloCandidates(p.c, p.d).length)));
   });
+});
+
+// VAR-A01: stories are shared between companies, so a long stay on one company must not make a second company's
+// few own stories cycle (the same attack twice in one training, and again in the next).
+const SWITCHES: { a: string; b: string; d: Level }[] = [
+  { a: "nexacorp", b: "globallogis", d: "easy" }, { a: "nexacorp", b: "rocketstack", d: "easy" },
+  { a: "nexacorp", b: "medcore", d: "hard" }, { a: "medcore", b: "nexacorp", d: "hard" },
+  { a: "globallogis", b: "quantumbank", d: "medium" }, { a: "nexacorp", b: "medcore", d: "medium" },
+];
+/** No story twice in one training; after the switch, no story again within floor(P_B/2) of B's deals. */
+function expectSwitch(trainings: string[][], P: number, label: string) {
+  trainings.forEach((t, i) => expect(new Set(t).size, `${label}: training ${i + 1} on B = ${t.join(", ")}`).toBe(t.length));
+  const deals = trainings.flat();
+  const last = new Map<string, number>();
+  deals.forEach((id, i) => {
+    if (last.has(id)) expect(i - last.get(id)!, `${label}: ${id} again after ${i - last.get(id)!} deals (P=${P})`).toBeGreaterThan(Math.floor(P / 2));
+    last.set(id, i);
+  });
+}
+
+describe("G1b: a long stay on one company, then another company (VAR-A01)", () => {
+  it("signed in: start + /next with the training's own deals, 1.5x the first pool of trainings, then 10 on the second", async () => {
+    for (const { a, b, d } of SWITCHES) {
+      const user = `switch-${a}-${b}-${d}`;
+      const train = async (c: string, k: number) => {
+        const first = pickBuiltInStoryId(c, d, await recentStoryIds(admin, user), `${user}-${k}-a`);
+        const row = { id: uuid(), user_id: user, company_id: c, difficulty: d, started_at: new Date(clockMs += 60_000).toISOString(), stories: [{ storyId: first }] };
+        tables.dashboard_shifts.push(row);
+        const own = row.stories.map(s => s.storyId).reverse();
+        const second = pickBuiltInStoryId(c, d, [...own, ...(await recentStoryIds(admin, user, { excludeShiftId: row.id }))], `${user}-${k}-b`, own);
+        row.stories.push({ storyId: second });
+        return [first, second];
+      };
+      const PA = soloCandidates(a, d).length;
+      for (let k = 0; k < Math.ceil(1.5 * PA); k++) await train(a, k);
+      const onB: string[][] = [];
+      for (let k = 0; k < 10; k++) onB.push(await train(b, 1000 + k));
+      expectSwitch(onB, soloCandidates(b, d).length, `${a} -> ${b} ${d}`);
+    }
+  }, 120_000);
+
+  it("guest: the same through the sealed history", () => {
+    for (const { a, b, d } of SWITCHES) {
+      let sealed: string | undefined;
+      const train = (c: string, k: number) => {
+        const h = sealed ? openIds(sealed) : [];
+        const g = { v: 1 as const, c, d, s: `gswitch-${a}-${b}-${d}-${k}`, t: Date.now(), ev: SHIFT_ENGINE, deals: [{ at: 0 }, { at: 600_000 }], ...(h.length ? { h: sealIds(h) } : {}) };
+        sealed = guestHistorySeal(g);
+        return guestPlan(g).stories.map(s => s.storyId);
+      };
+      // The guest history holds GUEST_HISTORY_CAP deals: the stay on A fills it.
+      for (let k = 0; k < Math.min(Math.ceil(1.5 * soloCandidates(a, d).length), GUEST_HISTORY_CAP / 2); k++) train(a, k);
+      const onB: string[][] = [];
+      for (let k = 0; k < 10; k++) onB.push(train(b, 1000 + k));
+      expectSwitch(onB, soloCandidates(b, d).length, `guest ${a} -> ${b} ${d}`);
+    }
+  }, 120_000);
 });
 
 describe("G1 through the routes: POST /shift and /shift/[id]/next carry the history", () => {
