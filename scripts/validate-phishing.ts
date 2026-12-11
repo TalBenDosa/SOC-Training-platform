@@ -133,7 +133,7 @@ function fields(raw: string): { name: string; value: string; line: number }[] {
 const tag = (v: string, t: string) => new RegExp(`(?:^|;)\\s*${t}=([^;]*)`).exec(v)?.[1]?.replace(/\s+/g, "");
 
 /** G2: words that judge or name the technique; tool text shows raw facts only. */
-const G2_WORDS = /\b(malicious|phishing|verdict|credential harvest(ing)?|scam|smuggl(ing|ed)|hides|drawn by|styled as|real mailbox|which is why|one letter|brand name|resembles|spoof(ing|ed)?|variant of|of record|look-?alike|typosquat|impersonat\w*|fake|fraud\w*|lure)\b/i;
+const G2_WORDS = /\b(malicious|phishing|verdict|credential harvest(ing)?|scam|smuggl(ing|ed)|hides|drawn by|styled as|real mailbox|which is why|one letter|brand name|resembles|spoof(ing|ed)?|variant of|of record|look-?alike|typosquat|impersonat\w*|fake|fraud\w*|lure|no request goes to|nothing from \S+ was rendered)\b/i;
 
 /** G4: every DKIM / ARC blob of the whole set, so a 16-character run shared between any two is caught. */
 const blobOwner = new Map<string, string>();
@@ -267,7 +267,7 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
     for (const m of proof.matchAll(/(\d[\d,]*)\s*(?:bytes|B)\b/g)) { const n = m[1].replace(/,/g, ""); if (!bytes.has(n)) pend("G10", c.id, `${ind.type} proof quotes ${m[0]}, which no proxy row shows`); }
     for (const m of proof.matchAll(/(?<![\d.])\d{1,3}(?:\.\d{1,3}){3}(?![\d.])/g)) if (!shipped.includes(m[0])) pend("G10", c.id, `${ind.type} proof quotes ${m[0]}, which the page does not show`);
     for (const m of proof.matchAll(/https?:\/\/[^\s"'),;]+/g)) { const u = m[0].replace(/[.]$/, ""); if (!reach.has(u) && !shipped.includes(u)) pend("G10", c.id, `${ind.type} proof quotes ${u}, which the URLs tool cannot reach`); }
-    for (const m of proof.matchAll(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|app|co|me|info|biz|xyz|top|online|site|live|link|page|cloud|support|services|help|tv|money|network|post|shop|store|uk|de|nl|eu|fr|se|ie|ch|at|be|pl|cz|lt|lv|ee|fi|dk|no|es|it|pt|il)\b/gi))
+    for (const m of proof.matchAll(/\b(?:[a-z0-9-]+\.)+(?:com|net|org|io|app|co|me|info|biz|xyz|top|online|site|live|link|page|cloud|support|services|help|tv|money|network|post|shop|store|uk|de|nl|eu|fr|se|ie|ch|at|be|pl|cz|lt|lv|ee|fi|dk|no|es|it|pt|il|nz|sg|si|ca|au|za|md|bg|ro|hk)\b/gi))
       if (!shipped.toLowerCase().includes(m[0].toLowerCase())) pend("G10", c.id, `${ind.type} proof quotes ${m[0]}, which the page does not show`);
   }
 
@@ -478,7 +478,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     "Bulgaria": "BG", "Germany": "DE", "Hong Kong": "HK", "Indonesia": "ID", "Ireland": "IE", "Israel": "IL", "Lithuania": "LT",
     "Luxembourg": "LU", "Moldova": "MD", "Netherlands": "NL", "Norway": "NO", "Romania": "RO", "Switzerland": "CH",
     "United Kingdom": "GB", "United States": "US", "Vietnam": "VN", "Sweden": "SE", "Denmark": "DK", "Latvia": "LV",
-    "France": "FR", "Poland": "PL", "Austria": "AT", "Belgium": "BE", "Spain": "ES", "Italy": "IT", "Czechia": "CZ", "Finland": "FI",
+    "France": "FR", "Poland": "PL", "Austria": "AT", "Belgium": "BE", "Spain": "ES", "Italy": "IT", "Czechia": "CZ", "Finland": "FI", "Estonia": "EE", "Portugal": "PT", "Canada": "CA", "Australia": "AU", "New Zealand": "NZ", "Singapore": "SG", "Slovenia": "SI", "South Africa": "ZA",
   };
   const asnOrgs = new Map<string, Map<string, string>>(); // AS number -> org text -> first case
   const orgAsns = new Map<string, Map<string, string>>(); // org name -> AS number -> first case

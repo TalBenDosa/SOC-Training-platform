@@ -39,7 +39,7 @@ export function hostToUnicode(host: string): string {
   return host.split(".").map(l => (l.toLowerCase().startsWith("xn--") ? decodeLabel(l.slice(4)) : l)).join(".");
 }
 
-const TWO_LEVEL = new Set(["co.uk", "org.uk", "ac.uk", "co.il", "org.il", "ac.il", "gov.il", "com.au", "co.jp", "com.br", "co.za", "com.mx"]);
+const TWO_LEVEL = new Set(["co.uk", "org.uk", "ac.uk", "co.il", "org.il", "ac.il", "gov.il", "com.au", "co.jp", "com.br", "co.za", "com.mx", "co.nz", "org.nz", "ac.nz", "govt.nz", "com.sg", "edu.sg", "org.au", "net.au", "com.pt"]);
 export function registrableDomain(host: string): string {
   const h = host.replace(/\.$/, "").toLowerCase();
   if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) return h;

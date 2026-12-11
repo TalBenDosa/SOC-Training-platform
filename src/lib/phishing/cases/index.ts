@@ -23,6 +23,10 @@ import { case_ as contestVoteText } from "./contest-vote-text";
 import { case_ as membershipRenewalHold } from "./membership-renewal-hold";
 import { case_ as walletSignInNotice } from "./wallet-sign-in-notice";
 import { case_ as networkMessagePage } from "./network-message-page";
+import { case_ as recruiterMessageLink } from "./recruiter-message-link";
+import { case_ as deliveryUpdateThread } from "./delivery-update-thread";
+import { case_ as staffSignInAddress } from "./staff-sign-in-address";
+import { case_ as bankDeviceText } from "./bank-device-text";
 
 export const PHISH_CASES: PhishCase[] = [
   mailboxStorageNotice,
@@ -48,6 +52,10 @@ export const PHISH_CASES: PhishCase[] = [
   membershipRenewalHold,
   walletSignInNotice,
   networkMessagePage,
+  recruiterMessageLink,
+  deliveryUpdateThread,
+  staffSignInAddress,
+  bankDeviceText,
 ];
 
 export function getPhishCase(id: string): PhishCase | undefined {

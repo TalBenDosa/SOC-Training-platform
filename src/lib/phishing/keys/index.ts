@@ -24,6 +24,10 @@ import { key as contestVoteText } from "./contest-vote-text";
 import { key as membershipRenewalHold } from "./membership-renewal-hold";
 import { key as walletSignInNotice } from "./wallet-sign-in-notice";
 import { key as networkMessagePage } from "./network-message-page";
+import { key as recruiterMessageLink } from "./recruiter-message-link";
+import { key as deliveryUpdateThread } from "./delivery-update-thread";
+import { key as staffSignInAddress } from "./staff-sign-in-address";
+import { key as bankDeviceText } from "./bank-device-text";
 
 export const PHISH_KEYS: PhishKey[] = [
   mailboxStorageNotice,
@@ -49,6 +53,10 @@ export const PHISH_KEYS: PhishKey[] = [
   membershipRenewalHold,
   walletSignInNotice,
   networkMessagePage,
+  recruiterMessageLink,
+  deliveryUpdateThread,
+  staffSignInAddress,
+  bankDeviceText,
 ];
 
 export function getPhishKey(id: string): PhishKey | undefined {
