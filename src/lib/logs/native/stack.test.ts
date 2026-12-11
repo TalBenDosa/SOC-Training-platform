@@ -71,6 +71,7 @@ describe("vendor consistency rules (found in the vendor-choice playthrough)", ()
     expect(rewriteProductText("Defender AV scan started on LT-DEV-0931", "edr", "crowdstrike")).toBe("Microsoft Defender Antivirus scan started on LT-DEV-0931");
     expect(rewriteProductText("Windows Defender real-time protection disabled via registry", "edr", "sentinelone")).toBe("Windows Defender real-time protection disabled via registry");
     expect(rewriteProductText("Microsoft Defender for Endpoint isolated the host", "edr", "sophos")).toBe("Sophos Intercept X isolated the host");
+    expect(rewriteProductText("Windows Defender flagged HackTool:Win32/Mimikatz.A on DC01", "edr", "mde")).toBe("Windows Defender flagged HackTool:Win32/Mimikatz.A on DC01");
   });
   it("speaks Okta's language under Okta and Entra's under Entra", () => {
     expect(rewriteProductText("signed in to SharePoint Online - Conditional Access passed, managed device", "idp", "okta"))

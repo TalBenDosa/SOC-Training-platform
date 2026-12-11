@@ -208,6 +208,11 @@ export interface TelemetryEvent {
   /** Mark this event as a training False Positive — looks alarming, but is actually benign. */
   fp_explanation?: string;
   /**
+   * An attack step that blends in: why this real attack row looks ordinary at first glance (author and
+   * debrief note). Unlike fp_explanation it does NOT make the row a decoy, so it stays ground truth.
+   */
+  blend_note?: string;
+  /**
    * IT verification result for admin-action events.
    * "confirmed"  → IT says the change was authorised (expected activity — mark benign).
    * "unverified" → IT could not find a ticket — treat as suspicious, investigate.

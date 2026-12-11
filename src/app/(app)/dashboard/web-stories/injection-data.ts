@@ -13,6 +13,7 @@ import { entraSignIn } from "@/lib/sim/emitters/entra";
 import { m365Operation } from "@/lib/sim/emitters/m365";
 import { wafRequest, webAccess, type WebSite } from "@/lib/sim/emitters/web";
 import { winRecord } from "../core-stories/ad";
+import { inbound, PUBLISHED_IP } from "../ai-stories/wave4-shared";
 import { bytesText, changeFields, clock, ticket, type WebStoryDef } from "./entry";
 
 const IA = "Initial Access", CRED = "Credential Access", COLLECT = "Collection", PERSIST = "Persistence", DISC = "Discovery";
@@ -232,6 +233,12 @@ function ldapPeople(): TelemetryEvent[] {
       severity: "medium", mitre: "T1190", tactic: IA, description: "WAF rule matched directory filter characters in the name parameter (title search)" }),
     webAccess(w, { id: "web_ld_008", ts: T(54.01), srcIp: atk, path: "/search", query: "name=*%29%28title%3D...", bytes: 288412, ua, severity: "medium", mitre: "T1087.002", tactic: DISC,
       description: `Staff directory answered a name search (${bytesText(288412)} bytes out)` }),
+    // The perimeter firewall's view of the same client: one keep-alive HTTPS session to the site's published address,
+    // translated to the web server, logged when it closed (the traffic log is written at session end).
+    // The row's destination is the address the client connected to (the firewall's dst); the server is the NAT target.
+    { ...inbound({ id: "web_ld_010", ts: T(54.2), fromIp: atk, server: w.host, serverIp: w.ip, port: 443, publishedAs: PUBLISHED_IP, bytesIn: 2412, bytesOut: 1712644,
+      elapsedSec: 132, severity: "low", mitre: "T1087.002", tactic: DISC,
+      description: `Firewall session end: ${atk} reached the staff directory on the published address, port 443, translated to ${w.ip}; about ${bytesText(1712644)} bytes out in 132 seconds.` }), dst_ip: PUBLISHED_IP },
     ticket({ id: "web_ld_009", ts: T(1460), table: "incident", number: "INC0093420", state: "New", severity: "informational", callerId: "h.quist@nexacorp.com",
       shortDescription: "Caller asked the service desk for the IT on-call engineers by name and job title, then hung up", description: "ServiceNow incident INC0093420 (New): suspicious call to the service desk",
       extra: { "servicenow.assigned_to": "l.ferreira@nexacorp.com", "servicenow.assignment_group": "Service Desk" } }),

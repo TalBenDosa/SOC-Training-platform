@@ -28,8 +28,17 @@ export function accountSid(ctx: NativeCtx, user: string, _email?: string): strin
   // Well-known domain RIDs: the built-in Administrator (500), Guest (501) and krbtgt (502).
   const wellKnownRid = ({ administrator: 500, guest: 501, krbtgt: 502 } as Record<string, number>)[sam];
   if (wellKnownRid) return `S-1-5-21-${domainSidOf(ctx)}-${wellKnownRid}`;
-  return `S-1-5-21-${domainSidOf(ctx)}-${ctx.int(`${ctx.companyId}:winsec:rid:${sam}`, 1104, 9800)}`;
+  return `S-1-5-21-${domainSidOf(ctx)}-${ctx.int(RID_RESEED[`${ctx.companyId}:${sam}`] ?? `${ctx.companyId}:winsec:rid:${sam}`, 1104, 9800)}`;
 }
+/**
+ * A domain controller hands out each RID once, so two accounts of one domain never share a SID. The RID here
+ * is a hash of the account name into 1104..9800, which can collide; an account that lands on a RID another
+ * account of the same company already holds takes another seed. Known collisions (realism gate R3):
+ * nexacorp r.avraham and svc-monitor both hashed to RID 4167.
+ */
+const RID_RESEED: Record<string, string> = {
+  "nexacorp:svc-monitor": "nexacorp:winsec:rid:svc-monitor#2",
+};
 
 /**
  * The company's AD domain identifier (the three sub-authorities after S-1-5-21-): ONE per company in

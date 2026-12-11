@@ -1,0 +1,200 @@
+[
+  {
+    "id": "INT-001",
+    "story": "esxi-ransomware",
+    "area": "order",
+    "severity": "medium",
+    "row": "evt_03a_sso_spray_01..10",
+    "problem": "Spray sample rows after their summary row",
+    "fix": "Rows moved before the summary",
+    "source": "kit ORDER-01",
+    "status": "fixed bd4ed33a"
+  },
+  {
+    "id": "INT-002",
+    "story": "impossible-travel-basic, linux-privesc-suid, dns-tunneling",
+    "area": "native",
+    "severity": "medium",
+    "row": "evt_itb_07, lpe_10, evt_dns_03",
+    "problem": "Sentinel alert row lacked SecurityAlert identity",
+    "fix": "Added ProductName, ProviderName, Tactics",
+    "source": "https://learn.microsoft.com/azure/azure-monitor/reference/tables/securityalert",
+    "status": "fixed 6c9f6edb"
+  },
+  {
+    "id": "INT-003",
+    "story": "10 stories (asrep, kerberoasting, lateral-movement-pth, oauth-consent, dns-tunneling, webshell-rce, deepfake, 3 AI)",
+    "area": "world",
+    "severity": "high",
+    "row": "31 rows",
+    "problem": "Microsoft Defender for Identity/Office 365/Cloud Apps/Cloud renamed to company EDR",
+    "fix": "Marker protection in instantiate",
+    "source": "https://learn.microsoft.com/defender-for-identity/what-is",
+    "status": "fixed 50eb0751"
+  },
+  {
+    "id": "INT-004",
+    "story": "dcsync",
+    "area": "world",
+    "severity": "low",
+    "row": "evt_dc_02",
+    "problem": "'Windows Defender' became 'Windows Microsoft Defender for Endpoint' under MDE",
+    "fix": "BUILTIN_AV kept under every EDR",
+    "source": "Windows built-in AV naming",
+    "status": "fixed 76f9add9"
+  },
+  {
+    "id": "INT-005",
+    "story": "gcp-sa-key-theft",
+    "area": "world",
+    "severity": "high",
+    "row": "service account rows",
+    "problem": "GCP service account re-homed onto a person",
+    "fix": "NON_HUMAN_RE knows *.gserviceaccount.com and *-sa",
+    "source": "https://cloud.google.com/iam/docs/service-account-overview",
+    "status": "fixed 92655826"
+  },
+  {
+    "id": "INT-010",
+    "story": "edge-vpn-cve-exploit, impossible-travel-basic, ai-deepfake-exec-call-payment-fraud",
+    "area": "stack",
+    "severity": "high",
+    "row": "evt_02, evt_03, evt_itb_08, evt_itb_09, aidf6",
+    "problem": "Row relabelled to a product that cannot write the authored record",
+    "fix": "Decision: lock stories or deal with storyFitsOrg",
+    "source": "soloShift.ts:112",
+    "status": "open"
+  },
+  {
+    "id": "INT-011",
+    "story": "mfa-fatigue @ rocketstack",
+    "area": "stack",
+    "severity": "high",
+    "row": "mfa_06_*, mfa_07_*, mfa_10",
+    "problem": "M365 mail/SharePoint rows shown as Google Workspace",
+    "fix": "Decision: exclude rocketstack or GWS variant",
+    "source": "company stack",
+    "status": "open"
+  },
+  {
+    "id": "INT-020",
+    "story": "aitm-token-theft, ntlm-relay, asrep, k8s, mfa-fatigue, oauth-consent, supply-chain",
+    "area": "grading",
+    "severity": "high",
+    "row": "aitm_06, ntlm_03, asrep_05, k8s_01, k8s_01b, k8s_05, mfa_01_*_01, mfa_03_*_01, oauth_02_mail_access_1, evt_sc_01/02",
+    "problem": "Attack steps with fp_explanation grade as non-attack and decoys",
+    "fix": "Move text to analyst-note field",
+    "source": "groundTruth.isAttackEvent, reportEvidence.ts",
+    "status": "open"
+  },
+  {
+    "id": "INT-030",
+    "story": "medcore-chain-a",
+    "area": "story",
+    "severity": "medium",
+    "row": "core slice",
+    "problem": "No credential theft / lateral logon before ransomware; mitigated with 847 files encrypted",
+    "fix": "Add prerequisite rows",
+    "source": "kill-chain causality",
+    "status": "open"
+  },
+  {
+    "id": "INT-031",
+    "story": "globallogis-chain-b",
+    "area": "story",
+    "severity": "medium",
+    "row": "core slice",
+    "problem": "Quarantined mimikatz, hash used 15 min later",
+    "fix": "Show source of hash",
+    "source": "causality",
+    "status": "open"
+  },
+  {
+    "id": "INT-032",
+    "story": "quantumbank-chain-a",
+    "area": "story",
+    "severity": "low",
+    "row": "core slice",
+    "problem": "MFA fatigue mixed with unrelated Outlook dropper",
+    "fix": "Split or link",
+    "source": "causality",
+    "status": "open"
+  },
+  {
+    "id": "INT-033",
+    "story": "quantumbank-chain-b",
+    "area": "story",
+    "severity": "medium",
+    "row": "wevtutil row",
+    "problem": "No logon for a.keller on ADMIN01",
+    "fix": "Add 4624",
+    "source": "causality",
+    "status": "open"
+  },
+  {
+    "id": "INT-034",
+    "story": "qb-cyberark-mule-payout",
+    "area": "native",
+    "severity": "low",
+    "row": "event.outcome",
+    "problem": "'anomalous' is not an ECS value",
+    "fix": "Use unknown",
+    "source": "https://www.elastic.co/guide/en/ecs/current/ecs-allowed-values-event-outcome.html",
+    "status": "open"
+  },
+  {
+    "id": "INT-041",
+    "story": "linux-privesc-suid",
+    "area": "native",
+    "severity": "low",
+    "row": "lsp_14b",
+    "problem": "cron syslog labelled auditd",
+    "fix": "Relabel",
+    "source": "source mismatch",
+    "status": "open"
+  },
+  {
+    "id": "INT-042",
+    "story": "dcsync",
+    "area": "edr",
+    "severity": "low",
+    "row": "evt_dc_02a, evt_dc_04a",
+    "problem": "Rendered pid looked identical across two runs (authored 4872/5230)",
+    "fix": "Verify EDR pid remap",
+    "source": "render dump",
+    "status": "open"
+  },
+  {
+    "id": "INT-043",
+    "story": "helpdesk-mfa-reset",
+    "area": "world",
+    "severity": "low",
+    "row": "WS-SALES-1876",
+    "problem": "Same host with two IPs",
+    "fix": "Align",
+    "source": "world consistency",
+    "status": "open"
+  },
+  {
+    "id": "INT-044",
+    "story": "mfa-fatigue",
+    "area": "world",
+    "severity": "low",
+    "row": "mfa_00b",
+    "problem": "Entra baseline rewritten to 'Okta sign-on policy Administrator role'",
+    "fix": "Lock baseline wording",
+    "source": "IDP_TO_OKTA",
+    "status": "open"
+  },
+  {
+    "id": "INT-045",
+    "story": "ransomware @ globallogis",
+    "area": "story",
+    "severity": "low",
+    "row": "evt_04b",
+    "problem": "user t.braun on da-backup's TGT",
+    "fix": "Fix user field",
+    "source": "Kerberos 4768 semantics",
+    "status": "open"
+  }
+]

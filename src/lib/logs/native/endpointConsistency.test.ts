@@ -142,8 +142,19 @@ describe("endpoint records of one story agree (every story × company × product
         const byImage = new Map<string, Row[]>();
         for (const r of rows) byImage.set(`${r.host}|${r.name}`, [...(byImage.get(`${r.host}|${r.name}`) ?? []), r]);
         for (const [img, list] of byImage) {
+          // A binary replaced on disk and started again (a service binary swap) is two processes: when the image has
+          // more than one own-row pid on the host, the rule is one hash per process (rows that carry its pid); a file
+          // write to the path belongs to no single run.
+          const runPids = new Set(list.filter(r => r.role === "own" && r.pid).map(r => r.pid));
+          if (runPids.size > 1) {
+            for (const pid of runPids) {
+              const run = list.filter(r => r.pid === pid && r.sha256);
+              const hs = new Set(run.map(r => r.sha256));
+              if (hs.size > 1) problems.push(`${company} ${story} ${img} pid ${pid}: ${hs.size} hashes (${run.map(r => `${r.ev}/${r.role}=${r.sha256!.slice(0, 8)}`).join(" ")})`);
+            }
+          }
           const hashes = new Set(list.map(r => r.sha256).filter(Boolean));
-          if (hashes.size > 1) problems.push(`${company} ${story} ${img}: ${hashes.size} hashes (${list.filter(r => r.sha256).map(r => `${r.ev}/${r.role}=${r.sha256!.slice(0, 8)}`).join(" ")})`);
+          if (runPids.size <= 1 && hashes.size > 1) problems.push(`${company} ${story} ${img}: ${hashes.size} hashes (${list.filter(r => r.sha256).map(r => `${r.ev}/${r.role}=${r.sha256!.slice(0, 8)}`).join(" ")})`);
           const own = list.filter(r => r.role === "own");
           if (!own.length) continue;
           const ownPids = new Set(own.map(r => r.pid).filter(Boolean)), ownUids = new Set(own.map(r => r.uid).filter(Boolean));
@@ -167,7 +178,7 @@ describe("endpoint records of one story agree (every story × company × product
     const pool = (COMPANY_EVENTS[company]?.length ? COMPANY_EVENTS[company] : BENIGN_EVENTS) as TelemetryEvent[];
     const problems: string[] = [];
     for (const s of ATTACK_STORIES) {
-      const hashes = new Map<string, Set<string>>(), sids = new Map<string, Set<string>>();
+      const hashes = new Map<string, Set<string>>(), sids = new Map<string, Set<string>>(), written = new Map<string, Set<string>>();
       const note = (m: Map<string, Set<string>>, k: string, val: unknown) => { if (val) m.set(k, (m.get(k) ?? new Set()).add(lc(val))); };
       for (const e of instantiateStory(s, pool, PRODUCT_LABEL[stack.edr!], company).events ?? []) {
         const log = nativize(authoredOf(applyStack(e, company, stack)), company, stack);
@@ -176,6 +187,7 @@ describe("endpoint records of one story agree (every story × company × product
         if (log.sourceId === "mde") {
           const h = lc(r.DeviceName);
           if (log.kind === "DeviceProcessEvents") note(hashes, `${h}|${lc(r.FileName)}`, r.SHA256);
+          if (log.kind === "DeviceFileEvents") note(written, `${h}|${lc(r.FileName)}`, r.SHA256);
           if (r.InitiatingProcessFileName) note(hashes, `${h}|${lc(r.InitiatingProcessFileName)}`, r.InitiatingProcessSHA256);
           if (r.AccountName && r.AccountSid) note(sids, lc(r.AccountName), r.AccountSid);
         } else if (log.sourceId === "sysmon") {
@@ -185,7 +197,10 @@ describe("endpoint records of one story agree (every story × company × product
           if (m) note(sids, base(r.User), m[1]);
         }
       }
-      for (const [k, set] of hashes) if (set.size > 1) problems.push(`${s.id} ${k}: hashes ${[...set].map(x => x.slice(0, 8)).join(" vs ")}`);
+      // A binary the story overwrites on disk (two different hashes written to it, a service binary swap) runs as
+      // each written version in turn: two hashes, each one a write the story shows.
+      const overwritten = (k: string, set: Set<string>) => (written.get(k)?.size ?? 0) > 1 && [...set].every(h => written.get(k)!.has(h));
+      for (const [k, set] of hashes) if (set.size > 1 && !overwritten(k, set)) problems.push(`${s.id} ${k}: hashes ${[...set].map(x => x.slice(0, 8)).join(" vs ")}`);
       for (const [k, set] of sids) if (set.size > 1) problems.push(`${s.id} ${k}: SIDs ${[...set].join(" vs ")}`);
     }
     expect(problems).toEqual([]);

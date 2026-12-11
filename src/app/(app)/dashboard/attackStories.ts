@@ -339,7 +339,7 @@ const GENERIC_STORIES: AttackStory[] = [
   story("scheduled-task-persistence", _scheduledTaskPersistence, "foundation"),
 
   // core - contained identity/AD attacks that need correlating a few events
-  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "rocketstack", "quantumbank"]),
+  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "quantumbank"]),
   story("rogue-admin",       _rogueAdmin,            "core", ["nexacorp", "medcore", "globallogis"]),
 
   // advanced - full kill chains on infrastructure the on-prem/cloud estates run
@@ -430,7 +430,7 @@ const CHAIN_TITLES: Record<string, string[]> = {
     "Okta Credential Stuffing → AWS Console Compromise",
   ],
   quantumbank: [
-    "MFA Fatigue → Cobalt Strike → Core Banking Session Takeover",
+    "Outlook Dropper → Cobalt Strike → MFA Fatigue → Core Banking Token",
     "CyberArk Vault Abuse - Unauthorized Privilege Escalation",
     "Rogue Trading - Market Manipulation via Authorized Account",
     "SWIFT Password Spray → Core Banking Session Hijack",
@@ -566,7 +566,7 @@ const QB_SWIFT_WIRE_FRAUD: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.10",
     description: "svc-swift-app was checked back in to the vault, but the mandatory PSM session recording for the checkout is missing",
     mitre_technique: "T1070", mitre_tactic: "Stealth",
-    raw: { "pam.vault.name": "SWIFT-Operations", "pam.account.name": "svc-swift-app@corebanking-app01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "SWIFT-Operations", "pam.account.name": "svc-swift-app@corebanking-app01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbwf9", ts: "2026-06-15T08:33:00.000Z", source: "edr", event_type: "process_create",
@@ -668,7 +668,7 @@ const QB_FRAUD_MONITORING_TAMPERING: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.10",
     description: "svc-fraud-monitor was checked back in, but the PSM session recording for the entire window is flagged incomplete",
     mitre_technique: "T1685", mitre_tactic: "Defense Impairment",
-    raw: { "pam.vault.name": "FraudOps", "pam.account.name": "svc-fraud-monitor@siem01", "pam.checkout.status": "returned", "session.state": "recording_incomplete", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "FraudOps", "pam.account.name": "svc-fraud-monitor@siem01", "pam.checkout.status": "returned", "session.state": "recording_incomplete", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
 ];
 
@@ -693,7 +693,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", user_email: "e.steiner@quantumbank.ch", src_ip: "10.100.1.44",
     description: "The PSM session opened for svc-corebanking-admin shows session recording disabled before connecting to the core-banking admin console",
     mitre_technique: "T1685", mitre_tactic: "Defense Impairment",
-    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.session.type": "PSM-RDP", "session.state": "recording_disabled", "cyberark.session.recorded": "false", "event.action": "session-start", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.session.type": "PSM-RDP", "session.state": "recording_disabled", "cyberark.session.recorded": "false", "event.action": "session-start", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbmp4", ts: "2026-06-25T13:18:00.000Z", source: "cloudtrail", event_type: "cloud_api_call",
@@ -721,7 +721,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.44",
     description: "svc-corebanking-admin was checked back in; the vault confirms the PSM recording for the session is missing",
     mitre_technique: "T1070", mitre_tactic: "Stealth",
-    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbmp8", ts: "2026-06-25T14:26:00.000Z", source: "edr", event_type: "process_create",
@@ -1340,12 +1340,19 @@ function otherTenantPairs(companyId: string, others: string[] = Object.keys(COMP
     // Tenant identifiers the native records derive per company (Entra tenant / Azure subscription,
     // the Zscaler egress): a story authored with one tenant's ids reads as this tenant's.
     const ot = makeCtx(other), mt = makeCtx(companyId);
+    // The other tenant's derived Zscaler egress can be the very address of its office (NexaCorp's is 192.0.2.150):
+    // that address is the office egress, and on this company it becomes this company's office egress, the one
+    // instantiateStory gives the row's own src_ip. Mapping it to the derived egress instead split one address in
+    // two (an Entra ActorIpAddress 192.0.2.46 under a row from 192.0.2.220).
+    const otEgress = testNetIp(ot, `${other}:egress`);
+    const meOffice = COMPANY_ASSETS[companyId].office?.ip;
+    const mtEgress = otEgress === COMPANY_ASSETS[other].office?.ip && meOffice ? meOffice : testNetIp(mt, `${companyId}:egress`);
     pairs.push(
       [ot.tenant.azureTenantId, mt.tenant.azureTenantId],
       [ot.tenant.azureSubscriptionId, mt.tenant.azureSubscriptionId],
       [ot.tenant.azureSubscriptionId.toUpperCase(), mt.tenant.azureSubscriptionId.toUpperCase()],
       [ot.tenant.awsAccountId, mt.tenant.awsAccountId],
-      [testNetIp(ot, `${other}:egress`), testNetIp(mt, `${companyId}:egress`)],
+      [otEgress, mtEgress],
     );
   }
   return pairs;
@@ -1422,7 +1429,7 @@ const KEEP_NEUTRAL_EXACT = new Set(["action_result", "quarantine.status", "polic
 // EDR product names that appear in prose/raw values - mapped to the company's own EDR
 // so a description like "CrowdStrike Falcon killed…" can't out the attack elsewhere.
 const EDR_PRODUCT_NAMES = [
-  "Microsoft Defender for Endpoint", "Microsoft Defender ATP", "Microsoft Defender",
+  "Microsoft Defender for Endpoint", "Microsoft Defender ATP", "Microsoft Defender", "Defender for Endpoint",
   "CrowdStrike Falcon Elite", "CrowdStrike Falcon", "SentinelOne Singularity",
   "Sophos Intercept X", "Cortex XDR", "Carbon Black",
   "CrowdStrike", "SentinelOne", "Sophos", "Falcon", "Defender",
@@ -1595,6 +1602,11 @@ function serverOs(h: string, events: TelemetryEvent[]): "linux" | "windows" | un
 
 /** A host name that says it is a person's machine (laptop, desktop, workstation), whatever OS it runs. */
 const WORKSTATION_NAME = /^(lap|ws|wks|lt|nb|desktop|laptop|macbook|mbp)([-_]|\d)/i;
+/** A Windows network or remote-interactive logon (4624 / 4625 type 3 or 10): the account reached the machine from elsewhere. */
+export function isRemoteLogon(e: TelemetryEvent): boolean {
+  const t = String(e.authentication?.logon_type ?? e.raw?.["winlog.event_data.LogonType"] ?? "");
+  return (e.event_type === "auth_success" || e.event_type === "auth_failure") && (t === "3" || t === "10");
+}
 /** The OS a story shows a host running, from any row on it (hostOs.ts); undefined when no row says. */
 export function storyHostOs(h: string, events: TelemetryEvent[]): HostOs | undefined {
   return hostOsFromRows(h, events);
@@ -1864,7 +1876,10 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     return allowReuse ? cands[start] : undefined;
   };
   const storyHostUsers = new Map<string, Set<string>>();
-  for (const e of s.events) if (e.hostname && e.user_email) {
+  // A network or remote desktop logon (4624 type 3 / 10) names who connected to the machine, not who sits at it: an
+  // IT technician's RDP session to a user's desktop made that desktop "the technician's", and re-homing then put the
+  // technician's session on the technician's own desk (lat-local-admin-reuse lla04).
+  for (const e of s.events) if (e.hostname && e.user_email && !isRemoteLogon(e)) {
     const set = storyHostUsers.get(e.hostname) ?? new Set<string>();
     set.add(e.user_email); storyHostUsers.set(e.hostname, set);
   }
@@ -1973,6 +1988,11 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       const m = poolCounts.get(e.hostname) ?? new Map<string, number>();
       m.set(e.src_ip, (m.get(e.src_ip) ?? 0) + 1); poolCounts.set(e.hostname, m);
     }
+    // Every address moves in one step: A→B then B→C must not chain (a story whose footprint desk lands on the company
+    // host that owns another story address renamed the 4624 IpAddress twice while the row's src_ip moved once).
+    // Each pair goes through a private-use marker, shorter than any address, so all addresses are parked first.
+    let ipSlot = 0;
+    const ipPair = (from: string, to: string) => { const mark = `\u0003${ipSlot++}\u0003`; pairs.push([from, mark], [mark, to]); };
     const taken = new Map<string, string>();   // ip → host that owns it
     const hostIp = new Map<string, string>();
     for (const [h, m] of poolCounts) { const ip = [...m].sort((x, y) => y[1] - x[1])[0][0]; hostIp.set(h, ip); if (!taken.has(ip)) taken.set(ip, h); }
@@ -1999,18 +2019,22 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       const target = hostMap.get(e.hostname) ?? e.hostname;
       const t = canonicalIp(target);
       ipMap.set(e.src_ip, t);
-      if (t !== e.src_ip) pairs.push([e.src_ip, t]);
+      if (t !== e.src_ip) ipPair(e.src_ip, t);
     }
     // Any other internal address (a server it reached, a peer): the company's /24, last
     // octet kept - never landing on an address another host already owns.
     const remapIp = (ip?: string) => {
       if (!ip || !isPrivate(ip) || ipMap.has(ip)) return;
       const octet = Math.min(254, Math.max(1, Number(ip.split(".")[3]) || 10));
-      let t = `${assets.subnet}.${octet}`;
-      if (taken.has(t)) t = free(octet);
+      // The authored remote-access pool (10.10.200.0/24, NexaCorp's GlobalProtect range in the feed) stays a VPN
+      // pool on every company (<first two octets of its subnet>.200.x), never folded into the office /24: a story
+      // that says "an address in the VPN pool" rendered 10.10.20.57, a desk address.
+      const vpnPool = /^10\.10\.200\./.test(ip);
+      let t = vpnPool ? `${assets.subnet.split(".").slice(0, 2).join(".")}.200.${octet}` : `${assets.subnet}.${octet}`;
+      if (!vpnPool && taken.has(t)) t = free(octet);
       taken.set(t, `ip:${ip}`);
       ipMap.set(ip, t);
-      if (t !== ip) pairs.push([ip, t]);
+      if (t !== ip) ipPair(ip, t);
     };
     for (const e of s.events) { remapIp(e.src_ip); remapIp(e.dst_ip); }
   }
@@ -2038,17 +2062,21 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   const companyNetbios = companyId ? companyNetbiosOf(companyId) : (companyDomain?.split(".")[0] ?? "").toUpperCase();
   if (companyNetbios) {
     const storyNetbios = new Set<string>();
+    // A local account's realm is its computer (WS-FIN-2847\Administrator, TargetDomainName WS-FIN-2847): a host,
+    // re-homed with the hosts, never the company's domain.
+    const storyHosts = new Set(s.events.flatMap(e => e.hostname ? [e.hostname.split(".")[0].toUpperCase()] : []));
+    const isRealm = (t: string) => !SYSTEM_REALMS.has(t.toUpperCase()) && !storyHosts.has(t.toUpperCase());
     const harvest = (v: unknown, wholeIsDomain: boolean) => {
       if (typeof v !== "string" || !v.trim()) return;
       // DOMAIN\<lowercase user> anywhere in the value → take the DOMAIN.
       for (const m of v.matchAll(/([A-Za-z][A-Za-z0-9-]{1,})\\{1,2}(?=[a-z])/g)) {
-        if (!SYSTEM_REALMS.has(m[1].toUpperCase())) storyNetbios.add(m[1]);
+        if (isRealm(m[1])) storyNetbios.add(m[1]);
       }
       // A *DomainName field's whole value is the realm (e.g. "NEXACORP"); accept it
       // when it looks like a NetBIOS name (no dot → not a DNS/email domain).
       if (wholeIsDomain) {
         const t = v.trim();
-        if (/^[A-Za-z][A-Za-z0-9-]{1,}$/.test(t) && !SYSTEM_REALMS.has(t.toUpperCase())) storyNetbios.add(t);
+        if (/^[A-Za-z][A-Za-z0-9-]{1,}$/.test(t) && isRealm(t)) storyNetbios.add(t);
       }
     };
     for (const e of s.events) {
@@ -2073,6 +2101,15 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     // ...but a registry key or install folder keeps its name: it is Windows, not the product. The
     // marker is restored last (shortest pair) so no product pair can reach the path in between.
     if (!/defender/i.test(companyEdr)) pairs.push(["\\Windows Defender", "\\Windows\u0001"], ["\u0001", " Defender"]);
+    // Microsoft's other Defender products are not the endpoint agent: an identity, mail, cloud or SaaS alert keeps
+    // its product's name ("Defender for Identity raised ..." never reads "SentinelOne Singularity for Identity").
+    // Each is parked behind a two-character private-use marker before the bare "Defender" pair runs, and restored last.
+    if (!/defender/i.test(companyEdr)) {
+      // With and without "Microsoft " (a bare "Defender for Cloud" is as long as "Microsoft Defender" and would tie).
+      ["Defender for Identity", "Defender for Office 365", "Defender for Cloud Apps", "Defender for Cloud", "Defender for IoT", "Defender XDR"]
+        .flatMap(name => [`Microsoft ${name}`, name])
+        .forEach((name, i) => { const mark = String.fromCharCode(0xE000 + i).repeat(2); pairs.push([name, mark], [mark, name]); });
+    }
   }
 
   const clean = pairs.filter(([f, t]) => f && t && f !== t).sort((a, b) => b[0].length - a[0].length);
@@ -2098,6 +2135,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       // The decoy's explanation and IT's answer name the same people and tenant (the report
       // shows them; an approved-ticket record in the feed quotes the explanation).
       fp_explanation: e.fp_explanation ? subStr(e.fp_explanation) : e.fp_explanation,
+      blend_note: e.blend_note ? subStr(e.blend_note) : e.blend_note,
       it_verify_message: e.it_verify_message ? subStr(e.it_verify_message) : e.it_verify_message,
       it_context: e.it_context ? { ...e.it_context, message: subStr(e.it_context.message) } : e.it_context,
       process: rep(e.process),

@@ -4,7 +4,7 @@
 // internal address only through a publish rule (NAT). Other companies' host names in a company's rows are the
 // technical-integrity gate's rule 3b.
 import { describe, expect, it } from "vitest";
-import { ATTACK_STORIES, canonicalTitles, instantiateStory, storiesForCompany } from "@/app/(app)/dashboard/attackStories";
+import { ATTACK_STORIES, canonicalTitles, instantiateStory, isRemoteLogon, storiesForCompany } from "@/app/(app)/dashboard/attackStories";
 import { companyFeedPool, feedCompanyProfile } from "@/app/(app)/dashboard/feedPool";
 import { BENIGN_EVENTS } from "@/app/(app)/dashboard/benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
@@ -67,13 +67,15 @@ describe("one person, one job, one desk", () => {
       for (const s of storiesForCompany(c)) {
         if (s.seat) continue;   // a seat story brings its own person and machine
         // The authored victim worked at exactly one workstation: the drawn person must too, at their own.
-        const authoredDesks = new Set(s.events.filter(e => e.user_email && e.hostname && WORKSTATION.test(e.hostname)).map(e => `${e.user_email}|${e.hostname}`));
+        // A network or remote desktop logon names who connected to a machine, not who sits at it (an IT technician's RDP
+        // session to a user's desktop): only the rows a person makes at the machine place them at a desk.
+        const authoredDesks = new Set(s.events.filter(e => e.user_email && e.hostname && WORKSTATION.test(e.hostname) && !isRemoteLogon(e)).map(e => `${e.user_email}|${e.hostname}`));
         const byUser = new Map<string, Set<string>>();
         for (const k of authoredDesks) { const [u, h] = k.split("|"); byUser.set(u, new Set([...(byUser.get(u) ?? []), h])); }
         if (![...byUser.values()].every(v => v.size === 1)) continue;
         const out = instantiateStory(s, pool(c), feedCompanyProfile(c).architecture?.edr, c, fixedRnd());
         const seen = new Map<string, Set<string>>();
-        for (const e of out.events) if (e.user_email && e.hostname && WORKSTATION.test(e.hostname)) seen.set(e.user_email, new Set([...(seen.get(e.user_email) ?? []), e.hostname]));
+        for (const e of out.events) if (e.user_email && e.hostname && WORKSTATION.test(e.hostname) && !isRemoteLogon(e)) seen.set(e.user_email, new Set([...(seen.get(e.user_email) ?? []), e.hostname]));
         for (const [u, hs] of seen) {
           const p = primary(u);
           if (p && hs.size === 1 && !hs.has(p) && ![...counts.values()].some(m => m.has([...hs][0]) && (m.get([...hs][0]) ?? 0) > (counts.get(u)?.get(p) ?? 0)))

@@ -1206,7 +1206,7 @@ export function ipIntel(value: string, opts: IntelOpts = {}): IpIntel {
   const net: { asn?: string; isp: string; usage: string; country?: string } = real && !real.major
     ? { asn: real.asn || undefined, isp: real.isp, usage: real.usage, country: real.country }
     : owner
-    ? { asn: `AS${owner.asn}`, isp: torOwner ? "Tor exit relay" : titleCase(statedName ?? owner.isp), usage: torOwner ? "Anonymous Proxy / TOR Exit Node" : owner.anonymous ? "Data Center / Web Hosting / Transit (VPN)" : "Data Center / Web Hosting / Transit" }
+    ? { asn: `AS${owner.asn}`, isp: torOwner ? titleCase(owner.asOrg) : titleCase(statedName ?? owner.isp), usage: torOwner ? "Anonymous Proxy / TOR Exit Node" : owner.anonymous ? "Data Center / Web Hosting / Transit (VPN)" : "Data Center / Web Hosting / Transit" }
     : provider ? { asn: provider.asn, isp: provider.isp, usage: provider.usage }
     : statedName || stated.asn ? (() => {
       const known = asnInfo(stated.asn);
