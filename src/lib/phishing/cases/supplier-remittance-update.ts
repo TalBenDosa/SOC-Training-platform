@@ -24,7 +24,7 @@ export const case_: PhishCase = {
     subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This message came from outside MedCore. Do not click links or open attachments unless you recognise the sender." },
+      { spot: "s4", text: "External email: this message was sent from outside Farmagros. Think before you click, open or reply." },
     ],
     body: [
       { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hi Jeroen," }] },

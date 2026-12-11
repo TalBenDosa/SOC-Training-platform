@@ -6,8 +6,9 @@ export const case_: PhishCase = {
   channel: "email",
   level: "advanced",
   company: "globallogis",
+  org: { name: "Elbquai Spedition", sector: "Freight forwarder", country: "Germany", size: "about 480 staff", mailPlatform: "Exchange Online (Germany region)", domain: "elbquai-spedition.de" },
   brief:
-    "k.schmidt (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He has not opened the attachment. " +
+    "t.ahlgrimm (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He has not opened the attachment. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -15,7 +16,7 @@ export const case_: PhishCase = {
     fromName: "Marta Lindholm",
     fromAddress: "office@brunvik-atelier.no",
     fromSpot: "s1",
-    to: "k.schmidt@globallogis.de",
+    to: "t.ahlgrimm@elbquai-spedition.de",
     date: "Tue 08/12/2026 09:26",
     dateSpot: "s3",
     subject: "RE: Booking 48817 - customs documents for container NHSU 4471882",
@@ -31,22 +32,22 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s9", text: "Thank you" }] },
       { t: "p", inl: [{ t: "spot", spot: "s10", text: "Marta" }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s11", text: "From: Klaus Schmidt <k.schmidt@globallogis.de>" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s11", text: "From: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>" }] },
       { t: "small", inl: [{ t: "spot", spot: "s12", text: "Sent: Thursday, 16 October 2026 14:02" }] },
       { t: "small", inl: ["To: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>"] },
       { t: "small", inl: ["Subject: RE: Booking 48817 - customs documents for container NHSU 4471882"] },
       { t: "p", inl: [
         "Hi Marta, ",
         { t: "spot", spot: "s13", text: "thanks. We will collect the container at Hamburg CTA on 21 October. Could you send the customs release (MRN) once you have it?" },
-        " Best regards, Klaus",
+        " Best regards, Torben",
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s14", text: "Klaus Schmidt | Operations | GlobalLogis Distribution SA | Frankfurt am Main" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s14", text: "Torben Ahlgrimm | Operations | Elbquai Spedition GmbH | Hamburg" }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s15", text: "From: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>" }] },
       { t: "small", inl: ["Sent: Thursday, 16 October 2026 11:47"] },
-      { t: "small", inl: ["To: Klaus Schmidt <k.schmidt@globallogis.de>"] },
+      { t: "small", inl: ["To: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>"] },
       { t: "small", inl: ["Subject: Booking 48817 - customs documents for container NHSU 4471882"] },
-      { t: "p", inl: [{ t: "spot", spot: "s16", text: "Dear Klaus," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s16", text: "Dear Torben," }] },
       { t: "p", inl: [
         "The booking 48817 for container NHSU 4471882 is confirmed on vessel NORDIC ARROW, ETA Hamburg 20 October. Please find the bill of lading attached. ",
         "I will share the customs documents as soon as we receive them from the broker.",
@@ -66,10 +67,10 @@ export const case_: PhishCase = {
             "Encrypted entry: without the password the mail gateway cannot open the archive, so the entry was neither scanned nor detonated.",
             "The password in the message body (4471) opens the archive.",
             "Entry: Booking_48817_docs.pdf.js (38.6 KB), Windows Script Host JScript, SHA-256 2570e299de2034d5548944205430095eae42b22f9c74612544df9dc7afb323a3",
-            "Windows hides known extensions by default, so Explorer shows the entry as 'Booking_48817_docs.pdf'.",
+            "With default Explorer settings (file name extensions not shown) the entry is listed as 'Booking_48817_docs.pdf'.",
             "Script is obfuscated: rotated string array, 31 KB encoded blob passed to eval().",
             "Decoded strings: WScript.Shell, MSXML2.ServerXMLHTTP, http://203.0.113.86/gate/q8.dat, rundll32.exe",
-            "Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: malicious; Arclight, Vigilo, Northwatch, Bastion: unknown.",
+            "Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: detected (JS/Downloader); Arclight, Vigilo, Northwatch, Bastion: unknown.",
           ],
           sandbox: [
             "explorer.exe > wscript.exe \"C:\\Users\\sandbox\\Downloads\\Booking_48817_docs\\Booking_48817_docs.pdf.js\"",
@@ -89,8 +90,9 @@ export const case_: PhishCase = {
       { spot: "h4", header: "Return-Path", match: "office@brunvik-atelier.no" },
       { spot: "h5", header: "X-MS-Exchange-AtpMessageProperties", match: "SA|SL" },
       { spot: "h6", header: "DKIM-Signature", match: "d=brunvik-atelier.no" },
+      { spot: "h7", header: "Received", match: "unknown [203.0.113.93]" },
     ],
-    reportedBy: "k.schmidt@globallogis.de via the Report button in the mail client, Tue 08/12/2026 09:41",
+    reportedBy: "t.ahlgrimm@elbquai-spedition.de via the Report button in the mail client, Tue 08/12/2026 09:41",
     rawHeaders: `Received: from FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM (::1) by
  FR3P281MB1708.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 08:26:09
  +0000
@@ -110,18 +112,22 @@ Received: from mx.brunvik-atelier.no (203.0.113.78) by
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 08:26:07 +0000
 Received: from [203.0.113.93] (unknown [203.0.113.93])
 	by mx.brunvik-atelier.no (Postfix) with ESMTPSA id 4dR2Kq6vWbz1xYt
-	for <k.schmidt@globallogis.de>; Tue,  8 Dec 2026 09:26:04 +0100 (CET)
+	for <t.ahlgrimm@elbquai-spedition.de>; Tue,  8 Dec 2026 09:26:04 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=brunvik-atelier.no;
 	s=mail; t=1796718362;
 	h=From:To:Subject:Date:In-Reply-To:References:MIME-Version:Content-Type;
-	bh=3nVq8Lk0ZpT2xRw6YcB1mJf9sHd4oUa7eGiKt5NrQ2E=;
-	b=Kp4wRz8NcT1vYbQ6mL0sXa3hJf7GdUe2oIk9WtPq5VnBy3ZrCx8MsAe1LjDu6Fh
-	 Tg0RyKc4NwBm7QpLs2JsAd5ZfUx9IoHe3DrGv8Ry1Hm6Vc
+	bh=WGPSrE6AC7kRxBUrJ/h1eRs7f02xbu/E1rAVGvVg4LU=;
+	b=RfR4v70a1tAMk5JqAZO4goMIWzE0GhBlngoPncp3ZGa4dK7TjHeciSYKpTCX
+	 BiWHZWUpZEKMX1KfR93X29WHjsiZu+NXd5EmJU4HK2Xvz2RQgQqAA0fT6ECEf6PllIYuk6v2
+	 XHREBHYd6799R/VWliYxByqnvXXsWP2UmxuCgGZYiZia1PjRIGoHkERYKx930vFbWPoaKoS7
+	 M6H6u8eVV5e4BFa9+JQXibGuQt/HPx/Q8D/0Cjf2ZuKAHAsnLta4wOkADd02taPlqGniSz21
+	 YkmynZwenuSDP9qGWvcXCxmE3SDP0RWpGTx2MdCnlTF8VDJd0hKxWpCxIY8eLrRG3g==
 From: Marta Lindholm <office@brunvik-atelier.no>
-To: Klaus Schmidt <k.schmidt@globallogis.de>
+To: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>
 Subject: RE: Booking 48817 - customs documents for container NHSU 4471882
 Thread-Topic: Booking 48817 - customs documents for container NHSU 4471882
 Thread-Index: AdtAk3c2ZbV0e1JkQ1y8bH4n7Fq2wAAB4kPQ
+X-Mailer: Microsoft Outlook 16.0
 Date: Tue, 8 Dec 2026 09:26:02 +0100
 Message-ID: <7b2e4c19-3f8a-4d61-9e05-c2a8f1d63b47@brunvik-atelier.no>
 In-Reply-To:
@@ -132,7 +138,7 @@ References:
 MIME-Version: 1.0
 Content-Type: multipart/mixed;
 	boundary="----=_Part_8812_1180373445.1796718362"
-Return-Path: office@brunvik-atelier.no
+Return-Path: <office@brunvik-atelier.no>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 08:26:08.0411
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -141,7 +147,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  3c9a71e2-58f0-4b17-1e44-08dd17acd8a1
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 062738da-ff32-4310-817a-678429717760:0
+X-EOPTenantAttributedMessage: 683ddea5-e6b8-46d7-8a79-0261b69d996a:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -158,7 +164,7 @@ X-Forefront-Antispam-Report:
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:26:07.8820
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 3c9a71e2-58f0-4b17-1e44-08dd17acd8a1
-X-MS-Exchange-CrossTenant-Id: 062738da-ff32-4310-817a-678429717760
+X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a
 X-MS-Exchange-CrossTenant-AuthSource:
  FR1PEPF00000F7A.DEUP281.PROD.OUTLOOK.COM
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -168,6 +174,16 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:02.0412207
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
+    gateway: {
+      mxHop: "FR1PEPF00000F7A.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 203.0.113.78)
+ smtp.mailfrom=brunvik-atelier.no; dkim=pass (signature was verified)
+ header.d=brunvik-atelier.no;dmarc=pass action=none
+ header.from=brunvik-atelier.no;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of brunvik-atelier.no
+ designates 203.0.113.78 as permitted sender) receiver=protection.outlook.com;
+ client-ip=203.0.113.78; helo=mx.brunvik-atelier.no; pr=C`,
+    },
   },
   tools: {
     urls: [
@@ -192,19 +208,19 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx.brunvik-atelier.no"],
         spf: "v=spf1 a mx ip4:203.0.113.78 -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:post@brunvik-atelier.no",
-        dkim: [{ selector: "mail", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr4Kp8Wz2Nc1Tv6Yb9Qm0Lx3Ja7Gf2Ue5Ik8Wt1Pq4Vn7By0Zr3Cx6Ms9Ae2Lj5Du8Fh1Tg4Ry7Kc0Nw3Bm6Qp9Ls2Js5Ad8Zf1Ux4Io7He0DrIDAQAB" }],
+        dkim: [{ selector: "mail", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqQwjahBeuP3ZRreFB4FRh65b6SVdAlABoASb3Hp2du3ZnusyrjX0tJKhIrnFkKDzxDf0nbuzlzrYElulV6i6zlxaW798dGDpGCYibYkVc6fUnfmbpneU260IMwRTGwYxDWGvz0RAhQzzrxFmIK/w/vl4LxGHp3u/YAtS7H7yH3JjKojmnLRIIyxykblgKOeQ7PELKhFMN4bp0Tj30fVUVAiGwQ5lVFx9Mto6JkgtWffEk6ft5rjhinnWHy0p5JQ+MSlrVbn0OGezE4JRJ+44zeVTwa01+1HOuYax8YJPNmYApoKwl0RqBAVonhvqMxOlO/jbWZ+nEM7ePokhbgz/z0b8/AVWCYLDJNio2C6HpJkBQ9OkwjVBersIDAQAB" }],
         a: ["203.0.113.78"],
         asn: "AS64521 (Fjordline Hosting AS, NO)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Abuse reports on 2026-12-07: replies to old third-party threads with encrypted ZIP attachments" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Abuse reports on 2026-12-07 and 2026-12-08 about outbound mail from this domain" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Arts and crafts", "Small business"],
         cert: {
-          issuer: "Let's Encrypt R11",
+          issuer: "Let's Encrypt YR1",
           subject: "CN=brunvik-atelier.no",
           san: ["brunvik-atelier.no", "www.brunvik-atelier.no", "mx.brunvik-atelier.no"],
           notBefore: "2026-10-21",
@@ -284,11 +300,23 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
-    messageTrace: {
-      recipients: 1,
-      delivered: 1,
-      clicked: 0,
-      note: "Only k.schmidt received mail from brunvik-atelier.no in the last 90 days. The last message in this thread came from m.lindholm@nordhavn-shipping.dk on 16 October 2026. No proxy request to 203.0.113.86 from any GlobalLogis host.",
+    messageTrace: { recipients: 1, delivered: 1 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 09:26:07", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "office@brunvik-atelier.no", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox); reported 09:41", messageId: "<7b2e4c19-3f8a-4d61-9e05-c2a8f1d63b47@brunvik-atelier.no>" },
+        { spot: "e2", time: "2026-10-16 14:02:37", recipient: "m.lindholm@nordhavn-shipping.dk", sender: "t.ahlgrimm@elbquai-spedition.de", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Sent", messageId: "<FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>" },
+        { spot: "e3", time: "2026-10-16 11:47:20", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox)", messageId: "<AS8PR04MB8812C2F71A0D3E44B1F7A0E5DD3E2@AS8PR04MB8812.eurprd04.prod.outlook.com>" },
+      ],
+    },
+    signInLog: {
+      source: "Microsoft Entra ID sign-in log",
+      tz: "CET (UTC+1)",
+      rows: [
+        { time: "2026-12-04 07:49:55", user: "t.ahlgrimm@elbquai-spedition.de", app: "Office 365 Exchange Online", eventType: "Interactive sign-in", outcome: "Success; MFA satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
+        { time: "2026-12-07 07:55:03", user: "t.ahlgrimm@elbquai-spedition.de", app: "Office 365 Exchange Online", eventType: "Interactive sign-in", outcome: "Success; MFA satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
+        { spot: "e4", time: "2026-12-08 07:58:12", user: "t.ahlgrimm@elbquai-spedition.de", app: "Office 365 Exchange Online", eventType: "Interactive sign-in", outcome: "Success; MFA satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
+      ],
     },
   },
 };

@@ -1,8 +1,8 @@
 import type { PhishCase } from "../types";
 
-const QR = "https://login.medcorehealth-it.org/mfa/register?id=cmJha2tlcg";
+const QR = "https://login.azmeerhoven-it.com/mfa/register?id=bGRlY2xlcmNx";
 const LANDING =
-  "https://login.medcorehealth-it.org/adfs/ls/?client-request-id=4f1d9a2e-7c30-4b8e-9d51-a6e2f0c3b718&username=r.bakker%40medcorehealth.org&wa=wsignin1.0";
+  "https://login.azmeerhoven-it.com/adfs/ls/?client-request-id=4f1d9a2e-7c30-4b8e-9d51-a6e2f0c3b718&username=l.declercq%40azmeerhoven.be&wa=wsignin1.0";
 
 export const case_: PhishCase = {
   id: "authenticator-reregistration",
@@ -10,31 +10,32 @@ export const case_: PhishCase = {
   channel: "email",
   level: "intermediate",
   company: "medcore",
+  org: { name: "AZ Meerhoven", sector: "Regional hospital", country: "Belgium", size: "about 4,200 staff", mailPlatform: "Exchange Online (EU region) with AD FS", domain: "azmeerhoven.be" },
   brief:
-    "r.bakker (Nurse) used the Report button in the mail client at 08:05 on a message about her authenticator app, saying several colleagues on her ward received it too. " +
+    "l.declercq (Ward Nurse) used the Report button in the mail client at 08:05 on a message about her authenticator app, saying several colleagues on her ward received it too. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
-    fromName: "MedCore ICT Security",
-    fromAddress: "security@medcorehealth-it.org",
+    fromName: "AZ Meerhoven ICT Security",
+    fromAddress: "security@azmeerhoven-it.com",
     fromSpot: "s1",
-    to: "r.bakker@medcorehealth.org",
+    to: "l.declercq@azmeerhoven.be",
     date: "Tue 08/12/2026 07:31",
     dateSpot: "s3",
     subject: "Action required: re-register your authenticator before 10 December",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This message came from outside MedCore. Do not click links or open attachments unless you recognise the sender." },
-      { spot: "s5", text: "You don't often get email from security@medcorehealth-it.org. Learn why this is important" },
+      { spot: "s4", text: "[EXTERNAL] This message came from outside AZ Meerhoven. Do not click links or open attachments unless you recognise the sender." },
+      { spot: "s5", text: "You don't often get email from security@azmeerhoven-it.com. Learn why this is important" },
     ],
     body: [
-      { t: "logo", spot: "s6", brand: "MedCore", color: "#0f766e", sub: "ICT Security Office" },
+      { t: "logo", spot: "s6", brand: "AZ Meerhoven", color: "#0f766e", sub: "ICT Security Office" },
       { t: "h", inl: [{ t: "spot", spot: "s7", text: "Multi-factor authentication re-registration" }] },
       { t: "p", inl: [{ t: "spot", spot: "s8", text: "Dear colleague," }] },
       { t: "p", inl: [
         "As part of the ",
-        { t: "spot", spot: "s9", text: "NEN 7510 information security audit" },
+        { t: "spot", spot: "s9", text: "NIS2 information security audit" },
         ", ICT is moving all staff accounts to a new authenticator configuration. Every employee must re-register the authenticator app on their phone.",
       ] },
       { t: "p", inl: ["Scan the code below with your phone camera and follow the steps on screen."] },
@@ -43,18 +44,18 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s12", text: "This process cannot be completed on a hospital workstation." }] },
       { t: "p", inl: ["Reference: ", { t: "spot", spot: "s13", text: "ICT-SEC-2026-1182" }] },
       { t: "p", inl: ["With kind regards,"] },
-      { t: "p", inl: [{ t: "spot", spot: "s14", text: "ICT Security Office", bold: true }, ", MedCore Regional Hospital"] },
+      { t: "p", inl: [{ t: "spot", spot: "s14", text: "ICT Security Office", bold: true }, ", AZ Meerhoven"] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s15", text: "MedCore Regional Hospital, Amsterdam. This is an automated message; replies to this address are not monitored." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Call the ICT Service Desk on ext. 2200." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s15", text: "AZ Meerhoven, Hasselt. This is an automated message; replies to this address are not monitored." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Call the ICT Service Desk on ext. 3300." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Return-Path", match: "security@medcorehealth-it.org" },
+      { spot: "h1", header: "Return-Path", match: "security@azmeerhoven-it.com" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h3", header: "Received", match: "mail.medcorehealth-it.org (203.0.113.60)" },
-      { spot: "h4", header: "DKIM-Signature", match: "d=medcorehealth-it.org" },
+      { spot: "h3", header: "Received", match: "mail.azmeerhoven-it.com (203.0.113.60)" },
+      { spot: "h4", header: "DKIM-Signature", match: "d=azmeerhoven-it.com" },
     ],
-    reportedBy: "r.bakker@medcorehealth.org via the Report button in the mail client, Tue 08/12/2026 08:05",
+    reportedBy: "l.declercq@azmeerhoven.be via the Report button in the mail client, Tue 08/12/2026 08:05",
     rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
  DB9PR04MB8412.eurprd04.prod.outlook.com with HTTPS; Tue, 8 Dec 2026 06:31:06
  +0000
@@ -68,28 +69,31 @@ Received: from AM4PEPF00027A6C.eurprd04.prod.outlook.com
  (2603:10a6:20b:461::10) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 06:31:05 +0000
-Received: from mail.medcorehealth-it.org (203.0.113.60) by
+Received: from mail.azmeerhoven-it.com (203.0.113.60) by
  AM4PEPF00027A6C.mail.protection.outlook.com (10.167.16.90) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
 Received: from [10.0.0.4] (unknown [203.0.113.61])
-	by mail.medcorehealth-it.org (Postfix) with ESMTPSA id 4dQ9Bz3VxPz1xKq
-	for <r.bakker@medcorehealth.org>; Tue,  8 Dec 2026 07:31:02 +0100 (CET)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=medcorehealth-it.org;
+	by mail.azmeerhoven-it.com (Postfix) with ESMTPSA id 4dQ9Bz3VxPz1xKq
+	for <l.declercq@azmeerhoven.be>; Tue,  8 Dec 2026 07:31:02 +0100 (CET)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=azmeerhoven-it.com;
 	s=mail; t=1796711462;
-	bh=Qm9vZ3l0a2pXb2tJb0xVd1NnN0hCd0R2c2Z0a2c9PQ==;
+	bh=6xBnOLhf3BNVBsPTgKKw79pk+7NAS1i9ro1pTNOsfgE=;
 	h=From:To:Subject:Date:From;
-	b=kP3vX8rT1mQ6wZ0sL4yN7cE2uB9aH5fD3gJ8iK1oR6tS0vW4xA7zC2nM5qE8pT1y
-	 G4hK7jL0fN3aS6dF9gH2jZ5xC8vB1nM4qW7eR0tY3uI6oP9aS2dF5gH8jK1lZ4xC7
-From: MedCore ICT Security <security@medcorehealth-it.org>
-To: r.bakker@medcorehealth.org
+	b=oDDbW4ufvZYT9m4mRl8vbRpiqNzSRww4kGY6fo03tcJdURsuRsdI05VoASkQ
+	 pzthxp+JXNFz+OFt/hLwRnQbVtDxrciiaknhQPXpVFw7XZ72j+WdVeoHUeCzcvvuXHAppiUK
+	 InPh6mB++B21j+4+D7SRgUjgL+Yzfbb72d3uHrcu6KMv1mey4BQTHesVVzdv0xp40/cO8XhU
+	 LpwbTM0ORFkCoaWYn1cq1RtilHUf5D9awInZgmtw8BBpBMXSKdz/bnvQ6HukXNCwChO1NNPJ
+	 nH0Cx1aVaKNlxru+828GXoQYnezMrMzAi7i8QsPwiiIPatNVw9c5/OdSoTccadDUXA==
+From: AZ Meerhoven ICT Security <security@azmeerhoven-it.com>
+To: l.declercq@azmeerhoven.be
 Subject: Action required: re-register your authenticator before 10 December
 Date: Tue, 8 Dec 2026 07:31:02 +0100
-Message-ID: <9c41e7b20d5a4f86b3e1f07a2c58d913@medcorehealth-it.org>
+Message-ID: <9c41e7b20d5a4f86b3e1f07a2c58d913@azmeerhoven-it.com>
 MIME-Version: 1.0
 Content-Type: multipart/related;
 	boundary="------------mc8Vq2Lr0Xa7Tz3Nk5Pw"
-Return-Path: security@medcorehealth-it.org
+Return-Path: <security@azmeerhoven-it.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 06:31:05.2716
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -98,7 +102,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  9c41e7a2-3b5d-4f06-2a77-08dd179b6e15
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 768740b9-44ef-4d51-95aa-b8de0fb44774:0
+X-EOPTenantAttributedMessage: 077ef0ab-8f58-4910-b464-e52392bd743c:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -110,11 +114,11 @@ X-MS-Office365-Filtering-Correlation-Id: 9c41e7a2-3b5d-4f06-2a77-08dd179b6e15
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
- CIP:203.0.113.60;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.medcorehealth-it.org;PTR:mail.medcorehealth-it.org;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
+ CIP:203.0.113.60;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.azmeerhoven-it.com;PTR:mail.azmeerhoven-it.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:31:04.8803
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 9c41e7a2-3b5d-4f06-2a77-08dd179b6e15
-X-MS-Exchange-CrossTenant-Id: 768740b9-44ef-4d51-95aa-b8de0fb44774
+X-MS-Exchange-CrossTenant-Id: 077ef0ab-8f58-4910-b464-e52392bd743c
 X-MS-Exchange-CrossTenant-AuthSource:
  AM4PEPF00027A6C.eurprd04.prod.outlook.com
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -124,6 +128,16 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:03.9012457
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
+    gateway: {
+      mxHop: "AM4PEPF00027A6C.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 203.0.113.60)
+ smtp.mailfrom=azmeerhoven-it.com; dkim=pass (signature was verified)
+ header.d=azmeerhoven-it.com;dmarc=pass action=none
+ header.from=azmeerhoven-it.com;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
+ designates 203.0.113.60 as permitted sender) receiver=protection.outlook.com;
+ client-ip=203.0.113.60; helo=mail.azmeerhoven-it.com; pr=C`,
+    },
   },
   tools: {
     urls: [
@@ -136,35 +150,35 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         finalUrl: LANDING,
         finalTitle: "Sign In",
         httpRequests: [
-          { method: "GET", url: QR, status: 302, note: "Location: /adfs/ls/?client-request-id=4f1d9a2e-...&username=r.bakker%40medcorehealth.org&wa=wsignin1.0" },
-          { method: "GET", url: LANDING, status: 200, note: "text/html, 21.4 KB; Server: Microsoft-HTTPAPI/2.0; Set-Cookie: MSISSamlRequest (domain login.medcorehealth-it.org); the HTML references https://sts.medcorehealth.org/adfs/ls/ in 3 places" },
-          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/css/style.css?id=D74D4D6E", status: 200, note: "text/css, 18.0 KB" },
-          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/logo/logo.png?id=8C1F2B", status: 200, note: "image/png, 7.7 KB, MedCore logo" },
-          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/illustration/illustration.png?id=5A0E3C", status: 200, note: "image/png, 142 KB" },
-          { method: "GET", url: "https://login.medcorehealth-it.org/adfs/portal/script/onload.js", status: 200, note: "application/javascript, 4.9 KB" },
+          { method: "GET", url: QR, status: 302, note: "Location: /adfs/ls/?client-request-id=4f1d9a2e-...&username=l.declercq%40azmeerhoven.be&wa=wsignin1.0" },
+          { method: "GET", url: LANDING, status: 200, note: "text/html, 21.4 KB; Server: Microsoft-HTTPAPI/2.0; Set-Cookie: MSISSamlRequest (domain login.azmeerhoven-it.com); the HTML references https://sts.azmeerhoven.be/adfs/ls/ in 3 places" },
+          { method: "GET", url: "https://login.azmeerhoven-it.com/adfs/portal/css/style.css?id=D74D4D6E", status: 200, note: "text/css, 18.0 KB" },
+          { method: "GET", url: "https://login.azmeerhoven-it.com/adfs/portal/logo/logo.png?id=8C1F2B", status: 200, note: "image/png, 7.7 KB, AZ Meerhoven logo" },
+          { method: "GET", url: "https://login.azmeerhoven-it.com/adfs/portal/illustration/illustration.png?id=5A0E3C", status: 200, note: "image/png, 142 KB" },
+          { method: "GET", url: "https://login.azmeerhoven-it.com/adfs/portal/script/onload.js", status: 200, note: "application/javascript, 4.9 KB" },
         ],
-        formAction: "https://login.medcorehealth-it.org/adfs/ls/?client-request-id=4f1d9a2e-7c30-4b8e-9d51-a6e2f0c3b718&wa=wsignin1.0",
+        formAction: "https://login.azmeerhoven-it.com/adfs/ls/?client-request-id=4f1d9a2e-7c30-4b8e-9d51-a6e2f0c3b718&wa=wsignin1.0",
         screenshotNote:
-          "QR payload opened with a mobile user agent (iPhone, Safari). Rendered an AD FS style page titled 'Sign In' with the MedCore logo and illustration; " +
-          "the user name box holds r.bakker@medcorehealth.org and the password box is empty. All requests went to login.medcorehealth-it.org (203.0.113.62). Nothing was downloaded.",
+          "QR payload opened with a mobile user agent (iPhone, Safari). Rendered an AD FS style page titled 'Sign In' with the AZ Meerhoven logo and illustration; " +
+          "the user name box holds l.declercq@azmeerhoven.be and the password box is empty. All requests went to login.azmeerhoven-it.com (203.0.113.62). Nothing was downloaded.",
       },
     ],
     domains: [
       {
-        domain: "medcorehealth-it.org",
+        domain: "azmeerhoven-it.com",
         registered: "2026-12-04",
         registrar: "PDR Ltd. d/b/a PublicDomainRegistry.com",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["ns1.hostvex-dns.net", "ns2.hostvex-dns.net"],
-        mx: ["10 mail.medcorehealth-it.org"],
+        mx: ["10 mail.azmeerhoven-it.com"],
         spf: "v=spf1 ip4:203.0.113.60 -all",
         dmarc: "v=DMARC1; p=none",
-        dkim: [{ selector: "mail", record: "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx3Lq7Vb0Nw5Kz8Pj1Fh6Sd3YeAAB4c9KmT2rX8vQp1Lw6Hz0Ny4Gk7Jc2Ud5Fe9Ra3Ws8Tb1Ox6Ih0Pl4Zm7Kq2Vc5Bn8Xj1Dg4Ys6Ue3Wa9Lo0Rt2Mf5Hp8IDAQAB" }],
+        dkim: [{ selector: "mail", record: "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkq+Zl4MWcP4s/+nNotLnSBoJZE87V5A7tLTEMCeFISN8qx/FPjeb5DAKIY+3Gcayhh2KkEem5xsHiE6UibyWhLPL1f646lmyv/DM6mzDQeXlAjNNZfC2xotoy176if2LFFr66iNYGdpchtHVUc/cnBH51BACoH8sBgoePer/hV2NTME8a4OKE26ZGm3wH7Tow8Q/4qMXcdSfBKFaFjHykHpAx9BtLgCakIr7JTtb9PsKMjSLBbOVgEHivem6zt6Vl5+MVsBLH5KyAH5i563SHJSGEltKFdmkMe2SOMKcUMIZ0fHwqhRwfTqsBfXctBHPtDBlIxuvK4AQMi81FKWT3NhgLMrfA0pLjC2AJ/03/+3DL8rb1uO+h1F1IDAQAB" }],
         a: ["203.0.113.60"],
         asn: "AS64516 (Hostvex GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; resembles medcorehealth.org" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -172,23 +186,23 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-05",
         cert: {
-          issuer: "Let's Encrypt R11",
-          subject: "CN=login.medcorehealth-it.org",
-          san: ["login.medcorehealth-it.org", "medcorehealth-it.org"],
+          issuer: "Let's Encrypt YR2",
+          subject: "CN=login.azmeerhoven-it.com",
+          san: ["login.azmeerhoven-it.com", "azmeerhoven-it.com"],
           notBefore: "2026-12-04T19:22:07Z",
           notAfter: "2027-03-04T19:22:06Z",
           ctFirstSeen: "2026-12-04",
         },
       },
       {
-        domain: "medcorehealth.org",
+        domain: "azmeerhoven.be",
         registered: "2003-05-20",
         registrar: "MarkMonitor Inc.",
-        registrant: "MedCore Regional Hospital",
+        registrant: "AZ Meerhoven",
         nameServers: ["ns1-07.azure-dns.com", "ns2-07.azure-dns.net"],
-        mx: ["0 medcorehealth-org.mail.protection.outlook.com"],
+        mx: ["0 azmeerhoven-be.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
-        dmarc: "v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@medcorehealth.org",
+        dmarc: "v=DMARC1; p=reject; pct=100; rua=mailto:dmarc-reports@azmeerhoven.be",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -204,7 +218,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ip: "203.0.113.60",
         asn: "AS64516 (Hostvex GmbH)",
         country: "Germany",
-        rdns: "mail.medcorehealth-it.org",
+        rdns: "mail.azmeerhoven-it.com",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
@@ -217,9 +231,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ip: "203.0.113.62",
         asn: "AS64516 (Hostvex GmbH)",
         country: "Germany",
-        rdns: "login.medcorehealth-it.org",
+        rdns: "login.azmeerhoven-it.com",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Answers with AD FS response headers for a host that is not an AD FS farm of record" },
+          { engine: "Arclight", verdict: "suspicious", note: "Answers with AD FS response headers (Server: Microsoft-HTTPAPI/2.0) since 2026-12-04" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -227,12 +241,28 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
-    messageTrace: {
-      recipients: 212,
-      delivered: 212,
-      note:
-        "Delivered to 212 mailboxes (members of the nursing staff distribution lists) between 07:31 and 07:44 local time. There is no click data: the only link is inside the QR image, " +
-        "so scans happen on phones, off the hospital proxy. The AD FS sign-in log shows two MedCore accounts signing in from 203.0.113.62 at 07:52 and 08:10.",
+    messageTrace: { recipients: 212, delivered: 212 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 07:31:05", recipient: "l.declercq@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<9c41e7b20d5a4f86b3e1f07a2c58d913@azmeerhoven-it.com>" },
+        { time: "2026-12-08 07:31:09", recipient: "n.peeters@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<3e0a5c71f29b4d18a6c4e2b90d7f1a35@azmeerhoven-it.com>" },
+        { time: "2026-12-08 07:31:12", recipient: "s.wouters@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<b7d2914e0c6a4f53819e5d0a3c2b7f86@azmeerhoven-it.com>" },
+        { spot: "e2", time: "2026-12-08 07:44:20", recipient: "verpleging-c3@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<5f8c03ad71e24b9c96a0d4e1b2f7c839@azmeerhoven-it.com>" },
+      ],
+    },
+    signInLog: {
+      source: "AD FS (events 1200 and 1203) and Microsoft Entra ID audit log",
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e3", time: "2026-12-08 07:46:31", user: "l.declercq@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", sessionId: "ad1f6c02-91e4", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e4", time: "2026-12-08 07:52:14", user: "n.peeters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1", sessionId: "c83e07b9-4a1d", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e5", time: "2026-12-08 07:54:02", user: "n.peeters@azmeerhoven.be", app: "Microsoft Entra ID (My Sign-Ins, security info)", eventType: "User registered security info: Authenticator app (device name 'iPhone')", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1", sessionId: "c83e07b9-4a1d", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { time: "2026-12-08 07:58:47", user: "j.claes@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", sessionId: "0b5d9e3f-27c8", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e6", time: "2026-12-08 08:10:09", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36", sessionId: "f41a7c58-0e93", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e7", time: "2026-12-08 08:11:36", user: "s.wouters@azmeerhoven.be", app: "Microsoft Entra ID (My Sign-Ins, security info)", eventType: "User registered security info: Authenticator app (device name 'iPhone')", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1", sessionId: "f41a7c58-0e93", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "AD FS", eventType: "Credential validation (1203)", outcome: "Failure; wrong password", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+      ],
     },
   },
 };

@@ -1,14 +1,20 @@
 import type { PhishCase } from "../types";
 
-const HOST = "login.xn--rocketstck-lj3e.com";
-const PAGE = `https://${HOST}/signin/verify?login_hint=j.lee%40rocketstack.io`;
-const FIRST = `https://${HOST}/signin?login_hint=j.lee%40rocketstack.io`;
+const HOST = "login.xn--pakkasrnta-kj3e.com";
+const PAGE = `https://${HOST}/signin/verify?login_hint=t.salmi%40pakkasranta.com`;
+const FIRST = `https://${HOST}/signin?login_hint=t.salmi%40pakkasranta.com`;
 const REDIRECTOR =
-  "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--rocketstck-lj3e.com%2Fsignin%3Flogin_hint%3Dj.lee%2540rocketstack.io&cid=wbn-58213";
+  "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--pakkasrnta-kj3e.com%2Fsignin%3Flogin_hint%3Dt.salmi%2540pakkasranta.com&cid=wbn-58213";
 const FORM_ACTION = `https://${HOST}/idp/idx/identify`;
 const FORGOT = `https://${HOST}/signin/forgot-password`;
-const HELP = "https://www.rocketstack.io/help/sign-in";
-const HOME = "https://www.rocketstack.io/";
+const HELP = "https://www.pakkasranta.com/help/sign-in";
+const HOME = "https://www.pakkasranta.com/";
+const FIRST_MK = `https://${HOST}/signin?login_hint=m.korhonen%40pakkasranta.com`;
+const PAGE_MK = `https://${HOST}/signin/verify?login_hint=m.korhonen%40pakkasranta.com`;
+const REDIRECTOR_MK =
+  "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--pakkasrnta-kj3e.com%2Fsignin%3Flogin_hint%3Dm.korhonen%2540pakkasranta.com&cid=wbn-58213";
+const WIN_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+const ATT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 export const case_: PhishCase = {
@@ -17,8 +23,9 @@ export const case_: PhishCase = {
   channel: "web",
   level: "advanced",
   company: "rocketstack",
+  org: { name: "Pakkasranta Games", sector: "Games studio", country: "Finland", size: "about 140 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "pakkasranta.com" },
   brief:
-    "j.lee (DevOps) wrote to the SOC channel at 11:02: he followed a link in an email about his RocketStack session, signed in, approved the Okta Verify push, and the page then reloaded to the same screen. " +
+    "t.salmi (DevOps) wrote to the SOC channel at 11:02: he followed a link in an email about his Pakkasranta session, signed in, approved the Okta Verify push, and the page then reloaded to the same screen. " +
     "He saved the page from his browser and attached it; that copy is shown below. The sandbox has also opened the link from the email, and his FortiGate web log is attached. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
@@ -26,19 +33,19 @@ export const case_: PhishCase = {
     url: PAGE,
     urlSpot: "s1",
     secure: true,
-    tabTitle: "RocketStack - Sign In",
-    favicon: "R",
+    tabTitle: "Pakkasranta - Sign In",
+    favicon: "P",
     arrivedFrom:
-      "Saved by j.lee from his own browser ('Save page as') after the link in an email 'Your RocketStack session expires today' sent to him at 10:51. " +
+      "Saved by t.salmi from his own browser ('Save page as') after the link in an email 'Your Pakkasranta session expires today' sent to him at 10:51. " +
       "The link starts with go.meetro.io, a webinar platform the marketing team uses and our web filter allows. Sandbox replay of the same link at 11:09.",
     body: [
-      { t: "logo", spot: "s2", brand: "RocketStack", color: "#f05a28", sub: "Single sign-on" },
+      { t: "logo", spot: "s2", brand: "Pakkasranta", color: "#2b6cb0", sub: "Single sign-on" },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in" }] },
       { t: "p", inl: [{ t: "spot", spot: "s4", text: "Your session has ended. Sign in again to continue to your apps." }] },
       {
         t: "form", spot: "s5", action: FORM_ACTION, submit: "Sign in",
         fields: [
-          { label: "Username", type: "email", value: "j.lee@rocketstack.io", spot: "s6" },
+          { label: "Username", type: "email", value: "t.salmi@pakkasranta.com", spot: "s6" },
           { label: "Password", type: "password", spot: "s7" },
         ],
       },
@@ -48,17 +55,17 @@ export const case_: PhishCase = {
         { t: "link", spot: "s10", text: "Help", href: HELP },
       ] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s11", text: "Protected by RocketStack Identity. Use of this system is limited to authorised RocketStack staff." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s12", text: "© 2026 RocketStack Technologies Ltd., Tel Aviv" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s11", text: "Protected by Pakkasranta Identity. Use of this system is limited to authorised Pakkasranta staff." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s12", text: "© 2026 Pakkasranta Games Oy, Oulu" }] },
     ],
-    source: `<!-- ${PAGE} (excerpt, as saved by j.lee's browser at 11:00) -->
-<title>RocketStack - Sign In</title>
+    source: `<!-- ${PAGE} (excerpt, as saved by t.salmi's browser at 11:00) -->
+<title>Pakkasranta - Sign In</title>
 <link rel="icon" href="https://${HOST}/favicon.ico">
 <div class="auth-container">
-  <img class="auth-org-logo" src="https://${HOST}/fs/bco/1/fs0rk7a2LqWm8RocK417" alt="RocketStack">
+  <img class="auth-org-logo" src="https://${HOST}/fs/bco/1/fs0pk7a2LqWm8PkGa417" alt="Pakkasranta">
   <h2>Sign in</h2>
   <form id="form19" method="POST" action="${FORM_ACTION}">
-    <input type="text" name="identifier" value="j.lee@rocketstack.io" autocomplete="username">
+    <input type="text" name="identifier" value="t.salmi@pakkasranta.com" autocomplete="username">
     <input type="password" name="credentials.passcode" autocomplete="current-password">
     <input type="checkbox" name="rememberMe"> Keep me signed in
     <input type="submit" value="Sign in">
@@ -77,13 +84,13 @@ export const case_: PhishCase = {
           { url: HOME, status: 200 },
         ],
         finalUrl: HOME,
-        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        finalTitle: "Pakkasranta Games | Winter worlds, made in Oulu",
         httpRequests: [
           { method: "GET", url: REDIRECTOR, status: 302, note: "Location is the value of the u= parameter; no interstitial page" },
-          { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN). 0 bytes, no Set-Cookie; Location: https://www.rocketstack.io/" },
-          { method: "GET", url: HOME, status: 200, note: "text/html, 112 KB, RocketStack public website" },
+          { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN). 0 bytes, no Set-Cookie; Location: https://www.pakkasranta.com/" },
+          { method: "GET", url: HOME, status: 200, note: "text/html, 112 KB, Pakkasranta public website" },
         ],
-        screenshotNote: "The public RocketStack homepage on www.rocketstack.io: product overview, 'Request a demo' button, no sign-in form. After the redirect no request went to login.xn--rocketstck-lj3e.com.",
+        screenshotNote: "The public Pakkasranta homepage on www.pakkasranta.com: product overview, 'Our games' and 'Careers' sections, no sign-in form. After the redirect no request went to login.xn--pakkasrnta-kj3e.com.",
       },
       {
         url: FIRST,
@@ -92,12 +99,12 @@ export const case_: PhishCase = {
           { url: HOME, status: 200 },
         ],
         finalUrl: HOME,
-        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        finalTitle: "Pakkasranta Games | Winter worlds, made in Oulu",
         httpRequests: [
-          { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN): Location: https://www.rocketstack.io/" },
-          { method: "GET", url: FIRST, status: 200, note: "Repeated from a residential proxy exit in Israel: text/html, 3.1 KB, title 'Checking your browser', one CAPTCHA widget; the sandbox did not get past it" },
+          { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN): Location: https://www.pakkasranta.com/" },
+          { method: "GET", url: FIRST, status: 200, note: "Repeated from a residential proxy exit in Finland: text/html, 3.1 KB, title 'Checking your browser', one CAPTCHA widget; the sandbox did not get past it" },
         ],
-        screenshotNote: "From the hosting egress: the public RocketStack homepage. From the residential exit: a page 'Checking your browser' with a CAPTCHA box and no other content.",
+        screenshotNote: "From the hosting egress: the public Pakkasranta homepage. From the residential exit: a page 'Checking your browser' with a CAPTCHA box and no other content.",
       },
       {
         url: PAGE,
@@ -106,12 +113,12 @@ export const case_: PhishCase = {
           { url: HOME, status: 200 },
         ],
         finalUrl: HOME,
-        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        finalTitle: "Pakkasranta Games | Winter worlds, made in Oulu",
         httpRequests: [
-          { method: "GET", url: PAGE, status: 302, note: "No sid cookie; Location: https://www.rocketstack.io/" },
+          { method: "GET", url: PAGE, status: 302, note: "No sid cookie; Location: https://www.pakkasranta.com/" },
           { method: "GET", url: HOME, status: 200, note: "text/html, 112 KB" },
         ],
-        screenshotNote: "Opened directly, the address sends the sandbox to the public RocketStack homepage.",
+        screenshotNote: "Opened directly, the address sends the sandbox to the public Pakkasranta homepage.",
       },
       {
         url: FORM_ACTION,
@@ -120,11 +127,11 @@ export const case_: PhishCase = {
           { url: HOME, status: 200 },
         ],
         finalUrl: HOME,
-        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        finalTitle: "Pakkasranta Games | Winter worlds, made in Oulu",
         httpRequests: [
-          { method: "GET", url: FORM_ACTION, status: 302, note: "Location: https://www.rocketstack.io/" },
+          { method: "GET", url: FORM_ACTION, status: 302, note: "Location: https://www.pakkasranta.com/" },
         ],
-        screenshotNote: "A GET to the form address also lands on the public RocketStack homepage.",
+        screenshotNote: "A GET to the form address also lands on the public Pakkasranta homepage.",
       },
       {
         url: FORGOT,
@@ -133,23 +140,23 @@ export const case_: PhishCase = {
           { url: HOME, status: 200 },
         ],
         finalUrl: HOME,
-        finalTitle: "RocketStack | Build, ship and run developer platforms",
+        finalTitle: "Pakkasranta Games | Winter worlds, made in Oulu",
         httpRequests: [
-          { method: "GET", url: FORGOT, status: 302, note: "Location: https://www.rocketstack.io/" },
+          { method: "GET", url: FORGOT, status: 302, note: "Location: https://www.pakkasranta.com/" },
         ],
-        screenshotNote: "Lands on the public RocketStack homepage.",
+        screenshotNote: "Lands on the public Pakkasranta homepage.",
       },
       {
         url: HELP,
         finalUrl: HELP,
-        finalTitle: "Signing in to RocketStack apps | RocketStack Help",
+        finalTitle: "Signing in to Pakkasranta apps | Pakkasranta Help",
         httpRequests: [{ method: "GET", url: HELP, status: 200, note: "text/html, 36 KB" }],
-        screenshotNote: "Help article on www.rocketstack.io: 'Always sign in at login.rocketstack.io'.",
+        screenshotNote: "Help article on www.pakkasranta.com: 'Always sign in at login.pakkasranta.com'.",
       },
     ],
     domains: [
       {
-        domain: "xn--rocketstck-lj3e.com",
+        domain: "xn--pakkasrnta-kj3e.com",
         registered: "2026-12-07",
         registrar: "NiceNIC International Group Co., Limited",
         registrant: "REDACTED FOR PRIVACY",
@@ -160,15 +167,15 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "IDN; Unicode form rocketstạck.com (U+1EA1 LATIN SMALL LETTER A WITH DOT BELOW)" },
+          { engine: "Kestrel", verdict: "suspicious", note: "IDN; Unicode form pakkasrạnta.com (U+1EA1 LATIN SMALL LETTER A WITH DOT BELOW)" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "Let's Encrypt R10",
-          subject: "CN=login.xn--rocketstck-lj3e.com",
-          san: ["login.xn--rocketstck-lj3e.com"],
+          issuer: "Let's Encrypt YE2",
+          subject: "CN=login.xn--pakkasrnta-kj3e.com",
+          san: ["login.xn--pakkasrnta-kj3e.com"],
           notBefore: "2026-12-07",
           notAfter: "2027-03-07",
           ctFirstSeen: "2026-12-07",
@@ -200,14 +207,14 @@ export const case_: PhishCase = {
         },
       },
       {
-        domain: "rocketstack.io",
-        registered: "2018-02-12",
+        domain: "pakkasranta.com",
+        registered: "2014-03-27",
         registrar: "Gandi SAS",
-        registrant: "RocketStack Technologies Ltd.",
+        registrant: "Pakkasranta Games Oy",
         nameServers: ["ns-cloud-c1.googledomains.com", "ns-cloud-c2.googledomains.com"],
         mx: ["1 aspmx.l.google.com", "5 alt1.aspmx.l.google.com"],
         spf: "v=spf1 include:_spf.google.com -all",
-        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@rocketstack.io",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@pakkasranta.com",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -215,11 +222,11 @@ export const case_: PhishCase = {
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Technology"],
+        categories: ["Games"],
         cert: {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
-          subject: "CN=login.rocketstack.io",
-          san: ["login.rocketstack.io"],
+          subject: "CN=login.pakkasranta.com",
+          san: ["login.pakkasranta.com"],
           notBefore: "2026-09-29",
           notAfter: "2027-04-16",
           ctFirstSeen: "2026-09-29",
@@ -240,26 +247,48 @@ export const case_: PhishCase = {
         ],
       },
     ],
+    proxyTz: "EET (UTC+2)",
     proxyLogs: [
-      { time: "2026-12-08 08:41:09", user: "j.lee", method: "GET", url: "https://login.rocketstack.io/app/UserHome", status: 200, bytes: 38214, userAgent: MAC_UA, category: "Information Technology" },
-      { time: "2026-12-08 10:55:31", user: "j.lee", method: "GET", url: REDIRECTOR, status: 302, bytes: 0, userAgent: MAC_UA, category: "Business" },
-      { time: "2026-12-08 10:55:31", user: "j.lee", method: "GET", url: FIRST, status: 302, bytes: 0, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:55:32", user: "j.lee", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:55:32", user: "j.lee", method: "GET", url: `https://${HOST}/fs/bco/1/fs0rk7a2LqWm8RocK417`, status: 200, bytes: 7408, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:04", user: "j.lee", method: "POST", url: FORM_ACTION, status: 200, bytes: 1204, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:05", user: "j.lee", method: "POST", url: `https://${HOST}/idp/idx/challenge`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:09", user: "j.lee", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:13", user: "j.lee", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 1890, userAgent: MAC_UA, category: "Newly Registered Domain" },
-      { time: "2026-12-08 10:56:14", user: "j.lee", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 08:41:09", user: "t.salmi", method: "GET", url: "https://login.pakkasranta.com/app/UserHome", status: 200, bytes: 38214, userAgent: MAC_UA, category: "Information Technology" },
+      { spot: "e1", time: "2026-12-08 10:55:31", user: "t.salmi", method: "GET", url: REDIRECTOR, status: 302, bytes: 0, userAgent: MAC_UA, category: "Business" },
+      { time: "2026-12-08 10:55:31", user: "t.salmi", method: "GET", url: FIRST, status: 302, bytes: 0, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:55:32", user: "t.salmi", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:55:32", user: "t.salmi", method: "GET", url: `https://${HOST}/fs/bco/1/fs0pk7a2LqWm8PkGa417`, status: 200, bytes: 7408, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { spot: "e2", time: "2026-12-08 10:56:04", user: "t.salmi", method: "POST", url: FORM_ACTION, status: 200, bytes: 1204, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:05", user: "t.salmi", method: "POST", url: `https://${HOST}/idp/idx/challenge`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:09", user: "t.salmi", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 611, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { spot: "e3", time: "2026-12-08 10:56:13", user: "t.salmi", method: "POST", url: `https://${HOST}/idp/idx/authenticators/poll`, status: 200, bytes: 1890, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:56:14", user: "t.salmi", method: "GET", url: PAGE, status: 200, bytes: 14822, userAgent: MAC_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:58:07", user: "m.korhonen", method: "GET", url: REDIRECTOR_MK, status: 302, bytes: 0, userAgent: WIN_UA, category: "Business" },
+      { time: "2026-12-08 10:58:07", user: "m.korhonen", method: "GET", url: FIRST_MK, status: 302, bytes: 0, userAgent: WIN_UA, category: "Newly Registered Domain" },
+      { time: "2026-12-08 10:58:08", user: "m.korhonen", method: "GET", url: PAGE_MK, status: 200, bytes: 14822, userAgent: WIN_UA, category: "Newly Registered Domain" },
     ],
-    messageTrace: {
-      recipients: 9,
-      delivered: 9,
-      clicked: 2,
-      note:
-        "The carrying email reached 9 mailboxes (DevOps and SRE). FortiGate: j.lee and n.shapiro opened go.meetro.io at 10:55 and 10:58. " +
-        "Okta System Log for j.lee: 08:56:12 UTC user.authentication.auth_via_mfa SUCCESS, client IP 203.0.113.160, user agent Chrome 131 on Windows 10 (j.lee works on a MacBook); " +
-        "08:56:40 UTC new session, same IP, then app SSO to AWS and GitHub from 203.0.113.160. No sign-in for n.shapiro.",
+    messageTrace: { recipients: 9, delivered: 9, clicked: 2 },
+    mailboxSearch: {
+      tz: "EET (UTC+2)",
+      rows: [
+        { spot: "e4", time: "2026-12-08 10:51:12", recipient: "t.salmi@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<eee65f53e9421ce50211670e@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:14", recipient: "m.korhonen@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<ae679f02e8d28a79023c39c2@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:16", recipient: "j.nieminen@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<00661fccd268a29a0d347301@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:18", recipient: "s.lahtinen@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<ef56e64dc3cd6089065c3146@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:20", recipient: "o.vuorela@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<e80a9c222670bbe4f4c54977@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:22", recipient: "k.hamalainen@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<656cf2d133187c8df95247f2@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:24", recipient: "p.anttila@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<866028de71159b42b4ea410f@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:26", recipient: "sre-oncall@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<b9102f29a422eb14ab2f2d0f@xn--pakkasrnta-kj3e.com>" },
+        { time: "2026-12-08 10:51:28", recipient: "l.ruotsalainen@pakkasranta.com", sender: "noreply@xn--pakkasrnta-kj3e.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<0cc022238daceee2092f073f@xn--pakkasrnta-kj3e.com>" },
+      ],
+    },
+    signInLog: {
+      source: "Okta System Log",
+      tz: "EET (UTC+2)",
+      rows: [
+        { spot: "e5", time: "2026-12-08 08:41:02", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "102b7Yq3nTfR8kWm", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
+        { time: "2026-12-08 09:12:44", user: "m.korhonen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "102Hc4pVd9sLq2Ze", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
+        { spot: "e6", time: "2026-12-08 10:56:12", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: MAC_UA, asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+        { spot: "e7", time: "2026-12-08 10:56:40", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.session.start", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aB", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+        { spot: "e8", time: "2026-12-08 10:57:02", user: "t.salmi@pakkasranta.com", app: "AWS IAM Identity Center", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aB", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+        { spot: "e9", time: "2026-12-08 10:58:31", user: "t.salmi@pakkasranta.com", app: "GitHub Enterprise Cloud", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aB", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+      ],
     },
   },
 };

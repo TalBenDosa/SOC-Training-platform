@@ -5,18 +5,18 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "QR-code phishing (quishing) aimed at hospital staff. The only call to action is a QR code, so the mail gateway has no link to scan and the victim moves to a phone, outside the hospital proxy. " +
-    "The sender domain medcorehealth-it.org was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
-    "The QR payload opens an adversary-in-the-middle copy of the MedCore AD FS sign-in that relays the password and the MFA approval and keeps the session cookie. " +
+    "The sender domain azmeerhoven-it.com was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
+    "The QR payload opens an adversary-in-the-middle copy of the AZ Meerhoven AD FS sign-in that relays the password and the MFA approval and keeps the session cookie. " +
     "Two accounts already signed in through the proxy address: those sessions are the attacker's.",
   indicators: [
     {
       spots: ["s10", "s12"], type: "qr_code", weight: "required",
       explain: "A QR code instead of a link hides the destination from the mail filter and from the reader, and 'cannot be completed on a workstation' pushes the victim onto a phone with no proxy and no EDR.",
-      proof: "QR tool: payload https://login.medcorehealth-it.org/mfa/register?id=...",
+      proof: "QR tool: payload https://login.azmeerhoven-it.com/mfa/register?id=bGRlY2xlcmNx",
     },
     {
       spots: ["s1"], type: "lookalike_domain", weight: "required",
-      explain: "MedCore mail comes from @medcorehealth.org. medcorehealth-it.org only adds '-it' to the real name. SPF, DKIM and DMARC all pass and align, but they align to medcorehealth-it.org: the authentication is perfect for the wrong brand.",
+      explain: "AZ Meerhoven mail comes from @azmeerhoven.be. azmeerhoven-it.com only adds '-it' to the real name. SPF, DKIM and DMARC all pass and align, but they align to azmeerhoven-it.com: the authentication is perfect for the wrong brand.",
     },
     {
       spots: ["s11"], type: "threat_consequence", weight: "required",
@@ -30,7 +30,12 @@ export const key: PhishKey = {
     {
       spots: ["s4", "h2"], type: "external_origin", weight: "bonus",
       explain: "A message from our own ICT office arrives from inside the tenant; this one is anonymous internet mail with our external banner.",
-      proof: "Headers: AuthAs Anonymous, first hop mail.medcorehealth-it.org (203.0.113.60).",
+      proof: "Headers: AuthAs Anonymous, first hop mail.azmeerhoven-it.com (203.0.113.60).",
+    },
+    {
+      spots: ["e5", "e7"], type: "credential_request", weight: "bonus",
+      explain: "The proof that the page worked: right after each relayed sign-in, a new authenticator app was registered on the same session from the page's own address. The attacker now has a second factor of their own on n.peeters and s.wouters; resetting the password alone does not remove it.",
+      proof: "Sign-in log: 'User registered security info' at 07:54 and 08:11 from 203.0.113.62, same session ids as the relayed sign-ins.",
     },
     {
       spots: ["s8"], type: "generic_greeting", weight: "bonus",
@@ -38,12 +43,12 @@ export const key: PhishKey = {
     },
     {
       spots: ["s12"], type: "unusual_request", weight: "bonus",
-      explain: "Real MFA registration at MedCore is done on the security info page after signing in, never by scanning a code from an email.",
+      explain: "Real MFA registration at AZ Meerhoven is done on the security info page after signing in, never by scanning a code from an email.",
     },
     {
-      spots: ["s10"], type: "aitm_proxy", weight: "bonus",
+      spots: ["s10", "e4", "e6"], type: "aitm_proxy", weight: "bonus",
       explain: "The landing page is the real AD FS page relayed through the attacker's host, so MFA alone does not stop the theft of the session.",
-      proof: "URL tool: AD FS response headers and HTML that still references sts.medcorehealth.org, served by login.medcorehealth-it.org; the message trace shows two MedCore sign-ins from 203.0.113.62, the page's own host.",
+      proof: "URL tool: AD FS response headers and HTML that still references sts.azmeerhoven.be, served by login.azmeerhoven-it.com; the sign-in log shows two AZ Meerhoven sign-ins from 203.0.113.62, the page's own host.",
     },
     {
       spots: ["s2", "s11"], type: "urgency", weight: "bonus",
@@ -51,17 +56,18 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "h1", explain: "Return-Path is on medcorehealth-it.org, the same domain as From, so SPF is aligned and DMARC passes. It passes for the attacker's own domain: pass tells you who sent it, not that it is safe." },
-    { spot: "h4", explain: "The DKIM signature is valid: the key at mail._domainkey.medcorehealth-it.org verifies it. It was made with the attacker's key for their own domain." },
+    { spot: "e3", explain: "The reporter's own sign-in this morning, from the hospital's egress address on her workstation. She did not scan the code; her account is not in scope." },
+    { spot: "h1", explain: "Return-Path is on azmeerhoven-it.com, the same domain as From, so SPF is aligned and DMARC passes. It passes for the attacker's own domain: pass tells you who sent it, not that it is safe." },
+    { spot: "h4", explain: "The DKIM signature is valid: the key at mail._domainkey.azmeerhoven-it.com verifies it. It was made with the attacker's key for their own domain." },
     { spot: "h3", explain: "203.0.113.60 is exactly what the attacker's SPF record lists. A sending IP that matches SPF is expected when the attacker owns the domain." },
-    { spot: "s9", explain: "NEN 7510 is the real Dutch healthcare security standard MedCore works to. Attackers borrow real context to sound credible." },
-    { spot: "s16", explain: "ext. 2200 is the real ICT Service Desk number, copied to look genuine." },
+    { spot: "s9", explain: "The NIS2 audit is real: Belgian hospitals are in scope and staff have heard about it. Attackers borrow real context to sound credible." },
+    { spot: "s16", explain: "ext. 3300 is the real ICT Service Desk number, copied to look genuine." },
   ],
   auth: {
     sendingIp: "203.0.113.60",
-    envelopeDomain: "medcorehealth-it.org",
-    fromDomain: "medcorehealth-it.org",
-    dkimDomain: "medcorehealth-it.org",
+    envelopeDomain: "azmeerhoven-it.com",
+    fromDomain: "azmeerhoven-it.com",
+    dkimDomain: "azmeerhoven-it.com",
     spfAuthorizes: true,
     dkimValid: true,
     spfAligned: true,
@@ -69,14 +75,14 @@ export const key: PhishKey = {
     dmarcPolicy: "none",
     dmarcResult: "pass",
     explain:
-      "Sending IP: the hop where Microsoft took the mail is 'Received: from mail.medcorehealth-it.org (203.0.113.60)'; 203.0.113.61 below it is the client that submitted to that server. " +
-      "SPF: Return-Path security@medcorehealth-it.org, TXT medcorehealth-it.org is 'v=spf1 ip4:203.0.113.60 -all': authorised, and the same domain as From (aligned). " +
-      "DKIM: DKIM-Signature d=medcorehealth-it.org s=mail; the key is published at mail._domainkey.medcorehealth-it.org and the signature verifies; d= equals the From domain (aligned). " +
-      "DMARC (RFC 9989): _dmarc.medcorehealth-it.org says p=none, and both SPF and DKIM pass aligned, so DMARC passes. " +
-      "All of it is true and all of it is about a four-day-old domain that is not ours: medcorehealth.org publishes p=reject and was never involved.",
+      "Sending IP: the hop where Microsoft took the mail is 'Received: from mail.azmeerhoven-it.com (203.0.113.60)'; 203.0.113.61 below it is the client that submitted to that server. " +
+      "SPF: Return-Path security@azmeerhoven-it.com, TXT azmeerhoven-it.com is 'v=spf1 ip4:203.0.113.60 -all': authorised, and the same domain as From (aligned). " +
+      "DKIM: DKIM-Signature d=azmeerhoven-it.com s=mail; the key is published at mail._domainkey.azmeerhoven-it.com and the signature verifies; d= equals the From domain (aligned). " +
+      "DMARC (RFC 9989): _dmarc.azmeerhoven-it.com says p=none, and both SPF and DKIM pass aligned, so DMARC passes. " +
+      "All of it is true and all of it is about a four-day-old domain that is not ours: azmeerhoven.be publishes p=reject and was never involved.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "check_clicks"],
+    required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "review_mfa_methods", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
   skills: ["QR codes in email (quishing)", "Look-alike domains that pass SPF, DKIM and DMARC", "WHOIS and certificate age", "Scoping when the click happens on a phone"],
