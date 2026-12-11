@@ -22,6 +22,7 @@ import { checkTimeRealism } from "./phish-gate-time";
 import { levelRuleProblems } from "../src/lib/phishing/levelRule";
 import { authResultsOnly, verifyReport } from "../src/lib/phishing/verify";
 import { BEGINNER_ACTIONS } from "../src/lib/phishing/guidance";
+import { checkR3 } from "./phish-gate-r3";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -98,10 +99,13 @@ function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   const rp = h.get("Return-Path");
   if (!rp) err(c.id, "raw headers have no Return-Path");
   else if (dom(rp) !== au.envelopeDomain.toLowerCase()) err(c.id, `auth.envelopeDomain ${au.envelopeDomain} != Return-Path domain ${dom(rp)}`);
-  const sig = h.get("DKIM-Signature");
-  const dTag = sig ? /\bd=([^;\s]+)/.exec(sig)?.[1]?.toLowerCase() : undefined;
-  const sTag = sig ? /\bs=([^;\s]+)/.exec(sig)?.[1]?.toLowerCase() : undefined;
-  if ((dTag ?? "none") !== au.dkimDomain.toLowerCase()) err(c.id, `auth.dkimDomain ${au.dkimDomain} != DKIM-Signature d=${dTag ?? "(none)"}`);
+  // R3 playtest: dkimDomain is the signature that both passes and aligns; if none does, the topmost.
+  const sigs = fields(raw).filter(f => /^DKIM-Signature$/i.test(f.name)).map(f => ({ d: (tag(f.value, "d") ?? "").toLowerCase(), s: (tag(f.value, "s") ?? "").toLowerCase() }));
+  const rep = verifyReport(raw, c.tools.domains, (c.artifact as { verify?: import("../src/lib/phishing/types").SigVerify[] }).verify, (c.artifact as { gateway?: { stamp?: string } }).gateway?.stamp);
+  const passAligned = sigs.find(sg => rep.some(e => e.header === "DKIM-Signature" && e.d === sg.d && e.s === sg.s && e.result === "pass") && registrableDomain(sg.d) === registrableDomain(au.fromDomain));
+  const chosen = passAligned ?? sigs[0];
+  const dTag = chosen?.d, sTag = chosen?.s;
+  if ((dTag ?? "none") !== au.dkimDomain.toLowerCase()) err(c.id, `auth.dkimDomain ${au.dkimDomain} != DKIM-Signature d=${dTag ?? "(none)"} (the one that passes and aligns, else the topmost)`);
   if (dTag && sTag) {
     const key = c.tools.domains.find(x => x.domain.toLowerCase() === dTag)?.dkim?.find(x => x.selector.toLowerCase() === sTag);
     if (au.dkimValid && (!key || /\bp=\s*(;|$)/.test(key.record))) err(c.id, `DKIM marked valid but no usable key at ${sTag}._domainkey.${dTag}`);
@@ -793,7 +797,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       /^467017406(0[5-9]|[1-9]\d)$/, /^46313900[6]\d{2}$/, /^46406280[4]\d{2}$/, /^468465004\d{2}$/, /^46980319[2]\d{2}$/,
       /^33(199|261|353|465|536|639)\d{6}$/, /^3532091\d{5}$/, /^353890110\d{3}$/,
     ];
-    for (const m of (caseText + (k ? JSON.stringify(k) : "")).matchAll(/\+\d[\d ]{6,}\d/g)) {
+    for (const m of (caseText + (k ? JSON.stringify(k) : "")).matchAll(/(?<![\w.-])\+\d[\d ]{6,}\d/g)) { // not a "+tag" inside a mail address
       const digits = m[0].replace(/\D/g, "");
       if (!FICTION.some(r => r.test(digits))) err(c.id, `phone number ${m[0]} is not in a range reserved for fiction`);
     }
@@ -836,6 +840,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     for (const p of levelRuleProblems(c, k)) pend(p.code, c.id, p.msg);
     // R3 signature check output agrees with the raw headers.
     checkVerify(c, k);
+    // Playtest round 3 (G7b, G16b, G20 to G24).
+    checkR3(c, k, pend);
   }
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry
