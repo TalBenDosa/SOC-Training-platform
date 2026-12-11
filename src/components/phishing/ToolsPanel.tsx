@@ -315,7 +315,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: str
         <p className="text-[11.5px] leading-relaxed text-slate-400">
           The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line.{" "}
           {stamp
-            ? "This copy includes our gateway's verification stamp (Authentication-Results, right above our MX hop). Check it against DNS query: only the stamp our own gateway added counts."
+            ? "This copy includes our gateway's verification stamp (Authentication-Results, next to our MX hop). Check it against DNS query: only the stamp our own gateway added counts."
             : level === "advanced" || level === "expert"
               ? "At this level our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC yourself with DNS query."
               : "Our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC with DNS query."}
@@ -643,6 +643,7 @@ function RowsTool<T extends { spot?: string }>({ title, rows, cols, label }: {
 }) {
   return (
     <Section title={title}>
+      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
       <ul className="space-y-2 sm:hidden xl:block">
         {rows.map((r, i) => (
           <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
@@ -673,7 +674,7 @@ function RowsTool<T extends { spot?: string }>({ title, rows, cols, label }: {
 
 type Tools = PhishCase["tools"];
 function SignInTool({ log }: { log: NonNullable<Tools["signInLog"]> }) {
-  return <RowsTool title={`${log.source} sign-in log (times in ${log.tz})`} rows={log.rows} label={r => `Sign-in ${r.time} ${r.user} ${r.eventType}`}
+  return <RowsTool title={`${/sign-in/i.test(log.source) ? log.source : `${log.source} sign-in log`} (times in ${log.tz})`} rows={log.rows} label={r => `Sign-in ${r.time} ${r.user} ${r.eventType}`}
     cols={[
       { k: "time", get: r => r.time }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "event", get: r => r.eventType },
       { k: "outcome", get: r => r.outcome }, { k: "client IP", get: r => r.clientIp }, { k: "ASN", get: r => r.asn }, { k: "location", get: r => r.location },

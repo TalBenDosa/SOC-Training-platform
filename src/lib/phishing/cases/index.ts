@@ -1,5 +1,6 @@
 /** Every visible phishing case (client-safe: NO verdicts, indicators or explanations). */
 import type { PhishCase } from "../types";
+import { withRowSpots } from "../rowSpots";
 import { case_ as mailboxStorageNotice } from "./mailbox-storage-notice";
 import { case_ as parcelAddressText } from "./parcel-address-text";
 import { case_ as staffPortalLogin } from "./staff-portal-login";
@@ -56,7 +57,7 @@ export const PHISH_CASES: PhishCase[] = [
   deliveryUpdateThread,
   staffSignInAddress,
   bankDeviceText,
-];
+].map(withRowSpots);
 
 export function getPhishCase(id: string): PhishCase | undefined {
   return PHISH_CASES.find(c => c.id === id);

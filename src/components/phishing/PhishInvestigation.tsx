@@ -28,8 +28,8 @@ export const CHANNEL_META = {
 const FAMILIES = [...new Set(Object.values(INDICATOR_TYPES).map(v => v.family))];
 const VERDICTS: { v: Verdict; label: string; help: string }[] = [
   { v: "malicious", label: "Malicious", help: "Phishing, fraud or malware. Act on it." },
-  { v: "spam", label: "Spam", help: "Unwanted bulk mail, no attack." },
-  { v: "legitimate", label: "Legitimate", help: "A real message. Release it." },
+  { v: "spam", label: "Spam", help: "Unwanted bulk marketing, no attack." },
+  { v: "legitimate", label: "Legitimate", help: "Genuine, no attack. Close it and tell the user." },
 ];
 
 interface FlagEntry { spot: string; type: IndicatorType }
@@ -130,7 +130,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
       </div>
       <div className="rounded-xl border border-border bg-bg-panel px-4 py-3 text-[13.5px] leading-relaxed text-slate-200">
         <span className="mr-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cyber-300">Ticket</span>{c.brief}
-        {!result && <span className="mt-1 block text-[12px] text-slate-400">Click any part of the {thing} to label what it shows (up to three labels), or to mark it as checked and benign with the reason. Use the tools to prove what you see, then close the case.</span>}
+        {!result && <span className="mt-1 block text-[12px] text-slate-400">Click any part of the {thing}, a header line or a row in the tools (proxy, sign-ins, mail search, records) to label what it shows (up to three labels), or to mark it as checked and benign with the reason. Flag the evidence where it is: on the row that proves it. Then close the case.</span>}
       </div>
 
       {result && <ResultBanner r={result} onRetry={reset} nextId={nextId} />}
@@ -366,7 +366,7 @@ function SpotPicker({ picker, channel, labels, clear, onAdd, onRemove, onClear, 
         </div>
       ) : (
         <div className="space-y-1.5">
-          <p className="text-[11.5px] leading-relaxed text-slate-400">You checked this part and it shows the message is not an attack. Why?</p>
+          <p className="text-[11.5px] leading-relaxed text-slate-400">You checked this part and it is benign. Why?</p>
           <div role="radiogroup" aria-label="Reason" className="max-h-[260px] space-y-1 overflow-y-auto pr-1">
             {(Object.keys(CLEAR_REASONS) as ClearReason[]).map(r => (
               <button key={r} type="button" role="radio" aria-checked={clear === r} onClick={() => onClear(r)}

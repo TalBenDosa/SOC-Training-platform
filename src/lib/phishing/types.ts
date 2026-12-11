@@ -106,7 +106,7 @@ export const RESPONSE_ACTIONS = {
   purge_mailboxes:        { label: "Purge the message from all mailboxes", channels: ["email", "web"] as Channel[] },
   block_sender:           { label: "Block the sender at the mail gateway", channels: ["email", "web"] as Channel[], targets: ["address", "domain"] as TargetKind[] },
   block_url:              { label: "Block at the web proxy", channels: ALL, targets: ["url", "domain"] as TargetKind[] },
-  block_ip:               { label: "Block the IP address at the firewall and proxy", channels: ALL, targets: ["ip"] as TargetKind[] },
+  block_ip:               { label: "Block the IP address (firewall, proxy and sign-in policy)", channels: ALL, targets: ["ip"] as TargetKind[] },
   block_hash:             { label: "Block the attachment hash on endpoints", channels: ["email"] as Channel[] },
   reset_credentials:      { label: "Reset the password and revoke sessions", channels: ALL, targets: ["account"] as TargetKind[] },
   revoke_downstream:      { label: "Revoke sessions and tokens in connected apps", channels: ALL, targets: ["account"] as TargetKind[] },

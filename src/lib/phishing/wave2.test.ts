@@ -140,3 +140,15 @@ describe("W2-6 XP", () => {
     expect(phishXp("intermediate", -5)).toBe(0);
   });
 });
+
+describe("every tool row is flaggable (PRO-002)", () => {
+  it("gives every proxy, sign-in, endpoint, mail and record row a unique spot", () => {
+    for (const c of PHISH_CASES) {
+      const t = c.tools;
+      const rows: { spot?: string }[] = [...(t.proxyLogs ?? []), ...(t.signInLog?.rows ?? []), ...(t.endpointEvents?.rows ?? []), ...(t.mailboxSearch?.rows ?? []), ...(t.businessRecords ?? [])];
+      expect(rows.every(r => !!r.spot), c.id).toBe(true);
+      const ids = rows.map(r => r.spot);
+      expect(new Set(ids).size, c.id).toBe(ids.length);
+    }
+  });
+});
