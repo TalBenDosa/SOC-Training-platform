@@ -254,12 +254,50 @@ function dataLakeProcess(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: 
   return { sourceId: "sophos", kind: "running_processes_windows_sophos", format: "json", record, timeMs: f.timeMs };
 }
 
-function behaviouralName(f: EdrFacts, ctx: NativeCtx, seed: string): { rule: string; name: string; tactic?: string } {
+/**
+ * Rule ids Sophos X-Ops has published with a fixed meaning (Creds_3b is the DPAPI browser-credential rule,
+ * Exec_5a blocked bitsadmin, Lateral_1b blocked certutil, Persist_2a, Exec_16a): never drawn for another
+ * behaviour. https://www.sophos.com/en-us/blog/2607_agents_vs_telemetry
+ */
+const PUBLISHED_RULES = new Set(["creds_3b", "exec_5a", "lateral_1b", "exec_16a", "persist_2a"]);
+
+/**
+ * A short behaviour label for an XDR detection rule id, keyed by technique root. Sophos XDR detection rules are
+ * named "WIN-DET-<FAMILY>-<BEHAVIOUR>-<n>" (Sophos Community posts quote e.g.
+ * WIN-DET-CREDS-HMPA-CREDGUARDCLONE-LSASSDUMP-1); the exact rule names Sophos ships for each behaviour are
+ * UNVERIFIED (Sophos does not publish the catalogue), so these stay generic.
+ */
+const XDR_BEHAVIOUR: Record<string, string> = {
+  T1003: "CREDENTIAL-DUMP", T1555: "BROWSER-CREDENTIAL-STORE", T1649: "CERTIFICATE-REQUEST", T1556: "AUTH-MATERIAL-CHANGE",
+  T1490: "SHADOW-COPY-DELETE", T1486: "MASS-ENCRYPTION", T1053: "SCHEDULED-TASK", T1543: "SERVICE-INSTALL", T1569: "SERVICE-EXECUTION",
+  T1547: "AUTORUN", T1059: "SCRIPT-INTERPRETER", T1105: "TOOL-DOWNLOAD", T1218: "SIGNED-BINARY-PROXY", T1204: "USER-EXECUTION",
+  T1047: "WMI-EXECUTION", T1505: "WEB-SHELL", T1055: "PROCESS-INJECTION", T1562: "SECURITY-TOOL-TAMPER", T1685: "SECURITY-TOOL-TAMPER",
+  T1036: "MASQUERADE", T1574: "DLL-HIJACK", T1219: "REMOTE-ACCESS-TOOL", T1112: "REGISTRY-MODIFICATION",
+};
+
+/**
+ * The rule a Sophos detection carries. A blocking action (killed, blocked, quarantined) is a runtime behavioural
+ * protection rule ("Creds_19a", WIN-PROT-BEHAVIORAL-MALWARE-...); Sophos X-Ops describes those as rules that
+ * block (https://www.sophos.com/en-us/blog/2607_agents_vs_telemetry). A detect-only record, where the activity
+ * went on (TSA-049), is an XDR detection: "WIN-DET-..." rule, no runtime protection name. Both are keyed on the
+ * behaviour (technique and image), never on the row, so one act always gets one name (TSA-050).
+ */
+function behaviouralName(f: EdrFacts, ctx: NativeCtx, detectOnly = false): { rule: string; name: string; tactic?: string } {
   const tactic = tacticOf(f);
   const [fam, seg] = (tactic && RULE_FAMILY[tactic]) ?? ["Exec", "EXEC"];
-  const n = ctx.int(`${seed}:n`, 1, 40);
-  const l = "abcdefghijkl"[ctx.int(`${seed}:l`, 0, 11)];
   const tid = f.detection?.techniqueId;
+  const image = (imageName(f.proc) ?? "").toLowerCase();
+  const key = `sophos:rule:${tid ?? "none"}:${image}`;
+  if (detectOnly) {
+    const beh = XDR_BEHAVIOUR[(tid ?? "").split(".")[0]] ?? "SUSPICIOUS-BEHAVIOR";
+    // The platform prefix follows the host (WIN on Windows; LINUX / MAC prefixes are UNVERIFIED).
+    const plat = f.os === "Win" ? "WIN" : f.os === "Mac" ? "MAC" : "LINUX";
+    const rule = `${plat}-DET-${seg}-${beh}-${ctx.int(`${key}:det`, 1, 3)}`;
+    return { rule, name: rule, tactic };
+  }
+  let n = ctx.int(`${key}:n`, 1, 40);
+  let l = "abcdefghijkl"[ctx.int(`${key}:l`, 0, 11)];
+  if (PUBLISHED_RULES.has(`${fam}_${n}${l}`.toLowerCase())) { n = n === 40 ? 39 : n + 1; l = "k"; }
   const rule = `WIN-PROT-BEHAVIORAL-MALWARE-${seg}-${n}${l.toUpperCase()}${tid ? `-${tid.replace(".", "-")}` : ""}`;
   return { rule, name: `${fam}_${n}${l}${tid ? ` (${tid})` : ""}`, tactic };
 }
@@ -274,7 +312,8 @@ function detectionItem(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
   const pid = pidOf(ctx, ev, f, host, name);
   const sha256 = f.proc.sha256 ?? (path && path === f.file.path ? f.file.sha256 : undefined);
   const user = sophosUser(f, ctx);
-  const beh = behaviouralName(f, ctx, seed("rule"));
+  const detectOnly = effectiveAction(ev, f) === "detected";
+  const beh = behaviouralName(f, ctx, detectOnly);
   const tactic = beh.tactic;
   const tacticId = tactic ? TACTICS[tactic]?.id : undefined;
   const sensorMs = f.timeMs;
@@ -360,7 +399,8 @@ function detectionItem(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
     ...(sha256 ? { intelixFileReputation: [{ fieldName: "raw.process_sha256", fieldValue: sha256, reputationScore: ctx.int(seed("rep"), 0, 99) }] } : {}),
     mitreAttacks: tactic && tacticId ? [{ tactic: { id: tacticId, name: tactic, techniques: d.techniqueId ? [{ id: d.techniqueId, name: techName ?? d.techniqueId }] : [] } }] : [],
     rawData,
-    ruleDescription: `${tactic ?? "Execution"} behavior based protection from Sophos`,
+    // A detect-only XDR detection is not a protection rule (TSA-049); the exact description text is UNVERIFIED.
+    ruleDescription: detectOnly ? `${tactic ?? "Execution"} behavior based detection from Sophos` : `${tactic ?? "Execution"} behavior based protection from Sophos`,
     severity: DET_SEV[(d.severity ?? "medium").toLowerCase()] ?? 5,
     suppressed: "false",
     time: isoFrac(sensorMs + ctx.int(seed("rec"), 1_000, 8_000), 3, ctx, seed("t")),
@@ -384,7 +424,7 @@ function siemEvent(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: string
   // A Microsoft-format name ("Trojan:Win32/Wacatac.B!ml") is never printed by Sophos.
   const threat = isNative(ev) && d.name && !foreignDetectionName(d.name) ? d.name
     : filePath ? (pe ? "ML/PE-A" : "Mal/Generic-S")
-    : behaviouralName(f, ctx, seed("rule")).name;
+    : behaviouralName(f, ctx, action === "detected").name;
   const pua = /^pua/i.test(threat);
   const cleaned = action !== "detected";
   // name text formats beyond the card's "Malware detected: '<threat>' at '<path>'" are UNVERIFIED.

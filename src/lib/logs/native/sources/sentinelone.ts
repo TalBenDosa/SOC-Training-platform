@@ -428,8 +428,14 @@ function threat(b: Base, ev: TelemetryEvent): Record<string, unknown> {
   const tech = d.techniqueId?.split(",")[0]?.trim();
   const tactic = d.tactic ?? (tech ? TACTIC_BY_TECH.find(([re]) => re.test(tech))?.[1] : undefined);
   const sev = lc(d.severity);
-  const malicious = String(r["s1.threat.confidenceLevel"] ?? (sev === "critical" || sev === "high" ? "malicious" : "suspicious"));
   const mitigated = d.action !== "detected";
+  // TSA-051: the agents run a Protect policy (AGENT_MODE), under which SentinelOne kills and quarantines a
+  // "malicious" threat by itself, and only a "suspicious" one is left for review (default policy: Malicious =
+  // Protect, Suspicious = Detect). A threat the record shows not mitigated, with the activity going on, is
+  // therefore "suspicious" whatever its severity; "malicious" only when it was mitigated. SentinelOne's policy
+  // docs are portal-only; partner docs agree: https://helpdesk.sherweb.com/en-US/knowledge-base/articles/KA-03929 ,
+  // https://support.guardz.com/en/articles/10823885-mitigation-and-threat-actions
+  const malicious = String(r["s1.threat.confidenceLevel"] ?? (mitigated && (sev === "critical" || sev === "high") ? "malicious" : "suspicious"));
   const classification = String(r["s1.threat.classification"] ?? r["s1.detection.classification"] ??
     (/^T1486/.test(tech ?? "") ? "Ransomware" : /^T1003|^T1555/.test(tech ?? "") ? "Infostealer" : /^T1219/.test(tech ?? "") ? "PUA" : fileFirst ? "Malware" : "Generic.Heuristic"));
   const behavioral = !fileFirst && !!procName(f.proc);

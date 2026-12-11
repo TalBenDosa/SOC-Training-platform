@@ -147,7 +147,14 @@ describe("sentinelone - corpus conversion", () => {
 
 describe("sentinelone - use cases", () => {
   const story = converted.filter(c => c.c.origin === "story" && c.log).map(c => c.log!);
-  const pool = [...samples.logs, ...story];
+  // Every agent of the platform's companies runs a Protect policy, where SentinelOne mitigates a malicious threat
+  // itself and an unmitigated threat is "suspicious" (TSA-051). The malicious-and-unmitigated use case is a
+  // Detect-mode group's record: it is checked on a story threat re-stated as a Detect-mode agent would report it.
+  const anyThreat = story.find(l => l.kind === "threat");
+  const detectMode = anyThreat ? [{ ...anyThreat, record: { ...(anyThreat.record as Record<string, unknown>),
+    agentRealtimeInfo: { ...((anyThreat.record as Record<string, Record<string, unknown>>).agentRealtimeInfo), agentMitigationMode: "detect" },
+    threatInfo: { ...((anyThreat.record as Record<string, Record<string, unknown>>).threatInfo), confidenceLevel: "malicious", mitigationStatus: "not_mitigated" } } }] : [];
+  const pool = [...samples.logs, ...story, ...detectMode];
   const noise = converted.filter(c => isNoise(c.c) && c.log).map(c => c.log!);
 
   it("every use case fires on card-sample / story logs; high+ stay quiet on noise", () => {
