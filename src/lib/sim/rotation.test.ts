@@ -1,43 +1,30 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { pickStoryForCompany } from "@/app/(app)/dashboard/attackStories";
-import { RECENT_KEY, mergeRecent, readRecent } from "@/app/(app)/dashboard/recentStories";
+import { describe, it, expect } from "vitest";
+import { pickBuiltInStoryId } from "@/lib/dashboard/soloShift";
 import { storyThemes } from "@/lib/team/storyCategory";
 import { buildTeamTimeline, type VarietyOpts } from "@/lib/team/buildTimeline";
 import { emptyHistory, type VarietyRecord } from "@/lib/team/variety";
 
 /*
  * Attack-type rotation (Tal 2026-11-12: "vary the attack types every time"): the solo draw never deals the
- * kind of attack of the last shift, and merges the learner's server-side history; a Team session prefers the
+ * kind of attack of the last deal while another kind is eligible, and reads the learner's server-side deal
+ * history (the permanent deal gates are src/lib/dashboard/engine.invariants.test.ts); a Team session prefers the
  * kinds its organization met longest ago.
  */
-const store = new Map<string, string>();
-beforeEach(() => {
-  store.clear();
-  vi.stubGlobal("localStorage", {
-    getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v),
-    removeItem: (k: string) => void store.delete(k), clear: () => store.clear(), key: () => null, length: 0,
-  });
-  vi.stubGlobal("window", { localStorage: globalThis.localStorage });
-});
-
 describe("solo rotation", () => {
-  it("the next shift never repeats the kind of attack of the last one", () => {
+  it("the next deal never repeats the kind of attack of the last one", () => {
     for (const co of ["nexacorp", "medcore", "quantumbank"]) for (let i = 0; i < 25; i++) {
-      const first = pickStoryForCompany(co, "medium");
-      const next = pickStoryForCompany(co, "medium");
-      const shared = storyThemes(next.id).filter(t => storyThemes(first.id).includes(t));
-      expect(shared, `${co}: ${first.id} then ${next.id}`).toEqual([]);
-      store.clear();
+      const first = pickBuiltInStoryId(co, "medium", [], `rot-${i}-a`);
+      const next = pickBuiltInStoryId(co, "medium", [first], `rot-${i}-b`);
+      const shared = storyThemes(next).filter(t => storyThemes(first).includes(t));
+      expect(shared, `${co}: ${first} then ${next}`).toEqual([]);
     }
   });
 
-  it("merges the server history behind this browser's memory and avoids it", () => {
-    store.set(RECENT_KEY, JSON.stringify(["phishing"]));
-    mergeRecent(["bec", "phishing", "ransomware"]);
-    expect(readRecent()).toEqual(["phishing", "bec", "ransomware"]);
+  it("avoids every story of the learner's history while others are left", () => {
     for (let i = 0; i < 20; i++) {
-      store.set(RECENT_KEY, JSON.stringify(["bec", "ransomware"]));
-      expect(["bec", "ransomware"]).not.toContain(pickStoryForCompany("nexacorp", "easy").id);
+      const hist = [pickBuiltInStoryId("nexacorp", "easy", [], `h-${i}-1`)];
+      hist.unshift(pickBuiltInStoryId("nexacorp", "easy", hist, `h-${i}-2`));
+      expect(hist).not.toContain(pickBuiltInStoryId("nexacorp", "easy", hist, `h-${i}-3`));
     }
   });
 });

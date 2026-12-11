@@ -39,7 +39,6 @@ import {
 // telemetry actually carries it - ESXi/vCenter at on-prem datacenters, Linux
 // auditd where there are Linux servers, AiTM/AD attacks at the M365/AD shops.
 import { esxiRansomwareScenarioEvents }        from "@/lib/sim/scenario-packs/esxiRansomware.events";
-import { readRecent, pushRecent } from "./recentStories";
 import { storyThemes } from "@/lib/team/storyCategory";
 import { isNonHumanAccount, isRehomeablePerson } from "@/lib/sim/nonHuman";
 import { companyNetbios as companyNetbiosOf, makeCtx } from "@/lib/logs/native/ctx";
@@ -56,7 +55,7 @@ import { aitmTokenTheftScenarioEvents }        from "@/lib/sim/scenario-packs/ai
 import { bruteForceSingleAccountScenarioEvents } from "@/lib/sim/scenario-packs/bruteForceSingleAccount.events";
 // Foundation-tier additions. Before these, the easy tier held 7 stories, and
 // after company-fit filtering the two Okta-only estates (rocketstack,
-// quantumbank) saw just 4 - smaller than RECENT_N below, so the anti-repeat
+// quantumbank) saw just 4 - smaller than the old 8-story anti-repeat window, so the anti-repeat
 // filter emptied and easy-mode students met a repeat by their fifth session.
 // Three of the five are deliberately source-light (edr + firewall only) so they
 // fit every estate; the Okta and Google Workspace packs exist specifically to
@@ -1106,7 +1105,7 @@ export const ATTACK_STORIES: AttackStory[] = [
   ...AI_STORIES,
   ...WEB_STORIES,
   ...WEB_INJECTION,
-  // Team Training only: the single-player dashboard never picks these (pickStoryForCompany).
+  // Team Training only: the single-player dashboard never picks these (storiesForCompany solo, soloShift.soloCandidates).
   ...CORE_STORIES.map(d => ({ ...story(d.id, { title: d.title, events: d.events }, d.complexity, d.companies), teamOnly: true, ...(d.seat ? { seat: d.seat } : {}) })),
   // Round 9 (2026-12-08): protocol tunneling for remote access, a Team Training and a single-player variant.
   ...NET_C2_TUNNEL_STORIES.map(aiStory),
@@ -1240,50 +1239,71 @@ export function pickInFamilies<T extends Pick<AttackStory, "id" | "family">>(poo
   return members.length === 1 ? members[0] : members[Math.floor(rnd() * members.length) % members.length];
 }
 
+/** One item, by weight (a weight of 0 is never drawn unless every weight is 0). */
+function pickWeighted<T>(items: T[], weight: (x: T) => number, rnd: () => number): T {
+  const w = items.map(weight);
+  const total = w.reduce((a, b) => a + b, 0);
+  if (!(total > 0)) return items[Math.floor(rnd() * items.length) % items.length];
+  let r = rnd() * total;
+  for (let i = 0; i < items.length; i++) { r -= w[i]; if (r < 0) return items[i]; }
+  return items[items.length - 1];
+}
+
+/** How much less likely a story is when its kind of attack was among the learner's last three deals (ENG-003). */
+export const RECENT_KIND_WEIGHT = 0.3;
+
 /**
- * Pick the session's attack story for a company: fits the company architecture,
- * matches the requested difficulty's complexity tier, avoids the last N
- * stories seen, remembers the choice. `accept` narrows the draw (e.g. to stories the
- * session's chosen security products can show whole); if nothing passes, the
- * unfiltered candidates are used so a session never runs without an attack.
+ * The stories the next solo deal draws from, and their weights (pickSoloStory; exported for the deal gates).
+ * `recent` is the learner's deal history, newest first, one entry per deal (dealHistory.ts).
+ *
+ * ENG-002 / VAR-001, a shuffle bag per learner x company x level: only the stories of the pool dealt the fewest
+ * times are eligible, so no story comes back before every story of the pool was dealt, and none is ever dealt
+ * twice more than another. Within a first round, a story of a template family not met yet comes first; within a
+ * later round, the stories met longest ago (none dealt in the last half pool of deals), so the order is new each
+ * round and the end of one round never runs into the start of the next.
+ *
+ * ENG-003, inside the eligible set only (never repeat a story to rotate the kind): never the kind of attack of
+ * the last deal while another kind is left, and the kinds of the last three deals weigh RECENT_KIND_WEIGHT.
  */
-export function pickStoryForCompany(companyId: string, difficulty?: "easy" | "medium" | "hard", accept?: (s: AttackStory) => boolean): AttackStory {
-  // The single-player dashboard. Team Training reads its pool through storiesForCompany directly.
-  const all = storiesForCompany(companyId, difficulty, true);
-  const fitting = accept ? all.filter(accept) : all;
-  const candidates = fitting.length ? fitting : all;
-  const picked = pickSoloStory(candidates, readRecent(), Math.random);
-  pushRecent(picked.id);
-  if (process.env.NODE_ENV !== "production") {
-    const sources = companySources(companyId);
-    const missing = Array.from(new Set(picked.events.map(e => e.source)))
-      .filter(src => !sourceAvailable(src, sources));
-    if (missing.length > 0) {
-      console.warn(`[attackStories] story "${picked.id}" uses sources missing at ${companyId}:`, missing);
-    }
+export function soloDrawPool(candidates: AttackStory[], recent: string[]): { pool: AttackStory[]; weight: (s: AttackStory) => number } {
+  const ids = new Set(candidates.map(s => s.id));
+  const mine = recent.filter(id => ids.has(id));
+  const count = new Map<string, number>();
+  const lastAt = new Map<string, number>();
+  mine.forEach((id, i) => { count.set(id, (count.get(id) ?? 0) + 1); if (!lastAt.has(id)) lastAt.set(id, i); });
+  const dealt = (s: AttackStory) => count.get(s.id) ?? 0;
+  const least = Math.min(...candidates.map(dealt));
+  let pool = candidates.filter(s => dealt(s) === least);
+  if (least === 0) {
+    const metFamilies = new Set(recent.map(familyOfId));
+    const fresh = pool.filter(s => !metFamilies.has(familyOf(s)));
+    if (fresh.length) pool = fresh;
+  } else {
+    const gap = Math.floor(candidates.length / 2);
+    const old = pool.filter(s => (lastAt.get(s.id) ?? Infinity) >= gap);
+    if (old.length) pool = old;
   }
-  return picked;
+  // A kind is the story's category and the attack it is a variant of (storyThemes: an AI help-desk voice reset
+  // is also an identity takeover).
+  const themesOf = (list: string[]) => new Set(list.flatMap(id => storyThemes(id)));
+  const last = themesOf(recent.slice(0, 1)), lastThree = themesOf(recent.slice(0, 3));
+  const otherKind = pool.filter(s => !storyThemes(s.id).some(t => last.has(t)));
+  if (otherKind.length) pool = otherKind;
+  const weight = (s: AttackStory) => (storyThemes(s.id).some(t => lastThree.has(t)) ? RECENT_KIND_WEIGHT : 1);
+  return { pool, weight };
 }
 
 /**
- * The single-player draw over a company's candidates, given the learner's recent story ids (newest first):
- * no story or family met recently, and never the kind of attack of the last shift. Pure: the browser passes
- * its own memory, the server (Stage B1, /api/dashboard/shift) the learner's recorded history and a seeded rnd.
+ * The single-player draw over a company's candidates, given the learner's deal history (newest first, one entry
+ * per deal): soloDrawPool's eligible stories, a family as likely as a single story, then one of its variants,
+ * each by weight. Pure: the server (/api/dashboard/shift) passes the learner's recorded history and a seeded rnd.
  */
 export function pickSoloStory(candidates: AttackStory[], recent: string[], rnd: () => number): AttackStory {
-  const seenFamilies = new Set(recent.map(familyOfId));
-  let pool = candidates.filter(s => !recent.includes(s.id) && !seenFamilies.has(familyOf(s)));
-  if (pool.length === 0) pool = candidates.filter(s => !recent.includes(s.id));
-  if (pool.length === 0) pool = candidates; // every candidate seen recently - allow repeats
-  // Rotate the attack type (Tal 2026-11-12): never the kind of attack of the last shift, and the kinds of
-  // the last three only when nothing else is left. A kind is the story's category and the attack it is a
-  // variant of (storyThemes: an AI help-desk voice reset is also an identity takeover).
-  const themesOf = (ids: string[]) => new Set(ids.flatMap(id => storyThemes(id)));
-  const last = themesOf(recent.slice(0, 1)), lastThree = themesOf(recent.slice(0, 3));
-  const away = (avoid: Set<string>) => pool.filter(s => !storyThemes(s.id).some(t => avoid.has(t)));
-  const rotated = away(lastThree).length ? away(lastThree) : away(last);
-  if (rotated.length) pool = rotated;
-  return pickInFamilies(pool, rnd);
+  const { pool, weight } = soloDrawPool(candidates, recent);
+  const fams = new Map<string, AttackStory[]>();
+  for (const s of pool) fams.set(familyOf(s), [...(fams.get(familyOf(s)) ?? []), s]);
+  const members = pickWeighted([...fams.values()], m => Math.max(...m.map(weight)), rnd);
+  return members.length === 1 ? members[0] : pickWeighted(members, weight, rnd);
 }
 
 // ── Victim variation ──────────────────────────────────────────────────────────

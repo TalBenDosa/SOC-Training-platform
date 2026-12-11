@@ -16,6 +16,7 @@ import {
 } from "./soloShift";
 import { SHIFT_ENGINE, buildTimeline, cachedTimeline, firstPhaseDelay, shiftNoisePool, storyOpened, type PlannedStory, type ShiftPlan, type Timeline, type TimelineRow } from "./shiftTimeline";
 import { openIds, sealIds, secretHex, type GuestShift } from "./shiftToken";
+import { GUEST_HISTORY_CAP } from "./dealHistory";
 import type { ShiftRow } from "./shiftStore";
 
 /** Story k as the feed shows it. */
@@ -67,7 +68,8 @@ export function guestPlan(g: GuestShift): ShiftPlan {
   const history = openIds(g.h);
   const picks: string[] = [];
   const stories = g.deals.map((d, k) => {
-    const recent = [...[...picks].reverse(), ...history.filter(h => !picks.includes(h))];
+    // ENG-002: this training's deals, newest first, then every deal of the history it started with.
+    const recent = [...[...picks].reverse(), ...history];
     const storyId = isBuiltInCompany(g.c) ? pickBuiltInStoryId(g.c, g.d, recent, secretHex(`guest-pick:${g.s}:${k}`)) : `org:${g.c}`;
     picks.push(storyId);
     // The arming offset comes from the secret too: the token says when a story was dealt, never when it starts.
@@ -76,25 +78,21 @@ export function guestPlan(g: GuestShift): ShiftPlan {
   return { company: g.c, difficulty: g.d, seed: g.s, stories };
 }
 
-/** The story ids earlier guest tokens dealt, newest first: a guest's own history for the next draw's anti-repeat. */
+/** The stories earlier guest tokens dealt (an older page's history), newest first, one entry per deal. */
 export function guestHistory(tokens: GuestShift[]): string[] {
   const out: string[] = [];
-  for (const g of [...tokens].sort((a, b) => b.t - a.t)) {
-    for (const s of guestPlan(g).stories.slice().reverse()) if (!out.includes(s.storyId)) out.push(s.storyId);
-  }
-  return out.slice(0, 12);
+  for (const g of [...tokens].sort((a, b) => b.t - a.t)) out.push(...guestPlan(g).stories.map(s => s.storyId).reverse());
+  return out.slice(0, GUEST_HISTORY_CAP);
 }
 
 /**
  * PRO-022: a guest's history for the next training's anti-repeat, sealed (AES-GCM under the shift secret):
- * this training's stories, newest first, then the history it started with. The browser keeps this instead of
+ * this training's deals, newest first, then the history it started with (one entry per deal, GUEST_HISTORY_CAP). The browser keeps this instead of
  * old tokens, so nothing it stores can be replayed against a training.
  */
 export function guestHistorySeal(g: GuestShift): string {
   const own = guestPlan(g).stories.map(s => s.storyId).reverse();
-  const ids: string[] = [];
-  for (const id of [...own, ...openIds(g.h)]) if (!ids.includes(id)) ids.push(id);
-  return sealIds(ids.slice(0, 12));
+  return sealIds([...own, ...openIds(g.h)].slice(0, GUEST_HISTORY_CAP));
 }
 
 // ── Answers, used only by server routes ────────────────────────────────────────

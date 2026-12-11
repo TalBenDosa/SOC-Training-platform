@@ -22,6 +22,7 @@ import { decoyValues, resourceIndicators } from "./reportEvidence";
 import { applyStack, storyFitsOrg } from "@/lib/logs/native";
 import { COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
 import { hashSeed, mulberry32 } from "@/lib/team/variety";
+import { TAG_PREFIX, storyTag } from "./dealHistory";
 import type { OrgCompanyContent } from "@/lib/content/publicContent";
 
 export type SoloDifficulty = "easy" | "medium" | "hard";
@@ -30,8 +31,8 @@ export type SoloDifficulty = "easy" | "medium" | "hard";
 export const FIRST_PHASE_MIN_MS = 120_000;
 /** Clock and network slack on the server-side "has the attack appeared yet" check. */
 export const OPEN_SLACK_MS = 10_000;
-/** A training is 30 minutes; a few more stories than it can hold is the ceiling (a script, not a learner). */
-export const MAX_STORIES_PER_SHIFT = 12;
+/** A training is 30 minutes; a few more stories than it can hold is the ceiling (dealHistory.ts keeps it). */
+export { MAX_STORIES_PER_SHIFT } from "./dealHistory";
 
 /** What the grader checks a report against. Never sent to the browser. */
 export interface StoryTruth {
@@ -118,12 +119,26 @@ export function soloCandidates(companyId: string, difficulty: SoloDifficulty): A
 }
 
 /**
- * Which story a built-in company deals. `recent` is the learner's history, newest first (their recorded
- * incidents, then this shift's stories); `seed` makes the draw reproducible.
+ * Which story a built-in company deals. `recent` is the learner's deal history, newest first, one entry per deal
+ * (this training's stories, then their recorded trainings and incidents; dealHistory.ts); `seed` makes the draw
+ * reproducible. A guest's history may name stories by tag (storyIdsOf).
  */
 export function pickBuiltInStoryId(companyId: string, difficulty: SoloDifficulty, recent: string[], seed: string): string {
   const rnd = mulberry32(hashSeed(`${companyId}:${difficulty}:${seed}`));
-  return pickSoloStory(soloCandidates(companyId, difficulty), recent, rnd).id;
+  return pickSoloStory(soloCandidates(companyId, difficulty), storyIdsOf(recent), rnd).id;
+}
+
+let ID_BY_TAG: Map<string, string> | null = null;
+/** A deal history with every story tag of a guest's sealed history (dealHistory.storyTag) named again; unknown tags drop. */
+export function storyIdsOf(history: string[]): string[] {
+  if (!history.some(h => h.startsWith(TAG_PREFIX))) return history;
+  ID_BY_TAG ??= new Map(ATTACK_STORIES.map(s => [storyTag(s.id), s.id]));
+  const out: string[] = [];
+  for (const h of history) {
+    const id = h.startsWith(TAG_PREFIX) ? ID_BY_TAG.get(h) : h;
+    if (id) out.push(id);
+  }
+  return out;
 }
 
 /**

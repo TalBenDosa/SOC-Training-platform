@@ -2,7 +2,7 @@
 // was (`soloCompanies` keeps the old list, the dashboard draw never offers a gained company), and since the
 // two engines stopped sharing stories (Tal, 2026-11-12) Team Training deals none of them.
 import { describe, expect, it } from "vitest";
-import { ATTACK_STORIES, pickStoryForCompany, storiesForCompany, type AttackStory } from "@/app/(app)/dashboard/attackStories";
+import { ATTACK_STORIES, storiesForCompany, type AttackStory } from "@/app/(app)/dashboard/attackStories";
 import { buildTeamTimeline, teamStoryPool } from "./buildTimeline";
 
 const WIDENED: Record<string, string[]> = {
@@ -20,9 +20,8 @@ const WIDENED: Record<string, string[]> = {
 const DIFFS = ["easy", "medium", "hard"] as const;
 const FIVE = ["nexacorp", "medcore", "rocketstack", "globallogis", "quantumbank"];
 const soloDraw = (c: string, d: typeof DIFFS[number]) => {
-  const seen: string[] = [];
-  pickStoryForCompany(c, d, s => { seen.push(s.id); return true; });
-  return seen;
+  // The single-player dashboard's whole candidate list (soloShift.soloCandidates filters it further).
+  return storiesForCompany(c, d, true).map(s => s.id);
 };
 
 describe("widened AI storylines", () => {

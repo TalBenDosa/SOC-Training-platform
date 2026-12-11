@@ -1,0 +1,302 @@
+// Engine wave A (2026-12-11): the permanent gates of the solo deal and the shift timeline. Tal: "every time a
+// learner clicks Start training and picks a level, the attack is random but NEVER repeats; the mechanisms must work
+// and be under constant automated QC".
+//  G1  one learner, company x level: no story repeats within one pool's worth of deals; over 3x the pool none is
+//      dealt more than ceil(deals/P)+1 times; the history is carried through the real deal path (the start and
+//      /next routes, the recorded history query, the guest's sealed history).
+//  G2  pool size per company x level: a warning below 16, a failure below 8.
+//  G6  no two EDR alerts on one host and pid in a training when the engine raised one of them (ENG-006).
+//  G7  no benign EDR alert on a host of an attack dealt by then (ENG-005).
+//  G8  no pid of a benign EDR alert on two hosts in one training (VAR-009).
+import { describe, it, expect, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+// ── An in-memory dashboard_shifts / dashboard_incidents, read with the same PostgREST queries as production ──
+
+type Row = Record<string, unknown>;
+const tables: Record<string, Row[]> = { dashboard_shifts: [], dashboard_incidents: [] };
+let clockMs = Date.now() - 60 * 60_000;
+let nextId = 1;
+const uuid = () => `00000000-0000-4000-8000-${String(nextId++).padStart(12, "0")}`;
+
+/** A select list item: `name`, `alias:col->k->>field` (PostgREST JSON path). */
+function project(row: Row, cols: string): Row {
+  const out: Row = {};
+  for (const raw of cols.split(",").map(c => c.trim()).filter(Boolean)) {
+    const [alias, expr] = raw.includes(":") ? raw.split(":") : [raw, raw];
+    const parts = expr.split(/->>?/);
+    let v: unknown = row[parts[0]];
+    for (const p of parts.slice(1)) v = v == null ? null : (v as Record<string, unknown>)[/^\d+$/.test(p) ? Number(p) : p];
+    out[alias.split("->")[0]] = v === undefined ? null : expr.includes("->>") && v != null ? String(v) : v;
+  }
+  return out;
+}
+const fake = {
+  from(table: string) {
+    const filters: ((r: Row) => boolean)[] = [];
+    let cols = "*", head = false, order: { col: string; asc: boolean } | null = null, limit = Infinity;
+    let op: "select" | "insert" | "update" = "select", payload: Row = {};
+    const rows = () => {
+      let rs = tables[table].filter(r => filters.every(f => f(r)));
+      if (order) rs = [...rs].sort((a, b) => (String(a[order!.col]) < String(b[order!.col]) ? -1 : 1) * (order!.asc ? 1 : -1));
+      return rs.slice(0, limit);
+    };
+    const run = () => {
+      if (op === "insert") {
+        const r = { id: uuid(), started_at: new Date(clockMs += 60_000).toISOString(), ended_at: null, session_id: null, ...payload };
+        tables[table].push(r);
+        return { data: project(r, cols === "*" ? "id" : cols), error: null };
+      }
+      if (op === "update") { const hit = rows(); for (const r of hit) Object.assign(r, payload); return { data: hit.map(r => ({ id: r.id })), error: null }; }
+      if (head) return { data: null, count: 0, error: null };
+      return { data: cols === "*" ? rows() : rows().map(r => project(r, cols)), error: null };
+    };
+    const q = {
+      select(c = "*", o?: { head?: boolean }) { cols = c; head = !!o?.head; return q; },
+      insert(r: Row) { op = "insert"; payload = r; return q; },
+      update(r: Row) { op = "update"; payload = r; return q; },
+      eq(c: string, v: unknown) { filters.push(r => r[c] === v); return q; },
+      gte() { return q; },
+      is(c: string, v: unknown) { if (!c.includes("->")) filters.push(r => (r[c] ?? null) === v); return q; },
+      not(c: string, _op: string, v: unknown) { filters.push(r => (r[c] ?? null) !== v); return q; },
+      order(c: string, o?: { ascending?: boolean }) { order = { col: c, asc: o?.ascending !== false }; return q; },
+      limit(n: number) { limit = n; return q; },
+      single: async () => run(),
+      maybeSingle: async () => { const r = run(); return { ...r, data: Array.isArray(r.data) ? r.data[0] ?? null : r.data }; },
+      then(res: (v: unknown) => void, rej?: (e: unknown) => void) { try { res(run()); } catch (e) { rej?.(e); } },
+    };
+    return q;
+  },
+};
+let authed: { id: string; orgId: string | null } | null = null;
+vi.mock("@/lib/auth/apiGuard", () => ({ getAuthedUser: vi.fn(async () => authed) }));
+vi.mock("@/lib/supabase/admin", () => ({ getSupabaseAdminClient: () => fake }));
+
+const { ATTACK_STORIES } = await import("@/app/(app)/dashboard/attackStories");
+const { pickBuiltInStoryId, soloCandidates, storyIdsOf } = await import("./soloShift");
+const { recentStoryIds } = await import("./shiftStore");
+const { storyTag, GUEST_HISTORY_CAP, DEAL_HISTORY_CAP } = await import("./dealHistory");
+const { decodeGuestToken, encodeGuestToken, openIds, sealIds } = await import("./shiftToken");
+const { guestHistorySeal, guestPlan, startAfterDeal, storyFor } = await import("./shiftRuntime");
+const { buildTimeline, shiftNoisePool, SHIFT_ENGINE } = await import("./shiftTimeline");
+const { isAttackEvent } = await import("@/app/(app)/dashboard/groundTruth");
+const { isEdrAlertRow } = await import("@/lib/edr/processStart");
+const startRoute = (await import("@/app/api/dashboard/shift/route")).POST;
+const nextRoute = (await import("@/app/api/dashboard/shift/[id]/next/route")).POST;
+
+const COMPANIES = ["nexacorp", "rocketstack", "medcore", "globallogis", "quantumbank"];
+const LEVELS = ["easy", "medium", "hard"] as const;
+type Level = typeof LEVELS[number];
+const POOLS = COMPANIES.flatMap(c => LEVELS.map(d => ({ c, d })));
+const admin = fake as unknown as SupabaseClient;
+
+/**
+ * The shuffle-bag property over one learner's deals in one pool: no story comes back before every story of the
+ * pool was dealt as often (so the first P deals are P different stories), and none is dealt more than
+ * ceil(deals/P)+1 times.
+ */
+function expectBag(deals: string[], pool: string[], label: string) {
+  const P = pool.length;
+  const n = new Map<string, number>();
+  deals.forEach((id, i) => {
+    expect(pool, `${label}: deal ${i + 1} ${id} is not of the pool`).toContain(id);
+    const mine = n.get(id) ?? 0;
+    const behind = pool.filter(s => (n.get(s) ?? 0) < mine);
+    expect(behind, `${label}: deal ${i + 1} repeats ${id} while these were dealt fewer times`).toEqual([]);
+    n.set(id, mine + 1);
+  });
+  expect(new Set(deals.slice(0, P)).size, `${label}: a repeat within the first ${P} deals`).toBe(Math.min(P, deals.length));
+  expect(Math.max(...n.values()), label).toBeLessThanOrEqual(Math.ceil(deals.length / P) + 1);
+}
+
+describe("G1: a learner is never dealt a story again before the pool is used up", () => {
+  it("signed in: the recorded history (start, then /next counting the 1st attack), every company x level, 3x the pool", async () => {
+    for (const { c, d } of POOLS) {
+      const user = `learner-${c}-${d}`;
+      const pool = soloCandidates(c, d).map(s => s.id);
+      const deals: string[] = [];
+      while (deals.length < 3 * pool.length) {
+        // POST /shift: the learner's recorded history.
+        const first = pickBuiltInStoryId(c, d, await recentStoryIds(admin, user), `${user}-${deals.length}`);
+        const row = { id: uuid(), user_id: user, company_id: c, difficulty: d, started_at: new Date(clockMs += 60_000).toISOString(), stories: [{ storyId: first }] };
+        tables.dashboard_shifts.push(row);
+        deals.push(first);
+        // POST /shift/[id]/next: this training's deals, then the earlier ones (the running training excluded).
+        const own = row.stories.map(s => s.storyId).reverse();
+        const second = pickBuiltInStoryId(c, d, [...own, ...(await recentStoryIds(admin, user, { excludeShiftId: row.id }))], `${user}-${deals.length}`);
+        row.stories.push({ storyId: second });
+        deals.push(second);
+      }
+      expectBag(deals, pool, `${c}/${d}`);
+    }
+  }, 120_000);
+
+  it("signed in across companies and levels: one history, a bag per pool", async () => {
+    const user = "learner-mixed";
+    const n = new Map<string, number>();
+    for (let t = 0; t < 90; t++) {
+      const { c, d } = POOLS[(t * 7) % POOLS.length];
+      const pool = soloCandidates(c, d).map(s => s.id);
+      const id = pickBuiltInStoryId(c, d, await recentStoryIds(admin, user), `mixed-${t}`);
+      tables.dashboard_shifts.push({ id: uuid(), user_id: user, company_id: c, difficulty: d, started_at: new Date(clockMs += 60_000).toISOString(), stories: [{ storyId: id }] });
+      // Stories shared by two pools (Easy's are Medium's too) count wherever they were dealt.
+      const mine = n.get(id) ?? 0;
+      expect(pool.filter(s => (n.get(s) ?? 0) < mine), `deal ${t + 1} ${c}/${d} repeats ${id}`).toEqual([]);
+      n.set(id, mine + 1);
+    }
+  }, 120_000);
+
+  it("a recorded incident without its training (before trainings were recorded) counts as a deal", async () => {
+    const user = "learner-incidents";
+    const pool = soloCandidates("medcore", "medium").map(s => s.id);
+    for (const [i, id] of pool.slice(0, pool.length - 1).entries()) {
+      tables.dashboard_incidents.push({ user_id: user, story_id: id, shift_key: null, created_at: new Date(clockMs += 60_000 + i).toISOString() });
+    }
+    expect(pickBuiltInStoryId("medcore", "medium", await recentStoryIds(admin, user), "inc")).toBe(pool[pool.length - 1]);
+  });
+
+  it("guest: the sealed history (start, /next, end, next training's start), every company x level, 3x the pool", () => {
+    for (const { c, d } of POOLS) {
+      const pool = soloCandidates(c, d).map(s => s.id);
+      const deals: string[] = [];
+      let sealed: string | undefined;
+      for (let t = 0; deals.length < 3 * pool.length; t++) {
+        const h = sealed ? openIds(sealed) : [];
+        const g = { v: 1 as const, c, d, s: `guest-${c}-${d}-${t}`, t: Date.now(), ev: SHIFT_ENGINE, deals: [{ at: 0 }, { at: 600_000 }], ...(h.length ? { h: sealIds(h) } : {}) };
+        deals.push(...guestPlan(g).stories.map(s => s.storyId));
+        sealed = guestHistorySeal(g);
+      }
+      expectBag(deals.slice(0, 3 * pool.length), pool, `guest ${c}/${d}`);
+    }
+  }, 120_000);
+
+  it("the guest history fits its token: 150 deals, story tags unique over the whole catalog, an old history still read", () => {
+    const tags = new Map<string, string>();
+    for (const s of ATTACK_STORIES) {
+      const t = storyTag(s.id);
+      expect(tags.get(t), `${s.id} and ${tags.get(t)} share the tag ${t}`).toBeUndefined();
+      tags.set(t, s.id);
+    }
+    const ids = Array.from({ length: GUEST_HISTORY_CAP + 20 }, (_, i) => ATTACK_STORIES[i % ATTACK_STORIES.length].id);
+    const opened = openIds(sealIds(ids));
+    expect(opened).toHaveLength(GUEST_HISTORY_CAP);
+    expect(storyIdsOf(opened)).toEqual(ids.slice(0, GUEST_HISTORY_CAP));
+    const token = encodeGuestToken({ v: 1, c: "nexacorp", d: "hard", s: "x".repeat(24), t: Date.now(), ev: SHIFT_ENGINE,
+      deals: Array.from({ length: 12 }, (_, k) => ({ at: k * 100_000, ce: k * 100_000 + 5, n: 3, b: 90, x: [["WS-NEXA-0001", 2, 1] as [string, number, number]] })), h: sealIds(ids) });
+    expect(decodeGuestToken(token)).not.toBeNull();
+    expect(DEAL_HISTORY_CAP).toBeGreaterThanOrEqual(3 * Math.max(...POOLS.map(p => soloCandidates(p.c, p.d).length)));
+  });
+});
+
+describe("G1 through the routes: POST /shift and /shift/[id]/next carry the history", () => {
+  const post = (body: unknown, url = "https://x/api/dashboard/shift") => new Request(url, { method: "POST", body: JSON.stringify(body) });
+  for (const { c, d } of [{ c: "quantumbank", d: "hard" as Level }, { c: "rocketstack", d: "easy" as Level }]) {
+    it(`a signed-in learner, ${c}/${d}, 3x the pool`, async () => {
+      authed = { id: `route-${c}-${d}`, orgId: null };
+      const pool = soloCandidates(c, d).map(s => s.id);
+      const deals: string[] = [];
+      while (deals.length < 3 * pool.length) {
+        const res = await startRoute(post({ companyId: c, difficulty: d }));
+        const { shiftId } = await res.json() as { shiftId: string };
+        const row = tables.dashboard_shifts.find(r => r.id === shiftId)!;
+        expect(row, "the training is recorded").toBeTruthy();
+        const st = row.stories as { storyId: string; caughtAt: string | null }[];
+        st[0].caughtAt = new Date().toISOString();
+        const nx = await nextRoute(post({ elapsed: 0 }, `https://x/api/dashboard/shift/${shiftId}/next`), { params: Promise.resolve({ id: shiftId }) });
+        expect(nx.status).toBe(200);
+        deals.push(...(row.stories as { storyId: string }[]).map(s => s.storyId));
+      }
+      expectBag(deals, pool, `route ${c}/${d}`);
+    }, 120_000);
+  }
+
+  it("a signed-in learner whose training cannot be recorded is still dealt against their history (ENG-008)", async () => {
+    authed = { id: "route-fallback", orgId: null };
+    const pool = soloCandidates("quantumbank", "hard").map(s => s.id);
+    const seen = pool.slice(0, pool.length - 1);
+    seen.forEach((id, k) => tables.dashboard_shifts.push({ id: uuid(), user_id: "route-fallback", company_id: "quantumbank", difficulty: "hard", started_at: new Date(clockMs += 60_000 + k).toISOString(), stories: [{ storyId: id }] }));
+    const insert = fake.from;
+    fake.from = (t: string) => {
+      const q = insert(t);
+      if (t === "dashboard_shifts") q.insert = () => { throw new Error("connection reset"); };
+      return q;
+    };
+    try {
+      const body = await (await startRoute(post({ companyId: "quantumbank", difficulty: "hard" }))).json() as { token: string; unrecorded?: boolean };
+      expect(body.unrecorded).toBe(true);
+      const g = decodeGuestToken(body.token)!;
+      expect(guestPlan(g).stories[0].storyId).toBe(pool[pool.length - 1]);
+    } finally { fake.from = insert; }
+  }, 60_000);
+});
+
+describe("G2: every company x level has a pool worth a no-repeat rule", () => {
+  it("at least 8 stories everywhere (16 is the target)", () => {
+    for (const { c, d } of POOLS) {
+      const n = soloCandidates(c, d).length;
+      if (n < 16) console.warn(`[G2] ${c}/${d}: ${n} single-player stories (target 16): a learner meets every one by training ${Math.ceil(n / 2)}`);
+      expect(n, `${c}/${d}`).toBeGreaterThanOrEqual(8);
+    }
+  });
+});
+
+// ── The shift timeline: two attacks per training, as the routes deal them ──────────────────────────────────
+
+const SEEDS = ["g-1", "g-2", "g-3"];
+function training(c: string, d: Level, seed: string) {
+  const first = pickBuiltInStoryId(c, d, [], `${seed}:a`);
+  const second = pickBuiltInStoryId(c, d, [first], `${seed}:b`);
+  const dealAt = 13 * 60_000;
+  const plan = { company: c, difficulty: d, seed: `${c}-${d}-${seed}`, stories: [
+    { storyId: first, seed: `${seed}:s0`, dealAt: 0, startAt: startAfterDeal(`${seed}:s0`, 0) },
+    { storyId: second, seed: `${seed}:s1`, dealAt, startAt: startAfterDeal(`${seed}:s1`, dealAt) },
+  ] };
+  return buildTimeline(plan, q => storyFor(plan, q, null), shiftNoisePool(c));
+}
+const alertOf = (r: { placed?: import("@/lib/sim/types").TelemetryEvent; event: import("@/lib/sim/types").TelemetryEvent }) => r.placed ?? r.event;
+
+describe("G6-G8: EDR alerts in a training", () => {
+  const timelines = POOLS.flatMap(({ c, d }) => SEEDS.map(seed => ({ label: `${c}/${d}/${seed}`, tl: training(c, d, seed) })));
+
+  it("G6: an engine alert is the only alert on its host and pid in the training", () => {
+    let engine = 0;
+    for (const { label, tl } of timelines) {
+      const groups = new Map<string, string[]>();
+      for (const r of tl.rows) {
+        const e = alertOf(r);
+        if (r.mirror || r.story === null || !isEdrAlertRow(e) || !e.hostname || typeof e.process?.pid !== "number") continue;
+        const key = `${e.hostname.toLowerCase()}|${e.process.pid}`;
+        groups.set(key, [...(groups.get(key) ?? []), e.id]);
+      }
+      for (const [key, ids] of groups) if (ids.some(id => id.endsWith("_edralert"))) { engine++; expect(ids, `${label} ${key}`).toHaveLength(1); }
+    }
+    // Not vacuous: the engine does raise alerts on attacks in this sample.
+    expect(engine).toBeGreaterThan(10);
+  });
+
+  it("G7: no benign EDR alert on a host of an attack dealt by then", () => {
+    for (const { label, tl } of timelines) {
+      for (const r of tl.rows) {
+        if (r.story !== null || r.mirror || !isEdrAlertRow(r.event) || !r.event.hostname) continue;
+        const host = r.event.hostname.toLowerCase();
+        const attacked = tl.stories.filter((_, k) => tl.plan.stories[k].dealAt <= r.releaseAt)
+          .flatMap(s => s.events.filter(isAttackEvent).map(e => (e.hostname ?? "").toLowerCase()));
+        expect(attacked, `${label}: ${r.event.description}`).not.toContain(host);
+      }
+    }
+  });
+
+  it("G8: a benign alert's pid runs on one host only", () => {
+    let benign = 0;
+    for (const { label, tl } of timelines) {
+      const hosts = new Map<number, Set<string>>();
+      for (const r of tl.rows) {
+        if (r.story !== null || r.mirror || !isEdrAlertRow(r.event) || !r.event.hostname || typeof r.event.process?.pid !== "number") continue;
+        hosts.set(r.event.process.pid, (hosts.get(r.event.process.pid) ?? new Set()).add(r.event.hostname.toLowerCase()));
+        benign++;
+      }
+      for (const [pid, h] of hosts) expect([...h], `${label}: pid ${pid}`).toHaveLength(1);
+    }
+    expect(benign).toBeGreaterThan(20);
+  });
+});

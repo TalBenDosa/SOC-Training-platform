@@ -44,7 +44,7 @@ import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessSt
  * the guest token carry it, and a training of another engine is refused with "started by an older version".
  * Raise it whenever a change adds, removes or reorders rows.
  */
-export const SHIFT_ENGINE = 2;
+export const SHIFT_ENGINE = 3;
 
 /** The frame the timeline is built in (any fixed instant: rows are moved to wall time when sent). */
 export const SHIFT_T0 = Date.UTC(2026, 0, 5, 9, 0, 0);
@@ -178,7 +178,7 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
   let clock = 0;
   const main = streamOf(plan.seed, "main");
   return pinned(main, () => SHIFT_T0 + clock, () => {
-    const deck = new NoiseDeck(pool, streamOf(plan.seed, "deck"));
+    const deck = new NoiseDeck(pool, streamOf(plan.seed, "deck"), plan.company);
     const tickRnd = streamOf(plan.seed, "tick");
     const warmRnd = streamOf(plan.seed, "warm");
     let gi = 0;
@@ -214,11 +214,12 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
     /**
      * An ordinary row, and the low/medium alert the company's EDR raises on it when it is a dual-use tool started
      * by staff (processStart.ts benignAlertOf), right after the process start that backs it. Not during the
-     * clean start (`alerts` false).
+     * clean start (`alerts` false), and never on a host a dealt attack keeps quiet (ENG-005: the alert would read
+     * as part of the incident, the rule the deck keeps for its own alarming rows).
      */
     const pushNoise = (e: TelemetryEvent, alerts = true): number => {
       let k = pushOne(e);
-      const as = alerts && edrVendor ? benignAlertOf(e) : null;
+      const as = alerts && edrVendor && !deck.isAvoided(e.hostname) ? benignAlertOf(e) : null;
       if (as) k += pushOne(edrAlertFor(e, edrVendor!, SHIFT_T0 + clock, as));
       return k;
     };
@@ -355,9 +356,11 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
         if (isEdrAlertRow(e) && mitreVisible(e)) { s.edrAlerted = true; continue; }
         // A real EDR alerts at the attack's first malicious execution or persistence step on a host it covers,
         // not at the end of the chain: when the story itself has no EDR alert by then (none on this process in
-        // the next steps either), the company's EDR raises one now (processStart.ts edrAlertFor).
+        // the next steps, nor on this very process anywhere later: ENG-006), the company's EDR raises one now
+        // (processStart.ts edrAlertFor). One behaviour, one alert: never a generic alert and then the story's own.
         if (s.edrAlerted || !edrVendor || !isAttackEvent(e) || !isEdrTrigger(e)) continue;
-        const soon = evs.slice(idx + 1, idx + 4).some(x => isEdrAlertRow(x) && mitreVisible(x) && x.hostname === e.hostname);
+        const soon = evs.slice(idx + 1).some((x, j) => isEdrAlertRow(x) && mitreVisible(x) && x.hostname === e.hostname
+          && (j < 3 || x.process?.pid === e.process?.pid));
         s.edrAlerted = true;
         if (soon) continue;
         pushStoryRow(edrAlertFor(e, edrVendor, now - 500));

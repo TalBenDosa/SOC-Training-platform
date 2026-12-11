@@ -9,7 +9,8 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { BENIGN_EVENTS } from "./benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
 import { companyFeedPool, feedCompanyProfile, feedStoryEvents } from "./feedPool";
-import { ATTACK_STORIES, instantiateStory, pickStoryForCompany, type AttackStory } from "./attackStories";
+import { ATTACK_STORIES, familyOf, familyOfId, instantiateStory, pickInFamilies, storiesForCompany, type AttackStory } from "./attackStories";
+import { storyThemes } from "@/lib/team/storyCategory";
 import { applyStack, fitsStack, nativeView, storyFitsOrg } from "@/lib/logs/native";
 import { enrichEvent, injectAdvancedFidelityNoise, type LiveEvent } from "./liveEventEnrich";
 import { backfillTimes, benignTimes, siemMirror } from "./feedEngine";
@@ -37,6 +38,30 @@ export const COMPANIES = ["nexacorp", "rocketstack", "medcore", "globallogis", "
 export const DIFFICULTIES = ["easy", "medium", "hard"] as const;
 const SIM = { BENIGN_EVENTS, COMPANY_EVENTS };
 const T0 = Date.parse("2026-11-09T09:00:00Z");
+/**
+ * The kit's story draw: the fixed regression sample every realism suite of this kit was built and tuned on (company
+ * x level x seed -> story), kept as it was when the page dealt in the browser (its last 12 stories in browser memory,
+ * the old rotation; this module's shifts play as one learner in call order). It is NOT the deal a learner gets: the
+ * server deals with soloShift.pickBuiltInStoryId (attackStories.pickSoloStory, the shuffle bag of engine wave A),
+ * gated in src/lib/dashboard/engine.invariants.test.ts. Engine wave A kept this sample still on purpose: the new
+ * deal reaches stories this sample never played, whose intel defects belong to wave B (ENG wave A report).
+ */
+const KIT_RECENT: string[] = [];
+function kitDraw(candidates: AttackStory[]): AttackStory {
+  const recent = KIT_RECENT;
+  const seenFamilies = new Set(recent.map(familyOfId));
+  let pool = candidates.filter(s => !recent.includes(s.id) && !seenFamilies.has(familyOf(s)));
+  if (pool.length === 0) pool = candidates.filter(s => !recent.includes(s.id));
+  if (pool.length === 0) pool = candidates;
+  const themesOf = (ids: string[]) => new Set(ids.flatMap(id => storyThemes(id)));
+  const last = themesOf(recent.slice(0, 1)), lastThree = themesOf(recent.slice(0, 3));
+  const away = (avoid: Set<string>) => pool.filter(s => !storyThemes(s.id).some(t => avoid.has(t)));
+  const rotated = away(lastThree).length ? away(lastThree) : away(last);
+  if (rotated.length) pool = rotated;
+  const picked = pickInFamilies(pool, Math.random);
+  KIT_RECENT.splice(0, KIT_RECENT.length, ...[picked.id, ...KIT_RECENT.filter(x => x !== picked.id)].slice(0, 12));
+  return picked;
+}
 
 function lcg(seed: number): () => number {
   let s = seed >>> 0 || 1;
@@ -54,16 +79,20 @@ export function playShift(company: string, difficulty: "easy" | "medium" | "hard
     const cpool = companyFeedPool(SIM, company);
     const picked = storyId
       ? ATTACK_STORIES.find(s => s.id === storyId)!
-      : pickStoryForCompany(company, difficulty, st => {
+      : (() => {
         // As soloShift.soloCandidates: a fixed draw, and nothing taken from the shift's seeded stream (the fit
         // check decides which stories may run, never which seed plays which story, so a row added to one story
         // does not reshuffle every other shift of the sample).
-        const seeded = Math.random;
-        Math.random = () => 0.5;
-        try { return storyFitsOrg(instantiateStory(st, cpool, edr, company, () => 0.5).events, company); }
-        catch { return false; }
-        finally { Math.random = seeded; }
-      });
+        const all = storiesForCompany(company, difficulty, true);
+        const fitting = all.filter(st => {
+          const seeded = Math.random;
+          Math.random = () => 0.5;
+          try { return storyFitsOrg(instantiateStory(st, cpool, edr, company, () => 0.5).events, company); }
+          catch { return false; }
+          finally { Math.random = seeded; }
+        });
+        return kitDraw(fitting.length ? fitting : all);
+      })();
     const st0 = instantiateStory(picked, cpool, edr, company);
     const story: AttackStory = { ...st0, events: feedStoryEvents(st0.events, company).map(e => applyStack(e, company, {})) };
     const pool = cpool.filter(e => fitsStack(e, company, {})).map(e => applyStack(e, company, {}));
@@ -76,7 +105,7 @@ export function playShift(company: string, difficulty: "easy" | "medium" | "hard
       const m = siemMirror(le, gi++); if (m) rows.push({ kind: "noise", mirror: true, attack: false, event: m });
       return m ? 2 : 1;
     };
-    const deck = new NoiseDeck(pool);
+    const deck = new NoiseDeck(pool, Math.random, company);
     deck.avoidAlarmsOn(story.events.filter(isAttackEvent).map(e => e.hostname));
     const bf = deck.backfill(15);
     const bft = backfillTimes(bf.length, T0);

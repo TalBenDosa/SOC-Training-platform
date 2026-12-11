@@ -9,6 +9,7 @@ import type { OrgCompanyContent } from "@/lib/content/publicContent";
 import type { AuthedUser } from "@/lib/auth/apiGuard";
 import { isMissingSchema } from "@/lib/progress/record";
 import type { ShiftStory, SoloDifficulty } from "./soloShift";
+import { DEAL_HISTORY_CAP, DEAL_HISTORY_SHIFTS, MAX_STORIES_PER_SHIFT } from "./dealHistory";
 
 export interface ShiftRow {
   id: string;
@@ -83,28 +84,47 @@ export async function saveStoriesIfUnset(admin: SupabaseClient, id: string, stor
   return Array.isArray(data) && data.length > 0;
 }
 
+/** Story k of a dashboard_shifts row, read on its own (a JSON path select: none of a story's answer is fetched). */
+const DEALT_COLS = Array.from({ length: MAX_STORIES_PER_SHIFT }, (_, k) => `s${k}:stories->${k}->>storyId`).join(", ");
+
 /**
- * The story ids this learner met most recently, newest first: their recorded incidents (reported or
- * missed, any device) and the stories of their last trainings (a story dealt and abandoned still counts).
+ * ENG-002: the learner's deal history for the next draw, newest first, one entry per deal (a story dealt twice is
+ * listed twice; pickSoloStory reads it as a shuffle bag per company x level). Every story of their last
+ * DEAL_HISTORY_SHIFTS trainings (any company, any level, a story dealt and abandoned still counts), read as story
+ * ids only, plus a recorded incident whose training is not among them (reported or missed, any device, from before
+ * trainings were recorded). `excludeShiftId`: the running training, whose own deals the caller puts first.
  */
-export async function recentStoryIds(admin: SupabaseClient, userId: string): Promise<string[]> {
+export async function recentStoryIds(admin: SupabaseClient, userId: string, opts: { excludeShiftId?: string } = {}): Promise<string[]> {
   const [inc, shifts] = await Promise.all([
-    admin.from("dashboard_incidents").select("story_id, created_at").eq("user_id", userId)
-      .not("story_id", "is", null).order("created_at", { ascending: false }).limit(60),
-    admin.from("dashboard_shifts").select("stories, started_at").eq("user_id", userId)
-      .order("started_at", { ascending: false }).limit(6),
+    admin.from("dashboard_incidents").select("story_id, shift_key, created_at").eq("user_id", userId)
+      .not("story_id", "is", null).order("created_at", { ascending: false }).limit(DEAL_HISTORY_CAP),
+    admin.from("dashboard_shifts").select(`id, started_at, ${DEALT_COLS}`).eq("user_id", userId)
+      .order("started_at", { ascending: false }).limit(DEAL_HISTORY_SHIFTS),
   ]);
   const dated: { id: string; at: number }[] = [];
-  for (const r of (inc.data ?? []) as { story_id: string | null; created_at: string }[]) {
-    if (r.story_id) dated.push({ id: r.story_id, at: Date.parse(r.created_at) });
+  const inShifts = new Set<string>();
+  for (const r of (shifts.data ?? []) as unknown as Record<string, string | null>[]) {
+    if (!r.id || r.id === opts.excludeShiftId) continue;
+    const at = Date.parse(r.started_at ?? "") || 0;
+    for (let k = 0; k < MAX_STORIES_PER_SHIFT; k++) {
+      const id = r[`s${k}`];
+      if (typeof id !== "string" || !id) break;
+      // A later deal of the same training is newer (the array is in deal order).
+      dated.push({ id, at: at + k });
+      inShifts.add(`${r.id}|${id}`);
+    }
   }
-  for (const s of (shifts.data ?? []) as { stories: ShiftStory[] | null }[]) {
-    for (const st of Array.isArray(s.stories) ? s.stories : []) dated.push({ id: st.storyId, at: Date.parse(st.dealtAt) });
+  const counted = new Set<string>();
+  for (const r of (inc.data ?? []) as { story_id: string | null; shift_key: string | null; created_at: string }[]) {
+    if (!r.story_id) continue;
+    // One incident per story per training: a failed report and the passing one are one deal.
+    const key = `${r.shift_key ?? r.created_at}|${r.story_id}`;
+    if (counted.has(key) || (r.shift_key && (inShifts.has(key) || r.shift_key === opts.excludeShiftId))) continue;
+    counted.add(key);
+    dated.push({ id: r.story_id, at: Date.parse(r.created_at) || 0 });
   }
   dated.sort((a, b) => b.at - a.at);
-  const out: string[] = [];
-  for (const d of dated) if (!out.includes(d.id)) out.push(d.id);
-  return out.slice(0, 12);
+  return dated.slice(0, DEAL_HISTORY_CAP).map(d => d.id);
 }
 
 /**

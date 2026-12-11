@@ -18,7 +18,7 @@ const COMBOS: [string, "easy" | "medium" | "hard"][] = [
 const TIER = { easy: "foundation", medium: "core", hard: "advanced" } as const;
 
 describe("buildTeamTimeline — answer key off the wire (audit S4)", () => {
-  // Story CHOICE deliberately avoids recently used stories (pickStoryForCompany's
+  // Story CHOICE deliberately avoids recently used stories (the team picker's
   // anti-repeat memory), so two builds may differ — the timeline is generated once
   // at start and stored, which is what makes every member replay the same incident.
   // The public ids, however, must be a pure function of (seed, position).

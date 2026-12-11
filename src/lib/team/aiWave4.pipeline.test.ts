@@ -3,7 +3,7 @@
 // rendered, answer data must stay off the public rows, and its benign twin must be there. These
 // stories are Team Training only: the single-player draw never returns them.
 import { describe, expect, it } from "vitest";
-import { pickStoryForCompany, ATTACK_STORIES } from "@/app/(app)/dashboard/attackStories";
+import { storiesForCompany, ATTACK_STORIES } from "@/app/(app)/dashboard/attackStories";
 import { AI_WAVE4_A_STORIES } from "@/app/(app)/dashboard/ai-stories/wave4-a";
 import { AI_WAVE4_B_STORIES } from "@/app/(app)/dashboard/ai-stories/wave4-b";
 import { buildTeamTimeline, teamStoryPool, teamStoryFilter, TEAM_ANSWER_FIELDS } from "./buildTimeline";
@@ -109,8 +109,7 @@ describe("wave-4 AI storylines", () => {
 
   for (const c of COMPANIES) for (const d of DIFFS) {
     it(`single-player never draws one (${c}, ${d})`, () => {
-      const seen: string[] = [];
-      pickStoryForCompany(c, d, s => { seen.push(s.id); return true; });
+      const seen = storiesForCompany(c, d, true).map(s => s.id);
       const ids = new Set(STORIES.map(s => s.id));
       expect(seen.length).toBeGreaterThan(0);
       expect(seen.filter(id => ids.has(id))).toEqual([]);

@@ -1,11 +1,12 @@
 // The core attack catalog through the real Team-SOC pipeline: every story pickable for its companies
 // and for a named organization, every step present in order, raw records complete, no placeholder
 // junk, answer data absent from public rows, a benign look-alike in each story, and Team Training only.
+import { pickBuiltInStoryId } from "@/lib/dashboard/soloShift";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { CORE_STORIES } from "@/app/(app)/dashboard/core-stories";
-import { ATTACK_STORIES, instantiateStory, pickStoryForCompany, storiesForCompany } from "@/app/(app)/dashboard/attackStories";
+import { ATTACK_STORIES, instantiateStory, storiesForCompany } from "@/app/(app)/dashboard/attackStories";
 import { companyFeedPool, feedCompanyProfile } from "@/app/(app)/dashboard/feedPool";
 import { BENIGN_EVENTS } from "@/app/(app)/dashboard/benignEvents";
 import { COMPANY_EVENTS } from "@/lib/sim/companyProfiles";
@@ -105,12 +106,12 @@ describe("core attack catalog in the Team-SOC pipeline", () => {
     });
   }
 
-  it("is never returned by pickStoryForCompany", () => {
+  it("is never dealt by the single-player dashboard", () => {
     const ids = new Set(CORE_STORIES.map(s => s.id));
     for (const c of COMPANIES) for (const d of DIFFS) {
       // The dashboard's whole candidate list, then the picker itself.
       expect(storiesForCompany(c, d, true).filter(s => ids.has(s.id)).map(s => s.id)).toEqual([]);
-      for (let i = 0; i < 12; i++) expect(ids.has(pickStoryForCompany(c, d).id)).toBe(false);
+      for (let i = 0; i < 12; i++) expect(ids.has(pickBuiltInStoryId(c, d, [], `core-${i}`))).toBe(false);
     }
   }, 60_000);
 

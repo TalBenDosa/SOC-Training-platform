@@ -2,10 +2,11 @@
 // Training pool of the companies whose stacks can show it, is never picked by the single-player
 // dashboard, runs for a named organization, renders every step in order in native WAF and web
 // server formats, keeps answer data out of public entries, and carries its benign look-alike.
+import { pickBuiltInStoryId } from "@/lib/dashboard/soloShift";
 import { describe, expect, it } from "vitest";
 import { WEB_ENTRY_STORIES } from "@/app/(app)/dashboard/web-stories/entry";
 import { WEB_ADVANCED_STORIES } from "@/app/(app)/dashboard/web-stories/advanced";
-import { ATTACK_STORIES, pickStoryForCompany, storiesForCompany } from "@/app/(app)/dashboard/attackStories";
+import { ATTACK_STORIES, storiesForCompany } from "@/app/(app)/dashboard/attackStories";
 import { nativeView, stackFor, storyFitsOrg, applyStack } from "@/lib/logs/native";
 import { categoryOf } from "@/lib/logs/native/stack";
 import { validateNative } from "@/lib/logs/native/validate";
@@ -60,7 +61,7 @@ describe("web application attack catalog", () => {
 
   it("the single-player dashboard never picks a web story", () => {
     const ids = new Set(DEFS.map(d => d.id));
-    for (const c of COMPANIES) for (const d of DIFFS) for (let i = 0; i < 60; i++) expect(ids.has(pickStoryForCompany(c, d).id)).toBe(false);
+    for (const c of COMPANIES) for (const d of DIFFS) for (let i = 0; i < 60; i++) expect(ids.has(pickBuiltInStoryId(c, d, [], `web-${i}`))).toBe(false);
   });
 
   // Stories moved onto the neutral WAF on purpose (they render as the session's WAF): webshell-rce named the

@@ -40,7 +40,7 @@ export function livePool(id: string): TelemetryEvent[] {
   return companyFeedPool(SIM, id);
 }
 
-/** Every story the solo dashboard can deal the company (what pickStoryForCompany accepts), with the first difficulty that deals it. */
+/** Every story the solo dashboard can deal the company (what soloShift.soloCandidates accepts), with the first difficulty that deals it. */
 export function liveStoryIds(id: string): { id: string; difficulty: "easy" | "medium" | "hard" }[] {
   const pool = livePool(id);
   const edr = feedCompanyProfile(id).architecture?.edr;

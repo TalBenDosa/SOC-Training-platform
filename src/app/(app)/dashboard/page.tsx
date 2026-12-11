@@ -1205,7 +1205,8 @@ export default function DashboardPage() {
     try {
       const res = await fetch("/api/dashboard/shift", {
         method: "POST", headers: { "Content-Type": "application/json" }, cache: "no-store",
-        body: JSON.stringify({ companyId: company, difficulty, ...(authUser ? {} : { history: guestHistory() }) }),
+        // Signed in too (ENG-008): the server reads it only if it cannot record this training.
+        body: JSON.stringify({ companyId: company, difficulty, history: guestHistory() }),
       });
       if (res.ok) started = await res.json();
       else { failStatus = res.status; failBody = await res.json().catch(() => null); }

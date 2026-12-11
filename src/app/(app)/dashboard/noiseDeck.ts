@@ -20,6 +20,8 @@ import { isRehomeablePerson } from "@/lib/sim/nonHuman";
 import { isPeerAddressedRecord } from "@/lib/sim/peerRecords";
 import { hostOsFromRows } from "@/lib/sim/hostOs";
 import { COMPANY_ASSETS, companyHostOs, type HostOs } from "@/lib/sim/companyProfilesMeta";
+import { withCanonicalPids } from "@/lib/logs/native";
+import { threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 
 /** Telemetry a company produces over and over: a second occurrence is another instance, not a copy. */
 export const RECURRING_TYPES = new Set([
@@ -65,8 +67,15 @@ export class NoiseDeck {
 
   /** Hosts of the attacks dealt so far: no alarming row (a decoy, medium or worse, a block) lands on them. */
   private avoid = new Set<string>();
+  /** VAR-009: the host each pid of this shift's noise already ran on. */
+  private pidHost = new Map<number, string>();
+  private instances = 0;
 
-  constructor(private pool: TelemetryEvent[], private rnd: () => number = Math.random) {
+  /**
+   * `companyId`: renumber the processes of repeated rows (VAR-009). Without it (Team Training's deck) a repeated
+   * process keeps the pid of the row it was drawn from.
+   */
+  constructor(private pool: TelemetryEvent[], private rnd: () => number = Math.random, private companyId?: string) {
     this.learnCompany();
     this.deck = this.shuffle(pool.filter(e => !isOnceOnlyNoise(e)));
   }
@@ -78,7 +87,7 @@ export class NoiseDeck {
     for (const e of pick) this.markUsed(e);
     const taken = new Set(pick.map(e => e.id));
     this.deck = this.deck.filter(e => !taken.has(e.id)).concat(this.deck.filter(e => taken.has(e.id)));
-    return pick;
+    return pick.map(e => this.issue(e, false));
   }
 
   /**
@@ -87,6 +96,36 @@ export class NoiseDeck {
    */
   avoidAlarmsOn(hosts: Iterable<string | null | undefined>): void {
     for (const h of hosts) if (h) this.avoid.add(h.toLowerCase());
+  }
+
+  /** Is this one of the hosts the dealt attacks keep quiet (ENG-005: no benign EDR alert lands on it either)? */
+  isAvoided(host: string | null | undefined): boolean {
+    return !!host && this.avoid.has(host.toLowerCase());
+  }
+
+  /**
+   * VAR-009: a row as this shift shows it. A repeated row is another run of its process, so it gets a pid of its
+   * own (the native engine's instance key with a new instance, so the row, its record, its text and the EDR alert
+   * on it agree), and no pid ever runs on two machines in one shift.
+   */
+  private issue(e: TelemetryEvent, repeat: boolean): TelemetryEvent {
+    const pid = e.process?.pid;
+    if (!this.companyId || typeof pid !== "number" || !e.hostname) return e;
+    const host = e.hostname.toLowerCase();
+    const owner = this.pidHost.get(pid);
+    if (!repeat && (owner === undefined || owner === host)) { this.pidHost.set(pid, host); return e; }
+    const t = threadOf(e);
+    const unpin = (p?: { shownPid?: number }) => { if (!p) return p; const { shownPid: _s, ...rest } = p; return rest; };
+    let out = e;
+    for (let k = 0, prev: number | undefined; k < 8; k++) {
+      out = withCanonicalPids(withThread(e, { ...t, proc: { ...unpin(t?.proc), inst: `n${++this.instances}` }, parent: unpin(t?.parent) }), this.companyId);
+      const p = out.process?.pid;
+      // A boot or logon-session process (svchost, explorer) is one per host whatever the instance: its pid stays.
+      if (typeof p !== "number" || !this.pidHost.has(p) || p === prev) break;
+      prev = p;
+    }
+    if (typeof out.process?.pid === "number") this.pidHost.set(out.process.pid, host);
+    return out;
   }
 
   private blocked(e: TelemetryEvent): boolean {
@@ -99,7 +138,7 @@ export class NoiseDeck {
   next(): TelemetryEvent | null {
     if (this.rnd() < 0.10) {
       const unsent = this.pool.filter(e => isOnceOnlyNoise(e) && !this.seenOnce.has(e.id) && !this.blocked(e));
-      if (unsent.length > 0) { const e = unsent[Math.floor(this.rnd() * unsent.length)]; this.markUsed(e); return e; }
+      if (unsent.length > 0) { const e = unsent[Math.floor(this.rnd() * unsent.length)]; this.markUsed(e); return this.issue(e, false); }
     }
     if (this.deck.length === 0) return null;
     // Bounded: two full passes cannot all be unusable unless the pool has nothing recurring.
@@ -111,11 +150,11 @@ export class NoiseDeck {
       if (oneOff) {
         if (this.usedOneOff.has(e.id)) continue;
         this.markUsed(e);
-        return e;
+        return this.issue(e, false);
       }
-      if (this.cycle === 0 && !this.usedOneOff.has(e.id)) { this.markUsed(e); return e; }
+      if (this.cycle === 0 && !this.usedOneOff.has(e.id)) { this.markUsed(e); return this.issue(e, false); }
       const v = this.variant(e);
-      if (v && !this.blocked(v)) return v;
+      if (v && !this.blocked(v)) return this.issue(v, true);
     }
     return null;
   }

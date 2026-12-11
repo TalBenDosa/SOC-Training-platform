@@ -16,14 +16,15 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 
-// Match production behaviour (and silence the dev-only "sources missing" warnings
-// pickStoryForCompany prints outside production).
+// Match production behaviour.
 process.env.NODE_ENV = "production";
 
 const ROOT = process.cwd();
 const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
-const { pickStoryForCompany, instantiateStory } = await imp("src/app/(app)/dashboard/attackStories.ts");
+const { pickSoloStory, storiesForCompany, instantiateStory } = await imp("src/app/(app)/dashboard/attackStories.ts");
+// The single-player pool, one random draw with no history (the server deal: src/lib/dashboard/soloShift.ts).
+const pickStoryForCompany = (id, diff) => pickSoloStory(storiesForCompany(id, diff, true), [], Math.random);
 const { COMPANY_EVENTS } = await imp("src/lib/sim/companyProfiles.ts");
 const { BENIGN_EVENTS } = await imp("src/app/(app)/dashboard/benignEvents.ts");
 const { COMPANY_PROFILES, COMPANY_ASSETS } = await imp("src/lib/sim/companyProfilesMeta.ts");

@@ -16,6 +16,7 @@
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { SoloDifficulty } from "./soloShift";
+import { GUEST_HISTORY_CAP, TAG_PREFIX, storyTag } from "./dealHistory";
 
 /**
  * The fallback key lives on globalThis: route handlers can be loaded as separate module instances (Next dev
@@ -111,22 +112,40 @@ export const newSeed = (): string => randomBytes(12).toString("hex");
 
 // ── Sealed values (a guest's history travels inside the token, encrypted) ──────
 
+/** First byte of a tag-list history (a history sealed before ENG-002 is JSON and starts with "["). */
+const SEAL_V2 = 0x02;
 const sealKey = () => createHmac("sha256", shiftSecret()).update("hts:dashboard-shift:seal").digest();
 
+/**
+ * A guest's deal history (newest first, one entry per deal), sealed. ENG-002: up to GUEST_HISTORY_CAP deals, each
+ * kept as its three-byte story tag (dealHistory.ts storyTag), so the history fits inside the guest token.
+ */
 export function sealIds(ids: string[]): string {
+  const tags = ids.slice(0, GUEST_HISTORY_CAP).map(storyTag);
+  const plain = Buffer.concat([Buffer.from([SEAL_V2]), ...tags.map(t => Buffer.from(t.slice(TAG_PREFIX.length), "hex"))]);
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", sealKey(), iv);
-  const body = Buffer.concat([c.update(JSON.stringify(ids.slice(0, 12)), "utf8"), c.final()]);
+  const body = Buffer.concat([c.update(plain), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), body]).toString("base64url");
 }
 
+/**
+ * The deals a sealed history holds, newest first: story tags ("#a1b2c3", soloShift.storyIdsOf names them), or
+ * the plain story ids of a history sealed before ENG-002 (a JSON list of at most 12).
+ */
 export function openIds(sealed: unknown): string[] {
   if (typeof sealed !== "string" || !sealed) return [];
   try {
     const buf = Buffer.from(sealed, "base64url");
     const d = createDecipheriv("aes-256-gcm", sealKey(), buf.subarray(0, 12));
     d.setAuthTag(buf.subarray(12, 28));
-    const ids = JSON.parse(Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString("utf8"));
-    return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").slice(0, 12) : [];
+    const plain = Buffer.concat([d.update(buf.subarray(28)), d.final()]);
+    if (plain[0] === SEAL_V2) {
+      const out: string[] = [];
+      for (let i = 1; i + 3 <= plain.length && out.length < GUEST_HISTORY_CAP; i += 3) out.push(TAG_PREFIX + plain.subarray(i, i + 3).toString("hex"));
+      return out;
+    }
+    const ids = JSON.parse(plain.toString("utf8"));
+    return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").slice(0, GUEST_HISTORY_CAP) : [];
   } catch { return []; }
 }
