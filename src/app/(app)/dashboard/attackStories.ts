@@ -339,7 +339,7 @@ const GENERIC_STORIES: AttackStory[] = [
   story("scheduled-task-persistence", _scheduledTaskPersistence, "foundation"),
 
   // core - contained identity/AD attacks that need correlating a few events
-  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "rocketstack", "quantumbank"]),
+  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "quantumbank"]),
   story("rogue-admin",       _rogueAdmin,            "core", ["nexacorp", "medcore", "globallogis"]),
 
   // advanced - full kill chains on infrastructure the on-prem/cloud estates run
@@ -430,7 +430,7 @@ const CHAIN_TITLES: Record<string, string[]> = {
     "Okta Credential Stuffing → AWS Console Compromise",
   ],
   quantumbank: [
-    "MFA Fatigue → Cobalt Strike → Core Banking Session Takeover",
+    "Outlook Dropper → Cobalt Strike → MFA Fatigue → Core Banking Token",
     "CyberArk Vault Abuse - Unauthorized Privilege Escalation",
     "Rogue Trading - Market Manipulation via Authorized Account",
     "SWIFT Password Spray → Core Banking Session Hijack",
@@ -566,7 +566,7 @@ const QB_SWIFT_WIRE_FRAUD: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.10",
     description: "svc-swift-app was checked back in to the vault, but the mandatory PSM session recording for the checkout is missing",
     mitre_technique: "T1070", mitre_tactic: "Stealth",
-    raw: { "pam.vault.name": "SWIFT-Operations", "pam.account.name": "svc-swift-app@corebanking-app01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "SWIFT-Operations", "pam.account.name": "svc-swift-app@corebanking-app01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbwf9", ts: "2026-06-15T08:33:00.000Z", source: "edr", event_type: "process_create",
@@ -668,7 +668,7 @@ const QB_FRAUD_MONITORING_TAMPERING: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.10",
     description: "svc-fraud-monitor was checked back in, but the PSM session recording for the entire window is flagged incomplete",
     mitre_technique: "T1685", mitre_tactic: "Defense Impairment",
-    raw: { "pam.vault.name": "FraudOps", "pam.account.name": "svc-fraud-monitor@siem01", "pam.checkout.status": "returned", "session.state": "recording_incomplete", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "FraudOps", "pam.account.name": "svc-fraud-monitor@siem01", "pam.checkout.status": "returned", "session.state": "recording_incomplete", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
 ];
 
@@ -693,7 +693,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", user_email: "e.steiner@quantumbank.ch", src_ip: "10.100.1.44",
     description: "The PSM session opened for svc-corebanking-admin shows session recording disabled before connecting to the core-banking admin console",
     mitre_technique: "T1685", mitre_tactic: "Defense Impairment",
-    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.session.type": "PSM-RDP", "session.state": "recording_disabled", "cyberark.session.recorded": "false", "event.action": "session-start", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.session.type": "PSM-RDP", "session.state": "recording_disabled", "cyberark.session.recorded": "false", "event.action": "session-start", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbmp4", ts: "2026-06-25T13:18:00.000Z", source: "cloudtrail", event_type: "cloud_api_call",
@@ -721,7 +721,7 @@ const QB_CYBERARK_MULE_PAYOUT: TelemetryEvent[] = [
     severity: "high", vendor: "CyberArk PAM", src_ip: "10.100.1.44",
     description: "svc-corebanking-admin was checked back in; the vault confirms the PSM recording for the session is missing",
     mitre_technique: "T1070", mitre_tactic: "Stealth",
-    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "anomalous", "action_result": "allowed" }
+    raw: { "pam.vault.name": "CoreBankingAdmins", "pam.account.name": "svc-corebanking-admin@corebanking-db01", "pam.checkout.status": "returned", "session.state": "recording_missing", "cyberark.session.recorded": "false", "event.action": "session-checkin", "event.outcome": "success", "action_result": "allowed" }
   },
   {
     id: "qbmp8", ts: "2026-06-25T14:26:00.000Z", source: "edr", event_type: "process_create",
@@ -1422,7 +1422,7 @@ const KEEP_NEUTRAL_EXACT = new Set(["action_result", "quarantine.status", "polic
 // EDR product names that appear in prose/raw values - mapped to the company's own EDR
 // so a description like "CrowdStrike Falcon killed…" can't out the attack elsewhere.
 const EDR_PRODUCT_NAMES = [
-  "Microsoft Defender for Endpoint", "Microsoft Defender ATP", "Microsoft Defender",
+  "Microsoft Defender for Endpoint", "Microsoft Defender ATP", "Microsoft Defender", "Defender for Endpoint",
   "CrowdStrike Falcon Elite", "CrowdStrike Falcon", "SentinelOne Singularity",
   "Sophos Intercept X", "Cortex XDR", "Carbon Black",
   "CrowdStrike", "SentinelOne", "Sophos", "Falcon", "Defender",
@@ -2073,6 +2073,15 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     // ...but a registry key or install folder keeps its name: it is Windows, not the product. The
     // marker is restored last (shortest pair) so no product pair can reach the path in between.
     if (!/defender/i.test(companyEdr)) pairs.push(["\\Windows Defender", "\\Windows\u0001"], ["\u0001", " Defender"]);
+    // Microsoft's other Defender products are not the endpoint agent: an identity, mail, cloud or SaaS alert keeps
+    // its product's name ("Defender for Identity raised ..." never reads "SentinelOne Singularity for Identity").
+    // Each is parked behind a two-character private-use marker before the bare "Defender" pair runs, and restored last.
+    if (!/defender/i.test(companyEdr)) {
+      // With and without "Microsoft " (a bare "Defender for Cloud" is as long as "Microsoft Defender" and would tie).
+      ["Defender for Identity", "Defender for Office 365", "Defender for Cloud Apps", "Defender for Cloud", "Defender for IoT", "Defender XDR"]
+        .flatMap(name => [`Microsoft ${name}`, name])
+        .forEach((name, i) => { const mark = String.fromCharCode(0xE000 + i).repeat(2); pairs.push([name, mark], [mark, name]); });
+    }
   }
 
   const clean = pairs.filter(([f, t]) => f && t && f !== t).sort((a, b) => b[0].length - a[0].length);
@@ -2098,6 +2107,7 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
       // The decoy's explanation and IT's answer name the same people and tenant (the report
       // shows them; an approved-ticket record in the feed quotes the explanation).
       fp_explanation: e.fp_explanation ? subStr(e.fp_explanation) : e.fp_explanation,
+      blend_note: e.blend_note ? subStr(e.blend_note) : e.blend_note,
       it_verify_message: e.it_verify_message ? subStr(e.it_verify_message) : e.it_verify_message,
       it_context: e.it_context ? { ...e.it_context, message: subStr(e.it_context.message) } : e.it_context,
       process: rep(e.process),

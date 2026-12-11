@@ -3867,7 +3867,8 @@ export function supplyChainScenarioEvents() {
       cmdline: "/usr/lib/netpulse/netpulse-collector --config /etc/netpulse/collector.conf", user: "root", hash: { sha256: goodSvcHash },
     }, "informational", { "process.code_signature.exists": true, "process.code_signature.trusted": true, "process.code_signature.subject_name": "NetPulse Solutions Inc." },
     { is_baseline: true, expected_verdict: "informational",
-      description: "Before the update, netpulse-agent started its metrics collector, netpulse-collector, from /usr/lib/netpulse/ with the vendor's hash." }),
+      description: "Before the update, netpulse-agent started its metrics collector, netpulse-collector, from /usr/lib/netpulse/ with the vendor's hash.",
+      fp_explanation: "netpulse-agent starting its own collector is the product working: the binary sits in the vendor's install path /usr/lib/netpulse/, is signed by NetPulse Solutions and carries the vendor's published hash. A helper the agent starts from a system library folder with an unknown hash is not this." }),
 
     // ── The update arrives through the approved channel ──
     {
@@ -3887,7 +3888,8 @@ export function supplyChainScenarioEvents() {
       severity: "informational",
       network: { url: "https://updates.netpulse.io/agent/v4.2.2/netpulse-agent-4.2.2-linux-amd64.tar.gz", domain: "updates.netpulse.io", method: "GET", status: 200,
         bytes_out: 512, bytes_in: 49_581_056, user_agent: "NetPulse-Agent/4.2.1 (linux; x86_64)" },
-      fp_explanation: "Legitimate proxy log for an automatic vendor software update. Valid TLS cert, correct CDN IP, correct User-Agent. The compromise is INSIDE the signed package. The download itself looks completely normal, which is what makes supply chain attacks so hard to detect at ingress.",
+      mitre_technique: "T1195.002",
+      blend_note: "Legitimate proxy log for an automatic vendor software update. Valid TLS cert, correct CDN IP, correct User-Agent. The compromise is INSIDE the signed package. The download itself looks completely normal, which is what makes supply chain attacks so hard to detect at ingress.",
       description: "prod-srv-01 downloaded NetPulse Agent v4.2.2 (47.3MB) from updates.netpulse.io over HTTPS with a valid DigiCert certificate.",
       raw: {
         "zscaler.action": "Allowed", "zscaler.url": "updates.netpulse.io/agent/v4.2.2/netpulse-agent-4.2.2-linux-amd64.tar.gz", "zscaler.hostname": "updates.netpulse.io",
@@ -3922,7 +3924,8 @@ export function supplyChainScenarioEvents() {
       name: "bash", pid: 14750, path: "/usr/bin/bash", parent_name: "netpulse-agent", parent_pid: AGENT_PID,
       cmdline: "bash /var/lib/netpulse/update/install.sh --quiet --no-restart", user: "root",
     }, "informational", { "host.os.name": "Ubuntu", "host.os.version": "22.04.3 LTS" }, {
-      fp_explanation: "The update package is signed by NetPulse and the run matches the scheduled maintenance window in change management. Alone, this event is not suspicious. Only subsequent events reveal the compromise.",
+      mitre_technique: "T1195.002",
+      blend_note: "The update package is signed by NetPulse and the run matches the scheduled maintenance window in change management. Alone, this event is not suspicious. Only subsequent events reveal the compromise.",
       description: "The NetPulse v4.2.2 install script ran as root on prod-srv-01, started by netpulse-agent; the package signature validated against the vendor key.",
     }),
     sysc({ id: "evt_sc_02a_binary_write_syscall", t: 2 * MIN + 20 * SEC, syscall: "257", pid: 14750, ppid: AGENT_PID, comm: "bash", exe: "/usr/bin/bash", key: "binary_write",
@@ -4240,7 +4243,7 @@ export function mfaFatigueScenarioEvents() {
   const failOffsets = [0, 5, 10, 16, 21, 27, 32, 38, 43].map(s => s * SEC);
   const failures = failOffsets.map((off, i) => okta(`mfa_01_signin_fail_${String(i + 1).padStart(2, "0")}`, off, "user.session.start", "FAILURE", "auth_failure", "medium", PY,
     { "okta.outcome.reason": "INVALID_CREDENTIALS" }, {
-      ...(i === 0 ? { mitre_technique: "T1110.001", fp_explanation: "A handful of failed sign-ins is ordinary: users mistype passwords, and an automation job with a stale password produces the same line. Only the client and the address separate this from noise." } : {}),
+      ...(i === 0 ? { mitre_technique: "T1110.001", blend_note: "A handful of failed sign-ins is ordinary: users mistype passwords, and an automation job with a stale password produces the same line. Only the client and the address separate this from noise." } : {}),
       description: `Failed Okta sign-in ${i + 1} of 9 for j.chen from a Moscow address, python-requests user agent.`,
     }));
 
@@ -4254,7 +4257,7 @@ export function mfaFatigueScenarioEvents() {
     if (i % 2 === 0 && i < 23) {
       pushes.push(okta(`mfa_03_push_denied_${String(i + 1).padStart(2, "0")}`, off + 9 * SEC, "user.authentication.auth_via_mfa", "FAILURE", "mfa_denied", "medium", PY,
         { ...PUSH, "okta.outcome.reason": "INVALID_CREDENTIALS", "okta.debugContext.debugData.pushOnlyResponseType": "OV_RESPONSE_DENY" }, {
-          ...(i === 0 ? { fp_explanation: "Users sometimes reject a legitimate push by accident (wrong tap, late at night). One denial is noise; the count and the source address are what matter." } : {}),
+          ...(i === 0 ? { blend_note: "Users sometimes reject a legitimate push by accident (wrong tap, late at night). One denial is noise; the count and the source address are what matter." } : {}),
           description: `j.chen denied Okta Verify push ${i + 1} of 24.`,
         }));
     }
@@ -4591,9 +4594,26 @@ export function asRepRoastingScenarioEvents() {
     cs("asrep_05_impacket_tool", 1 * MIN + 50 * SEC, WS, WS_IP, JOHNSON, pyRoast, "high", PY_SIGN, {
       mitre_technique: "T1558.004",
       description: "python.exe on WS-DEV-09 ran GetNPUsers.py under m.johnson against nexacorp.com, with an output file in m.johnson's Temp folder.",
-      fp_explanation: "Python scripts run constantly on developer machines. 'GetNPUsers' isn't a well-known household tool name; many junior analysts don't recognize it as an Impacket attack module.",
+      blend_note: "Python scripts run constantly on developer machines. 'GetNPUsers' isn't a well-known household tool name; many junior analysts don't recognize it as an Impacket attack module.",
     }),
     ...roastEvents,
+
+    // ── Look-alike: the one account that has pre-authentication disabled on purpose ──
+    // The scan-to-folder account of the floor-2 copier, whose firmware only does Kerberos without
+    // pre-authentication. Same record shape as the roast (4768, PreAuthType 0), but one request, from
+    // the copier's own address, at its usual time, with AES.
+    {
+      id: "asrep_00d_copier_tgt", ts: T(-37 * MIN), source: "ad", vendor: "Windows Security", event_type: "kerberos_tgt", severity: "medium",
+      hostname: DC, user_email: "svc-scan@nexacorp.com", src_ip: "10.0.3.15",
+      description: `${DC} logged a Kerberos TGT request (4768) for svc-scan from 10.0.3.15 port 49188 with PreAuthType 0 and ticket encryption 0x12.`,
+      fp_explanation: "svc-scan is the scan-to-folder account of the floor-2 copier (10.0.3.15); its firmware cannot do Kerberos pre-authentication, so the account is a documented exception. One request from the copier's own address with AES is the copier signing in, not a roast: a roast is many accounts from one workstation in a second, with RC4.",
+      raw: {
+        "event.code": "4768", "winlog.channel": "Security", "winlog.provider_name": "Microsoft-Windows-Security-Auditing", "winlog.computer_name": DC,
+        "winlog.event_data.TargetUserName": "svc-scan", "winlog.event_data.TargetDomainName": "NEXACORP", "winlog.event_data.ServiceName": "krbtgt",
+        "winlog.event_data.TicketEncryptionType": "0x12", "winlog.event_data.TicketOptions": "0x40810010", "winlog.event_data.Status": "0x0",
+        "winlog.event_data.PreAuthType": "0", "winlog.event_data.IpAddress": "10.0.3.15", "winlog.event_data.IpPort": "49188",
+      },
+    },
 
     // ── First alert: Defender for Identity, after the three AS exchanges it reports ──
     // The directory-side evidence a SOC really gets is the identity sensor's alert on the AS
@@ -5021,13 +5041,15 @@ export function ntlmRelayScenarioEvents() {
       hostname: FIN, src_ip: FIN_IP, user_email: NGUYEN, process: explorerFin,
       dns: { query: "finance-archive.nexacorp.com", query_type: "A", rcode: "NXDOMAIN" },
       description: "explorer.exe on WS-FIN-03 requested finance-archive.nexacorp.com and got no answer.",
+      // The same typo as ntlm_01, seen by the endpoint sensor: the user's own mistake, not attacker activity.
+      fp_explanation: "The endpoint's view of the same failed lookup: a user mistyping a share name. The attack starts when another host answers the name and the workstation connects to it.",
       raw: { "crowdstrike.event_simpleName": "DnsRequest" },
     },
     {
       id: "ntlm_03_victim_smb_session", ts: T(5 * SEC), source: "edr", vendor: "CrowdStrike Falcon", event_type: "net_connection", severity: "medium", mitre_technique: "T1557.001",
       hostname: FIN, src_ip: FIN_IP, user_email: NGUYEN, dst_ip: DEV_IP, src_port: 49821, dst_port: 445, protocol: "tcp", process: systemProc,
       description: "WS-FIN-03 opened an SMB session from port 49821 to 10.0.1.45 on port 445, seconds after its failed lookup.",
-      fp_explanation: "Workstation-to-workstation SMB is unusual but not unheard of on this network; a developer sharing a build folder produces the same shape.",
+      blend_note: "Workstation-to-workstation SMB is unusual but not unheard of on this network; a developer sharing a build folder produces the same shape.",
       raw: { "crowdstrike.event_simpleName": "NetworkConnectIP4", "crowdstrike.event_platform": "Win" },
     },
     // The relayed leg: ntlmrelayx (not Inveigh) holds the victim's session and opens its own to the file server.
@@ -5293,6 +5315,7 @@ export function k8sPodEscapeScenarioEvents() {
       id: "k8s_00_baseline_ci_deploy", ts: "2026-05-19T14:20:00.000Z", source: "k8s_audit", vendor: "Kubernetes Audit", event_type: "k8s_rbac", severity: "informational",
       is_baseline: true, expected_verdict: "informational", src_ip: RUNNER,
       description: "The ci-deploy service account patched the api-prod deployment from the CI runner 34.201.17.88 during the release window.",
+      fp_explanation: "This is how the ci-deploy token is meant to be used: the release pipeline patching api-prod from the CI runner 34.201.17.88 inside the release window. The same service account calling the API from any other address is not the pipeline.",
       raw: {
         "kubernetes.audit.verb": "patch", "kubernetes.audit.objectRef.resource": "deployments", "kubernetes.audit.objectRef.apiGroup": "apps", "kubernetes.audit.objectRef.apiVersion": "v1",
         "kubernetes.audit.objectRef.name": "api-prod", "kubernetes.audit.objectRef.namespace": "production", "kubernetes.audit.responseStatus.code": 200,
@@ -5312,7 +5335,7 @@ export function k8sPodEscapeScenarioEvents() {
       event_type: "k8s_exec", severity: "medium", mitre_technique: "T1609",
       src_ip: ATT, dst_port: 443,
       description: "The ci-deploy service account ran kubectl exec into container api-prod-7f8b9c from 203.0.113.71, an address on a hosting provider's network.",
-      fp_explanation: "kubectl exec is routine in dev and SRE workflows: engineers exec into containers to debug them many times a day, and ci-deploy is a legitimate service account that is expected to touch production workloads.",
+      blend_note: "kubectl exec is routine in dev and SRE workflows: engineers exec into containers to debug them many times a day, and ci-deploy is a legitimate service account that is expected to touch production workloads.",
       raw: {
         "kubernetes.audit.verb": "create",
         "kubernetes.audit.objectRef.resource": "pods",
@@ -5340,7 +5363,8 @@ export function k8sPodEscapeScenarioEvents() {
       event_type: "k8s_rbac", severity: "medium",
       src_ip: ATT,
       description: "The pod spec for api-prod-7f8b9c was read. The container runs with privileged true, hostPID true, and CAP_SYS_ADMIN, on node ip-10-0-14-73.eu-west-1.compute.internal.",
-      fp_explanation: "Reading a pod spec is ordinary operational activity, and this deployment has run with these settings since it was created: the workload needs host-level metrics collection.",
+      mitre_technique: "T1613",
+      blend_note: "Reading a pod spec is ordinary operational activity, and this deployment has run with these settings since it was created: the workload needs host-level metrics collection.",
       raw: {
         "kubernetes.audit.verb": "get",
         "kubernetes.audit.level": "RequestResponse",
@@ -5399,7 +5423,7 @@ export function k8sPodEscapeScenarioEvents() {
     ct("k8s_05_sts_verify", 5 * MIN, "cloud_api_call", "medium", "GetCallerIdentity", "sts", "sts.amazonaws.com",
       "GetCallerIdentity was called using the eks-node-role assumed role from 203.0.113.71, an IP outside AWS's published ranges.", {},
       { mitre_technique: "T1552.005", dst_port: 443,
-        fp_explanation: "GetCallerIdentity is one of the most common calls in any AWS account: the SDKs issue it on startup to confirm which identity they are running as, so it appears constantly in CloudTrail for healthy workloads." }),
+        blend_note: "GetCallerIdentity is one of the most common calls in any AWS account: the SDKs issue it on startup to confirm which identity they are running as, so it appears constantly in CloudTrail for healthy workloads." }),
     {
       id: "k8s_05z_guardduty", ts: T(5 * MIN + 30 * SEC), source: "cloudtrail", vendor: "AWS GuardDuty", event_type: "cloud_api_call", severity: "high",
       src_ip: ATT, is_detection: true, mitre_technique: "T1552.005", mitre_tactic: "Credential Access",
@@ -5498,7 +5522,7 @@ export function oauthConsentPhishingScenarioEvents() {
   // Delegated Graph access by the app: the audit record names the USER (the token is j.chen's) and the APP in AppId.
   const mailBatch = (n: number, t: number, count: number, folder: string, desc: string): TelemetryEvent => ({
     id: `oauth_02_mail_access_${n}`, ts: T(t), source: "o365", vendor: "Microsoft 365 Unified Audit Log", event_type: "cloud_api_call", severity: "high",
-    ...(n === 1 ? { mitre_technique: "T1114.002", fp_explanation: "MailItemsAccessed by an application is common: CRM tools and archival apps do this constantly. The Microsoft 365 compliance center logs thousands of these per day." } : {}),
+    ...(n === 1 ? { mitre_technique: "T1114.002", blend_note: "MailItemsAccessed by an application is common: CRM tools and archival apps do this constantly. The Microsoft 365 compliance center logs thousands of these per day." } : {}),
     // A cloud audit record has no machine: the service the app called is the Graph endpoint.
     user_email: EMAIL, src_ip: APP_IP, network: { domain: "graph.microsoft.com" }, description: desc,
     raw: {
@@ -5545,6 +5569,32 @@ export function oauthConsentPhishingScenarioEvents() {
       mitre_technique: "T1566.002", user_email: EMAIL, src_ip: HOME_IP, network: { url: CONSENT_URL, domain: "login.microsoftonline.com" },
       description: "j.chen clicked the Microsoft sign-in link in the 'Your shared workspace archive is ready' message from her home address; Safe Links allowed the click.",
       raw: { "data.office365.NetworkMessageId": "5d2b8a47-61c9-4f0e-9a3b-e7d41c08f5a2" },
+    },
+    // ── Look-alike: a consent the same afternoon to the expense tool Finance already runs ──
+    // Same record (Entra "Consent to application"), but from the office egress in working hours, to the
+    // app every Finance user has, with sign-in and calendar scopes only, under the app's approval ticket.
+    {
+      id: "oauth_00c_expense_app_consent", ts: T(-8 * 60 * MIN - 31 * MIN), source: "o365", vendor: "Microsoft Entra ID",
+      event_type: "role_assignment", severity: "medium",
+      user_email: "s.patel@nexacorp.com", src_ip: "192.0.2.150",
+      description: "s.patel granted OAuth consent to an app named Spendwise Expenses, requesting User.Read, Calendars.Read and offline_access.",
+      fp_explanation: "Spendwise Expenses is the expense tool Finance rolled out under RITM0051188; staff consent to it on first use. The grant came from the office egress during working hours and asks only to read the user's profile and calendar, nothing that can read mail, change mailbox rules or touch files.",
+      it_context: { result: "confirmed", message: "Yes, that is the Finance expense tool approved under RITM0051188. Every Finance user consents to it the first time they open it." },
+      raw: {
+        "data.office365.Operation": "Consent to application",
+        "data.office365.AzureActiveDirectoryEventType": 1,
+        "data.office365.UserId": "s.patel@nexacorp.com",
+        "data.office365.ActorIpAddress": "192.0.2.150",
+        "data.office365.Target[0].ID": "6c1e8f42-9b7d-4a35-8e20-d4f7a1c93b56",
+        "data.office365.Target[0].Type": "1",
+        "data.office365.ExtendedProperties[0].Name": "AppDisplayName",
+        "data.office365.ExtendedProperties[0].Value": "Spendwise Expenses",
+        "data.office365.ExtendedProperties[1].Name": "Permissions",
+        "data.office365.ExtendedProperties[1].Value": "User.Read Calendars.Read offline_access",
+        "data.office365.ExtendedProperties[2].Name": "AppId",
+        "data.office365.ExtendedProperties[2].Value": "6c1e8f42-9b7d-4a35-8e20-d4f7a1c93b56",
+        "data.office365.ResultStatus": "Success",
+      },
     },
     // ── The consent grant ──
     {
@@ -6477,6 +6527,9 @@ export function dnsTunnelingScenarioEvents() {
       raw: {
         "AlertName": "DNS query volume anomaly",
         "AlertSeverity": "High",
+        "ProductName": "Azure Sentinel",
+        "ProviderName": "ASI Scheduled Alerts",
+        "Tactics": "CommandAndControl",
         "alert.rule.id": "DNS-QRY-001",
         "host.name": victimHost,
         "destination.domain": `*.${c2Domain}`,

@@ -101,13 +101,13 @@ export function procPid(ctx: NativeCtx, s: ProcScope, p: ProcRef): number | unde
     if (name === "system") return 4;
     if (name === "registry") return 92;
     if (SINGLETON.has(name)) return ctx.int(`${key}:pid`, 100, 320) * 4;
-    let pid = ctx.int(`${key}:pid`, 250, 5000) * 4;
-    if (SESSION.has(name)) return pid;
-    // Two live processes never share a pid: a story process steps past the pid its user's session processes
-    // (Explorer, the usual parent) hold that day, so a child never reads as its own parent.
-    const taken = new Set([...SESSION].filter(n => n.endsWith(".exe")).map(n => procPid(ctx, s, { name: n })));
-    while (taken.has(pid)) pid = pid >= 19_996 ? 1_000 : pid + 4;
-    return pid;
+    // Two live processes never share a pid, so a child never reads as its own parent. Session processes
+    // (Explorer and the rest, started at logon) take the lower range and every later process the upper one,
+    // so a story process can never land on any user's Explorer pid. The pid then follows the instance key
+    // alone, never the user a row happens to name (a detection row without a user used to step past a
+    // different Explorer pid than its own process row). Windows pids past 20,000 are ordinary on a busy host.
+    if (SESSION.has(name)) return ctx.int(`${key}:pid`, 250, 1249) * 4;
+    return ctx.int(`${key}:pid`, 1250, 12_000) * 4;
   }
   if (name === "systemd" || name === "init" || name === "launchd") return 1;
   return SINGLETON.has(name) ? ctx.int(`${key}:pid`, 300, 2000) : ctx.int(`${key}:pid`, 1000, 65000);

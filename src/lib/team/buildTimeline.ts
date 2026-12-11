@@ -39,7 +39,7 @@ import { buildDecoy, buildTwist, fwFlavour, pickInjectTexts, type InjectText } f
 import { emptyHistory, streamOf, type VarietyHistory, type VarietyRecord } from "./variety";
 import { webNoise } from "./webNoise";
 import { NoiseDeck } from "@/app/(app)/dashboard/noiseDeck";
-import { applyStack, authoredOf, fitsStack, stackFor, storyFitsOrg, storyFitsStack, storyHonoursLocks, withCanonicalPids } from "@/lib/logs/native";
+import { applyStack, authoredOf, fitsStack, stackFor, storyFitsOrg, storyFitsStack, withCanonicalPids } from "@/lib/logs/native";
 import { categoryOf, PRODUCT_LABEL, productSourceFor, type Stack } from "@/lib/logs/native/stack";
 import { syncRawPids, threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 import { isXdrStack, NOT_SENTINEL } from "./investigationConsole";
@@ -72,7 +72,7 @@ const KIND_COVER = 2;
 const KIND_COVER_EXTRA = 2;
 /** Not part of what a console shows of a row: identity, text, level, the answer key and the technique. */
 const KIND_COVER_SKIP = new Set(["id", "ts", "tier", "description", "severity", "source", "vendor", "event_type", "raw", "mitre_technique", "mitre_tactic", "is_detection",
-  "incident_id", "is_baseline", "expected_verdict", "fp_explanation", "it_verify_result", "it_verify_message", "it_context", "edr_scope", "supports_inject", "feed_origin", "user_title"]);
+  "incident_id", "is_baseline", "expected_verdict", "fp_explanation", "blend_note", "it_verify_result", "it_verify_message", "it_context", "edr_scope", "supports_inject", "feed_origin", "user_title"]);
 /** Share of the feed ServiceNow records may take (approvals that prove a decoy first, unrelated tickets after). */
 export const ITSM_SHARE = 0.08;
 /**
@@ -606,13 +606,13 @@ function storyBase(companyId: string, stack: Stack, env: TeamEnv | null = null) 
  * The product rule a session's stories must pass. A named organization (stories from every
  * demo company): a step shown as another product must be one that product really produces,
  * a step kept on its own product follows the company rule (storyFitsOrg). A Live-SOC company
- * with chosen products: every step one they produce (storyFitsStack); with its own: no step
- * written about another vendor's artifacts (storyHonoursLocks).
+ * with chosen products: every step one they produce (storyFitsStack); with its own: the same rule as
+ * a named organization (storyFitsOrg), so no step is another product's record under its label.
  */
 function sessionFit(companyId: string, stack: Stack, env: TeamEnv | null): (evs: TelemetryEvent[]) => boolean {
   if (env) return evs => storyFitsOrg(evs, companyId, stack);
   if (Object.keys(stack).length > 0) return evs => storyFitsStack(evs, companyId, stack);
-  return evs => storyHonoursLocks(evs, companyId);
+  return evs => storyFitsOrg(evs, companyId);
 }
 
 /**
@@ -1531,7 +1531,7 @@ export function productSeverity(e: { is_detection?: boolean; source?: string; ev
 }
 
 /** Feed fields that reveal the ground truth or the attack story — never sent to players. */
-export const TEAM_ANSWER_FIELDS = ["expected_verdict", "fp_explanation", "incident_id", "edr_scope", "is_baseline", "it_verify_result", "it_verify_message", "it_context", "supports_inject", "feed_origin"] as const;
+export const TEAM_ANSWER_FIELDS = ["expected_verdict", "fp_explanation", "blend_note", "incident_id", "edr_scope", "is_baseline", "it_verify_result", "it_verify_message", "it_context", "supports_inject", "feed_origin"] as const;
 /** Inject kinds that must look identical live (the real kind is the answer). A
  *  management request is not a spoiler — who answers it (the SOC Manager, with a
  *  SITREP) is part of the job — so it gets its own public kind; only the twist and
@@ -1696,7 +1696,7 @@ function toPublicEntry(entry: TimelineEntry, i: number, seed: string, tier: stri
     };
   }
   const {
-    expected_verdict, fp_explanation, incident_id, edr_scope, is_baseline, it_verify_result, it_verify_message, it_context,
+    expected_verdict, fp_explanation, blend_note, incident_id, edr_scope, is_baseline, it_verify_result, it_verify_message, it_context,
     supports_inject, feed_origin, tier: originalTier, id, bonus_attack, auto_contained, attack_name, ...rest
   } = body;
   // A held bonus row is stamped as if it followed the planned shift; the client re-bases every
@@ -1752,7 +1752,7 @@ function toPublicEntry(entry: TimelineEntry, i: number, seed: string, tier: stri
     answer: strip({
       // contract 1: an explicit verdict on every feed log — never missing
       expected_verdict: expected_verdict ?? "benign",
-      fp_explanation, incident_id, supports_inject, origin: feed_origin, edr_scope, is_baseline,
+      fp_explanation, blend_note, incident_id, supports_inject, origin: feed_origin, edr_scope, is_baseline,
       it_verify_result, it_verify_message, it_context, original_id: id, original_tier: originalTier, bonus: bonus_attack, attack_name,
       authored_description: retimed.description, authored_severity: retimed.severity, auto_contained,
       ...(tagged ? {} : { mitre_technique: mitre_technique ?? rawTechnique, mitre_tactic }),

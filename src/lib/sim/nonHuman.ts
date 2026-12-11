@@ -8,12 +8,16 @@
  * Non-human: service and pipeline principals (svc-*, ci-*, *.svc, sql, dc, backup, sync, deploy,
  * monitor, scanner, krbtgt), role and shared mailboxes (admin@, it.admin, helpdesk, servicedesk,
  * security@, soc.t2, dba, finance-team, accounts-payable, notifications), decoys (canary,
- * honeytoken), devices and rooms (printer, kiosk, badge, boardroom), an emergency account kept for a locked-out
+ * honeytoken), cloud workload identities (*-sa, *@*.gserviceaccount.com), devices and rooms (printer, kiosk, badge, boardroom), an emergency account kept for a locked-out
  * tenant (breakglass). A person's own tiered admin
  * account (admin.vandenberg) is still that person.
  */
 const NON_HUMAN_RE = new RegExp([
   String.raw`^(?:svc|ci|sa)[-._]`,
+  // A Google Cloud service account (name@project.iam.gserviceaccount.com, the default compute and App Engine
+  // accounts) is a workload identity, never a person: data-pipeline-sa must not be re-homed onto an employee.
+  String.raw`\.gserviceaccount\.com$`,
+  String.raw`[-._]sa(?:@|$)`,
   String.raw`[-._]svc(?:@|$)`,
   String.raw`^(?:admin|administrator|root|noreply|no-reply|notifications?|system|helpdesk|servicedesk|devops|dba|backup|scanner|printer|kiosk|finance|accounts|security|secops|soc)(?:@|$)`,
   String.raw`^(?:soc|security|secops|system)[-._]`,

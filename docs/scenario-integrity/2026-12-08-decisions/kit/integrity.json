@@ -1,0 +1,3000 @@
+{
+ "medcore-chain-a": {
+  "companies": [
+   "medcore"
+  ],
+  "byCompany": {
+   "medcore": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "mc_a3b",
+     "msg": "EDR alert names rundll32.exe but no earlier row on WS-NURS-033 ran it"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "mc_a4",
+     "msg": "EDR alert names taskhost.exe but no earlier row on SRV-MEDCORE-EMR01 ran it"
+    }
+   ]
+  }
+ },
+ "globallogis-chain-b": {
+  "companies": [
+   "globallogis"
+  ],
+  "byCompany": {
+   "globallogis": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "gl_b1",
+     "msg": "EDR alert is the first story row on WH-TERM-005 (it carries debug64.exe); check the story shows how the attacker reached the host"
+    }
+   ]
+  }
+ },
+ "quantumbank-chain-a": {
+  "companies": [
+   "quantumbank"
+  ],
+  "byCompany": {
+   "quantumbank": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "qb_a1",
+     "msg": "EDR alert is the first story row on LAP-QB-2290 (it carries svchost.exe); check the story shows how the attacker reached the host"
+    }
+   ]
+  }
+ },
+ "quantumbank-chain-b": {
+  "companies": [
+   "quantumbank"
+  ],
+  "byCompany": {
+   "quantumbank": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "qb_b4",
+     "msg": "EDR alert names wevtutil.exe but no earlier row on SRV-QB-ADMIN01 ran it"
+    }
+   ]
+  }
+ },
+ "aitm-token-theft": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_02b_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_03_dns",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_04b_laptop_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_05b_laptop_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_07_redirect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ],
+   "medcore": [
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_02b_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_03_dns",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_04b_laptop_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_05b_laptop_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_07_redirect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ],
+   "globallogis": [
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_02b_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_03_dns",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_04b_laptop_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_05b_laptop_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "aitm_07_redirect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ]
+  }
+ },
+ "ntlm-relay": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_victim_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_victim_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03b_victim_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03b_victim_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00a_vpn_tunnel_up",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00b_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00b_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00c_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00c_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00d_powershell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00d_powershell",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00e_tool_download",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00f_fw_tool_download",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00g_inveigh_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_02_victim_dns_request",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_relay_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_05a_relay_privileges",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_06b_service_install_4697",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_07a_psexec_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_07a_psexec_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_09a_dump_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10_net_conn_app",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10_target_logon_app",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10b_net_conn_sql",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10b_target_logon_sql",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10c_net_conn_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10c_target_logon_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "ntlm_09_lsass_dump",
+     "msg": "EDR alert names rundll32.exe but no earlier row on SRV-NXC-FS01 ran it"
+    }
+   ],
+   "medcore": [
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_victim_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_victim_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03b_victim_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03b_victim_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00a_vpn_tunnel_up",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00b_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00b_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00c_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00c_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00d_powershell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00d_powershell",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00e_tool_download",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00f_fw_tool_download",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00g_inveigh_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_02_victim_dns_request",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_relay_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_05a_relay_privileges",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_06b_service_install_4697",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_07a_psexec_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_07a_psexec_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_09a_dump_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10_net_conn_app",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10_target_logon_app",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10b_net_conn_sql",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10b_target_logon_sql",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10c_net_conn_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10c_target_logon_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "ntlm_09_lsass_dump",
+     "msg": "EDR alert names rundll32.exe but no earlier row on SRV-MEDCORE-FILE01 ran it"
+    }
+   ],
+   "globallogis": [
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_victim_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_victim_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03b_victim_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03b_victim_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00a_vpn_tunnel_up",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00b_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00b_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00c_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00c_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00d_powershell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00d_powershell",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00e_tool_download",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00f_fw_tool_download",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_00g_inveigh_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_02_victim_dns_request",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_03a_relay_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_05a_relay_privileges",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_06b_service_install_4697",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_07a_psexec_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_07a_psexec_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_09a_dump_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10_net_conn_app",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10_target_logon_app",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10b_net_conn_sql",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10b_target_logon_sql",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10c_net_conn_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "ntlm_10c_target_logon_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "NATIVE-01",
+     "severity": "warn",
+     "row": "ntlm_03_victim_smb_session",
+     "msg": "no native record (edr/Sophos Intercept X): legacy raw view under its own product"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "ntlm_09_lsass_dump",
+     "msg": "EDR alert names rundll32.exe but no earlier row on SRV-GL-ERP01 ran it"
+    }
+   ]
+  }
+ },
+ "asrep-roasting": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00_logon",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00a_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00a_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00b_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00b_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00c_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00c_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_04b_discovery_adws",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_03_asrep_svcmonitoring",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_04_asrep_svcreports",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06b_wmiexec_dcom",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06c_fw_fileserver_rpc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06d_wmiexec_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_07a_ntlm_validation",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06e_fw_fileserver_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09a_wmiprvse_fs",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09a_wmiprvse_fs",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09b_net_exe",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09b_net_exe",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09c_admin_share_read",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09f_wmiexec_dc_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09g_fw_dc_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09h_dc_ntlm_validation",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09j_wmiprvse_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09j_wmiprvse_dc",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09k_cmd_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09k_cmd_dc",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10b_compress_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10b_compress_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10d_zip_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10f_fw_dc_pull",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "NATIVE-01",
+     "severity": "warn",
+     "row": "asrep_01_mdi_alert",
+     "msg": "no native record (ad/Microsoft Defender for Identity): legacy raw view under its own product"
+    }
+   ],
+   "medcore": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00_logon",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00a_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00a_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00b_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00b_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00c_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00c_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_04b_discovery_adws",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_03_asrep_svcmonitoring",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_04_asrep_svcreports",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06b_wmiexec_dcom",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06c_fw_fileserver_rpc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06d_wmiexec_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_07a_ntlm_validation",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06e_fw_fileserver_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09a_wmiprvse_fs",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09a_wmiprvse_fs",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09b_net_exe",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09b_net_exe",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09c_admin_share_read",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09f_wmiexec_dc_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09g_fw_dc_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09h_dc_ntlm_validation",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09j_wmiprvse_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09j_wmiprvse_dc",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09k_cmd_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09k_cmd_dc",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10b_compress_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10b_compress_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10d_zip_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10f_fw_dc_pull",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "NATIVE-01",
+     "severity": "warn",
+     "row": "asrep_01_mdi_alert",
+     "msg": "no native record (ad/Microsoft Defender for Identity): legacy raw view under its own product"
+    }
+   ],
+   "globallogis": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00_logon",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00a_userinit",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00a_userinit",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00b_explorer",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00b_explorer",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00c_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_00c_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_04b_discovery_adws",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_03_asrep_svcmonitoring",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_05a_kerberos_connect_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_04_asrep_svcreports",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06_kerberos_fw_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06b_wmiexec_dcom",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06c_fw_fileserver_rpc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06d_wmiexec_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_07a_ntlm_validation",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_06e_fw_fileserver_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09a_wmiprvse_fs",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09a_wmiprvse_fs",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09b_net_exe",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09b_net_exe",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09c_admin_share_read",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09f_wmiexec_dc_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09g_fw_dc_smb",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09h_dc_ntlm_validation",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09j_wmiprvse_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09j_wmiprvse_dc",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09k_cmd_dc",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_09k_cmd_dc",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10b_compress_cmd",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10b_compress_cmd",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10d_zip_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "asrep_10f_fw_dc_pull",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "NATIVE-01",
+     "severity": "warn",
+     "row": "asrep_01_mdi_alert",
+     "msg": "no native record (ad/Microsoft Defender for Identity): legacy raw view under its own product"
+    }
+   ]
+  }
+ },
+ "k8s-pod-escape": {
+  "companies": [
+   "rocketstack"
+  ],
+  "byCompany": {
+   "rocketstack": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_01c_container_shell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_01b_pod_spec_review",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_02b_host_shell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_03a_imds_role_lookup",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_03a_imds_role_lookup",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_03_imds_shell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_03_imds_shell",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_03b_imds_curl",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_03b_imds_curl",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_04b_creds_read",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_09b_shim_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_09b_shim_start",
+     "msg": "attack row description too short"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "k8s_09c_container_entry",
+     "msg": "attack row without a MITRE technique"
+    }
+   ]
+  }
+ },
+ "mfa-fatigue": {
+  "companies": [],
+  "byCompany": {}
+ },
+ "oauth": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_10",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_pw",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_01",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_02_mfa_prompt_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_02_mfa_prompt_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_04c_token_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06a_ticket_opened",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06_pw_reset",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06b_ticket_resolved",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09a_token_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_10",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_11",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_10_app_still_active",
+     "msg": "attack row without a MITRE technique"
+    }
+   ],
+   "medcore": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_10",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_pw",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_01",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_02_mfa_prompt_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_02_mfa_prompt_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_04c_token_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06a_ticket_opened",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06_pw_reset",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06b_ticket_resolved",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09a_token_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_10",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_11",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_10_app_still_active",
+     "msg": "attack row without a MITRE technique"
+    }
+   ],
+   "globallogis": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_10",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_pw",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_01",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_01_spray_r2_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_02_mfa_prompt_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_02_mfa_prompt_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_04c_token_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06a_ticket_opened",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06_pw_reset",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_06b_ticket_resolved",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09a_token_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_10",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_09_onedrive_dl_11",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_10_app_still_active",
+     "msg": "attack row without a MITRE technique"
+    }
+   ]
+  }
+ },
+ "oauth-consent": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_4",
+     "msg": "attack row without a MITRE technique"
+    }
+   ],
+   "medcore": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_4",
+     "msg": "attack row without a MITRE technique"
+    }
+   ],
+   "globallogis": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_05_sharepoint_download_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "oauth_02_mail_access_4",
+     "msg": "attack row without a MITRE technique"
+    }
+   ]
+  }
+ },
+ "supply-chain": {
+  "companies": [
+   "rocketstack"
+  ],
+  "byCompany": {
+   "rocketstack": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_01a_dns_update",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_01_update_dl",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_01b_update_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_01c_package_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_02_install",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_02a_binary_write_syscall",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_02b_binary_write_path",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_02c_binary_file_written",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04b_c2_dns_endpoint",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04c_c2_dns_resolver",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04a_c2_connect_1",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04d_c2_webfilter",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04a_c2_connect_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04_c2_beacon_2",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04a_c2_connect_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04_c2_beacon_3",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_05a_cron_file",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04a_c2_connect_4",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04_c2_beacon_4",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04a_c2_connect_5",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04_c2_beacon_5",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04a_c2_connect_6",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_04_c2_beacon_6",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_06a_cron_shell",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_06b_cron_relaunch",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_07_file_read_1_syscall",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_07_file_read_1_path",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_07_file_read_2_syscall",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_07_file_read_2_path",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_07_file_read_3_syscall",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_07_file_read_3_path",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_09a_describe_instances",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_09b_list_secrets",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_09c_describe_vpcs",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_02",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_03",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_04",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_05",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_06",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_07",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_08",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_10_s3_exfil_09",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_11a_db_sshd_accept",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_sc_11c_jenkins_sshd_accept",
+     "msg": "attack row without a MITRE technique"
+    }
+   ]
+  }
+ },
+ "qb-swift-wire-fraud": {
+  "companies": [
+   "quantumbank"
+  ],
+  "byCompany": {
+   "quantumbank": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "qbwf9",
+     "msg": "EDR alert names wevtutil.exe but no earlier row on SRV-QB-ADMIN01 ran it"
+    }
+   ]
+  }
+ },
+ "qb-fraud-monitoring-tampering": {
+  "companies": [
+   "quantumbank"
+  ],
+  "byCompany": {
+   "quantumbank": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ]
+  }
+ },
+ "qb-cyberark-mule-payout": {
+  "companies": [
+   "quantumbank"
+  ],
+  "byCompany": {
+   "quantumbank": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "EDR-01",
+     "severity": "warn",
+     "row": "qbmp8",
+     "msg": "EDR alert names wevtutil.exe but no earlier row on SRV-QB-ADMIN01 ran it"
+    }
+   ]
+  }
+ },
+ "impossible-travel-basic": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis",
+   "quantumbank"
+  ],
+  "byCompany": {
+   "nexacorp": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_01_morning_signin",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_02_vpn_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03a_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03b_phish_page_load",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03c_laptop_page_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_04a_laptop_post_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_05_vpn_disconnect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_10_vendor_mail",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ],
+   "medcore": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_01_morning_signin",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_02_vpn_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03a_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03b_phish_page_load",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03c_laptop_page_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_04a_laptop_post_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_05_vpn_disconnect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_10_vendor_mail",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ],
+   "globallogis": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_01_morning_signin",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_02_vpn_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03a_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03b_phish_page_load",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03c_laptop_page_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_04a_laptop_post_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_05_vpn_disconnect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_10_vendor_mail",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ],
+   "quantumbank": [
+    {
+     "code": "STORY-01",
+     "severity": "warn",
+     "msg": "no benign look-alike with an explanation"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_01_morning_signin",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_02_vpn_connect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03a_edge_start",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03b_phish_page_load",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_03c_laptop_page_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_04a_laptop_post_conn",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_05_vpn_disconnect",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "STORY-03",
+     "severity": "warn",
+     "row": "evt_itb_10_vendor_mail",
+     "msg": "attack row without a MITRE technique"
+    },
+    {
+     "code": "EDR-03",
+     "severity": "warn",
+     "msg": "endpoint execution with no authored EDR alert (the engine will add one at the first trigger only)"
+    }
+   ]
+  }
+ }
+}

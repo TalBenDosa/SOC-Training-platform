@@ -18,7 +18,7 @@ export const WIRE_KEYS = [
 
 /** Keys that must never reach the browser on a solo row. */
 export const TRUTH_KEYS = [
-  "expected_verdict", "fp_explanation", "is_baseline", "it_verify_result", "it_verify_message", "it_context",
+  "expected_verdict", "fp_explanation", "blend_note", "is_baseline", "it_verify_result", "it_verify_message", "it_context",
   "incident_id", "tier", "edr_scope", "description", "storyId", "story_id", "family", "attack_name",
 ] as const;
 

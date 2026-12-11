@@ -235,7 +235,7 @@ export function aitmTokenTheftScenarioEvents() {
       authentication: { method: "Password + Microsoft Authenticator", mfa_type: "push", result: "success" },
       description:
         "Entra ID recorded a successful interactive sign-in for m.delgado, multifactor satisfied by a live Authenticator approval, from 203.0.113.126 in Amsterdam (AS60068).",
-      fp_explanation:
+      blend_note:
         "Every quality signal on this record is green, MFA satisfied, Conditional Access success, sign-in risk none. Analysts who triage on outcome fields alone will close it.",
       raw: {
         "azure.signinlogs.category": "SignInLogs",

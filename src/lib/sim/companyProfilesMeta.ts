@@ -139,7 +139,7 @@ export const COMPANY_PROFILES: Omit<CompanyProfile, "events">[] = [
     industry:    "Banking / Finance",
     size:        520,
     hq:          "Zurich, Switzerland",
-    description: "Private bank with PCI-DSS Level 1 compliance. Security-first architecture: CrowdStrike Falcon Elite, FIDO2-only auth, CyberArk PAM for privileged access, Zscaler ZIA for all egress. AWS in the Zurich region (eu-central-2).",
+    description: "Private bank with PCI-DSS Level 1 compliance. Security-first architecture: CrowdStrike Falcon Elite, Okta MFA with FIDO2 security keys for admins and traders and Okta Verify push for other staff while the FIDO2 rollout finishes, CyberArk PAM for privileged access, Zscaler ZIA for all egress. AWS in the Zurich region (eu-central-2).",
     gradient:    "from-violet-600 to-purple-700",
     architecture: {
       edr:      "CrowdStrike Falcon Elite",

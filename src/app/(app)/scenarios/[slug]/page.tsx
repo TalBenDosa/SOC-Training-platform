@@ -83,6 +83,7 @@ export default async function ScenarioPage({ params }: { params: Promise<{ slug:
         mitre_technique: undefined,
         mitre_tactic: undefined,
         fp_explanation: undefined,
+        blend_note: undefined,
         expected_verdict: undefined,
         it_verify_result: undefined,
         it_verify_message: undefined,

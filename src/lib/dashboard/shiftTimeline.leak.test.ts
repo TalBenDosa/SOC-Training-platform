@@ -29,7 +29,7 @@ const { storyFor } = await import("./shiftRuntime");
 
 const COMPANIES = ["nexacorp", "rocketstack", "medcore", "globallogis", "quantumbank"] as const;
 const LEVELS = ["easy", "medium", "hard"] as const;
-const DEEP_TRUTH = new Set(["expected_verdict", "fp_explanation", "is_baseline", "it_verify_result", "it_verify_message", "it_context", "incident_id", "edr_scope", "storyId", "story_id", "attack_name"]);
+const DEEP_TRUTH = new Set(["expected_verdict", "fp_explanation", "blend_note", "is_baseline", "it_verify_result", "it_verify_message", "it_context", "incident_id", "edr_scope", "storyId", "story_id", "attack_name"]);
 const T0 = Date.parse("2026-11-30T08:00:00Z");
 const params = (id: string) => ({ params: Promise.resolve({ id }) });
 

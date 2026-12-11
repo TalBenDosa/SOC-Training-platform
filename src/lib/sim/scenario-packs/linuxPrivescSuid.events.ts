@@ -581,6 +581,9 @@ export function linuxPrivescSuidScenarioEvents() {
       raw: {
         "AlertName": "LinuxPrivilegeEscalation_SUID_RootAccountCreated",
         "alert.rule.id": "SEN-LNX-0247",
+        "ProductName": "Azure Sentinel",
+        "ProviderName": "ASI Scheduled Alerts",
+        "Tactics": "PrivilegeEscalation",
         "host.name": host.fqdn,
         "host.ip": host.privateIp,
         "event.action": "correlation-alert",

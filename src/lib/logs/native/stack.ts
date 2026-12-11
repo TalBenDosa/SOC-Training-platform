@@ -484,7 +484,8 @@ export function rewriteProductText(text: string | undefined, cat: StackCategory,
   if (!fam || !to) return text;
   let out = text;
   const kept: string[] = [];
-  if (cat === "edr" && sid !== "mde") {
+  // Under MDE too: "Windows Defender flagged ..." must not become "Windows Microsoft Defender for Endpoint flagged ...".
+  if (cat === "edr") {
     out = out.replace(BUILTIN_AV, m => { kept.push(/^Defender (AV|Antivirus)$/.test(m) ? "Microsoft Defender Antivirus" : m); return `\u0000K${kept.length - 1}\u0000`; });
   }
   if (cat === "idp") for (const [re, by] of sid === "okta" ? IDP_TO_OKTA : IDP_TO_ENTRA) out = out.replace(re, by);

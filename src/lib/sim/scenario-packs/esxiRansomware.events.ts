@@ -291,42 +291,8 @@ export function esxiRansomwareScenarioEvents() {
       },
     },
 
-    // ── 3. Credential access, SSO password spray against vCenter ─────────────
-    {
-      id: "evt_03_sso_spray",
-      ts: T(14 * MIN),
-      source: "virtualization",
-      vendor: "VMware vCenter Server",
-      event_type: "auth_failure",
-      hostname: vcenter.host,
-      src_ip: tunnelIp,
-      severity: "high",
-      mitre_technique: "T1110.003",
-      mitre_tactic: "Credential Access",
-      description:
-        "vCenter SSO rejected 61 logins from 10.99.8.44 in nine minutes across 14 principals, four or five attempts each. One representative BadUsernameSessionEvent is shown.",
-      raw: {
-        "vsphere.event.key": "4418902",
-        "vsphere.event.chainId": "4418902",
-        "vsphere.event.createdTime": "2026-06-13T21:54:00.412Z",
-        "vsphere.event.eventTypeId": "BadUsernameSessionEvent",
-        "vsphere.event.severity": "error",
-        "vsphere.event.userName": "vcadmin",
-        "vsphere.event.ipAddress": tunnelIp,
-        "vsphere.event.userAgent": "VMware vim-java 1.0",
-        "vsphere.event.fullFormattedMessage":
-          "Cannot login vcadmin@10.99.8.44",
-        "log.file.path": "/var/log/vmware/vpxd/vpxd.log",
-        "syslog.hostname": vcenter.host,
-        "syslog.program": "vpxd",
-        "syslog.pid": "10442",
-        "event.original":
-          "2026-06-13T21:54:00.412Z info vpxd[10442] [Originator@6876 sub=[SSO][SsoAdminServiceImpl]] Cannot login vcadmin@10.99.8.44",
-      },
-    },
-
     // ── 3b. The spray itself, sampled (R7): one BadUsernameSessionEvent per principal tried,
-    //        same source and client, across the nine minutes before the row above.
+    //        same source and client, across the nine minutes before the summary row below.
     ...["administrator", "admin", "root", "svc-veeam", "svc-backup", "vsphere-admin", "esxadmin", "vcsa-admin", "backup", "nexadmin"]
       .map((name, n): TelemetryEvent => {
         const ts = T(6 * MIN + 30_000 + n * 40_000 + (n % 2) * 5_000);
@@ -362,6 +328,40 @@ export function esxiRansomwareScenarioEvents() {
           },
         };
       }),
+
+    // ── 3. Credential access, SSO password spray against vCenter ─────────────
+    {
+      id: "evt_03_sso_spray",
+      ts: T(14 * MIN),
+      source: "virtualization",
+      vendor: "VMware vCenter Server",
+      event_type: "auth_failure",
+      hostname: vcenter.host,
+      src_ip: tunnelIp,
+      severity: "high",
+      mitre_technique: "T1110.003",
+      mitre_tactic: "Credential Access",
+      description:
+        "vCenter SSO rejected 61 logins from 10.99.8.44 in nine minutes across 14 principals, four or five attempts each. One representative BadUsernameSessionEvent is shown.",
+      raw: {
+        "vsphere.event.key": "4418902",
+        "vsphere.event.chainId": "4418902",
+        "vsphere.event.createdTime": "2026-06-13T21:54:00.412Z",
+        "vsphere.event.eventTypeId": "BadUsernameSessionEvent",
+        "vsphere.event.severity": "error",
+        "vsphere.event.userName": "vcadmin",
+        "vsphere.event.ipAddress": tunnelIp,
+        "vsphere.event.userAgent": "VMware vim-java 1.0",
+        "vsphere.event.fullFormattedMessage":
+          "Cannot login vcadmin@10.99.8.44",
+        "log.file.path": "/var/log/vmware/vpxd/vpxd.log",
+        "syslog.hostname": vcenter.host,
+        "syslog.program": "vpxd",
+        "syslog.pid": "10442",
+        "event.original":
+          "2026-06-13T21:54:00.412Z info vpxd[10442] [Originator@6876 sub=[SSO][SsoAdminServiceImpl]] Cannot login vcadmin@10.99.8.44",
+      },
+    },
 
     // ── 4. Valid accounts, built-in SSO administrator succeeds ───────────────
     {

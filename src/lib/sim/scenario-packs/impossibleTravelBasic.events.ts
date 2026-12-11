@@ -530,6 +530,9 @@ export function impossibleTravelBasicScenarioEvents() {
       raw: {
         "AlertName": "Impossible travel to an atypical location",
         "alert.rule.id": "SEN-IDN-0114",
+        "ProductName": "Azure Sentinel",
+        "ProviderName": "ASI Scheduled Alerts",
+        "Tactics": "InitialAccess",
         "AlertSeverity": "High",
         "target.user.email": victim.email,
         "source.ip": attackerIp,
