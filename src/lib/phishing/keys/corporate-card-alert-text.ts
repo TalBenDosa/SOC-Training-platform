@@ -27,7 +27,7 @@ export const key: PhishKey = {
       proof: "Correlation: the 10:05 text (genuine wording, same format as the 3 Dec code) against the 10:06 request; the bank audit log adds the payee at 10:04:51 from 203.0.113.140.",
     },
     {
-      spots: ["e5"], type: "odd_timing", weight: "bonus",
+      spots: ["e5"], type: "account_misused", accept: ["odd_timing"], weight: "bonus",
       explain: "Today's sign-in comes from 203.0.113.140, a hosting address in Bulgaria, while every office and VPN client leaves through 192.0.2.96 and her laptop's proxy rows show no request to the bank at 09:58. It reused the trusted-browser token issued to her laptop on 3 December, so no sign-in code was sent.",
       proof: "Bank audit log (e5) against the network inventory (e6) and the proxy rows (e7).",
     },

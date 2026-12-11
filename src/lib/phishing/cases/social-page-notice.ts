@@ -9,7 +9,6 @@ export const case_: PhishCase = {
   title: "Company page notice",
   channel: "email",
   level: "beginner",
-  company: "globallogis",
   org: { name: "Vescarta Hotels", sector: "Hotel group (nine hotels)", country: "Italy", size: "about 1,100 staff", mailPlatform: "Exchange Server 2019 on premises behind a Postfix and rspamd edge gateway", domain: "vescartahotels.it" },
   brief:
     "g.ferraris (Marketing Coordinator) runs the Vescarta Hotels company page on the circlo social network. She reported this message with the Report button at 10:41 and asks whether the page is really at risk. " +
@@ -183,7 +182,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
         mx: ["10 mail.cirlo-security.net"],
         spf: "v=spf1 ip4:203.0.113.88 -all",
         dmarc: "v=DMARC1; p=none",
-        dkim: [{ selector: "default", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqxQ2HZQRPI5anQ7bJYcJ8xYzeRV5HW/v8cNR5AZzVmznU5/e0FM3vNxaJz3T/tgFY+aVbYU8534k23XQ/gCxPn4Obyhe+2jr7MmR0VcMa/TNdvXEfRzf8mKgxkE7dR3oIs5e9fNzRogI0DoaqywSWdnzuVjGbhRdFCrHKj40gpCL7+d1NarRnVG95o+xkvpPPk/W7FdjRqi04SOyatCCBoN6CyWptHD82SMbl/cbgSgPDns1KQVnGQ40VMJ9oGOFeuOAtwSc08wGOiDaj2MpODdWsizBM1qFfnB7kkMC4SE7iEYFDF+RjJk2vnfbEI0NwnxMx8NQnrpfSWatRHf/txw16cvXST+PCdhPN32aqlyXcPZE0LubKkWIDAQAB" }],
+        dkim: [{ selector: "default", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4e9JqNho/cup/p9221NaCE/jrfw0DDhOc5zDE2HlmIhCo4RyJxDFBJ3x4XQiAZMrrX2uX7aO0cAiPshCU3+qbu1Cx2BE8I97X6tX1LgpdfRbgk6KiQEeiWHPXeIOkZDkeWqH8AfgfNKTJC69TfUh5zHJyfheh7AcBqEt+JFIZmvM1l0HZFxZZcM5zlHoP24l0I5qa3oo0baWVOXYZmy/kqITASV/VSisuYZklgeHeb/X6RAQj4j8p2O46Kmu7H9KQyG97BbCjD8x9oGcs/RGfVTSGq9tzyrQ0oKD9ljT5QVZ+SE7Wb3g8GGrk31fY8LH3/9T4Fi4rF59Rqt1hZ03iwIDAQAB" }],
         a: ["203.0.113.88"],
         asn: "AS64533 (Thanh Viet Cloud JSC, VN)",
         reputation: [

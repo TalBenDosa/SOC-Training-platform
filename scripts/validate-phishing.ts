@@ -17,7 +17,7 @@ import { clientCase, fieldStart, stampShownAt } from "../src/lib/phishing/client
 import { normTarget } from "../src/lib/phishing/grade";
 import { parseHeaders } from "../src/lib/phishing/headers";
 import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
-import { COMPANY_ASSETS } from "../src/lib/sim/companyProfilesMeta";
+import { COMPANY_ASSETS, COMPANY_PROFILES } from "../src/lib/sim/companyProfilesMeta";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -137,6 +137,9 @@ const G2_WORDS = /\b(malicious|phishing|verdict|credential harvest(ing)?|scam|sm
 
 /** G4: every DKIM / ARC blob of the whole set, so a 16-character run shared between any two is caught. */
 const blobOwner = new Map<string, string>();
+/** Base64 of the fixed DER head of an RSA SubjectPublicKeyInfo (RSA-2048: 33 bytes; RSA-1024: the first 27 of 29 bytes). */
+const RSA2048_DER = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA";
+const RSA1024_DER = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKB";
 
 function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; country: string; id: string }>) {
   const t = c.tools;
@@ -189,16 +192,31 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
     if (p) blobs.push({ id: `${key.selector}._domainkey.${d.domain} p=`, v: p, kind: "p", alg: tag(key.record, "k") });
   }
   const near = (n: number, xs: number[], tol: number) => xs.some(x => Math.abs(n - x) <= tol);
+  const sameBody = new Set<string>(); // bh= values already seen in this case: two signatures over one body carry one bh=
   for (const bl of blobs) {
     const L = bl.v.length;
+    // An RSA key is a DER SubjectPublicKeyInfo: every RSA-2048 p= starts with the same 44 characters and
+    // ends with the exponent 65537 ("IDAQAB"); RSA-1024 shares 36. Those parts are the same in every
+    // real key, so the run checks look only at the modulus between them.
+    let core = bl.v;
+    if (bl.kind === "p" && bl.alg !== "ed25519") {
+      const der = L > 300 ? RSA2048_DER : RSA1024_DER;
+      if (!bl.v.startsWith(der)) pend("G4", c.id, `${bl.id} does not start with the RSA SubjectPublicKeyInfo prefix ${der}`);
+      if (!bl.v.endsWith("IDAQAB")) pend("G4", c.id, `${bl.id} does not end with the exponent 65537 ("IDAQAB")`);
+      core = bl.v.replace(der, "").replace(/IDAQAB$/, "");
+    }
+    if (bl.kind === "bh") {
+      if (sameBody.has(bl.v)) continue;
+      sameBody.add(bl.v);
+    }
     if (bl.kind === "p" && !near(L, bl.alg === "ed25519" ? [44] : [216, 392], 4)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (RSA-2048 about 392, RSA-1024 about 216, Ed25519 44)`);
     if (bl.kind === "b" && !near(L, bl.alg?.includes("ed25519") ? [88] : [172, 344], 4)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (RSA-2048 about 344)`);
     if (bl.kind === "bh" && !near(L, [44, 28], 1)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (SHA-256 body hash is 44)`);
     const seen = new Set<string>();
-    for (let i = 0; i + 10 <= L; i++) { const g = bl.v.slice(i, i + 10); if (seen.has(g)) { pend("G4", c.id, `${bl.id} repeats the run "${g}" inside itself`); break; } seen.add(g); }
+    for (let i = 0; i + 10 <= core.length; i++) { const g = core.slice(i, i + 10); if (seen.has(g)) { pend("G4", c.id, `${bl.id} repeats the run "${g}" inside itself`); break; } seen.add(g); }
     const owner = `${c.id}: ${bl.id}`;
-    for (let i = 0; i + 16 <= L; i++) {
-      const g = bl.v.slice(i, i + 16);
+    for (let i = 0; i + 16 <= core.length; i++) {
+      const g = core.slice(i, i + 16);
       const prev = blobOwner.get(g);
       if (prev && prev !== owner && !(prev.startsWith(`${c.id}:`) && bl.kind === "p")) { pend("G4", c.id, `${bl.id} shares the run "${g}" with ${prev}`); break; }
       if (!prev) blobOwner.set(g, owner);
@@ -462,13 +480,23 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     "United Kingdom": "GB", "United States": "US", "Vietnam": "VN", "Sweden": "SE", "Denmark": "DK", "Latvia": "LV",
     "France": "FR", "Poland": "PL", "Austria": "AT", "Belgium": "BE", "Spain": "ES", "Italy": "IT", "Czechia": "CZ", "Finland": "FI",
   };
-  const offices = Object.entries(COMPANY_ASSETS).filter(([, a]) => a.office).map(([id, a]) => ({ id, ip: a.office!.ip }));
-  const ipRe = (ip: string) => new RegExp(`(^|[^0-9.])${ip.replace(/\./g, "\\.")}(?![0-9]|\\.[0-9])`);
   const asnOrgs = new Map<string, Map<string, string>>(); // AS number -> org text -> first case
   const orgAsns = new Map<string, Map<string, string>>(); // org name -> AS number -> first case
   const domainBlocks = new Map<string, { json: string; id: string }>();
   const banners = new Map<string, { text: string; id: string }>();
-  const rosterVictims = new Map<string, string>();
+  const orgCase = new Map<string, string>();
+  const orgDomainCase = new Map<string, string>();
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
+  const word = (x: string) => new RegExp(`(^|[^A-Za-z0-9.@-])${esc(x)}(?![A-Za-z0-9]|[.-][A-Za-z0-9])`, "i");
+  const platformWords: { re: RegExp; what: string; company: string }[] = [];
+  for (const [id, as] of Object.entries(COMPANY_ASSETS)) {
+    const prof = COMPANY_PROFILES.find(p => p.id === id);
+    const add = (x: string | undefined, what: string) => { if (x && x.length >= 4) platformWords.push({ re: word(x), what: `${what} "${x}"`, company: id }); };
+    add(id, "the id"); add(prof?.name, "the name"); add(prof?.name?.split(/\s+/)[0], "the name"); add(as.domain, "the domain"); add(as.netbios, "the NetBIOS realm");
+    add(as.office?.ip, "the office address"); add(as.dc, "the domain controller"); add(as.fileServer, "the file server");
+    for (const h of [...as.hosts, ...(as.infra ?? [])]) add(h, "the host");
+    for (const u of as.roster) add(u.name, "the roster user");
+  }
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const noteAsn = (id: string, asn?: string) => {
@@ -505,12 +533,30 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       else if (prev.json !== json) err(c.id, `${domain}: WHOIS/DNS block differs from the one in ${prev.id}`);
     }
 
-    // Company office IPs are never an outside address.
-    for (const o of offices) {
-      if (!ipRe(o.ip).test(caseText)) continue;
-      if (o.id !== c.company) { err(c.id, `uses ${o.ip}, the office address of ${o.id}`); continue; }
-      const asOutside = c.tools.domains.some(d => d.a?.includes(o.ip)) || k?.auth?.sendingIp === o.ip;
-      if (asOutside) err(c.id, `the company's own office address ${o.ip} is used as an outside host or sender`);
+    // Nothing from the platform company worlds (Tal 2026-12-11): no name, id, domain, NetBIOS realm,
+    // office address, host, server or roster user of NexaCorp, QuantumBank, MedCore, RocketStack,
+    // GlobalLogis (or any other company in COMPANY_ASSETS) in a case or its key.
+    const caseAndKey = caseText + (k ? JSON.stringify(k) : "");
+    for (const w of platformWords) if (w.re.test(caseAndKey)) err(c.id, `uses ${w.what} of the platform company ${w.company}`);
+
+    // Benign spots at least as many as indicator spots (CASE-DESIGN section 1), so the spot count gives nothing away.
+    if (k) {
+      const all = [...spotsOf(c).keys()];
+      const ind = new Set(k.indicators.flatMap(i => i.spots));
+      const benign = all.filter(sp => !ind.has(sp)).length;
+      if (benign < ind.size) pend("SPOTS", c.id, `${ind.size} indicator spots but only ${benign} benign spots`);
+    }
+
+    // The organisation (Wave 3): every field filled, one organisation per case, its domain in the case.
+    const o = c.org;
+    if (!o || !o.name || !o.sector || !o.country || !o.size || !o.mailPlatform || !o.domain) err(c.id, "org needs name, sector, country, size, mailPlatform and domain");
+    else {
+      const prevOrg = orgCase.get(o.name.toLowerCase());
+      if (prevOrg) err(c.id, `organisation ${o.name} is already the setting of ${prevOrg} (one organisation per case)`);
+      else orgCase.set(o.name.toLowerCase(), c.id);
+      const prevDom = orgDomainCase.get(o.domain.toLowerCase());
+      if (prevDom) err(c.id, `organisation domain ${o.domain} is already used by ${prevDom}`);
+      else orgDomainCase.set(o.domain.toLowerCase(), c.id);
     }
 
     // Email: DKIM t= near the Date header; Forefront CTRY matches the IP tool; one banner per company.
@@ -554,10 +600,12 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
         else if (COUNTRY_ISO[ipi.country] !== ctry) err(c.id, `Forefront CTRY:${ctry} but tools.ips says ${cip} is in ${ipi.country}`);
         if (k?.auth && cip && cip !== k.auth.sendingIp) err(c.id, `Forefront CIP ${cip} is not the worksheet sending IP ${k.auth.sendingIp}`);
       }
+      // One external-sender banner per organisation, word for word, and it names the organisation.
       for (const b of a.clientBanners ?? []) {
-        if (!/^\[EXTERNAL\]/.test(b.text)) continue;
-        const prev = banners.get(c.company);
-        if (!prev) banners.set(c.company, { text: b.text, id: c.id });
+        if (!/\boutside\b/i.test(b.text)) continue;
+        if (o?.name && !b.text.includes(o.name)) err(c.id, `external banner does not name the organisation ${o.name}: "${b.text}"`);
+        const prev = banners.get(o?.name ?? c.id);
+        if (!prev) banners.set(o?.name ?? c.id, { text: b.text, id: c.id });
         else if (prev.text !== b.text) err(c.id, `external banner differs from the one in ${prev.id}`);
       }
     }
@@ -570,22 +618,6 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       const when = Date.UTC(2026, MONTHS.indexOf(d[3]), Number(d[2]));
       if (WEEKDAYS[new Date(when).getUTCDay()] !== d[1]) err(c.id, `SMS time "${m.time}": that date is a ${WEEKDAYS[new Date(when).getUTCDay()]} in 2026`);
       if (when >= caseDay) err(c.id, `SMS time "${m.time}" is on or after the case day; write "Today HH:MM"`);
-    }
-
-    // Roster users keep their roster title; one incident per roster user.
-    const roster = COMPANY_ASSETS[c.company]?.roster ?? [];
-    for (const u of roster) {
-      const re = new RegExp(`(^|[^a-z.])${u.name.replace(/[.-]/g, "\\$&")} \\(([^,)]+)`, "g");
-      for (const m of caseText.matchAll(re)) {
-        const title = m[2].trim();
-        if (/\d/.test(title)) continue; // "m.huber (WKS-QB-033)": a host, not a title
-        if (!title.toLowerCase().startsWith(u.title.toLowerCase())) err(c.id, `${u.name} shown as "${title}", roster title is "${u.title}"`);
-      }
-      if (new RegExp(`(^|[^a-z.])${u.name.replace(/[.-]/g, "\\$&")} \\(`).test(c.brief)) {
-        const prev = rosterVictims.get(`${c.company}/${u.name}`);
-        if (prev) err(c.id, `${u.name} is the subject of ${prev} on the same day`);
-        else rosterVictims.set(`${c.company}/${u.name}`, c.id);
-      }
     }
 
     // Phone numbers come only from ranges reserved for drama and fiction (review O4):

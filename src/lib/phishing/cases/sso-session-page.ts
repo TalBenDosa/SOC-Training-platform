@@ -13,16 +13,15 @@ const FIRST_MK = `https://${HOST}/signin?login_hint=m.korhonen%40pakkasranta.com
 const PAGE_MK = `https://${HOST}/signin/verify?login_hint=m.korhonen%40pakkasranta.com`;
 const REDIRECTOR_MK =
   "https://go.meetro.io/r?u=https%3A%2F%2Flogin.xn--pakkasrnta-kj3e.com%2Fsignin%3Flogin_hint%3Dm.korhonen%2540pakkasranta.com&cid=wbn-58213";
-const WIN_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+const WIN_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 const ATT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36";
+const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 
 export const case_: PhishCase = {
   id: "sso-session-page",
   title: "Sign-in page from a webinar link",
   channel: "web",
   level: "advanced",
-  company: "rocketstack",
   org: { name: "Pakkasranta Games", sector: "Games studio", country: "Finland", size: "about 140 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "pakkasranta.com" },
   brief:
     "t.salmi (DevOps) wrote to the SOC channel at 11:02: he followed a link in an email about his Pakkasranta session, signed in, approved the Okta Verify push, and the page then reloaded to the same screen. " +

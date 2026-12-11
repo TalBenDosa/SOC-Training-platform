@@ -79,6 +79,9 @@ export const INDICATOR_TYPES = {
   odd_timing: { family: "Context", label: "Sent at an odd time or from an odd location", channels: ["email", "sms", "web"] as Channel[], help: "Time or place does not fit the claimed sender." },
   mass_recipients: { family: "Context", label: "Sent to many recipients at once", channels: ["email", "sms"] as Channel[], help: "The same message went to many people at once (hidden copies, a long To line, the message trace)." },
   bulk_marketing: { family: "Context", label: "Bulk marketing signals (bulk score, Precedence: bulk, List-Unsubscribe)", channels: ["email"] as Channel[], help: "The headers mark a mass mailing: a bulk complaint level, Precedence: bulk, an unsubscribe header." },
+  // Aftermath (Wave 3 close-out, 2026-12-11): what the tool rows show happened after delivery.
+  payload_ran: { family: "Aftermath", label: "The payload ran on the host", channels: ["email", "sms", "web"] as Channel[], help: "Endpoint rows show the file or link started a process, wrote a file or connected out." },
+  account_misused: { family: "Aftermath", label: "Sign-in or account change the user did not make", channels: ["email", "sms", "web"] as Channel[], help: "A sign-in, a new sign-in method, a payee or a rule that the account owner did not make." },
 } as const;
 export type IndicatorType = keyof typeof INDICATOR_TYPES;
 
@@ -101,7 +104,7 @@ const ALL: Channel[] = ["email", "sms", "web"];
  */
 export const RESPONSE_ACTIONS = {
   purge_mailboxes:        { label: "Purge the message from all mailboxes", channels: ["email", "web"] as Channel[] },
-  block_sender:           { label: "Block the sender at the mail gateway", channels: ["email"] as Channel[], targets: ["address", "domain"] as TargetKind[] },
+  block_sender:           { label: "Block the sender at the mail gateway", channels: ["email", "web"] as Channel[], targets: ["address", "domain"] as TargetKind[] },
   block_url:              { label: "Block at the web proxy", channels: ALL, targets: ["url", "domain"] as TargetKind[] },
   block_ip:               { label: "Block the IP address at the firewall and proxy", channels: ALL, targets: ["ip"] as TargetKind[] },
   block_hash:             { label: "Block the attachment hash on endpoints", channels: ["email"] as Channel[] },
@@ -117,6 +120,7 @@ export const RESPONSE_ACTIONS = {
   block_number_mdm:       { label: "Block the number on managed phones (MDM)", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
   report_carrier:         { label: "Report the number to the mobile carrier's spam service", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
   user_guidance:          { label: "Tell the user never to share codes and to enable the app PIN", channels: ["sms"] as Channel[] },
+  warn_impersonated:      { label: "Tell the impersonated colleague so they can warn their contacts", channels: ALL },
   notify_user:            { label: "Tell the reporting user the result", channels: ALL },
   report_brand:           { label: "Report the abuse to the impersonated brand or hosting provider", channels: ALL },
   verify_out_of_band:     { label: "Verify the request with the sender by a known phone number", channels: ALL },
@@ -420,8 +424,8 @@ export interface BusinessRecord {
 }
 
 /**
- * The organisation the analyst works for (Tal 2026-12-11: 23 varied fictional organisations
- * replace the five platform companies in Wave 3). Optional until then; `company` stays the fallback.
+ * The organisation the analyst works for (Tal 2026-12-11: varied fictional organisations, one per
+ * case, replace the five platform companies). Nothing from the platform company worlds appears in a case.
  */
 export interface PhishOrg {
   name: string;
@@ -440,10 +444,8 @@ export interface PhishCase {
   title: string;                      // neutral title, never "Fake invoice" (no answer words)
   channel: Channel;
   level: Level;
-  /** Company the analyst works for (from the platform worlds). Replaced by `org` in Wave 3. */
-  company: string;
-  /** The analyst's organisation (Wave 3). When present it is shown instead of `company`. */
-  org?: PhishOrg;
+  /** The analyst's organisation. */
+  org: PhishOrg;
   /** The ticket text the analyst opens with. Neutral; never hints at the verdict. */
   brief: string;
   artifact: Artifact;

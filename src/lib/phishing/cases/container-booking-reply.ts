@@ -5,7 +5,6 @@ export const case_: PhishCase = {
   title: "Container booking reply",
   channel: "email",
   level: "advanced",
-  company: "globallogis",
   org: { name: "Elbquai Spedition", sector: "Freight forwarder", country: "Germany", size: "about 480 staff", mailPlatform: "Exchange Online (Germany region)", domain: "elbquai-spedition.de" },
   brief:
     "t.ahlgrimm (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He says he has not opened the attachment. " +
@@ -208,7 +207,7 @@ Received-SPF: Pass (protection.outlook.com: domain of brunvik-atelier.no
         mx: ["10 mx.brunvik-atelier.no"],
         spf: "v=spf1 a mx ip4:203.0.113.78 -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:post@brunvik-atelier.no",
-        dkim: [{ selector: "mail", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqQwjahBeuP3ZRreFB4FRh65b6SVdAlABoASb3Hp2du3ZnusyrjX0tJKhIrnFkKDzxDf0nbuzlzrYElulV6i6zlxaW798dGDpGCYibYkVc6fUnfmbpneU260IMwRTGwYxDWGvz0RAhQzzrxFmIK/w/vl4LxGHp3u/YAtS7H7yH3JjKojmnLRIIyxykblgKOeQ7PELKhFMN4bp0Tj30fVUVAiGwQ5lVFx9Mto6JkgtWffEk6ft5rjhinnWHy0p5JQ+MSlrVbn0OGezE4JRJ+44zeVTwa01+1HOuYax8YJPNmYApoKwl0RqBAVonhvqMxOlO/jbWZ+nEM7ePokhbgz/z0b8/AVWCYLDJNio2C6HpJkBQ9OkwjVBersIDAQAB" }],
+        dkim: [{ selector: "mail", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArOobCufE84Pw93K5EPYiYUntD/z1kdFMccP6zVa0BiVofSUgO8harsBv9RIKxUfygZNaHa+nuwe3YPypJKokQiD9ICXBKld8N1rsslATu/wLqzB7dnfhdqifu6vfGQVJEqNnPNXKCfu5TCQpoCtacEj9zh7dAswCe8yNGb0J6itH/khPiotTyDHMHzk7Xq40KlZALruEbyx2MTh5y9RBBykm3oGcw3gU3YljHD81AgmDYLnFOx4oGFc9iYHQuzIGKUc5/DhMWNOsxy2ZDulLxZzgR16Qev8WcIBkznZsY4OJq87GhA3emtlAcLz7rEI/Qbgrv+C2BiF52XjEUuBcNQIDAQAB" }],
         a: ["203.0.113.78"],
         asn: "AS64521 (Fjordline Hosting AS, NO)",
         reputation: [

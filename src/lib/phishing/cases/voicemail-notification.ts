@@ -2,7 +2,7 @@ import type { PhishCase } from "../types";
 
 const C2 = "https://cdn-sync.helioport-media.com/api/v2/check";
 const PLAY = "https://msg.voxpath-relay.com/l/7Qk2Z?r=Yy56d3lzc2lnQGJydW5ubWF0dC1icm9rZXIuY2g";
-const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0";
+const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0";
 const DLL_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko";
 
 export const case_: PhishCase = {
@@ -10,7 +10,6 @@ export const case_: PhishCase = {
   title: "Voice message notification",
   channel: "email",
   level: "advanced",
-  company: "quantumbank",
   org: { name: "Brunnmatt Broker", sector: "Insurance broker", country: "Switzerland", size: "about 260 staff", mailPlatform: "Exchange Online (Switzerland region)", domain: "brunnmatt-broker.ch" },
   brief:
     "c.zwyssig (Compliance Officer) reported a voice message notification at 08:31. She says she pressed Play in the message, a file appeared in her Downloads, " +
@@ -213,7 +212,7 @@ Received-SPF: Pass (protection.outlook.com: domain of alpenrand-immobilien.ch
         mx: ["10 mx-in01.helvenmail.ch", "20 mx-in02.helvenmail.ch"],
         spf: "v=spf1 include:spf.helvenmail.ch -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@alpenrand-immobilien.ch",
-        dkim: [{ selector: "hm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqEJ/l0Q5d5kQBHh+iAlayjmemj+ZBPDAcd9x7VkWZfqEpw1jkLECRmozt7a9a4shVrtiwxHHKj+AV4B9GmRqqnAZ7DXPTf9sgRLJUN2EqI1C4usNQwDf4KPOgzgQHwWN0EZx2UBYWrC4O/RdaIRx2HK1et6TmRg5d5XBLknxk/Wy1VqckwpaahsRgd2Fx6XOHoPmI0ctME7Qkn1A/keD9RH0X32hjHdbA4rVVc8rAdI2rLYUjb0LfRuFK+mNlZpO1fi6YGwD5GpuRmh6jeu957kU5UiqSt5L2kMsfMlHswce8wKO6ylzhTdY0iXK452XWgvASRYaM5IITKpySUCqnL0pHrPTKK809uDQWWqWztyW1x0tQUt+0PUIDAQAB" }],
+        dkim: [{ selector: "hm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkDNBmrJxlFdgrEe/hHrdKaqvAuJ4ftXyEZfAGibgQlNPbL2h9iW0NKxT6hkodA/i39qF6C/yAnLgwlTI6KZh+SsGIFTWqJwwpdZxMt0asieBDAFuTmF2qIbeqj4JpmMohJWeNHvUXqhN5uTneTQgqQxKDHz29y6cqyKBuQ3ZFU66+8dKmI/AMpVfTp2+dQIKlhAJxcp/7AyLjRW6dtIFpnBF7UpSWgrlFSuJbcoigkDNhCk5HJMYwfWKTcT+YVbMY/hczhnNGqOXxIQKbPjl0v0PGADfEYRLbtvr0AKUbXInBvp5jBCRa0ks36JlovIyE1sWHu26jd2xP+SEfGoFEQIDAQAB" }],
         a: ["192.0.2.25"],
         asn: "AS64530 (Helvenmail GmbH, CH)",
         reputation: [

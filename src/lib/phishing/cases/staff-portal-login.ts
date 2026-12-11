@@ -10,7 +10,6 @@ export const case_: PhishCase = {
   title: "Staff portal page",
   channel: "web",
   level: "beginner",
-  company: "medcore",
   org: { name: "Ösmarby kommun", sector: "Municipality", country: "Sweden", size: "about 5,500 staff", mailPlatform: "Exchange Server 2019 on premises behind a Postfix and rspamd gateway", domain: "osmarby.se" },
   brief:
     "Check Point raised an alert at 09:15 for e.sjoberg (Home Care Nurse) on WS-HC-033. The page she opened was captured in the analysis browser. " +

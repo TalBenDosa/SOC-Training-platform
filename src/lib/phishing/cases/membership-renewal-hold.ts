@@ -9,7 +9,6 @@ export const case_: PhishCase = {
   title: "Held membership message",
   channel: "email",
   level: "intermediate",
-  company: "nexacorp",
   org: { name: "Tollmere Shipping", sector: "Shipping agent (port agency)", country: "United Kingdom", size: "about 70 staff", mailPlatform: "Exchange Online (UK region)", domain: "tollmere-shipping.co.uk" },
   brief:
     "j.pengelly (Office Manager) asked for this message to be released from quarantine: she buys office supplies through the company's Cartwell Plus business membership and says it looks like Cartwell's normal mail. " +
@@ -213,7 +212,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         mx: ["10 inbound.cartwell.co.uk"],
         spf: "v=spf1 include:_spf.cartwell.co.uk -all",
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@cartwell.co.uk",
-        dkim: [{ selector: "cw2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqx+0fo0pBSZxLe1EaMwfpbDdbi0jfj2nB/2WSZGaLhgIbjOHQzlDLKZJhJKw+X5lG8iJ2kT3ytGJKwCBWuDI1gaMtXL4XF6h8UTk1jTrcoPo0CJM53iJKbXY+SGJv/pW6FCfngPu9wM4unReiAmGsCmm473XsJz1QRks0XipwETSYRXjnGCECV74mEaYOPWxc4EQlXtCvlIvUiWjpG6SLjT8iBUTbcvhHJ7D2hyGcg5XdoWXgbKq7dFRpzuW12U+A5Za9OelA7QeLsQGf4uQbZ1B3CScWNwe5BrCV9i5aGnpm4A7mqiLnjBSvvhIG9lmdiq7c2nu8KBsiz8rduF19LkM8xzVEuoxCmCAUcz0NX5j4OyqgwCs35nIDAQAB" }],
+        dkim: [{ selector: "cw2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8TnJhWNliKi/Wlj+CEsOtlAhRrgOlS0NmQjsx3heq0jOOCOhArPNliz+gldKb3VWIfXzKo4O7npmjUy5kWV6+665dmFeRQFqc+SDr8XtJL/v6398GDsEApChwsSCeT+lotxZ+UjONYcwlxneXZgxY+rc+tWUgVlr5o/r5CcijJ4+dWgXDlllzJWik14qupL/7sN3Bllh+16dj1hsxL17897YFRHXnwZCXfNBJNJEA25LG4G69mzJbIhf8R2WYe2Xdpx7nrub4i7wbzTkdOTSTdOuihrjl7LR9Yz60Opw8ZgwjW+1d3RnUPN9bZWAf/eL99FdhPfBBfsG8KozLk8MtQIDAQAB" }],
         a: ["192.0.2.160"],
         asn: "AS64630 (Cartwell UK Ltd., GB)",
         reputation: [

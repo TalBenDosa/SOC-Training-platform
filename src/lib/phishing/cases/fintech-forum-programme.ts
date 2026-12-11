@@ -3,8 +3,8 @@ import type { PhishCase } from "../types";
 const VIEW = "https://click.alpinefintechforum.ch/ls/click?upn=u001.Hq3Xv8kLm2Rt0YwP9aZc4Nd7Ej1Bs6Fg5Ui2Oo8Kx3Vb-2FqTr7Ym0Wn4Lp1Cs9Dh6Aj5Ze8Gk3Ub2Ix7Fv0Rq4Ot1Ny6Mw9Ps5El2Ka8Hd3Jc7Bz0Qx";
 const PROG = "https://click.alpinefintechforum.ch/ls/click?upn=u001.Hq3Xv8kLm2Rt0YwP9aZc4Nd7Ej1Bs6Fg5Ui2Oo8Kx3Vb-2FqTr7Ym0Wn4Lp1Cs9Dh6Aj5Ze8Gk3Ub2Ix7Fv0Rq4Ot1Ny6Mw9Ps5El2Ka8Hd3Jc7Bz0Qy";
 const REG = "https://click.alpinefintechforum.ch/ls/click?upn=u001.Hq3Xv8kLm2Rt0YwP9aZc4Nd7Ej1Bs6Fg5Ui2Oo8Kx3Vb-2FqTr7Ym0Wn4Lp1Cs9Dh6Aj5Ze8Gk3Ub2Ix7Fv0Rq4Ot1Ny6Mw9Ps5El2Ka8Hd3Jc7Bz0Qz";
-const PREFS = "https://news.alpinefintechforum.ch/p/7731/e.steiner%40ek-lindenau.ch?t=b6f1c2";
-const UNSUB = "https://news.alpinefintechforum.ch/u/7731/e.steiner%40ek-lindenau.ch?t=b6f1c2";
+const PREFS = "https://news.alpinefintechforum.ch/p/7731/l.marbach%40ek-lindenau.ch?t=b6f1c2";
+const UNSUB = "https://news.alpinefintechforum.ch/u/7731/l.marbach%40ek-lindenau.ch?t=b6f1c2";
 const PRIVACY = "https://www.alpinefintechforum.ch/privacy";
 const WEB = "https://www.alpinefintechforum.ch/newsletter/2026-12-programme?utm_source=newsletter&utm_medium=email&utm_campaign=dec26";
 const PROG_PAGE = "https://www.alpinefintechforum.ch/2027/programme?utm_source=newsletter&utm_medium=email&utm_campaign=dec26";
@@ -15,10 +15,9 @@ export const case_: PhishCase = {
   title: "Conference programme email",
   channel: "email",
   level: "advanced",
-  company: "quantumbank",
   org: { name: "Ersparniskasse Lindenau", sector: "Cooperative savings bank", country: "Switzerland", size: "about 300 staff", mailPlatform: "Exchange Online (Switzerland region)", domain: "ek-lindenau.ch" },
   brief:
-    "e.steiner (Risk Analyst) used the Report button in the mail client at 09:47 on an email about a conference programme. She asks whether she can use the registration link. " +
+    "l.marbach (Credit Risk Officer) used the Report button in the mail client at 09:47 on an email about a conference programme. She asks whether she can use the registration link. " +
     "Work the report and choose the response.",
   artifact: {
     kind: "email",
@@ -26,7 +25,7 @@ export const case_: PhishCase = {
     fromName: "Alpine FinTech Forum",
     fromAddress: "news@alpinefintechforum.ch",
     fromSpot: "s1",
-    to: "e.steiner@ek-lindenau.ch",
+    to: "l.marbach@ek-lindenau.ch",
     date: "Tue 08/12/2026 09:30",
     dateSpot: "s3",
     subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March",
@@ -38,7 +37,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "link", spot: "s5", text: "View this email in your browser", href: VIEW }] },
       { t: "logo", spot: "s6", brand: "Alpine FinTech Forum", color: "#0e7490", sub: "Zurich, 18-19 March 2027" },
       { t: "h", inl: [{ t: "spot", spot: "s7", text: "The 2027 programme is live" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s8", text: "Dear Eva Steiner," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s8", text: "Dear Lea Marbach," }] },
       { t: "p", inl: [
         { t: "spot", spot: "s9", text: "Thank you for joining us at the 2026 forum in Zurich." },
         " Over two days in March we will bring together risk, payments and technology leaders from Swiss and European banks. Here are some of the sessions confirmed so far:",
@@ -56,7 +55,7 @@ export const case_: PhishCase = {
       { t: "p", inl: ["We look forward to welcoming you again."] },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "The Alpine FinTech Forum team", bold: true }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s15", text: "You receive this email because you registered for Alpine FinTech Forum 2026 with e.steiner@ek-lindenau.ch." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s15", text: "You receive this email because you registered for Alpine FinTech Forum 2026 with l.marbach@ek-lindenau.ch." }] },
       { t: "small", inl: [
         { t: "link", spot: "s16", text: "Manage preferences", href: PREFS }, "  |  ",
         { t: "link", spot: "s17", text: "Unsubscribe", href: UNSUB }, "  |  ",
@@ -68,10 +67,10 @@ export const case_: PhishCase = {
       { spot: "h1", header: "DKIM-Signature", match: "d=alpinefintechforum.ch" },
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:3" },
       { spot: "h3", header: "List-Unsubscribe", match: "news.alpinefintechforum.ch" },
-      { spot: "h4", header: "Return-Path", match: "e.steiner=ek-lindenau.ch@alpinefintechforum.ch" },
+      { spot: "h4", header: "Return-Path", match: "l.marbach=ek-lindenau.ch@alpinefintechforum.ch" },
       { spot: "h5", header: "Received", match: "mta206.sendrift.net (198.51.100.206)" },
     ],
-    reportedBy: "e.steiner@ek-lindenau.ch via the Report button in the mail client, Tue 08/12/2026 09:47",
+    reportedBy: "l.marbach@ek-lindenau.ch via the Report button in the mail client, Tue 08/12/2026 09:47",
     rawHeaders: `Received: from GV0P278MB0519.CHEP278.PROD.OUTLOOK.COM (::1) by
  ZR0P278MB0844.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 08:30:05
  +0000
@@ -89,7 +88,7 @@ Received: from mta206.sendrift.net (198.51.100.206) by
  ZR1PEPF0000A2C4.mail.protection.outlook.com (10.167.247.23) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Tue, 8 Dec 2026 08:30:03 +0000
-Received: by mta206.sendrift.net id 5Tn8Wc0003Kd for <e.steiner@ek-lindenau.ch>;
+Received: by mta206.sendrift.net id 5Tn8Wc0003Kd for <l.marbach@ek-lindenau.ch>;
 	Tue, 8 Dec 2026 08:30:02 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpinefintechforum.ch;
 	s=sr1; t=1796718602; h=from:to:subject:date:list-unsubscribe:list-unsubscribe-post;
@@ -101,18 +100,18 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpinefintechforum.ch;
 	 mlcrCEAssSJJNXQ/Df/3n65au7au0dkgJzVycnfKggkQHgfpLeF2yTWaXW2FTNMylA==
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=sendrift.net;
 	s=esp1; t=1796718602; h=from:to:subject:date:feedback-id;
-	bh=eDZaXSUOXW2gxyPEs6bKzYw1CP5p+BlOJXXOFE8pZmw=;
+	bh=oEIzyLE7HGhFCzj7YqL/mv4Ws+yraIsVedbaoGk+eAU=;
 	b=CGfO8WemXQLt4rMjU5YTDBRCOdAEkHFf7wkGs5LxQUU7K0p8SRYyBv2YgZuF
 	 xQhrL5iwbGZcCMVcJ3sLiDkgVnlTn0f5qMSqV41gg8qVJs4dQ89Ynz5BTVLzWk9YYhLGQ+1/
 	 B4uJmRDhekVCMQ1Gv4glTZnTFMagdtJWH9YgKEb4iBoATvlN1F2H1oY7VQneQeIJgj7dJeuI
 	 Zt/sn7dgOnIOQ9CuGYzZYp2HbIOMwrp9iO/2IQ9xN1xxnH/MyBO2AhAP86kE0tsm+0VyQpqG
 	 qwIkjfJpaia0v9+HjLZ6y8HZb1+POwEKER+F96KSRLayjKEwmv99Abmcw1XXn8JAlg==
 From: Alpine FinTech Forum <news@alpinefintechforum.ch>
-To: e.steiner@ek-lindenau.ch
+To: l.marbach@ek-lindenau.ch
 Subject: Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March
 Date: Tue, 08 Dec 2026 08:30:02 +0000
 Message-ID: <5Tn8Wc0003Kd.dec26-programme.b6f1@sendrift.net>
-List-Unsubscribe: <https://news.alpinefintechforum.ch/u/7731/e.steiner%40ek-lindenau.ch?t=b6f1c2>,
+List-Unsubscribe: <https://news.alpinefintechforum.ch/u/7731/l.marbach%40ek-lindenau.ch?t=b6f1c2>,
  <mailto:unsub-7731-b6f1c2@news.alpinefintechforum.ch>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
 Feedback-ID: dec26-programme:alpinefintechforum:sendrift
@@ -120,7 +119,7 @@ X-Mailer: Sendrift Mailer
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="sr_alt_7731_e8f4a2c9"
-Return-Path: <bounces+7731-e.steiner=ek-lindenau.ch@alpinefintechforum.ch>
+Return-Path: <bounces+7731-l.marbach=ek-lindenau.ch@alpinefintechforum.ch>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 08:30:04.0417
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -219,7 +218,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         finalTitle: "Unsubscribe | Alpine FinTech Forum",
         httpRequests: [{ method: "GET", url: UNSUB, status: 200, note: "text/html, 6 KB" }],
         formAction: "https://news.alpinefintechforum.ch/u/7731/confirm",
-        screenshotNote: "Unsubscribe confirmation for e.steiner@ek-lindenau.ch with one button. No other field.",
+        screenshotNote: "Unsubscribe confirmation for l.marbach@ek-lindenau.ch with one button. No other field.",
       },
       {
         url: PRIVACY,
@@ -240,8 +239,8 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         spf: "v=spf1 ip4:198.51.100.64/30 ip4:198.51.100.70 -all",
         dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@alpinefintechforum.ch",
         dkim: [
-          { selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqzK0MPVPtUKA9rgFiFrxUI8MzdAxjz1nsLhTOqHHqywyIQOHnwhPWVSCE09o5yZatWyPcnGqMJx2+Bx3mbDJHX9logsQbu1jiSwIEuIDDJD2jj95GPmB+TLDjojbbUyH5db3gIiJFNOMplEZnVFvqEcRhcIDhH+vzNnteA3GRGl+tlFviFT/lC2IQgkvX6AEepLmvVNzpTQLOeWf3BC9B176cqo0hGCex9VyxRWyYMQ2R7GYTIbVpjWQTXA24s9qoRguURFgs0M00lei1UAvuQMxvV5C0QbIsBu53P3hY8Sd5IAiIlV00cXu7aIDXGdU02rn/JfVKLLK8eRmVnQWvucnGn98FMYWE8OPJwQ5+s0crUa6Nt2qkJCIDAQAB" },
-          { selector: "mx2023", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqgJ9ub1t0lsyXrSaYKaRjCSyXBRzn4UmBwz43C4HAbD0MjjWDm+6kCCfyHNUK74unxQYvawDzspHyKSHqk9eNs24wptbzwLxht/+s42K2gbymwWyc1V+xjGXzFHN2G4thdUW2ribXs2fGY4S1It+DxAr868vfcNLXANP1P2PRlahmfRjtSX5X6vjuUu3iLryQ2QEzYelGsTjP+NTogf/Kl67BwngpIbSevDbrPoqb+Os/AnKUiQQN554529NYubFZ2uvSQzOyFNBwfEEXen6aWbR9UQZ18rUxzBqOSuj+Rq7g0UPk8QV0NvFMQ6lPPCVa83mSWlsl8Ygo9YYEiFpJO1wdt4Ly5lou0KxLBrZ8VtQL23m2AI0zM4IDAQAB" },
+          { selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkG4xMJi7oHUx2PcJtr/eq+Y1ALqSmvT8pi3wrnaQ0jhFd4xmCkB0XN7aW/EKtHpphny5eaW7fDEXuHmx9u77hGrNBQoWUiilrHR1T1ICcrLW0G2NCwEqfmASffTOi000UxRVwurJEklypvL/mGQ2xbNdE/6F0KBPsHHgXz2C20esOsdkU3piA1cZW72P93f9JoQIkneRUELjAvApQIK4zWlstWbBDjWameASce5Kolm5TlnE2TmL6/OBNHmUIHX+SORpVpRXwlyXilO/f6ykQFYn2qWILn0zNSlPhiS/ygQ//kThMKrKCl6PC2uvvj0HQAthJROBhVmC5hSQ2fdmkQIDAQAB" },
+          { selector: "mx2023", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAltxHR+BeEbC/LGi/qI3ynL0yKLlXhHqqXhnuRS/alElKFwBe4hMhu7STTrGS2WlyfV5GPULfhgS/x3BChkhrna8W531TdY60waY3dO6sqa5YS0MdZwapO/EORSBqsFwu/9agMM2VeI/rSMUgD9iRaDl61VyjKOEkKSmyGPflsZlmUthxxNBlOdPeafNJ658KalBkYRqHw+JPfzoZ49GMMSaI7PPEgaYIKgeZ67tDe9bmGeM+mWYj/6XFpXOVZNzjx+SP6td21okwS+SRUCDaM1JU34Nlq7eS4FWhtS2Yhc+8ZHeMSTUcXBbQnql6RdV9hNiw+Ym276wO+P7EYpTc9wIDAQAB" },
         ],
         a: ["198.51.100.64"],
         asn: "AS64534 (Limmat Cloud AG, CH)",
@@ -271,7 +270,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         nameServers: ["ns1.sendrift.net", "ns2.sendrift.net"],
         mx: ["10 mx.bounce.sendrift.net"],
         spf: "v=spf1 include:_spf.sendrift.net -all",
-        dkim: [{ selector: "esp1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhgmzHYyg1kQ+luQ+WTYSPiQ6Cdui0WWR79aXa6oNBpSHkWAtH6fIqiWfFqQaMeGCyWWTYFK6TEm79nBi210bZ5tESaUtma6cpwl5LkTRga9907Xaf/Ob3Z8g9eDs2uCvX9l1EFelWj3HT2sYqdb85aYzg1Y0EVkjt6aNSUUBceRLCO8n/Rn4dGpZvM7wRJLcY22grdJ2AbXFDxY4jvKZFR87gPKmsWH/5s9G1sDFkIASQkCirFsENNEK++s2xBGRipPSZmXSgZEI2Ggr3YNXKuqryTSxRKNZ56KRaSowkKx2nVEVL+X7gLNuim/mMobNuRexvrfJJjfZplqxS+n5BqGZt2sl+0jST7FKPsECos8ABSTn033XQTIDAQAB" }],
+        dkim: [{ selector: "esp1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsGk0dRfXdCuFXwNuRd9WL25fCMaek+UCUWogGI/LNfuvGbaOSirm0xfWrviP6Cf8Ty4DbP12LmjQhtwF8ZakStbUikMDr1Xv+t6VjcZ6g+v6YCcqgingwDPdL1dxzWWBu9OeAkXbhysN2CMNHa5jz55oNomoXQAC3lA+QfpzZEEil3zVUH6sfMeltkQpomYYakHfexWwj5kUxaLaSHbcJ+2/ls/lU426Fb2fSuNEDmbRCoVLn6T0JRou5ScjXjaJDX5b+H/bkeulQEB8ds02JAhUx3BW2C7R3p81nNkzYqoRjt71dkmZ/kffZFuf9JxtthpRyYXrZVCTLVtf4kc5OQIDAQAB" }],
         asn: "AS64600 (Sendrift Ltd., IE)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -315,7 +314,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:30:03", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kd.dec26-programme.b6f1@sendrift.net>" },
+        { spot: "e1", time: "2026-12-08 09:30:03", recipient: "l.marbach@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kd.dec26-programme.b6f1@sendrift.net>" },
         { time: "2026-12-08 09:30:05", recipient: "m.gisler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Ke.dec26-programme.dcb4@sendrift.net>" },
         { time: "2026-12-08 09:30:07", recipient: "r.ammann@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kf.dec26-programme.68e0@sendrift.net>" },
         { time: "2026-12-08 09:30:09", recipient: "t.kaufmann@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kg.dec26-programme.7e03@sendrift.net>" },
@@ -329,9 +328,9 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         { time: "2026-12-08 09:30:25", recipient: "k.bucher@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kq.dec26-programme.3d18@sendrift.net>" },
         { time: "2026-12-08 09:30:27", recipient: "j.fassbind@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kr.dec26-programme.8a3b@sendrift.net>" },
         { time: "2026-12-08 09:30:29", recipient: "a.mettler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Ks.dec26-programme.99e6@sendrift.net>" },
-        { spot: "e2", time: "2026-11-10 09:30:04", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "November: speakers announced", status: "Delivered (Inbox)", messageId: "<4Hm1Ra0007Qs.nov26-speakers.36d9@sendrift.net>" },
-        { spot: "e3", time: "2026-10-06 09:30:02", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Save the date: Alpine FinTech Forum 2027", status: "Delivered (Inbox)", messageId: "<3Gd9Lb0004Tw.oct26-savedate.a811@sendrift.net>" },
-        { time: "2026-03-23 16:05:11", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Thank you for attending Alpine FinTech Forum 2026", status: "Delivered (Inbox)", messageId: "<8Bq5Zn0001Fx.mar26-thanks.3360@sendrift.net>" },
+        { spot: "e2", time: "2026-11-10 09:30:04", recipient: "l.marbach@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "November: speakers announced", status: "Delivered (Inbox)", messageId: "<4Hm1Ra0007Qs.nov26-speakers.36d9@sendrift.net>" },
+        { spot: "e3", time: "2026-10-06 09:30:02", recipient: "l.marbach@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Save the date: Alpine FinTech Forum 2027", status: "Delivered (Inbox)", messageId: "<3Gd9Lb0004Tw.oct26-savedate.a811@sendrift.net>" },
+        { time: "2026-03-23 16:05:11", recipient: "l.marbach@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Thank you for attending Alpine FinTech Forum 2026", status: "Delivered (Inbox)", messageId: "<8Bq5Zn0001Fx.mar26-thanks.3360@sendrift.net>" },
       ],
     },
     businessRecords: [
@@ -342,7 +341,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         fields: [
           { k: "Organiser", v: "Alpine FinTech Forum (alpinefintechforum.ch)" },
           { k: "Attendees", v: "14 staff (Risk, Compliance, Payments), list attached to the purchase order" },
-          { k: "Includes", v: "e.steiner (Risk Analyst)" },
+          { k: "Includes", v: "l.marbach (Credit Risk Officer)" },
           { k: "Purchase order", v: "PO-2026-0311, paid 2026-03-02 by bank transfer" },
         ],
       },

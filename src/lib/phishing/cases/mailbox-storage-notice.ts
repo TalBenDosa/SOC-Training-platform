@@ -8,7 +8,6 @@ export const case_: PhishCase = {
   title: "Mailbox storage notice",
   channel: "email",
   level: "beginner",
-  company: "nexacorp",
   org: { name: "Fenmarrow Water", sector: "Water utility", country: "United Kingdom", size: "about 1,400 staff", mailPlatform: "Exchange Online (UK region)", domain: "fenmarrow-water.co.uk" },
   brief:
     "r.ashworth (Finance Analyst) used the Report button in her mail client at 07:12 on a message about her mailbox storage. " +
@@ -262,13 +261,13 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
     },
     proxyTz: "UTC",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
-      { time: "2026-12-08 06:58:41", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: SIGNIN.replace("r.ashworth", "d.mensah"), status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
-      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:03:16", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: SIGNIN.replace("r.ashworth", "k.oyelaran"), status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
-      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:09:53", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: SIGNIN, status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:10:30", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: "https://intranet.fenmarrow-water.co.uk/it/service-desk", status: 200, bytes: 48113, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Business" },
+      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 06:58:41", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: SIGNIN.replace("r.ashworth", "d.mensah"), status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:03:16", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: SIGNIN.replace("r.ashworth", "k.oyelaran"), status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:09:53", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: SIGNIN, status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:10:30", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: "https://intranet.fenmarrow-water.co.uk/it/service-desk", status: 200, bytes: 48113, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Business" },
     ],
   },
 };

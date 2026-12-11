@@ -7,7 +7,6 @@ export const case_: PhishCase = {
   title: "Parcel delivery text",
   channel: "sms",
   level: "beginner",
-  company: "globallogis",
   org: { name: "Corrabeg Wines", sector: "Wine importer and distributor", country: "Ireland", size: "about 25 staff", mailPlatform: "Google Workspace", domain: "corrabegwines.ie" },
   brief:
     "s.dunphy (Office Coordinator) sent the SOC mailbox a screenshot of two texts she received this morning on her company iPhone, " +

@@ -27,14 +27,50 @@ export function fieldStart(raw: string, name: string, needle: string): number {
   return -1;
 }
 
-/** The raw headers with the stamp inserted right above our MX hop's Received header. Null when the hop is not found. */
+/** The stamp split into whole header fields (a field keeps its folded lines). */
+function stampFields(stamp: string): { name: string; lines: string[] }[] {
+  const out: { name: string; lines: string[] }[] = [];
+  for (const l of stamp.replace(/\r\n/g, "\n").replace(/\n+$/, "").split("\n")) {
+    if (/^[ \t]/.test(l) && out.length) out[out.length - 1].lines.push(l);
+    else out.push({ name: (/^([^:]+):/.exec(l)?.[1] ?? "").toLowerCase(), lines: [l] });
+  }
+  return out;
+}
+
+/** Index of the first line after the header field that starts at `start` (its folded lines included). */
+function fieldEnd(lines: string[], start: number): number {
+  let i = start + 1;
+  while (i < lines.length && lines[i] !== "" && /^[ \t]/.test(lines[i])) i++;
+  return i;
+}
+
+/**
+ * The raw headers with our gateway's stamp where the gateway really writes it. Null when the hop is not found.
+ *  - Exchange Online, Postfix and rspamd: the whole stamp right above our MX hop's Received header.
+ *  - Gmail (authserv-id mx.google.com): Received-SPF and Authentication-Results right BELOW the
+ *    mx.google.com Received line, and the google.com ARC set above Return-Path (Gmail adds the
+ *    ARC set after delivery, above the Return-Path it writes), the way "Show original" lists them.
+ */
 export function mergeStamp(raw: string, gateway: NonNullable<EmailArtifact["gateway"]>): string | null {
   if (!gateway.stamp) return raw;
   const at = fieldStart(raw, "Received", gateway.mxHop);
   if (at < 0) return null;
   const lines = raw.split("\n");
-  const stamp = gateway.stamp.replace(/\r\n/g, "\n").replace(/\n+$/, "").split("\n");
-  return [...lines.slice(0, at), ...stamp, ...lines.slice(at)].join("\n");
+  const fields = stampFields(gateway.stamp);
+  const gmail = (gateway.authservId ?? "").toLowerCase() === "mx.google.com" || /\bby mx\.google\.com\b/.test(gateway.mxHop);
+  if (!gmail) return [...lines.slice(0, at), ...fields.flatMap(f => f.lines), ...lines.slice(at)].join("\n");
+  const arc = fields.filter(f => f.name.startsWith("arc-")).flatMap(f => f.lines);
+  const below = [
+    ...fields.filter(f => f.name === "received-spf"),
+    ...fields.filter(f => f.name === "authentication-results"),
+    ...fields.filter(f => !f.name.startsWith("arc-") && f.name !== "received-spf" && f.name !== "authentication-results"),
+  ].flatMap(f => f.lines);
+  const end = fieldEnd(lines, at);
+  // Return-Path directly above the mx.google.com hop (Gmail writes it there); else the ARC set goes above the hop.
+  let rp = at - 1;
+  while (rp >= 0 && /^[ \t]/.test(lines[rp])) rp--;
+  const arcAt = rp >= 0 && /^Return-Path:/i.test(lines[rp]) ? rp : at;
+  return [...lines.slice(0, arcAt), ...arc, ...lines.slice(arcAt, end), ...below, ...lines.slice(end)].join("\n");
 }
 
 export function clientCase(c: PhishCase): PhishCase {

@@ -5,7 +5,6 @@ export const case_: PhishCase = {
   title: "Supplier remittance details",
   channel: "email",
   level: "advanced",
-  company: "medcore",
   org: { name: "Farmagros", sector: "Pharmacy wholesaler", country: "Denmark", size: "about 900 staff", mailPlatform: "Exchange Online (EU region)", domain: "farmagros.dk" },
   brief:
     "r.holmgaard (Finance) forwarded a supplier email to the SOC at 14:20 under the supplier master-data procedure, before Friday's payment run. " +
@@ -111,7 +110,7 @@ ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=pass
 ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
  s=arcselector10001;
  h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
- bh=IwR1hlL6dCL91zKM0ZBHmtVDa6+z56OOeAPOmZ9OFw0=;
+ bh=ZVBGl9xhIrPgdX/vRDq3so1yCCCB2kAC61HxOok71Zw=;
  b=kdC8/lIYiv0J41jXjTI12pejRV0kB+vow7enCMmWKn6+Kc49hV3qdXaBy82+
 	 D2YSAZiq/XIs2IHVv7qMEkybeIh6jO97lIXYIpUiM2jXuYRewo709C48HLJDBmj6sz1pWuEJ
 	 Fjb/LuvfkzChgLRSUkxUdpLnqKjGlE03J1vJ+qvFObg4rN9uae9x6dH32+XL2fmpfA/l6lwG
@@ -218,7 +217,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
         mx: ["0 lindqvistmedical-se.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@lindqvistmedical.se",
-        dkim: [{ selector: "selector1", cname: "selector1-lindqvistmedical-se._domainkey.lindqvistmed.onmicrosoft.com", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkq39RGGhzbekDlVmVFiDtjoh0UQVkV+XtauID4ZvYatA+LhQdeX7uT9nPkBqzHbJAdA46ol2fhfugjLKRzovjLKISE5qur4c30KBm5m0L+TU7zgpQPccaQhmkKQXmzV9MiDaqsF0xYNkp4Yyhd9yGsvowCeZX57VZF1w7EitvLpkLUnhLW4X7E4TCJYD2GgSXYR4Y/lbz7I1684tNypXgxTQ34oKcAAWKUzk5FDhUedXF3Mpp8A3DRywd055TnGqz2MkFQUx/q6Sdpew9ukdDGzZeuEM6lY0gWs9NKr6PHUNXmoF3hWE4vf52ScTePPv50rOgcKEqcPOMyWPeQCQAllPC3HkZx+Lvbscsqtm4Hb24CoNZnIc9/vNIDAQAB" }],
+        dkim: [{ selector: "selector1", cname: "selector1-lindqvistmedical-se._domainkey.lindqvistmed.onmicrosoft.com", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxTx8vzwJRvVJWA2bdhs91Ur5UvA1zrzCWeReWl4AZ85iKe2gJ9ggygRd1u0ZgZrSWZkr8TWc1fr1IvMcAHjq1oBijqWvxR9dUvBI6G5YwRuKUKzMpjsBb7sSLc9pQw0daTAZjylDYbNU0kpmB+FDtGr0iJ+c35juuHFDTIc4FqXoyos1mcG2ozHwsytBGEDXSeVjJ71yNEuf4uxXHks2OEcprJMGeHtpgq9eLAUr8G75Jv1iiXh32sqvPuLmVn46jQ1QPTZIiFGyL+lMDmm1x9bLRTxYEem7HyshT2Dm6132YPOJ50QJ7O1i2CrKYUl2VDWcGT/QWD/QKwqz8Ri55wIDAQAB" }],
         a: ["198.51.100.82"],
         asn: "AS64549 (Gota Hosting AB, SE)",
         reputation: [

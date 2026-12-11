@@ -5,7 +5,6 @@ export const case_: PhishCase = {
   title: "Corporate card text thread",
   channel: "sms",
   level: "expert",
-  company: "globallogis",
   org: { name: "Isarkant Bau", sector: "Construction firm", country: "Germany", size: "about 380 staff", mailPlatform: "Exchange Online (Germany region)", domain: "isarkant-bau.de" },
   brief:
     "c.lehner (Accounts Payable) brought her company iPhone to the SOC desk at 10:11. The thread is with Orvane Bank, which issues the Isarkant Bau corporate cards and runs the Business Online account she uses for supplier payments. " +
@@ -102,14 +101,14 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-03 14:14:52", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
-      { spot: "e2", time: "2026-12-03 14:15:31", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login/otp", status: 302, bytes: 512, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
-      { time: "2026-12-04 09:41:05", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login", status: 302, bytes: 498, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
-      { spot: "e3", time: "2026-12-04 09:41:07", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/payments/payees", status: 200, bytes: 63210, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
-      { time: "2026-12-07 16:20:44", user: "m.straub", host: "IB-NB-0233", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
-      { time: "2026-12-08 07:52:18", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://intranet.isarkant-bau.de/", status: 200, bytes: 28114, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Business" },
-      { spot: "e7", time: "2026-12-08 09:46:03", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://erp.isarkant-bau.de/ap/invoices?status=open", status: 200, bytes: 118402, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Business" },
-      { time: "2026-12-08 10:01:37", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://erp.isarkant-bau.de/ap/invoices/RE-2026-4471", status: 200, bytes: 52019, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Business" },
+      { spot: "e1", time: "2026-12-03 14:14:52", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Financial Services" },
+      { spot: "e2", time: "2026-12-03 14:15:31", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login/otp", status: 302, bytes: 512, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Financial Services" },
+      { time: "2026-12-04 09:41:05", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login", status: 302, bytes: 498, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Financial Services" },
+      { spot: "e3", time: "2026-12-04 09:41:07", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/payments/payees", status: 200, bytes: 63210, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Financial Services" },
+      { time: "2026-12-07 16:20:44", user: "m.straub", host: "IB-NB-0233", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Financial Services" },
+      { time: "2026-12-08 07:52:18", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://intranet.isarkant-bau.de/", status: 200, bytes: 28114, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Business" },
+      { spot: "e7", time: "2026-12-08 09:46:03", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://erp.isarkant-bau.de/ap/invoices?status=open", status: 200, bytes: 118402, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Business" },
+      { time: "2026-12-08 10:01:37", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://erp.isarkant-bau.de/ap/invoices/RE-2026-4471", status: 200, bytes: 52019, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Business" },
     ],
     businessRecords: [
       {
@@ -127,9 +126,9 @@ export const case_: PhishCase = {
         system: "Orvane Business Online (bank portal, audit log export, user c.lehner, CET)",
         title: "Sign-ins and changes since 2026-12-01",
         fields: [
-          { k: "2026-12-03 14:15:29", v: "Sign-in; password + SMS code; 192.0.2.96; Chrome 142 on Windows; 'Trust this browser' set (token tb-5c21e8)" },
-          { k: "2026-12-04 09:41:05", v: "Sign-in; password + trusted browser tb-5c21e8; 192.0.2.96; Chrome 142 on Windows; payees viewed" },
-          { k: "2026-12-08 09:58:40", v: "Sign-in; password + trusted browser tb-5c21e8; 203.0.113.140; Chrome 142 on Windows" },
+          { k: "2026-12-03 14:15:29", v: "Sign-in; password + SMS code; 192.0.2.96; Chrome 159 on Windows; 'Trust this browser' set (token tb-5c21e8)" },
+          { k: "2026-12-04 09:41:05", v: "Sign-in; password + trusted browser tb-5c21e8; 192.0.2.96; Chrome 159 on Windows; payees viewed" },
+          { k: "2026-12-08 09:58:40", v: "Sign-in; password + trusted browser tb-5c21e8; 203.0.113.140; Chrome 159 on Windows" },
           { k: "2026-12-08 10:04:51", v: "Payee added: TRADEWAVE LTD; 203.0.113.140; approval code sent by SMS" },
           { k: "2026-12-08 10:05:02", v: "Payment drafted: EUR 2,480.00 to TRADEWAVE LTD; status waiting for payee approval" },
         ],

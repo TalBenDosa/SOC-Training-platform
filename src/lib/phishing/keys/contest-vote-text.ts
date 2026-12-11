@@ -44,7 +44,7 @@ export const key: PhishKey = {
     { spot: "s4", explain: "Contests and charity votes are real things people share; the code request is what makes this an attack." },
   ],
   actions: {
-    required: ["user_guidance", "block_url", "notify_user", "check_clicks"],
+    required: ["user_guidance", "warn_impersonated", "block_url", "notify_user", "check_clicks"],
     wrong: ["isolate_host", "mark_spam", "reset_credentials"],
   },
   skills: ["Messaging-app account takeover by code", "Unknown numbers claiming to be colleagues", "Reading what a one-time code is for", "WHOIS age of a landing page"],

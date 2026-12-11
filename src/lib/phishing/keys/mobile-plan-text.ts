@@ -24,7 +24,7 @@ export const key: PhishKey = {
     { spot: "s4", explain: "Same domain and same pattern on 20 November: a marketing series, not a campaign that rotates domains." },
   ],
   actions: {
-    required: ["report_carrier", "user_guidance", "notify_user"],
+    required: ["report_carrier", "notify_user"],
     wrong: ["reset_credentials", "isolate_host", "block_ip"],
   },
   clears: [

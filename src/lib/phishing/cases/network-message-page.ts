@@ -3,7 +3,7 @@ import type { PhishCase } from "../types";
 const PAGE = "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=i.haugen%40fjordrekrutt.no";
 const FORM = "https://inmail-relay.top/api/v2/collect";
 const RESET = "https://www.workvine.io/password/reset";
-const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0";
+const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const ABUSE = "https://www.boxlane.net/abuse/report?page=7Qm2xWv9";
 
 export const case_: PhishCase = {
@@ -11,7 +11,6 @@ export const case_: PhishCase = {
   title: "Professional network sign-in page",
   channel: "web",
   level: "advanced",
-  company: "quantumbank",
   org: { name: "Fjordrekrutt", sector: "Recruitment agency", country: "Norway", size: "about 90 staff", mailPlatform: "Google Workspace", domain: "fjordrekrutt.no" },
   brief:
     "i.haugen (Recruitment Consultant, WKS-FR-031) reported a 'new message on Workvine' email at 09:58 and says she opened the link before reporting it. The mail team purged the campaign at 10:05. " +

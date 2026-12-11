@@ -33,7 +33,7 @@ export const key: PhishKey = {
       proof: "Headers: AuthAs Anonymous, first hop mail.azmeerhoven-it.com (203.0.113.60).",
     },
     {
-      spots: ["e5", "e7"], type: "credential_request", weight: "bonus",
+      spots: ["e5", "e7"], type: "account_misused", weight: "bonus",
       explain: "The proof that the page worked: right after each relayed sign-in, a new authenticator app was registered on the same session from the page's own address. The attacker now has a second factor of their own on n.peeters and s.wouters; resetting the password alone does not remove it.",
       proof: "Sign-in log: 'User registered security info' at 07:54 and 08:11 from 203.0.113.62, same session ids as the relayed sign-ins.",
     },

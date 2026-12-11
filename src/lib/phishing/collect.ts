@@ -134,6 +134,9 @@ export function targetCandidates(c: PhishCase): Record<TargetKind, string[]> {
       if (/^(From|Reply-To|Return-Path|Sender):/i.test(line)) addresses.push(...(line.match(EMAIL_RE) ?? []));
     }
   }
+  // The mail that carried a web or SMS lure is in the mail search: its senders are block targets too.
+  for (const r of c.tools.mailboxSearch?.rows ?? []) addresses.push(...(r.sender.match(EMAIL_RE) ?? []));
+  for (const m of c.tools.mailboxSearch?.messages ?? []) addresses.push(...(m.from.match(EMAIL_RE) ?? []));
   const ips: string[] = [...(c.tools.ips?.map(i => i.ip) ?? []), ...(c.tools.signInLog?.rows.map(r => r.clientIp) ?? [])];
   for (const d of c.tools.domains) ips.push(...(d.a ?? []));
   const numbers: string[] = [];

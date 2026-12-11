@@ -8,7 +8,6 @@ export const case_: PhishCase = {
   title: "Text from an unknown number",
   channel: "sms",
   level: "intermediate",
-  company: "rocketstack",
   org: { name: "Hollinbrook Learning Trust", sector: "School trust (six schools)", country: "United Kingdom", size: "about 900 staff", mailPlatform: "Google Workspace", domain: "hollinbrook-trust.org.uk" },
   brief:
     "d.okeke (IT Technician) sent the SOC a screenshot of a text thread on his trust-issued phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
@@ -151,6 +150,17 @@ export const case_: PhishCase = {
           { k: "Apps", v: "Chirpa (personal account, allowed under the acceptable use policy)" },
           { k: "Screen lock", v: "PIN" },
           { k: "Chirpa registration lock (app PIN)", v: "Not set" },
+        ],
+      },
+      {
+        spot: "e3",
+        system: "Staff directory (Google Workspace)",
+        title: "Search: d.okeke",
+        fields: [
+          { k: "Name", v: "d.okeke, Tobi Okeke" },
+          { k: "Role", v: "IT Technician, Hollinbrook Park School" },
+          { k: "Mobile (trust phone)", v: "+44 7700 900374" },
+          { k: "Manager", v: "IT Services Lead, Trust central office" },
         ],
       },
     ],

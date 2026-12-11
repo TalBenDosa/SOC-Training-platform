@@ -8,7 +8,6 @@ export const case_: PhishCase = {
   title: "Membership payment message",
   channel: "email",
   level: "beginner",
-  company: "medcore",
   org: { name: "Traunfeld University", sector: "University (Institute of Earth Sciences)", country: "Austria", size: "about 4,800 staff", mailPlatform: "Self-hosted Postfix with rspamd and Dovecot", domain: "traunfeld-uni.at" },
   brief:
     "s.pichler (Institute Administrator, Institute of Earth Sciences) forwarded a message from her university mailbox to the SOC mailbox at 08:05 asking whether she must update her card for her personal streaming membership. " +
@@ -234,10 +233,10 @@ Content-Type: multipart/alternative;
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
     ],
   },
 };

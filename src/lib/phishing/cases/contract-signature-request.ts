@@ -11,7 +11,6 @@ export const case_: PhishCase = {
   title: "Document signing request",
   channel: "email",
   level: "advanced",
-  company: "rocketstack",
   org: { name: "Trekvault Telematics", sector: "Fleet telematics software", country: "South Africa", size: "about 320 staff", mailPlatform: "Google Workspace", domain: "trekvault.co.za" },
   brief:
     "t.mokoena (Legal Counsel) used the Report button in the mail client at 10:24 on a request to sign a contract. She says she did not expect a document from Inkpath this morning, " +
@@ -109,7 +108,7 @@ X-Inkpath-Template: envelope.sign_request.v7`,
 ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
         h=reply-to:mime-version:message-id:date:subject:to:from
          :dkim-signature;
-        bh=8J5FsG+ro2t6CM9BV1kazhZOocVhk77l8UpyjCJHrvg=;
+        bh=0aaZ/7VFJmQRD09emrG1sy0X0qxDWK95EuG8abyqnMw=;
         fh=iTZNzY/boGv+sBZnVpVzd39v6ia4oUddWqw/yqHrueo=;
         b=eukIq0fn2fqNkc6OOeV7AaSfU8d77cMsjSj56aVYE6kWec0NW/a9WEnZ4Yx2
 	 eR+2no6pIxBZKtMHFnT4rCeowMue4lmzmBnkOM9h/gsAT0z65aPUx+Ltu+1Zhnsy8AfjhTlx
@@ -180,7 +179,7 @@ Authentication-Results: mx.google.com;
         mx: ["10 inbound.inkpath.net"],
         spf: "v=spf1 include:mail.inkpath.net -all",
         dmarc: "v=DMARC1; p=reject; sp=reject; rua=mailto:dmarc@inkpath.net",
-        dkim: [{ selector: "ip2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkquDtYvG2CNEC1flDjvNEJRn5S1jcVFt79uZfX+dSel46F05iMG3HG1Ov2AKmkW4asnpqWhxCzJuOBR2BK2FbxxeI+raYgv60FjkuaLczzlrVkdsTthmBM//RZNq9gKlb/nxASVI+DpYF7MR5xoQr7YPFhBw6Nl9hP8tzKI+sfASFN5HkbX87OscSj+ehkTX2dehFl/W/v22sd2BncPp9pBErLyboWg1nwey6jhMbLT6hLTEapmU9WTfrg5R72Xr1mRTLUHNdBGmRnc0r3ZHXOv3i7NouaRVTzPB/DPQoQjS2r0CjNUJxBk8/0Sg0USyTNpZRqyU6EMMu8dWfieKS6leYBVnW4w1HfMy06fF3w/EJ0AOcEADEm/yIDAQAB" }],
+        dkim: [{ selector: "ip2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA52Zzh2zDI3RejSE1+cj2wwpyL1vMFjORpCI2XrXYEtE5JpHt8b3v0qZ5ya+bXploJddW3nVXHQSLdJqJqzESwB5j9pW9MqMOj10djXRAozZDu67/5M801poymBHS6auFL79syUSQno5oCINvSO706rAzPrmfrYJoA7896wF4Ot/+pcLPhJGH+lFG/tdXxyJObKjW2tzitZL8W/vK+59mkti2hqtzmBgge87dYc/owl/FUx51cIqnahtcGfuCVHMZVIv2RMbVbalFSmGrIIhOUKLCFfMzSFv4405EPIGS0sULQR//tD6x4JLuicSLZKoy261i3mUNW01vFWMfitZN1QIDAQAB" }],
         a: ["198.51.100.184"],
         asn: "AS64634 (Inkpath Systems Ltd., IE)",
         reputation: [

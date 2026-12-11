@@ -86,6 +86,21 @@ describe("W2-1 gateway stamp by level", () => {
     const i = merged.split("\n").findIndex(l => l.startsWith("Authentication-Results:"));
     expect(merged.split("\n")[i + 2]).toContain(gateway.mxHop);
   });
+  it("puts a Gmail stamp where Gmail writes it: SPF and AR below the mx.google.com hop, the ARC set above Return-Path", () => {
+    const raw = ["Delivered-To: a@x.example", "X-Received: by 2002:a17::1 with SMTP id q1;", "        Tue, 08 Dec 2026 00:15:31 -0800 (PST)",
+      "Return-Path: <b@y.example>", "Received: from m.y.example (m.y.example. [198.51.100.9])", "        by mx.google.com with ESMTPS id abc123", "        Tue, 08 Dec 2026 00:15:31 -0800 (PST)",
+      "DKIM-Signature: v=1; d=y.example", "From: b@y.example", "", "body"].join("\n");
+    const stamp = ["ARC-Seal: i=1; a=rsa-sha256; d=google.com; s=arc-20240605;", "        b=AAA", "ARC-Message-Signature: i=1; d=google.com;", "ARC-Authentication-Results: i=1; mx.google.com;", "       spf=pass",
+      "Authentication-Results: mx.google.com;", "       spf=pass smtp.mailfrom=y.example", "Received-SPF: pass (google.com: domain of b@y.example designates 198.51.100.9 as permitted sender) client-ip=198.51.100.9;"].join("\n");
+    const out = mergeStamp(raw, { mxHop: "by mx.google.com with ESMTPS id abc123", authservId: "mx.google.com", stamp })!.split("\n");
+    const at = (p: string) => out.findIndex(l => l.startsWith(p));
+    expect(at("ARC-Seal:")).toBeLessThan(at("Return-Path:"));
+    expect(at("ARC-Authentication-Results:")).toBeLessThan(at("Return-Path:"));
+    expect(at("Return-Path:")).toBe(at("Received: from m.y.example") - 1);
+    expect(at("Received-SPF:")).toBe(at("Received: from m.y.example") + 3);
+    expect(at("Authentication-Results:")).toBe(at("Received-SPF:") + 1);
+    expect(at("DKIM-Signature:")).toBeGreaterThan(at("Authentication-Results:"));
+  });
   it("ships the stamp at beginner and intermediate, never at advanced and expert, and never the gateway object", () => {
     for (const lv of ["beginner", "intermediate"] as const) {
       const s = clientCase(withStamp(lv)).artifact as EmailArtifact;

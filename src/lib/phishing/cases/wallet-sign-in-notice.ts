@@ -8,7 +8,6 @@ export const case_: PhishCase = {
   title: "Wallet sign-in message",
   channel: "email",
   level: "advanced",
-  company: "quantumbank",
   org: { name: "Mercavia", sector: "Retail chain", country: "Switzerland", size: "about 20,000 staff", mailPlatform: "Exchange Online (Switzerland region)", domain: "mercavia.ch" },
   brief:
     "s.roth (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +
@@ -223,7 +222,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
         mx: ["10 mx1.paylio.money", "20 mx2.paylio.money"],
         spf: "v=spf1 include:em.paylio.money -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@paylio.money",
-        dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqGLrRN0EVbTSY4m3c5HimaslgcW7rBNa2J/lJrWxka2vEeAYPxJv+ZjZ0WcEivARVjzFF7kSGvEdR7n/g5umhrLxBHTUB1yh8DUnz7Q80oT1Ey3TiimC/XzLpd081nq7CVfIjihMuZyHDPeU1ZTzN+PyZphmhbKdcKQXBnJ0RzYtwDVr+pFImB+CkhsXR73SxF8BDJEps90AQ3GAf/m3NA3D8YTngi3A+2wZJwwRT+Ki4JuZ3A0amJJHFLvtcz0tjpopUVsj2AUReNm3VTO7VoMrRezgTrWBV2Ec9f6YKpPW4SnQK7z9vnUL6KYNDx1nC7UY9Eu1HwyC+sNHsGJVU3RsB4WnBhaaqfn3mkN6oPcp98ipK11YE7tIDAQAB" }],
+        dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0nGrS5IA/BHyHDQLMjVrVlm2DhS7a3XVgelawqKO0qUYSIBmzAZAfqpI03fJxiSMDf3QliC3HSWtj57J/LKfQus1jkJdog0fMQkHsLKrP3dkb8vBvOAx/y+EQq3KGWTjMmHKDlkAQGHVlYoMB5e+DQ8UIAKprSzBjCjEnaOLQZEtkH9vx0qT9nNGYSaiJOoiqsbeISNtd6QwXP64GPLp5Q3aSiC8IeecSt6/Gq5KEVfPKNVN12Buu9MyPOF/MI2ILMbqXKkN8YdGPafMb6uOwbg2KDf+RftF9kHHaT2tTHzFwowCrccGQ+70GcHxDtsRNAWJYOU7HO9Oo3MReTNwrQIDAQAB" }],
         a: ["192.0.2.130"],
         asn: "AS64626 (Paylio Payments Europe S.A., LU)",
         reputation: [

@@ -56,7 +56,7 @@ export const key: PhishKey = {
       proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; Proxy logs 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1,482,915 bytes).",
     },
     {
-      spots: ["e6", "e8"], type: "risky_attachment", weight: "bonus",
+      spots: ["e6", "e8"], type: "payload_ran", weight: "required",
       explain: "The payload ran: explorer.exe started a hidden PowerShell, which wrote a DLL and started rundll32, and the host connected out to the new domain. This is an endpoint incident now.",
       proof: "EDR timeline 08:23:51 powershell.exe -w hidden (parent explorer.exe); 08:24:06 rundll32.exe ConnectionSuccess 203.0.113.117:443.",
     },

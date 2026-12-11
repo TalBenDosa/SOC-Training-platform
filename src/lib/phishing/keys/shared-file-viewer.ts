@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Browser-in-the-browser credential phishing, delivered from a partner's mailbox. The page on boxlane-share.com (registered 2026-12-06, certificate issued the same day) imitates a Boxlane " +
     "document share. 'Continue with Aubrelle SSO' does not open a real window: it shows a div drawn to look like one, with a title bar, a padlock and the address of our real sign-in. " +
     "The form inside posts to boxlane-share.com, and it asks for a password, which our real sign-in never does because Fondation Aubrelle signs in with FIDO2 keys only. " +
-    "a.fauvel posted the form once. The password is not enough to sign in here, but it is her directory password and may work elsewhere: reset it, block the domain, find the other clicks, and warn the partner whose mailbox sent the link.",
+    "a.fauvel posted the form once. The password is not enough to sign in here, but it is her directory password and may work elsewhere: reset it, block the domain, find the other clicks, and warn the partner whose mailbox sent the link. Until the partner confirms the mailbox is clean, block that one address (m.brunner@alpstein-vv.ch) at the gateway, not the whole alpstein-vv.ch domain, which still sends us genuine work.",
   indicators: [
     {
       spots: ["s9", "s10"], type: "fake_browser_ui", weight: "required",
@@ -57,6 +57,7 @@ export const key: PhishKey = {
       "check_clicks",
       "purge_mailboxes",
       "notify_partner",
+      { action: "block_sender", targets: ["m.brunner@alpstein-vv.ch"], wrongTargets: ["alpstein-vv.ch"] },
     ],
     wrong: ["isolate_host"],
   },

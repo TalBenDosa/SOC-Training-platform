@@ -8,7 +8,6 @@ export const case_: PhishCase = {
   title: "Mobile plan offer",
   channel: "sms",
   level: "beginner",
-  company: "medcore",
   org: { name: "Velmaren Tandzorg", sector: "Dental practice chain", country: "Netherlands", size: "about 650 staff", mailPlatform: "Exchange Online (EU region)", domain: "velmaren-tandzorg.nl" },
   brief:
     "m.verhoef (Dentist) reported two texts on her practice-issued Android phone at 12:52. She says she has never been a Telvio customer " +

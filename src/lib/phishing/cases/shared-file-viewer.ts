@@ -6,7 +6,7 @@ const EMAIL_SIGNIN = "https://boxlane-share.com/auth/email?file=7Kq2mX9aRb";
 const WINDOW_URL =
   "https://login.fondation-aubrelle.org/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fapp.boxlane.net%2Fsso%2Fcallback&state=7Kq2mX9aRb";
 const FORM_ACTION = "https://boxlane-share.com/auth/session";
-const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0";
+const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const PRIVACY = "https://www.boxlane.net/legal/privacy";
 
 export const case_: PhishCase = {
@@ -14,7 +14,6 @@ export const case_: PhishCase = {
   title: "Shared document page",
   channel: "web",
   level: "advanced",
-  company: "quantumbank",
   org: { name: "Fondation Aubrelle", sector: "Non-profit foundation", country: "France", size: "about 1,200 staff", mailPlatform: "Exchange Online (EU region) with Okta single sign-on", domain: "fondation-aubrelle.org" },
   brief:
     "The web proxy showed a.fauvel (Operations Manager, WKS-AU-012) a caution page at 10:22 for a site she opened from a link in an email sent by the foundation's external asset manager; she continued. " +

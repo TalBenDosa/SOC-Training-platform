@@ -5,7 +5,6 @@ export const case_: PhishCase = {
   title: "A quick task from the CEO",
   channel: "email",
   level: "beginner",
-  company: "nexacorp",
   org: { name: "Quillbarrow Software", sector: "Software start-up (field-service scheduling)", country: "United Kingdom", size: "about 60 staff", mailPlatform: "Exchange Online (UK region)", domain: "quillbarrow.co.uk" },
   brief:
     "b.farrant (Account Executive) forwarded a message to the SOC mailbox at 08:20 and asked whether he should go ahead with the request. " +
@@ -159,7 +158,7 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
         mx: ["10 mx1.orbimail.io", "10 mx2.orbimail.io"],
         spf: "v=spf1 include:_spf.orbimail.io -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@orbimail.io",
-        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqXWE0zHmA7ElkJWHi/GQuFFsNFeRggv4mfwB2doENLEgpRbaS5HSssDw14+nQAPMFjz6/ON42xmJRgJ3cZrU4yi7d2jypuIDvc+q+hp+si0XRVug64/jXb4npGgkvlb9TZd/O8rSTBU7RESpf2i86ympFkTrawz+Bcx2yTKp43nXvFMQcwe3DsJwYKdRVmgoLw+ImzNw6JhNl8yMUV8h/pxR6P/v448Y9DQb4KcPTwRUrIYL2gcspBPLNGf7XZxBdsdzb2/s/PVa7UJ/xYDtr3YOl4Agj9KwBE2kKd1ifcs2ZjcAnb/w5E+SuuKPebRFYAQvpX+bDjn7wF61f2Zd+m49fWTdCkpD67uUQBvXO/wOoaS1E6ppLxoIDAQAB" }],
+        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvYyHRI85mqxomQWyBSvHT8rrw73yXbQu69JlaV1cj4wbIRmKMirYCKQlzctCa6e3VorlLE70NmjaLHNOayJ6YkxZGX5RLfFUNoxDoSIqSyBBTh44qvvSL9cbPlJP8c+/J/29lNhFYqphwnzSBhwYFOXtkmBvsXwORKyw9n4+YfcCIoofGAo1YeiknoUgFW1y99OfHAmCov3iTLtznTc5SlNC1K+O1JPEUw7AGVuHyIgDB53ZznE6AYpzWn5SAAElbUR/MmwLrKJod1lK+gIwRAu/GCHgEGNTvUE28bul+CxRtqKqUmwiUCV+tkhV8ZRCrcHFRXawwQkanMz8WDOhhwIDAQAB" }],
         a: ["198.51.100.212"],
         asn: "AS64610 (Orbimail GmbH, DE)",
         reputation: [

@@ -8,7 +8,6 @@ export const case_: PhishCase = {
   title: "Wallet account notice",
   channel: "email",
   level: "intermediate",
-  company: "rocketstack",
   org: { name: "Paekivi Studio", sector: "Architecture practice", country: "Estonia", size: "about 18 staff", mailPlatform: "Google Workspace", domain: "paekivi-studio.ee" },
   brief:
     "k.tamm (Office and Finance Manager) forwarded this message at 08:31 to soc@paekivi-studio.ee, the reporting address of the studio's managed SOC service. Paekivi Studio pays some freelance renderers through a Paylio business wallet that she manages. " +
@@ -104,7 +103,7 @@ X-Sendrift-Campaign: acct-review`,
 	 ixrkPzn1Bn6omoVgVYmSJbpy0Yffn+ei9Qs0D+KElAVnBAaWG6IjcKO7J7dSa/6+sg==
 ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
         h=mime-version:message-id:date:subject:to:from:dkim-signature;
-        bh=cI9HnIAUHlb/hfP6RfsPPYruqB5NhUDfdA5nWs+7r/g=;
+        bh=Bf8W8dvYT7yha+oTVfZs4lUXPZ5bUT3/R3MaWWnMIEc=;
         fh=k7ngmRiD33ytAteE/JzGINkrw5Vr4mnqkRB5x8pFtsc=;
         b=qu0Ynue/WObm3tev7u2zOi0BJQdAjCLqehssMqX5R+sfQSHx0ZG22+6I0B18
 	 EgrNlo0TrbnFROShb74iIdvdpmVAQxaan8l60MSON0vNF6lokJMEa9VlgDCjuTXnmjwqk1dj
@@ -184,7 +183,7 @@ Authentication-Results: mx.google.com;
         mx: ["10 mx.bounce.sendrift.net"],
         spf: "v=spf1 include:_spf.sendrift.net -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@paylio-resolution.com",
-        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqq7L85/2n0RcbwYkCZgurK4mzzmO46gKQ1KMldotN958pEDxTlanmDBhTVe3EN3wGpUHOyzef62YKHOtGgbQiu66F6e3kPMcgEGwn09uLgSwkJsHFBG6QwEMPiGtBHprWgwGQSGWvTJIaavTIhmL5uX0XWN5DqyNPYGwfJPxwQpSpxKfP1Il92TkDGBzsHwbmJckMkSsWdbpgsVDFaoB3zPEjb+VLVwB7/0GkRz7US0ESk8y3dd0r4qFE1UG4dSgMN0SrSITYZbb9e1QA9LejJxuSDE0eWFtNFbO0BlbRss590FgnaMbC+LZ2GPI+JzeprtoFpk7kdYr6sLpqwPjD35F/Y4RpkBgqqd2Lr/bHaskd0Ccf3cB1eJIDAQAB" }],
+        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkdGkXjbEk51nHFm1Iy5y4rY1Im/d7PPM4sWbiv45k0WPtukhFEF0Umbr1Km0tu0svmMHWGzel95bv67fuNA8WJBcsIiL5F34LV5K2Hpr78WalaQ6bbVtnlxmOHVuLjl+F6sGN3Yl1AmWo0Nev7HB71LZisaKgpqRRbPYdZcjjGrocUT1odiuuiCJXnBaiPMJePDDJGohrJG1Wkf3zXWlEwD+avyPDXLFmtrfefqQ7pGSzhuIrQEGoGKQmPnQUjDy/esSUhzgJoAXmlBrhdumJxaCGVwUhcErWLwraOIRr+GerV2N5spYUMc+Y67IHwNLronPgNgRRgaX3TYdVxv6fQIDAQAB" }],
         a: ["203.0.113.97"],
         asn: "AS64535 (Pentrel Cloud Ltd., GB)",
         reputation: [
