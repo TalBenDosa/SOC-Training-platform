@@ -33,8 +33,8 @@ export const key: PhishKey = {
       explain: "'Within the next hour' and 'Are you at your desk?' push the reader to act before checking.",
     },
     {
-      spots: ["s8", "s12"], type: "unusual_request", weight: "bonus",
-      explain: "Secrecy plus personal reimbursement takes the purchase outside every approval and expense process.",
+      spots: ["s8", "s12", "s9"], type: "unusual_request", weight: "bonus",
+      explain: "Secrecy plus personal reimbursement takes the purchase outside every approval and expense process, and 'can't take calls' closes the one check that would end it: a call to the real person on a known number.",
     },
     {
       spots: ["s4", "h5"], type: "external_origin", weight: "bonus",
