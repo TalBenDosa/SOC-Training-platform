@@ -7,14 +7,14 @@ export const key: PhishKey = {
     "A genuine Paylio login alert. It has the same layout as the copies phishing kits make of it (green wordmark, pill button, Luxembourg footer), which is the point: the look decides nothing. " +
     "What decides is the infrastructure and the facts. It was sent by Paylio's own server mta-21.em.paylio.money (192.0.2.141, inside the em.paylio.money SPF range), signed d=paylio.money, " +
     "and passes DMARC aligned under p=reject. Its links go through Paylio's own click-tracking host and end on www.paylio.money. " +
-    "And the login it reports is ours: s.roth's replacement phone enrolled in Intune at 07:41, the Paylio app was installed at 07:52, and the phone reached api.paylio.money at 07:58 from the office Wi-Fi, the minute in the alert.",
+    "And the login it reports is ours: s.roth's replacement phone enrolled at 07:41 (device record MV-MOB-0447), the Paylio app was installed at 07:52, and the phone reached api.paylio.money at 07:58 from the office Wi-Fi, the minute in the alert.",
   indicators: [],
   decoys: [
     { spot: "s17", explain: "The footer links are genuine paylio.money pages, and a copied phishing mail keeps them too. Footer links decide nothing either way; the sending infrastructure and the device records do." },
     { spot: "s12", explain: "'Change your password right away' is standard wording in a real alert; it is conditional ('if it wasn't you') and the facts say it was him." },
     { spot: "s13", explain: "The button goes through click.paylio.money, Paylio's own tracking host, and lands on www.paylio.money. A redirect on the brand's own domain is normal." },
     { spot: "s7", explain: "'A device we haven't seen before' is true: it is the replacement phone enrolled this morning." },
-    { spot: "s8", explain: "Zurich is where the office is; the location matches the Zscaler record." },
+    { spot: "s8", explain: "Zurich is where the office is; the location matches the office proxy record." },
     { spot: "h2", explain: "The Return-Path is a per-message bounce address on em.paylio.money. It differs from From by design; em.paylio.money is under paylio.money, so SPF is aligned (relaxed)." },
     { spot: "h4", explain: "192.0.2.141 is Paylio's own sending server, listed in TXT em.paylio.money (192.0.2.136/29), with matching reverse DNS. The same servers sent Treasury's earlier Paylio mail." },
     { spot: "s21", explain: "The external banner is on every outside message, genuine ones included." },
@@ -45,9 +45,10 @@ export const key: PhishKey = {
       explain: "The signature is d=paylio.money and the Return-Path is on em.paylio.money, both aligned with From; DMARC passes under p=reject." },
     { spots: ["h4", "s13"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "192.0.2.141 is Paylio's own sending server (inside the em.paylio.money SPF range, matching reverse DNS), and the button ends on www.paylio.money through Paylio's own tracking host." },
-    { spots: ["s9", "s7"], reason: "expected_by_user",
+    { spots: ["s9", "s7", "e2", "e3"], reason: "expected_by_user",
       explain: "The login it reports is the user's own: the replacement phone enrolled that morning and reached Paylio from the office at the minute in the alert." },
   ],
+  scope: { recipients: [], accounts: [], hosts: [] },
   skills: ["Recognising a brand's real mail", "Aligned DKIM and SPF on a mail subdomain", "Correlating an alert with device records", "Click-tracking hosts on the brand's own domain"],
   reference:
     "Genuine new-device login alerts are among the most reported legitimate mails in a reported-phish queue; validating them by sending infrastructure and by correlation with device and proxy records follows NIST SP 800-61r3 triage guidance. Brand is fictional.",

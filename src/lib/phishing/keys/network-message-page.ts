@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Credential phishing hosted on a legitimate service. The page is a clean copy of the Workvine sign-in, but it is published on Boxlane Pages, the page-hosting feature of the Boxlane file-sharing service. " +
     "Everything an analyst checks first about the host is clean: boxlane.net is from 2012, has a valid DigiCert certificate and a spotless reputation, because it is a real service. The attacker only rented a page on it. " +
     "The proof is elsewhere: Workvine signs in on workvine.io, never on a file-sharing host; the form posts to inmail-relay.top, registered yesterday; the address was pre-filled from the link; " +
-    "and Zscaler shows n.frei's POST to that host at 09:47, after which the script sent her to the real Workvine feed so nothing looked wrong. Her Workvine password is stolen, and she reuses it on the HR recruiting portal.",
+    "and the proxy shows i.haugen's POST to that host at 09:47, after which the script sent her to the real Workvine feed so nothing looked wrong. Her Workvine password is stolen, and she reuses it on the candidate portal.",
   indicators: [
     {
       spots: ["s1", "s13"], type: "trusted_host_abuse", weight: "required",
@@ -15,7 +15,7 @@ export const key: PhishKey = {
       proof: "Address bar host pages.boxlane.net; HTTP header x-bxp-owner (a Boxlane user page published 2026-12-07 21:14 UTC); genuine sign-in lives on www.workvine.io.",
     },
     {
-      spots: ["s5"], type: "form_offsite", weight: "required",
+      spots: ["s5", "e2"], type: "form_offsite", weight: "required",
       explain: "The form sends the email and password to inmail-relay.top, neither Boxlane nor Workvine.",
       proof: "Page source: <form method=\"POST\" action=\"https://inmail-relay.top/api/v2/collect\">; proxy log POST 09:47:31.",
     },
@@ -35,14 +35,25 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "e3", explain: "e.solberg opened the page but sent nothing: one GET and no POST to inmail-relay.top. Her password did not leave the browser." },
     { spot: "s11", explain: "The Privacy Policy link goes to the real workvine.io. The copy kept Workvine's own links; only the form target was changed." },
     { spot: "s2", explain: "The wordmark is correct. The page is a faithful copy; the address and the form target are what matter." },
     { spot: "s8", explain: "'Forgot password?' goes to the real www.workvine.io. Real links in a copied page prove nothing." },
     { spot: "s14", explain: "The 'Report abuse' link is Boxlane's own, and it is exactly how to get the page removed." },
   ],
   actions: {
-    required: ["block_url", "reset_credentials", "report_brand", "check_clicks"],
-    wrong: ["release_message", "isolate_host", "block_hash", "mark_spam"],
+    required: [
+      { action: "block_url", targets: ["inmail-relay.top"], wrongTargets: ["boxlane.net", "www.workvine.io"] },
+      { action: "reset_credentials", targets: ["i.haugen"], wrongTargets: ["e.solberg"] },
+      "report_brand",
+      "check_clicks",
+    ],
+    wrong: ["isolate_host"],
+  },
+  scope: {
+    recipients: ["i.haugen@fjordrekrutt.no", "e.solberg@fjordrekrutt.no", "k.nygaard@fjordrekrutt.no", "post@fjordrekrutt.no", "m.lie@fjordrekrutt.no", "t.berge@fjordrekrutt.no", "oppdrag@fjordrekrutt.no"],
+    accounts: ["i.haugen"],
+    hosts: [],
   },
   skills: ["Legitimate hosting services abused for phishing", "Reading where a form posts", "Proxy logs as proof of submission", "Why a clean domain reputation is not a verdict"],
   reference:

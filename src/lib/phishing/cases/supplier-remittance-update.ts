@@ -4,10 +4,11 @@ export const case_: PhishCase = {
   id: "supplier-remittance-update",
   title: "Supplier remittance details",
   channel: "email",
-  level: "expert",
+  level: "advanced",
   company: "medcore",
+  org: { name: "Farmagros", sector: "Pharmacy wholesaler", country: "Denmark", size: "about 900 staff", mailPlatform: "Exchange Online (EU region)", domain: "farmagros.dk" },
   brief:
-    "j.vandijk (Finance) forwarded a supplier email to the SOC at 14:20 under the supplier master-data procedure, before Friday's payment run. " +
+    "r.holmgaard (Finance) forwarded a supplier email to the SOC at 14:20 under the supplier master-data procedure, before Friday's payment run. " +
     "Review it, decide what it is and choose the response.",
   artifact: {
     kind: "email",
@@ -17,8 +18,8 @@ export const case_: PhishCase = {
     fromSpot: "s1",
     replyTo: "Anna Berg <anna.berg@lindqvist-medical.se>",
     replyToSpot: "s5",
-    to: "j.vandijk@medcorehealth.org",
-    cc: "Accounts Payable <ap@medcorehealth.org>",
+    to: "r.holmgaard@farmagros.dk",
+    cc: "Accounts Payable <ap@farmagros.dk>",
     date: "Tue 08/12/2026 14:06",
     dateSpot: "s3",
     subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status",
@@ -27,7 +28,7 @@ export const case_: PhishCase = {
       { spot: "s4", text: "External email: this message was sent from outside Farmagros. Think before you click, open or reply." },
     ],
     body: [
-      { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hi Jeroen," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hi Rasmus," }] },
       { t: "p", inl: [{ t: "spot", spot: "s8", text: "Thank you for confirming that both invoices are approved for payment." }] },
       { t: "p", inl: [
         "Please note that ",
@@ -46,11 +47,11 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s15", text: "Anna Berg", bold: true }] },
       { t: "small", inl: [{ t: "spot", spot: "s16", text: "Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 90 | Sveavägen 41, 111 34 Stockholm" }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s17", text: "From: Jeroen van Dijk <j.vandijk@medcorehealth.org> | Sent: Monday, 7 December 2026 16:41 | To: Anna Berg <anna.berg@lindqvistmedical.se> | Cc: Accounts Payable | Subject: RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s18", text: "Hi Anna, both invoices are approved and scheduled for our payment run on Friday 11 December. Best regards, Jeroen" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s17", text: "From: Rasmus Holmgaard <r.holmgaard@farmagros.dk> | Sent: Monday, 7 December 2026 16:41 | To: Anna Berg <anna.berg@lindqvistmedical.se> | Cc: Accounts Payable | Subject: RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
+      { t: "p", inl: [{ t: "spot", spot: "s18", text: "Hi Anna, both invoices are approved and scheduled for our payment run on Friday 11 December. Best regards, Rasmus" }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s19", text: "From: Anna Berg <anna.berg@lindqvistmedical.se> | Sent: Monday, 7 December 2026 10:12 | To: Jeroen van Dijk <j.vandijk@medcorehealth.org> | Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s20", text: "Dear Jeroen, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s19", text: "From: Anna Berg <anna.berg@lindqvistmedical.se> | Sent: Monday, 7 December 2026 10:12 | To: Rasmus Holmgaard <r.holmgaard@farmagros.dk> | Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
+      { t: "p", inl: [{ t: "spot", spot: "s20", text: "Dear Rasmus, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance." }] },
       { t: "small", inl: [{ t: "spot", spot: "s21", text: "Anna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 70 | Sveavägen 41, 111 34 Stockholm" }] },
     ],
     attachments: [
@@ -79,7 +80,7 @@ export const case_: PhishCase = {
       { spot: "h4", header: "Received", match: "EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58)" },
       { spot: "h5", header: "Return-Path", match: "anna.berg@lindqvistmedical.se" },
     ],
-    reportedBy: "j.vandijk@medcorehealth.org forwarded as attachment to soc@medcorehealth.org, Tue 08/12/2026 14:20",
+    reportedBy: "r.holmgaard@farmagros.dk forwarded as attachment to the SOC reporting address, Tue 08/12/2026 14:20",
     rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
  AM9PR04MB8411.eurprd04.prod.outlook.com with HTTPS; Tue, 8 Dec 2026 13:06:15
  +0000
@@ -98,17 +99,33 @@ Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Tue, 8 Dec 2026 13:06:13 +0000
 ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
- b=Gq7Lm2Xc9Rt4Vb0Nw5Kz8Pj1Fh6Sd3Ye2Ua7Io4Ox9Lr0Tb5Qm8Wn3Cv6Hk1Ez4Jp
+ b=FOFhAad+RJo0mQSbKdrJbKnlFv77dVrQXtbpglq4/uhkfvo74W5gB2ncOFzH
+	 ByZtmS/2GqFIY2NElJ9ZKHdJ3ngdOUuiRLhDz7CNTLSOtgQWRZt6oIrk4Oy4avsF+nLrKYeB
+	 U4pplmlKKuT5evyhOgTwtxwebYA1uG72AYlYUk9OJBXwVqQrv5gZCsQZ53yLnsCU948jU9cD
+	 COP0GaVFb1GkT7tAaYIGiy+b40B6otUeaVT10GJulyVxP3xK7zg+zbdExx+Ix0CZrziFLe/T
+	 DvXbjFVd774zT0rCsVd+YaMtXpFm5S6GEQc06RrqbLSKGru/chz59hTjHtC1Y3ut2A==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=pass
+ smtp.mailfrom=lindqvistmedical.se; dmarc=pass action=none
+ header.from=lindqvistmedical.se; dkim=pass header.d=lindqvistmedical.se;
+ arc=none
 ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
  s=arcselector10001;
  h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
- bh=Lr5Vb8Nc1Xq4Tz7Ym0Kw3Pf6Hj9Sd2Ga5Ue8Io1Ok4=;
- b=Pz3Kv6Wn9Rc2Lb5Xq8Tm1Hj4Fs7Gd0Ye3Ua6Io9Ox2Nr5Tb8Qm1Wl4Cv7Hk0Ez3Jp
+ bh=IwR1hlL6dCL91zKM0ZBHmtVDa6+z56OOeAPOmZ9OFw0=;
+ b=kdC8/lIYiv0J41jXjTI12pejRV0kB+vow7enCMmWKn6+Kc49hV3qdXaBy82+
+	 D2YSAZiq/XIs2IHVv7qMEkybeIh6jO97lIXYIpUiM2jXuYRewo709C48HLJDBmj6sz1pWuEJ
+	 Fjb/LuvfkzChgLRSUkxUdpLnqKjGlE03J1vJ+qvFObg4rN9uae9x6dH32+XL2fmpfA/l6lwG
+	 ICGkd2s6aejBcMg9JDJXJoHZ9tOLYhyu1m7zNDXsUewXCpDWLPDDyuJm+K+OUrQFp2vjmrDR
+	 adYw0Lpx1SH3SL5225bCVrh1SfLAD5BXdeDoY69JZpifKYi0MzZhm1tdwcW8TvD4bw==
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
  s=selector1;
  h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
- bh=Lr5Vb8Nc1Xq4Tz7Ym0Kw3Pf6Hj9Sd2Ga5Ue8Io1Ok4=;
- b=Hx2Qm7Kc4Vb9Rt0Lw5Nz1Pj8Fs3Gd6Ye0Ua2Io7Ox4Lr9Tb2Qm5Wn8Cv1Hk6Ez3Jq
+ bh=ZVBGl9xhIrPgdX/vRDq3so1yCCCB2kAC61HxOok71Zw=;
+ b=br7S4DoNeAY7OK5SaGYXvZoZsm09YqsMJIyjVXJqeXnZGYRKEmuS3lQJwMQ7
+	 Jl5llIhHdY2aG0zSHgH/VB8ESFhb3xmxnG0ebE1OqDK+SCgGPy8NwjTU82Sj5bEPEyh9vqyw
+	 o028PhP+MRO4CZiDBXrZgwxwYaVTduyueFcdo0GHbNPbZspidPpt4V9Im2R+EqPpr5vV6BTc
+	 GVcVUiYPfWEYQJgDrU6IMXNRhJI4iglA7FEKNp6Me6xK3MtwfK5LqvC0m7aTW+Fi0IpIC9eM
+	 IBAyJbkw/YaWNGCewH0v52NyGfAHg4a8XUbEN/CMHuMn1IdJv7UIugRyfraSUnD4zA==
 Received: from DB9PR08MB7146.eurprd08.prod.outlook.com (2603:10a6:10:2a4::18)
  by DU0PR08MB9301.eurprd08.prod.outlook.com (2603:10a6:10:47d::9) with
  Microsoft SMTP Server (version=TLS1_2,
@@ -119,8 +136,8 @@ Received: from DB9PR08MB7146.eurprd08.prod.outlook.com
  ([fe80::5c1a:9b2e:41d0:7c3e%5]) with mapi id 15.20.8293.020; Tue, 8 Dec 2026
  13:06:11 +0000
 From: Anna Berg <anna.berg@lindqvistmedical.se>
-To: Jeroen van Dijk <j.vandijk@medcorehealth.org>
-CC: Accounts Payable <ap@medcorehealth.org>
+To: Rasmus Holmgaard <r.holmgaard@farmagros.dk>
+CC: Accounts Payable <ap@farmagros.dk>
 Reply-To: Anna Berg <anna.berg@lindqvist-medical.se>
 Subject: RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status
 Thread-Topic: Invoices INV-2026-1184 and INV-2026-1201 - payment status
@@ -141,7 +158,7 @@ X-MS-Exchange-SenderADCheck: 1
 Content-Type: multipart/mixed;
 	boundary="_004_DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12DB9PR08MB7146eurp_"
 MIME-Version: 1.0
-Return-Path: anna.berg@lindqvistmedical.se
+Return-Path: <anna.berg@lindqvistmedical.se>
 X-OriginatorOrg: lindqvistmedical.se
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 13:06:14.3301
  (UTC)
@@ -151,7 +168,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 768740b9-44ef-4d51-95aa-b8de0fb44774:0
+X-EOPTenantAttributedMessage: c393fd0e-1cc6-4be5-b836-46bf0324aac3:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -167,7 +184,7 @@ X-Forefront-Antispam-Report:
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 13:06:13.9012
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 4e9a13c7-b2d0-48f5-9a61-08dd17e1c0a8
-X-MS-Exchange-CrossTenant-Id: 768740b9-44ef-4d51-95aa-b8de0fb44774
+X-MS-Exchange-CrossTenant-Id: c393fd0e-1cc6-4be5-b836-46bf0324aac3
 X-MS-Exchange-CrossTenant-AuthSource:
  AM4PEPF00027A63.eurprd04.prod.outlook.com
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -177,6 +194,17 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:04.1173508
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
+    gateway: {
+      mxHop: "AM4PEPF00027A63.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 40.107.20.58)
+ smtp.mailfrom=lindqvistmedical.se; dkim=pass (signature was verified)
+ header.d=lindqvistmedical.se;dmarc=pass action=none
+ header.from=lindqvistmedical.se;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
+ designates 40.107.20.58 as permitted sender) receiver=protection.outlook.com;
+ client-ip=40.107.20.58; helo=EUR05-DB8-obe.outbound.protection.outlook.com;
+ pr=C`,
+    },
   },
   tools: {
     urls: [],
@@ -190,7 +218,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["0 lindqvistmedical-se.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@lindqvistmedical.se",
-        dkim: [{ selector: "selector1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm2Hx2Qm7Kc4Vb9Rt0Lw5Nz1Pj8Fs3Gd6Ye0Ua2Io7Ox4Lr9Tb2Qm5Wn8Cv1Hk6Ez3JqLr5Vb8Nc1Xq4Tz7Ym0Kw3Pf6Hj9QIDAQAB" }],
+        dkim: [{ selector: "selector1", record: "CNAME selector1-lindqvistmedical-se._domainkey.lindqvistmed.onmicrosoft.com; TXT v=DKIM1; k=rsa; p=MIIBIjANBgkq39RGGhzbekDlVmVFiDtjoh0UQVkV+XtauID4ZvYatA+LhQdeX7uT9nPkBqzHbJAdA46ol2fhfugjLKRzovjLKISE5qur4c30KBm5m0L+TU7zgpQPccaQhmkKQXmzV9MiDaqsF0xYNkp4Yyhd9yGsvowCeZX57VZF1w7EitvLpkLUnhLW4X7E4TCJYD2GgSXYR4Y/lbz7I1684tNypXgxTQ34oKcAAWKUzk5FDhUedXF3Mpp8A3DRywd055TnGqz2MkFQUx/q6Sdpew9ukdDGzZeuEM6lY0gWs9NKr6PHUNXmoF3hWE4vf52ScTePPv50rOgcKEqcPOMyWPeQCQAllPC3HkZx+Lvbscsqtm4Hb24CoNZnIc9/vNIDAQAB" }],
         a: ["198.51.100.82"],
         asn: "AS64549 (Gota Hosting AB, SE)",
         reputation: [
@@ -205,7 +233,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       },
       {
         domain: "spf.protection.outlook.com",
-        registrant: "Microsoft Corporation (Exchange Online outbound, SPF include; record as published on 2026-12-09)",
+        registrant: "Microsoft Corporation (Exchange Online outbound, SPF include; record as published on 2026-12-08)",
         spf: "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
@@ -224,11 +252,11 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         nameServers: ["ns1.hostinglane-dns.net", "ns2.hostinglane-dns.net"],
         mx: ["10 mx.lindqvist-medical.se"],
         spf: "v=spf1 a mx -all",
-        a: ["203.0.113.131"],
+        a: ["203.0.113.143"],
         asn: "AS64536 (Brisa Hosting S.L., ES)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; one-character variant of lindqvistmedical.se" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -252,13 +280,63 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
-    messageTrace: {
-      recipients: 2,
-      delivered: 2,
-      replied: 0,
-      note:
-        "Delivered to j.vandijk and the shared ap@medcorehealth.org mailbox. 12 earlier messages from anna.berg@lindqvistmedical.se since March 2026, all with the signature 'Tel. +46 8 465 004 70' and none with a Reply-To. " +
-        "ERP vendor master: Lindqvist Medical Supplies AB, account at Varnsund Bank AB, Stockholm (IBAN masked in the ERP view: SE** **** **** **** **** 2093), last changed 2023-02-14; vendor call-back number +46 8 465 004 70.",
+    messageTrace: { recipients: 2, delivered: 2, replied: 0 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 14:06:13", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox); forwarded to SOC 14:20", messageId: "<DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
+        { spot: "e2", time: "2026-12-08 14:06:13", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
+        { spot: "e3", time: "2026-12-07 11:12:40", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09@DB9PR08MB7146.eurprd08.prod.outlook.com>", open: "m1" },
+        { time: "2026-11-12 09:41:05", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoice INV-2026-1122", status: "Delivered (Inbox)", messageId: "<DB9PR08MB7146C41437441147ED6230CA6@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
+        { time: "2026-10-08 10:03:51", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Statement of account September 2026", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71466ACB766D115B464C02E66@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
+      ],
+      messages: [
+        {
+          id: "m1",
+          from: "Anna Berg <anna.berg@lindqvistmedical.se>",
+          to: "Rasmus Holmgaard <r.holmgaard@farmagros.dk>",
+          date: "Mon, 7 Dec 2026 10:12:38 +0000",
+          subject: "Invoices INV-2026-1184 and INV-2026-1201 - payment status",
+          rawHeaders: `Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
+ AM4PEPF00027A63.mail.protection.outlook.com (10.167.16.81) with Microsoft
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
+ via Frontend Transport; Mon, 7 Dec 2026 10:12:39 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
+ s=selector1;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
+ bh=sMwyZ2OMA0Pb45mb2GrVGIodC+m5nOtfEbb/4f0M9G4=;
+ b=Sykqa1ONZ8kgHTElhG3o1lOrllArXmbla0jn4llGRN0Tdd9Jo26wK4MEw5pE
+	 Ku9LjXlJG/8TU9FZgV1/x/Mgx5AJM/qyAKJXTfzKhxI/KLs+LcnR1oH9XPPZrQlfxcRCVIUP
+	 X7lIzPGkxY3PIYb6ME9424JwMPxm31a5RxTl1uVjKM8NViUPhGQzRwhEBqw4UBFKQJ5/RnKV
+	 TsVvVOg1gKW92yvwZBocuqYYdcmntlLEojXcY4wWFnn5wRGGOinUNDK09B3J/YXtE7ys3nhy
+	 4LIBhaLxdEsVXW6Vif7B9q8MzsmSzjcTKUYHv3I/T9G2YylPrvpK1fQCFcuGu7vnBw==
+From: Anna Berg <anna.berg@lindqvistmedical.se>
+To: Rasmus Holmgaard <r.holmgaard@farmagros.dk>
+Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status
+Date: Mon, 7 Dec 2026 10:12:38 +0000
+Message-ID:
+ <DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09@DB9PR08MB7146.eurprd08.prod.outlook.com>
+Content-Language: en-US
+MIME-Version: 1.0
+Return-Path: <anna.berg@lindqvistmedical.se>
+X-OriginatorOrg: lindqvistmedical.se`,
+          body: "Dear Rasmus, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance.\n\nAnna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 70 | Sveavägen 41, 111 34 Stockholm",
+        },
+      ],
     },
+    businessRecords: [
+      {
+        spot: "e4",
+        system: "ERP vendor master (read-only view)",
+        title: "Vendor 40217 Lindqvist Medical Supplies AB",
+        fields: [
+          { k: "Bank", v: "Varnsund Bank AB, Stockholm" },
+          { k: "IBAN", v: "SE** **** **** **** **** 2093 (masked)" },
+          { k: "Last bank change", v: "2023-02-14" },
+          { k: "Call-back number", v: "+46 8 465 004 70 (verified at onboarding)" },
+          { k: "Open items", v: "INV-2026-1184 EUR 41,870.00; INV-2026-1201 EUR 44,550.00; payment run Fri 11 Dec 2026" },
+        ],
+      },
+    ],
   },
 };

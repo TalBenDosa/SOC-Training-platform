@@ -461,6 +461,20 @@
       "checkedOn": "2026-12-11",
       "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'available'; exact-string web search: no site",
       "result": "unregistered"
+    },
+    {
+      "domain": "alpstein-vv.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "outlook.com",
+      "role": "real-service",
+      "checkedOn": "2026-12-11",
+      "method": "Microsoft Exchange Online infrastructure (onmicrosoft.com and mail.protection.outlook.com hosts); named only as mail infrastructure",
+      "result": "real-service"
     }
   ]
 }

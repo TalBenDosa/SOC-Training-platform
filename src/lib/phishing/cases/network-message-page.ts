@@ -1,18 +1,20 @@
 import type { PhishCase } from "../types";
 
-const PAGE = "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=n.frei%40quantumbank.ch";
+const PAGE = "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=i.haugen%40fjordrekrutt.no";
 const FORM = "https://inmail-relay.top/api/v2/collect";
 const RESET = "https://www.workvine.io/password/reset";
+const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0";
 const ABUSE = "https://www.boxlane.net/abuse/report?page=7Qm2xWv9";
 
 export const case_: PhishCase = {
   id: "network-message-page",
   title: "Professional network sign-in page",
   channel: "web",
-  level: "expert",
+  level: "advanced",
   company: "quantumbank",
+  org: { name: "Fjordrekrutt", sector: "Recruitment agency", country: "Norway", size: "about 90 staff", mailPlatform: "Google Workspace", domain: "fjordrekrutt.no" },
   brief:
-    "Zscaler logged a form submission from n.frei (HR Business Partner, WKS-QB-031) at 09:47 to a host first seen yesterday, and she then reported a 'new message on Workvine' email that the mail team has already purged. " +
+    "The web proxy logged a form submission from i.haugen (Recruitment Consultant, WKS-FR-031) at 09:47 to a host first seen yesterday, and she then reported a 'new message on Workvine' email that the mail team has already purged. " +
     "The page she opened was replayed in the analysis browser. Decide what happened, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
@@ -24,7 +26,7 @@ export const case_: PhishCase = {
     faviconBrand: "workvine",
     theme: { page: "#f4f2ee", text: "#1d2226", font: "sans" },
     arrivedFrom:
-      "Link in an email 'You have 1 new message from a recruiter' delivered to n.frei at 09:39 and purged at 10:05. Zscaler: page loaded 09:45, POST to inmail-relay.top 09:47. Sandbox replay 10:12.",
+      "Link in an email 'You have 1 new message from a recruiter' delivered to i.haugen at 09:39 and purged at 10:05. Sandbox replay 10:12.",
     body: [
       { t: "brandmark", spot: "s2", brand: "workvine", size: 28 },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in to read your message" }] },
@@ -34,7 +36,7 @@ export const case_: PhishCase = {
       {
         t: "form", spot: "s5", action: FORM, submit: "Sign in", submitColor: "#166534",
         fields: [
-          { label: "Email or phone", type: "email", value: "n.frei@quantumbank.ch", spot: "s6" },
+          { label: "Email or phone", type: "email", value: "i.haugen@fjordrekrutt.no", spot: "s6" },
           { label: "Password", type: "password", spot: "s7" },
         ],
       },
@@ -97,7 +99,7 @@ export const case_: PhishCase = {
         ],
         formAction: FORM,
         screenshotNote:
-          "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds n.frei@quantumbank.ch, taken from the u= parameter by a script. " +
+          "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds i.haugen@fjordrekrutt.no, taken from the u= parameter by a script. " +
           "A small badge at the bottom reads 'Made with Boxlane Pages'. The page loads nothing from workvine.io.",
       },
       {
@@ -200,13 +202,33 @@ export const case_: PhishCase = {
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "Let's Encrypt R11",
+          issuer: "Let's Encrypt YR1",
           subject: "CN=inmail-relay.top",
           san: ["inmail-relay.top"],
           notBefore: "2026-12-07T20:58:33Z",
           notAfter: "2027-03-07T20:58:32Z",
           ctFirstSeen: "2026-12-07",
         },
+      },
+      {
+        domain: "workvine-inbox.com",
+        registered: "2026-12-06",
+        registrar: "Gname.com Pte. Ltd.",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.gname-dns.com", "ns2.gname-dns.com"],
+        mx: ["10 mail.workvine-inbox.com"],
+        spf: "v=spf1 ip4:203.0.113.132 -all",
+        a: ["203.0.113.132"],
+        asn: "AS64539 (Corvex Hosting LLC, US)",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+        categories: ["Newly registered domain"],
+        firstSeen: "2026-12-08",
       },
       {
         domain: "workvine.io",
@@ -243,21 +265,39 @@ export const case_: PhishCase = {
         ],
       },
     ],
+    proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { time: "2026-12-08 09:45:12", user: "n.frei", method: "GET", url: PAGE, status: 200, bytes: 6041, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Edg/131.0", category: "File Sharing" },
-      { time: "2026-12-08 09:45:13", user: "n.frei", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, category: "File Sharing" },
-      { time: "2026-12-08 09:47:31", user: "n.frei", method: "OPTIONS", url: FORM, status: 204, bytes: 0, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:47:31", user: "n.frei", method: "POST", url: FORM, status: 200, bytes: 312, category: "Newly Registered Domains" },
-      { time: "2026-12-08 09:47:32", user: "n.frei", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, category: "Professional Networking" },
-      { time: "2026-12-08 09:47:33", user: "n.frei", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, category: "Professional Networking" },
+      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", method: "GET", url: PAGE, status: 200, bytes: 6041, userAgent: EDGE_UA, category: "File Sharing" },
+      { time: "2026-12-08 09:45:13", user: "i.haugen", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, userAgent: EDGE_UA, category: "File Sharing" },
+      { spot: "e2", time: "2026-12-08 09:47:31", user: "i.haugen", method: "POST", url: FORM, status: 200, bytes: 312, userAgent: EDGE_UA, category: "Newly Registered Domains (request body 96 bytes)" },
+      { time: "2026-12-08 09:47:32", user: "i.haugen", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, userAgent: EDGE_UA, category: "Professional Networking" },
+      { time: "2026-12-08 09:47:33", user: "i.haugen", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, userAgent: EDGE_UA, category: "Professional Networking" },
+      { spot: "e3", time: "2026-12-08 09:52:40", user: "e.solberg", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=e.solberg%40fjordrekrutt.no", status: 200, bytes: 6041, userAgent: EDGE_UA, category: "File Sharing" },
     ],
-    messageTrace: {
-      recipients: 7,
-      delivered: 7,
-      clicked: 2,
-      note:
-        "The carrying email (From 'Workvine' <messages-noreply@workvine-inbox.com>) reached 7 HR and Treasury mailboxes at 09:39 and was purged at 10:05. Zscaler: n.frei and d.vogt opened the page; only n.frei posted the form. " +
-        "n.frei says she uses the same password for Workvine and for the HR recruiting portal.",
+    messageTrace: { recipients: 7, delivered: 7, clicked: 2 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e4", time: "2026-12-08 09:39:10", recipient: "i.haugen@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<5d087e96ba87.6efcdf@workvine-inbox.com>" },
+        { spot: "e5", time: "2026-12-08 09:39:13", recipient: "e.solberg@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<962e5213dcb1.a455d9@workvine-inbox.com>" },
+        { time: "2026-12-08 09:39:16", recipient: "k.nygaard@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<f8ea0718c1a4.b70099@workvine-inbox.com>" },
+        { time: "2026-12-08 09:39:19", recipient: "post@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<21575bfe0688.cf9db3@workvine-inbox.com>" },
+        { time: "2026-12-08 09:39:22", recipient: "m.lie@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<a8db76191b38.55ce21@workvine-inbox.com>" },
+        { time: "2026-12-08 09:39:25", recipient: "t.berge@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<acd32c9defd8.0d8187@workvine-inbox.com>" },
+        { time: "2026-12-08 09:39:28", recipient: "oppdrag@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<417b24e83219.ce6ba6@workvine-inbox.com>" },
+      ],
     },
+    businessRecords: [
+      {
+        spot: "e6",
+        system: "Service desk ticket INC-20431 (call with i.haugen, 10:20)",
+        title: "Reported Workvine message",
+        fields: [
+          { k: "User statement", v: "Typed her Workvine password on the page; the next screen was the normal Workvine sign-in" },
+          { k: "Password reuse", v: "Says she uses the same password for Workvine and for the candidate portal" },
+          { k: "Candidate portal account", v: "i.haugen (single sign-on not enabled; password and SMS code)" },
+        ],
+      },
+    ],
   },
 };

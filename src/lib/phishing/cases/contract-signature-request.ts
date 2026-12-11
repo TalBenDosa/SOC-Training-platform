@@ -1,6 +1,6 @@
 import type { PhishCase } from "../types";
 
-const ENV = "https://app.inkpath.net/sign/e/7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3?t=eyJyIjoiby5rYXR6IiwiZSI6IjdmM2M5YTJlIn0.Xk2vQp9mR4tL";
+const ENV = "https://app.inkpath.net/sign/e/7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3?t=eyJyIjoidC5tb2tvZW5hIiwiZSI6IjdmM2M5YTJlIn0.Xk2vQp9mR4tL";
 const VERIFY = "https://app.inkpath.net/sign/e/7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3/access";
 const HELP = "https://help.inkpath.net/signing/access-codes";
 const PRIVACY = "https://www.inkpath.net/legal/privacy";
@@ -10,10 +10,11 @@ export const case_: PhishCase = {
   id: "contract-signature-request",
   title: "Document signing request",
   channel: "email",
-  level: "expert",
+  level: "advanced",
   company: "rocketstack",
+  org: { name: "Trekvault Telematics", sector: "Fleet telematics software", country: "South Africa", size: "about 320 staff", mailPlatform: "Google Workspace", domain: "trekvault.co.za" },
   brief:
-    "o.katz (Legal Counsel) used the Report button in the mail client at 10:24 on a request to sign a contract. She says she did not expect a document from Inkpath this morning, " +
+    "t.mokoena (Legal Counsel) used the Report button in the mail client at 10:24 on a request to sign a contract. She says she did not expect a document from Inkpath this morning, " +
     "and the page asks for an access code she does not have in writing. Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -24,7 +25,7 @@ export const case_: PhishCase = {
     replyTo: "procurement@talverra.eu",
     replyToSpot: "s2",
     avatar: "inkpath",
-    to: "o.katz@rocketstack.io",
+    to: "t.mokoena@trekvault.co.za",
     date: "Tue 08/12/2026 10:15",
     dateSpot: "s3",
     subject: "Talverra Logistics sent you a document to review and sign: MSA renewal 2027",
@@ -33,15 +34,15 @@ export const case_: PhishCase = {
     body: [
       { t: "brandmark", spot: "s5", brand: "inkpath", size: 22 },
       { t: "h", inl: [{ t: "spot", spot: "s6", text: "Talverra Logistics sent you a document to review and sign." }] },
-      { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hello Orly Katz," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hello Thandi Mokoena," }] },
       { t: "p", inl: [
-        "Please review and sign ", { t: "b", text: "Talverra_RocketStack_MSA_Renewal_2027.pdf" }, " (4 pages). ",
+        "Please review and sign ", { t: "b", text: "Talverra_Trekvault_MSA_Renewal_2027.pdf" }, " (4 pages). ",
         { t: "spot", spot: "s8", text: "The sender protected this envelope with an access code. They will give it to you separately." },
       ] },
       { t: "button", spot: "s9", text: "Review document", href: ENV, color: "#BE185D", shape: "rect" },
       { t: "p", inl: [
         "Message from the sender: ",
-        { t: "spot", spot: "s10", text: "\"Dear Orly, as agreed, here is the renewal for 2027. The code follows by phone. Kind regards, Talverra Procurement\"" },
+        { t: "spot", spot: "s10", text: "\"Dear Thandi, as agreed, here is the renewal for 2027. The code follows by phone. Kind regards, Talverra Procurement\"" },
       ] },
       { t: "p", inl: [{ t: "spot", spot: "s11", text: "This envelope expires on 11 December 2026." }] },
       { t: "small", inl: [{ t: "spot", spot: "s12", text: "Envelope ID: 7F3C9A2E-41D8-4B6E-9C0A-2E5D81B4F7A3" }] },
@@ -61,41 +62,33 @@ export const case_: PhishCase = {
       { spot: "h4", header: "Return-Path", match: "bounce-7f3c9a2e@mail.inkpath.net" },
       { spot: "h5", header: "X-Inkpath-Envelope", match: "7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3" },
     ],
-    reportedBy: "o.katz@rocketstack.io via the Report button in the mail client, Tue 08/12/2026 10:24",
-    rawHeaders: `Delivered-To: o.katz@rocketstack.io
+    reportedBy: "t.mokoena@trekvault.co.za via the Report button in the mail client, Tue 08/12/2026 10:24",
+    rawHeaders: `Delivered-To: t.mokoena@trekvault.co.za
 Received: by 2002:a05:7208:3c91:b0:9b:1f2a:7e44 with SMTP id k17csp1201934rbb;
         Tue, 8 Dec 2026 00:15:31 -0800 (PST)
 X-Google-Smtp-Source: AGHT+IGr7kPq2Xv9Lm4Tz0Nw8Sd3Hf6Ya1Ue5Jc2Bo7Ri4Kq9Wn0Mx3
 X-Received: by 2002:a17:90b:4c47:b0:2ef:1d3a:8c21 with SMTP id np7-20020a17090b4c4700b002ef1d3a8c21mr40377214pjb.47.1796717731412;
         Tue, 08 Dec 2026 00:15:31 -0800 (PST)
-ARC-Seal: i=1; a=rsa-sha256; t=1796717731; cv=none;
-        d=google.com; s=arc-20240605;
-        b=Lw4mQx8KpT1dR7sV3yZb6NcF0uHg9JaY5oLj2XkW8nBr1qMs7PtD4yVe0pCi6Fh3Ub
-         Ry5NlJ8oR1vT3xUb6KmW9dF4yHd7fKg2Pb0LsV5nWr8BuX1qNo3ZjEl6Wf9Ny2Gi4Fk
-ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
-        h=reply-to:mime-version:message-id:date:subject:to:from
-         :dkim-signature;
-        bh=9Tq4Lk7pV2mN0xW5rY8sC1dF3uJ6cH2gB9oL4iE7fRt=;
-        fh=Wu5cN0yMr3Qa8Le2xO6tS9zI1dF7vB5hK3pU0jG4mCl=;
-        b=Pr5Mq0WaY3lS8uX2nZ4tC7eF1vJ6dK9hB3pL5jG0mR4wU7yO2aN8qS6xZ1tC4eF9v
-         Id3Kh7Bp0Lj5Gm8Rw2Uy6Oa1Nq4Sx9Zt7Ce3Fv5Id0Kh8Bp2Lj6Gm1Rw4Uy9Oa3Nq
 Return-Path: <bounce-7f3c9a2e@mail.inkpath.net>
 Received: from mta-03.mail.inkpath.net (mta-03.mail.inkpath.net. [198.51.100.179])
         by mx.google.com with ESMTPS id 41be03b00d2f7-7f9e4b1c3a8si3302917a12.144.2026.12.08.00.15.31
-        for <o.katz@rocketstack.io>
+        for <t.mokoena@trekvault.co.za>
         (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
         Tue, 08 Dec 2026 00:15:31 -0800 (PST)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=inkpath.net; s=ip2026;
         t=1796717730; h=from:reply-to:to:subject:date:message-id:mime-version;
-        bh=9Tq4Lk7pV2mN0xW5rY8sC1dF3uJ6cH2gB9oL4iE7fRt=;
-        b=Kv8Mp3QbS6oY1uW4nA7tD0eG2vK5cJ9hC1pM6jH3mS8xV0zP4aO7rT2wZ5uD8eG1vJd
-         6Lh0Cq3Mk8Hn1Sx4Vz7Pb2Or5Tw0Ya9Df3Gu6Je1Lh4Cq8Mk2Hn7Sx0Vz5Pb9Or3Tw
+        bh=0aaZ/7VFJmQRD09emrG1sy0X0qxDWK95EuG8abyqnMw=;
+        b=udmb5TcsNmuMnIyEAYC5ejUjNV6rCQWkMSYLs8Jk1CdWgpcLQ6+ce1Z5C2kh
+	 pwuaZWopUW5jEbG+5+uxR0rwjkUK/DrM/wKZlDKQ7hOxVh6MkOQjNpRCfV9dQyaS+d2AZQsl
+	 qPDW7tzF4bD6GQ4fayCjSYt3DZLVN6HlSPjphzLrehHCIjZI3ceB7RW2BX5Q2fmtTz0xpzUX
+	 YPI0NHv/70PYR+EorNt3ASv8BVpN6Jt/qPNetnbHUX4j08tR348q/vbUj0fZWwN8mG5dtJ2b
+	 DP+NQjRnuts4xGKzqZ3qgw1sIvZEGsDb1jLkrajvN2nIDF9dBOtyY+yJ4GF2i7WTtg==
 Received: from sign-mailer-12 (unknown [10.48.6.12])
         by mta-03.mail.inkpath.net (Postfix) with ESMTP id 4dR9Lm7Kq2z8vTx
-        for <o.katz@rocketstack.io>; Tue,  8 Dec 2026 08:15:30 +0000 (UTC)
+        for <t.mokoena@trekvault.co.za>; Tue,  8 Dec 2026 08:15:30 +0000 (UTC)
 From: Talverra Procurement via Inkpath <sign@inkpath.net>
 Reply-To: Talverra Procurement <procurement@talverra.eu>
-To: Orly Katz <o.katz@rocketstack.io>
+To: Thandi Mokoena <t.mokoena@trekvault.co.za>
 Subject: Talverra Logistics sent you a document to review and sign: MSA renewal 2027
 Date: Tue, 08 Dec 2026 08:15:30 +0000
 Message-ID: <4dR9Lm7Kq2z8vTx@mta-03.mail.inkpath.net>
@@ -103,6 +96,36 @@ MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="ip_alt_5c2e81d09b"
 X-Inkpath-Envelope: 7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3
 X-Inkpath-Template: envelope.sign_request.v7`,
+    gateway: {
+      mxHop: "by mx.google.com with ESMTPS id 41be03b00d2f7-7f9e4b1c3a8si3302917a12",
+      authservId: "mx.google.com",
+      stamp: `ARC-Seal: i=1; a=rsa-sha256; t=1796717731; cv=none;
+        d=google.com; s=arc-20240605;
+        b=Uh9B67yv4CArAcWOHPQA9gz+n8l4BMHTHg1VmiaLk1DT7VVMiyXP1WjLcqsy
+	 5GC1ClM0TmULGSLBHs2Ge6EfabDw6V6JIFhWL9la8mR9qZtdXSHkT+O5WaKU4oq73oy6hYkv
+	 dlxGooiOvwzCPiF6jS1To4drBePVRQUA21HiiRiqA//L+ORL8zmlV32DeNv/J+oBM5YjesNn
+	 7kpdityhq6IQi3lQqUViNiPY2mjsLmjycLSPJEAS9fKDyhTzOVTTy5O3oskaqKrUjtS0DUIA
+	 iqArkLlL446JHl2uQFtJ9mNjZ7jwwG7HfSKgk+5irB6RpjN+5vZMTulnbPP9DKbyOQ==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=reply-to:mime-version:message-id:date:subject:to:from
+         :dkim-signature;
+        bh=8J5FsG+ro2t6CM9BV1kazhZOocVhk77l8UpyjCJHrvg=;
+        fh=iTZNzY/boGv+sBZnVpVzd39v6ia4oUddWqw/yqHrueo=;
+        b=eukIq0fn2fqNkc6OOeV7AaSfU8d77cMsjSj56aVYE6kWec0NW/a9WEnZ4Yx2
+	 eR+2no6pIxBZKtMHFnT4rCeowMue4lmzmBnkOM9h/gsAT0z65aPUx+Ltu+1Zhnsy8AfjhTlx
+	 aBqPGZYVFW6OsJPPyjrQcKBkPOaxRktkboozHQBm9TaUWGa+aIkvZFbRVq0Vsp1C4ab7nTSr
+	 tCkOIHjOREKxolCe1pHHI5J+dHL6H8+N8tYvoG+NQSIcFO9fUQPKdcrRPdft9rMmStlCOt8P
+	 7+NcdAQ51lfNlf1Akxvtll/0HzhQgeOeQsf8HjX6Hlh6Z2L+4nZ2OSyyvCrk+9U0cw==
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@inkpath.net header.s=ip2026 header.b=udmb5Tcs;
+       spf=pass (google.com: domain of bounce-7f3c9a2e@mail.inkpath.net designates 198.51.100.179 as permitted sender) smtp.mailfrom=bounce-7f3c9a2e@mail.inkpath.net;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=inkpath.net
+Received-SPF: pass (google.com: domain of bounce-7f3c9a2e@mail.inkpath.net designates 198.51.100.179 as permitted sender) client-ip=198.51.100.179;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@inkpath.net header.s=ip2026 header.b=udmb5Tcs;
+       spf=pass (google.com: domain of bounce-7f3c9a2e@mail.inkpath.net designates 198.51.100.179 as permitted sender) smtp.mailfrom=bounce-7f3c9a2e@mail.inkpath.net;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=inkpath.net`,
+    },
   },
   tools: {
     urls: [
@@ -153,11 +176,11 @@ X-Inkpath-Template: envelope.sign_request.v7`,
         registered: "2010-08-17",
         registrar: "MarkMonitor Inc.",
         registrant: "Inkpath Systems Ltd.",
-        nameServers: ["ns-611.awsdns-12.net", "ns-1302.awsdns-34.org"],
+        nameServers: ["ns-611.awsdns-12.net", "ns-1302.awsdns-34.org", "ns-1795.awsdns-32.co.uk", "ns-188.awsdns-23.com"],
         mx: ["10 inbound.inkpath.net"],
         spf: "v=spf1 include:mail.inkpath.net -all",
         dmarc: "v=DMARC1; p=reject; sp=reject; rua=mailto:dmarc@inkpath.net",
-        dkim: [{ selector: "ip2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt4Kv8Mp3QbS6oY1uW4nA7tD0eG2vK5cJ9hC1pM6jH3mS8xV0zP4aO7rT2wZ5uD8eG1vJd6Lh0Cq3Mk8Hn1Sx4QIDAQAB" }],
+        dkim: [{ selector: "ip2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkquDtYvG2CNEC1flDjvNEJRn5S1jcVFt79uZfX+dSel46F05iMG3HG1Ov2AKmkW4asnpqWhxCzJuOBR2BK2FbxxeI+raYgv60FjkuaLczzlrVkdsTthmBM//RZNq9gKlb/nxASVI+DpYF7MR5xoQr7YPFhBw6Nl9hP8tzKI+sfASFN5HkbX87OscSj+ehkTX2dehFl/W/v22sd2BncPp9pBErLyboWg1nwey6jhMbLT6hLTEapmU9WTfrg5R72Xr1mRTLUHNdBGmRnc0r3ZHXOv3i7NouaRVTzPB/DPQoQjS2r0CjNUJxBk8/0Sg0USyTNpZRqyU6EMMu8dWfieKS6leYBVnW4w1HfMy06fF3w/EJ0AOcEADEm/yIDAQAB" }],
         a: ["198.51.100.184"],
         asn: "AS64634 (Inkpath Systems Ltd., IE)",
         reputation: [
@@ -230,13 +253,64 @@ X-Inkpath-Template: envelope.sign_request.v7`,
         ],
       },
     ],
-    messageTrace: {
-      recipients: 1,
-      delivered: 1,
-      note:
-        "Only o.katz received this message. Mailbox search: on Tue 01/12/2026 14:02 procurement@talverra.eu wrote to o.katz in the thread 'MSA renewal 2027': " +
-        "'The renewal will come for signature through Inkpath next week. For security, our procurement lead will read you the access code by phone.' " +
-        "o.katz's calendar has 'Call Talverra procurement' today at 10:30. CRM: Talverra Logistics GmbH is a customer since 2022; its current MSA ends on 31/12/2026.",
+    messageTrace: { recipients: 1, delivered: 1 },
+    mailboxSearch: {
+      tz: "SAST (UTC+2)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 10:15:31", recipient: "t.mokoena@trekvault.co.za", sender: "sign@inkpath.net", subject: "Talverra Logistics sent you a document to review and sign: MSA renewal 2027", status: "Delivered (Inbox); reported 10:24", messageId: "<4dR9Lm7Kq2z8vTx@mta-03.mail.inkpath.net>" },
+        { spot: "e2", time: "2026-12-01 14:02:18", recipient: "t.mokoena@trekvault.co.za", sender: "procurement@talverra.eu", subject: "RE: MSA renewal 2027", status: "Delivered (Inbox)", messageId: "<20261201120216.4f1c7a2b@mx1.talverra.eu>", open: "m1" },
+        { time: "2026-11-24 09:37:52", recipient: "procurement@talverra.eu", sender: "t.mokoena@trekvault.co.za", subject: "MSA renewal 2027", status: "Sent", messageId: "<CAH7v2kQx0Pm3Lr9Td4Wb8Ns1Fj6Gc5Ye2Ua7Io4Ox9@mail.gmail.com>" },
+      ],
+      messages: [
+        {
+          id: "m1",
+          from: "Talverra Procurement <procurement@talverra.eu>",
+          to: "Thandi Mokoena <t.mokoena@trekvault.co.za>",
+          date: "Tue, 1 Dec 2026 13:02:16 +0100",
+          subject: "RE: MSA renewal 2027",
+          rawHeaders: `Delivered-To: t.mokoena@trekvault.co.za
+Return-Path: <procurement@talverra.eu>
+Received: from mx1.talverra.eu (mx1.talverra.eu. [198.51.100.92])
+        by mx.google.com with ESMTPS id 41be03b00d2f7-7f9e4a07c51si1182734a12.88.2026.12.01.04.02.17
+        for <t.mokoena@trekvault.co.za>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 01 Dec 2026 04:02:17 -0800 (PST)
+Received-SPF: pass (google.com: domain of procurement@talverra.eu designates 198.51.100.92 as permitted sender) client-ip=198.51.100.92;
+Authentication-Results: mx.google.com;
+       spf=pass (google.com: domain of procurement@talverra.eu designates 198.51.100.92 as permitted sender) smtp.mailfrom=procurement@talverra.eu;
+       dmarc=pass (p=QUARANTINE sp=QUARANTINE dis=NONE) header.from=talverra.eu
+From: Talverra Procurement <procurement@talverra.eu>
+To: Thandi Mokoena <t.mokoena@trekvault.co.za>
+Subject: RE: MSA renewal 2027
+Date: Tue, 1 Dec 2026 13:02:16 +0100
+Message-ID: <20261201120216.4f1c7a2b@mx1.talverra.eu>
+In-Reply-To: <CAH7v2kQx0Pm3Lr9Td4Wb8Ns1Fj6Gc5Ye2Ua7Io4Ox9@mail.gmail.com>
+MIME-Version: 1.0`,
+          body: "Dear Thandi,\n\nThank you for the redlines. The renewal will come for signature through Inkpath next week. For security, our procurement lead will read you the access code by phone.\n\nKind regards,\nTalverra Procurement\nTalverra Logistics GmbH, Linz",
+        },
+      ],
     },
+    businessRecords: [
+      {
+        spot: "e3",
+        system: "Calendar (t.mokoena)",
+        title: "Tue 08/12/2026",
+        fields: [
+          { k: "10:30 to 10:45", v: "Call Talverra procurement (MSA renewal, access code)" },
+          { k: "Organiser", v: "t.mokoena@trekvault.co.za" },
+          { k: "Created", v: "2026-12-01 14:20" },
+        ],
+      },
+      {
+        spot: "e4",
+        system: "CRM account",
+        title: "Talverra Logistics GmbH",
+        fields: [
+          { k: "Relationship", v: "Customer since 2022" },
+          { k: "Contract", v: "MSA, ends 31/12/2026; renewal in progress" },
+          { k: "Contact", v: "procurement@talverra.eu" },
+        ],
+      },
+    ],
   },
 };

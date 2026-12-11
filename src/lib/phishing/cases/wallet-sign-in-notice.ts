@@ -9,9 +9,10 @@ export const case_: PhishCase = {
   channel: "email",
   level: "advanced",
   company: "quantumbank",
+  org: { name: "Mercavia", sector: "Retail chain", country: "Switzerland", size: "about 20,000 staff", mailPlatform: "Exchange Online (Switzerland region)", domain: "mercavia.ch" },
   brief:
     "s.roth (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +
-    "Intune shows his replacement company phone (Android) enrolled at 07:41 this morning. Decide, flag what supports your decision and choose the response.",
+    "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -19,25 +20,25 @@ export const case_: PhishCase = {
     fromAddress: "service@paylio.money",
     fromSpot: "s1",
     avatar: "paylio",
-    to: "s.roth@quantumbank.ch",
+    to: "s.roth@mercavia.ch",
     date: "Tue 08/12/2026 08:05",
     dateSpot: "s3",
     subject: "New login to your Paylio account",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s21", text: "[EXTERNAL] This email comes from outside QuantumBank. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
+      { spot: "s21", text: "EXTERNAL SENDER: This email comes from outside Mercavia. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
     ],
     theme: { page: "#f5f7f6", card: "#ffffff", text: "#1a1a1a", muted: "#6b6b6b", link: "#05704F", font: "sans", width: 600, border: true },
     body: [
       { t: "brandmark", spot: "s4", brand: "paylio", size: 26 },
       { t: "h", inl: [{ t: "spot", spot: "s5", text: "New login to your account" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hello QuantumBank Treasury," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hello Mercavia Treasury," }] },
       { t: "p", inl: ["We noticed a login to your Paylio Business account from a device we haven't seen before."] },
       { t: "table", rows: [
         [["Device"], [{ t: "spot", spot: "s7", text: "Paylio app on Android" }]],
         [["Location"], [{ t: "spot", spot: "s8", text: "Zurich, Switzerland (approximate)" }]],
         [["Time"], [{ t: "spot", spot: "s9", text: "8 December 2026, 07:58 CET" }]],
-        [["User"], [{ t: "spot", spot: "s10", text: "s.roth@quantumbank.ch (admin)" }]],
+        [["User"], [{ t: "spot", spot: "s10", text: "s.roth@mercavia.ch (admin)" }]],
       ] },
       { t: "p", inl: [
         { t: "spot", spot: "s11", text: "If this was you, there's nothing else to do." },
@@ -63,7 +64,7 @@ export const case_: PhishCase = {
       { spot: "h3", header: "DKIM-Signature", match: "d=paylio.money" },
       { spot: "h4", header: "Received", match: "mta-21.em.paylio.money (192.0.2.141)" },
     ],
-    reportedBy: "s.roth@quantumbank.ch via the Report button in the mail client, Tue 08/12/2026 08:20",
+    reportedBy: "s.roth@mercavia.ch via the Report button in the mail client, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (::1) by
  ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:05:19
  +0000
@@ -83,21 +84,24 @@ Received: from mta-21.em.paylio.money (192.0.2.141) by
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 07:05:17 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio.money;
 	s=pl2026; t=1796713515; h=from:to:subject:date:message-id:mime-version:
-	content-type:feedback-id; bh=Wm3qT8zK1vR6pL0yN4sB7cE2uH9jA5gD1oF3iX8kQ2s=;
-	b=Fq9Lk2PaR6nX0tV3mW8yB5dE1uH7cJ4gA9oK2iF6lQ3vT0xN8zM5pR2wY9sB6dE1uHc
-	 3Jg7Ao0Ki4Fl8Qv1Tx5Nz9Mp2Rw6Ys0Bd3Eu7Hc4Jg1Ao5Ki9Fl2Qv6Tx3Nz0Mp8Rw
+	content-type:feedback-id; bh=dSRon+E0dUEj364aN+nAwIORwHvBmd5CfAP/eBAUEOs=;
+	b=LwQ0z2sMvmfQoiW9eFlAPSjL9fGELpXzHz+tGolIu6/ELxVlUOg/lukpCryZ
+	 92178bbeUSlxnw8giaeXHC7jDSpRuUYuJbLpOGSbRzztRhhOgXd3W4U84OxkS/4b91KzDreF
+	 6BVoD3j0MA7L4y/ueMHP4HdStdQmtLC6Nd96C/Q93wNQBc4rbdod6l19cdmQ1c+tK1XG2Khp
+	 4+j76YKkDvZG3FQryU+C3x2hyek8/fqZimoH+6OOPMgBsokEnN6L1Ey2bW+WpYJl+3guUmVP
+	 O2ZtPAvC9pFEQ/xGiICQWq6FwwF0F0xh0T78D4+lcjPqces0gTyZfHgAap1MsAruJA==
 Received: from pl-notify-14.int.paylio.money (pl-notify-14.int.paylio.money [10.62.4.14])
 	by mta-21.em.paylio.money (Postfix) with ESMTP id 4dQBm52vKpz9xRt
-	for <s.roth@quantumbank.ch>; Tue,  8 Dec 2026 07:05:15 +0000 (UTC)
+	for <s.roth@mercavia.ch>; Tue,  8 Dec 2026 07:05:15 +0000 (UTC)
 From: Paylio <service@paylio.money>
-To: s.roth@quantumbank.ch
+To: s.roth@mercavia.ch
 Subject: New login to your Paylio account
 Date: Tue, 08 Dec 2026 07:05:15 +0000
 Message-ID: <4dQBm52vKpz9xRt@mta-21.em.paylio.money>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="--=_pl_3b7e91c0d2"
 Feedback-ID: security.new_login:paylio:pl
-Return-Path: bounce-q8f2k1@em.paylio.money
+Return-Path: <bounce-q8f2k1@em.paylio.money>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:05:18.0612
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -106,7 +110,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 8e255764-ac4c-4d52-a270-3746a0b6357e:0
+X-EOPTenantAttributedMessage: 374f469f-e3e0-4eda-9a6b-b5639dfcfbd4:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -122,7 +126,7 @@ X-Forefront-Antispam-Report:
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:05:17.7734
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 3fa0d6c1-8e27-4b95-5c02-08dd17ae1b48
-X-MS-Exchange-CrossTenant-Id: 8e255764-ac4c-4d52-a270-3746a0b6357e
+X-MS-Exchange-CrossTenant-Id: 374f469f-e3e0-4eda-9a6b-b5639dfcfbd4
 X-MS-Exchange-CrossTenant-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -130,6 +134,16 @@ X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB0384
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.4407713
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
+    gateway: {
+      mxHop: "ZR1PEPF0000A2C1.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 192.0.2.141)
+ smtp.mailfrom=em.paylio.money; dkim=pass (signature was verified)
+ header.d=paylio.money;dmarc=pass action=none
+ header.from=paylio.money;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
+ 192.0.2.141 as permitted sender) receiver=protection.outlook.com;
+ client-ip=192.0.2.141; helo=mta-21.em.paylio.money; pr=C`,
+    },
   },
   tools: {
     urls: [
@@ -209,7 +223,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
         mx: ["10 mx1.paylio.money", "20 mx2.paylio.money"],
         spf: "v=spf1 include:em.paylio.money -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@paylio.money",
-        dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5Rm8Kq2Vx4Pz9Ow1Lu6Tc3Hd0Ye7Jb2Ni5Gk8Fm1Qx4Sv7Zr0Bt3Cd6Ew9Hf2Ig5Kj8Lm1No4Pq7QIDAQAB" }],
+        dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqGLrRN0EVbTSY4m3c5HimaslgcW7rBNa2J/lJrWxka2vEeAYPxJv+ZjZ0WcEivARVjzFF7kSGvEdR7n/g5umhrLxBHTUB1yh8DUnz7Q80oT1Ey3TiimC/XzLpd081nq7CVfIjihMuZyHDPeU1ZTzN+PyZphmhbKdcKQXBnJ0RzYtwDVr+pFImB+CkhsXR73SxF8BDJEps90AQ3GAf/m3NA3D8YTngi3A+2wZJwwRT+Ki4JuZ3A0amJJHFLvtcz0tjpopUVsj2AUReNm3VTO7VoMrRezgTrWBV2Ec9f6YKpPW4SnQK7z9vnUL6KYNDx1nC7UY9Eu1HwyC+sNHsGJVU3RsB4WnBhaaqfn3mkN6oPcp98ipK11YE7tIDAQAB" }],
         a: ["192.0.2.130"],
         asn: "AS64626 (Paylio Payments Europe S.A., LU)",
         reputation: [
@@ -261,12 +275,35 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
         ],
       },
     ],
-    messageTrace: {
-      recipients: 1,
-      delivered: 1,
-      note:
-        "Only s.roth received this message. Intune: device QB-MOB-0447 (Android 15) enrolled for s.roth at 07:41 CET, Paylio Business installed from the managed store at 07:52. " +
-        "Zscaler: QB-MOB-0447 connected to api.paylio.money at 07:58 CET from the Zurich office Wi-Fi. Earlier Paylio mail to Treasury (14 messages since September) came from the same em.paylio.money servers.",
+    messageTrace: { recipients: 1, delivered: 1 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 08:05:17", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox); reported 08:20", messageId: "<4dQBm52vKpz9xRt@mta-21.em.paylio.money>" },
+        { time: "2026-12-01 06:00:41", recipient: "treasury@mercavia.ch", sender: "service@paylio.money", subject: "Your November business wallet statement", status: "Delivered (Inbox)", messageId: "<twuxnt12am8g3a3@mta-22.em.paylio.money>" },
+        { time: "2026-11-19 14:12:09", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "You sent a refund of CHF 84.90", status: "Delivered (Inbox)", messageId: "<esce88mwkwp3lh9@mta-21.em.paylio.money>" },
+        { time: "2026-09-22 10:31:55", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox)", messageId: "<zqosf93sueme952@mta-23.em.paylio.money>" },
+      ],
     },
+    businessRecords: [
+      {
+        spot: "e2",
+        system: "Intune device record",
+        title: "MV-MOB-0447",
+        fields: [
+          { k: "Primary user", v: "s.roth@mercavia.ch" },
+          { k: "Model / OS", v: "Samsung SM-A566B / Android 15" },
+          { k: "Enrolled", v: "2026-12-08 07:41 CET (replaces MV-MOB-0312, retired 2026-12-07)" },
+          { k: "Managed apps", v: "Outlook, Teams, Paylio Business (installed 2026-12-08 07:52 from the managed store)" },
+          { k: "Compliance", v: "Compliant" },
+        ],
+      },
+    ],
+    proxyTz: "CET (UTC+1)",
+    proxyLogs: [
+      { time: "2026-12-08 07:57:31", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/config", status: 200, bytes: 2210, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { spot: "e3", time: "2026-12-08 07:58:04", user: "s.roth", host: "MV-MOB-0447", method: "POST", url: "https://api.paylio.money/v3/session", status: 200, bytes: 1488, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { time: "2026-12-08 07:58:06", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/business/wallets", status: 200, bytes: 6104, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+    ],
   },
 };
