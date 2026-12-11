@@ -31,6 +31,7 @@
  * device control, file-read scans), a process event carries no image identity at all, or a
  * network event has no remote endpoint.
  */
+import { mdeBehaviourTitle } from "./mde-alert-titles";
 import type { NativeSource, NativeLog, KindSchema, UseCase, NativeCtx } from "../types";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { scriptCommands } from "@/lib/sim/scriptCommands";
@@ -627,10 +628,10 @@ function alertEvidence(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
     title = `'${family}' malware was ${verb}`;
   } else if (entity === "File") {
     title = `Malware was ${verb}`;
-  } else if (techName) {
-    title = `Suspicious ${techName} activity`;
   } else {
-    title = tactic ? `Suspicious ${tactic.toLowerCase()} activity` : "Suspicious activity";
+    // TSA-048: a real Defender title for the behaviour (mde-alert-titles.ts, cited per entry), never one built
+    // from the ATT&CK technique or tactic name.
+    title = mdeBehaviourTitle({ technique: d.techniqueId, image: p.name ?? undefined, cmdline: p.cmdline ?? undefined, unix: f.os !== "Win" });
   }
   // The techniques Defender maps the alert to ("User Execution (T1204)", "Malicious Copy and Paste (T1204.004)"):
   // authored for Defender when given, else the detection's own technique. An alert never lists none.
