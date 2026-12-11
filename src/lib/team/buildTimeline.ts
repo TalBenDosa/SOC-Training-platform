@@ -45,6 +45,7 @@ import { syncRawPids, threadOf, withThread } from "@/lib/logs/native/sources/edr
 import { isXdrStack, NOT_SENTINEL } from "./investigationConsole";
 import { storyThemes, type StoryCategory } from "./storyCategory";
 import { sensorAlertsForStory } from "@/lib/edr/edrAlertsEveryHost";
+import { nativeAlertTitle, withNativeAlertTitle } from "@/lib/edr/nativeAlertTitle";
 
 // channel "feed" → promoted as a feed.event (a log); "inject" → a staff.inject
 // (an MSEL curveball: management pressure, a help-desk ticket, an announcement).
@@ -1516,7 +1517,16 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     .map((entry, i) => toPublicEntry(entry, i, seed, tier, companyId, clocks[i]))
     .sort((a, b) => a.due_offset_ms - b.due_offset_ms);
   // A named organization (the instructor's own): its people, domain and brand everywhere.
-  return tenant ? applyTenant(out, companyId, tenant, seed) : out;
+  const done = tenant ? applyTenant(out, companyId, tenant, seed) : out;
+  // The session EDR's own alerts (edrAlertsEveryHost) are named by the product: the title the analyst's view of the
+  // finished public row renders (same id, company, stack and identity), stamped where the EDR console reads it.
+  const identity = tenant ? { domain: tenant.domain, netbios: tenant.netbios } : undefined;
+  for (const e of done) {
+    if (e.channel === "inject" || !String((e.answer as { original_id?: unknown } | undefined)?.original_id ?? "").includes("_sensor")) continue;
+    const body = e.body as unknown as TelemetryEvent;
+    e.body = withNativeAlertTitle(body, nativeAlertTitle(body, companyId, stack, identity)) as unknown as TimelineEntry["body"];
+  }
+  return done;
 }
 
 // ── What the player sees: the same shape for an attack row and a noise row ──────

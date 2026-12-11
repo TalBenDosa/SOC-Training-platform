@@ -9,6 +9,11 @@ import { buildTeamTimeline, teamStoryFilter } from "@/lib/team/buildTimeline";
 import { ATTACK_STORIES } from "@/app/(app)/dashboard/attackStories";
 import { buildTeamEdrCases } from "./teamCases";
 import { edrPopOf } from "./edrPop";
+import { nativeAlertTitle, titleOfNativeLog, withNativeAlertTitle } from "./nativeAlertTitle";
+import { toWire } from "@/lib/dashboard/feedWire";
+import type { NativeLog } from "@/lib/logs/native/types";
+import { edrAlertFor } from "./processStart";
+import { buildInvestigationFromStory } from "./fromLiveStory";
 
 /**
  * Every endpoint runs the session's EDR (Tal, 2026-12-11, T3V-011 kept): a detectable attack step a host logged
@@ -128,6 +133,47 @@ describe("edrAlertsEveryHost: the engine pass", () => {
     const so = nativize({ ...a, vendor: "Sophos Intercept X" }, "nexacorp", { edr: "sophos" })!;
     expect(so.sourceId).toBe("sophos");
   });
+
+  it("carries the product's native title to the EDR console, for engine alerts and solo edrAlertFor alerts alike", () => {
+    const trig = row({ mitre_technique: "T1003.001", event_type: "process_access", mitre_tactic: "Credential Access" });
+    const engine = sensorAlertsForStory([trig], "x", attack)[0];
+    const solo = edrAlertFor(row({}), "x", Date.parse("2026-10-12T11:00:00.000Z"));
+    const cases: [string, string, (r: Record<string, unknown>) => string | undefined][] = [
+      ["crowdstrike", "CrowdStrike Falcon", r => r.display_name as string],
+      ["mde", "Microsoft Defender for Endpoint", r => (r.Title ?? (r as { properties?: { Title?: string } }).properties?.Title) as string],
+      ["sentinelone", "SentinelOne", r => { const t = JSON.stringify(r); return `${/"threatName":"([^"]+)"/.exec(t)?.[1]} (${/"classification":"([^"]+)"/.exec(t)?.[1]})`; }],
+      ["sophos", "Sophos Intercept X", r => /"detection_name":"([^"]+)"/.exec(JSON.stringify(r))?.[1]],
+    ];
+    for (const base of [engine, solo]) {
+      for (const [edr, label, pick] of cases) {
+        const ev = { ...base, vendor: label };
+        const native = nativize(ev, "nexacorp", { edr } as never)!;
+        const title = nativeAlertTitle(ev, "nexacorp", { edr } as never)!;
+        expect(title, edr).toBe(pick(native.record as Record<string, unknown>));
+        const stamped = withNativeAlertTitle(ev, title);
+        expect(stamped.raw?.["alert.name"], edr).toBe(title);
+        // Stamping changes nothing in the product's own record.
+        expect(JSON.stringify(nativize(stamped, "nexacorp", { edr } as never)!.record), edr).toBe(JSON.stringify(native.record));
+        // The console's detection carries that title.
+        const start = { ...stamped, id: "p", ts: new Date(Date.parse(stamped.ts) - 2_000).toISOString(), event_type: "process_create", is_detection: false, severity: "informational", raw: {}, mitre_technique: undefined } as TelemetryEvent;
+        const inv = buildInvestigationFromStory({ id: "x", title: "x", events: [start, stamped], iocTruth: null });
+        expect(inv?.detections.find(d => d.pid === ev.process?.pid)?.name, edr).toBe(title);
+        // A product title names a behaviour, never the verdict of the exercise.
+        expect(title, edr).not.toMatch(/malicious|attacker|true positive|incident|story/i);
+      }
+    }
+  });
+
+  it("the solo wire stamps an edrAlertFor alert with the title of the very record it sends", () => {
+    for (const co of ["nexacorp", "rocketstack", "medcore", "globallogis"]) {
+      const vendor = { nexacorp: "Microsoft Defender for Endpoint", rocketstack: "CrowdStrike Falcon", medcore: "SentinelOne", globallogis: "Sophos Intercept X" }[co]!;
+      const alert = edrAlertFor(row({}), vendor, Date.parse("2026-10-12T11:00:00.000Z"));
+      const w = toWire({ key: "k1", event: alert } as never, co, 0) as unknown as { raw: Record<string, unknown>; native: { log: NativeLog } | null };
+      expect(w.native, co).toBeTruthy();
+      expect(w.raw["alert.name"], co).toBe(titleOfNativeLog(w.native!.log));
+      expect(String(w.raw["alert.name"]), co).not.toMatch(/^Endpoint detection on /);
+    }
+  });
 });
 
 describe("edrAlertsEveryHost: in the team timeline", () => {
@@ -162,6 +208,14 @@ describe("edrAlertsEveryHost: in the team timeline", () => {
       const host = alerts[0].ev.hostname!;
       const cases = buildTeamEdrCases(rows.map(r => r.ev), { sessionId: "t", hosts: [host] });
       expect(cases[0].detections.some(d => d.pid === alerts[0].ev.process?.pid), edr).toBe(true);
+      // The console names the detection with the product's own title, the one its native record prints.
+      for (const a of alerts.filter(x => String(x.ans.original_id ?? "").includes("_sensor"))) {
+        const title = nativeAlertTitle(a.ev, "nexacorp", { edr } as never);
+        expect(title, edr).toBeTruthy();
+        const d = cases[0].detections.find(x => x.pid === a.ev.process?.pid);
+        expect(d?.name, edr).toBe(title);
+        expect(d?.name, edr).not.toMatch(/^Endpoint detection on /);
+      }
     }
   }, 300_000);
 
@@ -172,8 +226,10 @@ describe("edrAlertsEveryHost: in the team timeline", () => {
       const rows = feedOf("nexacorp", "core-byovd-edr-killer", edr);
       const silentAt = Math.min(...rows.filter(r => sensorSilenced(r.ev)).map(r => r.due));
       expect(Number.isFinite(silentAt), edr).toBe(true);
-      const late = rows.filter(r => r.ev.event_type === "edr_alert" && r.due >= silentAt && String(r.ans.original_id ?? "").endsWith("_sensor"));
+      const late = rows.filter(r => r.ev.event_type === "edr_alert" && r.due >= silentAt && String(r.ans.original_id ?? "").includes("_sensor"));
       expect(late, edr).toEqual([]);
+      // The engine still alerts on this host before the sensor fell silent (the check above is not vacuous).
+      expect(rows.some(r => String(r.ans.original_id ?? "").includes("_sensor") && r.due < silentAt), edr).toBe(true);
     }
   }, 300_000);
 });
