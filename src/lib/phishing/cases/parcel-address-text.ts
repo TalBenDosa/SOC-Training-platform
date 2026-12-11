@@ -8,8 +8,9 @@ export const case_: PhishCase = {
   channel: "sms",
   level: "beginner",
   company: "globallogis",
+  org: { name: "Corrabeg Wines", sector: "Wine importer and distributor", country: "Ireland", size: "about 25 staff", mailPlatform: "Google Workspace", domain: "corrabegwines.ie" },
   brief:
-    "k.bauer (Logistics Coordinator) sent the SOC mailbox a screenshot of two texts she received this morning on her company iPhone, " +
+    "s.dunphy (Office Coordinator) sent the SOC mailbox a screenshot of two texts she received this morning on her company iPhone, " +
     "and asks what she should do with them. Decide what they are, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
@@ -23,7 +24,7 @@ export const case_: PhishCase = {
         inl: [
           { t: "spot", spot: "s2", text: "Veltra Post:" },
           " ",
-          { t: "spot", spot: "s3", text: "Your parcel GL-4471" },
+          { t: "spot", spot: "s3", text: "Your parcel VP-4471" },
           " ",
           { t: "spot", spot: "s4", text: "could not be delivered due to an incomplete address" },
           ". ",
@@ -42,7 +43,7 @@ export const case_: PhishCase = {
           ": ",
           { t: "spot", spot: "s8", text: "Final notice" },
           ". ",
-          { t: "spot", spot: "s12", text: "Your parcel GL-4471 is held at our Frankfurt depot" },
+          { t: "spot", spot: "s12", text: "Your parcel VP-4471 is held at our Dublin depot" },
           ". ",
           { t: "spot", spot: "s9", text: "A redelivery fee of EUR 1.99 is unpaid" },
           ". Pay now to keep your parcel: ",
@@ -61,21 +62,21 @@ export const case_: PhishCase = {
         url: SHORT,
         redirects: [
           { url: SHORT, status: 301 },
-          { url: "https://veltra-post-redelivery.com/track/?id=GL4471", status: 302 },
-          { url: "https://veltra-post-redelivery.com/track/address.php?id=GL4471", status: 200 },
+          { url: "https://veltra-post-redelivery.com/track/?id=VP4471", status: 302 },
+          { url: "https://veltra-post-redelivery.com/track/address.php?id=VP4471", status: 200 },
         ],
-        finalUrl: "https://veltra-post-redelivery.com/track/address.php?id=GL4471",
+        finalUrl: "https://veltra-post-redelivery.com/track/address.php?id=VP4471",
         finalTitle: "Veltra Post | Redelivery",
         httpRequests: [
-          { method: "GET", url: SHORT, status: 301, note: "Location: https://veltra-post-redelivery.com/track/?id=GL4471" },
-          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=GL4471", status: 302, note: "Mobile user agent (iPhone, Safari); Location: address.php?id=GL4471" },
-          { method: "GET", url: "https://veltra-post-redelivery.com/track/address.php?id=GL4471", status: 200, note: "text/html, 9.8 KB" },
-          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=GL4471", status: 200, note: "Repeated with a desktop user agent: text/html, 0 bytes, blank page" },
+          { method: "GET", url: SHORT, status: 301, note: "Location: https://veltra-post-redelivery.com/track/?id=VP4471" },
+          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=VP4471", status: 302, note: "Mobile user agent (iPhone, Safari); Location: address.php?id=VP4471" },
+          { method: "GET", url: "https://veltra-post-redelivery.com/track/address.php?id=VP4471", status: 200, note: "text/html, 9.8 KB" },
+          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=VP4471", status: 200, note: "Repeated with a desktop user agent: text/html, 0 bytes, blank page" },
         ],
         formAction: "https://veltra-post-redelivery.com/track/api/step.php",
         screenshotNote:
           "Detonated with a mobile user agent (a desktop user agent gets an empty page). A page in Veltra Post colours asks for name, address and phone, " +
-          "then a second step asks for card number, expiry date and CVV to pay a EUR 1.99 redelivery fee. No tracking data is shown for GL-4471.",
+          "then a second step asks for card number, expiry date and CVV to pay a EUR 1.99 redelivery fee. No tracking data is shown for VP-4471.",
       },
     ],
     domains: [
@@ -97,7 +98,7 @@ export const case_: PhishCase = {
         categories: ["URL shortener"],
         firstSeen: "2019-07-02",
         cert: {
-          issuer: "Let's Encrypt R10",
+          issuer: "Let's Encrypt YR1",
           subject: "CN=sniplink.cc",
           san: ["sniplink.cc", "www.sniplink.cc"],
           notBefore: "2026-10-28T03:11:52Z",
@@ -114,7 +115,7 @@ export const case_: PhishCase = {
         asn: "AS64513 (Kolvex Networks Ltd., HK)",
         reputation: [
           { engine: "Arclight", verdict: "malicious", note: "Listed 2026-12-08 after user reports of SMS links; pages ask for card number, expiry and CVV" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; contains a courier brand name" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -122,7 +123,7 @@ export const case_: PhishCase = {
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "Let's Encrypt R11",
+          issuer: "Let's Encrypt YR2",
           subject: "CN=veltra-post-redelivery.com",
           san: ["veltra-post-redelivery.com", "www.veltra-post-redelivery.com"],
           notBefore: "2026-12-07T05:12:44Z",
@@ -165,11 +166,33 @@ export const case_: PhishCase = {
         asn: "AS64513 (Kolvex Networks Ltd.)",
         country: "Hong Kong",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Hosts several domains registered in December 2026 with courier names and card payment forms" },
+          { engine: "Arclight", verdict: "malicious", note: "Hosts several domains registered in December 2026" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+    ],
+    businessRecords: [
+      {
+        spot: "e1",
+        system: "Veltra Post help centre (page saved 2026-12-08)",
+        title: "Texts and calls from Veltra Post",
+        fields: [
+          { k: "Text sender", v: "VeltraPost (sender name); no mobile numbers" },
+          { k: "Links in texts", v: "vltr.post and veltrapost.com only" },
+          { k: "Redelivery", v: "Free of charge; book it in the app or at veltrapost.com/redelivery" },
+          { k: "Customs or duty", v: "Shown in your account at veltrapost.com; payment is never requested by text" },
+        ],
+      },
+      {
+        spot: "e2",
+        system: "Purchasing (Google Sheets order log)",
+        title: "Inbound parcels this week",
+        fields: [
+          { k: "Expected", v: "2 cartons of sample bottles from a supplier in Porto, carrier Veltra Post, tracking VP-88301726, due Wed 09 Dec" },
+          { k: "Delivery address on file", v: "Corrabeg Wines, Unit 4, Ballymount Trade Park, Dublin 12" },
         ],
       },
     ],

@@ -1,7 +1,7 @@
 import type { PhishCase } from "../types";
 
-const LINK = "http://portal.nexacorp.com.mailquota-upgrade.top/mail/upgrade.php?u=j.chen%40nexacorp.com";
-const SIGNIN = "http://portal.nexacorp.com.mailquota-upgrade.top/mail/signin.php?u=j.chen%40nexacorp.com";
+const LINK = "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/upgrade.php?u=r.ashworth%40fenmarrow-water.co.uk";
+const SIGNIN = "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/signin.php?u=r.ashworth%40fenmarrow-water.co.uk";
 
 export const case_: PhishCase = {
   id: "mailbox-storage-notice",
@@ -9,31 +9,32 @@ export const case_: PhishCase = {
   channel: "email",
   level: "beginner",
   company: "nexacorp",
+  org: { name: "Fenmarrow Water", sector: "Water utility", country: "United Kingdom", size: "about 1,400 staff", mailPlatform: "Exchange Online (UK region)", domain: "fenmarrow-water.co.uk" },
   brief:
-    "j.chen (Financial Analyst) used the Report button in her mail client at 07:12 on a message about her mailbox storage. " +
+    "r.ashworth (Finance Analyst) used the Report button in her mail client at 07:12 on a message about her mailbox storage. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
-    fromName: "NexaCorp IT Service Desk",
-    fromAddress: "it-servicedesk@nexacorp-itdesk.com",
+    fromName: "Fenmarrow IT Service Desk",
+    fromAddress: "it-servicedesk@fenmarrow-itdesk.com",
     fromSpot: "s1",
-    to: "j.chen@nexacorp.com",
+    to: "r.ashworth@fenmarrow-water.co.uk",
     date: "Tue 08/12/2026 06:47",
     dateSpot: "s3",
     subject: "Mailbox Storage Limit Reached - Action Required within 24hrs",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This message came from outside NexaCorp. Do not click links or open attachments unless you know the sender." },
-      { spot: "s5", text: "You don't often get email from it-servicedesk@nexacorp-itdesk.com. Learn why this is important" },
+      { spot: "s4", text: "CAUTION: This email came from outside Fenmarrow Water. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
+      { spot: "s5", text: "You don't often get email from it-servicedesk@fenmarrow-itdesk.com. Learn why this is important" },
     ],
     theme: { page: "#f3f5f8", card: "#ffffff", text: "#1f2937", muted: "#6b7280", link: "#1e40af", font: "system", width: 600, border: true },
     body: [
-      { t: "logo", spot: "s6", brand: "NexaCorp", color: "#1e40af", sub: "IT Service Desk" },
+      { t: "logo", spot: "s6", brand: "Fenmarrow Water", color: "#1e40af", sub: "IT Service Desk" },
       { t: "hero", spot: "s18", bg: "#1e40af", color: "#ffffff", inl: ["Mailbox Storage Alert"], sub: ["Email | Storage"] },
       { t: "p", inl: [{ t: "spot", spot: "s7", text: "Dear User," }] },
       { t: "p", inl: [
-        "Your mailbox ", { t: "b", text: "j.chen@nexacorp.com" }, " has reached ",
+        "Your mailbox ", { t: "b", text: "r.ashworth@fenmarrow-water.co.uk" }, " has reached ",
         { t: "spot", spot: "s8", text: "49.8 GB of its 50 GB storage limit" },
         ". New incoming emails are now being held and will be rejected.",
       ] },
@@ -46,25 +47,25 @@ export const case_: PhishCase = {
       ] },
       { t: "p", inl: [
         "To increase your mailbox quota for free, use the storage page: ",
-        { t: "link", spot: "s11", text: "https://portal.nexacorp.com/mailbox/storage", href: LINK },
+        { t: "link", spot: "s11", text: "https://portal.fenmarrow-water.co.uk/mailbox/storage", href: LINK },
       ] },
       { t: "button", spot: "s12", text: "Increase Storage Now", href: LINK, color: "#1e40af", shape: "rect" },
       { t: "p", inl: [{ t: "spot", spot: "s13", text: "If you have already upgraded your mailbox, please ignore this message." }] },
-      { t: "p", inl: [{ t: "spot", spot: "s19", text: "Thank you," }, " ", { t: "spot", spot: "s14", text: "NexaCorp IT Service Desk", bold: true }] },
+      { t: "p", inl: [{ t: "spot", spot: "s19", text: "Thank you," }, " ", { t: "spot", spot: "s14", text: "Fenmarrow IT Service Desk", bold: true }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s15", text: "IT Service Desk | ext. 4400 | Monday to Friday 07:00 to 19:00" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s15", text: "IT Service Desk | ext. 2250 | Monday to Friday 07:00 to 19:00" }] },
       { t: "small", inl: [{ t: "spot", spot: "s20", text: "Ticket reference: MBX-48213" }] },
-      { t: "small", inl: [{ t: "spot", spot: "s16", text: "NexaCorp Financial Ltd. | Information Technology | London" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Fenmarrow Water Ltd. | Information Technology | Peterborough" }] },
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "This is an automated message. Please do not reply to this email." }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Return-Path", match: "it-servicedesk@nexacorp-itdesk.com" },
+      { spot: "h1", header: "Return-Path", match: "it-servicedesk@fenmarrow-itdesk.com" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
       { spot: "h3", header: "X-Mailer", match: "PHPMailer 6.9.1" },
-      { spot: "h4", header: "Received", match: "mail.nexacorp-itdesk.com (203.0.113.41)" },
+      { spot: "h4", header: "Received", match: "mail.fenmarrow-itdesk.com (203.0.113.41)" },
       { spot: "h5", header: "X-Forefront-Antispam-Report", match: "SFV:NSPM" },
     ],
-    reportedBy: "j.chen@nexacorp.com via the Report button, Tue 08/12/2026 07:12",
+    reportedBy: "r.ashworth@fenmarrow-water.co.uk via the Report button, Tue 08/12/2026 07:12",
     rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
  CWLP265MB5129.GBRP265.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 06:47:21
  +0000
@@ -78,23 +79,23 @@ Received: from LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:1a0::22) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
  8 Dec 2026 06:47:20 +0000
-Received: from mail.nexacorp-itdesk.com (203.0.113.41) by
+Received: from mail.fenmarrow-itdesk.com (203.0.113.41) by
  LO1PEPF000027B4.mail.protection.outlook.com (10.167.242.36) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 06:47:19 +0000
 Received: from localhost (localhost [127.0.0.1])
-	by mail.nexacorp-itdesk.com (Postfix) with ESMTPSA id 4dQ7Hk1Lm3z9sWx
-	for <j.chen@nexacorp.com>; Tue,  8 Dec 2026 06:47:17 +0000 (UTC)
-From: "NexaCorp IT Service Desk" <it-servicedesk@nexacorp-itdesk.com>
-To: j.chen@nexacorp.com
+	by mail.fenmarrow-itdesk.com (Postfix) with ESMTPSA id 4dQ7Hk1Lm3z9sWx
+	for <r.ashworth@fenmarrow-water.co.uk>; Tue,  8 Dec 2026 06:47:17 +0000 (UTC)
+From: "Fenmarrow IT Service Desk" <it-servicedesk@fenmarrow-itdesk.com>
+To: r.ashworth@fenmarrow-water.co.uk
 Subject: Mailbox Storage Limit Reached - Action Required within 24hrs
 Date: Tue, 8 Dec 2026 06:47:17 +0000
-Message-ID: <a3f9c1e07b2d4e55b91c@nexacorp-itdesk.com>
+Message-ID: <a3f9c1e07b2d4e55b91c@fenmarrow-itdesk.com>
 X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="b1_Xq3vZ0aT9kLm2rN8"
-Return-Path: it-servicedesk@nexacorp-itdesk.com
+Return-Path: <it-servicedesk@fenmarrow-itdesk.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 06:47:20.1184
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -103,7 +104,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  5f0c2b7e-91d4-4a3e-6c18-08dd17a4c2f1
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 66cda393-3e02-4c3c-ba9c-3a922c5b1602:0
+X-EOPTenantAttributedMessage: cfb53888-97c5-4db5-948d-090231f8830c:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -115,11 +116,11 @@ X-MS-Office365-Filtering-Correlation-Id: 5f0c2b7e-91d4-4a3e-6c18-08dd17a4c2f1
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
- CIP:203.0.113.41;CTRY:NL;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.nexacorp-itdesk.com;PTR:mail.nexacorp-itdesk.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
+ CIP:203.0.113.41;CTRY:NL;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.fenmarrow-itdesk.com;PTR:mail.fenmarrow-itdesk.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:47:19.8832
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 5f0c2b7e-91d4-4a3e-6c18-08dd17a4c2f1
-X-MS-Exchange-CrossTenant-Id: 66cda393-3e02-4c3c-ba9c-3a922c5b1602
+X-MS-Exchange-CrossTenant-Id: cfb53888-97c5-4db5-948d-090231f8830c
 X-MS-Exchange-CrossTenant-AuthSource:
  LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -129,6 +130,16 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:02.1047316
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
+    gateway: {
+      mxHop: "LO1PEPF000027B4.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 203.0.113.41)
+ smtp.mailfrom=fenmarrow-itdesk.com; dkim=none (message not signed)
+ header.d=none;dmarc=none action=none
+ header.from=fenmarrow-itdesk.com;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
+ designates 203.0.113.41 as permitted sender) receiver=protection.outlook.com;
+ client-ip=203.0.113.41; helo=mail.fenmarrow-itdesk.com; pr=C`,
+    },
   },
   tools: {
     urls: [
@@ -139,33 +150,33 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           { url: SIGNIN, status: 200 },
         ],
         finalUrl: SIGNIN,
-        finalTitle: "Sign in | NexaCorp",
+        finalTitle: "Sign in | Fenmarrow Water",
         httpRequests: [
-          { method: "GET", url: LINK, status: 302, note: "Location: /mail/signin.php?u=j.chen%40nexacorp.com" },
+          { method: "GET", url: LINK, status: 302, note: "Location: /mail/signin.php?u=r.ashworth%40fenmarrow-water.co.uk" },
           { method: "GET", url: SIGNIN, status: 200, note: "text/html, 6.1 KB, Server: Apache/2.4.58 (Ubuntu), X-Powered-By: PHP/8.1.2" },
-          { method: "GET", url: "http://portal.nexacorp.com.mailquota-upgrade.top/mail/assets/nx-logo.png", status: 200, note: "image/png, 9.4 KB" },
-          { method: "GET", url: "http://portal.nexacorp.com.mailquota-upgrade.top/mail/assets/style.css", status: 200, note: "text/css, 3.2 KB" },
+          { method: "GET", url: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/assets/fw-logo.png", status: 200, note: "image/png, 9.4 KB" },
+          { method: "GET", url: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/assets/style.css", status: 200, note: "text/css, 3.2 KB" },
         ],
-        formAction: "http://portal.nexacorp.com.mailquota-upgrade.top/mail/post.php",
+        formAction: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/post.php",
         screenshotNote:
-          "A white sign-in card with a blue NexaCorp logo image and the heading 'Sign in to NexaCorp'. The email box holds j.chen@nexacorp.com (taken from the u= parameter); " +
+          "A white sign-in card with a blue Fenmarrow logo image and the heading 'Sign in to Fenmarrow Water'. The email box holds r.ashworth@fenmarrow-water.co.uk (taken from the u= parameter); " +
           "the password box is empty. The address bar shows 'Not secure' (plain HTTP). All requests go to the same host; nothing was downloaded.",
       },
     ],
     domains: [
       {
-        domain: "nexacorp-itdesk.com",
+        domain: "fenmarrow-itdesk.com",
         registered: "2026-12-05",
         registrar: "NameSilo, LLC",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["ns1.dnsowl.com", "ns2.dnsowl.com", "ns3.dnsowl.com"],
-        mx: ["10 mail.nexacorp-itdesk.com"],
+        mx: ["10 mail.fenmarrow-itdesk.com"],
         spf: "v=spf1 ip4:203.0.113.41 -all",
         a: ["203.0.113.41"],
         asn: "AS64512 (Veloxa Hosting B.V., NL)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; contains the name of an existing company" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
@@ -192,14 +203,14 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         firstSeen: "2026-12-07",
       },
       {
-        domain: "nexacorp.com",
-        registered: "1998-03-11",
-        registrar: "MarkMonitor Inc.",
-        registrant: "NexaCorp Financial Ltd.",
-        nameServers: ["ns1-04.azure-dns.com", "ns2-04.azure-dns.net"],
-        mx: ["0 nexacorp-com.mail.protection.outlook.com"],
+        domain: "fenmarrow-water.co.uk",
+        registered: "2001-06-19",
+        registrar: "Nominet UK registrar member",
+        registrant: "Fenmarrow Water Ltd.",
+        nameServers: ["ns1-07.azure-dns.com", "ns2-07.azure-dns.net", "ns3-07.azure-dns.org", "ns4-07.azure-dns.info"],
+        mx: ["0 fenmarrow-water-co-uk.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
-        dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@nexacorp.com",
+        dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@fenmarrow-water.co.uk",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -207,7 +218,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Finance"],
+        categories: ["Utilities"],
       },
     ],
     ips: [
@@ -215,7 +226,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ip: "203.0.113.41",
         asn: "AS64512 (Veloxa Hosting B.V.)",
         country: "Netherlands",
-        rdns: "mail.nexacorp-itdesk.com",
+        rdns: "mail.fenmarrow-itdesk.com",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
@@ -237,11 +248,27 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
-    messageTrace: {
-      recipients: 46,
-      delivered: 46,
-      clicked: 3,
-      note: "Same sender and subject delivered to 46 NexaCorp mailboxes between 06:47 and 06:49. Palo Alto URL logs: 3 users opened the link (GET only); no POST to the form was seen.",
+    messageTrace: { recipients: 46, delivered: 46, clicked: 3 },
+    mailboxSearch: {
+      tz: "UTC",
+      rows: [
+        { spot: "e1", time: "2026-12-08 06:47:19", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<a3f9c1e07b2d4e55b91c@fenmarrow-itdesk.com>" },
+        { spot: "e2", time: "2026-12-08 06:47:21", recipient: "d.mensah@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<5c02e7a91f4b4d08a6e3@fenmarrow-itdesk.com>" },
+        { spot: "e3", time: "2026-12-08 06:47:24", recipient: "k.oyelaran@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<e81b3d0c6a7f4192b5d4@fenmarrow-itdesk.com>" },
+        { time: "2026-12-08 06:48:02", recipient: "p.whitcombe@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<0f6ad2b85e1c47c39d17@fenmarrow-itdesk.com>" },
+        { time: "2026-12-08 06:49:37", recipient: "servicedesk@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<9b47c1e3d2a0485fb6c8@fenmarrow-itdesk.com>" },
+        { spot: "e4", time: "2026-12-07 16:02:11", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "servicedesk@fenmarrow-water.co.uk", subject: "INC0048126 resolved: printer on floor 2", status: "Delivered", messageId: "<DB9PR06MB7421A0C3E5D84F1B2A9CDB9PR06MB7421@GBRP265.PROD.OUTLOOK.COM>" },
+      ],
     },
+    proxyTz: "UTC",
+    proxyLogs: [
+      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 06:58:41", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: SIGNIN.replace("r.ashworth", "d.mensah"), status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:03:16", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: SIGNIN.replace("r.ashworth", "k.oyelaran"), status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, bytes: 412, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:09:53", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: SIGNIN, status: 200, bytes: 6247, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:10:30", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: "https://intranet.fenmarrow-water.co.uk/it/service-desk", status: 200, bytes: 48113, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Business" },
+    ],
   },
 };

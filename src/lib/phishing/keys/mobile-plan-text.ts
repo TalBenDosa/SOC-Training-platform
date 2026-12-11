@@ -6,7 +6,7 @@ export const key: PhishKey = {
   summary:
     "Unsolicited marketing from a real carrier, not an attack. Short code 4411 has sent two promos in three weeks; both links go to telvio.eu, " +
     "the carrier's own domain since 2006, and land on ordinary product pages that ask for nothing. The recipient never asked for these texts, so they are spam: " +
-    "an annoyance and a possible consent breach, not an incident. Reply STOP to a known carrier short code is safe; report it as junk and move on.",
+    "an annoyance and a possible consent breach, not an incident. Reply STOP to a known carrier short code is safe; report the unwanted texts to her own carrier's spam service, tell her what it is and how to opt out, and move on.",
   indicators: [
     {
       spots: ["s9"], type: "urgency", weight: "bonus",
@@ -24,8 +24,8 @@ export const key: PhishKey = {
     { spot: "s4", explain: "Same domain and same pattern three weeks ago: a marketing series, not a campaign that rotates domains." },
   ],
   actions: {
-    required: ["mark_spam", "notify_user"],
-    wrong: ["reset_credentials", "isolate_host", "block_hash", "purge_mailboxes"],
+    required: ["report_carrier", "user_guidance", "notify_user"],
+    wrong: ["reset_credentials", "isolate_host", "block_ip"],
   },
   clears: [
     { spots: ["s10", "s4"], reason: "brand_owned_domain", accept: ["real_infrastructure"],

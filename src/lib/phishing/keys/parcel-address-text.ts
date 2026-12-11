@@ -9,8 +9,8 @@ export const key: PhishKey = {
     "The small fee is the hook: the card data is the goal. 'Reply Y, then reopen' is a known trick to make the phone turn an unknown sender's link clickable.",
   indicators: [
     {
-      spots: ["s1"], type: "sender_number", weight: "required",
-      explain: "A courier texts from its own sender ID or short code, not from a private +44 mobile number to a German phone.",
+      spots: ["s1", "e1"], type: "sender_number", weight: "required",
+      explain: "A courier texts from its own sender ID or short code, not from a private +44 mobile number to an Irish company phone. The Veltra Post help centre says its texts come from the sender name VeltraPost and never from a mobile number.",
     },
     {
       spots: ["s6", "s10"], type: "url_shortener", weight: "required",
@@ -45,12 +45,13 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "s3", explain: "A plausible parcel number means nothing: GlobalLogis receives parcels every day and the attacker sends the same text to thousands of numbers." },
+    { spot: "e2", explain: "A real Veltra Post parcel is expected this week. That is exactly why the lure works on a company that ships and receives goods; the expected parcel has its own tracking number and needs no fee, so it neither clears nor condemns the text." },
+    { spot: "s3", explain: "A plausible parcel number means nothing: Corrabeg Wines does expect a Veltra Post parcel this week (the order log shows VP-88301726), but not VP-4471 and the attacker sends the same text to thousands of numbers." },
     { spot: "s4", explain: "Failed deliveries really happen; the story is not the tell, the sender, link and fee are." },
   ],
   actions: {
     required: ["block_url", "check_clicks", "notify_user"],
-    wrong: ["release_message", "purge_mailboxes", "isolate_host", "block_hash", "mark_spam"],
+    wrong: ["isolate_host", "mark_spam"],
   },
   skills: ["Smishing lures", "Expanding short links", "Sender numbers versus brand sender IDs", "Small-fee card harvesting"],
   reference:

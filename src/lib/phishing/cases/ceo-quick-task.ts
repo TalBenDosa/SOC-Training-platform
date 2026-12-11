@@ -4,37 +4,38 @@ export const case_: PhishCase = {
   id: "ceo-quick-task",
   title: "A quick task from the CEO",
   channel: "email",
-  level: "intermediate",
+  level: "beginner",
   company: "nexacorp",
+  org: { name: "Quillbarrow Software", sector: "Software start-up (field-service scheduling)", country: "United Kingdom", size: "about 60 staff", mailPlatform: "Exchange Online (UK region)", domain: "quillbarrow.co.uk" },
   brief:
-    "a.kaplan (Sales) forwarded a message to the SOC mailbox at 08:20 and asked whether he should go ahead with the request. " +
+    "b.farrant (Account Executive) forwarded a message to the SOC mailbox at 08:20 and asked whether he should go ahead with the request. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
-    fromName: "Richard Hale",
-    fromAddress: "exec.richardhale@orbimail.io",
+    fromName: "Gareth Pennock",
+    fromAddress: "exec.garethpennock@orbimail.io",
     fromSpot: "s1",
-    replyTo: "richard.hale@nexacorp-ceo.com",
+    replyTo: "gareth.pennock@quillbarrow-ceo.com",
     replyToSpot: "s16",
-    to: "a.kaplan@nexacorp.com",
+    to: "b.farrant@quillbarrow.co.uk",
     date: "Tue 08/12/2026 07:58",
     dateSpot: "s3",
     subject: "Are you at your desk?",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This message came from outside NexaCorp. Do not click links or open attachments unless you know the sender." },
-      { spot: "s5", text: "You don't often get email from exec.richardhale@orbimail.io. Learn why this is important" },
+      { spot: "s4", text: "External sender: this message came from outside Quillbarrow Software. Check the address before you reply, click or open anything." },
+      { spot: "s5", text: "You don't often get email from exec.garethpennock@orbimail.io. Learn why this is important" },
     ],
     body: [
-      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Adam," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Ben," }] },
       { t: "p", inl: [
         { t: "spot", spot: "s7", text: "Are you at your desk? I need you to handle a quick task for me" },
         " ",
         { t: "spot", spot: "s8", text: "and keep it between us for now, it is a surprise." },
       ] },
       { t: "p", inl: [
-        { t: "spot", spot: "s9", text: "I'm in back-to-back client meetings at the Mayfair office until late and can't take calls." },
+        { t: "spot", spot: "s9", text: "I'm in back-to-back client meetings at the Manchester client site until late and can't take calls." },
         " ",
         { t: "spot", spot: "s17", text: "Reply here when you see this." },
       ] },
@@ -48,19 +49,19 @@ export const case_: PhishCase = {
       ] },
       { t: "p", inl: [{ t: "spot", spot: "s12", text: "I will reimburse you personally today, just keep the receipts." }] },
       { t: "p", inl: [{ t: "spot", spot: "s18", text: "Thanks," }] },
-      { t: "p", inl: [{ t: "spot", spot: "s13", text: "Richard" }] },
-      { t: "small", inl: [{ t: "spot", spot: "s14", text: "Richard Hale | Chief Executive Officer | NexaCorp Financial Ltd." }] },
+      { t: "p", inl: [{ t: "spot", spot: "s13", text: "Gareth" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s14", text: "Gareth Pennock | Chief Executive Officer | Quillbarrow Software Ltd." }] },
       { t: "small", inl: [{ t: "spot", spot: "s15", text: "Sent from my mobile" }] },
     ],
     headerSpots: [
-      { spot: "h1", header: "Reply-To", match: "richard.hale@nexacorp-ceo.com" },
+      { spot: "h1", header: "Reply-To", match: "gareth.pennock@quillbarrow-ceo.com" },
       { spot: "h2", header: "DKIM-Signature", match: "d=orbimail.io" },
       { spot: "h3", header: "X-Originating-IP", match: "203.0.113.74" },
-      { spot: "h4", header: "Return-Path", match: "exec.richardhale@orbimail.io" },
+      { spot: "h4", header: "Return-Path", match: "exec.garethpennock@orbimail.io" },
       { spot: "h5", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
       { spot: "h6", header: "Received", match: "out-04.smtp.orbimail.io (198.51.100.211)" },
     ],
-    reportedBy: "a.kaplan@nexacorp.com, forwarded as an attachment to soc@nexacorp.com, Tue 08/12/2026 08:20",
+    reportedBy: "b.farrant@quillbarrow.co.uk, forwarded as an attachment to soc@quillbarrow.co.uk, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
  CWLP265MB5129.GBRP265.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:58:35
  +0000
@@ -80,16 +81,19 @@ Received: from out-04.smtp.orbimail.io (198.51.100.211) by
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 07:58:33 +0000
 Received: from [10.44.3.17] (unknown [203.0.113.74])
 	by out-04.smtp.orbimail.io (Orbimail SMTP) with ESMTPSA id 7Hq2Lp0Xz4nR
-	for <a.kaplan@nexacorp.com>; Tue, 08 Dec 2026 08:58:31 +0100 (CET)
+	for <b.farrant@quillbarrow.co.uk>; Tue, 08 Dec 2026 08:58:31 +0100 (CET)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=orbimail.io;
 	s=pm2024; t=1796716711;
 	h=From:Reply-To:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
-	bh=Wq3kX9vF2pLr8mZt0bYcN1hA6sJd4uEe7gIoK5nTqR0=;
-	b=hT2vQm8XcL0aPz4Rk7YsN3wBf9JdUe6GiOt1HpVx5CrMb2nKyAq8LsZe0WjDu4Fo
-	 Xg7RtYc3NvBm9QhLp1KsAa6ZeUw2JoIf5DrGx8Ty0Hn4Vb
-From: Richard Hale <exec.richardhale@orbimail.io>
-Reply-To: Richard Hale <richard.hale@nexacorp-ceo.com>
-To: a.kaplan@nexacorp.com
+	bh=8qf7NwB77KKM+AoasTcuqdOKi8LHrJN3KPXs8KpYHTA=;
+	b=7ulZVP2Hi7nmmTNiMy53s1sCrc/hsI6VyAjc4ZLpyPTxMy9MP1zbQCf98Cqg
+	 b+hfzdzx1+8mm1ycW0OYRVdy40fknGWHw73Gp78oiQgOskrnPYMFj2bUpyu5FuZ2nLIZG3Jd
+	 Da4du3A2W1FN2rAJs6mtfMqTASuRB2WXAL7NQSMiSG6dYGYn/6H1s/wTQ37uwcicpxOrG83C
+	 DeiBt7MuGJoIneJINICwsz/Z0ELaqu1DJtWxTPORcltrmsCv61wrxKOJ79shoEi8Q7eRUJz1
+	 qcOyMBREeXo1bBvbJX+GG7vaj/dsI/3zNggdQp111+IoO+8GcDsngvHblRYlfjyomw==
+From: Gareth Pennock <exec.garethpennock@orbimail.io>
+Reply-To: Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>
+To: b.farrant@quillbarrow.co.uk
 Subject: Are you at your desk?
 Date: Tue, 08 Dec 2026 08:58:31 +0100
 Message-ID: <pm.1796716711.7Hq2Lp0Xz4nR@orbimail.io>
@@ -97,7 +101,7 @@ X-Mailer: Orbimail Webmail 4.2
 X-Originating-IP: [203.0.113.74]
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
-Return-Path: exec.richardhale@orbimail.io
+Return-Path: <exec.garethpennock@orbimail.io>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:58:34.2210
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -106,7 +110,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  b7e14d09-2c3a-4f81-0d55-08dd17a8f6c3
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 66cda393-3e02-4c3c-ba9c-3a922c5b1602:0
+X-EOPTenantAttributedMessage: 83492602-ae10-464c-8fd1-70e9166705a1:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -122,7 +126,7 @@ X-Forefront-Antispam-Report:
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:58:33.9871
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b7e14d09-2c3a-4f81-0d55-08dd17a8f6c3
-X-MS-Exchange-CrossTenant-Id: 66cda393-3e02-4c3c-ba9c-3a922c5b1602
+X-MS-Exchange-CrossTenant-Id: 83492602-ae10-464c-8fd1-70e9166705a1
 X-MS-Exchange-CrossTenant-AuthSource:
  LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -132,6 +136,16 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6610442
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
+    gateway: {
+      mxHop: "LO1PEPF00002A51.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 198.51.100.211)
+ smtp.mailfrom=orbimail.io; dkim=pass (signature was verified)
+ header.d=orbimail.io;dmarc=pass action=none
+ header.from=orbimail.io;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
+ 198.51.100.211 as permitted sender) receiver=protection.outlook.com;
+ client-ip=198.51.100.211; helo=out-04.smtp.orbimail.io; pr=C`,
+    },
   },
   tools: {
     urls: [],
@@ -145,7 +159,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx1.orbimail.io", "10 mx2.orbimail.io"],
         spf: "v=spf1 include:_spf.orbimail.io -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@orbimail.io",
-        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt8Xq2Lp0Xz4nRHq7Vb0Nw5Kz8Pj1Fh6Sd3Ye2Ua7Io4Ox9Lr0Tb5Qm8Wn3Cv6Hk1Ez4JpGq7Lm2Xc9Rt4Vb0Nw5Kz8Pj1Fh6Sd3Ye2QIDAQAB" }],
+        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqXWE0zHmA7ElkJWHi/GQuFFsNFeRggv4mfwB2doENLEgpRbaS5HSssDw14+nQAPMFjz6/ON42xmJRgJ3cZrU4yi7d2jypuIDvc+q+hp+si0XRVug64/jXb4npGgkvlb9TZd/O8rSTBU7RESpf2i86ympFkTrawz+Bcx2yTKp43nXvFMQcwe3DsJwYKdRVmgoLw+ImzNw6JhNl8yMUV8h/pxR6P/v448Y9DQb4KcPTwRUrIYL2gcspBPLNGf7XZxBdsdzb2/s/PVa7UJ/xYDtr3YOl4Agj9KwBE2kKd1ifcs2ZjcAnb/w5E+SuuKPebRFYAQvpX+bDjn7wF61f2Zd+m49fWTdCkpD67uUQBvXO/wOoaS1E6ppLxoIDAQAB" }],
         a: ["198.51.100.212"],
         asn: "AS64610 (Orbimail GmbH, DE)",
         reputation: [
@@ -179,18 +193,18 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         categories: ["Free webmail"],
       },
       {
-        domain: "nexacorp-ceo.com",
+        domain: "quillbarrow-ceo.com",
         registered: "2026-12-05",
         registrar: "Hostinger Operations, UAB",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["ns1.dns-parking.com", "ns2.dns-parking.com"],
-        mx: ["10 mail.nexacorp-ceo.com"],
+        mx: ["10 mail.quillbarrow-ceo.com"],
         spf: "v=spf1 a mx -all",
         a: ["203.0.113.75"],
         asn: "AS64520 (Kaleido Cloud SRL, RO)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; contains a customer brand name" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -199,14 +213,14 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         firstSeen: "2026-12-06",
       },
       {
-        domain: "nexacorp.com",
-        registered: "1998-03-11",
-        registrar: "MarkMonitor Inc.",
-        registrant: "NexaCorp Financial Ltd.",
-        nameServers: ["ns1-04.azure-dns.com", "ns2-04.azure-dns.net"],
-        mx: ["0 nexacorp-com.mail.protection.outlook.com"],
+        domain: "quillbarrow.co.uk",
+        registered: "2019-02-14",
+        registrar: "Nominet UK registrar member",
+        registrant: "Quillbarrow Software Ltd.",
+        nameServers: ["ns-cloud-c1.googledomains.com", "ns-cloud-c2.googledomains.com"],
+        mx: ["0 quillbarrow-co-uk.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
-        dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc-reports@nexacorp.com",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@quillbarrow.co.uk",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -214,7 +228,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Finance"],
+        categories: ["Software"],
       },
     ],
     ips: [
@@ -244,11 +258,40 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
-    messageTrace: {
-      recipients: 4,
-      delivered: 4,
-      replied: 1,
-      note: "Same sender and subject to 4 Sales mailboxes between 07:58 and 08:03. One other Sales user replied at 08:11; the reply went to richard.hale@nexacorp-ceo.com, not to the sender address. The CEO's real mailbox is richard.hale@nexacorp.com.",
+    messageTrace: { recipients: 4, delivered: 4, replied: 1 },
+    mailboxSearch: {
+      tz: "UTC",
+      rows: [
+        { spot: "e1", time: "2026-12-08 07:58:33", recipient: "b.farrant@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716711.7Hq2Lp0Xz4nR@orbimail.io>" },
+        { spot: "e2", time: "2026-12-08 07:59:47", recipient: "n.oduya@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716785.Rt5Wc8Ns1Kq3@orbimail.io>" },
+        { time: "2026-12-08 08:01:12", recipient: "f.lindsay@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716870.Bv2Hx6Lm9Pd4@orbimail.io>" },
+        { time: "2026-12-08 08:03:05", recipient: "c.marwood@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716983.Kj7Ty3Qa0Ze8@orbimail.io>" },
+        { spot: "e3", time: "2026-12-08 08:11:26", recipient: "gareth.pennock@quillbarrow-ceo.com", sender: "n.oduya@quillbarrow.co.uk", subject: "RE: Are you at your desk?", status: "Sent (outbound)", messageId: "<LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>" },
+        { spot: "e4", time: "2026-12-07 17:42:09", recipient: "sales@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Q4 pipeline review moved to Thursday", status: "Delivered", messageId: "<CWLP265MB5370E8D14A2B9F06C3E1CWLP265MB5370@CWLP265MB5370.GBRP265.PROD.OUTLOOK.COM>" },
+      ],
     },
+    businessRecords: [
+      {
+        spot: "e5",
+        system: "Directory (Entra ID)",
+        title: "Gareth Pennock",
+        fields: [
+          { k: "Mail", v: "gareth.pennock@quillbarrow.co.uk" },
+          { k: "Job title", v: "Chief Executive Officer" },
+          { k: "Office", v: "Bristol" },
+          { k: "Mobile", v: "+44 7700 900214" },
+          { k: "Other mail addresses", v: "none" },
+        ],
+      },
+      {
+        system: "Finance policy (intranet)",
+        title: "Client gifts and hospitality",
+        fields: [
+          { k: "Who buys", v: "Office Manager, by company card" },
+          { k: "Approval", v: "Purchase order in the finance system, approved by the budget holder" },
+          { k: "Gift cards", v: "Not used for client gifts" },
+        ],
+      },
+    ],
   },
 };

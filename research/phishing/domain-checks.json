@@ -1,0 +1,466 @@
+{
+  "checked": [
+    {
+      "domain": "fenmarrow-water.co.uk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search for \"Fenmarrow Water\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "corrabegwines.ie",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'Not found'; exact-string web search for \"Corrabeg Wines\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "velmaren-tandzorg.nl",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'is free'; exact-string web search for \"Velmaren Tandzorg\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "kessring-ingenieure.de",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.denic.de 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'Status: free'; exact-string web search for \"Kessring Ingenieure\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "traunfeld-uni.at",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'nothing found'; exact-string web search for \"Traunfeld University\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "vescartahotels.it",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'AVAILABLE'; exact-string web search for \"Vescarta Hotels\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "azmeerhoven.be",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'available'; exact-string web search for \"AZ Meerhoven\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "quillbarrow.co.uk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search for \"Quillbarrow Software\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "museumhallebrook.nl",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP no answer (timeout); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS ?Error: ratelimit exceeded ; exact-string web search for \"Museum Hallebrook\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "osmarby.se",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search for \"Osmarby kommun\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "paekivi-studio.ee",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search for \"Paekivi Studio\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "hollinbrook-trust.org.uk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search for \"Hollinbrook Learning Trust\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "elbquai-spedition.de",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.denic.de 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'Status: free'; exact-string web search for \"Elbquai Spedition\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brunnmatt-broker.ch",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search for \"Brunnmatt Broker\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pakkasranta.com",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search for \"Pakkasranta Games\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ek-lindenau.ch",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search for \"Ersparniskasse Lindenau\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "farmagros.dk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No entries'; exact-string web search for \"Farmagros\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "trekvault.co.za",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'Available'; exact-string web search for \"Trekvault Telematics\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "fondation-aubrelle.org",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search for \"Fondation Aubrelle\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "isarkant-bau.de",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.denic.de 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'Status: free'; exact-string web search for \"Isarkant Bau\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "tollmere-shipping.co.uk",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search for \"Tollmere Shipping\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "mercavia.ch",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search for \"Mercavia\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "fjordrekrutt.no",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search for \"Fjordrekrutt\": no organisation of that name",
+      "result": "unregistered"
+    },
+    {
+      "domain": "fenmarrow-itdesk.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "azmeerhoven-it.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "quillbarrow-ceo.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "xn--pakkasrnta-kj3e.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "mailquota-upgrade.top",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'does not exist'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "sniplink.cc",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "veltra-post-redelivery.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "formrelay-sync.xyz",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP no answer (timeout); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'does not exist'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "helioport-media.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "voxpath-relay.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lindqvist-medical.se",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "boxlane-share.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "flikwave-billing.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "cirlo-security.net",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "paylio-resolution.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "kidsart-vote.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "trivanto-mail.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP no answer (timeout); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "plusrenew-uk.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "inmail-relay.top",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'does not exist'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "workvine-inbox.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP no answer (timeout); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "flickwave.tv",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "circlo.network",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'available'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "orbimail.io",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP no answer (timeout); NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "cartwell.co.uk",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "paylio.money",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'available'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "workvine.io",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "boxlane.net",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "inkpath.net",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "meetro.io",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "telvio.eu",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'available'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "chirpa.net",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "veltrapost.com",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "vltr.post",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "orvanebank.de",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.denic.de 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'Status: free'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "kadeo-supply.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "sendrift.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brunvik-atelier.no",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No match'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "nordhavn-shipping.dk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'No entries'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "alpenrand-immobilien.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "helvenmail.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "alpinefintechforum.ch",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.ch 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS refuses automated queries (RDAP decides); exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lindqvistmedical.se",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'not found'; exact-string web search: no site",
+      "result": "unregistered"
+    },
+    {
+      "domain": "talverra.eu",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 NXDOMAIN; registry WHOIS: 'available'; exact-string web search: no site",
+      "result": "unregistered"
+    }
+  ]
+}

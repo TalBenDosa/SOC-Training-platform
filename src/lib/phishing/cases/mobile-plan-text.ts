@@ -7,10 +7,11 @@ export const case_: PhishCase = {
   id: "mobile-plan-text",
   title: "Mobile plan offer",
   channel: "sms",
-  level: "intermediate",
+  level: "beginner",
   company: "medcore",
+  org: { name: "Velmaren Tandzorg", sector: "Dental practice chain", country: "Netherlands", size: "about 650 staff", mailPlatform: "Exchange Online (EU region)", domain: "velmaren-tandzorg.nl" },
   brief:
-    "p.hoekstra (Physician) reported two texts on her hospital-issued Android phone at 12:52. She says she has never been a Telvio customer " +
+    "m.verhoef (Dentist) reported two texts on her practice-issued Android phone at 12:52. She says she has never been a Telvio customer " +
     "and asks whether she should open the link to make them stop. Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
