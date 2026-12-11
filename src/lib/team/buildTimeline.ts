@@ -44,6 +44,7 @@ import { categoryOf, PRODUCT_LABEL, productSourceFor, type Stack } from "@/lib/l
 import { syncRawPids, threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 import { isXdrStack, NOT_SENTINEL } from "./investigationConsole";
 import { storyThemes, type StoryCategory } from "./storyCategory";
+import { sensorAlertsForStory } from "@/lib/edr/edrAlertsEveryHost";
 
 // channel "feed" → promoted as a feed.event (a log); "inject" → a staff.inject
 // (an MSEL curveball: management pressure, a help-desk ticket, an announcement).
@@ -759,7 +760,11 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
         // A random pick tries another story; a chosen one is re-instantiated onto another victim.
         if (victims.some(v => takenVictims.has(v)) && attempt < maxAttempts - 1) { if (!forced) avoid.push(story.id); continue; }
         for (const v of victims) takenVictims.add(v);
-        const events = events0.map(e => applyStack(e, companyId, stack));
+        const stacked0 = events0.map(e => applyStack(e, companyId, stack));
+        // Every endpoint runs the session's EDR (Tal, 2026-12-11): a detectable step a host logged only in its own
+        // logs gets the product's own alert, once per host and step (edrAlertsEveryHost.ts).
+        const sensorAlerts = sensorAlertsForStory(stacked0, edr, e => isMalicious(classifyStoryEvent(e))).map(e => applyStack(e, companyId, stack));
+        const events = sensorAlerts.length ? [...stacked0, ...sensorAlerts] : stacked0;
         const incident0 = events.find(e => e.incident_id)?.incident_id ?? `story:${story.id}`;
         const incident = env ? incident0.replace(DEMO_COMPANY, "org") : incident0;
         return { id: story.id, incident, events, name: story.title };

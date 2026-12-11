@@ -1,0 +1,155 @@
+/**
+ * The session's EDR alerts on every host it protects (Tal, 2026-12-11: every endpoint runs the session's EDR
+ * product, T3V-011 closed as "keep", and the EDR console shows the alerts a real product raises there).
+ *
+ * A team story sometimes records an attack step on a host only through the host's own logs (Sysmon, the
+ * Security / System log, auditd), or only as the product's plain telemetry (a process start with no detection on
+ * it), and carries no alert from the EDR product for it. A real EDR sensor on that host sees the same behaviour
+ * and raises its own detection. This pass adds that detection, once per host and step, from the session's
+ * product, built by the same `edrAlertFor` the single-player shift uses: same host, process (pid, image, path,
+ * command line, parent, hash), user and file as the row, right after the last record of the step and before the
+ * story's next row.
+ * The native engine then prints it in the product's own alert shape (Falcon Alerts API resource, Defender
+ * AlertInfo / AlertEvidence, SentinelOne threat, Sophos detection) and titles it from the technique.
+ *
+ * Rules:
+ *  - Only attack rows (tp / escalate verdicts), never a look-alike, an FP or context row.
+ *  - Only behaviours an EDR detects on the endpoint (BEHAVIOUR below): execution chains and LOLBins, credential
+ *    access, persistence, injection, defense evasion and impairment, driver loads, side-loading, impact.
+ *    Discovery commands, sign-ins, account changes and plain network connections or DNS lookups are not EDR
+ *    behaviour detections (identity products and the SIEM own those); they get none.
+ *  - A step the product already alerted on (an EDR / AV alert on the host naming the same process or the same
+ *    technique) gets none: one alert per host per step, never a duplicate.
+ *  - Detect only: the story continues on the host, so the product did not block (action "detected").
+ *  - Severity from the shared behaviour table (alertSeverity), capped at High: the tuned queue raises no
+ *    Critical incident from an engine-added alert.
+ *  - Not after the sensor went silent on that host (an EDR killer, an offline agent): a dead sensor raises
+ *    nothing.
+ *  - At most MAX_PER_HOST added alerts per host and story, the first steps first, so the queue is not flooded.
+ *
+ * Pure (no server imports).
+ */
+import type { TelemetryEvent } from "@/lib/sim/types";
+import { edrAlertFor, isEdrAlertRow } from "./processStart";
+
+/**
+ * Rows an EDR sensor on the same host sees the behaviour of: the host's own logs, and the product's own
+ * telemetry rows (a process start it logged without a detection on it).
+ */
+const STEP_SOURCES = new Set(["sysmon", "windows_security", "linux_audit", "edr"]);
+
+/** At most this many engine-added alerts per host in one story. */
+export const MAX_PER_HOST = 3;
+
+/**
+ * Row kinds and the techniques on them an EDR raises a behavioural detection for. Keyed by event_type; the
+ * technique (ATT&CK id prefix) must match.
+ * Absent on purpose, because an EDR raises no behavioural detection on them: discovery (T1007/T1012/T1016/T1018/
+ * T1033/T1046/T1049/T1057/T1069/T1082/T1083/T1087/T1124/T1135/T1201/T1482/T1518), valid-account use (T1078,
+ * T1021.001 RDP, T1021.004 SSH, T1021.005 VNC), cloud CLI and API work (T1485 by a cloud CLI, T1530, T1552.005,
+ * T1565), reading a file that holds a secret (T1552.001), a script run by a language runtime (T1059.006 Python,
+ * T1059.007 Node / JavaScript), archiving and exfiltration with a common tool (T1560, T1041, T1048, T1567).
+ */
+const EXEC_TECH = /^(T1003|T1006|T1014|T1027|T1036|T1047|T1053|T1055|T1059\.00[1345]|T1068|T1070|T1105|T1112|T1127|T1136|T1140|T1197|T1202|T1218|T1219|T1220|T1484|T1486|T1489|T1490|T1505|T1543|T1546|T1547|T1548|T1550|T1555|T1556|T1558|T1562|T1564|T1569|T1570|T1574|T1620|T1649|T1685|T1021\.00[236]|T1529|T1531|T1561|T1497|T1134|T1204\.002)/;
+const BEHAVIOUR: Record<string, RegExp> = {
+  process_create: EXEC_TECH,
+  linux_execve: EXEC_TECH,
+  process_access: /^(T1003|T1055|T1555)/,
+  create_remote_thread: /^(T1055|T1003)/,
+  process_injection: /^(T1055)/,
+  image_load: /^(T1574|T1055|T1129|T1218|T1003|T1620|T1562|T1685)/,
+  driver_load: /^(T1068|T1014|T1543|T1562|T1685)/,
+  registry_set: /^(T1547|T1112|T1562|T1685|T1546|T1574|T1003|T1556|T1543|T1548)/,
+  file_create: /^(T1547|T1486|T1505|T1543|T1003|T1574)/,
+  scheduled_task: /^(T1053)/,
+  service_install: /^(T1543|T1569|T1068|T1562|T1685)/,
+  audit_log_cleared: /^(T1070)/,
+  privilege_escalation: /^(T1548|T1068|T1134)/,
+};
+
+/**
+ * A shell a person opened (cmd / PowerShell / a Unix shell from Explorer or a terminal) with nothing a product
+ * scores on its command line is interactive work, not a detection: a shell is alerted on when an unusual parent
+ * spawned it (a web server, an Office app, a remote-support tool, a service) or its command line carries what
+ * the product scores (hidden window, policy bypass, encoded command, a download cradle, shadow-copy deletion).
+ */
+const SHELL_TECH = /^T1059\.00[134]/;
+const INTERACTIVE_PARENT = /^(explorer\.exe|userinit\.exe|windowsterminal\.exe|openconsole\.exe|conhost\.exe|sshd|sshd-session|bash|zsh|login|gnome-terminal-server)$/i;
+const SCORED_CMDLINE = /(-|\/)(w(indowstyle)?\s+hidden|ep\s+bypass|executionpolicy\s+bypass|enc(odedcommand)?\s|nop(rofile)?\b)|\biex\b|invoke-expression|downloadstring|frombase64string|\bcurl\b|\bwget\b|certutil|bitsadmin|vssadmin|wbadmin|bcdedit|base64\s+-d|\/dev\/tcp\//i;
+
+/** Images a user opens a lure in: the EDR alerts on what they spawn, not on the app itself. */
+const USER_APPS = /^(msedge|chrome|firefox|iexplore|outlook|winword|excel|powerpnt|acrord32|acrobat|explorer|teams|ms-teams)\.exe$/i;
+
+/** ATT&CK technique root (T1059.001 -> T1059). */
+const root = (t?: string) => (t ?? "").split(",")[0].trim().split(".")[0];
+const hk = (h?: string) => (h ?? "").split(".")[0].toLowerCase();
+
+/** A row that says the host's EDR sensor stopped reporting (an EDR killer, a dead agent). */
+export function sensorSilenced(e: TelemetryEvent): boolean {
+  const r = (e.raw ?? {}) as Record<string, unknown>;
+  if (r["event.action"] === "agent_offline") return true;
+  const xp = r["ExtendedProperties"] ?? r["extendedProperties"];
+  const sensorStatus = String(r["SensorStatus"] ?? r["extendedProperties.SensorStatus"] ?? r["ExtendedProperties.SensorStatus"] ?? (xp && typeof xp === "object" ? (xp as Record<string, unknown>)["SensorStatus"] : "") ?? "");
+  if (/^offline$/i.test(sensorStatus)) return true;
+  return /\b(endpoint|edr|protection) sensor (stopped reporting|fell silent|went offline)/i.test(`${e.description ?? ""} ${String(r["AlertName"] ?? r["alertName"] ?? r["rule.name"] ?? "")}`)
+    || /sensor stopped reporting/i.test(e.rule?.name ?? "");
+}
+
+/** Would the session's EDR raise a behavioural detection on this host-log row? */
+export function isDetectableStep(e: TelemetryEvent): boolean {
+  if (!STEP_SOURCES.has(e.source) || isEdrAlertRow(e) || !e.hostname || !e.mitre_technique) return false;
+  const p = e.process;
+  if (!p?.name || typeof p.pid !== "number") return false;
+  if (USER_APPS.test(p.name)) return false;
+  const re = BEHAVIOUR[e.event_type];
+  const tech = e.mitre_technique.trim();
+  if (!re || !re.test(tech)) return false;
+  if (SHELL_TECH.test(tech) && INTERACTIVE_PARENT.test(p.parent_name ?? "") && !SCORED_CMDLINE.test(p.cmdline ?? "")) return false;
+  return true;
+}
+
+/**
+ * The alerts the session's EDR (`vendor`, its product label) raises on `events` (one story, already labelled for
+ * the session's stack). `isAttack` is the story's verdict rule. Returns the new rows only; the caller merges them.
+ */
+export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | undefined, isAttack: (e: TelemetryEvent) => boolean): TelemetryEvent[] {
+  if (!vendor) return [];
+  const byHost = new Map<string, TelemetryEvent[]>();
+  for (const e of events) if (e.hostname) (byHost.get(hk(e.hostname)) ?? byHost.set(hk(e.hostname), []).get(hk(e.hostname))!).push(e);
+  // Every row time of the story, in order: an alert lands before the next row of the story, whatever its host.
+  const times = [...new Set(events.map(e => Date.parse(e.ts)).filter(Number.isFinite))].sort((a, b) => a - b);
+  const out: TelemetryEvent[] = [];
+  for (const rows0 of byHost.values()) {
+    const rows = [...rows0].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+    // An ESXi / appliance host carries no EDR agent: nothing is added there.
+    if (rows.some(e => /vmware|esxi/i.test(`${e.vendor ?? ""}`)) && !rows.some(e => e.source === "sysmon" || e.source === "windows_security")) continue;
+    const silentAt = Math.min(...rows.filter(sensorSilenced).map(e => Date.parse(e.ts)).filter(Number.isFinite), Infinity);
+    const alerts = rows.filter(e => isEdrAlertRow(e) && !sensorSilenced(e));
+    const coveredPid = new Set(alerts.map(a => a.process?.pid).filter((x): x is number => typeof x === "number"));
+    const coveredTech = new Set(alerts.map(a => root(a.mitre_technique)).filter(Boolean));
+    let added = 0;
+    for (const e of rows) {
+      if (added >= MAX_PER_HOST) break;
+      if (!isAttack(e) || !isDetectableStep(e)) continue;
+      const at = Date.parse(e.ts);
+      if (!Number.isFinite(at) || at >= silentAt) continue;
+      const tech = root(e.mitre_technique);
+      if (coveredPid.has(e.process!.pid) || coveredTech.has(tech)) continue;
+      // The step as the host logged it: the same process in the same second, in every record of it (the product's
+      // telemetry and Sysmon often log one start twice). The alert follows the last of them and lands before the
+      // story's next row on any host, so the feed shows it right after the step, never once the sensor is silent.
+      const pid = e.process!.pid;
+      const stepEnd = Math.max(...rows.filter(x => x.process?.pid === pid && Math.abs(Date.parse(x.ts) - at) <= 1_000).map(x => Date.parse(x.ts)), at);
+      const next = times.find(t => t > stepEnd);
+      const notAfter = Math.min(next !== undefined ? next - 1 : stepEnd + 6_000, silentAt - 1, stepEnd + 6_000);
+      const a = edrAlertFor({ ...e, ts: new Date(stepEnd).toISOString() }, vendor, notAfter);
+      // Detect only (the story goes on on this host), and no Critical from an engine-added alert (tuned queue).
+      const sev = a.severity === "critical" ? "high" : a.severity;
+      out.push({ ...a, id: `${e.id}_sensor`, severity: sev, raw: { action_result: "detected" } });
+      coveredPid.add(e.process!.pid);
+      coveredTech.add(tech);
+      added++;
+    }
+  }
+  return out;
+}
