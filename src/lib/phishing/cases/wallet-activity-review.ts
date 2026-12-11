@@ -9,8 +9,9 @@ export const case_: PhishCase = {
   channel: "email",
   level: "intermediate",
   company: "rocketstack",
+  org: { name: "Paekivi Studio", sector: "Architecture practice", country: "Estonia", size: "about 18 staff", mailPlatform: "Google Workspace", domain: "paekivi-studio.ee" },
   brief:
-    "t.chen (Finance) forwarded this message to soc@rocketstack.io at 08:31. RocketStack pays some contractors through a Paylio business wallet that t.chen manages. " +
+    "k.tamm (Office and Finance Manager) forwarded this message to the SOC reporting address at 08:31. Paekivi Studio pays some freelance renderers through a Paylio business wallet that she manages. " +
     "Decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -19,7 +20,7 @@ export const case_: PhishCase = {
     fromAddress: "service@paylio-resolution.com",
     fromSpot: "s1",
     avatar: "paylio",
-    to: "t.chen@rocketstack.io",
+    to: "k.tamm@paekivi-studio.ee",
     date: "Tue 08/12/2026 08:14",
     dateSpot: "s3",
     subject: "Your Paylio account has been limited",
@@ -59,38 +60,31 @@ export const case_: PhishCase = {
       { spot: "h3", header: "DKIM-Signature", match: "d=paylio-resolution.com" },
       { spot: "h4", header: "Received", match: "mta205.sendrift.net. [198.51.100.205]" },
     ],
-    reportedBy: "t.chen@rocketstack.io, forwarded as an attachment to soc@rocketstack.io, Tue 08/12/2026 08:31",
-    rawHeaders: `Delivered-To: t.chen@rocketstack.io
+    reportedBy: "k.tamm@paekivi-studio.ee, forwarded as an attachment to soc@paekivi-studio.ee, Tue 08/12/2026 08:31",
+    rawHeaders: `Delivered-To: k.tamm@paekivi-studio.ee
 Received: by 2002:a05:7208:3c91:b0:9b:1f2a:7e44 with SMTP id k17csp1201377rbb;
         Mon, 7 Dec 2026 22:14:09 -0800 (PST)
 X-Google-Smtp-Source: AGHT+IGx7kP2mQ9vR4tY1zW6nB3sL8eC0aD5uH2jK7oF4iT9xV1qMp3
 X-Received: by 2002:a17:90b:4c47:b0:2ef:1d3a:8c21 with SMTP id np7-20020a17090b4c4700b002ef1d3a8c21mr40327712pjb.44.1796710449221;
         Mon, 07 Dec 2026 22:14:09 -0800 (PST)
-ARC-Seal: i=1; a=rsa-sha256; t=1796710449; cv=none;
-        d=google.com; s=arc-20240605;
-        b=Rk8mQ2vZ6rX1pL9wN3sY5cB0eH7uJ4gA2oD8iF1kR5tV3xM9zP6wQ0yS2bE4nC7h
-         J1gL5aO9iK3fQ6vT0xN4zM8pR2wY7sB1dE5uH9cJ3gA7oK4iF0lQ6vT2xN8zM5pR
-ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
-        h=mime-version:message-id:date:subject:to:from:dkim-signature;
-        bh=Hc4pX9mW2kQ7vL1zT6nR0sY3bE8uJ5gA2oD7iF4lK9t=;
-        fh=Wz6bN1xLq4Pr8Kd3wM7sT0yH2cE9uA5gJ4oF1iV6lBp=;
-        b=Lm5Qp0VzX3kR8tW2mY4sB7dE1uH6cJ9gA3oK5iF0lQ4vT7xN2zM8pR6wY1sB4dE9u
-         Hc3Jg7Ao0Ki5Fl8Qv2Tx6Nz1Mp4Rw9Ys7Bd3Eu5Hc0Jg8Ao2Ki6Fl1Qv4Tx9Nz3Mp
 Return-Path: <bounce-28817.pl@bounce.paylio-resolution.com>
 Received: from mta205.sendrift.net (mta205.sendrift.net. [198.51.100.205])
         by mx.google.com with ESMTPS id 41be03b00d2f7-7f9a3c2d5e1si3118204a12.198.2026.12.07.22.14.08
-        for <t.chen@rocketstack.io>
+        for <k.tamm@paekivi-studio.ee>
         (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
         Mon, 07 Dec 2026 22:14:08 -0800 (PST)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio-resolution.com;
         s=sr1; t=1796710447; h=from:to:subject:date:message-id:mime-version;
-        bh=Hc4pX9mW2kQ7vL1zT6nR0sY3bE8uJ5gA2oD7iF4lK9t=;
-        b=Zq2Lk7PaR0nX3tV6mW8yB1dE5uH4cJ9gA7oK2iF6lQ0vT3xN8zM5pR1wY7sB0dE4uHc
-         9Jg3Ao6Ki1Fl4Qv8Tx2Nz7Mp0Rw5Ys3Bd9Eu1Hc6Jg4Ao8Ki2Fl7Qv0Tx5Nz9Mp3Rw
-Received: by mta205.sendrift.net id 9Rk4Tx0002Lp for <t.chen@rocketstack.io>;
+        bh=Bf8W8dvYT7yha+oTVfZs4lUXPZ5bUT3/R3MaWWnMIEc=;
+        b=sf+sxfG60a0w9c3bP+f4XHthZeuWM7NdATxE0FgFmo2WAzMx8LBN0Jn3QFVU
+	 pn9RVqouITcK98jaWB6xG5LaCSkQkb+eWiBBb56J4dyBTEqLgXr7cg5cOk9pixSsSA8sARoI
+	 HLrWfxCopObQoI65SDryrKJFRvEtzOgvjKgZbAfD6VjO646n27sertyv1xbpTyYFY+Ax3Y+a
+	 42vhyyDXwRwnJTiEaAooso7bOxt+dyD7ROsr4/H+gRr6rf1ZJVVssRXlUEdtuaRKFj8JWZsU
+	 zqsgOVvLwKTL+T7eV44byV2YOiOrhHqjDIu7ac1RLuF9U6LQErwZDpFucMOIRWf1cQ==
+Received: by mta205.sendrift.net id 9Rk4Tx0002Lp for <k.tamm@paekivi-studio.ee>;
         Tue, 8 Dec 2026 06:14:07 +0000 (UTC)
 From: Paylio <service@paylio-resolution.com>
-To: t.chen@rocketstack.io
+To: k.tamm@paekivi-studio.ee
 Subject: Your Paylio account has been limited
 Date: Tue, 08 Dec 2026 06:14:07 +0000
 Message-ID: <9Rk4Tx0002Lp.acct-review.c1e7@sendrift.net>
@@ -98,6 +92,35 @@ MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="=_sr_93d0a7c1b5"
 Feedback-ID: acct-review:paylio-resolution:sendrift
 X-Sendrift-Campaign: acct-review`,
+    gateway: {
+      mxHop: "by mx.google.com with ESMTPS id 41be03b00d2f7",
+      authservId: "mx.google.com",
+      stamp: `ARC-Seal: i=1; a=rsa-sha256; t=1796710449; cv=none;
+        d=google.com; s=arc-20240605;
+        b=6SZ9v/PaUV2wN3y2NvG3UINthGCIKmpTU1pFSCQRB2uwxdvPysEny47IUIaF
+	 okNwjsHajfZ6kvhzD12pxm+87xwG1/zDzZ5eWghLotGiDX0iA+qzWXOYf6EIaJOpq1nZOac2
+	 3yQtj1Cw8XENBWnvcEfgaIlVr2Q1MUhVuPxVMqt7dt8o0mdI2ch9geZjxzIg4GYRUF8H0PUG
+	 adMuDTC1/zjuGwB0YySm6FnYmBqQLy3yaISog2Jf/faG7jMsC0bsgO5QppScyHRwdyoylhiv
+	 ixrkPzn1Bn6omoVgVYmSJbpy0Yffn+ei9Qs0D+KElAVnBAaWG6IjcKO7J7dSa/6+sg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=mime-version:message-id:date:subject:to:from:dkim-signature;
+        bh=cI9HnIAUHlb/hfP6RfsPPYruqB5NhUDfdA5nWs+7r/g=;
+        fh=k7ngmRiD33ytAteE/JzGINkrw5Vr4mnqkRB5x8pFtsc=;
+        b=qu0Ynue/WObm3tev7u2zOi0BJQdAjCLqehssMqX5R+sfQSHx0ZG22+6I0B18
+	 EgrNlo0TrbnFROShb74iIdvdpmVAQxaan8l60MSON0vNF6lokJMEa9VlgDCjuTXnmjwqk1dj
+	 BdO6khuplW9fpokRQVZmX2vNpq4qdiZoYk11ACTtS13imoFMKrqHtWhCskyfPTqKVKkkxMob
+	 2h3mQCF48Di0fYFo4CtyewqCnZpTvIrOKaivN4DXIRR6CDGf/uGMpdJdzeV+5ivX+qFIQ/dN
+	 7EdDRK01JB3sPhoRWxxqh+oe0sJSGWwYiFe44hoEUigLJtKKJhdcG0+xOy28zYOawA==
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@paylio-resolution.com header.s=sr1 header.b=sf+sxfG6;
+       spf=pass (google.com: domain of bounce-28817.pl@bounce.paylio-resolution.com designates 198.51.100.205 as permitted sender) smtp.mailfrom=bounce-28817.pl@bounce.paylio-resolution.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=paylio-resolution.com
+Received-SPF: pass (google.com: domain of bounce-28817.pl@bounce.paylio-resolution.com designates 198.51.100.205 as permitted sender) client-ip=198.51.100.205;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@paylio-resolution.com header.s=sr1 header.b=sf+sxfG6;
+       spf=pass (google.com: domain of bounce-28817.pl@bounce.paylio-resolution.com designates 198.51.100.205 as permitted sender) smtp.mailfrom=bounce-28817.pl@bounce.paylio-resolution.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=paylio-resolution.com`,
+    },
   },
   tools: {
     urls: [
@@ -115,7 +138,7 @@ X-Sendrift-Campaign: acct-review`,
         formAction: "https://paylio-resolution.com/api/session",
         screenshotNote:
           "A white page with a green 'Paylio' wordmark and a green pill button 'Log in'. It asks for email and password, then on a second page for the full card number, expiry, CVV and date of birth. " +
-          "No request goes to paylio.money.",
+          "Every request goes to paylio-resolution.com.",
       },
       {
         url: "https://www.paylio.money/help",
@@ -161,20 +184,20 @@ X-Sendrift-Campaign: acct-review`,
         mx: ["10 mx.bounce.sendrift.net"],
         spf: "v=spf1 include:_spf.sendrift.net -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@paylio-resolution.com",
-        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu4Kp7Wm2Qx9Rz5Tv1Ny8Sb3Ec6Uh0Ja4Go7Ki2Fl9Qv5Tx1Nz8Mp3Rw6Ys0Bd4Eu7Hc2Jg5Ao9Ki1Fl6QIDAQAB" }],
+        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqq7L85/2n0RcbwYkCZgurK4mzzmO46gKQ1KMldotN958pEDxTlanmDBhTVe3EN3wGpUHOyzef62YKHOtGgbQiu66F6e3kPMcgEGwn09uLgSwkJsHFBG6QwEMPiGtBHprWgwGQSGWvTJIaavTIhmL5uX0XWN5DqyNPYGwfJPxwQpSpxKfP1Il92TkDGBzsHwbmJckMkSsWdbpgsVDFaoB3zPEjb+VLVwB7/0GkRz7US0ESk8y3dd0r4qFE1UG4dSgMN0SrSITYZbb9e1QA9LejJxuSDE0eWFtNFbO0BlbRss590FgnaMbC+LZ2GPI+JzeprtoFpk7kdYr6sLpqwPjD35F/Y4RpkBgqqd2Lr/bHaskd0Ccf3cB1eJIDAQAB" }],
         a: ["203.0.113.97"],
         asn: "AS64535 (Pentrel Cloud Ltd., GB)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered; contains a payments brand name" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered" },
           { engine: "Bastion", verdict: "unrated" },
         ],
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "Let's Encrypt R10",
+          issuer: "Let's Encrypt YR2",
           subject: "CN=paylio-resolution.com",
           san: ["paylio-resolution.com", "www.paylio-resolution.com"],
           notBefore: "2026-12-06T21:40:15Z",
@@ -210,15 +233,11 @@ X-Sendrift-Campaign: acct-review`,
         categories: ["Email service provider"],
       },
       {
-        domain: "paylio.money",
+        domain: "www.paylio.money",
         registered: "2015-03-02",
         registrar: "MarkMonitor Inc.",
         registrant: "Paylio Payments Europe S.A.",
         nameServers: ["ns1.paylio.money", "ns2.paylio.money", "ns3.paylio.money"],
-        mx: ["10 mx1.paylio.money", "20 mx2.paylio.money"],
-        spf: "v=spf1 include:em.paylio.money -all",
-        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@paylio.money",
-        dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAt5Rm8Kq2Vx4Pz9Ow1Lu6Tc3Hd0Ye7Jb2Ni5Gk8Fm1Qx4Sv7Zr0Bt3Cd6Ew9Hf2Ig5Kj8Lm1No4Pq7QIDAQAB" }],
         a: ["192.0.2.130"],
         asn: "AS64626 (Paylio Payments Europe S.A., LU)",
         reputation: [
@@ -266,10 +285,28 @@ X-Sendrift-Campaign: acct-review`,
         ],
       },
     ],
-    messageTrace: {
-      recipients: 6,
-      delivered: 6,
-      note: "Google Workspace search: the same subject reached 6 RocketStack addresses (finance@, billing@ and four people in Finance). FortiGate: no RocketStack device has resolved paylio-resolution.com.",
+    messageTrace: { recipients: 3, delivered: 3 },
+    mailboxSearch: {
+      tz: "EET (UTC+2)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 08:14:08", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lp.acct-review.c1e7@sendrift.net>" },
+        { spot: "e2", time: "2026-12-08 08:14:09", recipient: "info@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lq.acct-review.c1e7@sendrift.net>" },
+        { time: "2026-12-08 08:14:11", recipient: "arved@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Spam", messageId: "<9Rk4Tx0002Lr.acct-review.c1e7@sendrift.net>" },
+        { spot: "e3", time: "2026-11-30 10:02:51", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio.money", subject: "Your monthly business wallet statement", status: "Delivered (Inbox)", messageId: "<20261130080251.7f3a1c@em.paylio.money>" },
+      ],
     },
+    businessRecords: [
+      {
+        spot: "e4",
+        system: "Paylio Business (account settings, opened by k.tamm in a new browser tab)",
+        title: "Paekivi Studio wallet",
+        fields: [
+          { k: "Status", v: "Active, no limitations" },
+          { k: "Last sign-in", v: "2026-12-07 16:40 EET, Tallinn, Chrome on Windows" },
+          { k: "Recent activity", v: "2026-12-04 payout EUR 1,200.00 to a freelancer; no payments since" },
+          { k: "Messages", v: "No messages in the account inbox" },
+        ],
+      },
+    ],
   },
 };

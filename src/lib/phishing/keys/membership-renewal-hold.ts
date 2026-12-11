@@ -10,7 +10,12 @@ export const key: PhishKey = {
     "Both links go to plusrenew-uk.com (two days old), which asks for the Cartwell password and the card. Do not release it; keep all 31 copies out and tell the requesters why.",
   indicators: [
     {
-      spots: ["h1", "s1"], type: "dmarc_fail", weight: "required",
+      spots: ["h5"], type: "sending_software", weight: "bonus",
+      explain: "The Message-ID was written by mta2.trivanto-mail.com. Genuine Cartwell mail carries Message-IDs from Cartwell's own senders (the November receipt: @mx-out6.cartwell.co.uk).",
+      proof: "Message-ID header against the earlier genuine message in the mail search (open it).",
+    },
+    {
+      spots: ["h1", "s1", "h4"], type: "dmarc_fail", weight: "required",
       explain: "DMARC asks: did SPF or DKIM pass for a domain aligned with From? Here neither did, so the real cartwell.co.uk never sent this. Cartwell's p=quarantine told our gateway to hold it.",
       proof: "Worksheet: SPF pass only for trivanto-mail.com (unaligned), no DKIM-Signature, _dmarc.cartwell.co.uk p=quarantine: DMARC fail.",
     },
@@ -48,9 +53,10 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "e3", explain: "The genuine November receipt from Cartwell: open it and compare. It came from mx-out6.cartwell.co.uk (192.0.2.166), signed d=cartwell.co.uk s=cw2026. That is the yardstick; the held message has neither." },
     { spot: "s13", explain: "'Your orders' goes to the genuine Cartwell sign-in on www.cartwell.co.uk. Exact-domain spoofs keep the real footer links, so they look right on hover." },
     { spot: "s4", explain: "The wordmark is right. Exact-domain spoofs copy the real template perfectly; that is why the user asked for a release." },
-    { spot: "s7", explain: "NexaCorp really has a Cartwell Plus business membership. The attacker did not know that: the same text went to 31 people, and many companies use the marketplace." },
+    { spot: "s7", explain: "Tollmere really has a Cartwell Plus business membership. The attacker did not know that: the same text went to 31 people, and many companies use the marketplace." },
     { spot: "s17", explain: "Cartwell's real footer address, copied." },
     { spot: "s16", explain: "The 'notification-only address' line is copied from real Cartwell mail; it also discourages the user from replying and asking." },
   ],

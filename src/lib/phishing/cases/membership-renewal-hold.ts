@@ -8,10 +8,11 @@ export const case_: PhishCase = {
   id: "membership-renewal-hold",
   title: "Held membership message",
   channel: "email",
-  level: "advanced",
+  level: "intermediate",
   company: "nexacorp",
+  org: { name: "Tollmere Shipping", sector: "Shipping agent (port agency)", country: "United Kingdom", size: "about 70 staff", mailPlatform: "Exchange Online (UK region)", domain: "tollmere-shipping.co.uk" },
   brief:
-    "m.torres (Office Manager) asked for this message to be released from quarantine: she buys office supplies through the company's Cartwell Plus business membership and says it looks like Cartwell's normal mail. " +
+    "j.pengelly (Office Manager) asked for this message to be released from quarantine: she buys office supplies through the company's Cartwell Plus business membership and says it looks like Cartwell's normal mail. " +
     "Decide whether to release it, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -20,7 +21,7 @@ export const case_: PhishCase = {
     fromAddress: "membership@cartwell.co.uk",
     fromSpot: "s1",
     avatar: "cartwell",
-    to: "m.torres@nexacorp.com",
+    to: "j.pengelly@tollmere-shipping.co.uk",
     date: "Tue 08/12/2026 07:36",
     dateSpot: "s3",
     subject: "Action needed: your Cartwell Plus renewal didn't go through",
@@ -60,11 +61,8 @@ export const case_: PhishCase = {
       { spot: "h4", header: "X-Forefront-Antispam-Report", match: "CAT:SPOOF" },
       { spot: "h5", header: "Message-ID", match: "@mta2.trivanto-mail.com" },
     ],
-    reportedBy: "m.torres@nexacorp.com, release request from the quarantine notification, Tue 08/12/2026 08:02",
-    rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
- CWLP265MB5129.GBRP265.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 07:36:44
- +0000
-Received: from LO2P265CA0377.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:1a0::1b)
+    reportedBy: "j.pengelly@tollmere-shipping.co.uk, release request from the quarantine notification, Tue 08/12/2026 08:02",
+    rawHeaders: `Received: from LO2P265CA0377.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:1a0::1b)
  by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
  Microsoft SMTP Server (version=TLS1_2,
  cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
@@ -81,14 +79,14 @@ Received: from mta2.trivanto-mail.com (203.0.113.94) by
 Received: by mta2.trivanto-mail.com (Postfix, from userid 1004)
 	id 4dQBz81TmLz7wPq; Tue,  8 Dec 2026 07:36:40 +0000 (UTC)
 From: "Cartwell" <membership@cartwell.co.uk>
-To: m.torres@nexacorp.com
+To: j.pengelly@tollmere-shipping.co.uk
 Subject: Action needed: your Cartwell Plus renewal didn't go through
 Date: Tue, 8 Dec 2026 07:36:40 +0000
 Message-ID: <4dQBz81TmLz7wPq@mta2.trivanto-mail.com>
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="----=_Part_88213_19044762.1796715400"
-Return-Path: bounce-71k3@trivanto-mail.com
+Return-Path: <bounce-71k3@trivanto-mail.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:36:43.0915
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -97,7 +95,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  71b3e0d9-2c84-4a57-9e10-08dd17aa5f07
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 66cda393-3e02-4c3c-ba9c-3a922c5b1602:0
+X-EOPTenantAttributedMessage: ff8677bf-8a61-4578-a7dc-a223bdae5e52:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -113,13 +111,22 @@ X-Forefront-Antispam-Report:
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:36:42.6610
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 71b3e0d9-2c84-4a57-9e10-08dd17aa5f07
-X-MS-Exchange-CrossTenant-Id: 66cda393-3e02-4c3c-ba9c-3a922c5b1602
+X-MS-Exchange-CrossTenant-Id: ff8677bf-8a61-4578-a7dc-a223bdae5e52
 X-MS-Exchange-CrossTenant-AuthSource:
  LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
-X-MS-Exchange-Transport-CrossTenantHeadersStamped: LO4P265MB6331
-X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: LO4P265MB6331`,
+    gateway: {
+      mxHop: "LO1PEPF000027B4.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 203.0.113.94)
+ smtp.mailfrom=trivanto-mail.com; dkim=none (message not signed)
+ header.d=none;dmarc=fail action=quarantine
+ header.from=cartwell.co.uk;compauth=fail reason=000
+Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
+ designates 203.0.113.94 as permitted sender) receiver=protection.outlook.com;
+ client-ip=203.0.113.94; helo=mta2.trivanto-mail.com; pr=C`,
+    },
   },
   tools: {
     urls: [
@@ -206,7 +213,7 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
         mx: ["10 inbound.cartwell.co.uk"],
         spf: "v=spf1 include:_spf.cartwell.co.uk -all",
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@cartwell.co.uk",
-        dkim: [{ selector: "cw2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAr8Nm3Lp5Qw1Sz7Uv2Oy9Tc4Fd7Vi1Kb5Hp8Lj3Gm0Rw6Uy2Oz9Nq4Sx7Zt1Ce5Fv8Id3Kh6Bp0Lj4Gm9QIDAQAB" }],
+        dkim: [{ selector: "cw2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqx+0fo0pBSZxLe1EaMwfpbDdbi0jfj2nB/2WSZGaLhgIbjOHQzlDLKZJhJKw+X5lG8iJ2kT3ytGJKwCBWuDI1gaMtXL4XF6h8UTk1jTrcoPo0CJM53iJKbXY+SGJv/pW6FCfngPu9wM4unReiAmGsCmm473XsJz1QRks0XipwETSYRXjnGCECV74mEaYOPWxc4EQlXtCvlIvUiWjpG6SLjT8iBUTbcvhHJ7D2hyGcg5XdoWXgbKq7dFRpzuW12U+A5Za9OelA7QeLsQGf4uQbZ1B3CScWNwe5BrCV9i5aGnpm4A7mqiLnjBSvvhIG9lmdiq7c2nu8KBsiz8rduF19LkM8xzVEuoxCmCAUcz0NX5j4OyqgwCs35nIDAQAB" }],
         a: ["192.0.2.160"],
         asn: "AS64630 (Cartwell UK Ltd., GB)",
         reputation: [
@@ -261,14 +268,14 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Newly registered; path names a marketplace brand" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Newly registered" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "Let's Encrypt R10",
+          issuer: "Let's Encrypt YR1",
           subject: "CN=plusrenew-uk.com",
           san: ["plusrenew-uk.com", "www.plusrenew-uk.com"],
           notBefore: "2026-12-06T16:20:41Z",
@@ -286,16 +293,64 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
         reputation: [
           { engine: "Arclight", verdict: "suspicious", note: "Sends with From domains it is not authorised for" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "malicious", note: "Seen in exact-domain spoofing of retail brands in December 2026" },
+          { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after spam-trap hits" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
       },
     ],
-    messageTrace: {
-      recipients: 31,
-      delivered: 0,
-      note: "31 NexaCorp recipients, all 31 copies quarantined on arrival. Two release requests so far (m.torres, s.patel). Genuine Cartwell mail last month to m.torres arrived from 192.0.2.166 (mx-out6.cartwell.co.uk) with DKIM d=cartwell.co.uk s=cw2026.",
+    messageTrace: { recipients: 31, delivered: 0 },
+    mailboxSearch: {
+      tz: "UTC",
+      rows: [
+        { spot: "e1", time: "2026-12-08 07:36:42", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 08:02", messageId: "<4dQBz81TmLz7wPq@mta2.trivanto-mail.com>" },
+        { spot: "e2", time: "2026-12-08 07:36:44", recipient: "r.mcbride@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 07:58", messageId: "<4dQBz83RkNz2xLm@mta2.trivanto-mail.com>" },
+        { time: "2026-12-08 07:37:05", recipient: "accounts@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof)", messageId: "<4dQBz9Fq0Wz5nTb@mta2.trivanto-mail.com>" },
+        { spot: "e3", time: "2026-11-09 10:12:31", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Your Cartwell Plus receipt for November", status: "Delivered", messageId: "<0102019a6c41f2d3-8e7b5d10@mx-out6.cartwell.co.uk>", open: "m1" },
+      ],
+      messages: [
+        {
+          id: "m1",
+          from: "Cartwell <membership@cartwell.co.uk>",
+          to: "j.pengelly@tollmere-shipping.co.uk",
+          date: "Mon, 9 Nov 2026 10:12:29 +0000",
+          subject: "Your Cartwell Plus receipt for November",
+          rawHeaders: `Received: from LO2P265CA0311.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:a5::14)
+ by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Mon, 9 Nov
+ 2026 10:12:31 +0000
+Received: from LO1PEPF00002A2E.GBRP265.PROD.OUTLOOK.COM
+ (2603:10a6:600:a5:cafe::31) by LO2P265CA0311.outlook.office365.com
+ (2603:10a6:600:a5::14) with Microsoft SMTP Server (version=TLS1_3,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Mon,
+ 9 Nov 2026 10:12:31 +0000
+Received: from mx-out6.cartwell.co.uk (192.0.2.166) by
+ LO1PEPF00002A2E.mail.protection.outlook.com (10.167.242.52) with Microsoft
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
+ via Frontend Transport; Mon, 9 Nov 2026 10:12:30 +0000
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cartwell.co.uk;
+	s=cw2026; t=1794132749; h=from:to:subject:date:message-id:mime-version:
+	content-type; bh=oD2VWG/6yObz/0A2xCKM/P6PriFRMVwzhR9LtBr5ZvY=;
+	b=7gn1zgrBMLy5CEgTXnQ/llJcbLOIhe+pfuyFT52yB7A13ZN6VJKJEadEPgg4
+	 BRFcd7YrGC2xxGTfH833jGwiX5EO4H5dIP4SD0jfQKB6eKzEI8qyaZaprPMyAKIiH0uAtbMe
+	 fS+wpuCVKlZXF0TOkvAQrKvVZrtOKJvszBFLQR5f+ReyfOde0ggf+kTjVIPlnMaXd22lay2R
+	 OJEbs2ZmaBfWv/sboDP8acOQ/vp6zKEuM8yiIWTUlQ8R8zR8isDZ2Y2bdc2g0ZRaJdXsCkev
+	 2+TRlmG3GXtELPzKzY7cMtkO4oczmjMZ9s0ijTptbizAsbgzhjQYRwR/zDJoNhVMlg==
+From: Cartwell <membership@cartwell.co.uk>
+To: j.pengelly@tollmere-shipping.co.uk
+Subject: Your Cartwell Plus receipt for November
+Date: Mon, 9 Nov 2026 10:12:29 +0000
+Message-ID: <0102019a6c41f2d3-8e7b5d10@mx-out6.cartwell.co.uk>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="cw_b_5f1e02"
+Return-Path: <bounces+cw-uk@mail.cartwell.co.uk>
+X-Forefront-Antispam-Report:
+ CIP:192.0.2.166;CTRY:GB;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out6.cartwell.co.uk;PTR:mx-out6.cartwell.co.uk;CAT:NONE;SFS:(13230040)(376014);DIR:INB;
+X-MS-Exchange-CrossTenant-Id: ff8677bf-8a61-4578-a7dc-a223bdae5e52`,
+          body: "Hello Jenna,\n\nThank you for being a Cartwell Plus Business member. We charged GBP 89.00 to the Visa ending 3306 for your membership year from 9 November 2026.\n\nYour receipt is in Your account > Memberships.\n\nCartwell UK Ltd., 3 Ferrymead Way, Leeds LS1 4DY",
+        },
+      ],
     },
   },
 };

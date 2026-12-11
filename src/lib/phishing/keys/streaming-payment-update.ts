@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "A 'payment declined' lure in the name of Flickwave, the streaming service. At a glance it is the real Flickwave mail: dark purple card, amber full-width button, Amsterdam footer. " +
     "But the wordmark and the display name both read 'Flikwave', and the sender domain flikwave-billing.com (missing the 'c', plus a word) was registered two days ago. " +
     "The text link shows flickwave.tv, the button and the link really go to a plain-HTTP page on flikwave-billing.com that asks for the account password and then the full card with CVV and date of birth. " +
-    "Flickwave never asks for card details by mail link; billing is changed by signing in at flickwave.tv yourself. The same message went to 118 MedCore mailboxes.",
+    "Flickwave never asks for card details by mail link; billing is changed by signing in at flickwave.tv yourself. The same message went to 118 Traunfeld mailboxes.",
   indicators: [
     {
       spots: ["s5", "s1"], type: "brand_inconsistency", weight: "required",
@@ -50,13 +50,14 @@ export const key: PhishKey = {
       proof: "WHOIS 2026-12-06.",
     },
     {
-      spots: ["h3"], type: "brand_inconsistency", weight: "bonus",
+      spots: ["h3"], type: "sending_software", accept: ["brand_inconsistency"], weight: "bonus",
       explain: "A streaming service sends billing mail from its own mail platform, not from a PHP script on a rented server.",
       proof: "X-Mailer: PHPMailer 6.9.1.",
     },
   ],
   decoys: [
-    { spot: "s17", explain: "The Privacy link reaches the genuine flickwave.tv through an old path that still forwards. That shows the template was copied from an older genuine mail; it does not make this one genuine." },
+    { spot: "s17", explain: "The Privacy link reaches the genuine flickwave.tv through an old path that still forwards (301 to /legal/privacy-statement). Kits copy an older genuine mail, footer included; the footer proves nothing either way." },
+    { spot: "h4", explain: "Our gateway's spam score (++) is low: rspamd let it through to the inbox. A low score is not a clean verdict; the domain and the link decide." },
     { spot: "s19", explain: "Flickwave's real postal address, copied from a genuine mail. Public details prove nothing either way." },
     { spot: "s18", explain: "Real account mails also say which address they were sent to. Mass phishing fills it in from the recipient list." },
     { spot: "s4", explain: "Every outside mail gets the external banner, including the real Flickwave. It says 'outside', not 'bad'." },
@@ -74,7 +75,7 @@ export const key: PhishKey = {
     dmarcPolicy: "no record",
     dmarcResult: "none",
     explain:
-      "Sending IP: the lowest Microsoft hop is 'Received: from mail.flikwave-billing.com (203.0.113.83)', also CIP in X-Forefront-Antispam-Report. " +
+      "Sending IP: our MX is mx1.traunfeld-uni.at (Postfix); its hop reads 'Received: from mail.flikwave-billing.com (mail.flikwave-billing.com [203.0.113.83])'. Our gateway's own Authentication-Results (authserv-id mx1.traunfeld-uni.at) sits right above it. " +
       "Envelope: Return-Path billing@flikwave-billing.com; TXT flikwave-billing.com 'v=spf1 ip4:203.0.113.83 -all' authorises it: SPF pass, aligned with From. " +
       "DKIM: no DKIM-Signature header (none). DMARC (RFC 9989): _dmarc.flikwave-billing.com has no record, so there is no DMARC result. " +
       "Nothing here says anything about flickwave.tv, whose own DMARC is p=reject: the attacker did not spoof the real domain, they registered a look-alike.",

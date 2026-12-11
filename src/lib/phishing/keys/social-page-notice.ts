@@ -4,7 +4,7 @@ export const key: PhishKey = {
   id: "social-page-notice",
   verdict: "malicious",
   summary:
-    "A page-takeover lure aimed at the admins of the GlobalLogis company page on circlo. It copies circlo's mail look (teal bar, round 'c' mark, pill button, Austin footer), " +
+    "A page-takeover lure aimed at the admins of the Vescarta Hotels company page on circlo. It copies circlo's mail look (teal bar, round 'c' mark, pill button, Austin footer), " +
     "but the wordmark, the display name and the domain all say 'cirlo' (the 'c' before 'l' is missing). The domain cirlo-security.net is three days old. " +
     "The button and the text link both go to an 'appeal center' on that domain that asks for the admin's password and then the login code: with both, the attacker takes over the page and its ad account. " +
     "circlo handles page reports inside the app, never through a mailed 24-hour ultimatum. SPF, DKIM and DMARC all pass, for the attacker's own look-alike domain.",
@@ -46,6 +46,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "e4", explain: "After the report she opened the real page on www.circlo.network herself. That is the right check, and the proxy shows no request to cirlo-security.net from anyone here." },
     { spot: "s17", explain: "Unsubscribe goes to the real circlo notification settings and asks for a normal circlo log-in. The footer was copied from a genuine mail; only the 'Submit appeal' button leads to the attacker." },
     { spot: "s8", explain: "The page name is correct. It is public, as are the admin contact addresses the message was sent to." },
     { spot: "h2", explain: "The DKIM signature verifies, with a key the attacker published for cirlo-security.net. It proves the look-alike domain signed it, nothing more." },
@@ -65,7 +66,7 @@ export const key: PhishKey = {
     dmarcPolicy: "none",
     dmarcResult: "pass",
     explain:
-      "Sending IP: 'Received: from mail.cirlo-security.net (203.0.113.88)' is the hop into our gateway (also CIP). " +
+      "Sending IP: 'Received: from mail.cirlo-security.net (mail.cirlo-security.net [203.0.113.88]) by edge1.vescartahotels.it (Postfix)' is the hop into our edge gateway; the Exchange hops above it are internal. " +
       "SPF: Return-Path no-reply@cirlo-security.net; TXT 'v=spf1 ip4:203.0.113.88 -all': pass, aligned. " +
       "DKIM: d=cirlo-security.net s=default; key published at default._domainkey.cirlo-security.net, signature verifies, aligned. " +
       "DMARC (RFC 9989): _dmarc.cirlo-security.net 'p=none': both aligned checks pass, so DMARC passes. A perfect result, for a domain that is not circlo.network.",

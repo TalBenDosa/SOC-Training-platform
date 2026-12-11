@@ -21,7 +21,7 @@ export const case_: PhishCase = {
     subject: "RE: Booking 48817 - customs documents for container NHSU 4471882",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This email originated outside GlobalLogis. Be careful with links and attachments." },
+      { spot: "s4", text: "External sender | This email comes from outside Elbquai Spedition. Be careful with links and attachments." },
       { spot: "s5", text: "You don't often get email from office@brunvik-atelier.no. Learn why this is important" },
     ],
     body: [

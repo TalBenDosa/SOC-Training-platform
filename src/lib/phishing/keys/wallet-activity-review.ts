@@ -47,6 +47,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "e3", explain: "A genuine Paylio statement from service@paylio.money last week: the real sender domain, for comparison. It is not evidence against this message, only the yardstick." },
     { spot: "s17", explain: "The Security Centre link is the real paylio.money page, and it even explains how to spot fake Paylio mail. Copied footers point to the real brand; check where the button goes." },
     { spot: "s4", explain: "The wordmark is correct. At this level the copy is clean; the domain is what gives it away." },
     { spot: "h3", explain: "The DKIM signature is valid and aligned, for paylio-resolution.com. Attackers set up DKIM on their own domains through the email service." },
@@ -66,7 +67,7 @@ export const key: PhishKey = {
     dmarcPolicy: "none",
     dmarcResult: "pass",
     explain:
-      "Sending IP: the hop into Google is 'Received: from mta205.sendrift.net (mta205.sendrift.net. [198.51.100.205]) by mx.google.com'. " +
+      "Sending IP: the hop into Google (our gateway; its stamp with authserv-id mx.google.com sits right above it) is 'Received: from mta205.sendrift.net (mta205.sendrift.net. [198.51.100.205]) by mx.google.com'. " +
       "SPF: Return-Path bounce-28817.pl@bounce.paylio-resolution.com; TXT bounce.paylio-resolution.com is 'include:_spf.sendrift.net', which lists 198.51.100.200/29: pass. bounce.paylio-resolution.com and paylio-resolution.com share the organisational domain: aligned (relaxed). " +
       "DKIM: d=paylio-resolution.com s=sr1, key published, verifies, aligned. DMARC (RFC 9989): _dmarc.paylio-resolution.com 'p=none'; both pass aligned: pass. " +
       "Everything authenticates, for the look-alike. paylio.money (p=reject) was never involved.",

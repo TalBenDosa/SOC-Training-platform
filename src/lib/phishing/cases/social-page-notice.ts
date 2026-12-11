@@ -10,8 +10,9 @@ export const case_: PhishCase = {
   channel: "email",
   level: "beginner",
   company: "globallogis",
+  org: { name: "Vescarta Hotels", sector: "Hotel group (nine hotels)", country: "Italy", size: "about 1,100 staff", mailPlatform: "Exchange Server 2019 on premises behind a Postfix and rspamd edge gateway", domain: "vescartahotels.it" },
   brief:
-    "j.hoffmann (Marketing) runs the GlobalLogis company page on the circlo social network. She reported this message with the Report button at 10:41 and asks whether the page is really at risk. " +
+    "g.ferraris (Marketing Coordinator) runs the Vescarta Hotels company page on the circlo social network. She reported this message with the Report button at 10:41 and asks whether the page is really at risk. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -20,13 +21,13 @@ export const case_: PhishCase = {
     fromAddress: "no-reply@cirlo-security.net",
     fromSpot: "s1",
     avatar: "circlo",
-    to: "j.hoffmann@globallogis.de",
+    to: "g.ferraris@vescartahotels.it",
     date: "Tue 08/12/2026 10:26",
     dateSpot: "s3",
     subject: "Final warning: your Page will be disabled",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This email originated outside GlobalLogis. Be careful with links and attachments." },
+      { spot: "s4", text: "[EXTERNAL] Message from outside Vescarta Hotels. Do not open links or attachments you were not expecting." },
     ],
     theme: { page: "#f0f2f5", card: "#ffffff", text: "#1c1e21", muted: "#65676b", link: "#0E9F9A", font: "sans", width: 560, border: true, headerBar: "#0E9F9A" },
     body: [
@@ -34,7 +35,7 @@ export const case_: PhishCase = {
       { t: "h", inl: [{ t: "spot", spot: "s6", text: "Your Page has been reported" }] },
       { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hello Page Admin," }] },
       { t: "p", inl: [
-        "We received several reports that your Page ", { t: "spot", spot: "s8", text: "GlobalLogis GmbH" },
+        "We received several reports that your Page ", { t: "spot", spot: "s8", text: "Vescarta Hotels" },
         " ", { t: "spot", spot: "s9", text: "violates our Community Standards on intellectual property" }, ".",
       ] },
       { t: "p", inl: [
@@ -53,41 +54,44 @@ export const case_: PhishCase = {
         { spot: "s16", text: "Privacy", href: "https://www.circlo.network/privacy" },
         { spot: "s17", text: "Unsubscribe", href: "https://www.circlo.network/settings/notifications" },
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This message was sent to j.hoffmann@globallogis.de. circlo Inc., 500 Tidewater Lane, Austin, TX 78701, USA" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This message was sent to g.ferraris@vescartahotels.it. circlo Inc., 500 Tidewater Lane, Austin, TX 78701, USA" }] },
     ],
     headerSpots: [
       { spot: "h1", header: "Return-Path", match: "no-reply@cirlo-security.net" },
       { spot: "h2", header: "DKIM-Signature", match: "d=cirlo-security.net" },
-      { spot: "h3", header: "Received", match: "mail.cirlo-security.net (203.0.113.88)" },
+      { spot: "h3", header: "Received", match: "mail.cirlo-security.net [203.0.113.88]" },
     ],
-    reportedBy: "j.hoffmann@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:41",
-    rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
- BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:26:37
- +0000
-Received: from FR3P281CA0147.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:7c::1e)
- by FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:58::9) with
- Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
- 2026 09:26:36 +0000
-Received: from FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
- (2603:10a6:d10:7c:cafe::1f) by FR3P281CA0147.outlook.office365.com
- (2603:10a6:d10:7c::1e) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
- 8 Dec 2026 09:26:36 +0000
-Received: from mail.cirlo-security.net (203.0.113.88) by
- FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
- SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:26:35 +0000
+    reportedBy: "g.ferraris@vescartahotels.it via the Report button in the mail client, Tue 08/12/2026 10:41",
+    rawHeaders: `Received: from EXCH02.vescarta.local (10.30.2.12) by EXCH01.vescarta.local
+ (10.30.2.11) with Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.2.1748.10; Tue, 8 Dec 2026
+ 10:26:37 +0100
+Received: from edge1.vescartahotels.it (10.30.0.21) by EXCH02.vescarta.local
+ (10.30.2.12) with Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.2.1748.10 via Frontend
+ Transport; Tue, 8 Dec 2026 10:26:36 +0100
+X-Rspamd-Queue-Id: 4dR4Ht0Wb7z1Kp9
+X-Rspamd-Server: edge1
+X-Spamd-Bar: +
+Received: from mail.cirlo-security.net (mail.cirlo-security.net [203.0.113.88])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
+	(No client certificate requested)
+	by edge1.vescartahotels.it (Postfix) with ESMTPS id 4dR4Ht0Wb7z1Kp9
+	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 10:26:35 +0100 (CET)
 Received: from [127.0.0.1] (localhost [127.0.0.1])
 	by mail.cirlo-security.net (Postfix) with ESMTPSA id 4dR4Hs5kPzz3qLv
-	for <j.hoffmann@globallogis.de>; Tue,  8 Dec 2026 09:26:33 +0000 (UTC)
+	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 09:26:33 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cirlo-security.net;
 	s=default; t=1796721993; h=from:to:subject:date:message-id:mime-version:
-	content-type; bh=P2xV8kQm4tR0zY6nWc1sJ9eL3uH7aG5dF2oK8iB0qTs=;
-	b=Tk3mQ8vZ1rX6pL0wN4sY7cB2eH9uJ5gA1oD3iF8kR6tV0xM2zP4wQ7yS9bE1nC5h
-	 J8gL2aO6iK0fQ3vT7xN1zM5pR9wY4sB8dE2uH6cJ0gA4oK1iF7lQ3vT9xN5zM2pR
+	content-type; bh=6rGHmT+MKy1nn3g+G/HbVom84WXq7bDiqVQFeGj2zDQ=;
+	b=4IQOYkoONyAKeTiTB8yaC6b8bTmsWLZB5izoTeKeuVkdHRwA7+ft5uNeQeH+
+	 7uyabEkFg9gqjbG53JN5hWqmUOrP9sqFnz4g4pzJmf4qLxIi5NzDxOQN4QmrxymDgs9ZDdaR
+	 Lzp1DgRzTOX/bqNyScv8Qui87y+5RQZNaHI9p9eTiR7ZnkTG4RuHgCYsAMzA+T2FtTDQuxvu
+	 GsJlEeExIbQo8t2cWdIKVhYum7iSlHc3DYy9w+ItUtZozNaZkWLlkufP+noIbu8ZoTLaCRt/
+	 YaWe++LKR22+SxQe5GqR5o7/BWqQfXe5GiYBRSdneQegqEl+pCVR/HsKp46pJzSBYw==
 From: cirlo Page Support <no-reply@cirlo-security.net>
-To: j.hoffmann@globallogis.de
+To: g.ferraris@vescartahotels.it
 Subject: Final warning: your Page will be disabled
 Date: Tue, 8 Dec 2026 09:26:33 +0000
 Message-ID: <e5a90c3f71b24d6e8f12a4c7d09b3e65@cirlo-security.net>
@@ -95,37 +99,23 @@ MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="=_cs_7d2b91e0f4"
 Return-Path: no-reply@cirlo-security.net
-X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 09:26:36.2208
- (UTC)
-X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
-X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
-X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- e4a0c7b2-5d19-4c6e-2f83-08dd17c2a9d1
-X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 062738da-ff32-4310-817a-678429717760:0
-X-MS-Exchange-Organization-MessageDirectionality: Incoming
-X-MS-PublicTrafficType: Email
-X-MS-TrafficTypeDiagnostic:
- FR2PEPF00000A3C:EE_|FR2P281MB2563:EE_|BEZP281MB3311:EE_
-X-MS-Exchange-Organization-AuthSource:
- FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
+ 7d1e5a02-c4b8-4f39-91a6-08dd17c2b0e4
+X-MS-Exchange-Organization-AuthSource: EXCH02.vescarta.local
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: e4a0c7b2-5d19-4c6e-2f83-08dd17c2a9d1
-X-MS-Exchange-Organization-SCL: 1
-X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014|69100299015;
-X-Forefront-Antispam-Report:
- CIP:203.0.113.88;CTRY:VN;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.cirlo-security.net;PTR:mail.cirlo-security.net;CAT:NONE;SFS:(13230040)(1800799024)(376014)(69100299015);DIR:INB;
-X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:26:35.7731
- (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: e4a0c7b2-5d19-4c6e-2f83-08dd17c2a9d1
-X-MS-Exchange-CrossTenant-Id: 062738da-ff32-4310-817a-678429717760
-X-MS-Exchange-CrossTenant-AuthSource:
- FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
-X-MS-Exchange-CrossTenant-AuthAs: Anonymous
-X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
-X-MS-Exchange-Transport-CrossTenantHeadersStamped: FR2P281MB2563
-X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
+X-MS-Exchange-Organization-OriginalClientIPAddress: 10.30.0.21
+X-MS-Exchange-Organization-OriginalServerIPAddress: 10.30.2.12
+X-MS-Exchange-Organization-MessageDirectionality: Incoming
+X-MS-Exchange-Transport-EndToEndLatency: 00:00:02.0175536
+X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
+    gateway: {
+      mxHop: "by edge1.vescartahotels.it (Postfix)",
+      authservId: "edge1.vescartahotels.it",
+      stamp: `Authentication-Results: edge1.vescartahotels.it;
+	dkim=pass header.d=cirlo-security.net header.s=default header.b=4IQOYkoO;
+	spf=pass (edge1.vescartahotels.it: domain of no-reply@cirlo-security.net designates 203.0.113.88 as permitted sender) smtp.mailfrom=no-reply@cirlo-security.net;
+	dmarc=pass (policy=none) header.from=cirlo-security.net`,
+    },
   },
   tools: {
     urls: [
@@ -193,12 +183,12 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
         mx: ["10 mail.cirlo-security.net"],
         spf: "v=spf1 ip4:203.0.113.88 -all",
         dmarc: "v=DMARC1; p=none",
-        dkim: [{ selector: "default", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAx9Lm2Kp4Qv7Rz1Tw8Ny3Sb6Ec0Uh5Ja9Go2Ki7Fl4Qv1Tx8Nz3Mp6Rw0Ys5Bd9Eu2Hc7Jg1Ao4Ki8Fl3QIDAQAB" }],
+        dkim: [{ selector: "default", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqxQ2HZQRPI5anQ7bJYcJ8xYzeRV5HW/v8cNR5AZzVmznU5/e0FM3vNxaJz3T/tgFY+aVbYU8534k23XQ/gCxPn4Obyhe+2jr7MmR0VcMa/TNdvXEfRzf8mKgxkE7dR3oIs5e9fNzRogI0DoaqywSWdnzuVjGbhRdFCrHKj40gpCL7+d1NarRnVG95o+xkvpPPk/W7FdjRqi04SOyatCCBoN6CyWptHD82SMbl/cbgSgPDns1KQVnGQ40VMJ9oGOFeuOAtwSc08wGOiDaj2MpODdWsizBM1qFfnB7kkMC4SE7iEYFDF+RjJk2vnfbEI0NwnxMx8NQnrpfSWatRHf/txw16cvXST+PCdhPN32aqlyXcPZE0LubKkWIDAQAB" }],
         a: ["203.0.113.88"],
         asn: "AS64533 (Thanh Viet Cloud JSC, VN)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; contains a social-network brand with one letter missing" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -206,7 +196,7 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-06",
         cert: {
-          issuer: "Let's Encrypt R11",
+          issuer: "Let's Encrypt YR1",
           subject: "CN=cirlo-security.net",
           san: ["cirlo-security.net", "mail.cirlo-security.net"],
           notBefore: "2026-12-05T18:02:10Z",
@@ -250,10 +240,19 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
         ],
       },
     ],
-    messageTrace: {
-      recipients: 3,
-      delivered: 3,
-      note: "Sent to j.hoffmann, the marketing@ shared mailbox and the press@ address, all three listed on the GlobalLogis page as contacts. Cisco Umbrella: no GlobalLogis user opened cirlo-security.net.",
+    messageTrace: { recipients: 3, delivered: 3 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 10:26:35", recipient: "g.ferraris@vescartahotels.it", sender: "no-reply@cirlo-security.net", subject: "Final warning: your Page will be disabled", status: "Delivered", messageId: "<e5a90c3f71b24d6e8f12a4c7d09b3e65@cirlo-security.net>" },
+        { spot: "e2", time: "2026-12-08 10:26:38", recipient: "marketing@vescartahotels.it", sender: "no-reply@cirlo-security.net", subject: "Final warning: your Page will be disabled", status: "Delivered", messageId: "<9a4b1d6e02c74f3a8b55e1d07c2f9a40@cirlo-security.net>" },
+        { spot: "e3", time: "2026-12-08 10:26:40", recipient: "press@vescartahotels.it", sender: "no-reply@cirlo-security.net", subject: "Final warning: your Page will be disabled", status: "Delivered", messageId: "<41c7e09d5b3a4e2f96d8a0b7e1c3f652@cirlo-security.net>" },
+      ],
     },
+    proxyTz: "CET (UTC+1)",
+    proxyLogs: [
+      { spot: "e4", time: "2026-12-08 10:33:12", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/vescartahotels", status: 200, bytes: 214733, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Safari/605.1.15", category: "Social Networking" },
+      { time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/settings/page/notifications", status: 200, bytes: 88120, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Safari/605.1.15", category: "Social Networking" },
+    ],
   },
 };

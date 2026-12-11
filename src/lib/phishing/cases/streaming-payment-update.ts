@@ -1,6 +1,6 @@
 import type { PhishCase } from "../types";
 
-const LINK = "http://flikwave-billing.com/account/update.php?ref=FW-88213&m=l.willems%40medcorehealth.org";
+const LINK = "http://flikwave-billing.com/account/update.php?ref=FW-88213&m=s.pichler%40traunfeld-uni.at";
 const CARD = "http://flikwave-billing.com/account/card.php?ref=FW-88213";
 
 export const case_: PhishCase = {
@@ -9,8 +9,9 @@ export const case_: PhishCase = {
   channel: "email",
   level: "beginner",
   company: "medcore",
+  org: { name: "Traunfeld University", sector: "University (Institute of Earth Sciences)", country: "Austria", size: "about 4,800 staff", mailPlatform: "Self-hosted Postfix with rspamd and Dovecot", domain: "traunfeld-uni.at" },
   brief:
-    "l.willems (Ward Administrator) forwarded a message to the SOC mailbox at 08:05 asking whether she must update her card for her streaming membership. " +
+    "s.pichler (Institute Administrator, Institute of Earth Sciences) forwarded a message from her university mailbox to the SOC mailbox at 08:05 asking whether she must update her card for her personal streaming membership. " +
     "Decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -19,13 +20,13 @@ export const case_: PhishCase = {
     fromAddress: "billing@flikwave-billing.com",
     fromSpot: "s1",
     avatar: "flickwave",
-    to: "l.willems@medcorehealth.org",
+    to: "s.pichler@traunfeld-uni.at",
     date: "Tue 08/12/2026 06:58",
     dateSpot: "s3",
     subject: "Your payment was declined - update your details to keep watching",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This message came from outside MedCore. Do not click links or open attachments unless you recognise the sender." },
+      { spot: "s4", text: "[Extern] This message comes from outside Traunfeld University. Check the sender before you click links or open attachments." },
     ],
     theme: { page: "#120b1f", card: "#1a1230", text: "#ece8f7", muted: "#9d93b8", link: "#F59E0B", font: "sans", width: 560 },
     body: [
@@ -56,78 +57,53 @@ export const case_: PhishCase = {
         { spot: "s16", text: "Terms of Use", href: "https://www.flickwave.tv/legal/terms" },
         { spot: "s17", text: "Privacy", href: "https://www.flickwave.tv/legal/privacy" },
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This account email was sent to l.willems@medcorehealth.org." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s18", text: "This account email was sent to s.pichler@traunfeld-uni.at." }] },
       { t: "small", inl: [{ t: "spot", spot: "s19", text: "Flickwave Media B.V., Rozenhof 14, 1012 AB Amsterdam, the Netherlands" }] },
     ],
     headerSpots: [
       { spot: "h1", header: "Return-Path", match: "billing@flikwave-billing.com" },
-      { spot: "h2", header: "Received", match: "mail.flikwave-billing.com (203.0.113.83)" },
+      { spot: "h2", header: "Received", match: "mail.flikwave-billing.com [203.0.113.83]" },
       { spot: "h3", header: "X-Mailer", match: "PHPMailer 6.9.1" },
-      { spot: "h4", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
+      { spot: "h4", header: "X-Spamd-Bar", match: "++" },
     ],
-    reportedBy: "l.willems@medcorehealth.org, forwarded as an attachment to soc@medcorehealth.org, Tue 08/12/2026 08:05",
-    rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
- DB9PR04MB8412.eurprd04.prod.outlook.com with HTTPS; Tue, 8 Dec 2026 05:58:24
- +0000
-Received: from AS9PR06CA0388.eurprd06.prod.outlook.com (2603:10a6:20b:461::1c)
- by AM8PR04MB7745.eurprd04.prod.outlook.com (2603:10a6:20b:24d::7) with
- Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
- 2026 05:58:23 +0000
-Received: from AM4PEPF00027A6C.eurprd04.prod.outlook.com
- (2603:10a6:20b:461:cafe::5b) by AS9PR06CA0388.outlook.office365.com
- (2603:10a6:20b:461::1c) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
- 8 Dec 2026 05:58:23 +0000
-Received: from mail.flikwave-billing.com (203.0.113.83) by
- AM4PEPF00027A6C.mail.protection.outlook.com (10.167.16.90) with Microsoft
- SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 05:58:22 +0000
+    reportedBy: "s.pichler@traunfeld-uni.at, forwarded as an attachment to soc@traunfeld-uni.at, Tue 08/12/2026 08:05",
+    rawHeaders: `Return-Path: <billing@flikwave-billing.com>
+Delivered-To: s.pichler@traunfeld-uni.at
+Received: from mx1.traunfeld-uni.at ([10.20.1.11])
+	by mailstore2.traunfeld-uni.at with LMTP
+	id kB3xF2x1NmcYQwAAxN0Vmg
+	(envelope-from <billing@flikwave-billing.com>)
+	for <s.pichler@traunfeld-uni.at>; Tue, 08 Dec 2026 06:58:24 +0100
+X-Rspamd-Queue-Id: 4dQ9Bv3Lk2z5Rm1
+X-Rspamd-Server: mx1
+X-Spamd-Bar: ++
+X-Spam-Level: **
+Received: from mail.flikwave-billing.com (mail.flikwave-billing.com [203.0.113.83])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
+	(No client certificate requested)
+	by mx1.traunfeld-uni.at (Postfix) with ESMTPS id 4dQ9Bv3Lk2z5Rm1
+	for <s.pichler@traunfeld-uni.at>; Tue,  8 Dec 2026 06:58:22 +0100 (CET)
 Received: from localhost (localhost [127.0.0.1])
 	by mail.flikwave-billing.com (Postfix) with ESMTPSA id 4dQ8Wd0Mq7z2bTn
-	for <l.willems@medcorehealth.org>; Tue,  8 Dec 2026 05:58:20 +0000 (UTC)
+	for <s.pichler@traunfeld-uni.at>; Tue,  8 Dec 2026 05:58:20 +0000 (UTC)
 From: Flikwave <billing@flikwave-billing.com>
-To: l.willems@medcorehealth.org
+To: s.pichler@traunfeld-uni.at
 Subject: Your payment was declined - update your details to keep watching
 Date: Tue, 8 Dec 2026 05:58:20 +0000
 Message-ID: <c71e0a94b25d4f1a8e03@flikwave-billing.com>
 X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
-	boundary="b1_Lw7pQ2zN0aR4kT9x"
-Return-Path: billing@flikwave-billing.com
-X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 05:58:23.4471
- (UTC)
-X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
-X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
-X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
-X-MS-Exchange-Organization-Network-Message-Id:
- 9c41d2a7-3b5e-4f08-7d21-08dd17a1e6b3
-X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 768740b9-44ef-4d51-95aa-b8de0fb44774:0
-X-MS-Exchange-Organization-MessageDirectionality: Incoming
-X-MS-PublicTrafficType: Email
-X-MS-TrafficTypeDiagnostic:
- AM4PEPF00027A6C:EE_|AM8PR04MB7745:EE_|DB9PR04MB8412:EE_
-X-MS-Exchange-Organization-AuthSource:
- AM4PEPF00027A6C.eurprd04.prod.outlook.com
-X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 9c41d2a7-3b5e-4f08-7d21-08dd17a1e6b3
-X-MS-Exchange-Organization-SCL: 1
-X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
-X-Forefront-Antispam-Report:
- CIP:203.0.113.83;CTRY:LT;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.flikwave-billing.com;PTR:mail.flikwave-billing.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
-X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 05:58:22.9017
- (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 9c41d2a7-3b5e-4f08-7d21-08dd17a1e6b3
-X-MS-Exchange-CrossTenant-Id: 768740b9-44ef-4d51-95aa-b8de0fb44774
-X-MS-Exchange-CrossTenant-AuthSource:
- AM4PEPF00027A6C.eurprd04.prod.outlook.com
-X-MS-Exchange-CrossTenant-AuthAs: Anonymous
-X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
-X-MS-Exchange-Transport-CrossTenantHeadersStamped: AM8PR04MB7745
-X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.8812054
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
+	boundary="b1_Lw7pQ2zN0aR4kT9x"`,
+    gateway: {
+      mxHop: "by mx1.traunfeld-uni.at (Postfix)",
+      authservId: "mx1.traunfeld-uni.at",
+      stamp: `Authentication-Results: mx1.traunfeld-uni.at;
+	dkim=none;
+	spf=pass (mx1.traunfeld-uni.at: domain of billing@flikwave-billing.com designates 203.0.113.83 as permitted sender) smtp.mailfrom=billing@flikwave-billing.com;
+	dmarc=none`,
+    },
   },
   tools: {
     urls: [
@@ -148,7 +124,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
         formAction: "http://flikwave-billing.com/account/save.php",
         screenshotNote:
           "A dark purple page with the word 'FLIKWAVE' at the top asks for the account email and password, then name on card, card number, expiry date, CVV and date of birth. " +
-          "The address bar shows 'Not secure'. No request goes to flickwave.tv.",
+          "The address bar shows 'Not secure'. Every request goes to flikwave-billing.com.",
       },
       {
         url: "https://help.flickwave.tv/",
@@ -186,7 +162,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
           { method: "GET", url: "https://www.flickwave.tv/legal/privacy", status: 301, note: "Location: /legal/privacy-statement" },
           { method: "GET", url: "https://www.flickwave.tv/legal/privacy-statement", status: 200, note: "text/html, 71 KB" },
         ],
-        screenshotNote: "The Flickwave privacy statement. The old /legal/privacy path still forwards to it, which is why a template copied from an older genuine mail still works.",
+        screenshotNote: "The Flickwave privacy statement. The request for /legal/privacy returned a 301 to /legal/privacy-statement.",
       },
     ],
     domains: [
@@ -202,7 +178,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
         asn: "AS64531 (Baltrion Hosting UAB, LT)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered; one letter from a streaming brand" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after user reports; page asks for card number and CVV" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -246,11 +222,22 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
         ],
       },
     ],
-    messageTrace: {
-      recipients: 118,
-      delivered: 118,
-      clicked: 2,
-      note: "Same sender and subject delivered to 118 MedCore mailboxes between 05:58 and 06:03. Check Point URL logs: 2 users opened the link (GET only); no POST to save.php was seen.",
+    messageTrace: { recipients: 118, delivered: 118, clicked: 2 },
+    mailboxSearch: {
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e1", time: "2026-12-08 06:58:22", recipient: "s.pichler@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<c71e0a94b25d4f1a8e03@flikwave-billing.com>" },
+        { spot: "e2", time: "2026-12-08 06:58:25", recipient: "geo-office@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<0e5b7d21c84a4f9b9a17@flikwave-billing.com>" },
+        { time: "2026-12-08 06:59:41", recipient: "m.hofbauer@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<5a2f9c03e17d4b68b4c2@flikwave-billing.com>" },
+        { time: "2026-12-08 07:03:10", recipient: "studienservice@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<d38e10b6f5a94c27a0e9@flikwave-billing.com>" },
+      ],
     },
+    proxyTz: "CET (UTC+1)",
+    proxyLogs: [
+      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, bytes: 377, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7577, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+    ],
   },
 };
