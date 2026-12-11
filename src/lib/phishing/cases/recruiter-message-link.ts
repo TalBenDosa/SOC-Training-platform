@@ -333,11 +333,11 @@ export const case_: PhishCase = {
  +0000
 Received: from SG2PEPF000B66CD.apcprd03.prod.outlook.com (2603:1096:4:1ab::8)
  by SG2PR04MB9811.apcprd04.prod.outlook.com (2603:1096:4:1d2::9) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.21;
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21;
  Tue, 8 Dec 2026 02:07:44 +0000
 Received: from mta-07.mail.workvine.io (198.51.100.101) by
  SG2PEPF000B66CD.mail.protection.outlook.com (10.167.240.26) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.21
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21
  via Frontend Transport; Tue, 8 Dec 2026 02:07:44 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=workvine.io; s=wv2026;
  t=1796695663; h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
@@ -374,11 +374,11 @@ X-MS-Exchange-Organization-Network-Message-Id: 3f9c6d21-8a4e-4b07-d2f5-08de1a7c4
  +0000
 Received: from SG2PEPF000B66CD.apcprd03.prod.outlook.com (2603:1096:4:1ab::8)
  by SG2PR04MB9811.apcprd04.prod.outlook.com (2603:1096:4:1d2::9) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.21;
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21;
  Tue, 8 Dec 2026 01:38:19 +0000
 Received: from mta-07.mail.workvine.io (198.51.100.101) by
  SG2PEPF000B66CD.mail.protection.outlook.com (10.167.240.26) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.21
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.21
  via Frontend Transport; Tue, 8 Dec 2026 01:38:19 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=workvine.io; s=wv2026;
  t=1796693898; h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;

@@ -64,17 +64,17 @@ export const case_: PhishCase = {
     rawHeaders: `Received: from LO2P265CA0377.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:1a0::1b)
  by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
  2026 07:36:43 +0000
 Received: from LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:1a0:cafe::6e) by LO2P265CA0377.outlook.office365.com
  (2603:10a6:600:1a0::1b) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
  8 Dec 2026 07:36:43 +0000
 Received: from mta2.trivanto-mail.com (203.0.113.94) by
  LO1PEPF000027B4.mail.protection.outlook.com (10.167.242.36) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 07:36:42 +0000
+ 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 07:36:42 +0000
 Received: by mta2.trivanto-mail.com (Postfix, from userid 1004)
 	id 4dQBz81TmLz7wPq; Tue,  8 Dec 2026 07:36:40 +0000 (UTC)
 From: "Cartwell" <membership@cartwell.co.uk>
@@ -84,7 +84,7 @@ Date: Tue, 8 Dec 2026 07:36:40 +0000
 Message-ID: <4dQBz81TmLz7wPq@mta2.trivanto-mail.com>
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
-	boundary="----=_Part_88213_19044762.1796715400"
+	boundary="==Multipart_Boundary_x11685e578e68cf000b57ba04d6f1a71dx"
 Return-Path: <bounce-71k3@trivanto-mail.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:36:43.0915
  (UTC)
@@ -317,16 +317,16 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           rawHeaders: `Received: from LO2P265CA0311.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:a5::14)
  by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Mon, 9 Nov
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10297.9; Mon, 9 Nov
  2026 10:12:31 +0000
 Received: from LO1PEPF00002A2E.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:a5:cafe::31) by LO2P265CA0311.outlook.office365.com
  (2603:10a6:600:a5::14) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Mon,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10297.9 via Frontend Transport; Mon,
  9 Nov 2026 10:12:31 +0000
 Received: from mx-out6.cartwell.co.uk (192.0.2.166) by
  LO1PEPF00002A2E.mail.protection.outlook.com (10.167.242.52) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10297.9
  via Frontend Transport; Mon, 9 Nov 2026 10:12:30 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cartwell.co.uk;
 	s=cw2026; t=1794219149; h=from:to:subject:date:message-id:mime-version:

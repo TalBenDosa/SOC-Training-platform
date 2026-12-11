@@ -5,8 +5,8 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Parcel smishing under a forged sender ID. The 09:37 text was sent with the alphanumeric sender 'VeltraPost', so the iPhone filed it in the same thread as Veltra Post's genuine texts from 26 November and from 08:12 this morning. The thread makes it look trusted; the content does not fit it. " +
-    "Every genuine Veltra Post text links to vltr.post, which the brand has owned since 2021, and its help page says delivery texts never ask for card details, payments or address confirmation. The 09:37 link goes to vltr-post.com, registered yesterday with a redacted owner on a Romanian VPS. The tracking number VP 6031 4482 91 is today's genuine number with the last two digits swapped; the order log has only VP 6031 4482 19. " +
-    "The landing page asks for name, address and phone, then for a card to pay EUR 0.89. n.hribar opened it and stopped. The proxy shows that m.zajc, a warehouse colleague who did not report anything, posted the address form at 09:52 and the card form at 09:54; the card platform then shows EUR 0.89 approved and two EUR 1,186.00 card-not-present attempts at another merchant from 10:06, declined only by 3-D Secure. " +
+    "Every genuine Veltra Post text links to vltr.post, which the brand has owned since 2021, and its help page says delivery texts never ask for card details, payments or address confirmation. The 09:37 link goes to vltr-post.com, registered yesterday with a redacted owner on a Romanian VPS. The tracking number in it, VP 7350 2186 04, is not the parcel in the order log (VP 6031 4482 19) or in the genuine 08:12 text: a mass sender writes any number in the brand's format. " +
+    "The landing page asks for name, address and phone, then for a card to pay EUR 0.89, then for the one-time code the bank sends to approve the payment. n.hribar opened it and stopped. The proxy shows that m.zajc, a warehouse colleague who did not report anything, posted the address form at 09:52 and the card form at 09:54; the card platform then shows EUR 0.89 approved and two EUR 1,186.00 card-not-present attempts at another merchant from 10:06, declined only by 3-D Secure. " +
     "Block vltr-post.com (not Veltra Post's own domains), contact m.zajc and have finance call the card issuer on the number on the card to block card ending 2290, check who else opened the link, report the domain. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
   indicators: [
     {
@@ -26,8 +26,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["s11", "e6"], type: "unusual_request", accept: ["brand_inconsistency"], weight: "bonus",
-      explain: "The parcel number is today's genuine number with the last two digits swapped. Senders who know a parcel is due write a near match; the order log and the genuine 08:12 text both have VP 6031 4482 19.",
-      proof: "Order log PO-2026-0931 (e6): tracking VP 6031 4482 19; the 09:37 text: VP 6031 4482 91.",
+      explain: "The parcel number in the 09:37 text is not one the company is waiting for. Mass smishing texts carry a made-up number in the brand's format; the genuine 08:12 text and the order log both have the real parcel, VP 6031 4482 19.",
+      proof: "Order log PO-2026-0931 (e6): tracking VP 6031 4482 19; the 09:37 text: VP 7350 2186 04.",
     },
     {
       spots: ["e4", "e5"], type: "credential_request", accept: ["payment_request"], weight: "bonus",

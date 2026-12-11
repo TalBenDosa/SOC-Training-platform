@@ -157,7 +157,7 @@ export const case_: PhishCase = {
         system: "Staff directory (Google Workspace)",
         title: "Search: d.okeke",
         fields: [
-          { k: "Name", v: "d.okeke, Tobi Okeke" },
+          { k: "Name", v: "d.okeke, David Okeke" },
           { k: "Role", v: "IT Technician, Hollinbrook Park School" },
           { k: "Mobile (trust phone)", v: "+44 7700 900374" },
           { k: "Manager", v: "IT Services Lead, Trust central office" },

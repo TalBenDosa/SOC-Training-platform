@@ -77,16 +77,16 @@ export const case_: PhishCase = {
 Received: from ZR0P278CA0133.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:40::9)
  by GV0P278MB0519.CHEP278.PROD.OUTLOOK.COM (2603:10a6:710:4b::12) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
  2026 08:30:04 +0000
 Received: from ZR1PEPF0000A2C4.CHEP278.PROD.OUTLOOK.COM
  (2603:10a6:910:40:cafe::7b) by ZR0P278CA0133.outlook.office365.com
  (2603:10a6:910:40::9) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
  8 Dec 2026 08:30:04 +0000
 Received: from mta206.sendrift.net (198.51.100.206) by
  ZR1PEPF0000A2C4.mail.protection.outlook.com (10.167.247.23) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Tue, 8 Dec 2026 08:30:03 +0000
 Received: by mta206.sendrift.net id 5Tn8Wc0003Kd for <l.marbach@ek-lindenau.ch>;
 	Tue, 8 Dec 2026 08:30:02 +0000 (UTC)
@@ -151,7 +151,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB0519
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:02.8811730
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -312,7 +312,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
     ],
     messageTrace: { recipients: 14, delivered: 14, clicked: 2 },
     mailboxSearch: {
-      tz: "CET (UTC+1)",
+      tz: "CET/CEST (Europe/Zurich)",
       rows: [
         { spot: "e1", time: "2026-12-08 09:30:03", recipient: "l.marbach@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kd.dec26-programme.b6f1@sendrift.net>" },
         { time: "2026-12-08 09:30:05", recipient: "m.gisler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Ke.dec26-programme.dcb4@sendrift.net>" },

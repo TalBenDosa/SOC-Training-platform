@@ -91,16 +91,16 @@ export const case_: PhishCase = {
 Received: from ZR0P278CA0091.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:22::18)
  by GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (2603:10a6:710:3e::7) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
  2026 07:12:04 +0000
 Received: from ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
  (2603:10a6:910:22:cafe::4d) by ZR0P278CA0091.outlook.office365.com
  (2603:10a6:910:22::18) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
  8 Dec 2026 07:12:04 +0000
 Received: from mx-out02.helvenmail.ch (192.0.2.21) by
  ZR1PEPF0000A2C1.mail.protection.outlook.com (10.167.247.20) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Tue, 8 Dec 2026 07:12:03 +0000
 Received: from webmail.helvenmail.ch (webmail.helvenmail.ch [192.0.2.22])
 	(Authenticated sender: info@alpenrand-immobilien.ch)
@@ -160,7 +160,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB0384
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:04.0632108
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {

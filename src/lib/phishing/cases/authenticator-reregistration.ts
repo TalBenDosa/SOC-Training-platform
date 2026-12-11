@@ -61,17 +61,17 @@ export const case_: PhishCase = {
 Received: from AS9PR06CA0412.eurprd06.prod.outlook.com (2603:10a6:20b:461::10)
  by AM8PR04MB7745.eurprd04.prod.outlook.com (2603:10a6:20b:24d::7) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
  2026 06:31:05 +0000
 Received: from AM4PEPF00027A6C.eurprd04.prod.outlook.com
  (2603:10a6:20b:461:cafe::5b) by AS9PR06CA0412.outlook.office365.com
  (2603:10a6:20b:461::10) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
  8 Dec 2026 06:31:05 +0000
 Received: from mail.azmeerhoven-it.com (203.0.113.60) by
  AM4PEPF00027A6C.mail.protection.outlook.com (10.167.16.90) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
+ 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
 Received: from [10.0.0.4] (unknown [203.0.113.61])
 	by mail.azmeerhoven-it.com (Postfix) with ESMTPSA id 4dQ9Bz3VxPz1xKq
 	for <l.declercq@azmeerhoven.be>; Tue,  8 Dec 2026 07:31:02 +0100 (CET)
@@ -124,7 +124,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: AM8PR04MB7745
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:03.9012457
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {

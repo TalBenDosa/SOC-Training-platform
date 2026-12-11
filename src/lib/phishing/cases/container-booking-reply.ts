@@ -32,7 +32,7 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s10", text: "Marta" }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s11", text: "From: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>" }] },
-      { t: "small", inl: [{ t: "spot", spot: "s12", text: "Sent: Thursday, 16 October 2026 14:02" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s12", text: "Sent: Friday, 16 October 2026 14:02" }] },
       { t: "small", inl: ["To: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>"] },
       { t: "small", inl: ["Subject: RE: Booking 48817 - customs documents for container NHSU 4471882"] },
       { t: "p", inl: [
@@ -43,7 +43,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s14", text: "Torben Ahlgrimm | Operations | Elbquai Spedition GmbH | Hamburg" }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s15", text: "From: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>" }] },
-      { t: "small", inl: ["Sent: Thursday, 16 October 2026 11:47"] },
+      { t: "small", inl: ["Sent: Friday, 16 October 2026 11:47"] },
       { t: "small", inl: ["To: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>"] },
       { t: "small", inl: ["Subject: Booking 48817 - customs documents for container NHSU 4471882"] },
       { t: "p", inl: [{ t: "spot", spot: "s16", text: "Dear Torben," }] },
@@ -98,17 +98,17 @@ export const case_: PhishCase = {
 Received: from FR4P281CA0233.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:e9::13)
  by FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:4f::8) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
  2026 08:26:08 +0000
 Received: from FR1PEPF00000F7A.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:e9:cafe::41) by FR4P281CA0233.outlook.office365.com
  (2603:10a6:d10:e9::13) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
  8 Dec 2026 08:26:08 +0000
 Received: from mx.brunvik-atelier.no (203.0.113.78) by
  FR1PEPF00000F7A.mail.protection.outlook.com (10.167.240.29) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 08:26:07 +0000
+ 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 08:26:07 +0000
 Received: from [203.0.113.93] (unknown [203.0.113.93])
 	by mx.brunvik-atelier.no (Postfix) with ESMTPSA id 4dR2Kq6vWbz1xYt
 	for <t.ahlgrimm@elbquai-spedition.de>; Tue,  8 Dec 2026 09:26:04 +0100 (CET)
@@ -125,10 +125,10 @@ From: Marta Lindholm <office@brunvik-atelier.no>
 To: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>
 Subject: RE: Booking 48817 - customs documents for container NHSU 4471882
 Thread-Topic: Booking 48817 - customs documents for container NHSU 4471882
-Thread-Index: AdtAk3c2ZbV0e1JkQ1y8bH4n7Fq2wAAB4kPQ
+Thread-Index: Ad1dU1UkZbV0e1JkQ1y8bH4n7Fq2wAAEucPQCmabTlo=
 X-Mailer: Microsoft Outlook 16.0
 Date: Tue, 8 Dec 2026 09:26:02 +0100
-Message-ID: <003b01dc66f3$8c2e5b10$a48b1130$@brunvik-atelier.no>
+Message-ID: <003b01dd86ed$c25dd3c0$a48b1130$@brunvik-atelier.no>
 In-Reply-To:
  <FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>
 References:
@@ -136,7 +136,7 @@ References:
  <FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>
 MIME-Version: 1.0
 Content-Type: multipart/mixed;
-	boundary="----=_Part_8812_1180373445.1796718362"
+	boundary="----=_NextPart_000_003C_01DD86ED.C25DD3C0"
 Return-Path: <office@brunvik-atelier.no>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 08:26:08.0411
  (UTC)
@@ -170,7 +170,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: FR2P281MB2934
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:02.0412207
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -301,9 +301,9 @@ Received-SPF: Pass (protection.outlook.com: domain of brunvik-atelier.no
     ],
     messageTrace: { recipients: 1, delivered: 1 },
     mailboxSearch: {
-      tz: "CET (UTC+1)",
+      tz: "CET/CEST (Europe/Berlin)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:26:07", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "office@brunvik-atelier.no", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox); reported 09:41", messageId: "<003b01dc66f3$8c2e5b10$a48b1130$@brunvik-atelier.no>" },
+        { spot: "e1", time: "2026-12-08 09:26:07", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "office@brunvik-atelier.no", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox); reported 09:41", messageId: "<003b01dd86ed$c25dd3c0$a48b1130$@brunvik-atelier.no>" },
         { spot: "e2", time: "2026-10-16 14:02:37", recipient: "m.lindholm@nordhavn-shipping.dk", sender: "t.ahlgrimm@elbquai-spedition.de", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Sent", messageId: "<FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>" },
         { spot: "e3", time: "2026-10-16 11:47:20", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox)", messageId: "<AS8PR04MB8812C2F71A0D3E44B1F7A0E5DD3E2@AS8PR04MB8812.eurprd04.prod.outlook.com>" },
       ],

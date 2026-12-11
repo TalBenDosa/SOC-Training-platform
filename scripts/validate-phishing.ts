@@ -18,6 +18,7 @@ import { normTarget } from "../src/lib/phishing/grade";
 import { parseHeaders } from "../src/lib/phishing/headers";
 import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
 import { COMPANY_ASSETS, COMPANY_PROFILES } from "../src/lib/sim/companyProfilesMeta";
+import { checkTimeRealism } from "./phish-gate-time";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -654,6 +655,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkG(c, k, ipSeen);
     checkGateway(c, k);
     checkActionsScope(c, k);
+    // G15, G17, G18, G19 (playtest round 2): time zones, weekdays, sending-software clocks, click after delivery.
+    checkTimeRealism(c, k, (code, id, m) => err(id, `[${code}] ${m}`));
     // W2-2: tool rows say their time zone; signInLog and endpointEvents name their source.
     for (const [n, x] of [["signInLog", c.tools.signInLog], ["endpointEvents", c.tools.endpointEvents], ["mailboxSearch", c.tools.mailboxSearch]] as const)
       if (x && !x.tz) err(c.id, `[W2-2] ${n} has no time zone`);

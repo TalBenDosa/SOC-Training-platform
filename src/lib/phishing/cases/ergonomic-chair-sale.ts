@@ -2,6 +2,8 @@ import type { PhishCase } from "../types";
 
 const SHOP = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IS?u=8f2kq7";
 const QUOTE = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IT?u=8f2kq7";
+/** The same button in t.wagenknecht's copy: every recipient gets an own click token. */
+const SHOP_TW = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-p4Q7dNqUwRMf?u=3vr6wd";
 const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de";
 const PRIVACY = "https://kadeo-supply.com/privacy";
 
@@ -78,17 +80,17 @@ export const case_: PhishCase = {
 Received: from FR3P281CA0102.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:7c::14)
  by FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:58::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.8293.22; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
  2026 09:02:13 +0000
 Received: from FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:7c:cafe::1f) by FR3P281CA0102.outlook.office365.com
  (2603:10a6:d10:7c::14) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
  8 Dec 2026 09:02:13 +0000
 Received: from mta202.sendrift.net (198.51.100.202) by
  FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id
- 15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
+ 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
 Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <f.brenner@kessring-ingenieure.de>;
  Tue, 8 Dec 2026 09:02:09 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
@@ -146,7 +148,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: FR2P281MB2563
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6620148
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -295,10 +297,10 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 10:06:44", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
-      { time: "2026-12-08 10:06:45", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
-      { time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
-      { time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
+      { spot: "e7", time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
+      { spot: "e8", time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
+      { spot: "e5", time: "2026-12-08 10:14:52", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP_TW, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Web Advertisements" },
+      { spot: "e6", time: "2026-12-08 10:14:53", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Shopping" },
     ],
   },
 };

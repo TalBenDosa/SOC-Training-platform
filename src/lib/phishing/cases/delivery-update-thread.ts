@@ -4,6 +4,7 @@ const OLD_LINK = "https://vltr.post/t/6RM4QZ";
 const TODAY_LINK = "https://vltr.post/t/9DW2KT";
 const NEW_LINK = "https://vltr-post.com/si/9DW7RX";
 const NEW_FEE = "https://vltr-post.com/si/4HX8PN/fee";
+const NEW_DONE = "https://vltr-post.com/si/4HX8PN/done";
 const HELP = "https://www.veltrapost.com/help/texts";
 const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
 
@@ -55,7 +56,7 @@ export const case_: PhishCase = {
         inl: [
           { t: "spot", spot: "s10", text: "VeltraPost:" },
           " ",
-          { t: "spot", spot: "s11", text: "Your parcel VP 6031 4482 91" },
+          { t: "spot", spot: "s11", text: "Your parcel VP 7350 2186 04" },
           " ",
           { t: "spot", spot: "s12", text: "is on today's route but the delivery address could not be confirmed." },
           " ",
@@ -109,7 +110,7 @@ export const case_: PhishCase = {
         ],
         formAction: "https://vltr-post.com/si/9DW7RX/address",
         screenshotNote:
-          "A page with a dark blue 'Veltra Post' block and a lime bar. Heading 'Confirm your delivery address', parcel 'VP 6031 4482 91', fields for full name, street, postcode, town and mobile number, button 'Confirm'.",
+          "A page with a dark blue 'Veltra Post' block and a lime bar. Heading 'Confirm your delivery address', parcel 'VP 7350 2186 04', fields for full name, street, postcode, town and mobile number, button 'Confirm'.",
       },
       {
         url: NEW_FEE,
@@ -121,6 +122,17 @@ export const case_: PhishCase = {
         formAction: NEW_FEE,
         screenshotNote:
           "Second step: 'Address updated. A delivery adjustment fee of EUR 0.89 applies.' Fields for card number, expiry, security code and cardholder name, button 'Pay EUR 0.89'.",
+      },
+      {
+        url: NEW_DONE,
+        finalUrl: NEW_DONE,
+        finalTitle: "Veltra Post | Confirm payment",
+        httpRequests: [
+          { method: "GET", url: NEW_DONE, status: 200, note: "text/html, 2,210 bytes; opened directly from the proxy row of SLS-IPH-022" },
+        ],
+        formAction: NEW_DONE,
+        screenshotNote:
+          "Third step: 'Confirm payment. Your bank has sent you a one-time code by SMS to approve EUR 0.89 to VELTRA POST SI.' One field 'Code', button 'Confirm'.",
       },
       {
         url: HELP,
@@ -238,7 +250,7 @@ export const case_: PhishCase = {
       { spot: "e4", time: "2026-12-08 09:52:40", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "POST", url: "https://vltr-post.com/si/4HX8PN/address", status: 302, bytes: 0, userAgent: IOS_UA, category: "Newly Registered Domains (request body 247 bytes; Location: /si/4HX8PN/fee)" },
       { time: "2026-12-08 09:52:41", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "GET", url: "https://vltr-post.com/si/4HX8PN/fee", status: 200, bytes: 9120, userAgent: IOS_UA, category: "Newly Registered Domains" },
       { spot: "e5", time: "2026-12-08 09:54:06", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "POST", url: "https://vltr-post.com/si/4HX8PN/fee", status: 302, bytes: 0, userAgent: IOS_UA, category: "Newly Registered Domains (request body 389 bytes; Location: /si/4HX8PN/done)" },
-      { time: "2026-12-08 09:54:07", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "GET", url: "https://vltr-post.com/si/4HX8PN/done", status: 200, bytes: 2210, userAgent: IOS_UA, category: "Newly Registered Domains" },
+      { time: "2026-12-08 09:54:07", user: "m.zajc@sotlavia.si", host: "SLS-IPH-022", method: "GET", url: NEW_DONE, status: 200, bytes: 2210, userAgent: IOS_UA, category: "Newly Registered Domains" },
       { spot: "e8", time: "2026-12-08 10:03:12", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://vltr.post/t/2QF8MB", status: 301, bytes: 0, userAgent: IOS_UA, category: "Shipping and Logistics" },
       { time: "2026-12-08 10:03:13", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://www.veltrapost.com/track/VP6031771904?src=sms", status: 200, bytes: 58210, userAgent: IOS_UA, category: "Shipping and Logistics" },
     ],
