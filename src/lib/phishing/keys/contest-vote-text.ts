@@ -4,10 +4,10 @@ export const key: PhishKey = {
   id: "contest-vote-text",
   verdict: "malicious",
   summary:
-    "A messaging-app account takeover. An unknown UK number claims to be 'Noa from the office' and asks for a vote in a children's contest. The vote page, on kidsart-vote.com registered yesterday, " +
+    "A messaging-app account takeover. An unknown UK number claims to be 'Hannah from the office' and asks for a vote in a children's contest. The vote page, on kidsart-vote.com registered yesterday, " +
     "asks for a phone number, then for the 6-digit code that Chirpa (the messaging app) texts when someone tries to register that number on a new phone. " +
-    "The unrequested Chirpa code s.amir received at 13:06 is the proof: the attacker had already started registering his number on their own device and only needs the code. " +
-    "With it they take over his Chirpa account and message his contacts, colleagues included, with the same lure or money requests. No RocketStack employee called Noa uses this number; the sender asks for the code twice, the second time with a deadline.",
+    "The unrequested Chirpa code d.okeke received at 13:06 is the proof: the attacker had already started registering his number on their own device and only needs the code. " +
+    "With it they take over his Chirpa account and message his contacts, colleagues included, with the same lure or money requests. The staff directory has one Hannah, h.pryce, and her trust phone is a different number; the sender asks for the code twice, the second time with a deadline. Tell d.okeke never to share codes and to set the Chirpa app PIN (it is not set), and warn h.pryce that someone is using her name.",
   indicators: [
     {
       spots: ["s8", "s9"], type: "credential_request", weight: "required",
@@ -32,18 +32,20 @@ export const key: PhishKey = {
       explain: "'Quick please, it expires' is true: the code does expire, which is why the attacker pushes.",
     },
     {
-      spots: ["s2"], type: "display_name_spoof", weight: "bonus",
-      explain: "'Noa from the office' borrows trust from a first name that fits most offices; nothing proves who is writing.",
+      spots: ["s2", "s3", "e1"], type: "impersonates_contact", accept: ["display_name_spoof"], weight: "required",
+      explain: "'Hannah from the office, this is my UK number': a known colleague's name on a number she has never used with him. The directory lists one Hannah, whose trust phone is +44 7700 900128, not this number. Check with her on the known number or the staff chat, never by replying.",
+      proof: "Staff directory: h.pryce, mobile +44 7700 900128.",
     },
   ],
   decoys: [
+    { spot: "e2", explain: "Chirpa on a trust phone is allowed, and a missing app PIN is not evidence of this attack. It is the reason the code alone would be enough for a takeover, which is why the guidance asks him to set it." },
     { spot: "s7", explain: "Concrete detail (number 14, the blue whale) makes the story feel real; it proves nothing." },
     { spot: "s10", explain: "Warm, friendly tone is part of the script, not a tell on its own." },
     { spot: "s4", explain: "Contests and charity votes are real things people share; the code request is what makes this an attack." },
   ],
   actions: {
-    required: ["block_url", "notify_user", "check_clicks"],
-    wrong: ["release_message", "purge_mailboxes", "isolate_host", "block_hash", "mark_spam"],
+    required: ["user_guidance", "block_url", "notify_user", "check_clicks"],
+    wrong: ["isolate_host", "mark_spam", "reset_credentials"],
   },
   skills: ["Messaging-app account takeover by code", "Unknown numbers claiming to be colleagues", "Reading what a one-time code is for", "WHOIS age of a landing page"],
   reference:

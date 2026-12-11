@@ -6,9 +6,11 @@ export const case_: PhishCase = {
   channel: "sms",
   level: "expert",
   company: "globallogis",
+  org: { name: "Isarkant Bau", sector: "Construction firm", country: "Germany", size: "about 380 staff", mailPlatform: "Exchange Online (Germany region)", domain: "isarkant-bau.de" },
   brief:
-    "t.braun (Finance) brought her company iPhone to the SOC desk at 10:11. The thread is with Orvane Bank, which issues the GlobalLogis corporate cards and runs the Business Online account she uses for supplier payments. " +
-    "She has not called anyone back. Decide, flag what supports your decision and choose the response.",
+    "c.lehner (Accounts Payable) brought her company iPhone to the SOC desk at 10:11. The thread is with Orvane Bank, which issues the Isarkant Bau corporate cards and runs the Business Online account she uses for supplier payments. " +
+    "At 10:07 a man called from +49 69 90009 770, said he was calling from the bank about a held payment and asked for 'the code'; she hung up and has not called anyone back. " +
+    "Asked about the 3 December texts, she says the card payment was her train ticket and the sign-in code was her own sign-in from her office laptop. Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "OrvaneBank",
@@ -46,9 +48,6 @@ export const case_: PhishCase = {
         ". ",
         { t: "spot", spot: "s11", text: "Read him the 6-digit cancellation code you just received to stop the payment." },
       ] },
-      { from: "me", time: "Today 10:09", inl: [
-        { t: "spot", spot: "s12", text: "Who is this? I will call the number on my card myself." },
-      ] },
     ],
   },
   tools: {
@@ -73,6 +72,26 @@ export const case_: PhishCase = {
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Finance", "Banking"],
+      },
+    ],
+    proxyTz: "CET (UTC+1)",
+    proxyLogs: [
+      { spot: "e1", time: "2026-12-03 14:14:52", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
+      { spot: "e2", time: "2026-12-03 14:15:31", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login/otp", status: 302, bytes: 512, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
+      { spot: "e3", time: "2026-12-04 09:41:07", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/payments/payees", status: 200, bytes: 63210, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
+      { time: "2026-12-07 16:20:44", user: "m.straub", host: "IB-NB-0233", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
+    ],
+    businessRecords: [
+      {
+        spot: "e4",
+        system: "Orvane Business Online (bank portal, user administration)",
+        title: "Users of the Isarkant Bau account",
+        fields: [
+          { k: "c.lehner", v: "Payments: create, approve with SMS code to +49 iPhone; last sign-in 2026-12-08 09:58 from 203.0.113.140" },
+          { k: "m.straub", v: "View only; last sign-in 2026-12-07 16:21 from 192.0.2.96" },
+          { k: "Company egress address", v: "192.0.2.96" },
+          { k: "Pending payees", v: "TRADEWAVE LTD, added 2026-12-08 10:04, awaiting SMS approval" },
+        ],
       },
     ],
   },

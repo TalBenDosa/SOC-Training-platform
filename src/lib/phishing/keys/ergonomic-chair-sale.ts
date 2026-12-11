@@ -4,7 +4,7 @@ export const key: PhishKey = {
   id: "ergonomic-chair-sale",
   verdict: "spam",
   summary:
-    "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through its email service provider, Sendrift, to 312 GlobalLogis addresses taken from directories. " +
+    "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through its email service provider, Sendrift, to 312 Kessring addresses taken from directories. " +
     "The headers are clean and simple: Sendrift's server 198.51.100.202 handed the mail to us, the shop's own bounce subdomain is the envelope, SPF passes through the shop's include of Sendrift, the shop's DKIM signature verifies, and both align, so DMARC passes. " +
     "The tracking links end on the shop's own pages, nothing asks for a password, payment details or a download, and the unsubscribe works. The gateway scored it bulk (BCL 6). Junk it and tune the bulk filter, then tell the user; there is no incident.",
   indicators: [
@@ -17,12 +17,18 @@ export const key: PhishKey = {
       explain: "'This week only' is a sales deadline. Notice it, then check what the mail actually asks you to do: here only to shop.",
     },
     {
-      spots: ["s15", "h4"], type: "mass_recipients", weight: "bonus",
+      spots: ["h2", "h3", "h4"], type: "bulk_marketing", weight: "bonus",
+      explain: "The headers say what this is: Exchange Online gave it a bulk complaint level of 6 (BCL:6, SRV:BULK), and the sender marks it 'Precedence: bulk' with a one-click List-Unsubscribe. Those are the marks of a legal mass mailing, the evidence for a spam verdict.",
+      proof: "Headers: X-Microsoft-Antispam BCL:6, X-Forefront-Antispam-Report SRV:BULK, Precedence: bulk, List-Unsubscribe and List-Unsubscribe-Post.",
+    },
+    {
+      spots: ["s15", "e2", "e3"], type: "mass_recipients", weight: "bonus",
       explain: "Addresses taken from a directory and 'Precedence: bulk' mark a mass mailing nobody here signed up for: that is what makes it spam.",
       proof: "Message trace: 312 recipients; header Precedence: bulk, BCL 6.",
     },
   ],
   decoys: [
+    { spot: "e4", explain: "The same shop mailed the same user a month ago through the same provider: a regular marketing series, not a one-off campaign on a fresh domain." },
     { spot: "s4", explain: "Our banner marks every outside message. It says 'outside', not 'bad'." },
     { spot: "s11", explain: "The long click.kadeo-supply.com link is the shop's own click tracking through its email provider; the chain ends on www.kadeo-supply.com, an ordinary shop page." },
     { spot: "s16", explain: "The unsubscribe link goes to the sender's own domain and works with one click. For a real, identifiable sender like this, unsubscribing is safe." },

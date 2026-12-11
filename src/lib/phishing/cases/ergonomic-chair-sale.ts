@@ -2,17 +2,18 @@ import type { PhishCase } from "../types";
 
 const SHOP = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IS?u=8f2kq7";
 const QUOTE = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IT?u=8f2kq7";
-const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=a.weber%40globallogis.de";
+const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de";
 const PRIVACY = "https://kadeo-supply.com/privacy";
 
 export const case_: PhishCase = {
   id: "ergonomic-chair-sale",
   title: "Office furniture offer",
   channel: "email",
-  level: "beginner",
+  level: "intermediate",
   company: "globallogis",
+  org: { name: "Kessring Ingenieure", sector: "Engineering consultancy (building services)", country: "Germany", size: "about 220 staff", mailPlatform: "Exchange Online (Germany region)", domain: "kessring-ingenieure.de" },
   brief:
-    "a.weber (Logistics) used the Report button in the mail client at 10:20 on a message offering office chairs. " +
+    "f.brenner (Project Engineer) used the Report button in the mail client at 10:20 on a message offering office chairs. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -20,13 +21,13 @@ export const case_: PhishCase = {
     fromName: "Kadeo Office Supply",
     fromAddress: "deals@kadeo-supply.com",
     fromSpot: "s1",
-    to: "a.weber@globallogis.de",
+    to: "f.brenner@kessring-ingenieure.de",
     date: "Tue 08/12/2026 10:02",
     dateSpot: "s3",
     subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only",
     subjectSpot: "s2",
     clientBanners: [
-      { spot: "s4", text: "[EXTERNAL] This email originated outside GlobalLogis. Be careful with links and attachments." },
+      { spot: "s4", text: "EXTERNAL EMAIL: This message was sent from outside Kessring Ingenieure. Treat links and attachments with care." },
       { spot: "s5", text: "You don't often get email from deals@kadeo-supply.com. Learn why this is important" },
     ],
     body: [
@@ -71,7 +72,7 @@ export const case_: PhishCase = {
       { spot: "h4", header: "Precedence", match: "bulk" },
       { spot: "h5", header: "Return-Path", match: "bounce-8f2kq7@bounce.kadeo-supply.com" },
     ],
-    reportedBy: "a.weber@globallogis.de via the Report button in the mail client, Tue 08/12/2026 10:20",
+    reportedBy: "f.brenner@kessring-ingenieure.de via the Report button in the mail client, Tue 08/12/2026 10:20",
     rawHeaders: `Received: from FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (::1) by
  BEZP281MB3311.DEUP281.PROD.OUTLOOK.COM with HTTPS; Tue, 8 Dec 2026 09:02:14
  +0000
@@ -89,20 +90,23 @@ Received: from mta202.sendrift.net (198.51.100.202) by
  FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id
  15.20.8293.22 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
-Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <a.weber@globallogis.de>;
+Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <f.brenner@kessring-ingenieure.de>;
  Tue, 8 Dec 2026 09:02:09 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
 	s=sr1; t=1796720529; h=from:to:subject:date:message-id:list-unsubscribe:
 	list-unsubscribe-post:mime-version:content-type;
-	bh=3sQyQk0p6Hk1u8x7Hn2bZ0T4wq9Ff2rJm1Ue5tL0aYc=;
-	b=Vb2kT8mQ1xR0sZ4pJcL7eN3uA9yW6hF5gD2iK8oP1qS0tU4vX7zB3nM6cE9rT2yH
-	 5wQ8jL1fK4aS7dG0hZ3xC6vB9nM2qW5eR8tY1uI4oP7aS0dF3gH6jK9lZ2xC5vB8n
+	bh=6rOJIId8y+W8DupSIEkicFbu4gP4q0owRU00/NqDvp0=;
+	b=N15928sRnl1ughFJB/HDv01N3qP/xyr4RoUqfu7aCZ6Ka30gPv0Ctx+P56i9
+	 BIFQoVAJi8YI5H+WbEBQuuubuTTmiTM9/9d6Ky9Lg84VETWu95+6wrqI4RDPcq/M9olU0Xgk
+	 s0Rssnvpol76y0M/NKhFW0A87QAQo39KpcyYtC66HyPjgSDUAn4eDwYRfrIxF+ogi/OdiKkw
+	 1T+SM5CVEimC8PnCbFb3EwvsY5HbM+2APDI0H8ajSJfyTO2s5+nTPKmSZhUVJKBqP71h3gmR
+	 w0fScjS1eBrWhkzoKS5XDRiWRM1f+Ya4e9w+cU/yRzLq+E6LqPZkvTWifnBPLnBVWg==
 From: Kadeo Office Supply <deals@kadeo-supply.com>
-To: a.weber@globallogis.de
+To: f.brenner@kessring-ingenieure.de
 Subject: Winter Office Sale: up to 60% off ergonomic chairs, this week only
 Date: Tue, 08 Dec 2026 09:02:09 +0000
 Message-ID: <7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>
-List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=a.weber%40globallogis.de>,
+List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de>,
  <mailto:unsub-8f2kq7@bounce.kadeo-supply.com>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
 Precedence: bulk
@@ -111,7 +115,7 @@ X-Sendrift-Campaign: winter-sale-2026
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
 	boundary="=_sr_4b1e0c77a2"
-Return-Path: bounce-8f2kq7@bounce.kadeo-supply.com
+Return-Path: <bounce-8f2kq7@bounce.kadeo-supply.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 09:02:13.1410
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -120,7 +124,7 @@ X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
  b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
 X-EOPAttributedMessage: 0
-X-EOPTenantAttributedMessage: 062738da-ff32-4310-817a-678429717760:0
+X-EOPTenantAttributedMessage: 212ea872-3788-4228-bd62-e8d735fc13b4:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
 X-MS-PublicTrafficType: Email
 X-MS-TrafficTypeDiagnostic:
@@ -136,7 +140,7 @@ X-Forefront-Antispam-Report:
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:02:12.2127
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b2e7d410-6c3a-4f81-0e92-08dd17b8a3c4
-X-MS-Exchange-CrossTenant-Id: 062738da-ff32-4310-817a-678429717760
+X-MS-Exchange-CrossTenant-Id: 212ea872-3788-4228-bd62-e8d735fc13b4
 X-MS-Exchange-CrossTenant-AuthSource:
  FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
 X-MS-Exchange-CrossTenant-AuthAs: Anonymous
@@ -146,6 +150,17 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6620148
 X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
+    gateway: {
+      mxHop: "FR2PEPF00000A3C.mail.protection.outlook.com",
+      stamp: `Authentication-Results: spf=pass (sender IP is 198.51.100.202)
+ smtp.mailfrom=bounce.kadeo-supply.com; dkim=pass (signature was verified)
+ header.d=kadeo-supply.com;dmarc=pass action=none
+ header.from=kadeo-supply.com;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
+ designates 198.51.100.202 as permitted sender)
+ receiver=protection.outlook.com; client-ip=198.51.100.202;
+ helo=mta202.sendrift.net; pr=C`,
+    },
   },
   tools: {
     urls: [
@@ -184,7 +199,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         finalUrl: UNSUB,
         finalTitle: "You have been unsubscribed | Kadeo",
         httpRequests: [{ method: "GET", url: UNSUB, status: 200, note: "text/html, 4 KB" }],
-        screenshotNote: "A confirmation page on kadeo-supply.com: 'a.weber@globallogis.de will no longer receive Kadeo offers.'",
+        screenshotNote: "A confirmation page on kadeo-supply.com: 'f.brenner@kessring-ingenieure.de will no longer receive Kadeo offers.'",
       },
       {
         url: PRIVACY,
@@ -204,7 +219,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         mx: ["10 mx1.kadeo-supply.com", "20 mx2.kadeo-supply.com"],
         spf: "v=spf1 mx include:_spf.sendrift.net -all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@kadeo-supply.com",
-        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv2kT8mQ1xR0sZ4pJcL7eN3uA9yW6hF5gD2iK8oP1qS0tU4vX7zB3nM6cE9rT2yH5wQ8jL1fK4aS7dG0hZ3xC6vB9nM2qQIDAQAB" }],
+        dkim: [{ selector: "sr1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkq634YUHpVX8+bxOhpzmDEb4zPUNTKuhR6dR+VyHPGDBrdVuuOhmOVKaSgD/eyase/wmsrht/TD0gGTcuEWLA1rZJLGhqp2BPry2jy0iNspzwzmMB4arL2nbGVS0u51l1tLS+hybBWjVmF40as5z+PXfZk6Kne/MlpPmIsjPW+EBURiIHdcD0+7ZpIFAvHXDG2DIXFFnYHDalDA32VZ2AW0G+F2Hoegpud3sK22hOQLaaM+hvPkeZkGZECDH8dXnkJRmDwbL3gYo4jvWoq1iDnKkuteD/1pdwWSgaKTG/Y8tINaMtXu4NeWCPEBbcZhFAG1pDlmh1R49Ofwp4IqqfhDwRnuyo+9YLme6x+0f4E8SCHroAlZXzT6qIDAQAB" }],
         a: ["198.51.100.18"],
         asn: "AS64515 (Nordwerk Hosting GmbH, DE)",
         reputation: [
@@ -217,7 +232,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         categories: ["Shopping", "Bulk email"],
         firstSeen: "2017-03-01",
         cert: {
-          issuer: "Let's Encrypt R10",
+          issuer: "Let's Encrypt YR1",
           subject: "CN=kadeo-supply.com",
           san: ["kadeo-supply.com", "www.kadeo-supply.com", "click.kadeo-supply.com"],
           notBefore: "2026-10-20T08:14:02Z",
@@ -267,12 +282,24 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         ],
       },
     ],
-    messageTrace: {
-      recipients: 312,
-      delivered: 312,
-      clicked: 4,
-      note: "312 GlobalLogis mailboxes between 09:02 and 09:19 UTC, all addresses published on the company website or in trade directories. Every copy entered straight from the Sendrift pool (198.51.100.200/29). " +
-        "4 users opened the shop page; nothing was downloaded and no form was posted.",
+    messageTrace: { recipients: 312, delivered: 312, clicked: 4 },
+    mailboxSearch: {
+      tz: "UTC",
+      rows: [
+        { spot: "e1", time: "2026-12-08 09:02:12", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e2", time: "2026-12-08 09:02:15", recipient: "info@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zc.winter-sale-2026.a8f3@sendrift.net>" },
+        { time: "2026-12-08 09:04:51", recipient: "einkauf@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0002Mf.winter-sale-2026.a8f3@sendrift.net>" },
+        { time: "2026-12-08 09:11:37", recipient: "t.wagenknecht@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0004Rw.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e3", time: "2026-12-08 09:19:02", recipient: "karriere@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0007Bt.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e4", time: "2026-11-10 08:47:33", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Autumn clearance: monitor arms from EUR 49", status: "Delivered", messageId: "<5Hm1Pq0003Kd.autumn-clearance-2026.c17e@sendrift.net>" },
+      ],
     },
+    proxyTz: "CET (UTC+1)",
+    proxyLogs: [
+      { spot: "e5", time: "2026-12-08 10:06:44", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: SHOP, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Web Advertisements" },
+      { time: "2026-12-08 10:06:45", user: "t.wagenknecht", host: "KI-NB-0141", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Shopping" },
+      { time: "2026-12-08 10:12:09", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: SHOP, status: 302, bytes: 388, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Web Advertisements" },
+      { time: "2026-12-08 10:12:10", user: "f.brenner", host: "KI-NB-0077", method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, bytes: 98304, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0", category: "Shopping" },
+    ],
   },
 };

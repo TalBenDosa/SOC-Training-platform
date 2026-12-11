@@ -9,8 +9,9 @@ export const case_: PhishCase = {
   channel: "sms",
   level: "intermediate",
   company: "rocketstack",
+  org: { name: "Museum Hallebrook", sector: "Museum (applied arts and design)", country: "Netherlands", size: "about 180 staff", mailPlatform: "Google Workspace", domain: "museumhallebrook.nl" },
   brief:
-    "d.shapira (Product) sent the SOC a screenshot of a text on her company iPhone at 08:40 and asks whether she can open the link. " +
+    "l.vermeulen (Collections Technician) sent the SOC a screenshot of a text on her company iPhone at 08:40 and asks whether she can open the link. She says she ordered spare display lighting from Northbeam Electronics last week for the museum workshop. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
@@ -64,7 +65,7 @@ export const case_: PhishCase = {
           { method: "GET", url: "https://api.veltrapost.com/v2/shipments/VP4108339271/events", status: 200, note: "application/json, 2.3 KB, called by the page" },
         ],
         screenshotNote:
-          "Veltra Post tracking page: 'Out for delivery, estimated 10:00 to 13:00', sender Northbeam Electronics, destination shown only as 'Tel Aviv'. " +
+          "Veltra Post tracking page: 'Out for delivery, estimated 10:00 to 13:00', sender Northbeam Electronics, destination shown only as 'Haarlem'. " +
           "Buttons to leave the parcel with a neighbour or move it to a pickup point. No sign-in, no payment, no form asking for card or personal data.",
       },
       {
@@ -136,6 +137,33 @@ export const case_: PhishCase = {
           notAfter: "2027-05-18",
           ctFirstSeen: "2026-10-31",
         },
+      },
+    ],
+    businessRecords: [
+      {
+        spot: "e1",
+        system: "Purchasing (order log)",
+        title: "PO-2026-1187",
+        fields: [
+          { k: "Supplier", v: "Northbeam Electronics" },
+          { k: "Items", v: "12 x LED track spotlights, 2 x dimmer modules" },
+          { k: "Ordered by", v: "l.vermeulen, 2026-12-01" },
+          { k: "Carrier", v: "Veltra Post" },
+          { k: "Tracking", v: "VP 4108 3392 71" },
+          { k: "Delivery address", v: "Museum Hallebrook, workshop entrance, Haarlem" },
+        ],
+      },
+      {
+        spot: "e2",
+        system: "Purchasing (order log)",
+        title: "PO-2026-1052",
+        fields: [
+          { k: "Supplier", v: "Halvard Interiors" },
+          { k: "Items", v: "Display plinths for the winter exhibition" },
+          { k: "Carrier", v: "Veltra Post" },
+          { k: "Tracking", v: "VP 3917 5520 48" },
+          { k: "Status", v: "Received at reception 2026-11-13" },
+        ],
       },
     ],
   },

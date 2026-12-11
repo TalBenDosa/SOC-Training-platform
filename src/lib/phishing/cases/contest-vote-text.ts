@@ -9,8 +9,9 @@ export const case_: PhishCase = {
   channel: "sms",
   level: "intermediate",
   company: "rocketstack",
+  org: { name: "Hollinbrook Learning Trust", sector: "School trust (six schools)", country: "United Kingdom", size: "about 900 staff", mailPlatform: "Google Workspace", domain: "hollinbrook-trust.org.uk" },
   brief:
-    "s.amir (Engineer) sent the SOC a screenshot of a text thread on his company phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
+    "d.okeke (IT Technician) sent the SOC a screenshot of a text thread on his trust-issued phone and asks if it is fine to help. He also received a Chirpa login code text at 13:06 that he did not ask for, and did not use it. " +
     "Decide what this is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
@@ -22,7 +23,7 @@ export const case_: PhishCase = {
         from: "them",
         time: "Today 13:02",
         inl: [
-          { t: "spot", spot: "s2", text: "Hi! It's Noa from the office" },
+          { t: "spot", spot: "s2", text: "Hi! It's Hannah from the office" },
           ", ", { t: "spot", spot: "s3", text: "this is my UK number" }, ". ",
           { t: "spot", spot: "s4", text: "My niece is in the final of a kids' drawing contest" },
           " and the votes close tonight. ",
@@ -89,7 +90,7 @@ export const case_: PhishCase = {
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
         cert: {
-          issuer: "Let's Encrypt R11",
+          issuer: "Let's Encrypt YE1",
           subject: "CN=kidsart-vote.com",
           san: ["kidsart-vote.com", "www.kidsart-vote.com"],
           notBefore: "2026-12-07T09:51:30Z",
@@ -126,6 +127,30 @@ export const case_: PhishCase = {
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+    ],
+    businessRecords: [
+      {
+        spot: "e1",
+        system: "Staff directory (Google Workspace)",
+        title: "Search: Hannah",
+        fields: [
+          { k: "Result", v: "1 person" },
+          { k: "Name", v: "h.pryce, Hannah Pryce" },
+          { k: "Role", v: "Business Manager, Trust central office" },
+          { k: "Mobile (trust phone)", v: "+44 7700 900128" },
+          { k: "Location", v: "Central office" },
+        ],
+      },
+      {
+        spot: "e2",
+        system: "Mobile device management",
+        title: "d.okeke, trust-issued Android phone",
+        fields: [
+          { k: "Apps", v: "Chirpa (personal account, allowed under the acceptable use policy)" },
+          { k: "Screen lock", v: "PIN" },
+          { k: "Chirpa registration lock (app PIN)", v: "Not set" },
         ],
       },
     ],

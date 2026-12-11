@@ -17,12 +17,14 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["notify_user"],
-    wrong: ["block_url", "report_brand", "reset_credentials", "purge_mailboxes", "isolate_host"],
+    wrong: ["block_url", "report_brand", "reset_credentials", "isolate_host", "block_number_mdm"],
   },
   clears: [
     { spots: ["s9"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
       explain: "The short link is on vltr.post: WHOIS shows Veltra Post N.V. as registrant since 2021, and the URL tool shows it ends on the tracking page at veltrapost.com, which asks for nothing." },
-    { spots: ["s1", "s3", "s4"], reason: "known_thread",
+    { spots: ["e1", "s6"], reason: "expected_by_user",
+      explain: "The order log shows PO-2026-1187 from Northbeam Electronics with exactly this tracking number, VP 4108 3392 71, ordered by the user herself on 1 December. The text announces a parcel she is waiting for." },
+    { spots: ["s1", "s3", "s4", "e2"], reason: "known_thread",
       explain: "The text joins the thread of the genuine November delivery (same sender ID, same tracking number format, same short domain). A sender ID alone can be forged; it counts here because the link agrees with it." },
   ],
   skills: ["Brand-owned short links", "Reading a text thread's history", "Expanding a short link safely", "Telling a delivery notice from a redelivery lure"],
