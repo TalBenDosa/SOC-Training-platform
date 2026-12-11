@@ -2,7 +2,16 @@
 
 Owner: soc-phishing-lead. For soc-phishing-case-designer and whoever builds the page changes.
 Branch `feat/phishing-investigation` (C:/dev/soc-phishing), local only, never push.
-Tal's summary and the reasoning are in `research/phishing/PLAYTEST-2026-12-11-he.md`. Items marked **[Tal]** wait for his decision (section 6 of that report).
+Tal's summary and the reasoning are in `research/phishing/PLAYTEST-2026-12-11-he.md`. Items marked **[Tal]** waited for his decision (section 6 of that report).
+
+**Tal's decisions, 2026-12-11 (each time the recommended option):**
+1. Authentication-Results: **option B**. The stamps (AR, ARC-AR, Received-SPF) show at Beginner and Intermediate and are hidden at Advanced and Expert. Expert gets a planted fake Authentication-Results trap. Built in **W2-1**.
+2. "Cleared evidence": **yes**. A right legitimate or spam verdict with no cleared spot is a guess (half). Built in W1-3.
+3. The worksheet counts as evidence only when authentication decides the case: **yes**, `authDecisive`. Built in W1-3.
+4. Level moves and the Expert rebuild: **approved**, including the Scope step (W2-5) and actions with a target (W2-4). Level moves land in Wave 3, the Expert rebuild in Wave 4.
+5. XP: **yes**, first attempt only, computed on the server. Built with W1-8 (`progress.ts` first) plus a server route; scheduled with Wave 2.
+
+**Wave 1 status (2026-12-11, soc-phishing-lead):** W1-1, W1-2, W1-3, W1-4 (dkimValid worded for option B), W1-5, W1-6 and W1-7 built on the branch. W1-8, W1-9 (except G1, built with W1-1) and W1-10 are open.
 After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `npx vitest run src/lib/phishing`, and a browser check.
 
 ## Wave 1: grader, leak, UI (code only, no case content)
@@ -25,7 +34,7 @@ After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `n
   - for every case, a min-flag set below the required count does not reach full indicator points;
   - a learner who flags only the button does not get the text link marked found.
 
-**W1-3. Evidence rule tightening** **[Tal 2, 3]**. File: `grade.ts`.
+**W1-3. Evidence rule tightening** **[Tal 2, 3: decided yes, built]**. File: `grade.ts`.
 - New `PhishKey.clears?: { spots: string[]; reason: ClearReason; explain: string }[]` for legitimate and spam keys.
   - Example reasons: brand_owned_domain, aligned_auth, known_thread, expected_by_user, consented_sender, real_infrastructure.
 - The learner marks a spot as "Checked: benign" with a reason.
@@ -39,9 +48,7 @@ After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `n
 - **DMARC:** replace `dmarcPass: boolean` with `dmarcResult: "pass" | "fail" | "none"`. "none" = no record, DMARC not applied (RFC 9989; EOP writes none or bestguesspass). Update the keys:
   - mailbox-storage-notice -> none;
   - streaming-payment-update -> none.
-- **dkimValid:** **[Tal 1]**
-  - option A: rename to "DKIM key published for s= and d=";
-  - options B/C: "the receiver's DKIM result is pass".
+- **dkimValid:** **[Tal 1: option B, built]** One definition for shown and hidden stamps: "DKIM signature verifies (RFC 6376): the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where our own gateway's Authentication-Results stamp is shown (our authserv-id, above our MX hop), it records the result as dkim=pass; otherwise prove the key with DNS query." 
 - Cite RFC 9989 (DMARC, May 2026, obsoletes 7489) in the worksheet help and in key `explain` texts.
 
 **W1-5. Worksheet beside the tools.** File: `PhishInvestigation.tsx`.
@@ -98,12 +105,12 @@ After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `n
 
 ## Wave 2: data model after Tal's decisions
 
-**W2-1. Authentication-Results per level** **[Tal 1]**. Recommended option B. Files: `types.ts` (EmailArtifact gets `gatewayStamp?: string`), `HeadersTool`, `grade.ts`.
+**W2-1. Authentication-Results per level** **[Tal 1: decided 2026-12-11, option B]**. Files: `types.ts` (EmailArtifact gets `gatewayStamp?: string`), `HeadersTool`, `grade.ts`.
 - Beginner and intermediate: the AR, ARC-AR and Received-SPF lines are present, and the worksheet checks them against DNS.
 - Advanced and expert: not present.
 - Debrief at every level shows the stamp after grading.
 - Expert trap: an attacker-inserted `Authentication-Results` below our MX hop with a foreign authserv-id (RFC 8601 §5).
-- Option A instead: remove `ARC-Seal`/`ARC-Message-Signature` from wallet-activity-review, contract-signature-request and supplier-remittance-update, and add a clear "you are the gateway" note.
+- (Not chosen) Option A: remove `ARC-Seal`/`ARC-Message-Signature` from wallet-activity-review, contract-signature-request and supplier-remittance-update, and add a clear "you are the gateway" note.
 
 **W2-2. New tools.** `types.ts` PhishTools plus ToolsPanel tabs, each a list of rows with fields and an explicit time zone. Each row is flaggable as an evidence pin (new spot ids `e1..eN`, neutral).
 - `signInLog`: IdP rows with time, user, app, eventType, outcome, clientIp, userAgent, sessionId, asn.
@@ -121,7 +128,7 @@ After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `n
 - Rename `mass_recipients` to "Sent to many recipients at once".
 - Add a `channels` tag to every type for the picker filter.
 
-**W2-4. Actions catalog by channel, with targets** **[Tal 4]**. `types.ts` RESPONSE_ACTIONS becomes `{ label, channels, target?: "domain" | "address" | "url" | "account" | "host" | "number" }`. The key lists required actions with their targets.
+**W2-4. Actions catalog by channel, with targets** **[Tal 4: decided 2026-12-11, approved]**. `types.ts` RESPONSE_ACTIONS becomes `{ label, channels, target?: "domain" | "address" | "url" | "account" | "host" | "number" }`. The key lists required actions with their targets.
 - New actions:
   - contact_actor_user ("Contact the user who replied or acted");
   - hold_payment ("Hold the payment and freeze the vendor change");
@@ -135,10 +142,14 @@ After every wave: `npx tsx scripts/validate-phishing.ts`, `npx tsc --noEmit`, `n
   - user_guidance ("Tell the user never to share codes and to enable the app PIN").
 - block_url gets a target choice: exact URL vs whole host (the trusted-host cases punish the whole host).
 
-**W2-5. Scope step (advanced and expert)** **[Tal 4]**.
+**W2-5. Scope step (advanced and expert)** **[Tal 4: decided 2026-12-11, approved]**.
 - After the verdict, the learner selects affected accounts, hosts and recipients from rows in the tools.
 - `PhishKey.scope: { accounts: string[]; hosts: string[]; recipients?: string[] }`.
 - Grade 15 points. Rebalance: verdict 20, indicators 30, worksheet 15, scope 15, actions 20 on email. Same idea without the worksheet on SMS and web.
+
+**W2-6. XP** **[Tal 5: decided 2026-12-11]**. XP for a case is credited once, from the first attempt's score, computed on the server (the grade route records the first attempt per user and case; the client cannot replay or raise it). Pairs with W1-8 (`progress.ts` keeps `first`; the card shows the first score).
+
+**W2-7. Expert trap** **[Tal 1: decided 2026-12-11]**. Part of W2-1: at Expert, an attacker-inserted `Authentication-Results` below our MX hop with a foreign authserv-id (RFC 8601 section 5). The worksheet definition already says to trust only our own stamp; the debrief explains why the planted one does not count.
 
 ## Wave 3: rewrite all 23 cases, in the same pass as the company replacement
 

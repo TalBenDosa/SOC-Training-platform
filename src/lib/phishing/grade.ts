@@ -50,7 +50,7 @@ export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; 
   { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
     help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208)." },
   { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
-    help: "RFC 6376: the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where the receiver's Authentication-Results stamp is shown, it records the result (dkim=pass); otherwise prove the key with DNS query." },
+    help: "RFC 6376: the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where our own gateway's Authentication-Results stamp is shown (our authserv-id, above our MX hop), it records the result as dkim=pass; otherwise prove the key with DNS query." },
   { key: "spfAligned", label: "Envelope domain aligns with the From domain", kind: "bool",
     help: "Same organisational domain as the From domain (relaxed, the default); exact match if aspf=s. Only a passing result counts for DMARC." },
   { key: "dkimAligned", label: "DKIM d= aligns with the From domain", kind: "bool",

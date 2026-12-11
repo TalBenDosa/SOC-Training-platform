@@ -5,17 +5,22 @@
  */
 import { createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
-import type { Block, Inline, IndicatorType } from "@/lib/phishing/types";
+import { CLEAR_REASONS, INDICATOR_TYPES, type Block, type ClearReason, type Inline, type IndicatorType } from "@/lib/phishing/types";
+import type { SpotMark } from "@/lib/phishing/grade";
 import { PseudoQr } from "./PseudoQr";
 import { Wordmark } from "./Brandmark";
 import { BRANDS } from "@/lib/phishing/brands";
 
-export type SpotMark = "hit" | "missed" | "decoy" | "benign" | "bonus";
+export type { SpotMark };
 
 export interface SpotCtx {
-  flags: Record<string, IndicatorType>;
+  /** Labels the learner put on each spot (up to three). */
+  flags: Record<string, IndicatorType[]>;
+  /** "Checked: benign" marks with their reason. */
+  clears?: Record<string, ClearReason>;
   marks?: Record<string, SpotMark>;      // debrief only
-  pick: (spot: string, label: string, e: React.MouseEvent | React.KeyboardEvent) => void;
+  /** Opens the label picker next to `anchor` (the spot, or the header value that was clicked). */
+  pick: (spot: string, label: string, anchor: HTMLElement) => void;
   hover: (href: string | null) => void;
   locked: boolean;
 }
@@ -23,6 +28,7 @@ export const SpotContext = createContext<SpotCtx>({ flags: {}, pick: () => {}, h
 
 const MARK_CLS: Record<SpotMark, string> = {
   hit: "ring-2 ring-emerald-500 bg-emerald-400/15",
+  cleared: "ring-2 ring-sky-500 bg-sky-400/15",
   bonus: "ring-2 ring-emerald-500/70 bg-emerald-400/10",
   missed: "bg-rose-400/15 outline-dashed outline-2 outline-offset-1 outline-rose-500",
   decoy: "ring-2 ring-amber-500 bg-amber-300/20",
@@ -34,17 +40,21 @@ export function Spot({ id, label, children, inline, className, href }: {
   id: string; label: string; children: React.ReactNode; inline?: boolean; className?: string; href?: string;
 }) {
   const ctx = useContext(SpotContext);
-  const flagged = ctx.flags[id];
+  const labels = ctx.flags[id];
+  const flagged = !!labels?.length;
+  const cleared = ctx.clears?.[id];
   const mark = ctx.marks?.[id];
+  const badgeTitle = flagged ? labels!.map(t => INDICATOR_TYPES[t].label).join("\n") : cleared ? `Checked: benign. ${CLEAR_REASONS[cleared].label}` : undefined;
   const Tag = inline ? "span" : "div";
   return (
     <Tag
       role="button"
       tabIndex={0}
       data-spot={id}
-      aria-label={`${label}${flagged ? " (flagged)" : ""}`}
-      onClick={e => { e.preventDefault(); e.stopPropagation(); ctx.pick(id, label, e); }}
-      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ctx.pick(id, label, e); } }}
+      aria-label={`${label}${flagged ? ` (flagged: ${labels!.map(t => INDICATOR_TYPES[t].label).join("; ")})` : cleared ? " (checked: benign)" : ""}`}
+      title={!mark ? badgeTitle : undefined}
+      onClick={e => { e.preventDefault(); e.stopPropagation(); ctx.pick(id, label, e.currentTarget); }}
+      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ctx.pick(id, label, e.currentTarget); } }}
       onMouseEnter={() => href && ctx.hover(href)}
       onMouseLeave={() => href && ctx.hover(null)}
       onFocus={() => href && ctx.hover(href)}
@@ -53,13 +63,17 @@ export function Spot({ id, label, children, inline, className, href }: {
         "relative cursor-pointer rounded-[3px] outline-none transition-[box-shadow,background-color] duration-150",
         "hover:bg-sky-400/15 hover:ring-1 hover:ring-sky-500/60 focus-visible:ring-2 focus-visible:ring-sky-500",
         flagged && !mark && "bg-amber-300/25 ring-2 ring-amber-500",
+        !flagged && cleared && !mark && "bg-sky-300/15 ring-2 ring-sky-500/80",
         mark && MARK_CLS[mark],
         className,
       )}
     >
       {children}
       {flagged && !mark && (
-        <span aria-hidden className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 text-[8px] font-bold text-white shadow">!</span>
+        <span aria-hidden className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-amber-500 px-0.5 text-[8px] font-bold text-white shadow">{labels!.length > 1 ? labels!.length : "!"}</span>
+      )}
+      {!flagged && cleared && !mark && (
+        <span aria-hidden className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-sky-500 text-[9px] font-bold text-white shadow">&#10003;</span>
       )}
     </Tag>
   );

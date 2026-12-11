@@ -1,15 +1,16 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Flag, Mail, MessageSquareText, Globe, CheckCircle2, XCircle, CircleAlert, RotateCcw, ArrowRight, Wrench, ListChecks, Loader2, Trash2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, Flag, Mail, MessageSquareText, Globe, CheckCircle2, XCircle, CircleAlert, RotateCcw, ArrowRight, Wrench, ListChecks, Loader2, X, ChevronDown, ShieldCheck, Search, Pencil } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { companyName } from "@/lib/phishing/company";
-import { INDICATOR_TYPES, RESPONSE_ACTIONS, type IndicatorType, type PhishCase, type ResponseAction, type Verdict } from "@/lib/phishing/types";
-import { AUTH_FIELDS, type AuthAnswer, type PhishGradeResult } from "@/lib/phishing/grade";
+import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type Channel, type ClearReason, type IndicatorType, type PhishCase, type ResponseAction, type Verdict } from "@/lib/phishing/types";
+import { AUTH_FIELDS, MAX_LABELS_PER_SPOT, spotMarks, type AuthAnswer, type PhishGradeResult } from "@/lib/phishing/grade";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
-import { SpotContext, type SpotMark } from "./spots";
+import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
-import { ToolsPanel } from "./ToolsPanel";
+import { ToolsPanel, type FillField } from "./ToolsPanel";
 
 const LEVEL_CLS: Record<string, string> = {
   beginner: "border-cyber-500/40 bg-cyber-500/10 text-cyber-300",
@@ -30,51 +31,52 @@ const VERDICTS: { v: Verdict; label: string; help: string }[] = [
   { v: "legitimate", label: "Legitimate", help: "A real message. Release it." },
 ];
 
-interface Flagged { type: IndicatorType; label: string }
-interface Picker { spot: string; label: string; x: number; y: number }
+interface FlagEntry { spot: string; type: IndicatorType }
+interface Picker { spot: string; label: string; anchor: HTMLElement }
 
 export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: string }) {
-  const [flags, setFlags] = useState<Record<string, Flagged>>({});
+  const [flags, setFlags] = useState<FlagEntry[]>([]);
+  const [clears, setClears] = useState<Record<string, ClearReason>>({});
+  const [spotLabels, setSpotLabels] = useState<Record<string, string>>({});
   const [picker, setPicker] = useState<Picker | null>(null);
-  const [pickType, setPickType] = useState<IndicatorType | "">("");
   const [panel, setPanel] = useState<"tools" | "findings">("tools");
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [actions, setActions] = useState<ResponseAction[]>([]);
   const [auth, setAuth] = useState<AuthAnswer>({});
+  const [wsOpen, setWsOpen] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<PhishGradeResult | null>(null);
-  const pickerRef = useRef<HTMLDivElement>(null);
 
-  const pick = useCallback((spot: string, label: string, e: React.MouseEvent | React.KeyboardEvent) => {
+  const pick = useCallback((spot: string, label: string, anchor: HTMLElement) => {
     if (result) return;
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = Math.min(Math.max(12, r.left), window.innerWidth - 340);
-    const y = r.bottom + 6 + 300 > window.innerHeight ? Math.max(12, r.top - 300) : r.bottom + 6;
-    setPickType(flags[spot]?.type ?? "");
-    setPicker({ spot, label, x, y });
-  }, [flags, result]);
-
-  useEffect(() => {
-    if (!picker) return;
-    pickerRef.current?.querySelector<HTMLSelectElement>("select")?.focus();
-    const close = (e: KeyboardEvent) => { if (e.key === "Escape") setPicker(null); };
-    const away = (e: MouseEvent) => { if (pickerRef.current && !pickerRef.current.contains(e.target as Node)) setPicker(null); };
-    window.addEventListener("keydown", close);
-    window.addEventListener("mousedown", away);
-    window.addEventListener("scroll", () => setPicker(null), { once: true, capture: true });
-    return () => { window.removeEventListener("keydown", close); window.removeEventListener("mousedown", away); };
-  }, [picker]);
-
-  const marks = useMemo(() => {
-    if (!result) return undefined;
-    const m: Record<string, SpotMark> = {};
-    for (const ind of result.indicators) for (const s of ind.spots) m[s] = ind.found ? (ind.weight === "bonus" ? "bonus" : "hit") : ind.weight === "required" ? "missed" : m[s];
-    for (const f of result.flags) if (f.outcome === "decoy" || f.outcome === "benign") m[f.spot] = f.outcome;
-    // Show only the first spot of a missed indicator as missed, so one miss is one mark.
-    for (const ind of result.indicators) if (!ind.found && ind.weight === "required") ind.spots.slice(1).forEach(s => { if (m[s] === "missed") delete m[s]; });
-    return m;
+    setSpotLabels(x => (x[spot] ? x : { ...x, [spot]: label }));
+    setPicker({ spot, label, anchor });
   }, [result]);
+
+  const bySpot = useMemo(() => {
+    const m: Record<string, IndicatorType[]> = {};
+    for (const f of flags) (m[f.spot] ??= []).push(f.type);
+    return m;
+  }, [flags]);
+  const addLabel = (spot: string, type: IndicatorType) => {
+    setFlags(x => (x.some(f => f.spot === spot && f.type === type) || x.filter(f => f.spot === spot).length >= MAX_LABELS_PER_SPOT ? x : [...x, { spot, type }]));
+    setClears(x => { if (!(spot in x)) return x; const y = { ...x }; delete y[spot]; return y; });
+  };
+  const removeLabel = (spot: string, type: IndicatorType) => setFlags(x => x.filter(f => !(f.spot === spot && f.type === type)));
+  const setClear = (spot: string, reason: ClearReason | null) => {
+    setClears(x => { const y = { ...x }; if (reason) y[spot] = reason; else delete y[spot]; return y; });
+    if (reason) setFlags(x => x.filter(f => f.spot !== spot));
+  };
+  const fill = useCallback((field: FillField, value: string) => {
+    setAuth(x => ({ ...x, [field]: value }));
+    setWsOpen(true);
+    setFlash(field);
+  }, []);
+  useEffect(() => { if (!flash) return; const t = setTimeout(() => setFlash(null), 1800); return () => clearTimeout(t); }, [flash]);
+
+  const marks = useMemo(() => (result ? spotMarks(result) : undefined), [result]);
 
   const submit = async () => {
     if (!verdict) return;
@@ -82,23 +84,27 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
     try {
       const res = await fetch(`/api/phishing/${encodeURIComponent(c.id)}/grade`, {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ verdict, actions, ...(c.artifact.kind === "email" ? { auth } : {}), flags: Object.entries(flags).map(([spot, f]) => ({ spot, type: f.type })) }),
+        body: JSON.stringify({ verdict, actions, ...(c.artifact.kind === "email" ? { auth } : {}), flags,
+          clears: Object.entries(clears).map(([spot, reason]) => ({ spot, reason })) }),
       });
       if (!res.ok) throw new Error(res.status === 401 ? "Sign in to submit your investigation." : "The grader did not answer. Try again.");
       const r = (await res.json()) as PhishGradeResult;
-      setResult(r); recordPhishAttempt(c.id, r.score); setPanel("findings");
+      setResult(r); recordPhishAttempt(c.id, r.score); setPanel("findings"); setPicker(null);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) { setError(e instanceof Error ? e.message : "Something went wrong."); }
     finally { setBusy(false); }
   };
 
-  const reset = () => { setFlags({}); setVerdict(null); setActions([]); setAuth({}); setResult(null); setPanel("tools"); };
-  const nFlags = Object.keys(flags).length;
+  const reset = () => { setFlags([]); setClears({}); setVerdict(null); setActions([]); setAuth({}); setResult(null); setPanel("tools"); };
+  const flaggedSpots = Object.keys(bySpot);
+  const clearedSpots = Object.keys(clears);
+  const nMarks = flaggedSpots.length + clearedSpots.length;
   const Ch = CHANNEL_META[c.channel];
   const a = c.artifact;
+  const thing = c.channel === "sms" ? "text message" : Ch.label.toLowerCase();
 
   return (
-    <div className="mx-auto max-w-[1480px] space-y-5 px-4 py-5 sm:px-6">
+    <div className="mx-auto max-w-[1480px] space-y-5 px-4 py-5 pb-20 sm:px-6">
       {/* Ticket */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 space-y-2">
@@ -113,12 +119,12 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
       </div>
       <div className="rounded-xl border border-border bg-bg-panel px-4 py-3 text-[13.5px] leading-relaxed text-slate-200">
         <span className="mr-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cyber-300">Ticket</span>{c.brief}
-        {!result && <span className="mt-1 block text-[12px] text-slate-400">Click anything on the {c.channel === "sms" ? "text message" : Ch.label.toLowerCase()} that you consider an indicator and label it. Use the tools to prove what you see, then close the case.</span>}
+        {!result && <span className="mt-1 block text-[12px] text-slate-400">Click any part of the {thing} to label what it shows (up to three labels), or to mark it as checked and benign with the reason. Use the tools to prove what you see, then close the case.</span>}
       </div>
 
       {result && <ResultBanner r={result} onRetry={reset} nextId={nextId} />}
 
-      <SpotContext.Provider value={{ flags: Object.fromEntries(Object.entries(flags).map(([k, v]) => [k, v.type])), marks, pick, hover: () => {}, locked: !!result }}>
+      <SpotContext.Provider value={{ flags: bySpot, clears, marks, pick, hover: () => {}, locked: !!result }}>
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_440px]">
         {/* Artifact */}
         <div className="min-w-0">
@@ -129,7 +135,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
         </div>
 
         {/* Side panel */}
-        <aside className="min-w-0 xl:sticky xl:top-[84px] xl:max-h-[calc(100vh-100px)] xl:overflow-y-auto">
+        <aside className="min-w-0 space-y-3 xl:sticky xl:top-[84px] xl:max-h-[calc(100vh-100px)] xl:overflow-y-auto">
           <div className="rounded-xl border border-border bg-bg-panel p-4">
             <div role="tablist" aria-label="Investigation panel" className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-bg p-1">
               <button role="tab" type="button" aria-selected={panel === "tools"} onClick={() => setPanel("tools")}
@@ -138,32 +144,56 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
               </button>
               <button role="tab" type="button" aria-selected={panel === "findings"} onClick={() => setPanel("findings")}
                 className={cn("inline-flex items-center justify-center gap-1.5 rounded-md py-1.5 text-[12.5px] font-semibold", panel === "findings" ? "bg-bg-panel text-white shadow" : "text-slate-400 hover:text-white")}>
-                <ListChecks className="h-3.5 w-3.5" aria-hidden />{result ? "Debrief" : `Findings and verdict${nFlags ? ` (${nFlags})` : ""}`}
+                <ListChecks className="h-3.5 w-3.5" aria-hidden />{result ? "Debrief" : `Findings and verdict${nMarks ? ` (${nMarks})` : ""}`}
               </button>
             </div>
-            {panel === "tools" ? <ToolsPanel c={c} /> : result ? <Debrief r={result} c={c} /> : (
+            {panel === "tools" ? <ToolsPanel c={c} onFill={a.kind === "email" && !result ? fill : undefined} /> : result ? <Debrief r={result} spotLabels={spotLabels} /> : (
               <div className="space-y-5">
                 <section className="space-y-2">
                   <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Indicators you flagged</h3>
-                  {nFlags === 0 ? (
-                    <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-[12.5px] text-slate-400">Nothing flagged yet. Click a part of the message to flag it.</p>
+                  {flaggedSpots.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-[12.5px] text-slate-400">Nothing flagged yet. Click a part of the {thing} to label it.</p>
                   ) : (
                     <ul className="space-y-1.5">
-                      {Object.entries(flags).map(([spot, f]) => (
-                        <li key={spot} className="flex items-start gap-2 rounded-lg border border-border bg-bg/60 px-2.5 py-2">
-                          <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-[12px] text-slate-300" title={f.label}>{f.label}</div>
-                            <label className="sr-only" htmlFor={`ft-${spot}`}>Indicator type</label>
-                            <TypeSelect id={`ft-${spot}`} value={f.type} onChange={t => setFlags(x => ({ ...x, [spot]: { ...x[spot], type: t } }))} compact />
+                      {flaggedSpots.map(spot => (
+                        <li key={spot} className="rounded-lg border border-border bg-bg/60 px-2.5 py-2">
+                          <div className="flex items-start gap-2">
+                            <Flag className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden />
+                            <div className="min-w-0 flex-1 truncate text-[12px] text-slate-300" title={spotLabels[spot]}>{spotLabels[spot] ?? spot}</div>
+                            <button type="button" aria-label="Edit labels" onClick={e => pick(spot, spotLabels[spot] ?? spot, e.currentTarget)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white"><Pencil className="h-3.5 w-3.5" /></button>
                           </div>
-                          <button type="button" aria-label="Remove flag" onClick={() => setFlags(x => { const y = { ...x }; delete y[spot]; return y; })} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-rose-300"><Trash2 className="h-3.5 w-3.5" /></button>
+                          <ul className="mt-1.5 flex flex-wrap gap-1 pl-5">
+                            {bySpot[spot].map(t => (
+                              <li key={t} className="inline-flex max-w-full items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 py-0.5 pl-2 pr-0.5 text-[11.5px] text-amber-100">
+                                <span className="truncate" title={INDICATOR_TYPES[t].label}>{INDICATOR_TYPES[t].label}</span>
+                                <button type="button" aria-label={`Remove label ${INDICATOR_TYPES[t].label}`} onClick={() => removeLabel(spot, t)} className="rounded p-0.5 text-amber-200/70 hover:bg-white/10 hover:text-white"><X className="h-3 w-3" /></button>
+                              </li>
+                            ))}
+                          </ul>
                         </li>
                       ))}
                     </ul>
                   )}
                 </section>
-                {a.kind === "email" && <AuthWorksheet value={auth} onChange={setAuth} />}
+                {clearedSpots.length > 0 && (
+                  <section className="space-y-2">
+                    <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Checked: benign</h3>
+                    <ul className="space-y-1.5">
+                      {clearedSpots.map(spot => (
+                        <li key={spot} className="flex items-start gap-2 rounded-lg border border-border bg-bg/60 px-2.5 py-2">
+                          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden />
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[12px] text-slate-300" title={spotLabels[spot]}>{spotLabels[spot] ?? spot}</div>
+                            <div className="text-[11.5px] text-sky-200">{CLEAR_REASONS[clears[spot]].label}</div>
+                          </div>
+                          <button type="button" aria-label="Edit" onClick={e => pick(spot, spotLabels[spot] ?? spot, e.currentTarget)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white"><Pencil className="h-3.5 w-3.5" /></button>
+                          <button type="button" aria-label="Remove mark" onClick={() => setClear(spot, null)} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-rose-300"><X className="h-3.5 w-3.5" /></button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {a.kind === "email" && <AuthWorksheet value={auth} onChange={setAuth} flash={flash} />}
                 <section className="space-y-2">
                   <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Verdict</h3>
                   <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Verdict">
@@ -198,46 +228,202 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
               </div>
             )}
           </div>
+          {/* W1-5: the worksheet sits beside the tools, so header values can go straight into it. */}
+          {a.kind === "email" && panel === "tools" && !result && (
+            <div className="rounded-xl border border-border bg-bg-panel">
+              <button type="button" aria-expanded={wsOpen} aria-controls="ws-drawer" onClick={() => setWsOpen(o => !o)}
+                className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left">
+                <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-300">Authentication worksheet</span>
+                <span className="flex items-center gap-2 text-[11px] tabular-nums text-slate-500">
+                  {AUTH_FIELDS.filter(f => auth[f.key] !== undefined && auth[f.key] !== "").length}/{AUTH_FIELDS.length}
+                  <ChevronDown className={cn("h-4 w-4 transition-transform", wsOpen && "rotate-180")} aria-hidden />
+                </span>
+              </button>
+              {wsOpen && <div id="ws-drawer" className="border-t border-border px-4 pb-4 pt-3"><AuthWorksheet value={auth} onChange={setAuth} flash={flash} bare /></div>}
+            </div>
+          )}
         </aside>
       </div>
       </SpotContext.Provider>
 
-      {picker && (
-        <div ref={pickerRef} role="dialog" aria-label="Flag an indicator" style={{ left: picker.x, top: picker.y }}
-          className="fixed z-50 w-[320px] rounded-xl border border-border-strong bg-bg-elevated p-3 shadow-2xl">
-          <div className="mb-2 line-clamp-2 text-[12px] text-slate-300">{picker.label}</div>
-          <label className="mb-1 block text-[10.5px] font-semibold uppercase tracking-wider text-slate-400" htmlFor="pick-type">What does it show?</label>
-          <TypeSelect id="pick-type" value={pickType} onChange={setPickType} placeholder />
-          <div className="mt-3 flex gap-2">
-            <button type="button" disabled={!pickType} onClick={() => { if (!pickType) return; setFlags(x => ({ ...x, [picker.spot]: { type: pickType, label: picker.label } })); setPicker(null); }}
-              className="disabled:cursor-not-allowed disabled:opacity-50 inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-amber-500 py-1.5 text-[12.5px] font-semibold text-black hover:bg-amber-400">
-              <Flag className="h-3.5 w-3.5" aria-hidden />{flags[picker.spot] ? "Update flag" : "Flag"}
-            </button>
-            {flags[picker.spot] && (
-              <button type="button" onClick={() => { setFlags(x => { const y = { ...x }; delete y[picker.spot]; return y; }); setPicker(null); }}
-                className="rounded-md border border-border px-3 py-1.5 text-[12.5px] text-slate-300 hover:bg-white/5">Remove</button>
-            )}
-            <button type="button" onClick={() => setPicker(null)} className="rounded-md px-3 py-1.5 text-[12.5px] text-slate-400 hover:text-white">Cancel</button>
-          </div>
-        </div>
+      {picker && !result && (
+        <SpotPicker picker={picker} channel={c.channel} labels={bySpot[picker.spot] ?? []} clear={clears[picker.spot]}
+          onAdd={t => addLabel(picker.spot, t)} onRemove={t => removeLabel(picker.spot, t)} onClear={r => setClear(picker.spot, r)} onClose={() => setPicker(null)} />
       )}
     </div>
   );
 }
 
-function TypeSelect({ id, value, onChange, compact, placeholder }: { id: string; value: IndicatorType | ""; onChange: (t: IndicatorType) => void; compact?: boolean; placeholder?: boolean }) {
+/**
+ * The popover next to a clicked spot: label it as an indicator (up to three labels, searched
+ * and filtered by channel) or mark it "Checked: benign" with a reason. It opens below or above
+ * the spot, or beside it, so it never covers what was clicked.
+ */
+function SpotPicker({ picker, channel, labels, clear, onAdd, onRemove, onClear, onClose }: {
+  picker: Picker; channel: Channel; labels: IndicatorType[]; clear?: ClearReason;
+  onAdd: (t: IndicatorType) => void; onRemove: (t: IndicatorType) => void; onClear: (r: ClearReason | null) => void; onClose: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [mode, setMode] = useState<"indicator" | "benign">(clear && !labels.length ? "benign" : "indicator");
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; maxHeight?: number } | null>(null);
+  // Placed from the live position of the clicked part, again on every scroll and resize, so the
+  // popover follows it and never covers it. It closes only when the part leaves the screen.
+  const place = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (!picker.anchor.isConnected) { onClose(); return; }
+    const r = picker.anchor.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, gap = 8;
+    if (r.bottom < 0 || r.top > vh) { onClose(); return; }
+    const width = Math.min(400, vw - 24);
+    const h = el.scrollHeight;
+    let left = Math.min(Math.max(12, r.left), vw - width - 12), top: number, maxHeight: number | undefined;
+    const below = vh - 12 - (r.bottom + gap), above = r.top - gap - 12;
+    if (h <= below) top = r.bottom + gap;
+    else if (h <= above) top = r.top - gap - h;
+    else if (r.right + gap + width <= vw - 12) { left = r.right + gap; top = Math.max(12, Math.min(vh - h - 12, r.top)); }
+    else if (r.left - gap - width >= 12) { left = r.left - gap - width; top = Math.max(12, Math.min(vh - h - 12, r.top)); }
+    // No side has room (phones): take the larger side and scroll inside the popover.
+    else if (below >= above) { top = r.bottom + gap; maxHeight = Math.max(160, below); }
+    else { maxHeight = Math.max(160, above); top = r.top - gap - maxHeight; }
+    setPos(p => (p && p.left === left && p.top === top && p.width === width && p.maxHeight === maxHeight ? p : { left, top, width, maxHeight }));
+  }, [picker, onClose]);
+  useLayoutEffect(() => { place(); }, [place, mode, labels.length]);
+  useEffect(() => {
+    // The list grows and shrinks while searching: place again whenever the popover changes size.
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => place());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [place]);
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    const away = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) onClose(); };
+    const scroll = (e: Event) => { if (ref.current && !ref.current.contains(e.target as Node)) place(); };
+    window.addEventListener("keydown", esc); window.addEventListener("mousedown", away);
+    window.addEventListener("scroll", scroll, true); window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("keydown", esc); window.removeEventListener("mousedown", away);
+      window.removeEventListener("scroll", scroll, true); window.removeEventListener("resize", place);
+    };
+  }, [onClose, place]);
+  const full = labels.length >= MAX_LABELS_PER_SPOT;
+  // Portalled to <body>: a transformed ancestor (page enter animation) would turn `fixed` into
+  // "relative to that ancestor" and shift the popover onto the part it labels.
+  return createPortal(
+    <div ref={ref} role="dialog" aria-label="Label this part" style={pos ? { left: pos.left, top: pos.top, width: pos.width, maxHeight: pos.maxHeight } : { left: -9999, top: 0, width: 400 }}
+      className="fixed z-50 overflow-y-auto overscroll-contain rounded-xl border border-border-strong bg-bg-elevated p-3 shadow-2xl">
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <div className="line-clamp-2 text-[12px] text-slate-300">{picker.label}</div>
+        <button type="button" aria-label="Close" onClick={onClose} className="-mr-1 -mt-1 rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+      </div>
+      <div role="tablist" aria-label="Mark as" className="mb-2.5 grid grid-cols-2 gap-1 rounded-lg bg-bg p-1">
+        {([["indicator", "Indicator", Flag], ["benign", "Checked: benign", ShieldCheck]] as const).map(([m, t, Icon]) => (
+          <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => setMode(m)}
+            className={cn("inline-flex items-center justify-center gap-1.5 rounded-md py-1 text-[12px] font-semibold", mode === m ? "bg-bg-panel text-white shadow" : "text-slate-400 hover:text-white")}>
+            <Icon className={cn("h-3.5 w-3.5", m === "indicator" ? "text-amber-400" : "text-sky-400")} aria-hidden />{t}
+          </button>
+        ))}
+      </div>
+      {mode === "indicator" ? (
+        <div className="space-y-2">
+          {labels.length > 0 && (
+            <ul className="flex flex-wrap gap-1" aria-label="Labels on this part">
+              {labels.map(t => (
+                <li key={t} className="inline-flex max-w-full items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/10 py-0.5 pl-2 pr-0.5 text-[11.5px] text-amber-100">
+                  <span className="truncate">{INDICATOR_TYPES[t].label}</span>
+                  <button type="button" aria-label={`Remove label ${INDICATOR_TYPES[t].label}`} onClick={() => onRemove(t)} className="rounded p-0.5 text-amber-200/70 hover:bg-white/10 hover:text-white"><X className="h-3 w-3" /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {clear && <p className="text-[11.5px] text-sky-200">Adding a label removes the &quot;Checked: benign&quot; mark.</p>}
+          {full ? <p className="text-[11.5px] text-slate-400">Three labels is the most for one part. Remove one to add another.</p>
+            : <LabelSearch channel={channel} taken={labels} onPick={onAdd} />}
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <p className="text-[11.5px] leading-relaxed text-slate-400">You checked this part and it shows the message is not an attack. Why?</p>
+          <div role="radiogroup" aria-label="Reason" className="max-h-[260px] space-y-1 overflow-y-auto pr-1">
+            {(Object.keys(CLEAR_REASONS) as ClearReason[]).map(r => (
+              <button key={r} type="button" role="radio" aria-checked={clear === r} onClick={() => onClear(r)}
+                className={cn("block w-full rounded-md border px-2.5 py-1.5 text-left", clear === r ? "border-sky-500 bg-sky-500/10" : "border-border hover:bg-white/5")}>
+                <span className="block text-[12.5px] font-medium text-slate-100">{CLEAR_REASONS[r].label}</span>
+                <span className="block text-[11px] leading-snug text-slate-400">{CLEAR_REASONS[r].help}</span>
+              </button>
+            ))}
+          </div>
+          {labels.length > 0 && <p className="text-[11.5px] text-amber-200">Choosing a reason removes the labels on this part.</p>}
+          {clear && <button type="button" onClick={() => onClear(null)} className="text-[12px] text-slate-400 underline hover:text-white">Remove the mark</button>}
+        </div>
+      )}
+      <div className="mt-3 flex justify-end">
+        <button type="button" onClick={onClose} className="rounded-md bg-cyber-500 px-3 py-1.5 text-[12.5px] font-semibold text-on-accent hover:bg-cyber-400">Done</button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/** Searchable, grouped label list, filtered by the case's channel; one neutral help line per label. */
+function LabelSearch({ channel, taken, onPick }: { channel: Channel; taken: IndicatorType[]; onPick: (t: IndicatorType) => void }) {
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { inputRef.current?.focus({ preventScroll: true }); }, []);
+  const groups = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return FAMILIES.map(fam => ({
+      fam,
+      items: (Object.keys(INDICATOR_TYPES) as IndicatorType[]).filter(k => {
+        const t = INDICATOR_TYPES[k];
+        if (t.family !== fam || !(t.channels as readonly Channel[]).includes(channel) || taken.includes(k)) return false;
+        const hay = `${t.label} ${t.help} ${t.family}`.toLowerCase();
+        return words.every(w => hay.includes(w));
+      }),
+    })).filter(g => g.items.length);
+  }, [q, channel, taken]);
+  const flat = groups.flatMap(g => g.items);
+  useEffect(() => {
+    // Keep the active option visible by scrolling the list only (never the page).
+    const list = listRef.current, el = list?.querySelector<HTMLElement>(`[data-i="${active}"]`);
+    if (!list || !el) return;
+    if (el.offsetTop < list.scrollTop + 24) list.scrollTop = Math.max(0, el.offsetTop - 24);
+    else if (el.offsetTop + el.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = el.offsetTop + el.offsetHeight - list.clientHeight;
+  }, [active]);
+  let i = -1;
   return (
-    <select id={id} value={value} onChange={e => onChange(e.target.value as IndicatorType)}
-      className={cn("w-full rounded-md border border-border bg-bg text-slate-100 outline-none focus:border-cyber-500", compact ? "mt-1 px-1.5 py-1 text-[11.5px]" : "px-2 py-1.5 text-[12.5px]")}>
-      {placeholder && <option value="" disabled>Choose what it shows...</option>}
-      {FAMILIES.map(fam => (
-        <optgroup key={fam} label={fam}>
-          {(Object.keys(INDICATOR_TYPES) as IndicatorType[]).filter(k => INDICATOR_TYPES[k].family === fam).map(k => (
-            <option key={k} value={k}>{INDICATOR_TYPES[k].label}</option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    <div>
+      <label htmlFor="label-search" className="sr-only">Search labels</label>
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" aria-hidden />
+        <input id="label-search" ref={inputRef} value={q} onChange={e => { setQ(e.target.value); setActive(0); }} placeholder="Search labels (domain, link, code...)" autoComplete="off"
+          role="combobox" aria-expanded aria-controls="label-list" aria-activedescendant={flat[active] ? `lbl-${flat[active]}` : undefined}
+          onKeyDown={e => {
+            if (e.key === "ArrowDown") { e.preventDefault(); setActive(n => Math.min(flat.length - 1, n + 1)); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); setActive(n => Math.max(0, n - 1)); }
+            else if (e.key === "Enter" && flat[active]) { e.preventDefault(); onPick(flat[active]); setQ(""); }
+          }}
+          className="w-full rounded-md border border-border bg-bg py-1.5 pl-7 pr-2 text-[12.5px] text-slate-100 outline-none focus:border-cyber-500" />
+      </div>
+      <div id="label-list" ref={listRef} role="listbox" aria-label="Labels" className="relative mt-1.5 max-h-[260px] overflow-y-auto pr-1">
+        {flat.length === 0 && <p className="px-1 py-2 text-[12px] text-slate-400">No label matches. Try another word.</p>}
+        {groups.map(g => (
+          <div key={g.fam} role="group" aria-label={g.fam} className="pb-1">
+            <div className="sticky top-0 bg-bg-elevated px-1 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">{g.fam}</div>
+            {g.items.map(k => { i++; const n = i; return (
+              <div key={k} id={`lbl-${k}`} data-i={n} role="option" aria-selected={n === active} onMouseEnter={() => setActive(n)}
+                onMouseDown={e => e.preventDefault()} onClick={() => { onPick(k); setQ(""); }}
+                className={cn("cursor-pointer rounded-md px-2 py-1.5", n === active ? "bg-cyber-500/15" : "hover:bg-white/5")}>
+                <div className="text-[12.5px] text-slate-100">{INDICATOR_TYPES[k].label}</div>
+                <div className="text-[11px] leading-snug text-slate-400">{INDICATOR_TYPES[k].help}</div>
+              </div>
+            ); })}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -256,7 +442,14 @@ function ResultBanner({ r, onRetry, nextId }: { r: PhishGradeResult; onRetry: ()
             Verdict {r.parts.verdict}/{r.max.verdict} · Indicators {r.parts.indicators}/{r.max.indicators}
             {r.max.auth !== undefined && <> · Authentication {r.parts.auth}/{r.max.auth}</>} · Actions {r.parts.actions}/{r.max.actions}
           </div>
-          {r.guessed && <div className="text-amber-300">Right verdict, but nothing you cited proves it, so it counts as a guess (half the verdict points).</div>}
+          {r.guessed && (
+            <div className="text-amber-300">
+              {r.truth === "malicious"
+                ? "Right verdict, but your flags do not prove it, so it counts as a guess (half the verdict points)."
+                : "Right verdict, but nothing you marked as \"Checked: benign\" proves it, so it counts as a guess (half the verdict points)."}
+            </div>
+          )}
+          {r.parts.indicators < 0 && <div className="text-rose-300">Flags on parts that are not indicators cost more than your indicators earned.</div>}
         </div>
       </div>
       <div className="flex gap-2">
@@ -268,7 +461,10 @@ function ResultBanner({ r, onRetry, nextId }: { r: PhishGradeResult; onRetry: ()
 }
 
 function Legend() {
-  const items: [string, string][] = [["bg-emerald-400/30 ring-2 ring-emerald-500", "You found it"], ["bg-rose-400/20 outline-dashed outline-2 outline-rose-500", "You missed it"], ["bg-amber-300/30 ring-2 ring-amber-500", "Looked bad, but benign"], ["bg-slate-300/30 ring-1 ring-slate-400", "Not an indicator"]];
+  const items: [string, string][] = [
+    ["bg-emerald-400/30 ring-2 ring-emerald-500", "You found it"], ["bg-rose-400/20 outline-dashed outline-2 outline-rose-500", "You missed it"],
+    ["bg-sky-400/20 ring-2 ring-sky-500", "Checked: benign"], ["bg-amber-300/30 ring-2 ring-amber-500", "Looked bad, but benign"], ["bg-slate-300/30 ring-1 ring-slate-400", "Not an indicator"],
+  ];
   return (
     <div className="mt-3 flex flex-wrap gap-4 text-[11.5px] text-slate-400">
       {items.map(([cls, t]) => <span key={t} className="inline-flex items-center gap-1.5"><span className={cn("h-3 w-5 rounded-sm", cls)} />{t}</span>)}
@@ -276,26 +472,30 @@ function Legend() {
   );
 }
 
-function Debrief({ r, c }: { r: PhishGradeResult; c: PhishCase }) {
+const H3 = ({ children }: { children: React.ReactNode }) => <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">{children}</h3>;
+
+function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<string, string> }) {
+  const wrongMarks = r.clearMarks.filter(m => m.outcome === "indicator");
   return (
     <div className="space-y-5 text-[12.5px] leading-relaxed">
       <section className="space-y-1.5">
-        <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">What this was</h3>
+        <H3>What this was</H3>
         <p className="text-slate-200">{r.summary}</p>
         <p className="text-[11.5px] text-slate-500">Modelled on: {r.reference}</p>
       </section>
       {r.indicators.length > 0 && (
         <section className="space-y-2">
-          <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Indicators</h3>
+          <H3>Indicators</H3>
           <ul className="space-y-2">
             {r.indicators.map((ind, i) => (
               <li key={i} className={cn("rounded-lg border px-3 py-2", ind.found ? "border-emerald-500/30 bg-emerald-500/5" : ind.weight === "required" ? "border-rose-500/30 bg-rose-500/5" : "border-border bg-bg/60")}>
-                <div className="flex items-center gap-1.5 font-semibold text-slate-100">
+                <div className="flex flex-wrap items-center gap-1.5 font-semibold text-slate-100">
                   {ind.found ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden /> : ind.weight === "required" ? <XCircle className="h-3.5 w-3.5 text-rose-400" aria-hidden /> : <CircleAlert className="h-3.5 w-3.5 text-slate-400" aria-hidden />}
                   {INDICATOR_TYPES[ind.type].label}
                   {ind.weight === "bonus" && <span className="rounded bg-white/10 px-1 text-[10px] font-medium text-slate-300">bonus</span>}
-                  {ind.found && !ind.typeCorrect && <span className="rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-300">other label</span>}
+                  {ind.found && !ind.typeCorrect && <span className="rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-300">other label, half</span>}
                 </div>
+                {ind.foundOn && spotLabels[ind.foundOn] && <p className="mt-0.5 truncate text-[11px] text-slate-500">You flagged: {spotLabels[ind.foundOn]}</p>}
                 <p className="mt-1 text-slate-300">{ind.explain}</p>
                 {ind.proof && <p className="mt-1 text-[11.5px] text-cyber-300">Proof: {ind.proof}</p>}
               </li>
@@ -303,9 +503,25 @@ function Debrief({ r, c }: { r: PhishGradeResult; c: PhishCase }) {
           </ul>
         </section>
       )}
+      {r.clears.length > 0 && (
+        <section className="space-y-2">
+          <H3>What proves it is not an attack</H3>
+          <ul className="space-y-2">
+            {r.clears.map((cl, i) => (
+              <li key={i} className={cn("rounded-lg border px-3 py-2", cl.found ? "border-sky-500/30 bg-sky-500/5" : "border-border bg-bg/60")}>
+                <div className="flex items-center gap-1.5 font-semibold text-slate-100">
+                  {cl.found ? <CheckCircle2 className="h-3.5 w-3.5 text-sky-400" aria-hidden /> : <CircleAlert className="h-3.5 w-3.5 text-slate-400" aria-hidden />}
+                  {CLEAR_REASONS[cl.reason].label}
+                </div>
+                <p className="mt-1 text-slate-300">{cl.explain}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {r.auth && (
         <section className="space-y-2">
-          <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Authentication worksheet</h3>
+          <H3>Authentication worksheet</H3>
           <ul className="space-y-1">
             {r.auth.map(row => (
               <li key={row.key} className="flex items-start gap-2">
@@ -318,20 +534,27 @@ function Debrief({ r, c }: { r: PhishGradeResult; c: PhishCase }) {
           {r.authExplain && <p className="text-slate-300">{r.authExplain}</p>}
         </section>
       )}
-      {r.flags.some(f => f.outcome === "decoy" || f.outcome === "benign") && (
+      {(r.flags.some(f => f.outcome === "decoy" || f.outcome === "benign") || wrongMarks.length > 0) && (
         <section className="space-y-2">
-          <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Flags that were not indicators</h3>
+          <H3>Marks that were wrong</H3>
           <ul className="space-y-1.5">
             {r.flags.filter(f => f.outcome === "decoy" || f.outcome === "benign").map(f => (
-              <li key={f.spot} className="rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-slate-300">
-                {f.note ?? "This part of the message is normal for this sender."}
+              <li key={`${f.spot}-${f.type}`} className="rounded-lg border border-amber-500/25 bg-amber-500/5 px-3 py-2 text-slate-300">
+                {spotLabels[f.spot] && <span className="block truncate text-[11px] text-slate-500">{spotLabels[f.spot]}</span>}
+                {f.note ?? "This part is normal for this sender."}
+              </li>
+            ))}
+            {wrongMarks.map(m => (
+              <li key={`c-${m.spot}`} className="rounded-lg border border-rose-500/25 bg-rose-500/5 px-3 py-2 text-slate-300">
+                {spotLabels[m.spot] && <span className="block truncate text-[11px] text-slate-500">{spotLabels[m.spot]}</span>}
+                You marked this as checked and benign. {m.note}
               </li>
             ))}
           </ul>
         </section>
       )}
       <section className="space-y-2">
-        <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Response actions</h3>
+        <H3>Response actions</H3>
         <ul className="space-y-1">
           {r.actions.filter(x => x.expected !== "neutral" || x.chosen).map(x => (
             <li key={x.action} className="flex items-start gap-2">
@@ -346,10 +569,10 @@ function Debrief({ r, c }: { r: PhishGradeResult; c: PhishCase }) {
           ))}
         </ul>
       </section>
-      {c.skills.length > 0 && (
+      {r.skills.length > 0 && (
         <section className="space-y-1.5">
-          <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Skills practised</h3>
-          <div className="flex flex-wrap gap-1.5">{c.skills.map(s => <span key={s} className="rounded border border-border px-2 py-0.5 text-[11px] text-slate-300">{s}</span>)}</div>
+          <H3>Skills practised</H3>
+          <div className="flex flex-wrap gap-1.5">{r.skills.map(sk => <span key={sk} className="rounded border border-border px-2 py-0.5 text-[11px] text-slate-300">{sk}</span>)}</div>
         </section>
       )}
     </div>
@@ -357,33 +580,39 @@ function Debrief({ r, c }: { r: PhishGradeResult; c: PhishCase }) {
 }
 
 /** Email only: prove SPF, DKIM and DMARC from the identifiers (graded field by field). */
-function AuthWorksheet({ value, onChange }: { value: AuthAnswer; onChange: (v: AuthAnswer) => void }) {
+function AuthWorksheet({ value, onChange, flash, bare }: { value: AuthAnswer; onChange: (v: AuthAnswer) => void; flash?: string | null; bare?: boolean }) {
   const set = (k: keyof AuthAnswer, v: unknown) => onChange({ ...value, [k]: v === "" ? undefined : v });
   const filled = AUTH_FIELDS.filter(f => value[f.key] !== undefined && value[f.key] !== "").length;
   return (
     <section className="space-y-2">
-      <div className="flex items-baseline justify-between">
-        <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Authentication worksheet</h3>
-        <span className="text-[11px] tabular-nums text-slate-500">{filled}/{AUTH_FIELDS.length}</span>
-      </div>
-      <p className="text-[11.5px] leading-relaxed text-slate-400">Read the identifiers in Headers, then prove each control with DNS query.</p>
-      <div className="space-y-2 rounded-lg border border-border bg-bg/60 p-3">
+      {!bare && (
+        <div className="flex items-baseline justify-between">
+          <H3>Authentication worksheet</H3>
+          <span className="text-[11px] tabular-nums text-slate-500">{filled}/{AUTH_FIELDS.length}</span>
+        </div>
+      )}
+      <p className="text-[11.5px] leading-relaxed text-slate-400">Read the identifiers in Headers (click a dotted value to copy it here), then prove each control with DNS query.</p>
+      <div className={cn("space-y-2.5", !bare && "rounded-lg border border-border bg-bg/60 p-3")}>
         {AUTH_FIELDS.map(f => {
-          const id = `auth-${f.key}`;
+          const id = `auth-${f.key}${bare ? "-d" : ""}`;
           const v = value[f.key];
           return (
-            <div key={f.key} className="space-y-1">
-              <label htmlFor={id} className="block text-[11.5px] text-slate-300">{f.label}</label>
+            <div key={f.key} className={cn("space-y-1 rounded-md transition-colors", flash === f.key && "bg-cyber-500/10 ring-1 ring-cyber-500/50")}>
+              <label htmlFor={id} className="block text-[11.5px] font-medium text-slate-200">{f.label}</label>
+              <p id={`${id}-help`} className="text-[10.5px] leading-snug text-slate-500">{f.help}</p>
               {f.kind === "text" ? (
-                <input id={id} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)} spellCheck={false} autoComplete="off"
+                <input id={id} aria-describedby={`${id}-help`} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)} spellCheck={false} autoComplete="off"
                   className="w-full rounded-md border border-border bg-bg px-2 py-1 font-mono text-[12px] text-slate-100 outline-none focus:border-cyber-500" />
-              ) : f.kind === "policy" ? (
-                <select id={id} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)}
+              ) : f.kind === "policy" || f.kind === "dmarc" ? (
+                <select id={id} aria-describedby={`${id}-help`} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)}
                   className="w-full rounded-md border border-border bg-bg px-2 py-1 text-[12px] text-slate-100">
-                  <option value="">Choose...</option><option value="none">p=none</option><option value="quarantine">p=quarantine</option><option value="reject">p=reject</option><option value="no record">No DMARC record</option>
+                  <option value="">Choose...</option>
+                  {f.kind === "policy"
+                    ? <><option value="none">p=none</option><option value="quarantine">p=quarantine</option><option value="reject">p=reject</option><option value="no record">No DMARC record</option></>
+                    : <><option value="pass">pass</option><option value="fail">fail</option><option value="none">none (no record, DMARC not applied)</option></>}
                 </select>
               ) : (
-                <div id={id} role="radiogroup" aria-label={f.label} className="flex gap-1.5">
+                <div id={id} role="radiogroup" aria-label={f.label} aria-describedby={`${id}-help`} className="flex gap-1.5">
                   {[true, false].map(b => (
                     <button key={String(b)} type="button" role="radio" aria-checked={v === b} onClick={() => set(f.key, v === b ? undefined : b)}
                       className={cn("rounded-md border px-3 py-0.5 text-[12px] font-medium", v === b ? "border-cyber-500 bg-cyber-500/15 text-cyber-200" : "border-border text-slate-300 hover:bg-white/5")}>

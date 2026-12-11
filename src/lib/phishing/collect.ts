@@ -29,7 +29,7 @@ export function collectCase(c: PhishCase): { urls: FoundUrl[]; qrs: string[] } {
   const a = c.artifact;
   if (a.kind === "email") fromBlocks(a.body, urls, qrs);
   else if (a.kind === "web") { urls.push({ url: a.url, where: "Address bar" }); fromBlocks(a.body, urls, qrs); }
-  else a.messages.forEach(m => fromInl(m.inl, "Link in message", urls));
+  else a.messages.forEach(m => fromInl(m.inl, `Link in the message of ${m.time.replace(/^Today /, "today ")}`, urls));
   return { urls, qrs };
 }
 
