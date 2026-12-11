@@ -19,6 +19,9 @@ import { parseHeaders } from "../src/lib/phishing/headers";
 import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
 import { COMPANY_ASSETS, COMPANY_PROFILES } from "../src/lib/sim/companyProfilesMeta";
 import { checkTimeRealism } from "./phish-gate-time";
+import { levelRuleProblems } from "../src/lib/phishing/levelRule";
+import { authResultsOnly, verifyReport } from "../src/lib/phishing/verify";
+import { BEGINNER_ACTIONS } from "../src/lib/phishing/guidance";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -44,9 +47,11 @@ function spotsOf(c: PhishCase): Map<string, string> {
   const { spots, duplicates } = caseSpots(clientCase(c));
   for (const d of duplicates) err(c.id, `duplicate spot id "${d}"`);
   const a = c.artifact;
+  // R3: header spots may sit on our stamp (shipped at every level), so check against the shipped headers.
+  const shippedRaw = (() => { const s = clientCase(c).artifact; return s.kind === "email" ? s.rawHeaders : ""; })();
   if (a.kind === "email") a.headerSpots?.forEach(h => {
-    const at = a.rawHeaders.search(new RegExp(`^${h.header}:`, "im"));
-    if (at < 0 || !a.rawHeaders.slice(at).includes(h.match)) err(c.id, `headerSpot ${h.spot}: "${h.match}" not found in the ${h.header} header`);
+    const at = shippedRaw.search(new RegExp(`^${h.header}:`, "im"));
+    if (at < 0 || !shippedRaw.slice(at).includes(h.match)) err(c.id, `headerSpot ${h.spot}: "${h.match}" not found in the ${h.header} header`);
   });
   return spots;
 }
@@ -235,7 +240,8 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
     if (bl.kind === "bh" && !near(L, [44, 28], 1)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (SHA-256 body hash is 44)`);
     const seen = new Set<string>();
     for (let i = 0; i + 10 <= core.length; i++) { const g = core.slice(i, i + 10); if (seen.has(g)) { pend("G4", c.id, `${bl.id} repeats the run "${g}" inside itself`); break; } seen.add(g); }
-    const owner = `${c.id}: ${bl.id}`;
+    // A published key belongs to its DNS name: the same brand key in two cases is one record (one WHOIS/DNS block per domain).
+    const owner = bl.kind === "p" ? `key ${bl.id}` : `${c.id}: ${bl.id}`;
     for (let i = 0; i + 16 <= core.length; i++) {
       const g = core.slice(i, i + 16);
       const prev = blobOwner.get(g);
@@ -430,7 +436,7 @@ function checkGateway(c: PhishCase, k: PhishKey) {
           if (hd && au.dkimDomain !== "none" && hd !== au.dkimDomain.toLowerCase()) err(c.id, `[W2-1] stamp header.d=${hd} is not the DKIM d= ${au.dkimDomain}`);
         }
       }
-    } else if (stampShownAt(c.level)) pend("W2-1", c.id, "beginner or intermediate email case without gateway.stamp (the stamp is shown at these levels)");
+    } else pend("W2-1", c.id, "email case without gateway.stamp (R3: the stamp is shown at every level)");
   }
   // The planted trap: every Authentication-Results / Received-SPF in the raw source (expert only).
   const mx = g ? fieldStart(a.rawHeaders, "Received", g.mxHop) : -1;
@@ -447,6 +453,31 @@ function checkGateway(c: PhishCase, k: PhishKey) {
     if (!keyed) err(c.id, `[W2-7] the planted ${f.name} has no header spot that the key explains (indicator forged_auth_stamp or a decoy)`);
   }
   // ARC-Authentication-Results in the raw source belongs to an upstream forwarder's complete set (G5).
+}
+
+/** R3: "Verify signatures" output matches the raw source and the worksheet key. */
+function checkVerify(c: PhishCase, k: PhishKey) {
+  const a = c.artifact;
+  const msgs: { where: string; raw: string; authored?: import("../src/lib/phishing/types").SigVerify[]; stamp?: string }[] = [];
+  if (a.kind === "email") msgs.push({ where: "message", raw: a.rawHeaders, authored: a.verify, stamp: a.gateway?.stamp });
+  for (const m of c.tools.mailboxSearch?.messages ?? []) msgs.push({ where: `earlier message ${m.id}`, raw: m.rawHeaders, authored: m.verify, stamp: authResultsOnly(m.rawHeaders) });
+  for (const m of msgs) {
+    const sigs = fields(m.raw).filter(f => /^DKIM-Signature$/i.test(f.name)).map(f => ({ d: (tag(f.value, "d") ?? "").toLowerCase(), s: (tag(f.value, "s") ?? "").toLowerCase() }));
+    const rep = verifyReport(m.raw, c.tools.domains, m.authored, m.stamp);
+    for (const e of m.authored ?? []) {
+      const inRaw = fields(m.raw).some(f => f.name.toLowerCase() === e.header.toLowerCase() && (tag(f.value, "d") ?? "").toLowerCase() === e.d.toLowerCase() && (tag(f.value, "s") ?? "").toLowerCase() === e.s.toLowerCase());
+      if (!inRaw) err(c.id, `[V1] ${m.where}: verify entry ${e.header} d=${e.d} s=${e.s} has no such header in the source`);
+      const t = e.lines.join(" ");
+      const g = t.replace(/'[^']*'/g, "").match(G2_WORDS);
+      if (g) err(c.id, `[V1] ${m.where}: verify lines judge ("${g[0]}")`);
+    }
+    if (m.authored?.length) for (const sg of sigs) if (!m.authored.some(e => e.header === "DKIM-Signature" && e.d === sg.d && e.s === sg.s)) err(c.id, `[V1] ${m.where}: authored verify output misses DKIM-Signature d=${sg.d} s=${sg.s}`);
+    if (m.where === "message" && k.auth && k.auth.dkimDomain !== "none") {
+      const e = rep.find(x => x.header === "DKIM-Signature" && x.d === k.auth!.dkimDomain.toLowerCase());
+      if (!e) err(c.id, `[V1] no verify entry for the worksheet's DKIM d=${k.auth.dkimDomain}`);
+      else if ((e.result === "pass") !== k.auth.dkimValid) err(c.id, `[V1] verify says ${e.result} for d=${e.d} but the worksheet key says dkimValid=${k.auth.dkimValid}`);
+    }
+  }
 }
 
 /** W2-4 and W2-5: actions by channel and target, scope. */
@@ -466,6 +497,11 @@ function checkActionsScope(c: PhishCase, k: PhishKey) {
     for (const v of [...(s.targets ?? []), ...(s.wrongTargets ?? [])]) if (!pool.some(({ kd, x }) => kd === "account" ? sameAccount(x, v) : normTarget(x) === normTarget(v))) err(c.id, `[W2-4] ${id} target "${v}" is not among the ${kinds.join("/")} candidates the page offers`);
   }
   for (const w of k.actions.wrong) if (RESPONSE_ACTIONS[w] && !actionOffered(w, c.channel)) pend("W2-4", c.id, `wrong action ${w} is not offered for ${c.channel} cases (drop it from the key)`);
+  // R3: beginners see a shorter, grouped list; every action their key grades must be in it.
+  if (c.level === "beginner") {
+    const short = new Set(BEGINNER_ACTIONS.flatMap(g => g.actions));
+    for (const x of k.actions.required.map(specAction)) if (!short.has(x)) err(c.id, `[G9] beginner key requires ${x}, which the beginner action list does not offer`);
+  }
   if (k.scope) {
     if (!deep) err(c.id, "[W2-5] scope is asked only at advanced and expert");
     const sc = scopeCandidates(shipped);
@@ -566,7 +602,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       const fromHdr = h.get("From") ?? "";
       if (!fromHdr.toLowerCase().includes(a.fromAddress.toLowerCase())) err(c.id, `From header (${fromHdr}) does not match the shown sender ${a.fromAddress}`);
       if (a.replyTo && !(h.get("Reply-To") ?? "").toLowerCase().includes(a.replyTo.toLowerCase())) err(c.id, "Reply-To shown but not in raw headers");
-      if (!a.replyTo && h.get("Reply-To") && !(h.get("Reply-To") ?? "").toLowerCase().includes(a.fromAddress.toLowerCase())) warns.push(`${c.id}: raw headers carry a Reply-To the message view does not show`);
+      const replyToKeyed = (a.headerSpots ?? []).some(hs => /^Reply-To$/i.test(hs.header) && k.indicators.some(i => i.spots.includes(hs.spot)));
+      if (!a.replyTo && h.get("Reply-To") && !replyToKeyed && !(h.get("Reply-To") ?? "").toLowerCase().includes(a.fromAddress.toLowerCase())) warns.push(`${c.id}: raw headers carry a Reply-To the message view does not show`);
       for (const att of a.attachments ?? []) {
         if (!/^[0-9a-f]{64}$/.test(att.sha256)) err(c.id, `${att.name}: SHA-256 is not 64 lowercase hex`);
         if (hashes.has(att.sha256)) err(c.id, `${att.name}: hash reused from ${hashes.get(att.sha256)}`);
@@ -792,7 +829,13 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     const sa = clientCase(c).artifact;
     if (sa.kind === "email" && "gateway" in sa) err(c.id, "clientCase ships artifact.gateway");
     const st = c.artifact.kind === "email" ? c.artifact.gateway?.stamp : undefined;
-    if (st && !stampShownAt(c.level) && JSON.stringify(clientCase(c)).includes(st.split("\n")[0])) err(c.id, "the hidden gateway stamp ships with the case");
+    if (st && stampShownAt(c.level) && !JSON.stringify(clientCase(c)).includes(JSON.stringify(st.split("\n")[0]).slice(1, -1))) err(c.id, "[W2-1] the gateway stamp does not ship with the case (R3: shown at every level)");
+    // D6 (R3): an earlier message in mail search carries our gateway's stamp like any delivered message.
+    for (const m of c.tools.mailboxSearch?.messages ?? []) if (!/^Authentication-Results:/im.test(m.rawHeaders)) err(c.id, `[D6] earlier message ${m.id} has no Authentication-Results (our stamp)`);
+    // R3 level rule (levelRule.ts): the deciding indicator needs a tool at intermediate and above.
+    for (const p of levelRuleProblems(c, k)) pend(p.code, c.id, p.msg);
+    // R3 signature check output agrees with the raw headers.
+    checkVerify(c, k);
   }
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry

@@ -82,6 +82,8 @@ export const INDICATOR_TYPES = {
   // Aftermath (Wave 3 close-out, 2026-12-11): what the tool rows show happened after delivery.
   payload_ran: { family: "Aftermath", label: "The payload ran on the host", channels: ["email", "sms", "web"] as Channel[], help: "Endpoint rows show the file or link started a process, wrote a file or connected out." },
   account_misused: { family: "Aftermath", label: "Sign-in or account change the user did not make", channels: ["email", "sms", "web"] as Channel[], help: "A sign-in, a new sign-in method, a payee or a rule that the account owner did not make." },
+  // R3 (2026-12-11): one label for "the data left the user's browser", so the same POST row has one name in every case.
+  credentials_submitted: { family: "Aftermath", label: "The user sent a password, code or card data", channels: ["email", "sms", "web"] as Channel[], help: "A POST from the user's browser to the page's form, or a record that the data arrived." },
 } as const;
 export type IndicatorType = keyof typeof INDICATOR_TYPES;
 
@@ -252,15 +254,38 @@ export interface EmailArtifact {
    *  - `authservId`: the authserv-id our gateway writes (RFC 8601). Omit for Exchange Online, which writes none.
    *  - `stamp`: what our gateway added, folded exactly as stamped: Authentication-Results,
    *    Received-SPF and, when the gateway ARC-seals, its whole ARC set of one instance (ARC-Seal,
-   *    ARC-Message-Signature, ARC-Authentication-Results). Shown in the Headers tool at beginner
-   *    and intermediate, stripped before the page ships at advanced and expert, shown in the
-   *    debrief at every level.
+   *    ARC-Message-Signature, ARC-Authentication-Results). R3 (Tal 2026-12-11, reverses option B):
+   *    shown in the Headers tool at EVERY level, as in a real mailbox. Advanced and expert are hard
+   *    in other ways: authentication that passes on a malicious message, the signature check
+   *    (`verify`), ARC.
    * An Authentication-Results line in `rawHeaders` is never ours: at expert it is the planted trap
    * (added by an outside hop below our MX, with another authserv-id; RFC 8601 section 5).
    */
   gateway?: { mxHop: string; authservId?: string; stamp?: string };
   /** Set by clientCase() only, never authored: whether the Headers tool shows our gateway's stamp. */
   stampView?: "shown" | "hidden";
+  /**
+   * R3 (Tal 2026-12-11): what a signature verifier prints when the analyst runs "Verify signatures"
+   * in the Headers tool, one entry per DKIM-Signature and per ARC-Seal / ARC-Message-Signature in
+   * the raw source (our own stamp's ARC set excluded). Raw verifier output only, never a verdict.
+   *  - `header`: which signature; `d`, `s` (and `i` for ARC) copied from it.
+   *  - `result`: pass, fail (the check ran and failed), permerror (no usable key, bad tags),
+   *    temperror (DNS did not answer).
+   *  - `lines`: what the verifier prints, e.g. "key: 2048-bit RSA at s1._domainkey.x.com",
+   *    "body hash: computed bh= matches the header", "body hash: computed bh= does not match",
+   *    "signature b=: verified", "ARC chain: cv=pass for i=1".
+   * Omitted: the page derives a DKIM line per signature from the DNS data and our stamp (verify.ts).
+   */
+  verify?: SigVerify[];
+}
+
+export interface SigVerify {
+  header: "DKIM-Signature" | "ARC-Seal" | "ARC-Message-Signature";
+  d: string;
+  s: string;
+  i?: number;
+  result: "pass" | "fail" | "permerror" | "temperror";
+  lines: string[];
 }
 
 export interface SmsMessage { from: "them" | "me"; time: string; inl: Inline[] }
@@ -428,6 +453,8 @@ export interface ThreadMessage {
   rawHeaders: string;
   /** Plain text body. */
   body: string;
+  /** R3: "Verify signatures" output for this message (same shape as the artifact's). */
+  verify?: SigVerify[];
 }
 export interface BusinessRecord {
   spot?: string;
@@ -478,12 +505,18 @@ export interface KeyIndicator {
   explain: string;
   /** Which tool proves it (shown in the debrief). */
   proof?: string;
+  /**
+   * R3 level rule (Tal 2026-12-11): this indicator decides the verdict. At intermediate and above
+   * every malicious key marks at least one, and the gate checks that each one is proven by a tool
+   * (its type needs a tool, or every spot is a header line or a tool row) and is not handed over by
+   * the ticket. Never shipped.
+   */
+  decides?: boolean;
 }
 
 /**
  * Authentication worksheet answers (email cases). The analyst derives each value from the raw
- * headers and the DNS tool. At beginner and intermediate our gateway's stamp is shown and the
- * worksheet checks it against DNS; at advanced and expert it is hidden (W2-1).
+ * headers and the DNS tool, and checks our gateway's stamp (shown at every level, R3) against them.
  */
 export interface AuthKey {
   /** Connecting IP: the `from` IP of the Received header added by our own MX (equals CIP in X-Forefront-Antispam-Report). */
@@ -545,7 +578,10 @@ export interface PhishKey {
   /** One paragraph: what this really is, how the attack works, what gives it away. */
   summary: string;
   indicators: KeyIndicator[];
-  /** Spots that look suspicious but are fine (the trap list). Flagging one costs a little. */
+  /**
+   * Spots that look suspicious but are fine (the trap list). Flagging one costs a little. R3: in a
+   * malicious case, marking one "Checked: benign" (any reason) earns a small bonus.
+   */
   decoys?: { spot: string; explain: string }[];
   actions: { required: ActionSpec[]; wrong: ResponseAction[] };
   /**
@@ -569,7 +605,11 @@ export interface PhishKey {
    * Only then does a worksheet at least 60% right count as cited evidence for the verdict.
    */
   authDecisive?: boolean;
-  /** Legitimate and spam keys: the checks that prove it is not an attack. Required for those verdicts. */
+  /**
+   * Legitimate and spam keys: the checks that prove it is not an attack. Required for those verdicts.
+   * R3 (Tal 2026-12-11): malicious keys may list clears too (the genuine earlier texts of a thread,
+   * the user's own normal sign-ins); a right one earns a bonus point, at most 2 with decoys.
+   */
   clears?: KeyClear[];
   /** Learning topics this case practises (returned with the grade, never shipped before it). */
   skills: string[];

@@ -6,9 +6,10 @@ import { ArrowLeft, Flag, Mail, MessageSquareText, Globe, CheckCircle2, XCircle,
 import { cn } from "@/lib/utils";
 import { caseOrgName } from "@/lib/phishing/company";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReason, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type Channel, type ClearReason, type IndicatorType, type PhishCase, type ResponseAction, type Verdict } from "@/lib/phishing/types";
-import { AUTH_FIELDS, MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
+import { authFieldHelp, AUTH_FIELDS, MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
 import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
+import { beginnerActions, guidanceAt, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
 import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
 import { foundOf, ToolsPanel, type FillField, type ToolsFound } from "./ToolsPanel";
@@ -26,11 +27,8 @@ export const CHANNEL_META = {
 } as const;
 
 const FAMILIES = [...new Set(Object.values(INDICATOR_TYPES).map(v => v.family))];
-const VERDICTS: { v: Verdict; label: string; help: string }[] = [
-  { v: "malicious", label: "Malicious", help: "Phishing, fraud or malware. Act on it." },
-  { v: "spam", label: "Spam", help: "Unwanted bulk marketing, no attack." },
-  { v: "legitimate", label: "Legitimate", help: "Genuine, no attack. Close it and tell the user." },
-];
+// R3: one definition per verdict, shown next to the buttons at every level (they define the answer).
+const VERDICTS: { v: Verdict; label: string; help: string }[] = (["malicious", "spam", "legitimate"] as const).map(v => ({ v, label: VERDICT_DEFS[v].label, help: VERDICT_DEFS[v].def }));
 
 interface FlagEntry { spot: string; type: IndicatorType }
 interface Picker { spot: string; label: string; anchor: HTMLElement }
@@ -101,6 +99,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
   const marks = useMemo(() => (result ? spotMarks(result) : undefined), [result]);
   // W2-4 / W2-5: at advanced and expert the learner scopes the incident and aims each action.
   const deep = c.level === "advanced" || c.level === "expert";
+  const guide = guidanceAt(c.level);
   const scopeOpts = useMemo(() => scopeCandidates(c), [c]);
   const targetOpts = useMemo(() => targetCandidates(c, foundOf(toolsFound)), [c, toolsFound]);
   const hasScope = deep && SCOPE_KINDS.some(k => scopeOpts[k.key].length > 0);
@@ -126,7 +125,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ verdict, ...(c.artifact.kind === "email" ? { auth } : {}), flags,
           actions: actions.map((a): ActionChoice | ResponseAction => (deep && actionTargets(a).length ? { action: a, targets: targets[a] ?? [] } : a)),
-          ...(hasScope ? { scope } : {}),
+          ...(hasScope && verdict === "malicious" ? { scope } : {}),
           clears: Object.entries(clears).flatMap(([spot, rs]) => rs.map(reason => ({ spot, reason }))) }),
       });
       if (!res.ok) throw new Error(res.status === 401 ? "Sign in to submit your investigation." : "The grader did not answer. Try again.");
@@ -235,7 +234,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                     </ul>
                   </section>
                 )}
-                {a.kind === "email" && <AuthWorksheet value={auth} onChange={setAuth} flash={flash} />}
+                {a.kind === "email" && <AuthWorksheet value={auth} onChange={setAuth} flash={flash} guide={guide} platform={c.org.mailPlatform} />}
                 <section className="space-y-2">
                   <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Verdict</h3>
                   <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Verdict">
@@ -248,13 +247,30 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                       </button>
                     ))}
                   </div>
+                  <dl className="space-y-1 text-[11px] leading-snug text-slate-400">
+                    {VERDICTS.map(v => (
+                      <div key={v.v} className={cn(verdict === v.v && "text-slate-200")}><dt className="inline font-semibold">{v.label}: </dt><dd className="inline">{v.help}</dd></div>
+                    ))}
+                  </dl>
                 </section>
-                {hasScope && <ScopeStep opts={scopeOpts} value={scope} onChange={setScope} />}
+                {hasScope && (verdict === "spam" || verdict === "legitimate"
+                  ? <section className="space-y-1"><h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Scope</h3><p className="text-[11.5px] text-slate-400">Nothing to scope for a message that is not an attack.</p></section>
+                  : <ScopeStep opts={scopeOpts} value={scope} onChange={setScope} guide={guide} />)}
                 <section className="space-y-2">
                   <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Response actions</h3>
                   {deep && <p className="text-[11.5px] leading-relaxed text-slate-400">For an action with a target, choose what it is aimed at.</p>}
                   <div className="space-y-1">
-                    {offered.map(k => {
+                    {c.level === "beginner" ? beginnerActions(c.channel).map(g => (
+                      <div key={g.group} className="space-y-0.5 pb-1">
+                        <div className="px-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">{g.group}</div>
+                        {g.actions.map(k => (
+                          <label key={k} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
+                            <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={actions.includes(k)} onChange={e => toggleAction(k, e.target.checked)} />
+                            <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    )) : offered.map(k => {
                       const on = actions.includes(k);
                       const kinds = deep ? actionTargets(k) : [];
                       return (
@@ -295,7 +311,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                   <ChevronDown className={cn("h-4 w-4 transition-transform", wsOpen && "rotate-180")} aria-hidden />
                 </span>
               </button>
-              {wsOpen && <div id="ws-drawer" className="border-t border-border px-4 pb-4 pt-3"><AuthWorksheet value={auth} onChange={setAuth} flash={flash} bare /></div>}
+              {wsOpen && <div id="ws-drawer" className="border-t border-border px-4 pb-4 pt-3"><AuthWorksheet value={auth} onChange={setAuth} flash={flash} bare guide={guide} platform={c.org.mailPlatform} /></div>}
             </div>
           )}
         </aside>
@@ -522,6 +538,7 @@ function ResultBanner({ r, onRetry, nextId }: { r: PhishGradeResult; onRetry: ()
                 : "Right verdict, but nothing you marked as \"Checked: benign\" proves it, so it counts as a guess (half the verdict points)."}
             </div>
           )}
+          {r.clearBonus > 0 && <div className="text-sky-300">+{r.clearBonus} for parts you rightly checked as benign.</div>}
           {r.parts.indicators < 0 && <div className="text-rose-300">Flags on parts that are not indicators cost more than your indicators earned.</div>}
         </div>
       </div>
@@ -592,7 +609,7 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
       )}
       {r.clears.length > 0 && (
         <section className="space-y-2">
-          <H3>What proves it is not an attack</H3>
+          <H3>{r.truth === "malicious" ? "Benign parts worth checking" : "What proves it is not an attack"}</H3>
           <ul className="space-y-2">
             {r.clears.map((cl, i) => (
               <li key={i} className={cn("rounded-lg border px-3 py-2", cl.found ? "border-sky-500/30 bg-sky-500/5" : "border-border bg-bg/60")}>
@@ -670,7 +687,7 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
                 <li key={`c-${m.spot}`} className={cn("rounded-lg border px-3 py-2 text-slate-300", o.cls)}>
                   <span className="block truncate text-[11px] text-slate-500">{spotLabels[m.spot] ?? m.spot}</span>
                   <span className="font-medium text-slate-100">Checked: benign ({m.reasons.map(x => CLEAR_REASONS[x].label).join("; ")})</span>
-                  <span className="ml-1.5 text-[11px] text-slate-400">{o.tag}</span>
+                  <span className="ml-1.5 text-[11px] text-slate-400">{o.tag}{r.truth === "malicious" && m.outcome === "right" ? " (bonus)" : ""}</span>
                   {m.note && <span className="mt-0.5 block">{m.note}</span>}
                 </li>
               );
@@ -715,7 +732,7 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
 }
 
 /** Email only: prove SPF, DKIM and DMARC from the identifiers (graded field by field). */
-function AuthWorksheet({ value, onChange, flash, bare }: { value: AuthAnswer; onChange: (v: AuthAnswer) => void; flash?: string | null; bare?: boolean }) {
+function AuthWorksheet({ value, onChange, flash, bare, guide, platform }: { value: AuthAnswer; onChange: (v: AuthAnswer) => void; flash?: string | null; bare?: boolean; guide: Guidance; platform: string }) {
   const set = (k: keyof AuthAnswer, v: unknown) => onChange({ ...value, [k]: v === "" ? undefined : v });
   const filled = AUTH_FIELDS.filter(f => value[f.key] !== undefined && value[f.key] !== "").length;
   return (
@@ -726,20 +743,23 @@ function AuthWorksheet({ value, onChange, flash, bare }: { value: AuthAnswer; on
           <span className="text-[11px] tabular-nums text-slate-500">{filled}/{AUTH_FIELDS.length}</span>
         </div>
       )}
-      <p className="text-[11.5px] leading-relaxed text-slate-400">Read the identifiers in Headers (click a dotted value to copy it here), then prove each control with DNS query.</p>
+      {guide !== "none" && <p className="text-[11.5px] leading-relaxed text-slate-400">{guide === "full"
+        ? "Read the identifiers in Headers (click a dotted value to copy it here), prove each control with DNS query and Verify signatures, then check our gateway's stamp against what you found."
+        : "Identifiers from Headers; prove them with DNS query and Verify signatures."}</p>}
       <div className={cn("space-y-2.5", !bare && "rounded-lg border border-border bg-bg/60 p-3")}>
         {AUTH_FIELDS.map(f => {
           const id = `auth-${f.key}${bare ? "-d" : ""}`;
           const v = value[f.key];
+          const help = authFieldHelp(f, guide, platform);
           return (
             <div key={f.key} className={cn("space-y-1 rounded-md transition-colors", flash === f.key && "bg-cyber-500/10 ring-1 ring-cyber-500/50")}>
               <label htmlFor={id} className="block text-[11.5px] font-medium text-slate-200">{f.label}</label>
-              <p id={`${id}-help`} className="text-[10.5px] leading-snug text-slate-500">{f.help}</p>
+              {help && <p id={`${id}-help`} className="text-[10.5px] leading-snug text-slate-500">{help}</p>}
               {f.kind === "text" ? (
-                <input id={id} aria-describedby={`${id}-help`} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)} spellCheck={false} autoComplete="off"
+                <input id={id} aria-describedby={help ? `${id}-help` : undefined} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)} spellCheck={false} autoComplete="off"
                   className="w-full rounded-md border border-border bg-bg px-2 py-1 font-mono text-[12px] text-slate-100 outline-none focus:border-cyber-500" />
               ) : f.kind === "policy" || f.kind === "dmarc" ? (
-                <select id={id} aria-describedby={`${id}-help`} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)}
+                <select id={id} aria-describedby={help ? `${id}-help` : undefined} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)}
                   className="w-full rounded-md border border-border bg-bg px-2 py-1 text-[12px] text-slate-100">
                   <option value="">Choose...</option>
                   {f.kind === "policy"
@@ -747,7 +767,7 @@ function AuthWorksheet({ value, onChange, flash, bare }: { value: AuthAnswer; on
                     : <><option value="pass">pass</option><option value="fail">fail</option><option value="none">none (no record, DMARC not applied)</option></>}
                 </select>
               ) : (
-                <div id={id} role="radiogroup" aria-label={f.label} aria-describedby={`${id}-help`} className="flex gap-1.5">
+                <div id={id} role="radiogroup" aria-label={f.label} aria-describedby={help ? `${id}-help` : undefined} className="flex gap-1.5">
                   {[true, false].map(b => (
                     <button key={String(b)} type="button" role="radio" aria-checked={v === b} onClick={() => set(f.key, v === b ? undefined : b)}
                       className={cn("rounded-md border px-3 py-0.5 text-[12px] font-medium", v === b ? "border-cyber-500 bg-cyber-500/15 text-cyber-200" : "border-border text-slate-300 hover:bg-white/5")}>
@@ -784,7 +804,7 @@ function Chips({ items, value, onChange, label }: { items: string[]; value: stri
 }
 
 /** W2-5: after the verdict, who and what the incident touched (advanced and expert). */
-function ScopeStep({ opts, value, onChange }: { opts: Record<ScopeKind, string[]>; value: ScopeAnswer; onChange: (v: ScopeAnswer) => void }) {
+function ScopeStep({ opts, value, onChange, guide }: { opts: Record<ScopeKind, string[]>; value: ScopeAnswer; onChange: (v: ScopeAnswer) => void; guide: Guidance }) {
   return (
     <section className="space-y-2">
       <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Scope</h3>
@@ -793,7 +813,7 @@ function ScopeStep({ opts, value, onChange }: { opts: Record<ScopeKind, string[]
         {SCOPE_KINDS.filter(k => opts[k.key].length > 0).map(k => (
           <div key={k.key} className="space-y-1">
             <div className="text-[11.5px] font-medium text-slate-200">{k.label}</div>
-            <p className="text-[10.5px] leading-snug text-slate-500">{k.help}</p>
+            {guide !== "none" && <p className="text-[10.5px] leading-snug text-slate-500">{k.help}</p>}
             <Chips items={opts[k.key]} value={value[k.key] ?? []} onChange={v => onChange({ ...value, [k.key]: v })} label={k.label} />
           </div>
         ))}

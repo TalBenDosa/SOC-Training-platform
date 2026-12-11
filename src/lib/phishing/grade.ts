@@ -47,28 +47,46 @@ export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
  * definition per field holds whether or not the receiver's Authentication-Results stamp is shown.
  * R2 W1: the two alignment fields mean "passes AND aligns" (what DMARC counts), never a bare domain match.
  */
-export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
+export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; short: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
   { key: "sendingIp", label: "Sending IP", kind: "text", fill: "ip",
-    help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up. On Exchange Online it also appears as CIP in X-Forefront-Antispam-Report." },
+    help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up.",
+    short: "The from IP of our MX's Received line." },
   { key: "envelopeDomain", label: "Envelope sender domain", kind: "text", fill: "envelope",
-    help: "The domain of the Return-Path address. SPF is checked against this domain." },
+    help: "The domain of the Return-Path address. SPF is checked against this domain.",
+    short: "Return-Path domain." },
   { key: "fromDomain", label: "Header From domain", kind: "text", fill: "from",
-    help: "The domain of the From address the reader sees. DMARC protects this domain." },
+    help: "The domain of the From address the reader sees. DMARC protects this domain.",
+    short: "From domain." },
   { key: "dkimDomain", label: "DKIM signing domain (d=)", kind: "text", fill: "dkim",
-    help: "d= of the DKIM-Signature, not of ARC-Message-Signature. If there are several, the one that passes and aligns. Write none if there is no signature." },
+    help: "d= of the DKIM-Signature, not of ARC-Message-Signature. If there are several, the one that passes and aligns with From; if none aligns, the topmost DKIM-Signature. Write none if there is no signature.",
+    short: "d= of the DKIM-Signature that aligns, else the topmost; none if unsigned." },
   { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
-    help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208)." },
+    help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208).",
+    short: "TXT of the envelope domain, includes followed." },
   { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
-    help: "Yes when the body hash (bh=) matches the body and b= verifies with the public key at <s=>._domainkey.<d=> (RFC 6376, section 6.1.3). No key, or an empty p= (a revoked key), means No. A published key alone does not prove the signature verifies: where our gateway's stamp is shown, its dkim= result is that check. Where it is not shown, DNS can only tell you whether a usable key exists." },
+    help: "Yes when the body hash (bh=) matches the body and b= verifies with the public key at <s=>._domainkey.<d=> (RFC 6376, section 6.1.3), for the signature you named above. No key, or an empty p= (a revoked key), means No. A published key alone does not prove it: run Verify signatures in Headers, or read our gateway's dkim= result in its stamp.",
+    short: "Verify signatures in Headers, or our stamp's dkim= for that d=." },
   { key: "spfAligned", label: "SPF passes and aligns with From (counts for DMARC)", kind: "bool",
-    help: "Yes only when SPF passes (the envelope domain authorises the sending IP) and the envelope domain has the same organisational domain as From (relaxed, the default; exact match if aspf=s). Matching domains with a failing SPF is No: DMARC counts only identifiers that passed (RFC 9989)." },
+    help: "Yes only when SPF passes (the envelope domain authorises the sending IP) and the envelope domain has the same organisational domain as From (relaxed, the default; exact match if aspf=s). Matching domains with a failing SPF is No: DMARC counts only identifiers that passed (RFC 9989).",
+    short: "SPF pass and same organisational domain as From." },
   { key: "dkimAligned", label: "DKIM passes and aligns with From (counts for DMARC)", kind: "bool",
-    help: "Yes only when the DKIM signature verifies and its d= has the same organisational domain as From (relaxed, the default; exact match if adkim=s). No signature, or one that does not verify, is No." },
+    help: "Yes only when the DKIM signature verifies and its d= has the same organisational domain as From (relaxed, the default; exact match if adkim=s). No signature, or one that does not verify, is No.",
+    short: "DKIM verifies and d= has the same organisational domain as From." },
   { key: "dmarcPolicy", label: "DMARC policy published for the From domain", kind: "policy",
-    help: "The p= tag of the TXT record at _dmarc.<From domain>, or no record." },
+    help: "The p= tag of the TXT record at _dmarc.<From domain>, or no record.",
+    short: "p= at _dmarc.<From domain>." },
   { key: "dmarcResult", label: "DMARC result", kind: "dmarc",
-    help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed)." },
+    help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed). A trusted ARC sealer can make Exchange Online deliver a message that failed DMARC (compauth reason 130); the DMARC result is still fail.",
+    short: "Pass on one aligned pass; fail with a record; none without one." },
 ];
+
+/** Help per worksheet field, faded by level (R3 G9); the sending IP help names CIP only on Exchange Online. */
+export function authFieldHelp(f: (typeof AUTH_FIELDS)[number], guidance: "full" | "short" | "none", mailPlatform: string): string | null {
+  if (guidance === "none") return null;
+  if (guidance === "short") return f.short;
+  if (f.key === "sendingIp" && /exchange online/i.test(mailPlatform)) return `${f.help} On Exchange Online it also appears as CIP in X-Forefront-Antispam-Report.`;
+  return f.help;
+}
 
 export const MAX_LABELS_PER_SPOT = 3;
 export const MAX_CLEAR_REASONS_PER_SPOT = 2;
@@ -142,6 +160,8 @@ export interface PhishGradeResult {
   flags: { spot: string; type: IndicatorType; outcome: FlagOutcome; note?: string }[];
   /** Per key clear (legitimate and spam cases): what proves it is fine, and whether the learner showed it. */
   clears: { spots: string[]; reason: ClearReason; explain: string; found: boolean; foundOn: string | null }[];
+  /** R3: points from right "Checked: benign" marks in a malicious case (at most 2, inside the indicator part). */
+  clearBonus: number;
   /** Per learner "Checked: benign" mark (one per spot; `reasons` holds every reason given, `reason` the first). */
   clearMarks: { spot: string; reason: ClearReason; reasons: ClearReason[]; outcome: ClearOutcome; note?: string }[];
   actions: {
@@ -198,6 +218,8 @@ const toSpec = (s: ActionSpec) => (typeof s === "string" ? { action: s, targets:
 const round = (n: number) => Math.round(n * 10) / 10;
 const PENALTY = { benign: 3, decoy: 5, clearedIndicator: 5 } as const;
 const PRECISION_FLOOR = 0.75;
+/** R3 (Tal 2026-12-11): a right "Checked: benign" in a malicious case earns 1, at most 2. */
+const CLEAR_BONUS_EACH = 1, CLEAR_BONUS_MAX = 2;
 
 export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResult {
   const hasAuth = !!key.auth;
@@ -259,6 +281,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   const clearFound = new Map<number, string>();
   const clearMarks: PhishGradeResult["clearMarks"] = [];
   const reasonsBySpot = new Map<string, ClearReason[]>();
+  let decoyCleared = 0;
   for (const c of sub.clears ?? []) {
     const rs = reasonsBySpot.get(c.spot) ?? [];
     if (!rs.includes(c.reason) && rs.length < MAX_CLEAR_REASONS_PER_SPOT) rs.push(c.reason);
@@ -273,7 +296,11 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
       continue;
     }
     const idx = keyClears.findIndex(k => k.spots.includes(spot));
-    if (idx < 0) { clearMarks.push({ ...base, outcome: "neutral", note: decoys.get(spot) }); continue; }
+    if (idx < 0) {
+      // R3: in a malicious case, a decoy rightly marked benign is a check that counts.
+      if (key.verdict === "malicious" && decoys.has(spot)) { decoyCleared++; clearMarks.push({ ...base, outcome: "right", note: decoys.get(spot) }); continue; }
+      clearMarks.push({ ...base, outcome: "neutral", note: decoys.get(spot) }); continue;
+    }
     const kc = keyClears[idx];
     const ok = reasons.find(r => kc.reason === r || kc.accept?.includes(r));
     if (ok) {
@@ -298,7 +325,8 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   const onTarget = graded.filter(f => f.outcome === "hit" || f.outcome === "hit_wrong_type" || f.outcome === "bonus").length;
   const precision = graded.length ? onTarget / graded.length : 1;
   const scale = Math.min(1, precision / PRECISION_FLOOR);
-  const indPts = Math.max(-MAX.indicators / 3, Math.min(MAX.indicators, (credit + Math.min(4, bonusPts)) * (required.length ? scale : 1) - penalty));
+  const clearBonus = key.verdict === "malicious" ? Math.min(CLEAR_BONUS_MAX, CLEAR_BONUS_EACH * (clearFound.size + decoyCleared)) : 0;
+  const indPts = Math.max(-MAX.indicators / 3, Math.min(MAX.indicators, (credit + Math.min(4, bonusPts)) * (required.length ? scale : 1) + clearBonus - penalty));
 
   // ── Authentication worksheet ──
   let authRows: PhishGradeResult["auth"];
@@ -334,6 +362,12 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
       }
     }
     scopeShare = expectedN === 0 ? (fp === 0 ? 1 : Math.max(0, 1 - 0.5 * fp)) : Math.max(0, (tp - 0.5 * fp) / expectedN);
+    // R3: the scope step collapses when the learner calls it legitimate or spam. Two non-malicious
+    // verdicts score it full; a missed attack scores it nothing (nothing was scoped).
+    if (sub.verdict !== "malicious") {
+      scopeShare = key.verdict !== "malicious" ? 1 : 0;
+      scopeRows = scopeRows.filter(r => r.expected).map(r => ({ ...r, chosen: false }));
+    }
   }
 
   // ── Verdict, with the evidence rule ──
@@ -411,6 +445,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     flags: flagResults,
     clears: keyClears.map((c, i) => ({ spots: c.spots, reason: c.reason, explain: c.explain, found: clearFound.has(i), foundOn: clearFound.get(i) ?? null })),
     clearMarks,
+    clearBonus,
     actions,
     ...(scopeRows ? { scope: scopeRows } : {}),
     skills: key.skills,

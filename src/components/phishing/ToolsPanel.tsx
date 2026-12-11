@@ -7,7 +7,8 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import type { DomainIntel, PhishCase } from "@/lib/phishing/types";
+import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
+import { guidanceAt, PHISH_GLOSSARY, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
@@ -116,6 +117,13 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
   // learner has opened where they are (R2 G3). One shared list (collect.ts), which the gate checks (G11, G13).
   const urlRows = useMemo(() => urlToolEntries(c, i => !!decoded[i], f), [c, decoded, f]);
   const known = useMemo(() => knownDomains(c, f), [c, f]);
+  const guide = guidanceAt(c.level);
+  // R3 G9: beginner and intermediate get a glossary of the terms that appear in this case's data.
+  const terms = useMemo(() => {
+    if (guide !== "full") return [];
+    const hay = [a.kind === "email" ? a.rawHeaders : "", JSON.stringify(c.tools)].join("\n");
+    return PHISH_GLOSSARY.filter(t => t.match.test(hay));
+  }, [guide, a, c.tools]);
 
   return (
     <div ref={rootRef} className="flex min-h-0 flex-col">
@@ -131,7 +139,7 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
         ))}
       </div>
       <div className="min-h-[calc(100vh-140px)] space-y-4 pt-3 xl:min-h-0" role="tabpanel">
-        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} level={c.level} />}
+        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
@@ -140,10 +148,10 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
         {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} ran={found.ran} run={found.run} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
         {tab === "domains" && <DomainTool domains={c.tools.domains} known={known} />}
         {tab === "dns" && <DnsTool domains={c.tools.domains} />}
-        {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} />}
+        {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} guide={guide} />}
         {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} />}
         {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} />}
-        {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} />}
+        {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} ran={found.ran} run={found.run} />}
         {tab === "records" && c.tools.businessRecords && <RecordsTool records={c.tools.businessRecords} />}
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
@@ -162,6 +170,7 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
             <KV k="Note" v={c.tools.messageTrace.note} mono={false} />
           </Section>
         )}
+        {terms.length > 0 && (tab === "headers" || tab === "trace" || tab === "signin" || tab === "proxy" || tab === "mailbox") && <Glossary terms={terms} />}
       </div>
     </div>
   );
@@ -229,7 +238,7 @@ function fillTokens(raw: string): FillToken[] {
   return out;
 }
 
-function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; level: PhishCase["level"] }) {
+function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran, run }: { raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
   // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
   // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
   // values that can be flagged are spots like any other (benign ones too).
@@ -333,13 +342,11 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: str
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[11.5px] leading-relaxed text-slate-400">
-          The original message source as our gateway received it ({lines} lines). Newest hop on top: the first outside server is the lowest Received line.{" "}
-          {stamp
-            ? "This copy includes our gateway's verification stamp: the Authentication-Results and Received-SPF next to our MX's Received line (above it on Exchange Online and Postfix, below it on Google). Exchange Online writes no authserv-id, so its line starts with spf=; a gateway that writes one starts with its own host name. A result line anywhere else was written by someone else and proves nothing. Check our stamp against DNS query."
-            : level === "advanced" || level === "expert"
-              ? "At this level our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC yourself with DNS query."
-              : "Our gateway's verification stamp is not part of this copy: prove SPF, DKIM and DMARC with DNS query."}
-          {" "}Click a value to flag it.{onFill && " Dotted values (IPs, addresses, d=) can be copied into the authentication worksheet."}
+          The message source as our mailbox holds it ({lines} lines).{" "}
+          {guide === "full" && <>Newest hop on top: the first outside server is the lowest Received line.{" "}
+            {stamp && "Our gateway's verification stamp is the Authentication-Results and Received-SPF next to our MX's Received line (above it on Exchange Online and Postfix, below it on Google). Exchange Online writes no authserv-id, so its line starts with spf=; a gateway that writes one starts with its own host name. A result line anywhere else was written by someone else and proves nothing. A passing stamp says the sending domain is who it claims to be, not that the message is safe."}{" "}</>}
+          {guide === "short" && "Our stamp sits next to our MX hop. "}
+          Click a value to flag it.{onFill && guide !== "none" && " Dotted values (IPs, addresses, d=) can be copied into the authentication worksheet."}
         </p>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <button type="button" onClick={() => setWide(true)} className="rounded-md border border-border px-2 py-1 text-[11.5px] font-medium text-slate-200 hover:bg-white/5">Full screen</button>
@@ -349,6 +356,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, level }: { raw: str
       {hiddenNote}
       {filled && <p role="status" className="rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1.5 text-[11.5px] text-cyber-200">{filled}</p>}
       {pre(false)}
+      <VerifyPanel verify={verify} ran={ran} run={run} />
       {menu && createPortal(
         <div ref={menuRef} role="menu" aria-label="Use this value" style={{ left: menu.x, top: menu.y }}
           className="fixed z-[70] w-[250px] rounded-lg border border-border-strong bg-bg-elevated p-1.5 shadow-2xl">
@@ -519,7 +527,7 @@ function TxtRow({ name, value, empty = "no record" }: { name: string; value?: st
   );
 }
 
-function ProxyTool({ rows, tz }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string }) {
+function ProxyTool({ rows, tz, guide }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string; guide: Guidance }) {
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const toggle = (i: number) => setOpen(o => ({ ...o, [i]: !o[i] }));
   const ua = (v: string | undefined, i: number) => !v ? <span className="text-slate-500">-</span> : (
@@ -529,7 +537,7 @@ function ProxyTool({ rows, tz }: { rows: NonNullable<PhishCase["tools"]["proxyLo
   const title = `Web proxy, reporting user, around the click${tz ? ` (times in ${tz})` : " (times as logged)"}`;
   return (
     <Section title={title}>
-      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
+      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.{guide === "full" && " Form submissions are logged as POST rows; sent bytes show whether data left the browser."}</p>
       {/* One card per row where the panel is narrow (phones, and the side column at xl); a table
           where the panel spans the page (sm to xl). */}
       <ul className="space-y-2 sm:hidden xl:block">
@@ -723,7 +731,7 @@ function EndpointTool({ log }: { log: NonNullable<Tools["endpointEvents"]> }) {
       { k: "path", get: r => r.path, wide: true }, { k: "SHA-256", get: r => r.sha256, wide: true }, { k: "remote", get: r => r.remote },
     ]} />;
 }
-function MailboxTool({ search }: { search: NonNullable<Tools["mailboxSearch"]> }) {
+function MailboxTool({ search, ran, run }: { search: NonNullable<Tools["mailboxSearch"]>; ran: ReadonlySet<string>; run: (key: string) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const msg = search.messages?.find(m => m.id === open);
   return (
@@ -760,6 +768,7 @@ function MailboxTool({ search }: { search: NonNullable<Tools["mailboxSearch"]> }
         <Section title={`Message: ${msg.subject}`}>
           <KV k="From" v={msg.from} /><KV k="To" v={msg.to} /><KV k="Date" v={msg.date} />
           <pre className="mt-1 max-h-[260px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-border/60 bg-bg/60 p-2 font-mono text-[10.5px] leading-relaxed text-slate-300">{msg.rawHeaders}</pre>
+          <div className="mt-2"><VerifyPanel verify={msg.verify ?? []} ran={ran.has(`verify:${msg.id}`)} run={() => run(`verify:${msg.id}`)} /></div>
           <p className="mt-2 whitespace-pre-wrap text-[12px] leading-relaxed text-slate-200">{msg.body}</p>
         </Section>
       )}
@@ -786,5 +795,48 @@ function RecordsTool({ records }: { records: NonNullable<Tools["businessRecords"
         </Section>
       ))}
     </>
+  );
+}
+
+/**
+ * R3: "Verify signatures". What a DKIM / ARC verifier prints per signature, raw output only (verify.ts).
+ * A tool, not help: shown at every level.
+ */
+function VerifyPanel({ verify, ran, run }: { verify: SigVerify[]; ran: boolean; run: () => void }) {
+  return (
+    <Section title="Signature check">
+      <Running label="Verify signatures" done={ran} onRun={run}>
+        {verify.length === 0 ? <p className="py-1 text-[12px] text-slate-400">No DKIM-Signature or ARC set in this source.</p> : (
+          <ul className="space-y-2 py-1">
+            {verify.map((v, i) => (
+              <li key={i} className="font-mono text-[11px] leading-relaxed">
+                <div className="flex flex-wrap items-center gap-2 text-slate-100">
+                  <span>{v.header}{v.i !== undefined ? ` i=${v.i}` : ""} d={v.d} s={v.s}</span>
+                  <span className={cn("rounded border px-1.5 py-0 text-[10px] font-semibold uppercase", v.result === "pass" ? "border-emerald-500/40 text-emerald-300" : v.result === "fail" ? "border-rose-500/40 text-rose-300" : "border-amber-500/40 text-amber-300")}>{v.result}</span>
+                </div>
+                {v.lines.map((l, j) => <div key={j} className="break-all pl-3 text-slate-300">{l}</div>)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Running>
+    </Section>
+  );
+}
+
+/** R3 G9: beginner and intermediate; only the terms that appear in this case's data. */
+function Glossary({ terms }: { terms: { term: string; def: string }[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="rounded-lg border border-border bg-bg/40">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)} className="flex w-full items-center justify-between px-3 py-2 text-left text-[11.5px] font-semibold text-slate-300 hover:text-white">
+        Terms in this case<span aria-hidden className="text-slate-500">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && (
+        <dl className="space-y-1.5 border-t border-border px-3 py-2 text-[11.5px] leading-snug">
+          {terms.map(t => <div key={t.term}><dt className="font-mono font-semibold text-cyber-300">{t.term}</dt><dd className="text-slate-300">{t.def}</dd></div>)}
+        </dl>
+      )}
+    </section>
   );
 }

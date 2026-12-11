@@ -101,23 +101,18 @@ describe("W2-1 gateway stamp by level", () => {
     expect(at("Authentication-Results:")).toBe(at("Received-SPF:") + 1);
     expect(at("DKIM-Signature:")).toBeGreaterThan(at("Authentication-Results:"));
   });
-  it("ships the stamp at beginner and intermediate, never at advanced and expert, and never the gateway object", () => {
-    for (const lv of ["beginner", "intermediate"] as const) {
+  it("ships the stamp at every level (R3), and never the gateway object", () => {
+    for (const lv of ["beginner", "intermediate", "advanced", "expert"] as const) {
       const s = clientCase(withStamp(lv)).artifact as EmailArtifact;
       expect(s.rawHeaders).toContain("Authentication-Results: mx.example");
       expect(s.stampView).toBe("shown");
       expect("gateway" in s).toBe(false);
     }
-    for (const lv of ["advanced", "expert"] as const) {
-      const s = clientCase(withStamp(lv));
-      expect(JSON.stringify(s)).not.toContain("mx.example");
-      expect((s.artifact as EmailArtifact).stampView).toBe("hidden");
-    }
   });
-  it("drops header spots that only exist in a hidden stamp", () => {
+  it("keeps header spots that sit in the stamp at every level", () => {
     const c = { ...withStamp("expert"), artifact: { ...a, gateway, headerSpots: [...(a.headerSpots ?? []), { spot: "hz", header: "Authentication-Results", match: "spf=pass" }] } };
-    expect((clientCase(c).artifact as EmailArtifact).headerSpots?.some(h => h.spot === "hz")).toBe(false);
-    expect((clientCase({ ...c, level: "beginner" }).artifact as EmailArtifact).headerSpots?.some(h => h.spot === "hz")).toBe(true);
+    expect((clientCase(c).artifact as EmailArtifact).headerSpots?.some(h => h.spot === "hz")).toBe(true);
+    expect((clientCase({ ...c, artifact: { ...c.artifact, gateway: undefined } }).artifact as EmailArtifact).headerSpots?.some(h => h.spot === "hz")).toBe(false);
   });
 });
 

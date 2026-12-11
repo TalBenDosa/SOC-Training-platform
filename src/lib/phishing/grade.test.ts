@@ -123,13 +123,16 @@ describe("evidence for non-malicious verdicts and the worksheet", () => {
     expect(r.clearMarks[0].outcome).toBe("right");
     expect(r.clearMarks[0].reasons).toEqual(["known_thread", "aligned_auth"]);
   });
-  it("optional scope values cost nothing and earn nothing", () => {
+  it("optional scope values cost nothing and earn nothing (scope is graded when the learner calls it malicious)", () => {
     const k: PhishKey = { ...legit, scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["a.b@org.example"] } } };
-    const r = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["a.b@org.example"] } });
+    const r = gradePhish(k, { verdict: "malicious", actions: [], flags: [], scope: { recipients: ["a.b@org.example"] } });
     expect(r.parts.scope).toBe(r.max.scope);
     expect(r.scope?.find(x => x.value === "a.b@org.example")?.optional).toBe(true);
-    const r2 = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["x.y@org.example"] } });
+    const r2 = gradePhish(k, { verdict: "malicious", actions: [], flags: [], scope: { recipients: ["x.y@org.example"] } });
     expect(r2.parts.scope ?? 0).toBeLessThan(r2.max.scope ?? 0);
+    // R3: a legitimate verdict collapses the step; any stray pick is ignored.
+    const r3 = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["x.y@org.example"] } });
+    expect(r3.parts.scope).toBe(r3.max.scope);
   });
   it("DMARC none is its own answer (RFC 9989)", () => {
     const k3: PhishKey = { ...legit, auth: { ...auth, dmarcPolicy: "no record", dmarcResult: "none", explain: "e" } };
