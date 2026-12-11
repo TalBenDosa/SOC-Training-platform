@@ -275,5 +275,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         "4 users opened the shop page; nothing was downloaded and no form was posted.",
     },
   },
-  skills: ["Spam versus phishing", "Bulk complaint level (BCL)", "Email service provider tracking links", "List-Unsubscribe", "Proportionate response"],
 };

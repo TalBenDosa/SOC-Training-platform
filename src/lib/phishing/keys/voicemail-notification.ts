@@ -67,17 +67,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from mx-out02.helvenmail.ch (192.0.2.21)' is the hop into Microsoft. Below it, webmail.helvenmail.ch (192.0.2.22) handed the mail to the relay for an authenticated sender, and the lowest hop is the HTTP POST from 203.0.113.104 to Roundcube. " +
       "SPF: Return-Path info@alpenrand-immobilien.ch; TXT alpenrand-immobilien.ch is 'include:spf.helvenmail.ch', which lists 192.0.2.16/29 (holds .21): pass, aligned. " +
-      "DKIM: d=alpenrand-immobilien.ch s=hm2024, key published, verifies, aligned. DMARC: _dmarc.alpenrand-immobilien.ch p=none, both aligned: pass. " +
+      "DKIM: d=alpenrand-immobilien.ch s=hm2024, key published, verifies, aligned. DMARC (RFC 9989): _dmarc.alpenrand-immobilien.ch p=none, both aligned: pass. " +
       "The checks prove the real-estate firm's mailbox sent it. QuantumBank (p=reject) is only in the display name, which no check looks at.",
   },
   actions: {
     required: ["isolate_host", "block_hash", "purge_mailboxes", "block_url", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
+  skills: ["SVG and HTML smuggling", "ZIP and LNK delivery chains", "Mark-of-the-Web is a warning, not a block", "Display name versus sending address", "Authentication passes on a compromised sender", "Links that show the sandbox a different page", "Scoping after a file was opened"],
   reference:
     "SVG smuggling with voicemail lures: INKY / Kaseya 'Fake voicemails, real malware: inside a 26,000-email SVG smuggling campaign' (2026); SVG attachments that write a ZIP: IBM X-Force 'Weaponized SVGs' (2025) and ESET on SVG-to-AsyncRAT (2025); " +
     "ZIP archives with LNK shortcuts that start PowerShell and rundll32: Check Point Research 'ZipLine' (Aug 2025), Blackpoint 'Paperwork to Payload' (2025); links that send scanners to the impersonated brand's real site through a traffic distribution system (Proofpoint reporting on TDS use, 2022 to 2024).",

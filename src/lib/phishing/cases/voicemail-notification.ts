@@ -370,5 +370,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       note: "Same sender, attachment name and Play link to 9 QuantumBank mailboxes (Compliance and Risk) at 08:12. Zscaler: only m.huber (WKS-QB-033) requested msg.voxpath-relay.com; WKS-QB-033 connects to cdn-sync.helioport-media.com from 08:24, once a minute; no other host.",
     },
   },
-  skills: ["SVG and HTML smuggling", "ZIP and LNK delivery chains", "Mark-of-the-Web is a warning, not a block", "Display name versus sending address", "Authentication passes on a compromised sender", "Links that show the sandbox a different page", "Scoping after a file was opened"],
 };

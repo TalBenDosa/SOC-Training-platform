@@ -52,6 +52,7 @@ export const key: PhishKey = {
     required: ["block_url", "check_clicks", "notify_user"],
     wrong: ["release_message", "purge_mailboxes", "isolate_host", "block_hash", "mark_spam"],
   },
+  skills: ["Smishing lures", "Expanding short links", "Sender numbers versus brand sender IDs", "Small-fee card harvesting"],
   reference:
     "Parcel and toll smishing by the 'Smishing Triad' kit family (Resecurity 2023, Palo Alto Unit 42 2025); FBI IC3 PSA I-041224-PSA (12 Apr 2024) on the same text pattern for unpaid tolls.",
 };

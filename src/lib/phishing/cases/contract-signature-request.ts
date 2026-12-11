@@ -239,5 +239,4 @@ X-Inkpath-Template: envelope.sign_request.v7`,
         "o.katz's calendar has 'Call Talverra procurement' today at 10:30. CRM: Talverra Logistics GmbH is a customer since 2022; its current MSA ends on 31/12/2026.",
     },
   },
-  skills: ["E-signature requests that are genuine", "Reply-To that is by design", "Access codes given out of band", "Correlating a request with the user's own thread history", "DKIM alignment with a sending subdomain"],
 };

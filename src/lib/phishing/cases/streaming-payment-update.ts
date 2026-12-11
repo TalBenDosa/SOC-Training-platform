@@ -253,5 +253,4 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
       note: "Same sender and subject delivered to 118 MedCore mailboxes between 05:58 and 06:03. Check Point URL logs: 2 users opened the link (GET only); no POST to save.php was seen.",
     },
   },
-  skills: ["Misspelled brand names and wordmarks", "Look-alike sender domains", "Link text versus real target", "Plain HTTP payment pages"],
 };

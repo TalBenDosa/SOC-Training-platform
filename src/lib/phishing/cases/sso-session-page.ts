@@ -262,5 +262,4 @@ export const case_: PhishCase = {
         "08:56:40 UTC new session, same IP, then app SSO to AWS and GitHub from 203.0.113.160. No sign-in for n.shapiro.",
     },
   },
-  skills: ["Punycode and homoglyph domains", "Open redirects on allowed sites", "Certificate transparency dates", "Sandbox cloaking and the proxy log", "Reading the IdP sign-in log after a reported click"],
 };

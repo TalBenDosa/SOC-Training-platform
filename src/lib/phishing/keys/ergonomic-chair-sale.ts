@@ -40,17 +40,24 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: the hop into our gateway is 'Received: from mta202.sendrift.net (198.51.100.202)', also CIP in X-Forefront-Antispam-Report. " +
       "SPF: Return-Path bounce-8f2kq7@bounce.kadeo-supply.com; TXT bounce.kadeo-supply.com is 'include:_spf.sendrift.net', which lists 198.51.100.200/29: 198.51.100.202 is authorised, pass. bounce.kadeo-supply.com and kadeo-supply.com share the organisational domain: aligned. " +
       "DKIM: d=kadeo-supply.com s=sr1, key published at sr1._domainkey.kadeo-supply.com: verifies, aligned with the From domain. " +
-      "DMARC: _dmarc.kadeo-supply.com p=none; both checks pass and align, so DMARC passes. A real sender with clean authentication can still be unwanted: authentication tells you who sent it, not whether you asked for it.",
+      "DMARC (RFC 9989): _dmarc.kadeo-supply.com p=none; both checks pass and align, so DMARC passes. A real sender with clean authentication can still be unwanted: authentication tells you who sent it, not whether you asked for it.",
   },
   actions: {
     required: ["mark_spam", "notify_user"],
     wrong: ["reset_credentials", "isolate_host", "block_hash"],
   },
+  clears: [
+    { spots: ["h5", "h1"], reason: "aligned_auth", accept: ["real_infrastructure"],
+      explain: "The Return-Path is on bounce.kadeo-supply.com, the shop's own subdomain, and the shop's SPF includes its email provider's range, so SPF passes aligned; the shop's DKIM signature verifies too." },
+    { spots: ["s11", "s13", "s16"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      explain: "Every link goes through the shop's own click-tracking host and ends on www.kadeo-supply.com, a shop domain registered in 2017. Nothing asks for a password, a card or a download." },
+  ],
+  skills: ["Spam versus phishing", "Bulk complaint level (BCL)", "Email service provider tracking links", "List-Unsubscribe", "Proportionate response"],
   reference:
     "Unsolicited B2B bulk mail sent through email service providers; Microsoft 'Bulk complaint level (BCL) in EOP' documentation; German UWG section 7 and the EU ePrivacy rules on unsolicited advertising.",
 };

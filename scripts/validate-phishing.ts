@@ -6,8 +6,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PHISH_CASES } from "../src/lib/phishing/cases";
-import { INDICATOR_TYPES, RESPONSE_ACTIONS, type Block, type Inline, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
-import { collectCase } from "../src/lib/phishing/collect";
+import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
+import { caseSpots, collectCase } from "../src/lib/phishing/collect";
 import { parseHeaders } from "../src/lib/phishing/headers";
 import { parseUrl, registrableDomain, REPORT_DATE } from "../src/lib/phishing/urlTools";
 import { COMPANY_ASSETS } from "../src/lib/sim/companyProfilesMeta";
@@ -28,35 +28,14 @@ const warns: string[] = [];
 const err = (id: string, m: string) => errors.push(`${id}: ${m}`);
 
 function spotsOf(c: PhishCase): Map<string, string> {
-  const m = new Map<string, string>();
-  const add = (id: string | undefined, label: string) => {
-    if (!id) return;
-    if (m.has(id)) err(c.id, `duplicate spot id "${id}"`);
-    m.set(id, label);
-  };
-  const inl = (xs: Inline[]) => xs.forEach(i => { if (typeof i !== "string" && (i.t === "spot" || i.t === "link")) add(i.spot, i.text); });
-  const blocks = (bs: Block[]) => bs.forEach(b => {
-    if (b.t === "p" || b.t === "h" || b.t === "small") inl(b.inl);
-    else if (b.t === "list") b.items.forEach(inl);
-    else if (b.t === "table") b.rows.forEach(r => r.forEach(inl));
-    else if (b.t === "form") { add(b.spot, "form"); b.fields.forEach(f => add(f.spot, f.label)); }
-    else if (b.t === "popup") { add(b.spot, "popup"); add(b.urlSpot, "popup url"); blocks(b.body); }
-    else if (b.t === "footerlinks") b.links.forEach(l => add(l.spot, l.text));
-    else if (b.t === "hero") { add(b.spot, "hero"); inl(b.inl); if (b.sub) inl(b.sub); }
-    else if ("spot" in b) add(b.spot, b.t);
-  });
+  const { spots, duplicates } = caseSpots(c);
+  for (const d of duplicates) err(c.id, `duplicate spot id "${d}"`);
   const a = c.artifact;
-  if (a.kind === "email") {
-    add(a.fromSpot, "from"); add(a.replyToSpot, "reply-to"); add(a.dateSpot, "date"); add(a.subjectSpot, "subject");
-    a.clientBanners?.forEach(b => add(b.spot, "banner"));
-    a.headerSpots?.forEach(h => {
-      add(h.spot, `${h.header}: ${h.match}`);
-      const at = a.rawHeaders.search(new RegExp(`^${h.header}:`, "im"));
-      if (at < 0 || !a.rawHeaders.slice(at).includes(h.match)) err(c.id, `headerSpot ${h.spot}: "${h.match}" not found in the ${h.header} header`);
-    }); a.attachments?.forEach(x => add(x.spot, x.name)); blocks(a.body);
-  } else if (a.kind === "web") { add(a.urlSpot, "url"); blocks(a.body); }
-  else { add(a.senderSpot, "sender"); a.messages.forEach(m => inl(m.inl)); }
-  return m;
+  if (a.kind === "email") a.headerSpots?.forEach(h => {
+    const at = a.rawHeaders.search(new RegExp(`^${h.header}:`, "im"));
+    if (at < 0 || !a.rawHeaders.slice(at).includes(h.match)) err(c.id, `headerSpot ${h.spot}: "${h.match}" not found in the ${h.header} header`);
+  });
+  return spots;
 }
 
 function ipInCidr(ip: string, cidr: string): boolean {
@@ -87,6 +66,11 @@ function spfAuthorises(c: PhishCase, domain: string, ip: string, depth = 0): boo
   }
   return unknown ? null : false;
 }
+function pol_of(c: PhishCase, fromDomain: string): string {
+  const fromReg = registrableDomain(fromDomain);
+  const dm = c.tools.domains.find(x => x.domain.toLowerCase() === fromDomain.toLowerCase() || x.domain.toLowerCase() === fromReg)?.dmarc;
+  return dm ? (/\bp=(none|quarantine|reject)/i.exec(dm)?.[1]?.toLowerCase() ?? "no record") : "no record";
+}
 function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   const au = k.auth!;
   const h = parseHeaders(raw);
@@ -112,10 +96,11 @@ function checkAuth(c: PhishCase, k: PhishKey, raw: string) {
   if (au.dkimDomain !== "none" && (registrableDomain(au.dkimDomain) === fromReg) !== au.dkimAligned) err(c.id, "auth.dkimAligned disagrees with relaxed alignment of the domains");
   if (au.dkimDomain === "none" && au.dkimAligned) err(c.id, "auth.dkimAligned true without a signature");
   const pass = (au.spfAuthorizes && au.spfAligned) || (au.dkimValid && au.dkimAligned);
-  const dm = c.tools.domains.find(x => x.domain.toLowerCase() === au.fromDomain.toLowerCase() || x.domain.toLowerCase() === fromReg)?.dmarc;
-  const pol = dm ? (/\bp=(none|quarantine|reject)/i.exec(dm)?.[1]?.toLowerCase() ?? "no record") : "no record";
+  // RFC 9989: no record -> none (DMARC not applied); otherwise pass on one aligned pass, else fail.
+  const result = pol_of(c, au.fromDomain) === "no record" ? "none" : pass ? "pass" : "fail";
+  const pol = pol_of(c, au.fromDomain);
   if (pol !== au.dmarcPolicy) err(c.id, `auth.dmarcPolicy ${au.dmarcPolicy} != published ${pol}`);
-  if (au.dmarcPolicy === "no record" ? au.dmarcPass : pass !== au.dmarcPass) err(c.id, `auth.dmarcPass=${au.dmarcPass} disagrees with SPF/DKIM results and alignment`);
+  if (result !== au.dmarcResult) err(c.id, `auth.dmarcResult=${au.dmarcResult} but the record and the aligned results give ${result}`);
 }
 
 const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)?|legit(imate)?|spam|benign|look-?alike|typosquat|smish(ing)?|quish(ing)?|BEC)\b/i;
@@ -134,6 +119,9 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     if (ANSWER_WORDS.test(c.brief)) warns.push(`${c.id}: brief uses an answer word (check it is the user's own words): "${c.brief.match(ANSWER_WORDS)?.[0]}"`);
     if (ANSWER_WORDS.test(c.id)) err(c.id, "id gives the answer away");
     const spots = spotsOf(c);
+    // W1-1: learning topics name the technique; they live in the key, never in the shipped case.
+    if (Object.prototype.hasOwnProperty.call(c, "skills")) err(c.id, "the case object carries skills (they belong in the key)");
+    if (!Array.isArray(k.skills) || !k.skills.length) err(c.id, "key has no skills");
     for (const id of spots.keys()) if (ANSWER_WORDS.test(id)) err(c.id, `spot id "${id}" gives the answer away`);
 
     // Key ↔ case
@@ -144,6 +132,26 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       for (const s of ind.spots) { keySpots.add(s); if (!spots.has(s)) err(c.id, `indicator ${ind.type} points at missing spot "${s}"`); }
       if (!ind.explain || ind.explain.length < 40) err(c.id, `indicator ${ind.type} explanation too thin`);
     }
+    // The label picker is filtered by channel: every label the key wants must be offered there.
+    for (const ind of k.indicators) for (const t of [ind.type, ...(ind.accept ?? [])]) {
+      const ch = (INDICATOR_TYPES[t] as { channels?: readonly string[] } | undefined)?.channels;
+      if (ch && !ch.includes(c.channel)) err(c.id, `indicator label ${t} is not offered for ${c.channel} cases (INDICATOR_TYPES.channels)`);
+    }
+    // W1-3: legitimate and spam keys say what proves them; clears never sit on an indicator.
+    if (k.verdict !== "malicious" && !(k.clears ?? []).length) err(c.id, `${k.verdict} key without clears (nothing could cite the verdict)`);
+    for (const cl of k.clears ?? []) {
+      if (!CLEAR_REASONS[cl.reason]) err(c.id, `unknown clear reason ${cl.reason}`);
+      for (const r of cl.accept ?? []) if (!CLEAR_REASONS[r]) err(c.id, `unknown clear reason ${r}`);
+      if (!cl.spots.length) err(c.id, "clear with no spots");
+      for (const sp of cl.spots) {
+        if (!spots.has(sp)) err(c.id, `clear points at missing spot "${sp}"`);
+        if (keySpots.has(sp)) err(c.id, `spot "${sp}" is both an indicator and a clear`);
+      }
+      if (!cl.explain || cl.explain.length < 40) err(c.id, `clear on ${cl.spots.join(",")} explanation too thin`);
+    }
+    if (k.authDecisive && !k.auth) err(c.id, "authDecisive without a worksheet key");
+    for (const ind of k.indicators) if (ind.accept?.includes(ind.type)) err(c.id, `indicator ${ind.type} accepts its own type`);
+    for (const ind of k.indicators) for (const t of ind.accept ?? []) if (!INDICATOR_TYPES[t]) err(c.id, `unknown accept type ${t}`);
     for (const d of k.decoys ?? []) {
       if (!spots.has(d.spot)) err(c.id, `decoy points at missing spot "${d.spot}"`);
       if (keySpots.has(d.spot)) err(c.id, `spot "${d.spot}" is both an indicator and a decoy`);

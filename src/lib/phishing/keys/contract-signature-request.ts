@@ -31,17 +31,28 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "reject",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: the hop into Google is 'Received: from mta-03.mail.inkpath.net (mta-03.mail.inkpath.net. [198.51.100.179]) by mx.google.com'; the hop below it is Inkpath's internal mailer (10.48.6.12). " +
       "SPF: Return-Path bounce-7f3c9a2e@mail.inkpath.net; TXT mail.inkpath.net is 'v=spf1 ip4:198.51.100.176/29 -all', which holds .179: pass; mail.inkpath.net shares the organisational domain inkpath.net with the From address: aligned (relaxed). " +
       "DKIM: d=inkpath.net s=ip2026, key published at ip2026._domainkey.inkpath.net, verifies, same domain as From: aligned. " +
-      "DMARC: _dmarc.inkpath.net p=reject; both checks pass aligned: pass. Authentication proves Inkpath sent it. Whether the envelope is expected is decided by the thread history, the CRM and the calendar.",
+      "DMARC (RFC 9989): _dmarc.inkpath.net p=reject; both checks pass aligned: pass. Authentication proves Inkpath sent it. Whether the envelope is expected is decided by the thread history, the CRM and the calendar.",
   },
   actions: {
     required: ["notify_user"],
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
   },
+  clears: [
+    { spots: ["h1", "h4"], reason: "aligned_auth", accept: ["real_infrastructure"],
+      explain: "Inkpath's DKIM signature (d=inkpath.net) and the Return-Path on mail.inkpath.net both align with the From domain; DMARC passes under p=reject." },
+    { spots: ["h2", "s2", "s10"], reason: "known_thread", accept: ["expected_by_user"],
+      explain: "The Reply-To and the sender's note match the 1 December mail from Talverra procurement, an established customer address on a 2011 domain, which announced this renewal through Inkpath." },
+    { spots: ["s8"], reason: "expected_by_user", accept: ["known_thread"],
+      explain: "The access code by phone was announced in advance, and the call is in the user's calendar. The code protects the envelope; Inkpath never sends it." },
+    { spots: ["s9", "h3"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      explain: "The mail came from Inkpath's own server inside the mail.inkpath.net SPF range, and the link ends on app.inkpath.net, which asks only for the access code." },
+  ],
+  skills: ["E-signature requests that are genuine", "Reply-To that is by design", "Access codes given out of band", "Correlating a request with the user's own thread history", "DKIM alignment with a sending subdomain"],
   reference:
     "E-signature requests are among the most imitated business lures, so genuine ones are reported often; the analyst skill is to verify by infrastructure and by the business context (an expected contract, an established counterpart, an out-of-band code), " +
     "as in NIST SP 800-61r3 guidance on validating reports before escalation. Brands and companies are fictional.",

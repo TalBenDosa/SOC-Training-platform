@@ -43,6 +43,7 @@ export const key: PhishKey = {
     required: ["verify_out_of_band", "reset_credentials", "check_clicks"],
     wrong: ["release_message", "mark_spam", "purge_mailboxes", "block_hash"],
   },
+  skills: ["Sender ID and caller ID spoofing", "Reading what a one-time code is really for", "Using the genuine thread as evidence", "Out-of-band verification with a bank"],
   reference:
     "Bank impersonation and one-time-code theft through spoofed sender IDs and caller IDs, as described in UK Finance Annual Fraud Reports (impersonation scams) and in the UK SMS SenderID Protection Registry run by the Mobile Ecosystem Forum; FBI IC3 reporting on account-takeover fraud by callers posing as bank fraud departments.",
 };

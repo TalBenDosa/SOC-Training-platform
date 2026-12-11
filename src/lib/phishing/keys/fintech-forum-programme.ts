@@ -30,18 +30,28 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "quarantine",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from mta206.sendrift.net (198.51.100.206)' is the hop into Microsoft; the line below is Sendrift's internal pickup. " +
       "SPF: Return-Path bounces+7731-...@alpinefintechforum.ch, so SPF is checked against alpinefintechforum.ch: 'v=spf1 ip4:198.51.100.64/30 ip4:198.51.100.70 -all'. 198.51.100.206 is not in it: fail, even though the domain is aligned with From. " +
       "DKIM: the first signature is d=alpinefintechforum.ch s=sr1; the key is published at sr1._domainkey.alpinefintechforum.ch and the signature verifies; d= equals the From domain (aligned). The second signature (d=sendrift.net) also verifies but is not aligned and does not count for DMARC. " +
-      "DMARC: _dmarc.alpinefintechforum.ch p=quarantine; SPF failed but DKIM passed aligned, and one aligned pass is enough: DMARC passes and the policy is never applied. " +
+      "DMARC (RFC 9989): _dmarc.alpinefintechforum.ch p=quarantine; SPF failed but DKIM passed aligned, and one aligned pass is enough: DMARC passes and the policy is never applied. " +
       "Exchange Online does not reject on an SPF hard fail by itself when DMARC passes, which is why the mail was delivered.",
   },
   actions: {
     required: ["notify_user"],
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
   },
+  authDecisive: true,
+  clears: [
+    { spots: ["h1"], reason: "aligned_auth",
+      explain: "The organiser's own DKIM signature (d=alpinefintechforum.ch) verifies against the key published at sr1._domainkey and is aligned with From, so DMARC passes even though SPF fails." },
+    { spots: ["s10", "s11"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      explain: "The links go through the organiser's own click-tracking host and end on alpinefintechforum.ch, a domain from 2016 whose certificate covers the tracking host." },
+    { spots: ["s9"], reason: "consented_sender", accept: ["known_thread"],
+      explain: "The reporter attended the 2026 forum, which is why the organiser has the address: a newsletter from a registration, not a cold lure." },
+  ],
+  skills: ["Click-tracking redirectors", "DKIM alignment with an email service provider", "SPF fail on a legitimate sender", "Bulk complaint level", "Closing a reported legitimate mail"],
   reference:
     "Legitimate marketing mail sent through an email service provider (click tracking, VERP bounce domain, double DKIM signature, List-Unsubscribe one-click per RFC 8058). Over-reporting of such mail is a large share of every reported-phish queue.",
 };

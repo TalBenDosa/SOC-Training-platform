@@ -44,6 +44,7 @@ export const key: PhishKey = {
     required: ["block_url", "reset_credentials", "report_brand", "check_clicks"],
     wrong: ["release_message", "isolate_host", "block_hash", "mark_spam"],
   },
+  skills: ["Legitimate hosting services abused for phishing", "Reading where a form posts", "Proxy logs as proof of submission", "Why a clean domain reputation is not a verdict"],
   reference:
     "Phishing pages hosted on legitimate file-sharing, form and site-builder services to inherit their reputation and certificates ('living off trusted sites'), described in Netskope Threat Labs Cloud and Threat Reports 2024 and 2025 and CISA guidance on phishing via trusted cloud services. " +
     "Block the exact page URL and the collector domain, not the whole hosting service the company also uses. Brands are fictional.",

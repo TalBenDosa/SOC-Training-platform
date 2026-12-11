@@ -194,5 +194,4 @@ export const case_: PhishCase = {
       },
     ],
   },
-  skills: ["Reading the address bar", "Plain HTTP and raw IP addresses", "Where a form really posts", "Pre-filled victim addresses", "When to reset credentials"],
 };

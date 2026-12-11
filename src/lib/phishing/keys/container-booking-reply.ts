@@ -61,17 +61,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from mx.brunvik-atelier.no (203.0.113.78)' is the hop into Microsoft; [203.0.113.93] below it is the client that logged in to the studio's server (ESMTPSA), a residential proxy in Indonesia. " +
       "SPF: Return-Path office@brunvik-atelier.no; TXT brunvik-atelier.no is 'v=spf1 a mx ip4:203.0.113.78 -all': authorised by the a and ip4 terms, aligned with From. " +
-      "DKIM: d=brunvik-atelier.no s=mail, key published, signature verifies, aligned. DMARC: _dmarc.brunvik-atelier.no p=none, both pass aligned: pass. " +
+      "DKIM: d=brunvik-atelier.no s=mail, key published, signature verifies, aligned. DMARC (RFC 9989): _dmarc.brunvik-atelier.no p=none, both pass aligned: pass. " +
       "Authentication proves the studio's server sent it with the studio's key. It cannot tell that the studio's password was stolen, and it says nothing about Nordhavn Shipping.",
   },
   actions: {
     required: ["purge_mailboxes", "block_hash", "block_url", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
+  skills: ["Thread hijacking", "Display name versus address", "Password-protected archives", "Hidden double extensions", "Reading In-Reply-To and References"],
   reference:
     "Qakbot and Pikabot reply-chain (thread hijacking) campaigns with password-protected archives and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research); password-protected archives as described in CISA AA20-280A (Emotet).",
 };

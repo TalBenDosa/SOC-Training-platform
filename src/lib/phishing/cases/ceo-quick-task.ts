@@ -251,5 +251,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       note: "Same sender and subject to 4 Sales mailboxes between 07:58 and 08:03. One other Sales user replied at 08:11; the reply went to richard.hale@nexacorp-ceo.com, not to the sender address. The CEO's real mailbox is richard.hale@nexacorp.com.",
     },
   },
-  skills: ["Reply-To versus From", "Free webmail posing as an executive", "Gift card requests", "WHOIS age of a reply domain", "Authentication pass on a webmail provider"],
 };

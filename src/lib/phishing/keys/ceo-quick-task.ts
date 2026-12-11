@@ -66,17 +66,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "reject",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from out-04.smtp.orbimail.io (198.51.100.211)' is the hop into Microsoft; 203.0.113.74 below it is the webmail user's own connection (also in X-Originating-IP). " +
       "SPF: Return-Path exec.richardhale@orbimail.io; TXT orbimail.io is 'include:_spf.orbimail.io', and _spf.orbimail.io lists 198.51.100.208/29, which holds .211: pass, aligned with From. " +
-      "DKIM: d=orbimail.io s=pm2024, key published, signature verifies, aligned. DMARC: _dmarc.orbimail.io p=reject, and both mechanisms pass aligned: pass. " +
+      "DKIM: d=orbimail.io s=pm2024, key published, signature verifies, aligned. DMARC (RFC 9989): _dmarc.orbimail.io p=reject, and both mechanisms pass aligned: pass. " +
       "Everything authenticates the free webmail provider. Nothing in it ties the message to nexacorp.com, and the Reply-To domain is not part of any of these checks.",
   },
   actions: {
     required: ["verify_out_of_band", "block_sender", "purge_mailboxes", "check_clicks"],
     wrong: ["release_message", "isolate_host", "block_hash"],
   },
+  skills: ["Reply-To versus From", "Free webmail posing as an executive", "Gift card requests", "WHOIS age of a reply domain", "Authentication pass on a webmail provider"],
   reference:
     "Executive gift-card BEC; FBI IC3 2025 Internet Crime Report (published April 2026) ranks BEC second by reported loss, about USD 3.04 billion.",
 };

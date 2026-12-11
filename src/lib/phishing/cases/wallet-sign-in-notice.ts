@@ -269,5 +269,4 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.20.8293.020`,
         "Zscaler: QB-MOB-0447 connected to api.paylio.money at 07:58 CET from the Zurich office Wi-Fi. Earlier Paylio mail to Treasury (14 messages since September) came from the same em.paylio.money servers.",
     },
   },
-  skills: ["Recognising a brand's real mail", "Aligned DKIM and SPF on a mail subdomain", "Correlating an alert with device records", "Click-tracking hosts on the brand's own domain"],
 };

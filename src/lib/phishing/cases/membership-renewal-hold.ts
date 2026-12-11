@@ -298,5 +298,4 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9930418`,
       note: "31 NexaCorp recipients, all 31 copies quarantined on arrival. Two release requests so far (m.torres, s.patel). Genuine Cartwell mail last month to m.torres arrived from 192.0.2.166 (mx-out6.cartwell.co.uk) with DKIM d=cartwell.co.uk s=cw2026.",
     },
   },
-  skills: ["Exact-domain spoofing and DMARC", "Return-Path versus From", "Deciding on quarantine release requests", "Comparing with the brand's real sending infrastructure"],
 };

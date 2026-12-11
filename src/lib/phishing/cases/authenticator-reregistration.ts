@@ -235,5 +235,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         "so scans happen on phones, off the hospital proxy. The AD FS sign-in log shows two MedCore accounts signing in from 203.0.113.62 at 07:52 and 08:10.",
     },
   },
-  skills: ["QR codes in email (quishing)", "Look-alike domains that pass SPF, DKIM and DMARC", "WHOIS and certificate age", "Scoping when the click happens on a phone"],
 };

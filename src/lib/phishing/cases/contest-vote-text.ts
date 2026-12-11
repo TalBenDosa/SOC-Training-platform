@@ -130,5 +130,4 @@ export const case_: PhishCase = {
       },
     ],
   },
-  skills: ["Messaging-app account takeover by code", "Unknown numbers claiming to be colleagues", "Reading what a one-time code is for", "WHOIS age of a landing page"],
 };

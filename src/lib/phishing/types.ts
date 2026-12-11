@@ -18,59 +18,62 @@ export type Channel = "email" | "sms" | "web";
 export type Level = "beginner" | "intermediate" | "advanced" | "expert";
 export type Verdict = "malicious" | "spam" | "legitimate";
 
-/** Indicator taxonomy. The flag menu shows these grouped by family. */
+/**
+ * Indicator taxonomy. The flag menu shows these grouped by family, filtered by the case's
+ * channel and searchable. `help` is one neutral line shown under the label in the picker.
+ */
 export const INDICATOR_TYPES = {
-  // Sender and identity
-  display_name_spoof:   { family: "Sender", label: "Display name does not match the sending address" },
-  lookalike_domain:     { family: "Sender", label: "Look-alike domain (typo, homoglyph, punycode, extra word)" },
-  freemail_sender:      { family: "Sender", label: "Free webmail account claiming to be an organization" },
-  reply_to_mismatch:    { family: "Sender", label: "Reply-To differs from the sender" },
-  return_path_mismatch: { family: "Sender", label: "Return-Path / envelope sender differs from From" },
-  sender_number:        { family: "Sender", label: "Unexpected sender number or ID for this brand" },
-  spoofed_sender_id:    { family: "Sender", label: "Forged sender ID or caller ID (lands in the genuine thread)" },
+  // Sender
+  display_name_spoof: { family: "Sender", label: "Display name does not match the sending address", channels: ["email", "sms"] as Channel[], help: "The name shown and the address or number behind it belong to different owners." },
+  lookalike_domain: { family: "Sender", label: "Look-alike domain (typo, homoglyph, punycode, extra word)", channels: ["email", "sms", "web"] as Channel[], help: "A domain built to be read as another one: a swapped letter, an added word, another alphabet." },
+  freemail_sender: { family: "Sender", label: "Free webmail account claiming to be an organization", channels: ["email"] as Channel[], help: "A personal mailbox at a free provider, used for what should be company mail." },
+  reply_to_mismatch: { family: "Sender", label: "Reply-To differs from the sender", channels: ["email"] as Channel[], help: "Answers go to an address other than the one that sent the message." },
+  return_path_mismatch: { family: "Sender", label: "Return-Path / envelope sender differs from From", channels: ["email"] as Channel[], help: "The envelope sender (where bounces go, what SPF checks) is another domain than From." },
+  sender_number: { family: "Sender", label: "Unexpected sender number or ID for this brand", channels: ["sms"] as Channel[], help: "The number or sender name is not the one this organisation texts from." },
+  spoofed_sender_id: { family: "Sender", label: "Forged sender ID or caller ID (lands in the genuine thread)", channels: ["sms"] as Channel[], help: "The sender name or caller ID was set by someone else, so it can join a real thread." },
   // Authentication
-  spf_fail:             { family: "Authentication", label: "SPF fail or softfail" },
-  dkim_fail:            { family: "Authentication", label: "DKIM fail, missing, or signed by an unaligned domain" },
-  dmarc_fail:           { family: "Authentication", label: "DMARC fail" },
-  external_origin:      { family: "Authentication", label: "Claims to be internal but came from outside" },
-  // Content and pressure
-  urgency:              { family: "Content", label: "Urgency or deadline pressure" },
-  threat_consequence:   { family: "Content", label: "Threat of loss, suspension or penalty" },
-  call_to_action:       { family: "Content", label: "Pushes a single action (click, scan, open, reply)" },
-  credential_request:   { family: "Content", label: "Asks for credentials, MFA code or personal data" },
-  payment_request:      { family: "Content", label: "Payment, bank detail change or gift cards" },
-  generic_greeting:     { family: "Content", label: "Generic greeting where a real sender knows your name" },
-  language_errors:      { family: "Content", label: "Spelling, grammar or tone unlike the real sender" },
-  brand_inconsistency:  { family: "Content", label: "Branding, footer or signature does not match the real sender" },
-  trusted_host_abuse:   { family: "Web page", label: "Page hosted on a legitimate service the brand does not use (site builder, file share, forms)" },
-  unusual_request:      { family: "Content", label: "Request outside the normal process for this sender" },
-  too_good:             { family: "Content", label: "Reward, refund or prize that is too good to be true" },
+  spf_fail: { family: "Authentication", label: "SPF fail or softfail", channels: ["email"] as Channel[], help: "The envelope domain's SPF record does not authorise the sending IP." },
+  dkim_fail: { family: "Authentication", label: "DKIM fail, missing, or signed by an unaligned domain", channels: ["email"] as Channel[], help: "No signature that verifies for the From domain's organisation." },
+  dmarc_fail: { family: "Authentication", label: "DMARC fail", channels: ["email"] as Channel[], help: "Neither SPF nor DKIM passes in alignment with the From domain, and a DMARC record exists." },
+  external_origin: { family: "Authentication", label: "Claims to be internal but came from outside", channels: ["email"] as Channel[], help: "The message says it is from inside the company, the transport says it came from the internet." },
+  // Content
+  urgency: { family: "Content", label: "Urgency or deadline pressure", channels: ["email", "sms", "web"] as Channel[], help: "A short deadline that leaves no time to check." },
+  threat_consequence: { family: "Content", label: "Threat of loss, suspension or penalty", channels: ["email", "sms", "web"] as Channel[], help: "Something bad happens unless you act." },
+  call_to_action: { family: "Content", label: "Pushes a single action (click, scan, open, reply)", channels: ["email", "sms", "web"] as Channel[], help: "The whole message leads to one action." },
+  credential_request: { family: "Content", label: "Asks for credentials, MFA code or personal data", channels: ["email", "sms", "web"] as Channel[], help: "Asks for a password, a one-time code, card data or personal details." },
+  payment_request: { family: "Content", label: "Payment, bank detail change or gift cards", channels: ["email", "sms", "web"] as Channel[], help: "Asks for money, a fee, new bank details or gift cards." },
+  generic_greeting: { family: "Content", label: "Generic greeting where a real sender knows your name", channels: ["email", "sms", "web"] as Channel[], help: "\"Dear user\" from a sender that has your name on file." },
+  language_errors: { family: "Content", label: "Spelling, grammar or tone unlike the real sender", channels: ["email", "sms", "web"] as Channel[], help: "Wording the real sender would not publish." },
+  brand_inconsistency: { family: "Content", label: "Branding, footer or signature does not match the real sender", channels: ["email", "sms", "web"] as Channel[], help: "Logo, layout, footer or signature differ from this sender's real mail." },
+  trusted_host_abuse: { family: "Web page", label: "Page hosted on a legitimate service the brand does not use (site builder, file share, forms)", channels: ["email", "sms", "web"] as Channel[], help: "A well-known hosting, form or file service carries a page the brand would not host there." },
+  unusual_request: { family: "Content", label: "Request outside the normal process for this sender", channels: ["email", "sms", "web"] as Channel[], help: "The request skips how this sender or process normally works." },
+  too_good: { family: "Content", label: "Reward, refund or prize that is too good to be true", channels: ["email", "sms", "web"] as Channel[], help: "A prize, refund or gain that needs no reason." },
   // Links
-  link_text_mismatch:   { family: "Links", label: "Link text shows one address, the link goes to another" },
-  url_shortener:        { family: "Links", label: "Shortened or hidden URL" },
-  no_https:             { family: "Links", label: "Plain HTTP (no TLS) where a login or payment is asked" },
-  ip_literal_url:       { family: "Links", label: "URL uses a raw IP address" },
-  new_domain:           { family: "Links", label: "Newly registered domain" },
-  bad_reputation:       { family: "Links", label: "Domain, URL or IP with bad reputation" },
-  open_redirect:        { family: "Links", label: "Trusted site used as a redirect to another site" },
-  subdomain_trick:      { family: "Links", label: "Brand name placed in a subdomain or path of another domain" },
+  link_text_mismatch: { family: "Links", label: "Link text shows one address, the link goes to another", channels: ["email", "web"] as Channel[], help: "The visible text and the real target of a link differ." },
+  url_shortener: { family: "Links", label: "Shortened or hidden URL", channels: ["email", "sms", "web"] as Channel[], help: "A short or wrapped link hides where it goes." },
+  no_https: { family: "Links", label: "Plain HTTP (no TLS) where a login or payment is asked", channels: ["email", "sms", "web"] as Channel[], help: "Data is asked for over an unencrypted connection." },
+  ip_literal_url: { family: "Links", label: "URL uses a raw IP address", channels: ["email", "sms", "web"] as Channel[], help: "The link points to an IP address instead of a name." },
+  new_domain: { family: "Links", label: "Newly registered domain", channels: ["email", "sms", "web"] as Channel[], help: "The domain was registered days or weeks ago." },
+  bad_reputation: { family: "Links", label: "Domain, URL or IP with bad reputation", channels: ["email", "sms", "web"] as Channel[], help: "Intel sources already list the domain, URL or IP." },
+  open_redirect: { family: "Links", label: "Trusted site used as a redirect to another site", channels: ["email", "sms", "web"] as Channel[], help: "A known site's redirect sends the visitor on to another site." },
+  subdomain_trick: { family: "Links", label: "Brand name placed in a subdomain or path of another domain", channels: ["email", "sms", "web"] as Channel[], help: "A known name sits left of the real domain or in the path." },
   // QR
-  qr_code:              { family: "QR", label: "QR code that moves the victim off the protected device" },
+  qr_code: { family: "QR", label: "QR code that moves the victim off the protected device", channels: ["email", "web"] as Channel[], help: "A code to scan with a phone, outside the company's link checks." },
   // Attachments
-  double_extension:     { family: "Attachments", label: "Double or misleading file extension" },
-  risky_attachment:     { family: "Attachments", label: "Risky file type (HTML, ISO, LNK, macro, script, archive)" },
-  password_archive:     { family: "Attachments", label: "Password-protected archive (evades scanning)" },
-  malicious_hash:       { family: "Attachments", label: "Attachment hash known as malicious" },
+  double_extension: { family: "Attachments", label: "Double or misleading file extension", channels: ["email"] as Channel[], help: "The file name shows one type, the real extension is another." },
+  risky_attachment: { family: "Attachments", label: "Risky file type (HTML, ISO, LNK, macro, script, archive)", channels: ["email"] as Channel[], help: "A file type that can run code or open a page locally." },
+  password_archive: { family: "Attachments", label: "Password-protected archive (evades scanning)", channels: ["email"] as Channel[], help: "An encrypted archive that scanners cannot open." },
+  malicious_hash: { family: "Attachments", label: "Attachment hash known as malicious", channels: ["email"] as Channel[], help: "The file's hash is already known to intel sources." },
   // Web page
-  cert_issue:           { family: "Web page", label: "Certificate problem (mismatch, very new, free cert on a brand page)" },
-  form_offsite:         { family: "Web page", label: "Form sends data to a different domain" },
-  fake_browser_ui:      { family: "Web page", label: "Fake browser window or pop-up drawn inside the page" },
-  prefilled_victim:     { family: "Web page", label: "Victim's email already filled in (tracked link)" },
-  aitm_proxy:           { family: "Web page", label: "Page relays the real sign-in through the attacker (adversary-in-the-middle)" },
+  cert_issue: { family: "Web page", label: "Certificate problem (mismatch, very new, free cert on a brand page)", channels: ["email", "sms", "web"] as Channel[], help: "The certificate does not fit the site it claims to be." },
+  form_offsite: { family: "Web page", label: "Form sends data to a different domain", channels: ["email", "web"] as Channel[], help: "What you type is posted to another domain than the page's." },
+  fake_browser_ui: { family: "Web page", label: "Fake browser window or pop-up drawn inside the page", channels: ["email", "web"] as Channel[], help: "Browser parts drawn by the page itself, not by the browser." },
+  prefilled_victim: { family: "Web page", label: "Victim's email already filled in (tracked link)", channels: ["email", "sms", "web"] as Channel[], help: "The page already knows who you are from the link." },
+  aitm_proxy: { family: "Web page", label: "Page relays the real sign-in through the attacker (adversary-in-the-middle)", channels: ["email", "sms", "web"] as Channel[], help: "The real sign-in runs through a server in the middle that keeps the session." },
   // Context
-  unexpected_thread:    { family: "Context", label: "Hijacked or unexpected reply in an old thread" },
-  odd_timing:           { family: "Context", label: "Sent at an odd time or from an odd location" },
-  mass_recipients:      { family: "Context", label: "Many hidden recipients" },
+  unexpected_thread: { family: "Context", label: "Hijacked or unexpected reply in an old thread", channels: ["email", "sms"] as Channel[], help: "A reply that does not fit the conversation it joins." },
+  odd_timing: { family: "Context", label: "Sent at an odd time or from an odd location", channels: ["email", "sms", "web"] as Channel[], help: "Time or place does not fit the claimed sender." },
+  mass_recipients: { family: "Context", label: "Many hidden recipients", channels: ["email", "sms"] as Channel[], help: "The same message went to many people at once." },
 } as const;
 export type IndicatorType = keyof typeof INDICATOR_TYPES;
 
@@ -278,6 +281,8 @@ export interface PhishTools {
   ips?: IpIntel[];
   /** Web proxy log rows for the reporting user around the click (cloaking cases need them). */
   proxyLogs?: { time: string; user: string; method: string; url: string; status: number; bytes?: number; userAgent?: string; category?: string }[];
+  /** Time zone of the proxy `time` column, e.g. "UTC" or "CET (UTC+1)". Shown in the table header. */
+  proxyTz?: string;
   /** Mailbox search: how many users got the same message (for scoping). */
   messageTrace?: { recipients: number; delivered: number; clicked?: number; replied?: number; note?: string };
 }
@@ -295,14 +300,15 @@ export interface PhishCase {
   brief: string;
   artifact: Artifact;
   tools: PhishTools;
-  /** Learning topics this case practises (shown after grading, not before). */
-  skills: string[];
+  // No `skills` here: the topics name the technique, so they live in the key (PhishKey.skills).
 }
 
 export interface KeyIndicator {
   /** Spot ids that count for this indicator (any one of them is a hit). */
   spots: string[];
   type: IndicatorType;
+  /** Other labels that also count as the right label for this indicator (same evidence, other wording). */
+  accept?: IndicatorType[];
   /** Required = must be found for full marks. Bonus = extra credit, never a penalty. */
   weight: "required" | "bonus";
   /** What it is and why it matters, shown in the debrief. Practitioner voice. */
@@ -316,18 +322,48 @@ export interface KeyIndicator {
  * headers and the DNS tool; there is no Authentication-Results line to copy from.
  */
 export interface AuthKey {
-  sendingIp: string;                 // the IP in the Received hop where the mail entered our gateway
+  /** Connecting IP: the `from` IP of the Received header added by our own MX (equals CIP in X-Forefront-Antispam-Report). */
+  sendingIp: string;
   envelopeDomain: string;            // Return-Path domain (SPF is checked against it)
   fromDomain: string;                // header From domain (what DMARC protects)
-  dkimDomain: string;                // DKIM-Signature d=, or "none" when there is no signature
+  /** d= of the DKIM-Signature (never ARC-Message-Signature); if several, the one that passes and aligns; "none" without a signature. */
+  dkimDomain: string;
   spfAuthorizes: boolean;            // does the envelope domain's SPF record authorise sendingIp?
-  dkimValid: boolean;                // does a published key exist for s=/d= and does the signature verify (stated by the case)?
-  spfAligned: boolean;               // envelope domain aligned (relaxed) with From domain
-  dkimAligned: boolean;              // d= aligned (relaxed) with From domain
+  /** RFC 6376: the signature verifies against the key published at <s=>._domainkey.<d=>. No key (or an empty p=) means it cannot pass. */
+  dkimValid: boolean;
+  /** Same organisational domain as From (relaxed, the default); exact match if aspf=s. Only a passing SPF counts for DMARC. */
+  spfAligned: boolean;
+  /** Same organisational domain as From (relaxed, the default); exact match if adkim=s. Only a passing DKIM counts for DMARC. */
+  dkimAligned: boolean;
   dmarcPolicy: "none" | "quarantine" | "reject" | "no record";
-  /** DMARC passes when (SPF passes AND aligned) OR (DKIM passes AND aligned). */
-  dmarcPass: boolean;
+  /**
+   * RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF passes aligned or DKIM passes aligned;
+   * fail when a record exists and neither does; none when the From domain publishes no record
+   * (DMARC is not applied; Exchange Online writes dmarc=none or bestguesspass).
+   */
+  dmarcResult: "pass" | "fail" | "none";
   /** One line per field for the debrief: where the value comes from. */
+  explain: string;
+}
+
+/** Why a spot proves a message is NOT an attack (the "Checked: benign" mark). */
+export const CLEAR_REASONS = {
+  brand_owned_domain:  { label: "The domain or number belongs to the claimed sender", help: "WHOIS, DNS or the brand's own records tie the domain or number to the sender." },
+  aligned_auth:        { label: "Authentication passes and aligns with From", help: "SPF or DKIM passes for the From domain's organisation." },
+  known_thread:        { label: "Continues a known, genuine conversation", help: "The message fits an earlier exchange that is itself genuine." },
+  expected_by_user:    { label: "The user expected this message", help: "The user or a record shows they asked for or were told to expect it." },
+  consented_sender:    { label: "The user signed up for this sender", help: "A registration, subscription or account explains why it arrived." },
+  real_infrastructure: { label: "Sent or hosted on the sender's real infrastructure", help: "Servers, links and pages are the ones this sender really uses." },
+} as const;
+export type ClearReason = keyof typeof CLEAR_REASONS;
+
+export interface KeyClear {
+  /** Spots whose check proves the message is not an attack (any one of them is a hit). */
+  spots: string[];
+  reason: ClearReason;
+  /** Other reasons that also count for these spots. */
+  accept?: ClearReason[];
+  /** Shown in the debrief. */
   explain: string;
 }
 
@@ -342,6 +378,15 @@ export interface PhishKey {
   actions: { required: ResponseAction[]; wrong: ResponseAction[] };
   /** Email cases: the authentication worksheet answers. */
   auth?: AuthKey;
+  /**
+   * True when authentication decides the case (the verdict stands or falls on SPF/DKIM/DMARC).
+   * Only then does a worksheet at least 60% right count as cited evidence for the verdict.
+   */
+  authDecisive?: boolean;
+  /** Legitimate and spam keys: the checks that prove it is not an attack. Required for those verdicts. */
+  clears?: KeyClear[];
+  /** Learning topics this case practises (returned with the grade, never shipped before it). */
+  skills: string[];
   /** The real-world pattern this case is modelled on (campaign family, public report). */
   reference: string;
 }

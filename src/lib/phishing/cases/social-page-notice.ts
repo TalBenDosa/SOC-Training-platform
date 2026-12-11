@@ -256,5 +256,4 @@ X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6639021`,
       note: "Sent to j.hoffmann, the marketing@ shared mailbox and the press@ address, all three listed on the GlobalLogis page as contacts. Cisco Umbrella: no GlobalLogis user opened cirlo-security.net.",
     },
   },
-  skills: ["Misspelled brand names and wordmarks", "Look-alike sender domains", "Authentication that passes for the wrong domain", "Page-admin takeover lures"],
 };

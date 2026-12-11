@@ -4,39 +4,71 @@
  *
  * Score out of 100. Email cases with an authentication worksheet: verdict 30, indicators 30,
  * worksheet 20, actions 20. Other cases: verdict 35, indicators 45, actions 20.
+ *
  *  - Verdict: right disposition. "spam" for a legitimate message (or the reverse) earns a quarter,
- *    a miss on malicious earns 0 (the costly error in a SOC). EVIDENCE RULE (Tal, 2026-12-08):
- *    a right verdict with no cited identifier is a guess and earns half. Cited = at least one
- *    required indicator found with the right label, or the worksheet at least 60% right, or
- *    (a case with nothing to flag and no worksheet) no decoy flagged.
+ *    a miss on malicious earns 0 (the costly error in a SOC). EVIDENCE RULE (Tal, 2026-12-08 and
+ *    2026-12-11): a right verdict with nothing cited is a guess and earns half. Cited means:
+ *      malicious: at least one required indicator found with the right label, and the flags
+ *        together earn more than they cost (a spray of flags cites nothing);
+ *      legitimate or spam: at least one key "clear" marked as "Checked: benign" with the right reason;
+ *      any verdict: the worksheet at least 60% right, but only when key.authDecisive is true.
  *  - Worksheet: one share per field (sending IP, envelope domain, From domain, DKIM d=, SPF
  *    authorises the IP, DKIM verifies, SPF aligned, DKIM aligned, DMARC policy, DMARC result).
- *  - Indicators 40: share of required indicators found (a flag on one of its spots; one flag
- *    claims every indicator on that spot). The right type earns the full share, a wrong type half. Bonus indicators add up to +4. Each decoy
- *    flagged costs 3, each other flag on a benign spot costs 1. A case with no required
- *    indicators starts at 40 and only loses for wrong flags.
+ *  - Indicators (30 or 45): ONE FLAG CLAIMS ONE INDICATOR (W1-2, 2026-12-11). A spot can carry up
+ *    to three labels; each label is one flag.
+ *      A flag whose label matches an indicator on that spot (its type or one of its `accept`
+ *        types) claims that indicator at full credit.
+ *      A flag whose label matches nothing on the spot claims ONE still-unfound indicator on that
+ *        spot (required first) at half credit.
+ *      Required indicators share the points; bonus indicators add 2 (1 at half), at most 4.
+ *      Wrong flags cost: 3 per benign spot, 5 per decoy, 5 per indicator marked "Checked: benign".
+ *      When fewer than 75% of the flags sit on indicator spots, the credit is scaled by
+ *      precision / 0.75 before the costs are taken off.
+ *      The indicator part can drop below zero (to minus a third of its max), so flagging everything
+ *      scores below flagging nothing.
+ *    A case with no required indicators starts at the max and only loses for wrong flags.
  *  - Actions 20: share of required actions chosen, minus 5 per wrong action. A case with no
  *    required actions starts at 20.
  */
-import { INDICATOR_TYPES, type AuthKey, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
+import { CLEAR_REASONS, INDICATOR_TYPES, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
 
 export type AuthAnswer = Partial<Omit<AuthKey, "explain">>;
-export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; kind: "text" | "bool" | "policy" }[] = [
-  { key: "sendingIp", label: "Sending IP (the hop that entered our gateway)", kind: "text" },
-  { key: "envelopeDomain", label: "Envelope sender domain (Return-Path)", kind: "text" },
-  { key: "fromDomain", label: "Header From domain", kind: "text" },
-  { key: "dkimDomain", label: "DKIM signing domain (d=), or none", kind: "text" },
-  { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool" },
-  { key: "dkimValid", label: "DKIM signature verifies (a key is published for s= and d=)", kind: "bool" },
-  { key: "spfAligned", label: "Envelope domain aligns with the From domain", kind: "bool" },
-  { key: "dkimAligned", label: "DKIM d= aligns with the From domain", kind: "bool" },
-  { key: "dmarcPolicy", label: "DMARC policy published for the From domain", kind: "policy" },
-  { key: "dmarcPass", label: "DMARC passes", kind: "bool" },
+export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
+/**
+ * The worksheet. `label` is the question, `help` the definition shown under it (W1-4). One
+ * definition per field holds whether or not the receiver's Authentication-Results stamp is shown.
+ */
+export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
+  { key: "sendingIp", label: "Sending IP", kind: "text", fill: "ip",
+    help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up; it equals CIP in X-Forefront-Antispam-Report." },
+  { key: "envelopeDomain", label: "Envelope sender domain", kind: "text", fill: "envelope",
+    help: "The domain of the Return-Path address. SPF is checked against this domain." },
+  { key: "fromDomain", label: "Header From domain", kind: "text", fill: "from",
+    help: "The domain of the From address the reader sees. DMARC protects this domain." },
+  { key: "dkimDomain", label: "DKIM signing domain (d=)", kind: "text", fill: "dkim",
+    help: "d= of the DKIM-Signature, not of ARC-Message-Signature. If there are several, the one that passes and aligns. Write none if there is no signature." },
+  { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
+    help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208)." },
+  { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
+    help: "RFC 6376: the signature verifies against the public key at <s=>._domainkey.<d=>. No key or an empty p= means it cannot pass. Where the receiver's Authentication-Results stamp is shown, it records the result (dkim=pass); otherwise prove the key with DNS query." },
+  { key: "spfAligned", label: "Envelope domain aligns with the From domain", kind: "bool",
+    help: "Same organisational domain as the From domain (relaxed, the default); exact match if aspf=s. Only a passing result counts for DMARC." },
+  { key: "dkimAligned", label: "DKIM d= aligns with the From domain", kind: "bool",
+    help: "Same organisational domain as the From domain (relaxed, the default); exact match if adkim=s. Only a passing result counts for DMARC." },
+  { key: "dmarcPolicy", label: "DMARC policy published for the From domain", kind: "policy",
+    help: "The p= tag of the TXT record at _dmarc.<From domain>, or no record." },
+  { key: "dmarcResult", label: "DMARC result", kind: "dmarc",
+    help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online writes none or bestguesspass)." },
 ];
+
+export const MAX_LABELS_PER_SPOT = 3;
 
 export interface PhishSubmission {
   verdict: Verdict;
+  /** One entry per label; a spot may appear up to three times with different labels. */
   flags: { spot: string; type: IndicatorType }[];
+  /** "Checked: benign" marks: the learner checked this spot and it proves the message is fine. */
+  clears?: { spot: string; reason: ClearReason }[];
   actions: ResponseAction[];
   auth?: AuthAnswer;
 }
@@ -46,11 +78,23 @@ function authFieldOk(field: keyof Omit<AuthKey, "explain">, want: unknown, got: 
   if (got === undefined || got === null || got === "") return false;
   if (typeof want === "boolean") return got === want;
   if (field === "sendingIp") return String(got).trim() === want;
-  if (field === "dmarcPolicy") return String(got) === want;
+  if (field === "dmarcPolicy" || field === "dmarcResult") return String(got) === want;
   return normDomain(String(got)) === normDomain(String(want));
 }
 
-export type FlagOutcome = "hit" | "hit_wrong_type" | "bonus" | "decoy" | "benign" | "duplicate";
+export type FlagOutcome =
+  | "hit"            // right label on an indicator spot
+  | "hit_wrong_type" // indicator spot, other label: half credit for one unfound indicator (or nothing left to claim)
+  | "bonus"          // right label on a bonus indicator
+  | "decoy"          // a spot that looks bad but is fine
+  | "benign"         // a spot that is not an indicator
+  | "duplicate";     // same label twice on a spot, or more than three labels on a spot: ignored
+
+export type ClearOutcome =
+  | "right"          // a key clear, right reason
+  | "right_spot"     // a key clear, another reason
+  | "indicator"      // the spot is an indicator: marking it benign is a miss and costs points
+  | "neutral";       // a harmless spot that proves nothing either way
 
 export interface PhishGradeResult {
   score: number;
@@ -62,63 +106,120 @@ export interface PhishGradeResult {
   /** Worksheet, field by field (email cases). */
   auth?: { key: string; label: string; expected: string; given: string; ok: boolean }[];
   authExplain?: string;
+  /** True when the worksheet could count as evidence for this case. */
+  authDecisive: boolean;
   truth: Verdict;
   summary: string;
   reference: string;
-  /** Per key indicator: found or missed, with the teaching text. */
-  indicators: { type: IndicatorType; weight: "required" | "bonus"; spots: string[]; found: boolean; typeCorrect: boolean; explain: string; proof?: string }[];
+  /** Per key indicator: found or missed, with the teaching text. `foundOn` = the spot the learner flagged. */
+  indicators: { type: IndicatorType; weight: "required" | "bonus"; spots: string[]; found: boolean; typeCorrect: boolean; foundOn: string | null; explain: string; proof?: string }[];
   /** Per learner flag: how it was judged. */
   flags: { spot: string; type: IndicatorType; outcome: FlagOutcome; note?: string }[];
+  /** Per key clear (legitimate and spam cases): what proves it is fine, and whether the learner showed it. */
+  clears: { spots: string[]; reason: ClearReason; explain: string; found: boolean; foundOn: string | null }[];
+  /** Per learner "Checked: benign" mark. */
+  clearMarks: { spot: string; reason: ClearReason; outcome: ClearOutcome; note?: string }[];
   actions: { action: ResponseAction; chosen: boolean; expected: "required" | "wrong" | "neutral" }[];
+  /** Learning topics (from the key; never shipped before grading). */
+  skills: string[];
 }
 
 const round = (n: number) => Math.round(n * 10) / 10;
+const PENALTY = { benign: 3, decoy: 5, clearedIndicator: 5 } as const;
+const PRECISION_FLOOR = 0.75;
 
 export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResult {
   const hasAuth = !!key.auth;
   const MAX = hasAuth ? { verdict: 30, indicators: 30, auth: 20, actions: 20 } : { verdict: 35, indicators: 45, actions: 20 };
 
-  // ── Indicators ──
-  const spotToInd = new Map<string, number>();
-  key.indicators.forEach((ind, i) => ind.spots.forEach(s => { if (!spotToInd.has(s)) spotToInd.set(s, i); }));
+  // ── Indicators: one flag claims one indicator ──
+  const indSpots = new Set(key.indicators.flatMap(k => k.spots));
   const decoys = new Map((key.decoys ?? []).map(d => [d.spot, d.explain]));
+  const onSpot = (spot: string) => key.indicators.map((k, i) => ({ k, i })).filter(({ k }) => k.spots.includes(spot));
+  const matches = (k: PhishKey["indicators"][number], t: IndicatorType) => k.type === t || !!k.accept?.includes(t);
 
-  const found = new Map<number, boolean>(); // index -> typeCorrect
-  const flagResults: PhishGradeResult["flags"] = [];
-  const seenSpots = new Set<string>();
+  // Normalise: drop exact repeats and labels beyond the third on a spot.
+  const perSpot = new Map<string, number>();
+  const seen = new Set<string>();
+  const flags = sub.flags.map(f => {
+    const id = `${f.spot}\u0000${f.type}`;
+    const n = perSpot.get(f.spot) ?? 0;
+    const dup = seen.has(id) || n >= MAX_LABELS_PER_SPOT;
+    if (!dup) { seen.add(id); perSpot.set(f.spot, n + 1); }
+    return { f, dup };
+  });
+
+  const found = new Map<number, { full: boolean; spot: string }>();
+  const results: (PhishGradeResult["flags"][number] | null)[] = flags.map(({ f, dup }) => (dup ? { ...f, outcome: "duplicate" as const } : null));
+  const earned = new Set<number>(); // flag indexes that earned credit or were rightly placed
+  // Pass 1: right labels first, so a wrong label never takes an indicator a right label claims.
+  flags.forEach(({ f, dup }, n) => {
+    if (dup || !indSpots.has(f.spot)) return;
+    const hit = onSpot(f.spot).filter(({ k }) => matches(k, f.type));
+    if (!hit.length) return;
+    const free = hit.find(({ i }) => !found.get(i)?.full) ?? hit[0];
+    if (!found.get(free.i)?.full) found.set(free.i, { full: true, spot: f.spot });
+    earned.add(n);
+    results[n] = { ...f, outcome: free.k.weight === "bonus" ? "bonus" : "hit" };
+  });
+  // Pass 2: other labels on indicator spots claim one unfound indicator at half credit.
+  flags.forEach(({ f, dup }, n) => {
+    if (dup || results[n] || !indSpots.has(f.spot)) return;
+    const here = onSpot(f.spot);
+    const free = here.find(({ k, i }) => k.weight === "required" && !found.has(i)) ?? here.find(({ i }) => !found.has(i));
+    const better = here.find(({ i }) => !found.get(i)?.full)?.k ?? here.find(({ k }) => k.weight === "required")?.k ?? here[0].k;
+    if (free) { found.set(free.i, { full: false, spot: f.spot }); earned.add(n); }
+    results[n] = { ...f, outcome: "hit_wrong_type",
+      note: free ? `This spot is right; the better label is "${INDICATOR_TYPES[better.type].label}".` : "This spot is right, but this label does not apply to it." };
+  });
   let penalty = 0;
-  for (const f of sub.flags) {
-    if (seenSpots.has(f.spot)) { flagResults.push({ ...f, outcome: "duplicate" }); continue; }
-    seenSpots.add(f.spot);
-    const idx = spotToInd.get(f.spot);
-    if (idx !== undefined) {
-      // A spot can carry several indicators (a sender line can be both a look-alike domain and
-      // a display-name spoof). One flag claims all of them: a label that matches any of them
-      // earns full credit for each, a label that matches none earns half.
-      const onSpot = key.indicators.map((k, i) => ({ k, i })).filter(({ k }) => k.spots.includes(f.spot));
-      const typeOk = onSpot.some(({ k }) => k.type === f.type);
-      for (const { i } of onSpot) if (!found.has(i) || (typeOk && !found.get(i))) found.set(i, typeOk);
-      const allBonus = onSpot.every(({ k }) => k.weight === "bonus");
-      const better = onSpot.find(({ k }) => k.weight === "required")?.k ?? onSpot[0].k;
-      flagResults.push({ ...f, outcome: allBonus ? "bonus" : typeOk ? "hit" : "hit_wrong_type",
-        note: typeOk ? undefined : `This spot is right; the better label is "${INDICATOR_TYPES[better.type].label}".` });
-    } else if (decoys.has(f.spot)) {
-      penalty += 3;
-      flagResults.push({ ...f, outcome: "decoy", note: decoys.get(f.spot) });
+  flags.forEach(({ f, dup }, n) => {
+    if (dup || results[n]) return;
+    if (decoys.has(f.spot)) { penalty += PENALTY.decoy; results[n] = { ...f, outcome: "decoy", note: decoys.get(f.spot) }; }
+    else { penalty += PENALTY.benign; results[n] = { ...f, outcome: "benign" }; }
+  });
+  const flagResults = results as PhishGradeResult["flags"];
+
+  // ── "Checked: benign" marks ──
+  const keyClears = key.clears ?? [];
+  const clearFound = new Map<number, string>();
+  const clearSeen = new Set<string>();
+  const clearMarks: PhishGradeResult["clearMarks"] = [];
+  for (const c of sub.clears ?? []) {
+    if (clearSeen.has(c.spot)) continue;
+    clearSeen.add(c.spot);
+    if (indSpots.has(c.spot)) {
+      penalty += PENALTY.clearedIndicator;
+      const k = onSpot(c.spot)[0].k;
+      clearMarks.push({ ...c, outcome: "indicator", note: `This spot is an indicator: ${INDICATOR_TYPES[k.type].label}.` });
+      continue;
+    }
+    const idx = keyClears.findIndex(k => k.spots.includes(c.spot));
+    if (idx < 0) { clearMarks.push({ ...c, outcome: "neutral", note: decoys.get(c.spot) }); continue; }
+    const kc = keyClears[idx];
+    if (kc.reason === c.reason || kc.accept?.includes(c.reason)) {
+      if (!clearFound.has(idx)) clearFound.set(idx, c.spot);
+      clearMarks.push({ ...c, outcome: "right" });
     } else {
-      penalty += 1;
-      flagResults.push({ ...f, outcome: "benign" });
+      clearMarks.push({ ...c, outcome: "right_spot", note: `The check is right; the reason that proves it is "${CLEAR_REASONS[kc.reason].label}".` });
     }
   }
+
   const required = key.indicators.map((k, i) => ({ k, i })).filter(({ k }) => k.weight === "required");
-  let indPts: number;
-  if (required.length === 0) indPts = MAX.indicators;
+  let credit: number;
+  if (required.length === 0) credit = MAX.indicators;
   else {
     const share = MAX.indicators / required.length;
-    indPts = required.reduce((s, { i }) => s + (found.has(i) ? (found.get(i) ? share : share / 2) : 0), 0);
+    credit = required.reduce((s, { i }) => s + (found.has(i) ? (found.get(i)!.full ? share : share / 2) : 0), 0);
   }
-  const bonusFound = key.indicators.filter((k, i) => k.weight === "bonus" && found.has(i)).length;
-  indPts = Math.max(0, Math.min(MAX.indicators, indPts + Math.min(4, bonusFound * 2) - penalty));
+  const bonusPts = key.indicators.reduce((s, k, i) => s + (k.weight === "bonus" && found.has(i) ? (found.get(i)!.full ? 2 : 1) : 0), 0);
+  // Precision: the share of flags placed on indicator spots. Below 75% it scales the credit down,
+  // so a learner who flags most of the artifact cannot collect half credit everywhere.
+  const graded = flagResults.filter(f => f.outcome !== "duplicate");
+  const onTarget = graded.filter(f => f.outcome === "hit" || f.outcome === "hit_wrong_type" || f.outcome === "bonus").length;
+  const precision = graded.length ? onTarget / graded.length : 1;
+  const scale = Math.min(1, precision / PRECISION_FLOOR);
+  const indPts = Math.max(-MAX.indicators / 3, Math.min(MAX.indicators, (credit + Math.min(4, bonusPts)) * (required.length ? scale : 1) - penalty));
 
   // ── Authentication worksheet ──
   let authRows: PhishGradeResult["auth"];
@@ -137,9 +238,10 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
 
   // ── Verdict, with the evidence rule ──
   const verdictCorrect = sub.verdict === key.verdict;
-  const citedIndicator = required.some(({ i }) => found.get(i) === true);
-  const decoyFlagged = flagResults.some(f => f.outcome === "decoy");
-  const cited = citedIndicator || (hasAuth && authShare >= 0.6) || (!hasAuth && required.length === 0 && !decoyFlagged);
+  const citedIndicator = required.some(({ i }) => found.get(i)?.full === true) && indPts > 0;
+  const citedClear = clearFound.size > 0;
+  const citedAuth = !!key.authDecisive && hasAuth && authShare >= 0.6;
+  const cited = citedAuth || (key.verdict === "malicious" ? citedIndicator : citedClear);
   let verdictPts = 0;
   if (verdictCorrect) verdictPts = cited ? MAX.verdict : MAX.verdict / 2;
   else if (key.verdict !== "malicious" && sub.verdict !== "malicious") verdictPts = MAX.verdict / 4;
@@ -157,20 +259,52 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
 
   const parts = { verdict: round(verdictPts), indicators: round(indPts), actions: round(actPts), ...(hasAuth ? { auth: round(authShare * 20) } : {}) };
   return {
-    score: Math.round(parts.verdict + parts.indicators + parts.actions + (parts.auth ?? 0)),
+    score: Math.max(0, Math.round(parts.verdict + parts.indicators + parts.actions + (parts.auth ?? 0))),
     parts,
     max: MAX,
     verdictCorrect,
     guessed: verdictCorrect && !cited,
     auth: authRows,
     authExplain: key.auth?.explain,
+    authDecisive: !!key.authDecisive,
     truth: key.verdict,
     summary: key.summary,
     reference: key.reference,
     indicators: key.indicators.map((k, i) => ({
-      type: k.type, weight: k.weight, spots: k.spots, found: found.has(i), typeCorrect: found.get(i) === true, explain: k.explain, proof: k.proof,
+      type: k.type, weight: k.weight, spots: k.spots, found: found.has(i), typeCorrect: found.get(i)?.full === true,
+      foundOn: found.get(i)?.spot ?? null, explain: k.explain, proof: k.proof,
     })),
     flags: flagResults,
+    clears: keyClears.map((c, i) => ({ spots: c.spots, reason: c.reason, explain: c.explain, found: clearFound.has(i), foundOn: clearFound.get(i) ?? null })),
+    clearMarks,
     actions,
+    skills: key.skills,
   };
+}
+
+export type SpotMark = "hit" | "missed" | "decoy" | "benign" | "bonus" | "cleared";
+
+/**
+ * Debrief marks on the artifact. A found indicator is marked only on the spot the learner
+ * flagged (`foundOn`); a missed one only on its first spot, so one miss is one mark.
+ */
+export function spotMarks(r: PhishGradeResult): Record<string, SpotMark> {
+  const m: Record<string, SpotMark> = {};
+  for (const ind of r.indicators) {
+    if (ind.found && ind.foundOn) m[ind.foundOn] = ind.weight === "bonus" && m[ind.foundOn] !== "hit" ? "bonus" : "hit";
+  }
+  // A right flag on a second spot of an indicator already found is still a right flag.
+  for (const f of r.flags) {
+    if (f.outcome === "hit" || f.outcome === "hit_wrong_type") m[f.spot] = "hit";
+    else if (f.outcome === "bonus" && !m[f.spot]) m[f.spot] = "bonus";
+  }
+  for (const ind of r.indicators) {
+    if (!ind.found && ind.weight === "required" && ind.spots[0] && !m[ind.spots[0]]) m[ind.spots[0]] = "missed";
+  }
+  for (const c of r.clearMarks) {
+    if (c.outcome === "indicator") continue;
+    if (!m[c.spot] && (c.outcome === "right" || c.outcome === "right_spot")) m[c.spot] = "cleared";
+  }
+  for (const f of r.flags) if ((f.outcome === "decoy" || f.outcome === "benign") && !m[f.spot]) m[f.spot] = f.outcome;
+  return m;
 }

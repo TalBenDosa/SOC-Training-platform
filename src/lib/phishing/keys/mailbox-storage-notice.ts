@@ -80,18 +80,19 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: false,
     dmarcPolicy: "no record",
-    dmarcPass: false,
+    dmarcResult: "none",
     explain:
       "Sending IP: the lowest gateway hop says 'Received: from mail.nexacorp-itdesk.com (203.0.113.41)'; the Postfix hop below it is the attacker's own server talking to itself. " +
       "Envelope: Return-Path no-reply@nexacorp-itdesk.com. SPF: TXT nexacorp-itdesk.com is 'v=spf1 ip4:203.0.113.41 -all', so 203.0.113.41 is authorised (pass), and the envelope domain equals the From domain (aligned). " +
       "DKIM: there is no DKIM-Signature header at all, so there is nothing to verify (none). " +
-      "DMARC: _dmarc.nexacorp-itdesk.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. " +
+      "DMARC (RFC 9989): _dmarc.nexacorp-itdesk.com returns nothing, so there is no policy and no DMARC result; the receiver falls back to its own filtering. " +
       "Every check is about the attacker's own domain: none of it says anything about nexacorp.com.",
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
+  skills: ["Internal IT notices that come from outside", "Link text versus real target", "Look-alike sender domains", "Plain HTTP sign-in pages", "SPF pass on an attacker domain"],
   reference:
     "Mailbox-quota credential harvest that impersonates the victim's own IT department, one of the most reported internal-notice lures; " +
     "pattern described in CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One' (Oct 2023).",

@@ -272,5 +272,4 @@ X-Sendrift-Campaign: acct-review`,
       note: "Google Workspace search: the same subject reached 6 RocketStack addresses (finance@, billing@ and four people in Finance). FortiGate: no RocketStack device has resolved paylio-resolution.com.",
     },
   },
-  skills: ["Combo-squat domains with a correct logo", "WHOIS and certificate age", "Authentication that passes for the wrong domain", "Account-limitation lures"],
 };

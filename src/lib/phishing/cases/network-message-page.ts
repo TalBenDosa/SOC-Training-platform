@@ -260,5 +260,4 @@ export const case_: PhishCase = {
         "n.frei says she uses the same password for Workvine and for the HR recruiting portal.",
     },
   },
-  skills: ["Legitimate hosting services abused for phishing", "Reading where a form posts", "Proxy logs as proof of submission", "Why a clean domain reputation is not a verdict"],
 };

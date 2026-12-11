@@ -45,6 +45,7 @@ export const key: PhishKey = {
     required: ["block_url", "notify_user", "check_clicks"],
     wrong: ["release_message", "purge_mailboxes", "isolate_host", "block_hash", "mark_spam"],
   },
+  skills: ["Messaging-app account takeover by code", "Unknown numbers claiming to be colleagues", "Reading what a one-time code is for", "WHOIS age of a landing page"],
   reference:
     "'Vote for my niece' and 'I sent you a code by mistake' messaging-app takeovers, reported for WhatsApp by many national CERTs and police services in 2023 to 2025 (for example the UK Action Fraud alert of 2023 and the Israel National Cyber Directorate warnings of 2024). The messaging brand here is fictional.",
 };

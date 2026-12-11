@@ -19,6 +19,13 @@ export const key: PhishKey = {
     required: ["notify_user"],
     wrong: ["block_url", "report_brand", "reset_credentials", "purge_mailboxes", "isolate_host"],
   },
+  clears: [
+    { spots: ["s9"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      explain: "The short link is on vltr.post: WHOIS shows Veltra Post N.V. as registrant since 2021, and the URL tool shows it ends on the tracking page at veltrapost.com, which asks for nothing." },
+    { spots: ["s1", "s3", "s4"], reason: "known_thread",
+      explain: "The text joins the thread of the genuine November delivery (same sender ID, same tracking number format, same short domain). A sender ID alone can be forged; it counts here because the link agrees with it." },
+  ],
+  skills: ["Brand-owned short links", "Reading a text thread's history", "Expanding a short link safely", "Telling a delivery notice from a redelivery lure"],
   reference:
     "Genuine courier notification used as the contrast case to parcel-redelivery smishing (FBI IC3 PSA I-041224-PSA on toll and delivery texts; APWG Q4 2025 on rising smishing).",
 };

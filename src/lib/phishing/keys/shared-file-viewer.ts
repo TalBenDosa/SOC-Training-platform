@@ -52,6 +52,7 @@ export const key: PhishKey = {
     required: ["block_url", "reset_credentials", "check_clicks", "purge_mailboxes"],
     wrong: ["release_message", "mark_spam"],
   },
+  skills: ["Browser-in-the-browser windows", "Reading page source for form targets", "Certificate and WHOIS age", "Matching a sign-in page against the company's real sign-in method"],
   reference:
     "Browser-in-the-browser technique published by mr.d0x ('Browser In The Browser (BITB) Attack', March 2022) and seen in the wild in Ghostwriter campaigns reported by Google TAG (2022); delivery from a compromised partner mailbox as in Microsoft Threat Intelligence reporting on multi-stage AiTM and BEC chains (2023).",
 };

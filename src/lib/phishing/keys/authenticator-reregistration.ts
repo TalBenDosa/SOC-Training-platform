@@ -67,18 +67,19 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: the hop where Microsoft took the mail is 'Received: from mail.medcorehealth-it.org (203.0.113.60)'; 203.0.113.61 below it is the client that submitted to that server. " +
       "SPF: Return-Path security@medcorehealth-it.org, TXT medcorehealth-it.org is 'v=spf1 ip4:203.0.113.60 -all': authorised, and the same domain as From (aligned). " +
       "DKIM: DKIM-Signature d=medcorehealth-it.org s=mail; the key is published at mail._domainkey.medcorehealth-it.org and the signature verifies; d= equals the From domain (aligned). " +
-      "DMARC: _dmarc.medcorehealth-it.org says p=none, and both SPF and DKIM pass aligned, so DMARC passes. " +
+      "DMARC (RFC 9989): _dmarc.medcorehealth-it.org says p=none, and both SPF and DKIM pass aligned, so DMARC passes. " +
       "All of it is true and all of it is about a four-day-old domain that is not ours: medcorehealth.org publishes p=reject and was never involved.",
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
+  skills: ["QR codes in email (quishing)", "Look-alike domains that pass SPF, DKIM and DMARC", "WHOIS and certificate age", "Scoping when the click happens on a phone"],
   reference:
     "QR-code MFA re-registration lures (APWG Phishing Activity Trends Report Q1 2025 on QR-code waves; FTC consumer alert on QR codes, Dec 2023) landing on adversary-in-the-middle kits such as Tycoon 2FA (Sekoia 2024).",
 };

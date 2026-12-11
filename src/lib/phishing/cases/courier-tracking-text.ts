@@ -139,5 +139,4 @@ export const case_: PhishCase = {
       },
     ],
   },
-  skills: ["Brand-owned short links", "Reading a text thread's history", "Expanding a short link safely", "Telling a delivery notice from a redelivery lure"],
 };

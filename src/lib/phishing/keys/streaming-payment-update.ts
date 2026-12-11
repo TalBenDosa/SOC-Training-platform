@@ -72,17 +72,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: false,
     dmarcPolicy: "no record",
-    dmarcPass: false,
+    dmarcResult: "none",
     explain:
       "Sending IP: the lowest Microsoft hop is 'Received: from mail.flikwave-billing.com (203.0.113.83)', also CIP in X-Forefront-Antispam-Report. " +
       "Envelope: Return-Path billing@flikwave-billing.com; TXT flikwave-billing.com 'v=spf1 ip4:203.0.113.83 -all' authorises it: SPF pass, aligned with From. " +
-      "DKIM: no DKIM-Signature header (none). DMARC: _dmarc.flikwave-billing.com has no record, so there is no DMARC result. " +
+      "DKIM: no DKIM-Signature header (none). DMARC (RFC 9989): _dmarc.flikwave-billing.com has no record, so there is no DMARC result. " +
       "Nothing here says anything about flickwave.tv, whose own DMARC is p=reject: the attacker did not spoof the real domain, they registered a look-alike.",
   },
   actions: {
     required: ["purge_mailboxes", "block_sender", "block_url", "check_clicks"],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
+  skills: ["Misspelled brand names and wordmarks", "Look-alike sender domains", "Link text versus real target", "Plain HTTP payment pages"],
   reference:
     "Streaming-subscription 'payment declined' phishing is a long-running consumer lure (Check Point Research brand phishing reports list a streaming brand in the top ten in most quarters of 2024 and 2025; FTC consumer alerts on streaming billing phishing). Brand is fictional.",
 };

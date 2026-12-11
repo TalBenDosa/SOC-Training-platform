@@ -114,5 +114,4 @@ export const case_: PhishCase = {
       },
     ],
   },
-  skills: ["Spam versus phishing", "Short codes and opt-out", "Following a link chain to its owner", "When not to raise an incident"],
 };

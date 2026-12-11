@@ -244,5 +244,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       note: "Same sender and subject delivered to 46 NexaCorp mailboxes between 06:47 and 06:49. Palo Alto URL logs: 3 users opened the link (GET only); no POST to the form was seen.",
     },
   },
-  skills: ["Internal IT notices that come from outside", "Link text versus real target", "Look-alike sender domains", "Plain HTTP sign-in pages", "SPF pass on an attacker domain"],
 };

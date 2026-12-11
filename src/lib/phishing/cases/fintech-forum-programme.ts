@@ -298,5 +298,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       note: "14 QuantumBank recipients, all on the 2026 attendee list kept by Procurement (event invoices paid in March 2026). Same sender roughly once a month since February 2026; no earlier reports.",
     },
   },
-  skills: ["Click-tracking redirectors", "DKIM alignment with an email service provider", "SPF fail on a legitimate sender", "Bulk complaint level", "Closing a reported legitimate mail"],
 };

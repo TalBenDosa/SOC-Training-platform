@@ -291,5 +291,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
       note: "Only k.schmidt received mail from brunvik-atelier.no in the last 90 days. The last message in this thread came from m.lindholm@nordhavn-shipping.dk on 16 October 2026. No proxy request to 203.0.113.86 from any GlobalLogis host.",
     },
   },
-  skills: ["Thread hijacking", "Display name versus address", "Password-protected archives", "Hidden double extensions", "Reading In-Reply-To and References"],
 };

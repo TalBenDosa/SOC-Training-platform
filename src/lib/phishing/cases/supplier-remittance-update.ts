@@ -261,5 +261,4 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         "ERP vendor master: Lindqvist Medical Supplies AB, account at Varnsund Bank AB, Stockholm (IBAN masked in the ERP view: SE** **** **** **** **** 2093), last changed 2023-02-14; vendor call-back number +46 8 465 004 70.",
     },
   },
-  skills: ["Vendor email compromise", "Reply-To on a look-alike domain", "Authentication pass from a real but hijacked account", "Comparing a message with its own thread history", "Out-of-band verification of payment changes"],
 };

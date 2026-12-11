@@ -76,5 +76,4 @@ export const case_: PhishCase = {
       },
     ],
   },
-  skills: ["Sender ID and caller ID spoofing", "Reading what a one-time code is really for", "Using the genuine thread as evidence", "Out-of-band verification with a bank"],
 };

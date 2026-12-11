@@ -60,17 +60,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "quarantine",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58)' is the hop into our tenant; the two hops below it are inside the supplier's own Microsoft 365 tenant (mapi submission from the desktop mail client). " +
       "SPF: Return-Path anna.berg@lindqvistmedical.se; TXT lindqvistmedical.se is 'include:spf.protection.outlook.com', whose record lists 40.107.0.0/16 (Exchange Online outbound): pass, aligned. " +
-      "DKIM: d=lindqvistmedical.se s=selector1, key published at selector1._domainkey.lindqvistmedical.se, verifies, aligned. DMARC: p=quarantine, both aligned: pass. " +
+      "DKIM: d=lindqvistmedical.se s=selector1, key published at selector1._domainkey.lindqvistmedical.se, verifies, aligned. DMARC (RFC 9989): p=quarantine, both aligned: pass. " +
       "The Reply-To on lindqvist-medical.se is not checked by SPF, DKIM or DMARC at all: that is where the fraud sits.",
   },
   actions: {
     required: ["verify_out_of_band", "report_brand", "notify_user"],
     wrong: ["release_message", "mark_spam", "isolate_host", "block_hash"],
   },
+  skills: ["Vendor email compromise", "Reply-To on a look-alike domain", "Authentication pass from a real but hijacked account", "Comparing a message with its own thread history", "Out-of-band verification of payment changes"],
   reference:
     "Vendor email compromise with bank-detail change; FBI IC3 2025 Internet Crime Report (BEC about USD 3.04 billion in reported losses). Account takeover feeding BEC: Microsoft Threat Intelligence 'From cookie theft to BEC' (Jul 2022).",
 };

@@ -51,6 +51,7 @@ export const key: PhishKey = {
     required: ["block_url", "reset_credentials", "check_clicks"],
     wrong: ["release_message", "mark_spam"],
   },
+  skills: ["Reading the address bar", "Plain HTTP and raw IP addresses", "Where a form really posts", "Pre-filled victim addresses", "When to reset credentials"],
   reference:
     "Credential harvesting kits on rented VPS addresses imitating hospital and staff portals; CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One' (Oct 2023).",
 };

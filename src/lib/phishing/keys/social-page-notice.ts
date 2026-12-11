@@ -63,17 +63,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from mail.cirlo-security.net (203.0.113.88)' is the hop into our gateway (also CIP). " +
       "SPF: Return-Path no-reply@cirlo-security.net; TXT 'v=spf1 ip4:203.0.113.88 -all': pass, aligned. " +
       "DKIM: d=cirlo-security.net s=default; key published at default._domainkey.cirlo-security.net, signature verifies, aligned. " +
-      "DMARC: _dmarc.cirlo-security.net 'p=none': both aligned checks pass, so DMARC passes. A perfect result, for a domain that is not circlo.network.",
+      "DMARC (RFC 9989): _dmarc.cirlo-security.net 'p=none': both aligned checks pass, so DMARC passes. A perfect result, for a domain that is not circlo.network.",
   },
   actions: {
     required: ["purge_mailboxes", "block_sender", "block_url", "notify_user"],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
+  skills: ["Misspelled brand names and wordmarks", "Look-alike sender domains", "Authentication that passes for the wrong domain", "Page-admin takeover lures"],
   reference:
     "Business-page takeover phishing with fake 'policy violation' and 'page will be disabled' notices aimed at social media page admins (reported widely in 2023 to 2025, for example Trustwave SpiderLabs and Guardio Labs research on fake copyright-violation notices). Brand is fictional.",
 };

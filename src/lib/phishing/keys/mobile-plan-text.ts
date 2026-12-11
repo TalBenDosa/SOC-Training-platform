@@ -27,6 +27,13 @@ export const key: PhishKey = {
     required: ["mark_spam", "notify_user"],
     wrong: ["reset_credentials", "isolate_host", "block_hash", "purge_mailboxes"],
   },
+  clears: [
+    { spots: ["s10", "s4"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      explain: "Both links expand to www.telvio.eu, a domain the carrier has held since 2006, and land on ordinary product pages with no form." },
+    { spots: ["s1"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      explain: "Short code 4411 is the carrier's own bulk sender, and the same code sent the earlier promo in the thread. A stranger's lure comes from a random mobile number or a fresh sender." },
+  ],
+  skills: ["Spam versus phishing", "Short codes and opt-out", "Following a link chain to its owner", "When not to raise an incident"],
   reference:
     "Unsolicited carrier SMS marketing; spam rather than phishing (contrast with smishing trends in APWG Phishing Activity Trends Q4 2025).",
 };

@@ -1,4 +1,4 @@
-/** Collect what the tools can look at from a case: every URL, QR payload and spot label. */
+/** Collect what the tools can look at from a case: every URL, QR payload and spot. */
 import type { Block, Inline, PhishCase } from "./types";
 
 export interface FoundUrl { url: string; where: string }
@@ -20,13 +20,47 @@ function fromBlocks(blocks: Block[], out: FoundUrl[], qrs: string[]) {
   }
 }
 
+/**
+ * Every place a URL appears in the artifact, in reading order. The same URL behind a button
+ * and a text link is listed twice (W1-6): where a link sits is part of the evidence.
+ */
 export function collectCase(c: PhishCase): { urls: FoundUrl[]; qrs: string[] } {
   const urls: FoundUrl[] = [], qrs: string[] = [];
   const a = c.artifact;
   if (a.kind === "email") fromBlocks(a.body, urls, qrs);
   else if (a.kind === "web") { urls.push({ url: a.url, where: "Address bar" }); fromBlocks(a.body, urls, qrs); }
   else a.messages.forEach(m => fromInl(m.inl, "Link in message", urls));
-  // De-duplicate by URL, keep the first place it was seen.
-  const seen = new Set<string>();
-  return { urls: urls.filter(u => (seen.has(u.url) ? false : (seen.add(u.url), true))), qrs };
+  return { urls, qrs };
+}
+
+/** Every clickable spot id of a case with a short label, in artifact order. Duplicates are reported. */
+export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicates: string[] } {
+  const m = new Map<string, string>();
+  const duplicates: string[] = [];
+  const add = (id: string | undefined, label: string) => {
+    if (!id) return;
+    if (m.has(id)) duplicates.push(id);
+    m.set(id, label);
+  };
+  const inl = (xs: Inline[]) => xs.forEach(i => { if (typeof i !== "string" && (i.t === "spot" || i.t === "link")) add(i.spot, i.text); });
+  const blocks = (bs: Block[]) => bs.forEach(b => {
+    if (b.t === "p" || b.t === "h" || b.t === "small") inl(b.inl);
+    else if (b.t === "list") b.items.forEach(inl);
+    else if (b.t === "table") b.rows.forEach(r => r.forEach(inl));
+    else if (b.t === "form") { add(b.spot, "form"); b.fields.forEach(f => add(f.spot, f.label)); }
+    else if (b.t === "popup") { add(b.spot, "popup"); add(b.urlSpot, "popup url"); blocks(b.body); }
+    else if (b.t === "footerlinks") b.links.forEach(l => add(l.spot, l.text));
+    else if (b.t === "hero") { add(b.spot, "hero"); inl(b.inl); if (b.sub) inl(b.sub); }
+    else if ("spot" in b) add(b.spot, b.t);
+  });
+  const a = c.artifact;
+  if (a.kind === "email") {
+    add(a.fromSpot, "from"); add(a.replyToSpot, "reply-to"); add(a.dateSpot, "date"); add(a.subjectSpot, "subject");
+    a.clientBanners?.forEach(b => add(b.spot, "banner"));
+    a.headerSpots?.forEach(h => add(h.spot, `${h.header}: ${h.match}`));
+    a.attachments?.forEach(x => add(x.spot, x.name));
+    blocks(a.body);
+  } else if (a.kind === "web") { add(a.urlSpot, "url"); blocks(a.body); }
+  else { add(a.senderSpot, "sender"); a.messages.forEach(msg => inl(msg.inl)); }
+  return { spots: m, duplicates };
 }

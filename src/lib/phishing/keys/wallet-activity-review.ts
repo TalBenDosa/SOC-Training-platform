@@ -64,17 +64,18 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "none",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: the hop into Google is 'Received: from mta205.sendrift.net (mta205.sendrift.net. [198.51.100.205]) by mx.google.com'. " +
       "SPF: Return-Path bounce-28817.pl@bounce.paylio-resolution.com; TXT bounce.paylio-resolution.com is 'include:_spf.sendrift.net', which lists 198.51.100.200/29: pass. bounce.paylio-resolution.com and paylio-resolution.com share the organisational domain: aligned (relaxed). " +
-      "DKIM: d=paylio-resolution.com s=sr1, key published, verifies, aligned. DMARC: _dmarc.paylio-resolution.com 'p=none'; both pass aligned: pass. " +
+      "DKIM: d=paylio-resolution.com s=sr1, key published, verifies, aligned. DMARC (RFC 9989): _dmarc.paylio-resolution.com 'p=none'; both pass aligned: pass. " +
       "Everything authenticates, for the look-alike. paylio.money (p=reject) was never involved.",
   },
   actions: {
     required: ["purge_mailboxes", "block_sender", "block_url", "report_brand"],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
+  skills: ["Combo-squat domains with a correct logo", "WHOIS and certificate age", "Authentication that passes for the wrong domain", "Account-limitation lures"],
   reference:
     "Payment-wallet 'account limited' and 'unusual activity' phishing, one of the most persistent consumer and small-business lures (APWG Phishing Activity Trends Reports 2025 list payment services among the most targeted sectors); sending through legitimate email service providers to inherit their IP reputation is described in Proofpoint and Abnormal Security research (2024). Brand is fictional.",
 };

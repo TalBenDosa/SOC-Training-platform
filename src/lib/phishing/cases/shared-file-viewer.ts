@@ -240,5 +240,4 @@ export const case_: PhishCase = {
         "Zscaler: p.meier and e.steiner opened boxlane-share.com; p.meier sent one POST to /auth/session at 10:24. Okta: no sign-in attempt for p.meier since 08:02 (FIDO2).",
     },
   },
-  skills: ["Browser-in-the-browser windows", "Reading page source for form targets", "Certificate and WHOIS age", "Matching a sign-in page against the company's real sign-in method"],
 };

@@ -29,17 +29,26 @@ export const key: PhishKey = {
     spfAligned: true,
     dkimAligned: true,
     dmarcPolicy: "reject",
-    dmarcPass: true,
+    dmarcResult: "pass",
     explain:
       "Sending IP: 'Received: from mta-21.em.paylio.money (192.0.2.141)' is the hop into our gateway (CIP 192.0.2.141); below it is Paylio's internal notifier (10.62.4.14). " +
       "SPF: Return-Path bounce-q8f2k1@em.paylio.money; TXT em.paylio.money 'v=spf1 ip4:192.0.2.136/29 -all' covers .141: pass; em.paylio.money and paylio.money share the organisational domain: aligned. " +
       "DKIM: d=paylio.money s=pl2026, key published at pl2026._domainkey.paylio.money, signature verifies: aligned. " +
-      "DMARC: _dmarc.paylio.money 'p=reject'; both aligned checks pass: pass. A copy with the same look can pass SPF, DKIM and DMARC only for its own look-alike domain, never for paylio.money.",
+      "DMARC (RFC 9989): _dmarc.paylio.money 'p=reject'; both aligned checks pass: pass. A copy with the same look can pass SPF, DKIM and DMARC only for its own look-alike domain, never for paylio.money.",
   },
   actions: {
     required: ["notify_user"],
     wrong: ["purge_mailboxes", "block_sender", "block_url", "reset_credentials", "isolate_host"],
   },
+  clears: [
+    { spots: ["h3", "h2"], reason: "aligned_auth", accept: ["real_infrastructure"],
+      explain: "The signature is d=paylio.money and the Return-Path is on em.paylio.money, both aligned with From; DMARC passes under p=reject." },
+    { spots: ["h4", "s13"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      explain: "192.0.2.141 is Paylio's own sending server (inside the em.paylio.money SPF range, matching reverse DNS), and the button ends on www.paylio.money through Paylio's own tracking host." },
+    { spots: ["s9", "s7"], reason: "expected_by_user",
+      explain: "The login it reports is the user's own: the replacement phone enrolled that morning and reached Paylio from the office at the minute in the alert." },
+  ],
+  skills: ["Recognising a brand's real mail", "Aligned DKIM and SPF on a mail subdomain", "Correlating an alert with device records", "Click-tracking hosts on the brand's own domain"],
   reference:
     "Genuine new-device login alerts are among the most reported legitimate mails in a reported-phish queue; validating them by sending infrastructure and by correlation with device and proxy records follows NIST SP 800-61r3 triage guidance. Brand is fictional.",
 };

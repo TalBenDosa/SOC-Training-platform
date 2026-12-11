@@ -64,17 +64,19 @@ export const key: PhishKey = {
     spfAligned: false,
     dkimAligned: false,
     dmarcPolicy: "quarantine",
-    dmarcPass: false,
+    dmarcResult: "fail",
     explain:
       "Sending IP: 'Received: from mta2.trivanto-mail.com (203.0.113.94)' is the hop into our gateway (also CIP). " +
       "SPF: Return-Path bounce-71k3@trivanto-mail.com; TXT trivanto-mail.com 'v=spf1 ip4:203.0.113.94 ip4:203.0.113.95 -all': pass, but trivanto-mail.com is not cartwell.co.uk: not aligned. " +
       "DKIM: there is no DKIM-Signature header (Cartwell's real mail is signed d=cartwell.co.uk s=cw2026). " +
-      "DMARC: _dmarc.cartwell.co.uk 'p=quarantine'; no aligned pass: fail, so the message went to quarantine as the policy asks. Releasing it would override the brand's own instruction.",
+      "DMARC (RFC 9989): _dmarc.cartwell.co.uk 'p=quarantine'; no aligned pass: fail, so the message went to quarantine as the policy asks. Releasing it would override the brand's own instruction.",
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "notify_user"],
     wrong: ["release_message", "mark_spam"],
   },
+  authDecisive: true,
+  skills: ["Exact-domain spoofing and DMARC", "Return-Path versus From", "Deciding on quarantine release requests", "Comparing with the brand's real sending infrastructure"],
   reference:
     "Exact-domain spoofing of brands with DMARC at p=quarantine or p=none, and the risk of user-requested quarantine releases (Microsoft Defender for Office 365 guidance on spoof intelligence and quarantine release; M3AAWG and Valimail DMARC adoption reports 2024 and 2025). Brand is fictional.",
 };

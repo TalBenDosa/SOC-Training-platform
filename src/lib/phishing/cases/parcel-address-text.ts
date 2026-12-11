@@ -174,5 +174,4 @@ export const case_: PhishCase = {
       },
     ],
   },
-  skills: ["Smishing lures", "Expanding short links", "Sender numbers versus brand sender IDs", "Small-fee card harvesting"],
 };
