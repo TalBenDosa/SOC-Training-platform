@@ -215,7 +215,18 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     const local = email0?.split("@")[0];
     return v && local && !v.includes(".") && local.includes(".") && local.replace(/\./g, "").toLowerCase() === v.toLowerCase() ? local : v;
   };
-  const ed = (name: string) => (/Sid$/.test(name) ? homeSid(ctx, r(`winlog.event_data.${name}`)) : /UserName$/.test(name) ? canon(r(`winlog.event_data.${name}`)) : r(`winlog.event_data.${name}`));
+  // A machine-local account (WS-FIN-2847\Administrator) carries the computer's own SID, not the domain's: its
+  // *DomainName is the computer, and a local member added to a Builtin group is written with MemberName "-".
+  const writer = short(ev.hostname ?? r("winlog.computer_name") ?? "").toUpperCase();
+  const isLocalSid = (name: string): boolean => {
+    if (!writer) return false;
+    const prefix = name.replace(/(User)?Sid$/, "");
+    const realm = r(`winlog.event_data.${prefix}DomainName`);
+    if (realm && realm.toUpperCase() === writer) return true;
+    return name === "MemberSid" && r("winlog.event_data.MemberName") === "-" && /^builtin$/i.test(r("winlog.event_data.TargetDomainName") ?? "");
+  };
+  const ed = (name: string) => (/Sid$/.test(name) ? (isLocalSid(name) ? r(`winlog.event_data.${name}`) : homeSid(ctx, r(`winlog.event_data.${name}`)))
+    : /UserName$/.test(name) ? canon(r(`winlog.event_data.${name}`)) : r(`winlog.event_data.${name}`));
 
   const id = r("winlog.event_id") ?? r("event.code");
   if (!id || !kinds[id]) return null;
@@ -868,7 +879,25 @@ function coherence(id: string, data: Record<string, string>, o: { ctx: NativeCtx
   // One account, one SID (QA: m.torres / j.chen / t.harris each with two domain SIDs across the feed): a named
   // domain account's SID is the organization's SID for that account, whatever a row authored. Groups keep theirs.
   const GROUP_EVENT = /^(4728|4729|4732|4733|4756|4757)$/.test(id);
+  // A machine-local account (its realm is this computer) carries the computer's own SID: S-1-5-21-<machine id>-<RID>,
+  // one machine id per computer, the RID as authored (500 for the built-in Administrator). A local member added to a
+  // Builtin group is written with MemberName "-" and the same machine SID.
+  const host = hostShort.toUpperCase();
+  const machineHex = ctx.uuid(`${ctx.companyId}:${host}:machine-sid`).replace(/-/g, "");
+  const machine = (rid: string) => `S-1-5-21-${[0, 1, 2].map(i => String(parseInt(machineHex.slice(i * 8, i * 8 + 8), 16) % 4_000_000_000)).join("-")}-${rid}`;
+  const ridOf = (sid: string | undefined) => /^S-1-5-21-\d+-\d+-\d+-(\d+)$/.exec(sid ?? "")?.[1];
+  const localKeys = new Set<string>();
+  for (const [sidK, realmK] of [["SubjectUserSid", "SubjectDomainName"], ["TargetUserSid", "TargetDomainName"], ["TargetSid", "TargetDomainName"]] as const) {
+    if (sidK === "TargetSid" && GROUP_EVENT) continue;
+    const rid = ridOf(data[sidK]);
+    if (rid && (data[realmK] ?? "").toUpperCase() === host) { data[sidK] = machine(rid); localKeys.add(sidK); }
+  }
+  if (GROUP_EVENT && data.MemberName === "-" && /^builtin$/i.test(data.TargetDomainName ?? "")) {
+    const rid = ridOf(data.MemberSid);
+    if (rid) { data.MemberSid = machine(rid); localKeys.add("MemberSid"); }
+  }
   for (const [sidK, nameK] of [["SubjectUserSid", "SubjectUserName"], ["TargetUserSid", "TargetUserName"], ["TargetSid", "TargetUserName"], ["MemberSid", "MemberName"]] as const) {
+    if (localKeys.has(sidK)) continue;
     const sid = data[sidK], name = data[nameK];
     if (sid === undefined || !/^S-1-5-21-/.test(sid) || !name || name === "-" || /[$@\\]|^CN=/i.test(name)) continue;
     if (sidK === "TargetSid" && GROUP_EVENT) continue;

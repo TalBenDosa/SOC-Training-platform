@@ -2006,8 +2006,12 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
     const remapIp = (ip?: string) => {
       if (!ip || !isPrivate(ip) || ipMap.has(ip)) return;
       const octet = Math.min(254, Math.max(1, Number(ip.split(".")[3]) || 10));
-      let t = `${assets.subnet}.${octet}`;
-      if (taken.has(t)) t = free(octet);
+      // The authored remote-access pool (10.10.200.0/24, NexaCorp's GlobalProtect range in the feed) stays a VPN
+      // pool on every company (<first two octets of its subnet>.200.x), never folded into the office /24: a story
+      // that says "an address in the VPN pool" rendered 10.10.20.57, a desk address.
+      const vpnPool = /^10\.10\.200\./.test(ip);
+      let t = vpnPool ? `${assets.subnet.split(".").slice(0, 2).join(".")}.200.${octet}` : `${assets.subnet}.${octet}`;
+      if (!vpnPool && taken.has(t)) t = free(octet);
       taken.set(t, `ip:${ip}`);
       ipMap.set(ip, t);
       if (t !== ip) pairs.push([ip, t]);
@@ -2038,17 +2042,21 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   const companyNetbios = companyId ? companyNetbiosOf(companyId) : (companyDomain?.split(".")[0] ?? "").toUpperCase();
   if (companyNetbios) {
     const storyNetbios = new Set<string>();
+    // A local account's realm is its computer (WS-FIN-2847\Administrator, TargetDomainName WS-FIN-2847): a host,
+    // re-homed with the hosts, never the company's domain.
+    const storyHosts = new Set(s.events.flatMap(e => e.hostname ? [e.hostname.split(".")[0].toUpperCase()] : []));
+    const isRealm = (t: string) => !SYSTEM_REALMS.has(t.toUpperCase()) && !storyHosts.has(t.toUpperCase());
     const harvest = (v: unknown, wholeIsDomain: boolean) => {
       if (typeof v !== "string" || !v.trim()) return;
       // DOMAIN\<lowercase user> anywhere in the value → take the DOMAIN.
       for (const m of v.matchAll(/([A-Za-z][A-Za-z0-9-]{1,})\\{1,2}(?=[a-z])/g)) {
-        if (!SYSTEM_REALMS.has(m[1].toUpperCase())) storyNetbios.add(m[1]);
+        if (isRealm(m[1])) storyNetbios.add(m[1]);
       }
       // A *DomainName field's whole value is the realm (e.g. "NEXACORP"); accept it
       // when it looks like a NetBIOS name (no dot → not a DNS/email domain).
       if (wholeIsDomain) {
         const t = v.trim();
-        if (/^[A-Za-z][A-Za-z0-9-]{1,}$/.test(t) && !SYSTEM_REALMS.has(t.toUpperCase())) storyNetbios.add(t);
+        if (/^[A-Za-z][A-Za-z0-9-]{1,}$/.test(t) && isRealm(t)) storyNetbios.add(t);
       }
     };
     for (const e of s.events) {

@@ -1,0 +1,50 @@
+{
+ "lat-local-admin-reuse": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [],
+   "medcore": [],
+   "globallogis": []
+  }
+ },
+ "lat-winrm-hop-chain": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [],
+   "medcore": [],
+   "globallogis": []
+  }
+ },
+ "pe-weak-service-system": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [],
+   "medcore": [],
+   "globallogis": []
+  }
+ },
+ "pe-ad-delegated-group-add": {
+  "companies": [
+   "nexacorp",
+   "medcore",
+   "globallogis"
+  ],
+  "byCompany": {
+   "nexacorp": [],
+   "medcore": [],
+   "globallogis": []
+  }
+ }
+}
