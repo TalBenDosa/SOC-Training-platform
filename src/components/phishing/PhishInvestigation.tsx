@@ -9,7 +9,7 @@ import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReas
 import { authFieldHelp, AUTH_FIELDS, MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
 import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
-import { beginnerActions, guidanceAt, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
+import { AUTH_MEANING, groupedActions, guidanceAt, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
 import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
 import { foundOf, ToolsPanel, type FillField, type ToolsFound } from "./ToolsPanel";
@@ -100,6 +100,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
   // W2-4 / W2-5: at advanced and expert the learner scopes the incident and aims each action.
   const deep = c.level === "advanced" || c.level === "expert";
   const guide = guidanceAt(c.level);
+  const grouped = groupedActions(c.level, c.channel);
   const scopeOpts = useMemo(() => scopeCandidates(c), [c]);
   const targetOpts = useMemo(() => targetCandidates(c, foundOf(toolsFound)), [c, toolsFound]);
   const hasScope = deep && SCOPE_KINDS.some(k => scopeOpts[k.key].length > 0);
@@ -260,7 +261,7 @@ export function PhishInvestigation({ c, nextId }: { c: PhishCase; nextId?: strin
                   <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Response actions</h3>
                   {deep && <p className="text-[11.5px] leading-relaxed text-slate-400">For an action with a target, choose what it is aimed at.</p>}
                   <div className="space-y-1">
-                    {c.level === "beginner" ? beginnerActions(c.channel).map(g => (
+                    {grouped ? grouped.map(g => (
                       <div key={g.group} className="space-y-0.5 pb-1">
                         <div className="px-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">{g.group}</div>
                         {g.actions.map(k => (
@@ -538,7 +539,7 @@ function ResultBanner({ r, onRetry, nextId }: { r: PhishGradeResult; onRetry: ()
                 : "Right verdict, but nothing you marked as \"Checked: benign\" proves it, so it counts as a guess (half the verdict points)."}
             </div>
           )}
-          {r.clearBonus > 0 && <div className="text-sky-300">+{r.clearBonus} for parts you rightly checked as benign.</div>}
+          <IndicatorMath r={r} />
           {r.parts.indicators < 0 && <div className="text-rose-300">Flags on parts that are not indicators cost more than your indicators earned.</div>}
         </div>
       </div>
@@ -549,6 +550,29 @@ function ResultBanner({ r, onRetry, nextId }: { r: PhishGradeResult; onRetry: ()
     </div>
   );
 }
+
+/**
+ * R3 playtest: the arithmetic of the indicator part in one line, so a penalty a bonus covers is still
+ * shown (for example "Indicators 30/30: found 30, bonus +2, wrong marks -3").
+ */
+function IndicatorMath({ r }: { r: PhishGradeResult }) {
+  const m = r.indicatorMath;
+  if (!m) return null;
+  const bits: string[] = [`found ${m.credit}`];
+  if (m.bonus) bits.push(`bonus +${m.bonus}`);
+  if (m.scale < 1) bits.push(`scaled x${m.scale} (only ${Math.round(m.precision * 100)}% of your flags were on indicators)`);
+  if (m.clearBonus) bits.push(`checked benign +${m.clearBonus}`);
+  if (m.penalty) bits.push(`wrong marks -${m.penalty}`);
+  if (m.capped) bits.push(`capped at ${r.max.indicators}`);
+  if (m.floor) bits.push(`floor ${Math.round(-r.max.indicators / 3)}`);
+  if (bits.length === 1) return null;
+  return <div className="tabular-nums text-slate-400">Indicators {r.parts.indicators}/{r.max.indicators}: {bits.join(", ")}.</div>;
+}
+
+const MARK_STATUS = (f: PhishGradeResult["flags"][number]) =>
+  f.extra ? (f.outcome === "hit_wrong_type" ? "label does not fit; the finding is already counted" : "same finding, counted once")
+  : f.outcome === "hit_wrong_type" ? "right part, other label: half credit"
+  : f.outcome === "bonus" ? "bonus" : "counted";
 
 function Legend() {
   const items: [string, string][] = [
@@ -578,8 +602,10 @@ const CLEAR_OUTCOME: Record<PhishGradeResult["clearMarks"][number]["outcome"], {
 };
 
 function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<string, string> }) {
-  // R2 G1: every mark that did not earn full credit, with why; and every benign mark with its outcome.
-  const otherFlags = r.flags.filter(f => f.outcome !== "hit" && f.outcome !== "bonus");
+  // R2 G1 and R3 playtest: every mark appears once. Marks on an indicator sit under that indicator
+  // (all of them, also a second mark on a finding already counted); the rest under "Your other marks".
+  const onInd = (i: number) => r.flags.filter(f => f.indicator === i && f.outcome !== "duplicate");
+  const otherFlags = r.flags.filter(f => f.indicator === undefined || f.outcome === "duplicate");
   return (
     <div className="space-y-5 text-[12.5px] leading-relaxed">
       <section className="space-y-1.5">
@@ -599,7 +625,18 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
                   {ind.weight === "bonus" && <span className="rounded bg-white/10 px-1 text-[10px] font-medium text-slate-300">bonus</span>}
                   {ind.found && !ind.typeCorrect && <span className="rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-300">other label, half</span>}
                 </div>
-                {ind.foundOn && spotLabels[ind.foundOn] && <p className="mt-0.5 truncate text-[11px] text-slate-500">You flagged: {spotLabels[ind.foundOn]}</p>}
+                {onInd(i).length > 0 && (
+                  <ul className="mt-1 space-y-0.5 text-[11px]">
+                    {onInd(i).map((f, n) => (
+                      <li key={`${f.spot}-${f.type}-${n}`} className="flex min-w-0 flex-wrap gap-x-1.5 text-slate-400">
+                        <span className="text-slate-500">Your mark:</span>
+                        <span className="min-w-0 truncate text-slate-300">{spotLabels[f.spot] ?? f.spot}</span>
+                        <span className="text-slate-200">{INDICATOR_TYPES[f.type].label}</span>
+                        <span className={f.extra || f.outcome === "hit_wrong_type" ? "text-amber-300" : "text-emerald-300"}>{MARK_STATUS(f)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 <p className="mt-1 text-slate-300">{ind.explain}</p>
                 {ind.proof && <p className="mt-1 text-[11.5px] text-cyber-300">Proof: {ind.proof}</p>}
               </li>
@@ -701,11 +738,12 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
           {r.actions.filter(x => x.expected !== "neutral" || x.chosen).map(x => (
             <li key={x.action} className="flex items-start gap-2">
               {x.expected === "required" ? (x.chosen ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-label="Needed, chosen" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-label="Needed, missed" />)
+                : x.expected === "optional" ? <CircleAlert className={cn("mt-0.5 h-3.5 w-3.5 shrink-0", x.chosen ? "text-sky-400" : "text-slate-500")} aria-label={x.chosen ? "Optional, chosen" : "Optional"} />
                 : x.expected === "wrong" ? (x.chosen ? <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-label="Wrong, chosen" /> : <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" aria-label="Wrong, avoided" />)
                 : <CircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" aria-label="Optional" />}
               <span className="min-w-0 text-slate-300">
                 {RESPONSE_ACTIONS[x.action].label}
-                <span className="ml-1 text-[11px] text-slate-500">{x.expected === "required" ? (x.chosen ? "needed" : "needed, missed") : x.expected === "wrong" ? (x.chosen ? "should not be done here" : "rightly left out") : "optional"}</span>
+                <span className="ml-1 text-[11px] text-slate-500">{x.expected === "required" ? (x.chosen ? (x.via ? `needed, done with: ${RESPONSE_ACTIONS[x.via].label}` : "needed") : "needed, missed") : x.expected === "wrong" ? (x.chosen ? "should not be done here" : "rightly left out") : x.expected === "optional" ? "reasonable here, no points either way" : "optional"}</span>
                 {x.targets && x.targets.length > 0 && (
                   <span className="mt-0.5 block space-y-0.5">
                     {x.targets.map(t => (
@@ -743,9 +781,14 @@ function AuthWorksheet({ value, onChange, flash, bare, guide, platform }: { valu
           <span className="text-[11px] tabular-nums text-slate-500">{filled}/{AUTH_FIELDS.length}</span>
         </div>
       )}
-      {guide !== "none" && <p className="text-[11.5px] leading-relaxed text-slate-400">{guide === "full"
+      {guide !== "none" && <p className="text-[11.5px] leading-relaxed text-slate-400">{guide === "full" || guide === "medium"
         ? "Read the identifiers in Headers (click a dotted value to copy it here), prove each control with DNS query and Verify signatures, then check our gateway's stamp against what you found."
         : "Identifiers from Headers; prove them with DNS query and Verify signatures."}</p>}
+      {plainHelp(guide) && (
+        <ul className="space-y-0.5 rounded-md border border-border/70 bg-white/[0.02] px-2.5 py-1.5 text-[11px] leading-snug text-slate-400" aria-label="What the DMARC result means for your verdict">
+          {AUTH_MEANING.map(m => <li key={m}>{m}</li>)}
+        </ul>
+      )}
       <div className={cn("space-y-2.5", !bare && "rounded-lg border border-border bg-bg/60 p-3")}>
         {AUTH_FIELDS.map(f => {
           const id = `auth-${f.key}${bare ? "-d" : ""}`;

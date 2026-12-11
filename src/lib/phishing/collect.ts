@@ -70,6 +70,7 @@ export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicate
   t.endpointEvents?.rows.forEach(r => add(r.spot, `endpoint ${r.time} ${r.host} ${r.action}`));
   t.mailboxSearch?.rows.forEach(r => add(r.spot, `mail ${r.time} ${r.recipient} ${r.status}`));
   t.businessRecords?.forEach(r => add(r.spot, `${r.system}: ${r.title}`));
+  t.domains.forEach(d => add(d.spot, `WHOIS ${d.domain}`));
   return { spots: m, duplicates };
 }
 
@@ -167,6 +168,12 @@ function upn(c: PhishCase, user: string): string | null {
   return c.org?.domain ? `${v.toLowerCase()}@${c.org.domain.toLowerCase()}` : v.toLowerCase();
 }
 const HOST_RE = /\b[A-Z]{2,5}(?:-[A-Z0-9]{1,5})?-\d{3,4}\b/g;
+/**
+ * R3 playtest: business-record ids look like host names (INV-2026-1184, PO-2026-0931, CHG-2025-0419,
+ * RITM0041187). Only real devices are hosts: an id with a year in the middle, or a document prefix, is not.
+ */
+const NOT_A_HOST = /^(INV|PO|CHG|CRQ|RITM|INC|REQ|TKT|CASE|SR|CR|PR|SO|WO|TASK|PRJ|QT|ORD|BK|DOC)-|^[A-Z]{2,5}-20\d{2}-\d+$/;
+const deviceIds = (v: string) => (v.match(HOST_RE) ?? []).filter(x => !NOT_A_HOST.test(x));
 const USER_FIELD = /^(primary user|user|owner|requested by|ordered by|requester|assigned to)$/i;
 const USER_TOKEN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[a-z]\.[a-z]+\b/g;
 
@@ -179,9 +186,9 @@ export function scopeCandidates(c: PhishCase): { recipients: string[]; accounts:
   const t = c.tools;
   const recUsers: string[] = [], recHosts: string[] = [];
   for (const r of t.businessRecords ?? []) {
-    recHosts.push(...(r.title.match(HOST_RE) ?? []));
+    recHosts.push(...deviceIds(r.title));
     for (const f of r.fields) {
-      recHosts.push(...(f.v.match(HOST_RE) ?? []));
+      recHosts.push(...deviceIds(f.v));
       if (USER_FIELD.test(f.k)) recUsers.push(...(f.v.match(USER_TOKEN) ?? []));
     }
   }

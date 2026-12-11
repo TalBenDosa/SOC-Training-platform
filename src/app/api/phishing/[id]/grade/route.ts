@@ -8,6 +8,7 @@ import { CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type Level } from "@/
 import { getAuthedUser } from "@/lib/auth/apiGuard";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { isMissingSchema } from "@/lib/progress/record";
+import { stampResults } from "@/lib/phishing/verify";
 
 export const runtime = "nodejs";
 
@@ -81,7 +82,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const actions = parsed.data.actions.filter(a => { const n = typeof a === "string" ? a : a.action; if (seen.has(n)) return false; seen.add(n); return true; });
   const r: PhishGradeResult = gradePhish(key, { ...parsed.data, actions });
   // W2-1: the debrief shows our gateway's stamp at every level, after grading.
-  if (c.artifact.kind === "email" && c.artifact.gateway?.stamp) r.gatewayStamp = c.artifact.gateway.stamp;
+  // R3 playtest: only the result lines (Authentication-Results, Received-SPF), not the hop or ARC lines.
+  if (c.artifact.kind === "email" && c.artifact.gateway?.stamp) r.gatewayStamp = stampResults(c.artifact.gateway.stamp);
   r.xp = await creditXp(id, c.level, r.score);
   return NextResponse.json(r);
 }

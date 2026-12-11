@@ -84,7 +84,7 @@ describe("R3 beginner action list and guidance", () => {
     for (const c of PHISH_CASES.filter(y => y.level === "beginner")) for (const a of PHISH_KEYS.find(k => k.id === c.id)!.actions.required.map(specAction)) expect(short.has(a), `${c.id} ${a}`).toBe(true);
   });
   it("fades by level", () => {
-    expect([guidanceAt("beginner"), guidanceAt("intermediate"), guidanceAt("advanced"), guidanceAt("expert")]).toEqual(["full", "full", "short", "none"]);
+    expect([guidanceAt("beginner"), guidanceAt("intermediate"), guidanceAt("advanced"), guidanceAt("expert")]).toEqual(["full", "medium", "short", "none"]);
   });
 });
 

@@ -33,6 +33,8 @@ export const INDICATOR_TYPES = {
   impersonates_contact: { family: "Sender", label: "Claims to be a known colleague or contact from a new number or address", channels: ["email", "sms"] as Channel[], help: "Someone you know, writing from an address or number they have never used with you." },
   sending_software: { family: "Sender", label: "Sent with software or a server the claimed sender does not use", channels: ["email"] as Channel[], help: "The mailer, client or relay in the headers is not what this sender's real mail comes from." },
   spoofed_sender_id: { family: "Sender", label: "Forged sender ID or caller ID (lands in the genuine thread)", channels: ["sms"] as Channel[], help: "The sender name or caller ID was set by someone else, so it can join a real thread." },
+  // R3 playtest (2026-12-11): labels the menu could not express.
+  compromised_sender: { family: "Sender", label: "Sent from a real partner's or contact's own account that someone else now controls", channels: ["email", "sms", "web"] as Channel[], help: "The address or account is the real one, and it passes every check, but the person behind it is not the owner." },
   // Authentication
   spf_fail: { family: "Authentication", label: "SPF fail or softfail", channels: ["email"] as Channel[], help: "The envelope domain's SPF record does not authorise the sending IP." },
   dkim_fail: { family: "Authentication", label: "DKIM fail, missing, or signed by an unaligned domain", channels: ["email"] as Channel[], help: "No signature that verifies for the From domain's organisation." },
@@ -48,9 +50,11 @@ export const INDICATOR_TYPES = {
   generic_greeting: { family: "Content", label: "Generic greeting where a real sender knows your name", channels: ["email", "sms", "web"] as Channel[], help: "\"Dear user\" from a sender that has your name on file." },
   language_errors: { family: "Content", label: "Spelling, grammar or tone unlike the real sender", channels: ["email", "sms", "web"] as Channel[], help: "Wording the real sender would not publish." },
   brand_inconsistency: { family: "Content", label: "Branding, footer or signature does not match the real sender", channels: ["email", "sms", "web"] as Channel[], help: "Logo, layout, footer or signature differ from this sender's real mail." },
+  compromised_site: { family: "Web page", label: "Page on a real site that someone broke into (a plugin, upload or hidden folder)", channels: ["email", "sms", "web"] as Channel[], help: "The domain belongs to a real business; the page sits where its owner would never put one." },
   trusted_host_abuse: { family: "Web page", label: "Page hosted on a legitimate service the brand does not use (site builder, file share, forms)", channels: ["email", "sms", "web"] as Channel[], help: "A well-known hosting, form or file service carries a page the brand would not host there." },
   unusual_request: { family: "Content", label: "Request outside the normal process for this sender", channels: ["email", "sms", "web"] as Channel[], help: "The request skips how this sender or process normally works." },
   too_good: { family: "Content", label: "Reward, refund or prize that is too good to be true", channels: ["email", "sms", "web"] as Channel[], help: "A prize, refund or gain that needs no reason." },
+  device_code_consent: { family: "Content", label: "Asks you to enter a code or approve an app on a real sign-in page (device code or app consent)", channels: ["email", "sms", "web"] as Channel[], help: "The sign-in page is real; the code or the app approval hands a session to whoever started it." },
   // Links
   link_text_mismatch: { family: "Links", label: "Link text shows one address, the link goes to another", channels: ["email", "web"] as Channel[], help: "The visible text and the real target of a link differ." },
   url_shortener: { family: "Links", label: "Shortened or hidden URL", channels: ["email", "sms", "web"] as Channel[], help: "A short or wrapped link hides where it goes." },
@@ -79,11 +83,13 @@ export const INDICATOR_TYPES = {
   odd_timing: { family: "Context", label: "Sent at an odd time or from an odd location", channels: ["email", "sms", "web"] as Channel[], help: "Time or place does not fit the claimed sender." },
   mass_recipients: { family: "Context", label: "Sent to many recipients at once", channels: ["email", "sms"] as Channel[], help: "The same message went to many people at once (hidden copies, a long To line, the message trace)." },
   bulk_marketing: { family: "Context", label: "Bulk marketing signals (bulk score, Precedence: bulk, List-Unsubscribe)", channels: ["email"] as Channel[], help: "The headers mark a mass mailing: a bulk complaint level, Precedence: bulk, an unsubscribe header." },
+  unsolicited_marketing: { family: "Context", label: "Marketing the user never signed up for (no consent found)", channels: ["email", "sms"] as Channel[], help: "An advert from a real sender, and no record shows the user or the company ever agreed to get it." },
   // Aftermath (Wave 3 close-out, 2026-12-11): what the tool rows show happened after delivery.
   payload_ran: { family: "Aftermath", label: "The payload ran on the host", channels: ["email", "sms", "web"] as Channel[], help: "Endpoint rows show the file or link started a process, wrote a file or connected out." },
   account_misused: { family: "Aftermath", label: "Sign-in or account change the user did not make", channels: ["email", "sms", "web"] as Channel[], help: "A sign-in, a new sign-in method, a payee or a rule that the account owner did not make." },
   // R3 (2026-12-11): one label for "the data left the user's browser", so the same POST row has one name in every case.
   credentials_submitted: { family: "Aftermath", label: "The user sent a password, code or card data", channels: ["email", "sms", "web"] as Channel[], help: "A POST from the user's browser to the page's form, or a record that the data arrived." },
+  user_replied: { family: "Aftermath", label: "A user replied to the sender or did what it asked", channels: ["email", "sms", "web"] as Channel[], help: "A sent reply, a payment, a purchase or a code given back: someone already acted on the message." },
 } as const;
 export type IndicatorType = keyof typeof INDICATOR_TYPES;
 
@@ -112,12 +118,14 @@ export const RESPONSE_ACTIONS = {
   block_hash:             { label: "Block the attachment hash on endpoints", channels: ["email"] as Channel[] },
   reset_credentials:      { label: "Reset the password and revoke sessions", channels: ALL, targets: ["account"] as TargetKind[] },
   revoke_downstream:      { label: "Revoke sessions and tokens in connected apps", channels: ALL, targets: ["account"] as TargetKind[] },
+  revoke_app_consent:     { label: "Revoke one app's consent or offline token for the user", channels: ALL, targets: ["account"] as TargetKind[] },
   review_mfa_methods:     { label: "Review and remove sign-in methods the user did not add", channels: ALL, targets: ["account"] as TargetKind[] },
   check_clicks:           { label: "Search proxy and mail logs for who else clicked or replied", channels: ALL },
   isolate_host:           { label: "Isolate the affected host", channels: ALL, targets: ["host"] as TargetKind[] },
   contact_actor_user:     { label: "Contact the user who replied or acted", channels: ALL, targets: ["account"] as TargetKind[] },
   hold_payment:           { label: "Hold the payment and freeze the vendor change", channels: ["email"] as Channel[] },
-  notify_partner:         { label: "Tell the partner or supplier their mailbox is compromised", channels: ["email", "web"] as Channel[] },
+  escalate_finance:       { label: "Escalate to finance leadership (payment fraud attempt)", channels: ["email", "sms"] as Channel[] },
+  notify_partner:         { label: "Tell the partner or supplier their mailbox or site is compromised", channels: ["email", "web"] as Channel[] },
   call_bank_known_number: { label: "Call the bank on the number printed on the card", channels: ["sms", "email"] as Channel[] },
   block_number_mdm:       { label: "Block the number on managed phones (MDM)", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
   report_carrier:         { label: "Report the number to the mobile carrier's spam service", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
@@ -137,8 +145,12 @@ export const actionOffered = (a: ResponseAction, ch: Channel): boolean => (RESPO
  * A required action in the key. A plain id when any target (or none) will do. With `targets`
  * (advanced and expert only): the targets it must name, credit is the share named; `wrongTargets`
  * cost like a wrong action (the whole trusted host, the partner's whole domain).
+ * R3 playtest: `alt` = other actions that do the same job here (any one of them earns the share,
+ * its targets graded the same); `optional` = a defensible action that earns nothing and costs
+ * nothing, except its `wrongTargets` (a temporary block of a partner's real address is optional,
+ * the partner's whole domain is wrong).
  */
-export type ActionSpec = ResponseAction | { action: ResponseAction; targets?: string[]; wrongTargets?: string[] };
+export type ActionSpec = ResponseAction | { action: ResponseAction; targets?: string[]; wrongTargets?: string[]; alt?: ResponseAction[]; optional?: boolean };
 export const specAction = (s: ActionSpec): ResponseAction => (typeof s === "string" ? s : s.action);
 
 // ─── Text with clickable spots ─────────────────────────────────────────────────
@@ -286,6 +298,8 @@ export interface SigVerify {
   i?: number;
   result: "pass" | "fail" | "permerror" | "temperror";
   lines: string[];
+  /** An ARC set our own mail system added (part of our stamp), not one that came with the message. */
+  ours?: boolean;
 }
 
 export interface SmsMessage { from: "them" | "me"; time: string; inl: Inline[] }
@@ -336,6 +350,8 @@ export interface UrlIntel {
   screenshotNote?: string;           // what the sandbox browser rendered, in words
 }
 export interface DomainIntel {
+  /** Neutral spot over the WHOIS / RDAP block (w<n>, filled by withRowSpots for registered domains only; subdomains have no WHOIS). */
+  spot?: string;
   domain: string;
   registered?: string;               // ISO date, "unknown" if privacy-masked registry
   registrar?: string;
@@ -377,7 +393,7 @@ export interface PhishTools {
    * `location` the Location header of a 3xx, `action` what the proxy did ("allowed", "blocked",
    * "warned", "warned, user continued"). `category` holds the URL category only.
    */
-  proxyLogs?: { spot?: string; time: string; user: string; host?: string; method: string; url: string; status: number; bytes?: number; requestBytes?: number; location?: string; referer?: string; action?: string; userAgent?: string; category?: string }[];
+  proxyLogs?: { spot?: string; time: string; user: string; host?: string; clientIp?: string; method: string; url: string; status: number; bytes?: number; requestBytes?: number; location?: string; referer?: string; action?: string; userAgent?: string; category?: string }[];
   /** Time zone of the proxy `time` column, e.g. "UTC" or "CET (UTC+1)". Shown in the table header. */
   proxyTz?: string;
   /**
@@ -416,6 +432,8 @@ export interface SignInRow {
   sessionId?: string;
   asn?: string;
   location?: string;
+  /** Extra event details as the IdP writes them (Keycloak details map: user_code, client_id, grant_type...). */
+  details?: string;
 }
 export interface EndpointRow {
   spot?: string;
@@ -557,6 +575,8 @@ export const CLEAR_REASONS = {
   // R2 G7: reasons that fit a log row or a record.
   usual_pattern:       { label: "Matches the user's usual device, network and time", help: "The same device, network and working hours as the user's earlier rows.", row: true },
   approved_change:     { label: "An approved change or request explains it", help: "A ticket, change record or the user's own request accounts for this row.", row: true },
+  // R3 playtest: a clean attachment or sandbox run in any case can be marked benign for the right reason.
+  content_clean:       { label: "Content checked: no active content, clean result", help: "The file or page holds no script, macro or form, and its hash or run is clean." },
 } as const satisfies Record<string, { label: string; help: string; row?: boolean }>;
 /** Reasons that fit log rows and records first (the picker lists them first on a row). */
 export const isRowReason = (r: ClearReason): boolean => !!(CLEAR_REASONS[r] as { row?: boolean }).row;

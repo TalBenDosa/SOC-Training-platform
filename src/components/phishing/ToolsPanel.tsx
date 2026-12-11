@@ -3,12 +3,12 @@
  * The analyst's technical tools. Every tool lists everything in the case (never only the
  * suspicious items), so opening a tool is investigation, not a hint.
  */
-import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
-import { guidanceAt, PHISH_GLOSSARY, type Guidance } from "@/lib/phishing/guidance";
+import { guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
@@ -71,11 +71,22 @@ export interface ToolsFound {
   run: (key: string) => void;
   setDecoded: React.Dispatch<React.SetStateAction<Record<number, boolean>>>;
 }
+/** The opened-tools state. The page owns one; ToolsPanel keeps its own when none is passed (R3: never crash). */
+export function useToolsFound(): ToolsFound {
+  const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
+  const [ran, setRan] = useState<ReadonlySet<string>>(() => new Set());
+  const [decoded, setDecoded] = useState<Record<number, boolean>>({});
+  const see = useCallback((t: string) => setSeen(x => (x.has(t) ? x : new Set([...x, t]))), []);
+  const run = useCallback((k: string) => setRan(x => (x.has(k) ? x : new Set([...x, k]))), []);
+  return useMemo<ToolsFound>(() => ({ seen, ran, decoded, see, run, setDecoded }), [seen, ran, decoded, see, run]);
+}
 export function foundOf(t: Pick<ToolsFound, "seen" | "ran" | "decoded">): Found {
   return { tabs: t.seen, ran: t.ran, decoded: new Set(Object.keys(t.decoded).map(Number).filter(i => t.decoded[i])) };
 }
 
-export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field: FillField, value: string) => void; found: ToolsFound }) {
+export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?: (field: FillField, value: string) => void; found?: ToolsFound }) {
+  const own = useToolsFound();
+  const found = given ?? own;
   const a = c.artifact;
   const { urls, qrs } = useMemo(() => collectCase(c), [c]);
   const tabs: { id: Tab; label: string; Icon: typeof Mail }[] = [];
@@ -93,7 +104,9 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
   if (c.tools.signInLog?.rows.length) tabs.push({ id: "signin", label: "Sign-ins", Icon: KeyRound });
   if (c.tools.endpointEvents?.rows.length) tabs.push({ id: "endpoint", label: "Endpoint", Icon: MonitorSmartphone });
   if (c.tools.businessRecords?.length) tabs.push({ id: "records", label: "Records", Icon: Database });
-  const [tab, setTabState] = useState<Tab>(tabs[0].id);
+  const [tabState, setTabState] = useState<Tab>(tabs[0].id);
+  // A case without the remembered tab (another case opened in the same panel) falls back to the first.
+  const tab: Tab = tabs.some(t => t.id === tabState) ? tabState : tabs[0].id;
   const { see } = found;
   useEffect(() => { see(tab); }, [see, tab]);
   // Below xl the tabs stick under the top bar. When the learner switches tools from there, the
@@ -118,12 +131,24 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
   const urlRows = useMemo(() => urlToolEntries(c, i => !!decoded[i], f), [c, decoded, f]);
   const known = useMemo(() => knownDomains(c, f), [c, f]);
   const guide = guidanceAt(c.level);
-  // R3 G9: beginner and intermediate get a glossary of the terms that appear in this case's data.
+  // R3 G9 and R3 playtest: beginner and intermediate get a glossary of the terms that appear in the
+  // open tool's own data, and only there.
   const terms = useMemo(() => {
-    if (guide !== "full") return [];
-    const hay = [a.kind === "email" ? a.rawHeaders : "", JSON.stringify(c.tools)].join("\n");
-    return PHISH_GLOSSARY.filter(t => t.match.test(hay));
-  }, [guide, a, c.tools]);
+    if (!plainHelp(guide)) return [];
+    const t = c.tools;
+    const hay: Partial<Record<Tab, string>> = {
+      headers: a.kind === "email" ? a.rawHeaders : "",
+      proxy: JSON.stringify(t.proxyLogs ?? []),
+      signin: JSON.stringify(t.signInLog ?? {}),
+      mailbox: JSON.stringify(t.mailboxSearch ?? {}),
+      records: JSON.stringify(t.businessRecords ?? []),
+      endpoint: JSON.stringify(t.endpointEvents ?? {}),
+      trace: JSON.stringify(t.messageTrace ?? {}),
+    };
+    const text = hay[tab];
+    if (!text) return [];
+    return PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes(tab) && g.match.test(text));
+  }, [guide, a, c.tools, tab]);
 
   return (
     <div ref={rootRef} className="flex min-h-0 flex-col">
@@ -170,7 +195,7 @@ export function ToolsPanel({ c, onFill, found }: { c: PhishCase; onFill?: (field
             <KV k="Note" v={c.tools.messageTrace.note} mono={false} />
           </Section>
         )}
-        {terms.length > 0 && (tab === "headers" || tab === "trace" || tab === "signin" || tab === "proxy" || tab === "mailbox") && <Glossary terms={terms} />}
+        {terms.length > 0 && <Glossary terms={terms} />}
       </div>
     </div>
   );
@@ -482,13 +507,24 @@ function DomainTool({ domains, known }: { domains: DomainIntel[]; known: string[
       {shown && !d && <p className="text-[12px] text-slate-400">No record for “{shown}” in the intel sources. Try a domain from the case (the list suggests them).</p>}
       {d && (
         <>
-          <Section title="WHOIS / RDAP">
-            <KV k="Domain" v={d.domain} />
-            <KV k="Created" v={d.registered ? `${d.registered}${age !== null ? `  (${age === 1 ? "1 day" : `${age} days`} before the report, ${REPORT_DATE})` : ""}` : undefined} />
-            <KV k="Registrar" v={d.registrar} mono={false} /><KV k="Registrant" v={d.registrant} mono={false} />
-            <KV k="Name servers" v={d.nameServers?.join(", ")} /><KV k="First seen" v={d.firstSeen} />
-            <KV k="Categories" v={d.categories?.join(", ")} mono={false} />
-          </Section>
+          {registrableDomain(d.domain) !== d.domain.toLowerCase() ? (
+            <Section title="WHOIS / RDAP">
+              <KV k="Domain" v={d.domain} />
+              <p className="py-1 text-[12px] text-slate-400">A subdomain has no registration record of its own. Look up {registrableDomain(d.domain)} for its owner and age.</p>
+              <KV k="First seen" v={d.firstSeen} /><KV k="Categories" v={d.categories?.join(", ")} mono={false} />
+            </Section>
+          ) : (
+            <Section title="WHOIS / RDAP">
+              <WhoisSpot spot={d.spot} label={`WHOIS ${d.domain}`}>
+                <KV k="Domain" v={d.domain} />
+                <KV k="Created" v={d.registered ? `${d.registered}${age !== null ? `  (${age === 1 ? "1 day" : `${age} days`} before the report, ${REPORT_DATE})` : ""}` : undefined} />
+                <KV k="Registrar" v={d.registrar} mono={false} /><KV k="Registrant" v={d.registrant} mono={false} />
+                <KV k="Name servers" v={d.nameServers?.join(", ")} />
+              </WhoisSpot>
+              <KV k="First seen" v={d.firstSeen} />
+              <KV k="Categories" v={d.categories?.join(", ")} mono={false} />
+            </Section>
+          )}
           <Section title="DNS (A, MX, NS)">
             <KV k="A" v={d.a?.join(", ")} /><KV k="ASN" v={d.asn} mono={false} /><KV k="MX" v={d.mx?.join(", ")} />
             <KV k="NS" v={d.nameServers?.join(", ")} />
@@ -537,7 +573,8 @@ function ProxyTool({ rows, tz, guide }: { rows: NonNullable<PhishCase["tools"]["
   const title = `Web proxy, reporting user, around the click${tz ? ` (times in ${tz})` : " (times as logged)"}`;
   return (
     <Section title={title}>
-      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.{guide === "full" && " Form submissions are logged as POST rows; sent bytes show whether data left the browser."}</p>
+      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
+      {plainHelp(guide) && <p className="mb-2 rounded-md border border-border/70 bg-white/[0.02] px-2.5 py-1.5 text-[11px] leading-snug text-slate-300">{PROXY_HELP}</p>}
       {/* One card per row where the panel is narrow (phones, and the side column at xl); a table
           where the panel spans the page (sm to xl). */}
       <ul className="space-y-2 sm:hidden xl:block">
@@ -545,7 +582,7 @@ function ProxyTool({ rows, tz, guide }: { rows: NonNullable<PhishCase["tools"]["
           <li key={i} className="rounded-md border border-border/60 font-mono text-[11px] text-slate-200">
             <RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>
               <span className="block px-2.5 pb-0.5 pt-2">
-                <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}</span></span>
+                <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}{r.clientIp ? ` · ${r.clientIp}` : ""}</span></span>
                 <span className="mt-0.5 block"><span className="text-slate-400">{r.method}</span> <span>{r.status}</span>{r.action && <span className="text-slate-400"> {r.action}</span>}
                   <span className="text-slate-400">{r.requestBytes !== undefined ? ` · sent ${r.requestBytes} B` : ""}{r.bytes !== undefined ? ` · received ${r.bytes} B` : ""}</span></span>
                 <span className="mt-0.5 block break-all">{r.url}</span>
@@ -673,6 +710,12 @@ function DnsTool({ domains }: { domains: DomainIntel[] }) {
 }
 
 /** An evidence row that can be flagged like any part of the artifact (W2-2). Rows without a spot are plain text. */
+/** R3 playtest: the registration block is a spot, so the owner and age can be flagged where they sit. */
+function WhoisSpot({ spot, label, children }: { spot?: string; label: string; children: React.ReactNode }) {
+  if (!spot) return <>{children}</>;
+  return <Spot id={spot} label={label} className="-mx-1 block px-1">{children}</Spot>;
+}
+
 function RowSpot({ spot, label, children }: { spot?: string; label: string; children: React.ReactNode }) {
   if (!spot) return <>{children}</>;
   return <Spot id={spot} label={label} inline>{children}</Spot>;
@@ -812,6 +855,7 @@ function VerifyPanel({ verify, ran, run }: { verify: SigVerify[]; ran: boolean; 
               <li key={i} className="font-mono text-[11px] leading-relaxed">
                 <div className="flex flex-wrap items-center gap-2 text-slate-100">
                   <span>{v.header}{v.i !== undefined ? ` i=${v.i}` : ""} d={v.d} s={v.s}</span>
+                  {v.ours && <span className="rounded border border-cyber-500/40 px-1.5 py-0 text-[10px] font-semibold uppercase text-cyber-300">added by our gateway</span>}
                   <span className={cn("rounded border px-1.5 py-0 text-[10px] font-semibold uppercase", v.result === "pass" ? "border-emerald-500/40 text-emerald-300" : v.result === "fail" ? "border-rose-500/40 text-rose-300" : "border-amber-500/40 text-amber-300")}>{v.result}</span>
                 </div>
                 {v.lines.map((l, j) => <div key={j} className="break-all pl-3 text-slate-300">{l}</div>)}

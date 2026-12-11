@@ -1,4 +1,5 @@
 import type { PhishCase } from "./types";
+import { registrableDomain } from "./urlTools";
 
 /**
  * Every tool row is flaggable (acceptance play 2026-12-11, PRO-002): a row the author left without a
@@ -18,10 +19,15 @@ export function withRowSpots(c: PhishCase): PhishCase {
   for (const s of used) { const m = /^e(\d+)$/.exec(s); if (m) n = Math.max(n, Number(m[1])); }
   const next = () => { let id: string; do id = `e${++n}`; while (used.has(id)); used.add(id); return id; };
   const fill = <T extends { spot?: string }>(rows?: T[]) => rows?.map(r => (r.spot ? r : { ...r, spot: next() }));
+  // R3 playtest: the WHOIS / RDAP block of every registered domain is a spot too (w<n>, n = its
+  // place in tools.domains), so the owner fields that prove or disprove a case are flagged where they
+  // sit. Subdomains have no WHOIS of their own and get none.
+  const domains = t.domains.map((d, i) => (d.spot || registrableDomain(d.domain) !== d.domain.toLowerCase() ? d : { ...d, spot: `w${i + 1}` }));
   return {
     ...c,
     tools: {
       ...t,
+      domains,
       ...(t.proxyLogs && { proxyLogs: fill(t.proxyLogs) }),
       ...(t.signInLog && { signInLog: { ...t.signInLog, rows: fill(t.signInLog.rows)! } }),
       ...(t.endpointEvents && { endpointEvents: { ...t.endpointEvents, rows: fill(t.endpointEvents.rows)! } }),

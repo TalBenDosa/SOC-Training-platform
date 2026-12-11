@@ -37,6 +37,11 @@
  *  - Actions 20: share of required actions chosen, minus 5 per wrong action. A required action
  *    with targets (W2-4, advanced and expert) earns its share times the part of its targets named;
  *    each wrong target named costs 5. A case with no required actions starts at 20.
+ *    R3 playtest: a spec with `alt` is met by any of its alternative actions (same job, another
+ *    tool); an `optional` spec earns and costs nothing, except its wrong targets.
+ *  - Results page (R3 playtest): every flag reports the indicator it counted for (`indicator`),
+ *    and a second right mark on a finding already counted says so (`extra`); the indicator part
+ *    reports its arithmetic (`indicatorMath`), so no mark and no penalty is hidden.
  */
 import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, type ActionSpec, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
 
@@ -47,43 +52,57 @@ export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
  * definition per field holds whether or not the receiver's Authentication-Results stamp is shown.
  * R2 W1: the two alignment fields mean "passes AND aligns" (what DMARC counts), never a bare domain match.
  */
-export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; short: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
+export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; plain: string; short: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
   { key: "sendingIp", label: "Sending IP", kind: "text", fill: "ip",
+    plain: "The address of the server that handed the message to our mail system. Find our own server's Received line (the lowest one our company added) and copy the IP in its from part.",
     help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up.",
     short: "The from IP of our MX's Received line." },
   { key: "envelopeDomain", label: "Envelope sender domain", kind: "text", fill: "envelope",
+    plain: "The domain in Return-Path, the hidden sender address used for bounces. It can differ from the From the reader sees.",
     help: "The domain of the Return-Path address. SPF is checked against this domain.",
     short: "Return-Path domain." },
   { key: "fromDomain", label: "Header From domain", kind: "text", fill: "from",
+    plain: "The domain in the From address the reader sees. This is the one an attacker wants you to trust.",
     help: "The domain of the From address the reader sees. DMARC protects this domain.",
     short: "From domain." },
   { key: "dkimDomain", label: "DKIM signing domain (d=)", kind: "text", fill: "dkim",
+    plain: "The d= value of the DKIM-Signature: the domain that signed the message. With several signatures, take the one that passes and matches From; if none matches, the top one. No signature: write none.",
     help: "d= of the DKIM-Signature, not of ARC-Message-Signature. If there are several, the one that passes and aligns with From; if none aligns, the topmost DKIM-Signature. Write none if there is no signature.",
     short: "d= of the DKIM-Signature that aligns, else the topmost; none if unsigned." },
   { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
+    plain: "Look up the SPF record (a TXT record) of the Return-Path domain in DNS query. Yes if the sending IP is in it, directly or through an include.",
     help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208).",
     short: "TXT of the envelope domain, includes followed." },
   { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
+    plain: "Run Verify signatures in Headers. Yes if the signature you named above checks out. A missing or empty key is No.",
     help: "Yes when the body hash (bh=) matches the body and b= verifies with the public key at <s=>._domainkey.<d=> (RFC 6376, section 6.1.3), for the signature you named above. No key, or an empty p= (a revoked key), means No. A published key alone does not prove it: run Verify signatures in Headers, or read our gateway's dkim= result in its stamp.",
     short: "Verify signatures in Headers, or our stamp's dkim= for that d=." },
   { key: "spfAligned", label: "SPF passes and aligns with From (counts for DMARC)", kind: "bool",
+    plain: "Yes only if SPF passed and the Return-Path domain belongs to the same organisation as the From domain.",
     help: "Yes only when SPF passes (the envelope domain authorises the sending IP) and the envelope domain has the same organisational domain as From (relaxed, the default; exact match if aspf=s). Matching domains with a failing SPF is No: DMARC counts only identifiers that passed (RFC 9989).",
     short: "SPF pass and same organisational domain as From." },
   { key: "dkimAligned", label: "DKIM passes and aligns with From (counts for DMARC)", kind: "bool",
+    plain: "Yes only if the DKIM signature checks out and its d= belongs to the same organisation as the From domain.",
     help: "Yes only when the DKIM signature verifies and its d= has the same organisational domain as From (relaxed, the default; exact match if adkim=s). No signature, or one that does not verify, is No.",
     short: "DKIM verifies and d= has the same organisational domain as From." },
   { key: "dmarcPolicy", label: "DMARC policy published for the From domain", kind: "policy",
+    plain: "Look up the TXT record at _dmarc.<From domain> in DNS query and read its p= value: none, quarantine or reject. No record is its own answer.",
     help: "The p= tag of the TXT record at _dmarc.<From domain>, or no record.",
     short: "p= at _dmarc.<From domain>." },
   { key: "dmarcResult", label: "DMARC result", kind: "dmarc",
+    plain: "Pass if SPF or DKIM passed and matched the From domain. Fail if the From domain has a DMARC record and neither did. None if there is no record.",
     help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed). A trusted ARC sealer can make Exchange Online deliver a message that failed DMARC (compauth reason 130); the DMARC result is still fail.",
     short: "Pass on one aligned pass; fail with a record; none without one." },
 ];
 
-/** Help per worksheet field, faded by level (R3 G9); the sending IP help names CIP only on Exchange Online. */
-export function authFieldHelp(f: (typeof AUTH_FIELDS)[number], guidance: "full" | "short" | "none", mailPlatform: string): string | null {
+/**
+ * Help per worksheet field, faded by level (R3 G9). Beginner and intermediate (R3 playtest) get the
+ * plain text: no RFC numbers, no reason codes. The sending IP help names CIP only on Exchange Online.
+ */
+export function authFieldHelp(f: (typeof AUTH_FIELDS)[number], guidance: "full" | "medium" | "short" | "none", mailPlatform: string): string | null {
   if (guidance === "none") return null;
   if (guidance === "short") return f.short;
+  if (guidance === "full" || guidance === "medium") return f.plain;
   if (f.key === "sendingIp" && /exchange online/i.test(mailPlatform)) return `${f.help} On Exchange Online it also appears as CIP in X-Forefront-Antispam-Report.`;
   return f.help;
 }
@@ -156,8 +175,13 @@ export interface PhishGradeResult {
   reference: string;
   /** Per key indicator: found or missed, with the teaching text. `foundOn` = the spot the learner flagged. */
   indicators: { type: IndicatorType; weight: "required" | "bonus"; spots: string[]; found: boolean; typeCorrect: boolean; foundOn: string | null; explain: string; proof?: string }[];
-  /** Per learner flag: how it was judged. */
-  flags: { spot: string; type: IndicatorType; outcome: FlagOutcome; note?: string }[];
+  /**
+   * Per learner flag: how it was judged. `indicator` = index in `indicators` of the finding this flag
+   * counted for or sits on; `extra` = a right mark on a finding another flag already counted.
+   */
+  flags: { spot: string; type: IndicatorType; outcome: FlagOutcome; note?: string; indicator?: number; extra?: boolean }[];
+  /** How the indicator part was computed (R3 playtest: nothing hidden on the results page). */
+  indicatorMath: { credit: number; bonus: number; precision: number; scale: number; clearBonus: number; penalty: number; floor: boolean; capped: boolean };
   /** Per key clear (legitimate and spam cases): what proves it is fine, and whether the learner showed it. */
   clears: { spots: string[]; reason: ClearReason; explain: string; found: boolean; foundOn: string | null }[];
   /** R3: points from right "Checked: benign" marks in a malicious case (at most 2, inside the indicator part). */
@@ -165,7 +189,9 @@ export interface PhishGradeResult {
   /** Per learner "Checked: benign" mark (one per spot; `reasons` holds every reason given, `reason` the first). */
   clearMarks: { spot: string; reason: ClearReason; reasons: ClearReason[]; outcome: ClearOutcome; note?: string }[];
   actions: {
-    action: ResponseAction; chosen: boolean; expected: "required" | "wrong" | "neutral";
+    action: ResponseAction; chosen: boolean; expected: "required" | "wrong" | "neutral" | "optional";
+    /** A required action met by an alternative that does the same job (R3 playtest). */
+    via?: ResponseAction;
     /** Actions with targets: each target named or expected, and how it was judged. */
     targets?: { value: string; chosen: boolean; expected: "required" | "wrong" | "neutral" }[];
   }[];
@@ -213,7 +239,9 @@ function matchPicks(want: string[], got: string[], eq: (a: string, b: string) =>
   return { hits, extra };
 }
 const toChoice = (a: ResponseAction | ActionChoice): ActionChoice => (typeof a === "string" ? { action: a } : a);
-const toSpec = (s: ActionSpec) => (typeof s === "string" ? { action: s, targets: undefined, wrongTargets: undefined } : { action: s.action, targets: s.targets, wrongTargets: s.wrongTargets });
+const toSpec = (s: ActionSpec) => (typeof s === "string"
+  ? { action: s, targets: undefined, wrongTargets: undefined, alt: [] as ResponseAction[], optional: false }
+  : { action: s.action, targets: s.targets, wrongTargets: s.wrongTargets, alt: s.alt ?? [], optional: !!s.optional });
 
 const round = (n: number) => Math.round(n * 10) / 10;
 const PENALTY = { benign: 3, decoy: 5, clearedIndicator: 5 } as const;
@@ -254,19 +282,22 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     const hit = onSpot(f.spot).filter(({ k }) => matches(k, f.type));
     if (!hit.length) return;
     const free = hit.find(({ i }) => !found.get(i)?.full) ?? hit[0];
-    if (!found.get(free.i)?.full) found.set(free.i, { full: true, spot: f.spot });
+    const extra = !!found.get(free.i)?.full;
+    if (!extra) found.set(free.i, { full: true, spot: f.spot });
     earned.add(n);
-    results[n] = { ...f, outcome: free.k.weight === "bonus" ? "bonus" : "hit" };
+    results[n] = { ...f, outcome: free.k.weight === "bonus" ? "bonus" : "hit", indicator: free.i,
+      ...(extra ? { extra: true, note: "Right, and the same finding as another of your marks: it counts once." } : {}) };
   });
   // Pass 2: other labels on indicator spots claim one unfound indicator at half credit.
   flags.forEach(({ f, dup }, n) => {
     if (dup || results[n] || !indSpots.has(f.spot)) return;
     const here = onSpot(f.spot);
     const free = here.find(({ k, i }) => k.weight === "required" && !found.has(i)) ?? here.find(({ i }) => !found.has(i));
-    const better = here.find(({ i }) => !found.get(i)?.full)?.k ?? here.find(({ k }) => k.weight === "required")?.k ?? here[0].k;
+    const betterAt = here.find(({ i }) => !found.get(i)?.full) ?? here.find(({ k }) => k.weight === "required") ?? here[0];
+    const better = betterAt.k;
     if (free) { found.set(free.i, { full: false, spot: f.spot }); earned.add(n); }
-    results[n] = { ...f, outcome: "hit_wrong_type",
-      note: free ? `This spot is right; the better label is "${INDICATOR_TYPES[better.type].label}".` : "This spot is right, but this label does not apply to it." };
+    results[n] = { ...f, outcome: "hit_wrong_type", indicator: free?.i ?? betterAt.i, ...(free ? {} : { extra: true }),
+      note: free ? `This spot is right; the better label is "${INDICATOR_TYPES[better.type].label}".` : "This spot is right, but this label does not apply to it, and the finding here is already counted." };
   });
   let penalty = 0;
   flags.forEach(({ f, dup }, n) => {
@@ -326,7 +357,12 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   const precision = graded.length ? onTarget / graded.length : 1;
   const scale = Math.min(1, precision / PRECISION_FLOOR);
   const clearBonus = key.verdict === "malicious" ? Math.min(CLEAR_BONUS_MAX, CLEAR_BONUS_EACH * (clearFound.size + decoyCleared)) : 0;
-  const indPts = Math.max(-MAX.indicators / 3, Math.min(MAX.indicators, (credit + Math.min(4, bonusPts)) * (required.length ? scale : 1) + clearBonus - penalty));
+  const rawInd = (credit + Math.min(4, bonusPts)) * (required.length ? scale : 1) + clearBonus - penalty;
+  const indPts = Math.max(-MAX.indicators / 3, Math.min(MAX.indicators, rawInd));
+  const indicatorMath: PhishGradeResult["indicatorMath"] = {
+    credit: round(credit), bonus: Math.min(4, bonusPts), precision: round(precision * 100) / 100, scale: required.length ? round(scale * 100) / 100 : 1,
+    clearBonus, penalty, floor: rawInd < -MAX.indicators / 3, capped: rawInd > MAX.indicators,
+  };
 
   // ── Authentication worksheet ──
   let authRows: PhishGradeResult["auth"];
@@ -374,7 +410,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   const verdictCorrect = sub.verdict === key.verdict;
   const citedIndicator = required.some(({ i }) => found.get(i)?.full === true) && indPts > 0;
   // W2-3: bulk marketing signals found with the right label prove a spam verdict.
-  const citedBulk = key.verdict === "spam" && key.indicators.some((k, i) => k.type === "bulk_marketing" && found.get(i)?.full === true) && indPts > 0;
+  const citedBulk = key.verdict === "spam" && key.indicators.some((k, i) => (k.type === "bulk_marketing" || k.type === "unsolicited_marketing") && found.get(i)?.full === true) && indPts > 0;
   const citedClear = clearFound.size > 0 || citedBulk;
   const citedAuth = !!key.authDecisive && hasAuth && authShare >= 0.6;
   const cited = citedAuth || (key.verdict === "malicious" ? citedIndicator : citedClear);
@@ -389,17 +425,21 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     for (const v of a.targets ?? []) if (!t.some(x => sameExact(x, v))) t.push(v);
     choices.set(a.action, t);
   }
-  const req = key.actions.required.map(toSpec), wrong = new Set(key.actions.wrong);
+  const specs = key.actions.required.map(toSpec), wrong = new Set(key.actions.wrong);
+  const req = specs.filter(r => !r.optional);
   const share = req.length ? 20 / req.length : 0;
   let actPts = req.length ? 0 : 20;
   let wrongTargets = 0;
   const targetRows = new Map<ResponseAction, NonNullable<PhishGradeResult["actions"][number]["targets"]>>();
-  for (const r of req) {
-    const got = choices.get(r.action);
+  const via = new Map<ResponseAction, ResponseAction>();
+  for (const r of specs) {
+    const altHit = !choices.has(r.action) ? r.alt.find(a => choices.has(a)) : undefined;
+    if (altHit) via.set(r.action, altHit);
+    const got = choices.get(r.action) ?? (altHit ? choices.get(altHit) : undefined);
     const eq = accountOnly(r.action) ? sameAccount : sameExact;
     const want = r.targets ?? [], bad = r.wrongTargets ?? [];
     const { hits, extra } = matchPicks(want, got ?? [], eq);
-    if (got) actPts += want.length ? share * hits.filter(Boolean).length / want.length : share;
+    if (got && !r.optional) actPts += want.length ? share * hits.filter(Boolean).length / want.length : share;
     if (want.length || bad.length || got?.length) {
       const rows: NonNullable<PhishGradeResult["actions"][number]["targets"]> = [];
       want.forEach((v, i) => rows.push({ value: v, chosen: hits[i], expected: "required" }));
@@ -413,11 +453,13 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     }
   }
   actPts = Math.max(0, actPts - 5 * [...choices.keys()].filter(a => wrong.has(a)).length - 5 * wrongTargets);
-  const reqIds = req.map(r => r.action);
-  const allActs = new Set<ResponseAction>([...reqIds, ...key.actions.wrong, ...choices.keys()]);
+  const reqIds = req.map(r => r.action), optIds = specs.filter(r => r.optional).map(r => r.action);
+  const viaUsed = new Set(via.values());
+  const allActs = new Set<ResponseAction>([...reqIds, ...optIds, ...key.actions.wrong, ...[...choices.keys()].filter(a => !viaUsed.has(a))]);
   const actions: PhishGradeResult["actions"] = [...allActs].map(a => ({
-    action: a, chosen: choices.has(a),
-    expected: (reqIds.includes(a) ? "required" : wrong.has(a) ? "wrong" : "neutral") as "required" | "wrong" | "neutral",
+    action: a, chosen: choices.has(a) || via.has(a),
+    expected: (reqIds.includes(a) ? "required" : optIds.includes(a) ? "optional" : wrong.has(a) ? "wrong" : "neutral") as PhishGradeResult["actions"][number]["expected"],
+    ...(via.has(a) ? { via: via.get(a) } : {}),
     ...(targetRows.has(a) ? { targets: targetRows.get(a) } : {}),
   }));
 
@@ -443,6 +485,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
       foundOn: found.get(i)?.spot ?? null, explain: k.explain, proof: k.proof,
     })),
     flags: flagResults,
+    indicatorMath,
     clears: keyClears.map((c, i) => ({ spots: c.spots, reason: c.reason, explain: c.explain, found: clearFound.has(i), foundOn: clearFound.get(i) ?? null })),
     clearMarks,
     clearBonus,
