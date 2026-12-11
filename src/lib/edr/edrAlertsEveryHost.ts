@@ -31,7 +31,8 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { edrAlertFor, isEdrAlertRow } from "./processStart";
-import { ecsTechnique } from "@/lib/logs/ecsFields";
+import { ecsTechnique, signState } from "@/lib/logs/ecsFields";
+import { edrFacts, threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 
 /**
  * Rows an EDR sensor on the same host sees the behaviour of: the host's own logs, and the product's own
@@ -84,6 +85,24 @@ const USER_APPS = /^(msedge|chrome|firefox|iexplore|outlook|winword|excel|powerp
 /** ATT&CK technique root (T1059.001 -> T1059). */
 const root = (t?: string) => (t ?? "").split(",")[0].trim().split(".")[0];
 const hk = (h?: string) => (h ?? "").split(".")[0].toLowerCase();
+
+/** The image path and SHA256 an EDR / AV alert names, from its process object or its raw block (TSA-054). */
+function alertImages(a: TelemetryEvent): string[] {
+  let f: ReturnType<typeof edrFacts> | undefined;
+  try { f = edrFacts(a); } catch { f = undefined; }
+  const path = a.process?.path ?? f?.proc.path;
+  // A system binary (cmd.exe, powershell.exe, bash) runs many unrelated steps: only the pid or technique
+  // rules cover those; an image of its own (a dropped or user-folder binary) is covered by its path or hash.
+  if (!path || SYSTEM_IMAGE.test(path)) return [];
+  return [path, a.process?.hash?.sha256, f?.proc.sha256]
+    .filter((x): x is string => typeof x === "string" && x.length > 3).map(x => x.toLowerCase());
+}
+const SYSTEM_IMAGE = /^[a-z]:\\(windows|program files( \(x86\))?)\\|^\/(usr|bin|sbin|lib|opt)\//i;
+
+/** Is the row's image validly signed (the story's own record of it says so)? */
+function signedImage(e: TelemetryEvent): boolean {
+  return signState(e.raw as Record<string, unknown> | undefined, "process") === "trusted";
+}
 
 /** A row that says the host's EDR sensor stopped reporting (an EDR killer, a dead agent). */
 export function sensorSilenced(e: TelemetryEvent): boolean {
@@ -147,6 +166,9 @@ export function isDetectableStep(e: TelemetryEvent): boolean {
   if (USER_APPS.test(p.name)) return false;
   const re = BEHAVIOUR[e.event_type];
   const tech = e.mitre_technique.trim();
+  // TSA-054: a user starting a validly signed binary is not what an EDR calls a malicious file (a side-load host
+  // such as a signed updater is clean; the unsigned DLL it loads is the detection).
+  if (/^T1204\.002/.test(tech) && signedImage(e)) return false;
   if (!re || !re.test(tech)) return false;
   if (SHELL_TECH.test(tech) && INTERACTIVE_PARENT.test(p.parent_name ?? "") && !SCORED_CMDLINE.test(p.cmdline ?? "")) return false;
   return true;
@@ -171,6 +193,9 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
     const alerts = rows.filter(e => isEdrAlertRow(e) && !sensorSilenced(e));
     const coveredPid = new Set(alerts.map(a => a.process?.pid).filter((x): x is number => typeof x === "number"));
     const coveredTech = new Set(alerts.map(a => root(a.mitre_technique)).filter(Boolean));
+    // TSA-054: an alert the story already has on this host covers every row of the same image (path or SHA256),
+    // even when the authored alert names its process only in the raw block (no pid to match).
+    const coveredImage = new Set(alerts.flatMap(alertImages));
     let added = 0;
     for (const e of rows) {
       if (added >= MAX_PER_HOST) break;
@@ -179,6 +204,7 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
       if (!Number.isFinite(at) || at >= silentAt) continue;
       const tech = root(e.mitre_technique);
       if (coveredPid.has(e.process!.pid) || coveredTech.has(tech)) continue;
+      if ([e.process!.path, e.process!.hash?.sha256].some(x => !!x && coveredImage.has(x.toLowerCase()))) continue;
       // The step as the host logged it: the same process in the same second, in every record of it (the product's
       // telemetry and Sysmon often log one start twice). The alert follows the last of them and lands before the
       // story's next row on any host, so the feed shows it right after the step, never once the sensor is silent.
@@ -189,7 +215,14 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
       const a = edrAlertFor({ ...e, ts: new Date(stepEnd).toISOString() }, vendor, notAfter);
       // Detect only (the story goes on on this host), and no Critical from an engine-added alert (tuned queue).
       const sev = a.severity === "critical" ? "high" : a.severity;
-      out.push({ ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev ?? "medium") });
+      // TSA-047: the alert names the trigger's own process instance. The trigger's endpoint thread (instance tag,
+      // the pid the session printed on it) rides along, so the second applyStack and every native record print
+      // the trigger's pid, never a fresh one derived from an instance key without the tag.
+      const built: TelemetryEvent = { ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev ?? "medium") };
+      const thread = threadOf(e);
+      out.push(thread ? withThread(built, { ...thread,
+        proc: { ...thread.proc, shownPid: e.process!.pid },
+        ...(typeof e.process!.parent_pid === "number" ? { parent: { ...thread.parent, shownPid: e.process!.parent_pid } } : {}) }) : built);
       coveredPid.add(e.process!.pid);
       coveredTech.add(tech);
       added++;
