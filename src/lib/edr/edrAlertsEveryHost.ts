@@ -31,6 +31,7 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { edrAlertFor, isEdrAlertRow } from "./processStart";
+import { ecsTechnique } from "@/lib/logs/ecsFields";
 
 /**
  * Rows an EDR sensor on the same host sees the behaviour of: the host's own logs, and the product's own
@@ -95,6 +96,49 @@ export function sensorSilenced(e: TelemetryEvent): boolean {
     || /sensor stopped reporting/i.test(e.rule?.name ?? "");
 }
 
+/** Defender alert categories by ATT&CK tactic (AlertInfo.Category); anything else is SuspiciousActivity. */
+const CATEGORY: Record<string, string> = {
+  "execution": "Execution", "persistence": "Persistence", "privilege escalation": "PrivilegeEscalation",
+  "defense evasion": "DefenseEvasion", "stealth": "DefenseEvasion", "defense impairment": "DefenseEvasion",
+  "credential access": "CredentialAccess", "discovery": "Discovery", "lateral movement": "LateralMovement",
+  "collection": "Collection", "command and control": "CommandAndControl", "exfiltration": "Exfiltration",
+  "impact": "Impact", "initial access": "InitialAccess",
+};
+
+/**
+ * The alert's raw block: the same field set the shift's other EDR alerts carry (fpAlerts edrDetection, an
+ * mdeAlert relabelled to the session's product), so an engine-added alert has the shape of any other alert in
+ * the feed, attack or not (decoyShape.test). No title: each product names the alert itself from the technique.
+ */
+function alertRaw(e: TelemetryEvent, sev: string): Record<string, unknown> {
+  const p = e.process!;
+  const [dom, acc] = (p.user ?? "").includes("\\") ? p.user!.split("\\") : ["", p.user ?? (e.user_email ?? "").split("@")[0]];
+  const category = CATEGORY[(e.mitre_tactic ?? "").toLowerCase()] ?? "SuspiciousActivity";
+  const tech = (e.mitre_technique ?? "").split(",")[0].trim();
+  let x = 2166136261;
+  for (const ch of e.id) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619); }
+  return {
+    "mde.Category": category,
+    "mde.DetectionSource": "EDR",
+    "mde.EvidenceRole": "Impacted",
+    "mde.IncidentId": String(4000 + (Math.abs(x) % 5800)),
+    "mde.DeviceName": e.hostname,
+    ...(p.hash?.sha256 ? { "mde.SHA256": p.hash.sha256 } : {}),
+    "alert.severity": sev[0].toUpperCase() + sev.slice(1),
+    "alert.category": category,
+    ...ecsTechnique(tech || undefined),
+    ...(acc ? { AccountName: acc.toLowerCase() } : {}),
+    ...(dom ? { AccountDomain: dom.toLowerCase() } : {}),
+    "event.action": "alert",
+    "process.name": p.name,
+    ...(p.path ? { "process.executable": p.path } : {}),
+    ...(p.cmdline ? { "process.command_line": p.cmdline } : {}),
+    ...(p.parent_name ? { "process.parent.name": p.parent_name } : {}),
+    ...(p.hash?.sha256 ? { "process.hash.sha256": p.hash.sha256 } : {}),
+    action_result: "detected",
+  };
+}
+
 /** Would the session's EDR raise a behavioural detection on this host-log row? */
 export function isDetectableStep(e: TelemetryEvent): boolean {
   if (!STEP_SOURCES.has(e.source) || isEdrAlertRow(e) || !e.hostname || !e.mitre_technique) return false;
@@ -145,7 +189,7 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
       const a = edrAlertFor({ ...e, ts: new Date(stepEnd).toISOString() }, vendor, notAfter);
       // Detect only (the story goes on on this host), and no Critical from an engine-added alert (tuned queue).
       const sev = a.severity === "critical" ? "high" : a.severity;
-      out.push({ ...a, id: `${e.id}_sensor`, severity: sev, raw: { action_result: "detected" } });
+      out.push({ ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev) });
       coveredPid.add(e.process!.pid);
       coveredTech.add(tech);
       added++;

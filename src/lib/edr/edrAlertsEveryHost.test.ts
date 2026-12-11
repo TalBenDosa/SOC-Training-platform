@@ -53,6 +53,10 @@ describe("edrAlertsEveryHost: the engine pass", () => {
     expect(Date.parse(a.ts)).toBeLessThan(Date.parse(next.ts));
     expect(a.severity).not.toBe("critical");
     expect(edrFacts(a).detection?.action).toBe("detected");
+    // The shape of the shift's other EDR alerts (decoyShape.test): a thin raw block would mark it as the attack.
+    expect(Object.keys(a.raw ?? {}).length).toBeGreaterThanOrEqual(15);
+    // No title of its own: each product names the alert from the technique (no answer beyond a product title).
+    expect(Object.keys(a.raw ?? {}).some(k => /AlertTitle|DetectName|threat\.name|detection_name/.test(k))).toBe(false);
   });
 
   it("never duplicates a step the product already alerted on (same pid or same technique)", () => {
