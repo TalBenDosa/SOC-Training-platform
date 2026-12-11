@@ -206,7 +206,7 @@ export const case_: PhishCase = {
         registrar: "Gandi SAS",
         registrant: "Fondation Aubrelle",
         nameServers: ["ns-1204.awsdns-22.org", "ns-411.awsdns-51.com", "ns-1950.awsdns-51.co.uk", "ns-702.awsdns-23.net"],
-        mx: ["0 fondationaubrelle-org.mail.protection.outlook.com"],
+        mx: ["0 fondation-aubrelle-org.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-rua@fondation-aubrelle.org",
         reputation: [
@@ -221,10 +221,10 @@ export const case_: PhishCase = {
       {
         domain: "alpstein-vv.ch",
         registered: "2009-10-02",
-        registrar: "SWITCH Foundation (registry)",
+        registrar: "Infomaniak Network SA",
         registrant: "Not disclosed (.ch registry policy)",
         nameServers: ["ns1.alpstein-vv.ch", "ns2.alpstein-vv.ch"],
-        mx: ["0 alpsteinvv-ch.mail.protection.outlook.com"],
+        mx: ["0 alpstein-vv-ch.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@alpstein-vv.ch",
         reputation: [
@@ -252,15 +252,16 @@ export const case_: PhishCase = {
         ],
       },
     ],
-    messageTrace: { recipients: 4, delivered: 4, clicked: 2 },
+    messageTrace: { recipients: 5, delivered: 4, clicked: 2 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e5", time: "2026-12-08 10:14:20", recipient: "a.fauvel@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB1294CA75C98C070E44A58131@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
         { spot: "e6", time: "2026-12-08 10:14:21", recipient: "l.perrin@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB1294D962BF40334518A705D1@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
         { time: "2026-12-08 10:14:22", recipient: "s.garnier@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB12949C432D0FC70242ECD800@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
+        { time: "2026-12-08 10:14:23", recipient: "j.marchal@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Failed (550 5.1.10 RESOLVER.ADR.RecipientNotFound)", messageId: "<ZR0P278MB1294B07E5C3A19D2F6E48A90@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
         { time: "2026-12-08 10:14:23", recipient: "finance-direction@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "Q4 mandate review - please sign off by Thursday", status: "Delivered (Inbox)", messageId: "<ZR0P278MB1294EA542134D2D377DBEDE2@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
-        { time: "2026-12-01 16:47:03", recipient: "a.fauvel@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "November performance report", status: "Delivered (Inbox)", messageId: "<ZR0P278MB12947C1E04A9D3F5B28E61@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
+        { time: "2026-12-01 16:47:03", recipient: "a.fauvel@fondation-aubrelle.org", sender: "m.brunner@alpstein-vv.ch", subject: "November performance report", status: "Delivered (Inbox)", messageId: "<ZR0P278MB12947C1E04A9D3F5B28E61A4@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>" },
       ],
     },
     proxyTz: "CET (UTC+1)",
@@ -270,7 +271,7 @@ export const case_: PhishCase = {
       { time: "2026-12-08 10:22:09", user: "a.fauvel", method: "GET", url: "https://boxlane-share.com/static/viewer.js", status: 200, bytes: 14336, userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { time: "2026-12-08 10:22:10", user: "a.fauvel", method: "GET", url: "https://boxlane-share.com/s/7Kq2mX9aRb/preview-blur.jpg", status: 200, bytes: 90112, userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { time: "2026-12-08 10:23:40", user: "a.fauvel", method: "GET", url: SSO_BTN, status: 200, bytes: 412, userAgent: EDGE_UA, category: "Newly Registered Domains" },
-      { spot: "e2", time: "2026-12-08 10:24:12", user: "a.fauvel", method: "POST", url: FORM_ACTION, status: 200, bytes: 96, userAgent: EDGE_UA, category: "Newly Registered Domains (request body 87 bytes)" },
+      { spot: "e2", time: "2026-12-08 10:24:12", user: "a.fauvel", method: "POST", url: FORM_ACTION, status: 200, bytes: 96, userAgent: EDGE_UA, category: "Newly Registered Domains (request body 64 bytes)" },
       { spot: "e3", time: "2026-12-08 10:41:55", user: "l.perrin", method: "GET", url: PAGE, status: 200, bytes: 4210, userAgent: EDGE_UA, category: "Newly Registered Domains (caution page shown)" },
     ],
     signInLog: {

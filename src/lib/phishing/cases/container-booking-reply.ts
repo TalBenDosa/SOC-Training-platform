@@ -8,7 +8,7 @@ export const case_: PhishCase = {
   company: "globallogis",
   org: { name: "Elbquai Spedition", sector: "Freight forwarder", country: "Germany", size: "about 480 staff", mailPlatform: "Exchange Online (Germany region)", domain: "elbquai-spedition.de" },
   brief:
-    "t.ahlgrimm (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He has not opened the attachment. " +
+    "t.ahlgrimm (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He says he has not opened the attachment. " +
     "Work the report: decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -129,7 +129,7 @@ Thread-Topic: Booking 48817 - customs documents for container NHSU 4471882
 Thread-Index: AdtAk3c2ZbV0e1JkQ1y8bH4n7Fq2wAAB4kPQ
 X-Mailer: Microsoft Outlook 16.0
 Date: Tue, 8 Dec 2026 09:26:02 +0100
-Message-ID: <7b2e4c19-3f8a-4d61-9e05-c2a8f1d63b47@brunvik-atelier.no>
+Message-ID: <003b01dc66f3$8c2e5b10$a48b1130$@brunvik-atelier.no>
 In-Reply-To:
  <FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>
 References:
@@ -304,7 +304,7 @@ Received-SPF: Pass (protection.outlook.com: domain of brunvik-atelier.no
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:26:07", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "office@brunvik-atelier.no", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox); reported 09:41", messageId: "<7b2e4c19-3f8a-4d61-9e05-c2a8f1d63b47@brunvik-atelier.no>" },
+        { spot: "e1", time: "2026-12-08 09:26:07", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "office@brunvik-atelier.no", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox); reported 09:41", messageId: "<003b01dc66f3$8c2e5b10$a48b1130$@brunvik-atelier.no>" },
         { spot: "e2", time: "2026-10-16 14:02:37", recipient: "m.lindholm@nordhavn-shipping.dk", sender: "t.ahlgrimm@elbquai-spedition.de", subject: "RE: Booking 48817 - customs documents for container NHSU 4471882", status: "Sent", messageId: "<FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>" },
         { spot: "e3", time: "2026-10-16 11:47:20", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "Booking 48817 - customs documents for container NHSU 4471882", status: "Delivered (Inbox)", messageId: "<AS8PR04MB8812C2F71A0D3E44B1F7A0E5DD3E2@AS8PR04MB8812.eurprd04.prod.outlook.com>" },
       ],

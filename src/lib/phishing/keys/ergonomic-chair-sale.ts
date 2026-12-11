@@ -6,7 +6,7 @@ export const key: PhishKey = {
   summary:
     "Unsolicited bulk advertising, not phishing. A real Hamburg office-supply shop (kadeo-supply.com, registered 2017) sends a sale through its email service provider, Sendrift, to 312 Kessring addresses taken from directories. " +
     "The headers are clean and simple: Sendrift's server 198.51.100.202 handed the mail to us, the shop's own bounce subdomain is the envelope, SPF passes through the shop's include of Sendrift, the shop's DKIM signature verifies, and both align, so DMARC passes. " +
-    "The tracking links end on the shop's own pages, nothing asks for a password, payment details or a download, and the unsubscribe works. The gateway scored it bulk (BCL 6). Junk it and tune the bulk filter, then tell the user; there is no incident.",
+    "The tracking links end on the shop's own pages, nothing asks for a password, payment details or a download, and the unsubscribe works. Exchange Online gave it a bulk complaint level of 6, one point under the default bulk threshold of 7, so it reached the inbox. Junk it and tune the bulk filter (a threshold of 6 would have caught it), then tell the user; there is no incident.",
   indicators: [
     {
       spots: ["s9"], type: "too_good", weight: "bonus",
@@ -18,8 +18,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["h2", "h3", "h4"], type: "bulk_marketing", weight: "bonus",
-      explain: "The headers say what this is: Exchange Online gave it a bulk complaint level of 6 (BCL:6, SRV:BULK), and the sender marks it 'Precedence: bulk' with a one-click List-Unsubscribe. Those are the marks of a legal mass mailing, the evidence for a spam verdict.",
-      proof: "Headers: X-Microsoft-Antispam BCL:6, X-Forefront-Antispam-Report SRV:BULK, Precedence: bulk, List-Unsubscribe and List-Unsubscribe-Post.",
+      explain: "The headers say what this is: Exchange Online gave it a bulk complaint level of 6 (BCL:6 in X-Microsoft-Antispam), and the sender marks it 'Precedence: bulk' with a one-click List-Unsubscribe. Those are the marks of a legal mass mailing, the evidence for a spam verdict.",
+      proof: "Headers: X-Microsoft-Antispam BCL:6, Precedence: bulk, List-Unsubscribe and List-Unsubscribe-Post.",
     },
     {
       spots: ["s15", "e2", "e3"], type: "mass_recipients", weight: "bonus",

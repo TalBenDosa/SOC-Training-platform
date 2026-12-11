@@ -16,7 +16,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1"], type: "sender_number", weight: "required",
-      explain: "An unknown foreign number that only claims to be a colleague. Check by a channel you already have (the colleague's known number or the company chat), not by replying.",
+      explain: "An unknown mobile number that only claims to be a colleague. Check by a channel you already have (the colleague's known number or the company chat), not by replying.",
     },
     {
       spots: ["s6"], type: "new_domain", weight: "required",
@@ -33,7 +33,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s2", "s3", "e1"], type: "impersonates_contact", accept: ["display_name_spoof"], weight: "required",
-      explain: "'Hannah from the office, this is my UK number': a known colleague's name on a number she has never used with him. The directory lists one Hannah, whose trust phone is +44 7700 900128, not this number. Check with her on the known number or the staff chat, never by replying.",
+      explain: "'Hannah from the office, this is my new number': a known colleague's name on a number she has never used with him. The directory lists one Hannah, whose trust phone is +44 7700 900128, not this number. Check with her on the known number or the staff chat, never by replying.",
       proof: "Staff directory: h.pryce, mobile +44 7700 900128.",
     },
   ],

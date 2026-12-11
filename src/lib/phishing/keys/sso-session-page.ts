@@ -8,8 +8,8 @@ export const key: PhishKey = {
     "The landing host is login.xn--pakkasrnta-kj3e.com: decoded, pakkasrạnta.com with a Latin a carrying a dot below (U+1EA1), a letter the .com registry accepts under its Vietnamese IDN table, registered and certified on 2026-12-07. The username was pre-filled for t.salmi. " +
     "The kit cloaks itself: our sandbox, coming from a hosting address, was sent to the public www.pakkasranta.com and saw nothing, and a residential replay got a CAPTCHA. " +
     "The FortiGate log for t.salmi shows what his browser really reached: the sign-in page on the homoglyph host, a POST of the form to /idp/idx/identify on that host, a push challenge and two polls for the push answer (the same calls the real sign-in widget makes), then the same page again. " +
-    "The Okta log shows the outcome: right after t.salmi entered his password and approved the push, a session for him was created from 203.0.113.160, the same server that hosts the page, " +
-    "and used to reach AWS and GitHub. The page sat between him and our real sign-in and kept the session (adversary-in-the-middle), so MFA did not stop it. Revoke his sessions, reset, block, and scope the other recipients.",
+    "The Okta log shows the outcome: right after t.salmi entered his password and approved the push, a session for him was created from 203.0.113.160, the same server that hosts the page, still with his own browser's user agent because the page relayed it; " +
+    "28 seconds later the same session was replayed from that server with another browser (a Windows user agent) and used to reach AWS and GitHub. The page sat between him and our real sign-in and kept the session (adversary-in-the-middle), so MFA did not stop it. Revoke his sessions, reset, block, and scope the other recipients.",
   indicators: [
     {
       spots: ["s1"], type: "lookalike_domain", weight: "required",
@@ -27,10 +27,10 @@ export const key: PhishKey = {
       proof: "URL tool: login_hint=t.salmi%40pakkasranta.com in the u= parameter and the first hop; proxy log: t.salmi's browser loaded /signin/verify?login_hint=t.salmi%40pakkasranta.com.",
     },
     {
-      spots: ["s5", "e2", "e6", "e7", "e8", "e9"], type: "aitm_proxy", weight: "required",
+      spots: ["s5", "e2", "e6", "e10", "e7", "e8", "e9"], type: "aitm_proxy", weight: "required",
       explain: "t.salmi's browser never talked to login.pakkasranta.com during the sign-in: it posted his password and the push verification to the homoglyph host, and Okta saw the sign-in come from that host's IP. " +
         "That is a relay page that passes the credentials and push through and keeps the session cookie. The sandbox cannot show it, because the kit sends scanners to the real homepage; the proxy log can.",
-      proof: "Proxy log: 10:56:04 POST login.xn--pakkasrnta-kj3e.com/idp/idx/identify, 10:56:05 POST /idp/idx/challenge, 10:56:09 and 10:56:13 POST /idp/idx/authenticators/poll, no request to login.pakkasranta.com; Okta log: auth_via_mfa SUCCESS at 10:56:12 from 203.0.113.160 (the A record of that host) with his own Mac user agent, then at 10:56:40 a new session from the same IP with a Windows user agent, and SSO to AWS and GitHub.",
+      proof: "Proxy log: 10:56:04 POST login.xn--pakkasrnta-kj3e.com/idp/idx/identify, 10:56:05 POST /idp/idx/challenge, 10:56:09 and 10:56:13 POST /idp/idx/authenticators/poll, no request to login.pakkasranta.com; Okta log: auth_via_mfa SUCCESS and user.session.start at 10:56:12 from 203.0.113.160 (the A record of that host) with his own Mac user agent, relayed by the page; from 10:56:40 the same session id 102Rk8wXe5JmN0aB is used from that IP with a Windows user agent, and SSO to AWS and GitHub.",
     },
     {
       spots: ["e1"], type: "open_redirect", weight: "bonus",

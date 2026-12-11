@@ -69,7 +69,7 @@ export const key: PhishKey = {
     dmarcPolicy: "reject",
     dmarcResult: "pass",
     explain:
-      "Sending IP: 'Received: from out-04.smtp.orbimail.io (198.51.100.211)' is the hop into Microsoft; 203.0.113.74 below it is the webmail user's own connection (also in X-Originating-IP). " +
+      "Sending IP: 'Received: from out-04.smtp.orbimail.io (198.51.100.211)' is the hop into Microsoft; the hop below it is Orbimail's own webmail front-end handing the message to its outbound server; the address the user connected from, 203.0.113.74, is only recorded in X-Originating-IP. " +
       "SPF: Return-Path exec.garethpennock@orbimail.io; TXT orbimail.io is 'include:_spf.orbimail.io', and _spf.orbimail.io lists 198.51.100.208/29, which holds .211: pass, aligned with From. " +
       "DKIM: d=orbimail.io s=pm2024, key published, signature verifies, aligned. DMARC (RFC 9989): _dmarc.orbimail.io p=reject, and both mechanisms pass aligned: pass. " +
       "Everything authenticates the free webmail provider. Nothing in it ties the message to quillbarrow.co.uk, and the Reply-To domain is not part of any of these checks.",

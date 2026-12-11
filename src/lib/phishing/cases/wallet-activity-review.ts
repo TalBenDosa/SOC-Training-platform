@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   company: "rocketstack",
   org: { name: "Paekivi Studio", sector: "Architecture practice", country: "Estonia", size: "about 18 staff", mailPlatform: "Google Workspace", domain: "paekivi-studio.ee" },
   brief:
-    "k.tamm (Office and Finance Manager) forwarded this message to the SOC reporting address at 08:31. Paekivi Studio pays some freelance renderers through a Paylio business wallet that she manages. " +
+    "k.tamm (Office and Finance Manager) forwarded this message at 08:31 to soc@paekivi-studio.ee, the reporting address of the studio's managed SOC service. Paekivi Studio pays some freelance renderers through a Paylio business wallet that she manages. " +
     "Decide what it is, flag what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -292,7 +292,7 @@ Authentication-Results: mx.google.com;
         { spot: "e1", time: "2026-12-08 08:14:08", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lp.acct-review.c1e7@sendrift.net>" },
         { spot: "e2", time: "2026-12-08 08:14:09", recipient: "info@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Delivered (Inbox)", messageId: "<9Rk4Tx0002Lq.acct-review.c1e7@sendrift.net>" },
         { time: "2026-12-08 08:14:11", recipient: "arved@paekivi-studio.ee", sender: "service@paylio-resolution.com", subject: "Your Paylio account has been limited", status: "Spam", messageId: "<9Rk4Tx0002Lr.acct-review.c1e7@sendrift.net>" },
-        { spot: "e3", time: "2026-11-30 10:02:51", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio.money", subject: "Your monthly business wallet statement", status: "Delivered (Inbox)", messageId: "<20261130080251.7f3a1c@em.paylio.money>" },
+        { spot: "e3", time: "2026-11-30 10:02:51", recipient: "k.tamm@paekivi-studio.ee", sender: "service@paylio.money", subject: "Your monthly business wallet statement", status: "Delivered (Inbox)", messageId: "<4dH6Qc2tPmz4nVb@mta-22.em.paylio.money>" },
       ],
     },
     businessRecords: [

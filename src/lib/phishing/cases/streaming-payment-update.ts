@@ -91,7 +91,7 @@ From: Flikwave <billing@flikwave-billing.com>
 To: s.pichler@traunfeld-uni.at
 Subject: Your payment was declined - update your details to keep watching
 Date: Tue, 8 Dec 2026 05:58:20 +0000
-Message-ID: <c71e0a94b25d4f1a8e03@flikwave-billing.com>
+Message-ID: <Wm2Hq7Ta9VxL0eKc5RbY3gNo8SiFd1Ju6Pz4tQkAvE@mail.flikwave-billing.com>
 X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
@@ -226,10 +226,10 @@ Content-Type: multipart/alternative;
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 06:58:22", recipient: "s.pichler@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<c71e0a94b25d4f1a8e03@flikwave-billing.com>" },
-        { spot: "e2", time: "2026-12-08 06:58:25", recipient: "geo-office@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<0e5b7d21c84a4f9b9a17@flikwave-billing.com>" },
-        { time: "2026-12-08 06:59:41", recipient: "m.hofbauer@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<5a2f9c03e17d4b68b4c2@flikwave-billing.com>" },
-        { time: "2026-12-08 07:03:10", recipient: "studienservice@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<d38e10b6f5a94c27a0e9@flikwave-billing.com>" },
+        { spot: "e1", time: "2026-12-08 06:58:22", recipient: "s.pichler@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<Wm2Hq7Ta9VxL0eKc5RbY3gNo8SiFd1Ju6Pz4tQkAvE@mail.flikwave-billing.com>" },
+        { spot: "e2", time: "2026-12-08 06:58:25", recipient: "geo-office@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<Kf8Nc3Yw1RpT6aXm0LdV9sHe2jUq5GbZ7oIk4EtBrQ@mail.flikwave-billing.com>" },
+        { time: "2026-12-08 06:59:41", recipient: "m.hofbauer@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<Pv0Xe5Lj9KtA2wRn7GcS4dYb1mHu8FqZ3oNi6TkCsW@mail.flikwave-billing.com>" },
+        { time: "2026-12-08 07:03:10", recipient: "studienservice@traunfeld-uni.at", sender: "billing@flikwave-billing.com", subject: "Your payment was declined - update your details to keep watching", status: "Delivered (inbox)", messageId: "<Ds6Bt1Qm8ZkE3rWy0HvN5cLa9pXf2JuG7oRi4TeKqY@mail.flikwave-billing.com>" },
       ],
     },
     proxyTz: "CET (UTC+1)",

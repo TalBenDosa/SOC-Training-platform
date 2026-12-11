@@ -151,7 +151,7 @@ export const case_: PhishCase = {
       {
         domain: "osmarby.se",
         registered: "1998-11-02",
-        registrar: "Internetstiftelsen registrar member",
+        registrar: "Loopia AB",
         registrant: "Ösmarby kommun",
         nameServers: ["ns1.osmarby.se", "ns2.osmarby.se"],
         mx: ["10 mx1.osmarby.se", "20 mx2.osmarby.se"],
@@ -197,11 +197,11 @@ export const case_: PhishCase = {
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:02:41", recipient: "e.sjoberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796630561.Lw4Qe8Nd2Xc7@orbimail.io>" },
-        { spot: "e2", time: "2026-12-08 09:02:43", recipient: "j.holmqvist@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796630563.Fz1Tb6Kp9Vr3@orbimail.io>" },
-        { time: "2026-12-08 09:02:44", recipient: "s.nyberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Junk", messageId: "<pm.1796630564.Hc8Ym2Ws5Ja0@orbimail.io>" },
-        { time: "2026-12-08 09:02:46", recipient: "k.ostlund@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796630566.Pd3Rn7Gv1Ue9@orbimail.io>" },
-        { spot: "e3", time: "2026-12-07 15:30:12", recipient: "hemtjanst-norra@osmarby.se", sender: "schema@osmarby.se", subject: "Rota changes week 50", status: "Delivered", messageId: "<4c91d0e2a7b3@EXCH01.osmarby.local>" },
+        { spot: "e1", time: "2026-12-08 09:02:41", recipient: "e.sjoberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716961.Lw4Qe8Nd2Xc7@orbimail.io>" },
+        { spot: "e2", time: "2026-12-08 09:02:43", recipient: "j.holmqvist@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716963.Fz1Tb6Kp9Vr3@orbimail.io>" },
+        { time: "2026-12-08 09:02:44", recipient: "s.nyberg@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Junk", messageId: "<pm.1796716964.Hc8Ym2Ws5Ja0@orbimail.io>" },
+        { time: "2026-12-08 09:02:46", recipient: "k.ostlund@osmarby.se", sender: "schema.planering@orbimail.io", subject: "December rota (Norra) shared with you", status: "Delivered", messageId: "<pm.1796716966.Pd3Rn7Gv1Ue9@orbimail.io>" },
+        { spot: "e3", time: "2026-12-07 15:30:12", recipient: "hemtjanst-norra@osmarby.se", sender: "schema@osmarby.se", subject: "Rota changes week 50", status: "Delivered", messageId: "<4c91d0e2a7b34f6e8d15b2c09a7e3f61@EXCH01.osmarby.local>" },
       ],
     },
   },

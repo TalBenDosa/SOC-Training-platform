@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Exact-domain spoofing of Cartwell. The message looks exactly like Cartwell's mail (dark top bar, orange rect button, Leeds footer) and the From address really is membership@cartwell.co.uk, " +
     "which is why the user trusts it. But it was not sent by Cartwell: it came from a bulk server of trivanto-mail.com in Moldova, with that domain in the Return-Path, and without a DKIM signature. " +
     "SPF passes only for trivanto-mail.com, which is not aligned with cartwell.co.uk, and there is no DKIM, so DMARC fails; Cartwell publishes p=quarantine, and our filter did exactly what the brand asked. " +
-    "Both links go to plusrenew-uk.com (two days old), which asks for the Cartwell password and the card. Do not release it; keep all 31 copies out and tell the requesters why.",
+    "Both links go to plusrenew-uk.com (two days old), which asks for the Cartwell password and the card. The genuine receipt in the mail search even shows the membership was renewed on 9 November. Do not release it; keep all 31 copies in quarantine (none reached a mailbox), block the sender and the payment site, and tell the two requesters why.",
   indicators: [
     {
       spots: ["h5"], type: "sending_software", weight: "bonus",
@@ -35,7 +35,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["h3"], type: "bad_reputation", weight: "bonus",
-      explain: "The sending address is already known for spoofing retail brands, and it is not in Cartwell's SPF range (192.0.2.160/28).",
+      explain: "Two engines already list the sending address for mail with From domains it is not authorised for, and it is not in Cartwell's SPF range (192.0.2.160/28).",
       proof: "IP tool: Northwatch malicious, Arclight suspicious; _spf.cartwell.co.uk lists 192.0.2.160/28 only.",
     },
     {
@@ -48,6 +48,11 @@ export const key: PhishKey = {
       proof: "URL tool: login form, then card number, expiry, CVV and billing postcode.",
     },
     {
+      spots: ["s8", "s5"], type: "unusual_request", weight: "bonus",
+      explain: "The membership was already renewed: the genuine receipt of 9 November in the mail search says Cartwell charged GBP 89.00 for the membership year from 9 November 2026. A renewal that 'did not go through' a month later does not fit the account's own history.",
+      proof: "Mail search: open the 9 November receipt from membership@cartwell.co.uk (mx-out6.cartwell.co.uk, d=cartwell.co.uk).",
+    },
+    {
       spots: ["s6"], type: "generic_greeting", weight: "bonus",
       explain: "Cartwell's real mails use the account name; the spoof does not know it.",
     },
@@ -58,7 +63,7 @@ export const key: PhishKey = {
     { spot: "s4", explain: "The wordmark is right. Exact-domain spoofs copy the real template perfectly; that is why the user asked for a release." },
     { spot: "s7", explain: "Tollmere really has a Cartwell Plus business membership. The attacker did not know that: the same text went to 31 people, and many companies use the marketplace." },
     { spot: "s17", explain: "Cartwell's real footer address, copied." },
-    { spot: "s16", explain: "The 'notification-only address' line is copied from real Cartwell mail; it also discourages the user from replying and asking." },
+    { spot: "s16", explain: "The 'replies are not read' line is copied from real Cartwell mail. It proves nothing either way; it only discourages the user from replying and asking." },
   ],
   auth: {
     sendingIp: "203.0.113.94",
@@ -78,7 +83,7 @@ export const key: PhishKey = {
       "DMARC (RFC 9989): _dmarc.cartwell.co.uk 'p=quarantine'; no aligned pass: fail, so the message went to quarantine as the policy asks. Releasing it would override the brand's own instruction.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_url", "block_sender", "notify_user"],
+    required: ["block_url", "block_sender", "notify_user"],
     wrong: ["release_message", "mark_spam"],
   },
   authDecisive: true,

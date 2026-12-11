@@ -37,7 +37,7 @@ export const case_: PhishCase = {
       { t: "table", rows: [
         [["Device"], [{ t: "spot", spot: "s7", text: "Paylio app on Android" }]],
         [["Location"], [{ t: "spot", spot: "s8", text: "Zurich, Switzerland (approximate)" }]],
-        [["Time"], [{ t: "spot", spot: "s9", text: "8 December 2026, 07:58 CET" }]],
+        [["Time"], [{ t: "spot", spot: "s9", text: "8 December 2026, 08:04 CET" }]],
         [["User"], [{ t: "spot", spot: "s10", text: "s.roth@mercavia.ch (admin)" }]],
       ] },
       { t: "p", inl: [
@@ -280,9 +280,9 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e1", time: "2026-12-08 08:05:17", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox); reported 08:20", messageId: "<4dQBm52vKpz9xRt@mta-21.em.paylio.money>" },
-        { time: "2026-12-01 06:00:41", recipient: "treasury@mercavia.ch", sender: "service@paylio.money", subject: "Your November business wallet statement", status: "Delivered (Inbox)", messageId: "<twuxnt12am8g3a3@mta-22.em.paylio.money>" },
-        { time: "2026-11-19 14:12:09", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "You sent a refund of CHF 84.90", status: "Delivered (Inbox)", messageId: "<esce88mwkwp3lh9@mta-21.em.paylio.money>" },
-        { time: "2026-09-22 10:31:55", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox)", messageId: "<zqosf93sueme952@mta-23.em.paylio.money>" },
+        { time: "2026-12-01 06:00:41", recipient: "treasury@mercavia.ch", sender: "service@paylio.money", subject: "Your November business wallet statement", status: "Delivered (Inbox)", messageId: "<4dJ3Rp0wXnz2kTb@mta-22.em.paylio.money>" },
+        { time: "2026-11-19 14:12:09", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "You sent a refund of CHF 84.90", status: "Delivered (Inbox)", messageId: "<4dC8Vw3hMqz6pLs@mta-21.em.paylio.money>" },
+        { time: "2026-09-22 10:31:55", recipient: "s.roth@mercavia.ch", sender: "service@paylio.money", subject: "New login to your Paylio account", status: "Delivered (Inbox)", messageId: "<4cT1Hn7bGkz9rWd@mta-23.em.paylio.money>" },
       ],
     },
     businessRecords: [
@@ -301,9 +301,9 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { time: "2026-12-08 07:57:31", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/config", status: 200, bytes: 2210, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
-      { spot: "e3", time: "2026-12-08 07:58:04", user: "s.roth", host: "MV-MOB-0447", method: "POST", url: "https://api.paylio.money/v3/session", status: 200, bytes: 1488, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
-      { time: "2026-12-08 07:58:06", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/business/wallets", status: 200, bytes: 6104, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/config", status: 200, bytes: 2210, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "POST", url: "https://api.paylio.money/v3/session", status: 200, bytes: 1488, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
+      { time: "2026-12-08 08:04:06", user: "s.roth", host: "MV-MOB-0447", method: "GET", url: "https://api.paylio.money/v3/business/wallets", status: 200, bytes: 6104, userAgent: "Paylio/26.11.2 (Android 15; SM-A566B; Business)", category: "Finance" },
     ],
   },
 };

@@ -13,7 +13,7 @@ export const key: PhishKey = {
     { spot: "s9", explain: "A short link, but on the brand's own short domain: WHOIS registrant Veltra Post N.V. since 2021, and it redirects only to veltrapost.com tracking." },
     { spot: "s1", explain: "The alphanumeric sender is the same one that delivered the genuine November text. Sender IDs can be forged, so this alone proves nothing, but the link and the content agree with it." },
     { spot: "s7", explain: "A delivery window for today is information, not pressure: there is no deadline, no penalty and nothing to pay." },
-    { spot: "s10", explain: "An opt-out line is a legal requirement for these texts and is normal for a genuine courier." },
+    { spot: "s10", explain: "A pointer to where delivery texts can be switched off is normal in a courier's service texts. It sends the reader to the app, not to a link or a reply, so it asks for nothing." },
   ],
   actions: {
     required: ["notify_user"],

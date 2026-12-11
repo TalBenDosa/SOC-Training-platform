@@ -8,12 +8,12 @@ export const key: PhishKey = {
     "the bounce address is on alpinefintechforum.ch itself, and the organiser never added Sendrift to that domain's SPF record, so Sendrift's server 198.51.100.206 is not authorised. " +
     "That is a configuration gap at the sender, not an attack: the mail carries the organiser's own DKIM signature (d=alpinefintechforum.ch, key published, verifies), which is aligned with From, " +
     "so DMARC passes under the organiser's p=quarantine policy. Every link goes " +
-    "through the organiser's own click-tracking host and ends on alpinefintechforum.ch, a domain from 2016 with a certificate that covers the tracking host. The external banner, " +
+    "through the organiser's own click-tracking host and ends on alpinefintechforum.ch, a domain registered in 2016. The external banner, " +
     "the long encoded links and the early-bird deadline are normal for marketing mail. Tell the user it is fine and close the report.",
   indicators: [],
   decoys: [
     { spot: "s4", explain: "Our transport rule puts this banner on every outside message. It says 'outside', not 'bad'." },
-    { spot: "s11", explain: "The long click.alpinefintechforum.ch link is the organiser's tracking redirector (CNAME to its email provider). The URL tool shows it ends on the organiser's registration page." },
+    { spot: "s11", explain: "The long click.alpinefintechforum.ch link is the organiser's own tracking subdomain, answered by its email provider's click server (Server: sendrift-click). The URL tool shows it ends on the organiser's registration page." },
     { spot: "s10", explain: "Same tracking redirector; it lands on the organiser's programme page." },
     { spot: "s12", explain: "An early-bird date is a normal sales deadline. Pressure alone, with no request for credentials or a payment change, is not a tell." },
     { spot: "h4", explain: "SPF fails here: the envelope domain alpinefintechforum.ch only authorises the organiser's own servers (198.51.100.64/30 and .70), not the provider's 198.51.100.206. " +
@@ -47,7 +47,7 @@ export const key: PhishKey = {
     { spots: ["h1"], reason: "aligned_auth",
       explain: "The organiser's own DKIM signature (d=alpinefintechforum.ch) verifies against the key published at sr1._domainkey and is aligned with From, so DMARC passes even though SPF fails." },
     { spots: ["s10", "s11"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
-      explain: "The links go through the organiser's own click-tracking host and end on alpinefintechforum.ch, a domain from 2016 whose certificate covers the tracking host." },
+      explain: "The links go through the organiser's own click-tracking host and end on alpinefintechforum.ch, a domain registered in 2016 that also hosts the registration and checkout pages." },
     { spots: ["s9", "e4", "e2", "e3"], reason: "consented_sender", accept: ["known_thread"],
       explain: "The reporter and 13 colleagues attended the 2026 forum (Procurement register, PO-2026-0311), and the same sender has written roughly once a month since: a newsletter from a registration, not a cold lure. The 14 recipients today are exactly the 14 attendees." },
   ],

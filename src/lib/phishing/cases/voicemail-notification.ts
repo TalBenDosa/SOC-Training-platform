@@ -53,7 +53,7 @@ export const case_: PhishCase = {
       {
         spot: "a1",
         name: "VM_+442079460807_0812.svg",
-        size: "1.42 MB",
+        size: "1.41 MB",
         mime: "image/svg+xml",
         sha256: "c7d709a98b31bd4232c95ee4722354d719d2a6c8497ce5968962ef02a17567c4",
         analysis: {
@@ -403,6 +403,7 @@ Received-SPF: Pass (protection.outlook.com: domain of alpenrand-immobilien.ch
         { spot: "e6", time: "2026-12-08 08:23:51", host: "WKS-BB-033", user: "c.zwyssig", kind: "process", action: "ProcessCreated", process: "powershell.exe", parent: "explorer.exe", commandLine: "powershell.exe -w hidden -ep bypass -c \"$z=gci $env:USERPROFILE\\Downloads\\VM_0812*.zip|sort LastWriteTime|select -l 1;...\"" },
         { spot: "e7", time: "2026-12-08 08:23:53", host: "WKS-BB-033", user: "c.zwyssig", kind: "file", action: "FileCreated", process: "powershell.exe", path: "C:\\Users\\c.zwyssig\\AppData\\Roaming\\Helio\\vmsvc.dll", sha256: "da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a" },
         { time: "2026-12-08 08:23:54", host: "WKS-BB-033", user: "c.zwyssig", kind: "process", action: "ProcessCreated", process: "rundll32.exe", parent: "powershell.exe", commandLine: "rundll32.exe C:\\Users\\c.zwyssig\\AppData\\Roaming\\Helio\\vmsvc.dll,DllRegisterServer" },
+        { time: "2026-12-08 08:23:55", host: "WKS-BB-033", user: "SYSTEM", kind: "file", action: "FileCreated", process: "svchost.exe", path: "C:\\Windows\\System32\\Tasks\\HelioMediaSync" },
         { spot: "e8", time: "2026-12-08 08:24:06", host: "WKS-BB-033", user: "c.zwyssig", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.117:443 (cdn-sync.helioport-media.com)" },
       ],
     },

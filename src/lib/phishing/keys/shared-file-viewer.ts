@@ -45,7 +45,7 @@ export const key: PhishKey = {
   decoys: [
     { spot: "e3", explain: "l.perrin opened the link but stopped at the proxy caution page: one 4 KB page and nothing after it. No password left her browser, so her account needs no reset." },
     { spot: "e4", explain: "a.fauvel's genuine morning sign-in with her FIDO2 key from the office. No sign-in for her came from anywhere else after the POST, which is what the key protects; the password is still exposed for anything that accepts a password alone." },
-    { spot: "s4", explain: "Marco Brunner is a real contact at a partner firm and the email came from his genuine mailbox (auth passes). His account was likely taken over; his name is not the tell." },
+    { spot: "s4", explain: "Marco Brunner is a real contact at a partner firm. The mail search shows this message coming from the same Exchange Online mailbox server (ZR0P278MB1294) as his genuine 1 December report, so his mailbox was most likely taken over. His name is not the tell; warn his firm." },
     { spot: "s17", explain: "The Privacy link goes to the genuine boxlane.net. Copying real links into a kit is common and proves nothing either way." },
     { spot: "s15", explain: "Ext. 4100 is our real IT Service Desk number, copied from public material." },
     { spot: "s5", explain: "Share links that expire are a normal file-sharing feature." },

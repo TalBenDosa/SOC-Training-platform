@@ -44,7 +44,7 @@ export const case_: PhishCase = {
           " ",
           { t: "link", spot: "s9", text: NEW_LINK, href: NEW_LINK },
           " ",
-          { t: "spot", spot: "s10", text: "Reply STOP to opt out of delivery texts." },
+          { t: "spot", spot: "s10", text: "Delivery texts can be switched off in the Veltra Post app." },
         ],
       },
     ],

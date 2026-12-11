@@ -89,7 +89,7 @@ Received: from mta206.sendrift.net (198.51.100.206) by
  ZR1PEPF0000A2C4.mail.protection.outlook.com (10.167.247.23) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Tue, 8 Dec 2026 08:30:03 +0000
-Received: by mta206.sendrift.net id 7731e8f4a2c9 for <e.steiner@ek-lindenau.ch>;
+Received: by mta206.sendrift.net id 5Tn8Wc0003Kd for <e.steiner@ek-lindenau.ch>;
 	Tue, 8 Dec 2026 08:30:02 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpinefintechforum.ch;
 	s=sr1; t=1796718602; h=from:to:subject:date:list-unsubscribe:list-unsubscribe-post;
@@ -111,11 +111,11 @@ From: Alpine FinTech Forum <news@alpinefintechforum.ch>
 To: e.steiner@ek-lindenau.ch
 Subject: Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March
 Date: Tue, 08 Dec 2026 08:30:02 +0000
-Message-ID: <7731e8f4a2c9.dec26-programme.b6f1@sendrift.net>
+Message-ID: <5Tn8Wc0003Kd.dec26-programme.b6f1@sendrift.net>
 List-Unsubscribe: <https://news.alpinefintechforum.ch/u/7731/e.steiner%40ek-lindenau.ch?t=b6f1c2>,
  <mailto:unsub-7731-b6f1c2@news.alpinefintechforum.ch>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
-Feedback-ID: 7731:dec26-programme:sendrift
+Feedback-ID: dec26-programme:alpinefintechforum:sendrift
 X-Mailer: Sendrift Mailer
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
@@ -141,7 +141,7 @@ X-MS-Office365-Filtering-Correlation-Id: 9b4d27e1-3c58-4f0a-8e72-08dd17bb9f14
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:3;ARA:13230040|4022899009|69100299015|8096899003;
 X-Forefront-Antispam-Report:
- CIP:198.51.100.206;CTRY:IE;LANG:en;SCL:1;SRV:BULK;IPV:NLI;SFV:NSPM;H:mta206.sendrift.net;PTR:mta206.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
+ CIP:198.51.100.206;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta206.sendrift.net;PTR:mta206.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:30:03.8650
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 9b4d27e1-3c58-4f0a-8e72-08dd17bb9f14
@@ -257,7 +257,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         cert: {
           issuer: "Sectigo RSA Domain Validation Secure Server CA",
           subject: "CN=alpinefintechforum.ch",
-          san: ["alpinefintechforum.ch", "www.alpinefintechforum.ch", "news.alpinefintechforum.ch", "click.alpinefintechforum.ch", "checkout.alpinefintechforum.ch"],
+          san: ["alpinefintechforum.ch", "www.alpinefintechforum.ch", "news.alpinefintechforum.ch", "checkout.alpinefintechforum.ch"],
           notBefore: "2026-10-05",
           notAfter: "2027-04-22",
           ctFirstSeen: "2026-10-05",
@@ -315,23 +315,23 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:30:03", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.9209@sendrift.net>" },
-        { time: "2026-12-08 09:30:05", recipient: "m.gisler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.dcb4@sendrift.net>" },
-        { time: "2026-12-08 09:30:07", recipient: "r.ammann@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.68e0@sendrift.net>" },
-        { time: "2026-12-08 09:30:09", recipient: "t.kaufmann@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.7e03@sendrift.net>" },
-        { time: "2026-12-08 09:30:11", recipient: "b.zurfluh@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.2fd0@sendrift.net>" },
-        { time: "2026-12-08 09:30:13", recipient: "l.odermatt@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.db16@sendrift.net>" },
-        { time: "2026-12-08 09:30:15", recipient: "s.inderbitzin@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.1b56@sendrift.net>" },
-        { time: "2026-12-08 09:30:17", recipient: "c.rohrer@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.bb9a@sendrift.net>" },
-        { time: "2026-12-08 09:30:19", recipient: "f.betschart@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.2f5f@sendrift.net>" },
-        { time: "2026-12-08 09:30:21", recipient: "n.waser@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.e555@sendrift.net>" },
-        { time: "2026-12-08 09:30:23", recipient: "d.amstutz@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.a632@sendrift.net>" },
-        { time: "2026-12-08 09:30:25", recipient: "k.bucher@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.3d18@sendrift.net>" },
-        { time: "2026-12-08 09:30:27", recipient: "j.fassbind@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.8a3b@sendrift.net>" },
-        { time: "2026-12-08 09:30:29", recipient: "a.mettler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<7731e8f4a2c9.dec26-programme.99e6@sendrift.net>" },
-        { spot: "e2", time: "2026-11-10 09:30:04", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "November: speakers announced", status: "Delivered (Inbox)", messageId: "<77314227b76e.nov26-speakers.36d9@sendrift.net>" },
-        { spot: "e3", time: "2026-10-06 09:30:02", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Save the date: Alpine FinTech Forum 2027", status: "Delivered (Inbox)", messageId: "<77317e362e4b.oct26-savedate.a811@sendrift.net>" },
-        { time: "2026-03-23 16:05:11", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Thank you for attending Alpine FinTech Forum 2026", status: "Delivered (Inbox)", messageId: "<77318ba48374.mar26-thanks.3360@sendrift.net>" },
+        { spot: "e1", time: "2026-12-08 09:30:03", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kd.dec26-programme.b6f1@sendrift.net>" },
+        { time: "2026-12-08 09:30:05", recipient: "m.gisler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Ke.dec26-programme.dcb4@sendrift.net>" },
+        { time: "2026-12-08 09:30:07", recipient: "r.ammann@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kf.dec26-programme.68e0@sendrift.net>" },
+        { time: "2026-12-08 09:30:09", recipient: "t.kaufmann@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kg.dec26-programme.7e03@sendrift.net>" },
+        { time: "2026-12-08 09:30:11", recipient: "b.zurfluh@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kh.dec26-programme.2fd0@sendrift.net>" },
+        { time: "2026-12-08 09:30:13", recipient: "l.odermatt@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Ki.dec26-programme.db16@sendrift.net>" },
+        { time: "2026-12-08 09:30:15", recipient: "s.inderbitzin@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kj.dec26-programme.1b56@sendrift.net>" },
+        { time: "2026-12-08 09:30:17", recipient: "c.rohrer@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kk.dec26-programme.bb9a@sendrift.net>" },
+        { time: "2026-12-08 09:30:19", recipient: "f.betschart@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Km.dec26-programme.2f5f@sendrift.net>" },
+        { time: "2026-12-08 09:30:21", recipient: "n.waser@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kn.dec26-programme.e555@sendrift.net>" },
+        { time: "2026-12-08 09:30:23", recipient: "d.amstutz@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kp.dec26-programme.a632@sendrift.net>" },
+        { time: "2026-12-08 09:30:25", recipient: "k.bucher@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kq.dec26-programme.3d18@sendrift.net>" },
+        { time: "2026-12-08 09:30:27", recipient: "j.fassbind@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Kr.dec26-programme.8a3b@sendrift.net>" },
+        { time: "2026-12-08 09:30:29", recipient: "a.mettler@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Programme released: Alpine FinTech Forum 2027, Zurich, 18-19 March", status: "Delivered (Inbox)", messageId: "<5Tn8Wc0003Ks.dec26-programme.99e6@sendrift.net>" },
+        { spot: "e2", time: "2026-11-10 09:30:04", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "November: speakers announced", status: "Delivered (Inbox)", messageId: "<4Hm1Ra0007Qs.nov26-speakers.36d9@sendrift.net>" },
+        { spot: "e3", time: "2026-10-06 09:30:02", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Save the date: Alpine FinTech Forum 2027", status: "Delivered (Inbox)", messageId: "<3Gd9Lb0004Tw.oct26-savedate.a811@sendrift.net>" },
+        { time: "2026-03-23 16:05:11", recipient: "e.steiner@ek-lindenau.ch", sender: "news@alpinefintechforum.ch", subject: "Thank you for attending Alpine FinTech Forum 2026", status: "Delivered (Inbox)", messageId: "<8Bq5Zn0001Fx.mar26-thanks.3360@sendrift.net>" },
       ],
     },
     businessRecords: [

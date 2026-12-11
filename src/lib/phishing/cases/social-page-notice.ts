@@ -137,7 +137,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
         formAction: LOGIN,
         screenshotNote:
           "A teal and white page titled 'Appeal center' with a round 'c' logo asks for the page admin's email or phone and password, a 'reason for appeal' box, " +
-          "then a second page asks for a 6-digit login code. Nothing on the page is served from circlo.network.",
+          "then a second page asks for a 6-digit login code. Every request goes to cirlo-security.net.",
       },
       {
         url: "https://help.circlo.network/",
@@ -251,8 +251,8 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e4", time: "2026-12-08 10:33:12", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/vescartahotels", status: 200, bytes: 214733, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Safari/605.1.15", category: "Social Networking" },
-      { time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/settings/page/notifications", status: 200, bytes: 88120, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.1 Safari/605.1.15", category: "Social Networking" },
+      { spot: "e4", time: "2026-12-08 10:33:12", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/vescartahotels", status: 200, bytes: 214733, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15", category: "Social Networking" },
+      { time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/settings/page/notifications", status: 200, bytes: 88120, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15", category: "Social Networking" },
     ],
   },
 };

@@ -8,7 +8,7 @@ export const key: PhishKey = {
     "invoice thread. That is exactly why it is dangerous. The request moves EUR 86,420.00 from the supplier's long-standing Swedish account to a Latvian account in another company's name, " +
     "by email, three days before the payment run. Replies are steered to lindqvist-medical.se, registered on 2 December, so any confirmation question would reach the impostor. " +
     "The signature phone number has changed against the quoted genuine signature and the ERP call-back number. Do not change the master data; hold the payment, call the supplier on the number in the ERP (+46 8 465 004 70) and tell them their mailbox is compromised. " +
-    "Note for finance: a Verification of Payee check (mandatory for euro-area payment providers since 9 October 2025) would not save you here: the name 'LMS Trading SIA' really is the holder of the Latvian account, so it returns a match and gives false comfort.",
+    "Note for finance: a Verification of Payee check (mandatory for payment providers in the euro area since 9 October 2025, and in non-euro EU states such as Denmark from 9 July 2027, Regulation (EU) 2024/886) would not save you here: the name 'LMS Trading SIA' really is the holder of the Latvian account, so it returns a match and gives false comfort.",
   indicators: [
     {
       spots: ["s10", "s13"], type: "payment_request", weight: "required",
@@ -16,7 +16,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s9", "s11", "s12", "e4"], type: "unusual_request", weight: "required",
-      explain: "Our supplier-change procedure needs a signed form and a call-back on the number already in the ERP. A Swedish supplier moving to a Latvian bank, under the account name 'LMS Trading SIA', breaks the pattern of 12 earlier invoices.",
+      explain: "Our supplier-change procedure needs a signed form and a call-back on the number already in the ERP. A Swedish supplier moving to a Latvian bank, under the account name 'LMS Trading SIA', breaks the pattern of every earlier message from this supplier in the mail search.",
       proof: "ERP vendor master: account at Varnsund Bank AB in Stockholm, last bank change 2023-02-14; the earlier messages in the mail search never mention a new bank.",
     },
     {

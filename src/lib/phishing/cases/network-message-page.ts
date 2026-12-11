@@ -14,7 +14,7 @@ export const case_: PhishCase = {
   company: "quantumbank",
   org: { name: "Fjordrekrutt", sector: "Recruitment agency", country: "Norway", size: "about 90 staff", mailPlatform: "Google Workspace", domain: "fjordrekrutt.no" },
   brief:
-    "The web proxy logged a form submission from i.haugen (Recruitment Consultant, WKS-FR-031) at 09:47 to a host first seen yesterday, and she then reported a 'new message on Workvine' email that the mail team has already purged. " +
+    "i.haugen (Recruitment Consultant, WKS-FR-031) reported a 'new message on Workvine' email at 09:58 and says she opened the link before reporting it. The mail team purged the campaign at 10:05. " +
     "The page she opened was replayed in the analysis browser. Decide what happened, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
@@ -77,9 +77,6 @@ export const case_: PhishCase = {
 </main>
 <script>
   var p = new URLSearchParams(location.search); document.getElementById('u').value = p.get('u') || '';
-  document.getElementById('login').addEventListener('submit', function () {
-    setTimeout(function () { location.href = 'https://www.workvine.io/feed/'; }, 400);
-  });
 </script>
 <!-- injected by Boxlane Pages -->
 <div class="bxp-badge">Made with Boxlane Pages. This page was published by a Boxlane user. <a href="${ABUSE}">Report abuse</a></div>
@@ -107,9 +104,9 @@ export const case_: PhishCase = {
         finalUrl: FORM,
         finalTitle: "405 Method Not Allowed",
         httpRequests: [
-          { method: "GET", url: FORM, status: 405, note: "Allow: POST, OPTIONS; Access-Control-Allow-Origin: *; text/plain, 18 bytes" },
+          { method: "GET", url: FORM, status: 405, note: "Allow: POST; text/plain, 18 bytes" },
         ],
-        screenshotNote: "An endpoint on inmail-relay.top that accepts only POST from any origin.",
+        screenshotNote: "An endpoint on inmail-relay.top that accepts only POST.",
       },
       {
         url: RESET,
@@ -269,12 +266,12 @@ export const case_: PhishCase = {
     proxyLogs: [
       { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", method: "GET", url: PAGE, status: 200, bytes: 6041, userAgent: EDGE_UA, category: "File Sharing" },
       { time: "2026-12-08 09:45:13", user: "i.haugen", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, userAgent: EDGE_UA, category: "File Sharing" },
-      { spot: "e2", time: "2026-12-08 09:47:31", user: "i.haugen", method: "POST", url: FORM, status: 200, bytes: 312, userAgent: EDGE_UA, category: "Newly Registered Domains (request body 96 bytes)" },
+      { spot: "e2", time: "2026-12-08 09:47:31", user: "i.haugen", method: "POST", url: FORM, status: 302, bytes: 0, userAgent: EDGE_UA, category: "Newly Registered Domains (request body 84 bytes; Location: https://www.workvine.io/feed/)" },
       { time: "2026-12-08 09:47:32", user: "i.haugen", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 0, userAgent: EDGE_UA, category: "Professional Networking" },
       { time: "2026-12-08 09:47:33", user: "i.haugen", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, userAgent: EDGE_UA, category: "Professional Networking" },
       { spot: "e3", time: "2026-12-08 09:52:40", user: "e.solberg", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=e.solberg%40fjordrekrutt.no", status: 200, bytes: 6041, userAgent: EDGE_UA, category: "File Sharing" },
     ],
-    messageTrace: { recipients: 7, delivered: 7, clicked: 2 },
+    messageTrace: { recipients: 8, delivered: 7, clicked: 2 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
@@ -284,6 +281,7 @@ export const case_: PhishCase = {
         { time: "2026-12-08 09:39:19", recipient: "post@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<21575bfe0688.cf9db3@workvine-inbox.com>" },
         { time: "2026-12-08 09:39:22", recipient: "m.lie@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<a8db76191b38.55ce21@workvine-inbox.com>" },
         { time: "2026-12-08 09:39:25", recipient: "t.berge@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<acd32c9defd8.0d8187@workvine-inbox.com>" },
+        { time: "2026-12-08 09:39:26", recipient: "h.dahl@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Bounced (550 5.1.1 The email account that you tried to reach does not exist)", messageId: "<3c91e07bd5a2.7f20e4@workvine-inbox.com>" },
         { time: "2026-12-08 09:39:28", recipient: "oppdrag@fjordrekrutt.no", sender: "messages-noreply@workvine-inbox.com", subject: "You have 1 new message from a recruiter", status: "Delivered; purged 10:05", messageId: "<417b24e83219.ce6ba6@workvine-inbox.com>" },
       ],
     },

@@ -86,8 +86,8 @@ export const case_: PhishCase = {
         registrar: "Dynadot Inc",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["ns1.dynadot.com", "ns2.dynadot.com"],
-        a: ["203.0.113.50"],
-        asn: "AS64513 (Kolvex Networks Ltd., HK)",
+        a: ["198.51.100.152"],
+        asn: "AS64539 (Corvex Hosting LLC, US)",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "unrated" },

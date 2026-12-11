@@ -8,8 +8,9 @@ export const key: PhishKey = {
     "The 10:02 and 10:06 texts are the attacker's: a card payment 'on hold' and a 'fraud officer' who will ask for a 'cancellation code'. The 10:05 text is genuine and gives the game away: " +
     "the code is to approve a new payee in Business Online, which means someone already signed in to c.lehner's Business Online account and is adding a payee for a transfer. " +
     "A card payment cannot be cancelled with an online-banking payee code, and the bank's own texts say staff never ask for codes. The caller ID will show the bank's real number because caller ID is forged too. " +
-    "The bank portal confirms it: c.lehner's Business Online user signed in at 09:58 today from 203.0.113.140, not from the company egress 192.0.2.96, and TRADEWAVE LTD was added as a payee at 10:04. " +
-    "Call the bank on the number on the card to stop the payee and lock the account, reset her online-banking credentials, search the logs for how the login was stolen (her laptop deserves an endpoint check), and review payments since 3 December.",
+    "The raw rows show how. The bank's audit log has a sign-in today at 09:58 from 203.0.113.140, a Bulgarian hosting address, with her password and the 'trusted browser' token tb-5c21e8 that her laptop received on 3 December, so no sign-in code was texted; then TRADEWAVE LTD was added as a payee at 10:04 and the approval code went out at 10:05. " +
+    "Her laptop's proxy rows show her working in the ERP at that time and no request to the bank, and every office and VPN client leaves through 192.0.2.96. Someone else holds her password and the browser token, which points at her laptop (an infostealer takes both). " +
+    "Call the bank on the number on the card to reject the payee and lock the access, reset her online-banking password and revoke the trusted browsers, have her laptop checked, and review payments since 3 December.",
   indicators: [
     {
       spots: ["s1", "s10"], type: "spoofed_sender_id", weight: "required",
@@ -21,9 +22,14 @@ export const key: PhishKey = {
       explain: "Asking for the code is the whole point. A one-time code is a signature: whoever reads it out approves what it was issued for.",
     },
     {
-      spots: ["s8", "s5", "e4"], type: "unusual_request", weight: "required",
+      spots: ["s8", "s5", "e5"], type: "unusual_request", weight: "required",
       explain: "The genuine code says what it really does: approve a new payee in Business Online. A 'cancellation code' for a card payment does not exist. The attacker already holds the Business Online login and needs only this code.",
-      proof: "Correlation: the 10:05 text (genuine wording, same format as the 3 Dec code) against the 10:06 request.",
+      proof: "Correlation: the 10:05 text (genuine wording, same format as the 3 Dec code) against the 10:06 request; the bank audit log adds the payee at 10:04:51 from 203.0.113.140.",
+    },
+    {
+      spots: ["e5"], type: "odd_timing", weight: "bonus",
+      explain: "Today's sign-in comes from 203.0.113.140, a hosting address in Bulgaria, while every office and VPN client leaves through 192.0.2.96 and her laptop's proxy rows show no request to the bank at 09:58. It reused the trusted-browser token issued to her laptop on 3 December, so no sign-in code was sent.",
+      proof: "Bank audit log (e5) against the network inventory (e6) and the proxy rows (e7).",
     },
     {
       spots: ["s7"], type: "urgency", weight: "bonus",
@@ -40,9 +46,10 @@ export const key: PhishKey = {
     { spot: "s4", explain: "The 3 December sign-in code is genuine and was used by c.lehner herself (she says so, and the proxy shows her sign-in at 14:15 from her laptop); a code message alone is not a lure." },
     { spot: "e1", explain: "Her own sign-in to the real bank portal on 3 December from IB-NB-0217, matching what she told us. It is the genuine use of the 14:15 code, not the attacker." },
     { spot: "s9", explain: "The warning never to share the code is the bank's genuine wording." },
+    { spot: "e7", explain: "Her own ERP work at 09:46 from IB-NB-0217. It is the alibi, not the attack: at 09:58 the bank sign-in came from another address while her laptop sent nothing to the bank." },
   ],
   actions: {
-    required: ["call_bank_known_number", { action: "reset_credentials", targets: ["c.lehner"] }, "check_clicks"],
+    required: ["call_bank_known_number", { action: "reset_credentials", targets: ["c.lehner"] }],
     wrong: ["mark_spam", "block_number_mdm"],
   },
   scope: { recipients: [], accounts: ["c.lehner"], hosts: [] },

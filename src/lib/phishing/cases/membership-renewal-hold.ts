@@ -32,7 +32,7 @@ export const case_: PhishCase = {
       { t: "h", inl: [{ t: "spot", spot: "s5", text: "Your Cartwell Plus membership is on hold" }] },
       { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hello," }] },
       { t: "p", inl: [
-        "We tried to renew your ", { t: "spot", spot: "s7", text: "Cartwell Plus Business membership (GBP 119.00 a year)" },
+        "We tried to renew your ", { t: "spot", spot: "s7", text: "Cartwell Plus Business membership (GBP 89.00 a year)" },
         " but ", { t: "spot", spot: "s8", text: "the payment card on file was declined" },
         ". Your free next-day delivery and business pricing are paused until the payment is updated.",
       ] },
@@ -51,7 +51,7 @@ export const case_: PhishCase = {
         { spot: "s14", text: "Your account", href: "https://www.cartwell.co.uk/account" },
         { spot: "s15", text: "Help", href: "https://www.cartwell.co.uk/help" },
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s16", text: "This email was sent from a notification-only address that cannot accept incoming email. Please do not reply to this message." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Replies to this address are not read. For help with your membership, go to Help in your Cartwell account." }] },
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "Cartwell UK Ltd., 3 Ferrymead Way, Leeds LS1 4DY, United Kingdom." }] },
     ],
     headerSpots: [
@@ -306,7 +306,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         { spot: "e1", time: "2026-12-08 07:36:42", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 08:02", messageId: "<4dQBz81TmLz7wPq@mta2.trivanto-mail.com>" },
         { spot: "e2", time: "2026-12-08 07:36:44", recipient: "r.mcbride@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 07:58", messageId: "<4dQBz83RkNz2xLm@mta2.trivanto-mail.com>" },
         { time: "2026-12-08 07:37:05", recipient: "accounts@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof)", messageId: "<4dQBz9Fq0Wz5nTb@mta2.trivanto-mail.com>" },
-        { spot: "e3", time: "2026-11-09 10:12:31", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Your Cartwell Plus receipt for November", status: "Delivered", messageId: "<0102019a6c41f2d3-8e7b5d10@mx-out6.cartwell.co.uk>", open: "m1" },
+        { spot: "e3", time: "2026-11-09 10:12:31", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Your Cartwell Plus receipt for November", status: "Delivered", messageId: "<20261109101229.cw.5f1e02a7c4@mx-out6.cartwell.co.uk>", open: "m1" },
       ],
       messages: [
         {
@@ -330,7 +330,7 @@ Received: from mx-out6.cartwell.co.uk (192.0.2.166) by
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.8293.22
  via Frontend Transport; Mon, 9 Nov 2026 10:12:30 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cartwell.co.uk;
-	s=cw2026; t=1794132749; h=from:to:subject:date:message-id:mime-version:
+	s=cw2026; t=1794219149; h=from:to:subject:date:message-id:mime-version:
 	content-type; bh=oD2VWG/6yObz/0A2xCKM/P6PriFRMVwzhR9LtBr5ZvY=;
 	b=7gn1zgrBMLy5CEgTXnQ/llJcbLOIhe+pfuyFT52yB7A13ZN6VJKJEadEPgg4
 	 BRFcd7YrGC2xxGTfH833jGwiX5EO4H5dIP4SD0jfQKB6eKzEI8qyaZaprPMyAKIiH0uAtbMe
@@ -341,14 +341,14 @@ From: Cartwell <membership@cartwell.co.uk>
 To: j.pengelly@tollmere-shipping.co.uk
 Subject: Your Cartwell Plus receipt for November
 Date: Mon, 9 Nov 2026 10:12:29 +0000
-Message-ID: <0102019a6c41f2d3-8e7b5d10@mx-out6.cartwell.co.uk>
+Message-ID: <20261109101229.cw.5f1e02a7c4@mx-out6.cartwell.co.uk>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="cw_b_5f1e02"
 Return-Path: <bounces+cw-uk@mail.cartwell.co.uk>
 X-Forefront-Antispam-Report:
  CIP:192.0.2.166;CTRY:GB;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out6.cartwell.co.uk;PTR:mx-out6.cartwell.co.uk;CAT:NONE;SFS:(13230040)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ff8677bf-8a61-4578-a7dc-a223bdae5e52`,
-          body: "Hello Jenna,\n\nThank you for being a Cartwell Plus Business member. We charged GBP 89.00 to the Visa ending 3306 for your membership year from 9 November 2026.\n\nYour receipt is in Your account > Memberships.\n\nCartwell UK Ltd., 3 Ferrymead Way, Leeds LS1 4DY",
+          body: "Hello Jenna,\n\nThank you for being a Cartwell Plus Business member. We charged GBP 89.00 to the card ending 3306 for your membership year from 9 November 2026.\n\nYour receipt is in Your account > Memberships.\n\nCartwell UK Ltd., 3 Ferrymead Way, Leeds LS1 4DY",
         },
       ],
     },

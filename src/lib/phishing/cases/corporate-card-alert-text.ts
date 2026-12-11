@@ -74,12 +74,42 @@ export const case_: PhishCase = {
         categories: ["Finance", "Banking"],
       },
     ],
+    ips: [
+      {
+        ip: "203.0.113.140",
+        asn: "AS64532 (Kaskad Hosting Ltd)",
+        country: "Bulgaria",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Hosting range used by commercial VPN and proxy services" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
+      {
+        ip: "192.0.2.96",
+        asn: "AS64583 (Hansenetz Fiber GmbH)",
+        country: "Germany",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+      },
+    ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
       { spot: "e1", time: "2026-12-03 14:14:52", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
       { spot: "e2", time: "2026-12-03 14:15:31", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login/otp", status: 302, bytes: 512, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
+      { time: "2026-12-04 09:41:05", user: "c.lehner", host: "IB-NB-0217", method: "POST", url: "https://business.orvanebank.de/login", status: 302, bytes: 498, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
       { spot: "e3", time: "2026-12-04 09:41:07", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://business.orvanebank.de/payments/payees", status: 200, bytes: 63210, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
       { time: "2026-12-07 16:20:44", user: "m.straub", host: "IB-NB-0233", method: "GET", url: "https://business.orvanebank.de/login", status: 200, bytes: 41877, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Financial Services" },
+      { time: "2026-12-08 07:52:18", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://intranet.isarkant-bau.de/", status: 200, bytes: 28114, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Business" },
+      { spot: "e7", time: "2026-12-08 09:46:03", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://erp.isarkant-bau.de/ap/invoices?status=open", status: 200, bytes: 118402, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Business" },
+      { time: "2026-12-08 10:01:37", user: "c.lehner", host: "IB-NB-0217", method: "GET", url: "https://erp.isarkant-bau.de/ap/invoices/RE-2026-4471", status: 200, bytes: 52019, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", category: "Business" },
     ],
     businessRecords: [
       {
@@ -87,10 +117,31 @@ export const case_: PhishCase = {
         system: "Orvane Business Online (bank portal, user administration)",
         title: "Users of the Isarkant Bau account",
         fields: [
-          { k: "c.lehner", v: "Payments: create, approve with SMS code to +49 iPhone; last sign-in 2026-12-08 09:58 from 203.0.113.140" },
-          { k: "m.straub", v: "View only; last sign-in 2026-12-07 16:21 from 192.0.2.96" },
-          { k: "Company egress address", v: "192.0.2.96" },
-          { k: "Pending payees", v: "TRADEWAVE LTD, added 2026-12-08 10:04, awaiting SMS approval" },
+          { k: "c.lehner", v: "Payments: create and approve; approval code by SMS to +49 iPhone; trusted browsers: 1" },
+          { k: "m.straub", v: "View only; trusted browsers: 1" },
+          { k: "Pending payees", v: "TRADEWAVE LTD, awaiting SMS approval" },
+        ],
+      },
+      {
+        spot: "e5",
+        system: "Orvane Business Online (bank portal, audit log export, user c.lehner, CET)",
+        title: "Sign-ins and changes since 2026-12-01",
+        fields: [
+          { k: "2026-12-03 14:15:29", v: "Sign-in; password + SMS code; 192.0.2.96; Chrome 142 on Windows; 'Trust this browser' set (token tb-5c21e8)" },
+          { k: "2026-12-04 09:41:05", v: "Sign-in; password + trusted browser tb-5c21e8; 192.0.2.96; Chrome 142 on Windows; payees viewed" },
+          { k: "2026-12-08 09:58:40", v: "Sign-in; password + trusted browser tb-5c21e8; 203.0.113.140; Chrome 142 on Windows" },
+          { k: "2026-12-08 10:04:51", v: "Payee added: TRADEWAVE LTD; 203.0.113.140; approval code sent by SMS" },
+          { k: "2026-12-08 10:05:02", v: "Payment drafted: EUR 2,480.00 to TRADEWAVE LTD; status waiting for payee approval" },
+        ],
+      },
+      {
+        spot: "e6",
+        system: "Network inventory (IT)",
+        title: "Internet egress, Isarkant Bau head office",
+        fields: [
+          { k: "Egress address (NAT for all office clients)", v: "192.0.2.96" },
+          { k: "Provider", v: "Hansenetz Fiber GmbH" },
+          { k: "Remote access", v: "VPN, full tunnel; remote users leave through 192.0.2.96" },
         ],
       },
     ],

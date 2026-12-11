@@ -219,8 +219,8 @@ Authentication-Results: mx.google.com;
       {
         domain: "talverra.eu",
         registered: "2011-03-29",
-        registrar: "EURid (registry)",
-        registrant: "Talverra Logistics GmbH",
+        registrar: "World4You Internet Services GmbH",
+        registrant: "Not disclosed (.eu registry policy)",
         nameServers: ["ns1.talverra.eu", "ns2.talverra.eu"],
         mx: ["10 mx1.talverra.eu", "20 mx2.talverra.eu"],
         spf: "v=spf1 mx -all",
@@ -258,8 +258,8 @@ Authentication-Results: mx.google.com;
       tz: "SAST (UTC+2)",
       rows: [
         { spot: "e1", time: "2026-12-08 10:15:31", recipient: "t.mokoena@trekvault.co.za", sender: "sign@inkpath.net", subject: "Talverra Logistics sent you a document to review and sign: MSA renewal 2027", status: "Delivered (Inbox); reported 10:24", messageId: "<4dR9Lm7Kq2z8vTx@mta-03.mail.inkpath.net>" },
-        { spot: "e2", time: "2026-12-01 14:02:18", recipient: "t.mokoena@trekvault.co.za", sender: "procurement@talverra.eu", subject: "RE: MSA renewal 2027", status: "Delivered (Inbox)", messageId: "<20261201120216.4f1c7a2b@mx1.talverra.eu>", open: "m1" },
-        { time: "2026-11-24 09:37:52", recipient: "procurement@talverra.eu", sender: "t.mokoena@trekvault.co.za", subject: "MSA renewal 2027", status: "Sent", messageId: "<CAH7v2kQx0Pm3Lr9Td4Wb8Ns1Fj6Gc5Ye2Ua7Io4Ox9@mail.gmail.com>" },
+        { spot: "e2", time: "2026-12-01 14:02:18", recipient: "t.mokoena@trekvault.co.za", sender: "procurement@talverra.eu", subject: "RE: MSA renewal 2027", status: "Delivered (Inbox)", messageId: "<ca3f3e28-fc49-4b81-93c1-988d63b9dc62@talverra.eu>", open: "m1" },
+        { time: "2026-11-24 09:37:52", recipient: "procurement@talverra.eu", sender: "t.mokoena@trekvault.co.za", subject: "MSA renewal 2027", status: "Sent", messageId: "<CAKnPplAYCT0pKghZfgJSY6tUBocuQ4tzNgGTOqH2dnxj9vRRskc2lL@mail.gmail.com>" },
       ],
       messages: [
         {
@@ -283,8 +283,8 @@ From: Talverra Procurement <procurement@talverra.eu>
 To: Thandi Mokoena <t.mokoena@trekvault.co.za>
 Subject: RE: MSA renewal 2027
 Date: Tue, 1 Dec 2026 13:02:16 +0100
-Message-ID: <20261201120216.4f1c7a2b@mx1.talverra.eu>
-In-Reply-To: <CAH7v2kQx0Pm3Lr9Td4Wb8Ns1Fj6Gc5Ye2Ua7Io4Ox9@mail.gmail.com>
+Message-ID: <ca3f3e28-fc49-4b81-93c1-988d63b9dc62@talverra.eu>
+In-Reply-To: <CAKnPplAYCT0pKghZfgJSY6tUBocuQ4tzNgGTOqH2dnxj9vRRskc2lL@mail.gmail.com>
 MIME-Version: 1.0`,
           body: "Dear Thandi,\n\nThank you for the redlines. The renewal will come for signature through Inkpath next week. For security, our procurement lead will read you the access code by phone.\n\nKind regards,\nTalverra Procurement\nTalverra Logistics GmbH, Linz",
         },

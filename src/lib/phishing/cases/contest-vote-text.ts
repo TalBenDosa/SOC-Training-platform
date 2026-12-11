@@ -24,7 +24,7 @@ export const case_: PhishCase = {
         time: "Today 13:02",
         inl: [
           { t: "spot", spot: "s2", text: "Hi! It's Hannah from the office" },
-          ", ", { t: "spot", spot: "s3", text: "this is my UK number" }, ". ",
+          ", ", { t: "spot", spot: "s3", text: "this is my new number" }, ". ",
           { t: "spot", spot: "s4", text: "My niece is in the final of a kids' drawing contest" },
           " and the votes close tonight. ",
           { t: "spot", spot: "s5", text: "Could you vote for her? It takes one tap" },

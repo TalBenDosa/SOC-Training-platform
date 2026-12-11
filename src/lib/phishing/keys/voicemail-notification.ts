@@ -6,10 +6,10 @@ export const key: PhishKey = {
   summary:
     "Malware delivery dressed as a voicemail notice. The mail looks like our own telephony, but it was sent from the hijacked webmail account of a small Swiss real-estate firm, " +
     "which is why SPF, DKIM and DMARC all pass: they pass for alpenrand-immobilien.ch, not for Brunnmatt Broker. The .svg attachment is not a picture: it carries a base64 ZIP that its JavaScript rebuilds " +
-    "inside the browser and saves to Downloads (SVG smuggling, the form of HTML smuggling that took over in 2025 and 2026), so the proxy never sees a download. The Play button leads to the same page, but only for real victims: " +
+    "inside the browser and saves to Downloads (SVG smuggling, a form of HTML smuggling widely used in 2025 and 2026), so the proxy never sees a download. The Play button leads to the same page, but only for real victims: " +
     "msg.voxpath-relay.com sends the sandbox (hosting IP) to the genuine www.brunnmatt-broker.ch, while the reporter's browser was sent to media.helioport-media.com and received a 1.48 MB page " +
     "that dropped the same VM_0812.zip: the EDR timeline shows the ZIP written to Downloads at 08:19:40 with the hash of the archive decoded from the attachment. The ZIP holds one shortcut that starts a hidden PowerShell, which cuts a DLL out of data appended to the ZIP and runs it with rundll32; the DLL beacons to a domain registered nine days ago. " +
-    "Mark-of-the-Web did its job and showed a security warning, but a warning is not a block: the reporter clicked Open, and WKS-BB-033 has been beaconing since 08:24: this is an endpoint incident, not just a mail.",
+    "Mark-of-the-Web did its job and showed a security warning, but a warning is not a block: the reporter clicked Open, a scheduled task (HelioMediaSync) now restarts the DLL at every logon, and WKS-BB-033 has been beaconing since 08:24: this is an endpoint incident, not just a mail.",
   indicators: [
     {
       spots: ["a1"], type: "risky_attachment", weight: "required",

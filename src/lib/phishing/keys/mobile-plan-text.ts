@@ -4,7 +4,7 @@ export const key: PhishKey = {
   id: "mobile-plan-text",
   verdict: "spam",
   summary:
-    "Unsolicited marketing from a real carrier, not an attack. Short code 4411 has sent two promos in three weeks; both links go to telvio.eu, " +
+    "Unsolicited marketing from a real carrier, not an attack. Short code 4411 has sent two promos since 20 November; both links go to telvio.eu, " +
     "the carrier's own domain since 2006, and land on ordinary product pages that ask for nothing. The recipient never asked for these texts, so they are spam: " +
     "an annoyance and a possible consent breach, not an incident. Reply STOP to a known carrier short code is safe; report the unwanted texts to her own carrier's spam service, tell her what it is and how to opt out, and move on.",
   indicators: [
@@ -21,7 +21,7 @@ export const key: PhishKey = {
     { spot: "s10", explain: "The link expands to www.telvio.eu, a domain held by the carrier since 2006, and lands on a product page with no form." },
     { spot: "s1", explain: "A four-digit short code is how Dutch carriers send bulk texts. It is not a random mobile number." },
     { spot: "s11", explain: "STOP to the short code is the legal opt-out and works; it is not a trick to confirm the number." },
-    { spot: "s4", explain: "Same domain and same pattern three weeks ago: a marketing series, not a campaign that rotates domains." },
+    { spot: "s4", explain: "Same domain and same pattern on 20 November: a marketing series, not a campaign that rotates domains." },
   ],
   actions: {
     required: ["report_carrier", "user_guidance", "notify_user"],
@@ -30,8 +30,8 @@ export const key: PhishKey = {
   clears: [
     { spots: ["s10", "s4"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
       explain: "Both links expand to www.telvio.eu, a domain the carrier has held since 2006, and land on ordinary product pages with no form." },
-    { spots: ["s1"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
-      explain: "Short code 4411 is the carrier's own bulk sender, and the same code sent the earlier promo in the thread. A stranger's lure comes from a random mobile number or a fresh sender." },
+    { spots: ["s1", "e1"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      explain: "Short code 4411 is the carrier's own sender: Telvio's own page lists it for offer texts, and the same code sent the earlier promo in the thread. A stranger's lure comes from a random mobile number or a fresh sender." },
   ],
   skills: ["Spam versus phishing", "Short codes and opt-out", "Following a link chain to its owner", "When not to raise an incident"],
   reference:

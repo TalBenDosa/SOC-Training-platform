@@ -50,7 +50,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s17", text: "From: Rasmus Holmgaard <r.holmgaard@farmagros.dk> | Sent: Monday, 7 December 2026 16:41 | To: Anna Berg <anna.berg@lindqvistmedical.se> | Cc: Accounts Payable | Subject: RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
       { t: "p", inl: [{ t: "spot", spot: "s18", text: "Hi Anna, both invoices are approved and scheduled for our payment run on Friday 11 December. Best regards, Rasmus" }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s19", text: "From: Anna Berg <anna.berg@lindqvistmedical.se> | Sent: Monday, 7 December 2026 10:12 | To: Rasmus Holmgaard <r.holmgaard@farmagros.dk> | Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s19", text: "From: Anna Berg <anna.berg@lindqvistmedical.se> | Sent: Monday, 7 December 2026 11:12 | To: Rasmus Holmgaard <r.holmgaard@farmagros.dk> | Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
       { t: "p", inl: [{ t: "spot", spot: "s20", text: "Dear Rasmus, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance." }] },
       { t: "small", inl: [{ t: "spot", spot: "s21", text: "Anna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 70 | Sveavägen 41, 111 34 Stockholm" }] },
     ],
@@ -141,7 +141,7 @@ CC: Accounts Payable <ap@farmagros.dk>
 Reply-To: Anna Berg <anna.berg@lindqvist-medical.se>
 Subject: RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status
 Thread-Topic: Invoices INV-2026-1184 and INV-2026-1201 - payment status
-Thread-Index: AQHbSf3k2Lq7Vb0Nw5Kz8Pj1Fh6Sd3YeAAB4c9KAAAGbQ
+Thread-Index: AQHbSf3kCEKgSxn3PI1k+/b5Dg4TsfEAUY6zLdnAmSQ=
 Date: Tue, 8 Dec 2026 13:06:10 +0000
 Message-ID:
  <DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>
@@ -218,7 +218,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
         mx: ["0 lindqvistmedical-se.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=quarantine; pct=100; rua=mailto:dmarc@lindqvistmedical.se",
-        dkim: [{ selector: "selector1", record: "CNAME selector1-lindqvistmedical-se._domainkey.lindqvistmed.onmicrosoft.com; TXT v=DKIM1; k=rsa; p=MIIBIjANBgkq39RGGhzbekDlVmVFiDtjoh0UQVkV+XtauID4ZvYatA+LhQdeX7uT9nPkBqzHbJAdA46ol2fhfugjLKRzovjLKISE5qur4c30KBm5m0L+TU7zgpQPccaQhmkKQXmzV9MiDaqsF0xYNkp4Yyhd9yGsvowCeZX57VZF1w7EitvLpkLUnhLW4X7E4TCJYD2GgSXYR4Y/lbz7I1684tNypXgxTQ34oKcAAWKUzk5FDhUedXF3Mpp8A3DRywd055TnGqz2MkFQUx/q6Sdpew9ukdDGzZeuEM6lY0gWs9NKr6PHUNXmoF3hWE4vf52ScTePPv50rOgcKEqcPOMyWPeQCQAllPC3HkZx+Lvbscsqtm4Hb24CoNZnIc9/vNIDAQAB" }],
+        dkim: [{ selector: "selector1", cname: "selector1-lindqvistmedical-se._domainkey.lindqvistmed.onmicrosoft.com", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkq39RGGhzbekDlVmVFiDtjoh0UQVkV+XtauID4ZvYatA+LhQdeX7uT9nPkBqzHbJAdA46ol2fhfugjLKRzovjLKISE5qur4c30KBm5m0L+TU7zgpQPccaQhmkKQXmzV9MiDaqsF0xYNkp4Yyhd9yGsvowCeZX57VZF1w7EitvLpkLUnhLW4X7E4TCJYD2GgSXYR4Y/lbz7I1684tNypXgxTQ34oKcAAWKUzk5FDhUedXF3Mpp8A3DRywd055TnGqz2MkFQUx/q6Sdpew9ukdDGzZeuEM6lY0gWs9NKr6PHUNXmoF3hWE4vf52ScTePPv50rOgcKEqcPOMyWPeQCQAllPC3HkZx+Lvbscsqtm4Hb24CoNZnIc9/vNIDAQAB" }],
         a: ["198.51.100.82"],
         asn: "AS64549 (Gota Hosting AB, SE)",
         reputation: [
@@ -286,8 +286,9 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
       rows: [
         { spot: "e1", time: "2026-12-08 14:06:13", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox); forwarded to SOC 14:20", messageId: "<DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
         { spot: "e2", time: "2026-12-08 14:06:13", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "RE: Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
-        { spot: "e3", time: "2026-12-07 11:12:40", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09@DB9PR08MB7146.eurprd08.prod.outlook.com>", open: "m1" },
+        { spot: "e3", time: "2026-12-07 11:12:39", recipient: "r.holmgaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoices INV-2026-1184 and INV-2026-1201 - payment status", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71468E2A0C4F1B7D9E3A5C2BF4A09@DB9PR08MB7146.eurprd08.prod.outlook.com>", open: "m1" },
         { time: "2026-11-12 09:41:05", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Invoice INV-2026-1122", status: "Delivered (Inbox)", messageId: "<DB9PR08MB7146C41437441147ED6230CA6@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
+        { time: "2026-11-02 08:55:27", recipient: "m.kjaergaard@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Price list 2027 and delivery calendar", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71465E0B29D7C3A1F48B06D2E@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
         { time: "2026-10-08 10:03:51", recipient: "ap@farmagros.dk", sender: "anna.berg@lindqvistmedical.se", subject: "Statement of account September 2026", status: "Delivered (Inbox)", messageId: "<DB9PR08MB71466ACB766D115B464C02E66@DB9PR08MB7146.eurprd08.prod.outlook.com>" },
       ],
       messages: [
@@ -331,7 +332,7 @@ X-OriginatorOrg: lindqvistmedical.se`,
         title: "Vendor 40217 Lindqvist Medical Supplies AB",
         fields: [
           { k: "Bank", v: "Varnsund Bank AB, Stockholm" },
-          { k: "IBAN", v: "SE** **** **** **** **** 2093 (masked)" },
+          { k: "IBAN", v: "SE** **** **** **** **** 7466 (masked)" },
           { k: "Last bank change", v: "2023-02-14" },
           { k: "Call-back number", v: "+46 8 465 004 70 (verified at onboarding)" },
           { k: "Open items", v: "INV-2026-1184 EUR 41,870.00; INV-2026-1201 EUR 44,550.00; payment run Fri 11 Dec 2026" },

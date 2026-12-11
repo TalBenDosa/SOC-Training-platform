@@ -114,5 +114,17 @@ export const case_: PhishCase = {
         },
       },
     ],
+    businessRecords: [
+      {
+        spot: "e1",
+        system: "Telvio website (page saved 2026-12-08)",
+        title: "Texts from Telvio",
+        fields: [
+          { k: "Service and offer texts", v: "Sent from short code 4411" },
+          { k: "Links in texts", v: "telvio.eu only" },
+          { k: "Stop offer texts", v: "Send STOP to 4411 (free of charge)" },
+        ],
+      },
+    ],
   },
 };
