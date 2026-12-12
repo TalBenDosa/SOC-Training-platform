@@ -82,15 +82,15 @@ function oktaSmish(): TelemetryEvent[] {
     // The lookalike page passes the password on: accepted from a hosting address, two pushes, both rejected.
     oktaPolicyChallenge({ ...away, id: "osm03", ts: T(0), severity: "medium", mitre: "T1078", tactic: "Initial Access",
       description: `Okta sign-on policy CHALLENGE for ${v} from ${outside}: the password was accepted and a second factor was required.` }),
-    oktaMfa({ ...away, id: "osm04", ts: T(0.2), result: "sent", severity: "low",
+    oktaMfa({ ...away, id: "osm04", ts: T(0.2), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `Okta Verify push sent to ${v} for the sign-in from ${outside}.` }),
     oktaMfa({ ...away, id: "osm05", ts: T(0.8), result: "denied", severity: "medium", mitre: "T1621", tactic: "Credential Access",
       description: `${v} rejected the Okta Verify push for the sign-in from ${outside}.` }),
-    oktaMfa({ ...away, id: "osm06", ts: T(1.9), result: "sent", severity: "low",
+    oktaMfa({ ...away, id: "osm06", ts: T(1.9), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `A second Okta Verify push was sent to ${v} for a sign-in from ${outside}.` }),
     oktaMfa({ ...away, id: "osm07", ts: T(2.4), result: "denied", severity: "medium", mitre: "T1621", tactic: "Credential Access",
       description: `${v} rejected the second Okta Verify push for the sign-in from ${outside}.` }),
-    ticket({ id: "osm08", ts: T(9), number: "INC0092871", state: "New", caller: v, severity: "medium",
+    ticket({ id: "osm08", ts: T(9), mitre: "T1621", tactic: "Credential Access", number: "INC0092871", state: "New", caller: v, severity: "medium",
       shortDescription: "Text message about my sign-in, then two approval prompts I did not start", eventType: "policy_modification",
       description: "ServiceNow incident INC0092871 from l.brandt: a text message said the company sign-in would be suspended and linked to nexacorp-sso.example; l.brandt typed the password there, then rejected two Okta Verify prompts that followed." }),
   ], "inc:solo-pools:okta-smish-lookalike-push-denied");
@@ -127,7 +127,7 @@ function entraSpray(): TelemetryEvent[] {
     if (u === hit) return;
     rows.push(fail(`eps${String(2 + i).padStart(2, "0")}`, i * 0.35, u, "50126"));
   });
-  rows.push(fail("eps12", 3.6, locked, "50053", { description: `Entra ID sign-in failure 50053 (account locked by Smart Lockout) for ${locked} to OfficeHome from ${sprayer}.` }));
+  rows.push(fail("eps12", 3.6, locked, "50053", { description: `Entra ID sign-in failure 50053 for ${locked} to OfficeHome from ${sprayer}, the second try at this account from this address: Entra ID blocked it (50053 is returned for a locked account and for a sign-in from an address with repeated failed sign-ins).` }));
   rows.push(fail("eps13", 3.9, hit, "50074", { severity: "high", mitre: "T1110.003", description: `Entra ID sign-in for ${hit} to OfficeHome from ${sprayer} interrupted with 50074: the password was accepted and MFA was required.` }));
   rows.push(sentinel({ id: "eps14", ts: T(8), user: hit, srcIp: sprayer, alertName: "Failed sign-ins across many accounts from one address", severity: "medium",
     mitre: "T1110.003", tactic: "Credential Access", subject: "signin",
@@ -170,9 +170,9 @@ function oktaSpray(): TelemetryEvent[] {
   rows.push(
     oktaPolicyChallenge({ ...away, id: "ops30", ts: T(1.9), severity: "high", mitre: "T1110.003", tactic: "Credential Access",
       description: `Okta sign-on policy CHALLENGE for ${hit} from ${sprayer}: password accepted, second factor required.` }),
-    oktaMfa({ ...away, id: "ops31", ts: T(2), result: "sent", severity: "medium",
+    oktaMfa({ ...away, id: "ops31", ts: T(2), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "medium",
       description: `Okta Verify push sent to ${hit} for the sign-in from ${sprayer}.` }),
-    oktaMfa({ ...away, id: "ops32", ts: T(2.6), result: "denied", severity: "medium",
+    oktaMfa({ ...away, id: "ops32", ts: T(2.6), mitre: "T1621", tactic: "Credential Access", result: "denied", severity: "medium",
       description: `${hit} rejected the Okta Verify push for the sign-in from ${sprayer}.` }),
   );
   rows.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
@@ -275,7 +275,7 @@ function credPhish(): TelemetryEvent[] {
     entraSignIn({ companyId: CX, id: "cph07", ts: T(9.5), user: v, srcIp: outside, result: "failure", errorCode: "500121", app: "OfficeHome", userAgent: CHROME_WIN, os: "Windows 10", browser: "Chrome 141.0.0",
       managed: false, compliant: false, geo: outsideGeo, severity: "high", mitre: "T1078", tactic: "Initial Access",
       description: `A second Entra ID sign-in for ${v} to OfficeHome from ${outside} with the right password failed at MFA with 500121.` }),
-    ticket({ id: "cph08", ts: T(16), number: "INC0093355", state: "New", caller: v, severity: "medium",
+    ticket({ id: "cph08", ts: T(16), mitre: "T1566.002", tactic: "Initial Access", number: "INC0093355", state: "New", caller: v, severity: "medium",
       shortDescription: "Two sign-in approval requests I did not start after opening a shared document", eventType: "policy_modification",
       description: "ServiceNow incident INC0093355 from p.santos: after opening a shared Q4 bonus schedule and entering the work password on the page, two sign-in approval requests arrived; p.santos declined both." }),
   ], INC);
@@ -310,7 +310,7 @@ function helpdeskReset(): TelemetryEvent[] {
       description: `Okta: ${staff} enrolled Okta Verify from the office egress.` }),
       "The employee enrolling the new phone from the office, minutes after the verified reset."),
     // The call: an administrator's factors reset on an unverified request.
-    ticket({ id: "ohr03", ts: T(0), number: "INC0093402", state: "Resolved", caller: admin, severity: "low",
+    ticket({ id: "ohr03", ts: T(0), mitre: "T1656", tactic: "Defense Evasion", number: "INC0093402", state: "Resolved", caller: admin, severity: "low",
       shortDescription: "Lost phone, cannot approve Okta sign-in", eventType: "account_modify",
       extra: { "servicenow.u_identity_verification": "Employee ID and manager name", "servicenow.u_verification_result": "Verified" },
       description: "ServiceNow incident INC0093402 (Resolved): a caller identified as y.tanaka (IT, Okta administrator) reported a lost phone; verified by employee ID and manager name; all factors reset." }),

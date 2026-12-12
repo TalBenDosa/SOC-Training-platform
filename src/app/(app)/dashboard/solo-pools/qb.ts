@@ -90,14 +90,14 @@ function aitmPaymentRedirect(): TelemetryEvent[] {
     // The relayed sign-in: everything Okta sees comes from the proxy address.
     oktaPolicyChallenge({ ...okta, id: "apr03", ts: T(5), severity: "medium", mitre: "T1557", tactic: "Credential Access",
       description: `Okta sign-on policy CHALLENGE for ${rm} from ${proxy}: password accepted, second factor required.` }),
-    oktaMfa({ ...okta, id: "apr04", ts: T(5.2), result: "sent", severity: "low",
+    oktaMfa({ ...okta, id: "apr04", ts: T(5.2), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `Okta Verify push sent to ${rm} for the sign-in from ${proxy}.` }),
     oktaMfa({ ...okta, id: "apr05", ts: T(5.5), result: "approved", severity: "medium", mitre: "T1557", tactic: "Credential Access",
       description: `${rm} approved the Okta Verify push for the sign-in from ${proxy}.` }),
     oktaSignIn({ ...okta, id: "apr06", ts: T(5.6), mfaUsed: true, severity: "medium", mitre: "T1557", tactic: "Credential Access",
       description: `Okta session started for ${rm} from ${proxy} with an approved push.` }),
     // The same session id, from a second address.
-    oktaAppSso({ ...okta, srcIp: replay, geo: { country: "Netherlands", city: "Amsterdam" }, id: "apr07", ts: T(19), app: "Microsoft Office 365", severity: "high",
+    oktaAppSso({ ...okta, srcIp: replay, geo: { country: "Netherlands", city: "Amsterdam" }, id: "apr07", ts: T(19), mitre: "T1550.004", tactic: "Defense Evasion", app: "Microsoft Office 365", severity: "high",
       description: `${rm}'s Okta session signed in to Microsoft Office 365 from ${replay}, a different address from the one the session started on.` }),
     m365Operation({ companyId: CX, id: "apr08", ts: T(23), user: rm, operation: "New-InboxRule", workload: "Exchange", srcIp: replay, severity: "high",
       mitre: "T1564.008", tactic: "Stealth",
@@ -106,7 +106,7 @@ function aitmPaymentRedirect(): TelemetryEvent[] {
     m365Operation({ companyId: CX, id: "apr09", ts: T(31), user: rm, operation: "Send", workload: "Exchange", srcIp: replay, eventType: "email_sent",
       extra: { "Item.Subject": "Updated settlement instructions for your account" }, severity: "high", mitre: "T1534", tactic: "Lateral Movement",
       description: `Exchange audit: Send from ${rm}'s mailbox from ${replay} to ${client}, subject "Updated settlement instructions for your account".` }),
-    ticket({ id: "apr10", ts: T(74), number: "INC0093518", state: "New", caller: "client.services@nexacorp.com", severity: "high",
+    ticket({ id: "apr10", ts: T(74), mitre: "T1657", tactic: "Impact", number: "INC0093518", state: "New", caller: "client.services@nexacorp.com", severity: "high",
       shortDescription: "Client asks to confirm new settlement details received by email", eventType: "policy_modification",
       description: `ServiceNow incident INC0093518: the treasurer of Alderbrook Holdings called Client Services to confirm an email from ${rm} with new settlement instructions; the manager says no such email was sent.` }),
   ], INC);
@@ -136,13 +136,13 @@ function cardTesting(): TelemetryEvent[] {
   ];
   plan.forEach(([b, status], i) => rows.push(webAccess(site, {
     id: `cct${String(10 + i)}`, ts: T(i * 0.45), srcIp: bots[b], method: "POST", path: authorize, status, bytes: status === 200 ? 412 : 236, sent: 604, ua: UA_BOT,
-    severity: status === 200 ? "medium" : "low", ...(status === 200 ? { mitre: "T1657", tactic: "Impact" } : {}),
+    severity: status === 200 ? "medium" : "low", mitre: "T1657", tactic: "Impact",
     description: `Web access log: POST ${authorize} on ${site.site} from ${bots[b]}, status ${status}, no referrer.`,
   })));
-  rows.push(wafRequest(site, { id: "cct30", ts: T(6.6), srcIp: bots[0], method: "POST", path: authorize, action: "block", rule: "rate", ruleName: "checkout-authorize-rate", rateLimit: 10, rateWindowSec: 300,
+  rows.push(wafRequest(site, { id: "cct30", ts: T(6.6), mitre: "T1657", tactic: "Impact", srcIp: bots[0], method: "POST", path: authorize, action: "block", rule: "rate", ruleName: "checkout-authorize-rate", rateLimit: 10, rateWindowSec: 300,
     ua: UA_BOT, severity: "medium",
     description: `WAF: the rate rule checkout-authorize-rate blocked POST ${authorize} from ${bots[0]}.` }));
-  rows.push(ticket({ id: "cct31", ts: T(95), number: "INC0093644", state: "New", caller: "finance.ops@nexacorp.com", severity: "medium",
+  rows.push(ticket({ id: "cct31", ts: T(95), mitre: "T1657", tactic: "Impact", number: "INC0093644", state: "New", caller: "finance.ops@nexacorp.com", severity: "medium",
     shortDescription: "Payment processor reports a run of declined small authorizations from our checkout", eventType: "policy_modification",
     description: "ServiceNow incident INC0093644 from Finance Operations: the payment processor wrote that the checkout sent a run of declined small authorizations overnight, with a few approvals in between, and asked for bot protection on the authorize endpoint." }));
   return withIncident(rows, "inc:solo-pools:web-card-testing-checkout");
@@ -168,7 +168,7 @@ function departingUpload(): TelemetryEvent[] {
       bytesSent: 4_812_330, bytesReceived: 1_904, userAgent: EDGE_WIN, category: "Professional Services", severity: "low",
       description: `Zscaler: ${peer} uploaded 4,812,330 bytes to ${portal}, the bank's client portal, from the office.` }),
       "A banker uploading a signed mandate to the bank's own client portal, from the office, in working hours."),
-    oktaSignIn({ ...okta, id: "dru02", ts: T(0), mfaUsed: true, severity: "low",
+    oktaSignIn({ ...okta, id: "dru02", ts: T(0), mitre: "T1078", tactic: "Initial Access", mfaUsed: true, severity: "low",
       description: `Okta session started for ${rm} from ${home} with Okta Verify.` }),
     oktaAppSso({ ...okta, id: "dru03", ts: T(1), app: "Client CRM", severity: "low", mitre: "T1078", tactic: "Initial Access",
       description: `${rm}'s Okta session signed in to the Client CRM app from ${home}.` }),
@@ -199,7 +199,7 @@ function dealRoomAnyoneLink(): TelemetryEvent[] {
   const okta = { companyId: CX, user: banker, srcIp: outside, sessionId: "102dlrM4tQ8wZk2Vn6Xp3cB7j", userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", geo: { country: "Romania", city: "Bucharest" } };
   const sp = (id: string, ts: string, operation: string, name: string, extra: Record<string, string>, d: string, mitre?: string) =>
     m365Operation({ companyId: CX, id, ts, user: banker, operation, workload: "SharePoint", srcIp: outside, userAgent: CHROME_WIN, objectId: file(name), siteUrl: room,
-      fileName: name, fileExtension: name.split(".").pop(), severity: mitre ? "medium" : "high", ...(mitre ? { mitre, tactic: "Collection" } : {}),
+      fileName: name, fileExtension: name.split(".").pop(), severity: mitre === "T1567" || !mitre ? "high" : "medium", ...(mitre ? { mitre, tactic: mitre === "T1567" ? "Exfiltration" : "Collection" } : {}),
       extra: { SourceRelativeUrl: "Shared Documents/Orion", ...extra }, description: d });
   return withIncident([
     // Look-alike: an "Anyone" link on a published brochure, made by Marketing from the office.
@@ -209,19 +209,19 @@ function dealRoomAnyoneLink(): TelemetryEvent[] {
       "Marketing's public link on the published rates brochure: a public document, from the office, by its owner."),
     oktaPolicyChallenge({ ...okta, id: "dlr01", ts: T(0), severity: "medium", mitre: "T1078", tactic: "Initial Access",
       description: `Okta sign-on policy CHALLENGE for ${banker} from ${outside}: password accepted, second factor required.` }),
-    oktaMfa({ ...okta, id: "dlr02", ts: T(0.2), result: "sent", severity: "low",
+    oktaMfa({ ...okta, id: "dlr02", ts: T(0.2), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `Okta Verify push sent to ${banker} for the sign-in from ${outside}.` }),
     oktaMfa({ ...okta, id: "dlr03", ts: T(0.9), result: "approved", severity: "medium", mitre: "T1078", tactic: "Initial Access",
       description: `${banker} approved the single Okta Verify push for the sign-in from ${outside}.` }),
     oktaSignIn({ ...okta, id: "dlr04", ts: T(1), mfaUsed: true, severity: "medium", mitre: "T1078", tactic: "Initial Access",
       description: `Okta session started for ${banker} from ${outside}.` }),
-    oktaAppSso({ ...okta, id: "dlr05", ts: T(2), app: "Microsoft Office 365", severity: "medium",
+    oktaAppSso({ ...okta, id: "dlr05", ts: T(2), mitre: "T1078", tactic: "Initial Access", app: "Microsoft Office 365", severity: "medium",
       description: `${banker}'s new Okta session signed in to Microsoft Office 365 from ${outside}.` }),
     sp("dlr06", T(6), "FileDownloaded", "Orion_Management_Presentation.pdf", {}, `SharePoint audit: FileDownloaded by ${banker} from ${outside}: Orion_Management_Presentation.pdf in the DealRoom-Orion site.`, "T1213.002"),
     sp("dlr07", T(6.6), "FileDownloaded", model, {}, `SharePoint audit: FileDownloaded by ${banker} from ${outside}: ${model} in the DealRoom-Orion site.`, "T1213.002"),
     sp("dlr08", T(7.1), "FileDownloaded", "Orion_Customer_Contracts_Summary.xlsx", {}, `SharePoint audit: FileDownloaded by ${banker} from ${outside}: Orion_Customer_Contracts_Summary.xlsx in the DealRoom-Orion site.`, "T1213.002"),
-    sp("dlr09", T(9), "AnonymousLinkCreated", model, {}, `SharePoint audit: AnonymousLinkCreated by ${banker} from ${outside} on ${model} in the DealRoom-Orion site.`),
-    ticket({ id: "dlr10", ts: T(95), number: "INC0093771", state: "New", caller: lead, severity: "high",
+    sp("dlr09", T(9), "AnonymousLinkCreated", model, {}, `SharePoint audit: AnonymousLinkCreated by ${banker} from ${outside} on ${model} in the DealRoom-Orion site.`, "T1567"),
+    ticket({ id: "dlr10", ts: T(95), mitre: "T1567", tactic: "Exfiltration", number: "INC0093771", state: "New", caller: lead, severity: "high",
       shortDescription: "Anyone link on the Orion valuation model that no one on the deal team created",
       description: `ServiceNow incident INC0093771 from ${lead}: the sharing panel of ${model} in DealRoom-Orion shows an Anyone link created this morning under ${banker}'s name; ${banker} says they made no link and were not working at that hour.` }),
   ], INC);
@@ -261,7 +261,7 @@ function adminCfoMailbox(): TelemetryEvent[] {
       description: `Exchange mailbox audit: MailItemsAccessed by ${admin} on ${cfo}'s mailbox as a delegate (LogonType 2), Bind, 3 items, from ${home}.` }),
     read("dxa07", T(21), admin, home, cfo, "Sync", "1", T(-4), { severity: "high", mitre: "T1114.002", tactic: "Collection",
       description: `Exchange mailbox audit: MailItemsAccessed by ${admin} on ${cfo}'s mailbox as a delegate (LogonType 2), Sync of a folder, from ${home}.` }),
-    ticket({ id: "dxa08", ts: T(800), number: "INC0093802", state: "New", caller: "iam.review@nexacorp.com", systemCaller: true, severity: "high",
+    ticket({ id: "dxa08", ts: T(800), mitre: "T1098.002", tactic: "Persistence", number: "INC0093802", state: "New", caller: "iam.review@nexacorp.com", systemCaller: true, severity: "high",
       shortDescription: "Mailbox Full Access grant on the CFO mailbox with no request",
       description: `ServiceNow incident INC0093802 from the daily mailbox-permission review: FullAccess on ${cfo}'s mailbox for ${admin}, AutoMapping False, matches no approved request.` }),
   ], INC);
@@ -297,16 +297,16 @@ function ebankingStuffing(): TelemetryEvent[] {
     description: `Web access log: POST ${login} on ${site.site} from ${bots[b]}, status ${status}, no referrer.`,
   })));
   rows.push(
-    webAccess(site, { id: "ebs30", ts: T(5), srcIp: bots[1], path: "/api/v1/accounts/summary", status: 200, bytes: 6_104, ua: UA_BOT, severity: "medium",
+    webAccess(site, { id: "ebs30", ts: T(5), mitre: "T1078", tactic: "Initial Access", srcIp: bots[1], path: "/api/v1/accounts/summary", status: 200, bytes: 6_104, ua: UA_BOT, severity: "medium",
       description: `Web access log: GET /api/v1/accounts/summary on ${site.site} from ${bots[1]}, status 200, no referrer.` }),
     webAccess(site, { id: "ebs31", ts: T(6.2), srcIp: bots[1], method: "POST", path: "/api/v1/payees", status: 201, bytes: 402, sent: 566, ua: UA_BOT, severity: "high", mitre: "T1657", tactic: "Impact",
       description: `Web access log: POST /api/v1/payees on ${site.site} from ${bots[1]}, status 201.` }),
     webAccess(site, { id: "ebs32", ts: T(7.4), srcIp: bots[1], method: "POST", path: "/api/v1/transfers", status: 202, bytes: 518, sent: 744, ua: UA_BOT, severity: "high", mitre: "T1657", tactic: "Impact",
       description: `Web access log: POST /api/v1/transfers on ${site.site} from ${bots[1]}, status 202.` }),
-    wafRequest(site, { id: "ebs33", ts: T(6.5), srcIp: bots[0], method: "POST", path: login, action: "block", rule: "rate", ruleName: "ebanking-login-rate", rateLimit: 10, rateWindowSec: 300,
+    wafRequest(site, { id: "ebs33", ts: T(6.5), mitre: "T1110.004", tactic: "Credential Access", srcIp: bots[0], method: "POST", path: login, action: "block", rule: "rate", ruleName: "ebanking-login-rate", rateLimit: 10, rateWindowSec: 300,
       ua: UA_BOT, severity: "medium",
       description: `WAF: the rate rule ebanking-login-rate blocked POST ${login} from ${bots[0]}.` }),
-    ticket({ id: "ebs34", ts: T(420), number: "INC0093855", state: "New", caller: "customer.care@nexacorp.com", systemCaller: true, severity: "high",
+    ticket({ id: "ebs34", ts: T(420), mitre: "T1657", tactic: "Impact", number: "INC0093855", state: "New", caller: "customer.care@nexacorp.com", systemCaller: true, severity: "high",
       shortDescription: "Customer reports a payee and a transfer they did not make in e-banking", eventType: "policy_modification",
       description: "ServiceNow incident INC0093855 from Customer Care: a retail customer called about a new payee and a pending transfer in e-banking overnight that they did not make; the customer uses the same password on other sites." }),
   );

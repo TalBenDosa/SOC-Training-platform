@@ -77,6 +77,8 @@ function gd(o: Omit<Parameters<typeof guardDutyFinding>[0], "companyId" | "accou
   const { geo: _geo, ...e } = homeRegion(guardDutyFinding({ companyId: CX, accountId: ACCT, ...o }));
   return { ...e, edr_scope: "non_edr" as const };
 }
+/** An address inside AWS (a VPC NAT gateway, an instance): Amazon's own network, wherever the company sits. */
+const inAws = (e: TelemetryEvent): TelemetryEvent => ({ ...e, geo: { as_org: "AMAZON-02", asn: 16509 } });
 const req = (o: Extra): Extra => Object.fromEntries(Object.entries(o).map(([k, v]) => [`aws.cloudtrail.requestParameters.${k}`, v]));
 const iamUser = (name: string, key?: string) => ({ actorType: "IAMUser" as const, actorName: name, arn: `arn:aws:iam::${ACCT}:user/${name}`, ...(key ? { accessKeyId: key } : {}) });
 
@@ -90,7 +92,8 @@ function leaverKey(): TelemetryEvent[] {
   const home = "192.0.2.161";
   const bucket = "nexacorp-analytics-exports";
   const objects = ["exports/customers/2026-10/accounts_full.csv.gz", "exports/customers/2026-10/contracts.csv.gz", "exports/billing/2026-10/invoices.csv.gz"];
-  const out = { ...iamUser(leaver, leaverKey), srcIp: home, person: leaverMail };
+  // The leaver's rows name no mailbox: d.moreau is no longer on the roster, so no current employee takes the name.
+  const out = { ...iamUser(leaver, leaverKey), srcIp: home };
   const inOffice = { ...iamUser(peer, peerKey), srcIp: OFFICE_EGRESS, person: peerMail };
   return withIncident([
     // The offboarding record: written weeks earlier, it lists what was closed.
@@ -133,7 +136,7 @@ function envFileKey(): TelemetryEvent[] {
   const T = at("2026-11-20T02:12:00Z");
   const site: WebSite = { site: "status.nexacorp.com", host: "web-status-01.nexacorp.com", ip: "10.20.44.31" };
   const scanner = "192.0.2.162";
-  const appEgress = "198.51.100.66";
+  const appEgress = "198.51.100.79";
   const appUser = "svc-status-notify", appKey = "AKIAX5HN2QDR8EXAMPLE";
   const UA_SCAN = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0";
   const probe = (id: string, min: number, path: string, status: number, bytes: number) => webAccess(site, {
@@ -145,8 +148,8 @@ function envFileKey(): TelemetryEvent[] {
   const fromScanner = { ...iamUser(appUser, appKey), srcIp: scanner, userAgent: BOTO_OUT, person: `${appUser}@nexacorp.com` };
   return withIncident([
     // Look-alike: the status site's own server uses the key on start-up, from the VPC egress.
-    benign(ct({ ...fromApp, id: "envk00", ts: T(-95), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low",
-      description: `CloudTrail GetCallerIdentity by the IAM user ${appUser} with access key ${appKey} from the VPC egress ${appEgress}.` }),
+    benign(inAws(ct({ ...fromApp, id: "envk00", ts: T(-95), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low",
+      description: `CloudTrail GetCallerIdentity by the IAM user ${appUser} with access key ${appKey} from the VPC egress ${appEgress}.` })),
       "The status site's notifier confirming its identity when the service restarts after the nightly patch, from the VPC's own egress address."),
     probe("envk01", 0, "/.git/config", 404, 162),
     probe("envk02", 0.1, "/wp-config.php.bak", 404, 162),
@@ -197,6 +200,10 @@ function rootTakeover(): TelemetryEvent[] {
       mitre: "T1531", tactic: "Impact",
       extra: { "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(login), "aws.cloudtrail.userIdentity.sessionContext.attributes.mfaAuthenticated": "false" },
       description: `CloudTrail ChangePassword by the root user's console session from ${outside}.` }),
+    ct({ ...root, srcIp: outside, userAgent: CHROME_MAC, id: "rct03b", ts: T(3.1), eventName: "CreateVirtualMFADevice", eventSource: "iam.amazonaws.com", severity: "high",
+      mitre: "T1098.005", tactic: "Persistence",
+      extra: { ...req({ virtualMFADeviceName: "root-account-mfa-device", path: "/" }), "aws.cloudtrail.responseElements.virtualMFADevice.serialNumber": serial, "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(login), "aws.cloudtrail.userIdentity.sessionContext.attributes.mfaAuthenticated": "false" },
+      description: `CloudTrail CreateVirtualMFADevice root-account-mfa-device by the root user's console session from ${outside}.` }),
     ct({ ...root, srcIp: outside, userAgent: CHROME_MAC, id: "rct04", ts: T(3.5), eventName: "EnableMFADevice", eventSource: "iam.amazonaws.com", severity: "high",
       mitre: "T1098.005", tactic: "Persistence",
       extra: { ...req({ userName: "AWS ROOT USER", serialNumber: serial }), "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(login), "aws.cloudtrail.userIdentity.sessionContext.attributes.mfaAuthenticated": "false" },
@@ -206,8 +213,8 @@ function rootTakeover(): TelemetryEvent[] {
       severity: "low", mitre: "T1078.004", tactic: "Initial Access",
       description: `GuardDuty Policy:IAMUser/RootCredentialUsage (Low): API EnableMFADevice invoked with root credentials from ${outside}.` }),
     ticket({ id: "rct06", ts: T(42), number: "INC0093120", state: "New", caller: "m.lindqvist@nexacorp.com", severity: "high",
-      shortDescription: "AWS root sign-in asks for an MFA device we do not hold", eventType: "policy_modification",
-      description: "ServiceNow incident INC0093120: the cloud platform team tried to sign in as root for a billing check; the root password from the safe is rejected, and the sign-in page now asks for an MFA device the team does not hold." }),
+      shortDescription: "AWS root sign-in fails with the password from the safe", eventType: "policy_modification", mitre: "T1531", tactic: "Impact",
+      description: "ServiceNow incident INC0093120: the cloud platform team tried to sign in as root for a billing check; the root password from the safe is rejected at the first step of the sign-in. Nobody on the team changed it." }),
   ], "inc:solo-pools:cloud-aws-root-console-takeover");
 }
 
@@ -233,45 +240,51 @@ function rdsSnapshotShare(): TelemetryEvent[] {
       plan: { group: "Database Operations", type: "standard", window: [-15, 120], openedMinAgo: 43200, body: `Standing change. Each night the DR job takes a manual snapshot of ${db}, adds the disaster-recovery account ${drAcct} to the snapshot's restore attribute, and the DR account copies it. Runs from the DR runner with the rds-dr-copy role. Back-out: remove the DR account from the attribute.` },
       description: `ServiceNow standing change CHG0061902: the nightly DR job snapshots ${db} and shares the snapshot with the company's DR account ${drAcct}.` }),
       "The standing change behind the nightly DR share, approved long ago and run every night."),
-    benign(ct({ ...drSess, id: "rds01", ts: T(-60), eventName: "CreateDBSnapshot", eventSource: "rds.amazonaws.com", severity: "low",
+    benign(inAws(ct({ ...drSess, id: "rds01", ts: T(-60), eventName: "CreateDBSnapshot", eventSource: "rds.amazonaws.com", severity: "low",
       extra: req({ dBSnapshotIdentifier: drSnap, dBInstanceIdentifier: db }),
-      description: `CloudTrail CreateDBSnapshot ${drSnap} of ${db} by the rds-dr-copy role session dr-nightly.` }),
+      description: `CloudTrail CreateDBSnapshot ${drSnap} of ${db} by the rds-dr-copy role session dr-nightly.` })),
       "The DR job's nightly snapshot, from the DR runner, under the standing change."),
-    benign(ct({ ...drSess, id: "rds02", ts: T(-48), eventName: "ModifyDBSnapshotAttribute", eventSource: "rds.amazonaws.com", severity: "low",
+    benign(inAws(ct({ ...drSess, id: "rds02", ts: T(-48), eventName: "ModifyDBSnapshotAttribute", eventSource: "rds.amazonaws.com", severity: "low",
       extra: req({ dBSnapshotIdentifier: drSnap, attributeName: "restore", "valuesToAdd.0": drAcct }),
-      description: `CloudTrail ModifyDBSnapshotAttribute on ${drSnap}: restore attribute, account ${drAcct} added, by the rds-dr-copy role session dr-nightly.` }),
+      description: `CloudTrail ModifyDBSnapshotAttribute on ${drSnap}: restore attribute, account ${drAcct} added, by the rds-dr-copy role session dr-nightly.` })),
       "The DR job adding the company's own disaster-recovery account to its snapshot, as the standing change describes."),
     // The DBA's Okta account: two pushes rejected, a third approved, all from one outside address.
     oktaPolicyChallenge({ ...okta, id: "rds03", ts: T(0), severity: "low", mitre: "T1078", tactic: "Initial Access",
       description: `Okta sign-on policy CHALLENGE for ${dba} from ${outside}: the password was accepted and a second factor was required.` }),
-    oktaMfa({ ...okta, id: "rds04", ts: T(0.2), result: "sent", severity: "low",
+    oktaMfa({ ...okta, id: "rds04", ts: T(0.2), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `Okta Verify push sent to ${dba} for the sign-in from ${outside}.` }),
     oktaMfa({ ...okta, id: "rds05", ts: T(0.9), result: "denied", severity: "medium", mitre: "T1621", tactic: "Credential Access",
       description: `${dba} rejected the Okta Verify push for the sign-in from ${outside}.` }),
-    oktaMfa({ ...okta, id: "rds06", ts: T(2.1), result: "sent", severity: "low",
+    oktaMfa({ ...okta, id: "rds06", ts: T(2.1), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `A second Okta Verify push was sent to ${dba} for a new sign-in from ${outside}.` }),
     oktaMfa({ ...okta, id: "rds07", ts: T(2.8), result: "denied", severity: "medium", mitre: "T1621", tactic: "Credential Access",
       description: `${dba} rejected the second push for the sign-in from ${outside}.` }),
-    oktaMfa({ ...okta, id: "rds08", ts: T(4.6), result: "sent", severity: "low",
+    oktaMfa({ ...okta, id: "rds08", ts: T(4.6), mitre: "T1621", tactic: "Credential Access", result: "sent", severity: "low",
       description: `A third Okta Verify push was sent to ${dba} for a sign-in from ${outside}.` }),
     oktaMfa({ ...okta, id: "rds09", ts: T(5.1), result: "approved", severity: "high", mitre: "T1621", tactic: "Credential Access",
       description: `${dba} approved the third Okta Verify push, for the sign-in from ${outside}.` }),
     oktaSignIn({ ...okta, id: "rds10", ts: T(5.2), mfaUsed: true, severity: "high", mitre: "T1078", tactic: "Initial Access",
       description: `Okta session started for ${dba} from ${outside} after the approved push.` }),
-    oktaAppSso({ ...okta, id: "rds11", ts: T(6), app: "Amazon Web Services", severity: "medium",
+    oktaAppSso({ ...okta, id: "rds11", ts: T(6), mitre: "T1078.004", tactic: "Initial Access", app: "Amazon Web Services", severity: "medium",
       description: `${dba}'s Okta session from ${outside} signed in to the Amazon Web Services app.` }),
+    // The Okta AWS app posts the SAML assertion: STS issues the DBA role session the console then uses.
+    ct({ ...iamUser(dba), srcIp: outside, userAgent: CHROME_WIN, person: dba, id: "rds11b", ts: T(6.05), eventName: "AssumeRoleWithSAML", eventSource: "sts.amazonaws.com", severity: "medium",
+      mitre: "T1078.004", tactic: "Initial Access",
+      extra: { "aws.cloudtrail.userIdentity.type": "SAMLUser", ...req({ roleArn: `arn:aws:iam::${ACCT}:role/${role}`, principalArn: `arn:aws:iam::${ACCT}:saml-provider/Okta`, durationSeconds: 3600 }),
+        "aws.cloudtrail.responseElements.credentials.accessKeyId": key },
+      description: `CloudTrail AssumeRoleWithSAML for ${dba} into the ${role} role from ${outside}, through the Okta SAML provider.` }),
     // In AWS, as the DBA role: look at the database, snapshot it, share the snapshot out.
     ct({ ...sess, id: "rds12", ts: T(8), eventName: "DescribeDBInstances", eventSource: "rds.amazonaws.com", readOnly: true, severity: "low",
       mitre: "T1580", tactic: "Discovery",
-      extra: { "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(T(6)) },
+      extra: { "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(T(6.05)) },
       description: `CloudTrail DescribeDBInstances by the ${role} role session ${session} from ${outside}.` }),
     ct({ ...sess, id: "rds13", ts: T(10), eventName: "CreateDBSnapshot", eventSource: "rds.amazonaws.com", severity: "medium",
       mitre: "T1537", tactic: "Exfiltration",
-      extra: { ...req({ dBSnapshotIdentifier: snap, dBInstanceIdentifier: db }), "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(T(6)) },
+      extra: { ...req({ dBSnapshotIdentifier: snap, dBInstanceIdentifier: db }), "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(T(6.05)) },
       description: `CloudTrail CreateDBSnapshot ${snap} of ${db} by the ${role} role session ${session} from ${outside}.` }),
     ct({ ...sess, id: "rds14", ts: T(31), eventName: "ModifyDBSnapshotAttribute", eventSource: "rds.amazonaws.com", severity: "high",
       mitre: "T1537", tactic: "Exfiltration",
-      extra: { ...req({ dBSnapshotIdentifier: snap, attributeName: "restore", "valuesToAdd.0": outsideAcct }), "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(T(6)) },
+      extra: { ...req({ dBSnapshotIdentifier: snap, attributeName: "restore", "valuesToAdd.0": outsideAcct }), "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate": ctTime(T(6.05)) },
       description: `CloudTrail ModifyDBSnapshotAttribute on ${snap}: restore attribute, account ${outsideAcct} added, by the ${role} role session ${session} from ${outside}.` }),
     gd({ id: "rds15", ts: T(37), eventTime: T(31), findingType: "Exfiltration:IAMUser/AnomalousBehavior", gdSeverity: 8, title: GD_EXFIL,
       srcIp: outside, api: "ModifyDBSnapshotAttribute", serviceName: "rds.amazonaws.com", callerType: "Remote IP", resourceType: "AccessKey", userType: "AssumedRole", userName: role, accessKeyId: key, sessionName: session,
