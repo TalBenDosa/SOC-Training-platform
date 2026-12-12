@@ -484,7 +484,16 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (isSignIn) {
     additionalEventData.LoginTo = part === "aws-us-gov" ? "https://console.amazonaws-us-gov.com/console/home" : "https://console.aws.amazon.com/console/home";
     additionalEventData.MobileVersion = "No";
-    additionalEventData.MFAUsed = rs(raw, "aws.cloudtrail.additionalEventData.MFAUsed") ?? "No";
+    const mfaUsed = rs(raw, "aws.cloudtrail.additionalEventData.MFAUsed") ?? "No";
+    // A sign-in that used MFA names the device it used (AWS's own ConsoleLogin example): the root user's virtual
+    // device is root-account-mfa-device, an IAM user's is named for the user unless the row authored another.
+    if (mfaUsed === "Yes" && !failed) {
+      const authoredMfa = rs(raw, "aws.cloudtrail.additionalEventData.MFAIdentifier");
+      const derivedMfa = pr.type === "Root" ? `arn:${part}:iam::${acct}:mfa/root-account-mfa-device`
+        : pr.type === "IAMUser" && pr.userName ? `arn:${part}:iam::${acct}:mfa/${pr.userName}` : undefined;
+      if (authoredMfa ?? derivedMfa) additionalEventData.MFAIdentifier = authoredMfa ?? derivedMfa;
+    }
+    additionalEventData.MFAUsed = mfaUsed;
   }
 
   const record: Record<string, unknown> = {

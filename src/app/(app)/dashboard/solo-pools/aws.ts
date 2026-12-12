@@ -82,6 +82,11 @@ const inAws = (e: TelemetryEvent): TelemetryEvent => ({ ...e, geo: { as_org: "AM
 const req = (o: Extra): Extra => Object.fromEntries(Object.entries(o).map(([k, v]) => [`aws.cloudtrail.requestParameters.${k}`, v]));
 const iamUser = (name: string, key?: string) => ({ actorType: "IAMUser" as const, actorName: name, arn: `arn:aws:iam::${ACCT}:user/${name}`, ...(key ? { accessKeyId: key } : {}) });
 
+/** An ISO time `days` days before `iso`, at second precision (ServiceNow's own date fields). */
+function daysBefore(iso: string, days: number): string {
+  return new Date(Date.parse(iso) - days * 86_400_000).toISOString().replace(/\.\d{3}Z$/, "Z");
+}
+
 // ══════════════════════════════════════════════════════════════════════════════
 // 1. cloud-aws-leaver-key-still-active
 // ══════════════════════════════════════════════════════════════════════════════
@@ -99,8 +104,10 @@ function leaverKey(): TelemetryEvent[] {
     // The offboarding record: written weeks earlier, it lists what was closed.
     benign(ticket({ id: "lvk00", ts: T(-80), number: "RITM0041877", table: "sc_req_item", state: "Closed Complete", caller: "hr.operations@nexacorp.com", severity: "informational",
       shortDescription: "Leaver: d.moreau, Data Engineering", eventType: "account_modify",
-      extra: { "servicenow.description": "Leaver request for d.moreau (Data Engineering), last working day 2026-10-30. Tasks closed: disable the single sign-on account, revoke VPN access, collect the laptop, remove from the Data Engineering distribution list. Requested by HR Operations.", "servicenow.requested_for": "d.moreau@nexacorp.com" },
-      description: "ServiceNow request RITM0041877 (Closed Complete): leaver request for d.moreau of Data Engineering, with the sign-on account, VPN and laptop tasks closed." }),
+      extra: { "servicenow.description": "Leaver request for d.moreau (Data Engineering), effective on the last working day. Tasks closed: disable the single sign-on account, revoke VPN access, collect the laptop, remove from the Data Engineering distribution list. Requested by HR Operations.", "servicenow.requested_for": "d.moreau@nexacorp.com",
+        // Opened and closed weeks before tonight: the row is the record as the SIEM's ServiceNow sync last read it.
+        "servicenow.opened_at": daysBefore(T(-80), 26), "servicenow.closed_at": daysBefore(T(-80), 19), "servicenow.sys_updated_on": daysBefore(T(-80), 19) },
+      description: "ServiceNow request RITM0041877 (Closed Complete three weeks ago): leaver request for d.moreau of Data Engineering, with the sign-on account, VPN and laptop tasks closed." }),
       "HR's leaver request, completed as written. It lists the sign-on account, the VPN and the laptop; it lists no cloud credentials."),
     // Look-alike: a current engineer's own key, the same calls, from the office.
     benign(ct({ ...inOffice, userAgent: CLI_MAC("sts.get-caller-identity"), id: "lvk01", ts: T(-34), eventName: "GetCallerIdentity", eventSource: "sts.amazonaws.com", readOnly: true, severity: "low",
