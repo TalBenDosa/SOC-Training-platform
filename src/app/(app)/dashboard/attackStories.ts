@@ -118,6 +118,7 @@ import { CLOUD_ROUND7_GCP } from "./cloud-stories/round7-gcp";
 import { AI_ROUND7_STORIES } from "./ai-stories/round7-ai";
 import { CLOUD_ROUND7_STORIES } from "./cloud-stories/round7";
 import { SOLO_ROUND8_STORIES } from "./solo-round8";
+import { SOLO_POOLS_STORIES } from "./solo-pools";
 import { BEC_AP_VENDOR_BANK_CHANGE } from "./team-round9/bec-ap-vendor-bank-change";
 import { ROUND9_CLICKFIX_STORIES } from "./round9/clickfix-infostealer";
 import { NET_C2_BEACON_STORIES } from "./net-stories/c2-beacon";
@@ -282,7 +283,8 @@ const GENERIC_STORIES: AttackStory[] = [
 
   // ── core: contained but multi-stage, or needs more than one log source read together ──
   story("insider",          _insider,          "core"),
-  story("impossible-travel", _impossibleTravel, "core"),
+  // One attack in two tellings: the draw treats them as one family, so a shift never deals both.
+  { ...story("impossible-travel", _impossibleTravel, "core"), family: "impossible-travel" },
 
   // ── advanced: full kill chain - lateral movement, credential theft, cloud pivot, or
   // multi-account/multi-domain reasoning. Mislabeled "beginner" by scenarios.ts's own
@@ -341,7 +343,7 @@ const GENERIC_STORIES: AttackStory[] = [
   story("scheduled-task-persistence", _scheduledTaskPersistence, "foundation"),
 
   // core - contained identity/AD attacks that need correlating a few events
-  story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "quantumbank"]),
+  { ...story("impossible-travel-basic", _impossibleTravelBasic, "core", ["nexacorp", "medcore", "globallogis", "quantumbank"]), family: "impossible-travel" },
   story("rogue-admin",       _rogueAdmin,            "core", ["nexacorp", "medcore", "globallogis"]),
 
   // advanced - full kill chains on infrastructure the on-prem/cloud estates run
@@ -1018,6 +1020,8 @@ const AI_STORIES: AttackStory[] = [
   ...CLOUD_ROUND7_STORIES.map(aiStory),
   // Solo round 8 (2026-12-02): attacks that succeed and move (lateral movement, privilege escalation, a brute force, an AI agent, a cloud account).
   ...SOLO_ROUND8_STORIES.map(aiStory),
+  // Solo pools round (2026-12-12): single-player stories for the thin easy pools and quantumbank/hard (cloud, identity, mail, web, insider).
+  ...SOLO_POOLS_STORIES.map(aiStory),
   ...BEC_AP_VENDOR_BANK_CHANGE.map(aiStory),
   ...ROUND9_CLICKFIX_STORIES.map(aiStory),
   // Round 9 (2026-12-08): network C2, beaconing (a team variant and a single-player twin).

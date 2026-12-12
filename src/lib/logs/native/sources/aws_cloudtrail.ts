@@ -411,11 +411,16 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   // An IAM user acting in the console runs on the console's temporary session credentials: an ASIA key,
   // the session's creation and MFA in sessionContext, and sessionCredentialFromConsole "true". A long-term
   // AKIA key only ever signs programmatic (CLI / SDK) calls.
-  const consoleSession = ui.type === "IAMUser" && !isSignIn && /Mozilla\//.test(ua) && !rs(raw, "aws.cloudtrail.userIdentity.accessKeyId");
+  // The root user in the console runs on console session credentials the same way (AWS sign-in events page,
+  // "Root user, MFA changed" and "Root user, password changed": an access key, sessionContext with empty
+  // sessionIssuer and webIdFederationData, creationDate and mfaAuthenticated). An authored creationDate is the
+  // time of the ConsoleLogin row that opened the session.
+  const consoleSession = (ui.type === "IAMUser" || ui.type === "Root") && !isSignIn && /Mozilla\//.test(ua) && !rs(raw, "aws.cloudtrail.userIdentity.accessKeyId");
   if (consoleSession) {
-    const who = String(ui.userName);
+    const who = ui.type === "Root" ? "root" : String(ui.userName);
     ui.accessKeyId = awsSessionKey(ctx, "console", who);
-    ui.sessionContext = { attributes: { creationDate: sessionCreationDate(ctx, ev.ts, "console", who), mfaAuthenticated: rs(raw, "aws.cloudtrail.userIdentity.sessionContext.attributes.mfaAuthenticated") ?? "false" } };
+    const attributes = { creationDate: rs(raw, "aws.cloudtrail.userIdentity.sessionContext.attributes.creationDate") ?? sessionCreationDate(ctx, ev.ts, "console", who), mfaAuthenticated: rs(raw, "aws.cloudtrail.userIdentity.sessionContext.attributes.mfaAuthenticated") ?? "false" };
+    ui.sessionContext = ui.type === "Root" ? { sessionIssuer: {}, webIdFederationData: {}, attributes } : { attributes };
   }
 
   const eventType = isSignIn ? "AwsConsoleSignIn" : (rs(raw, "aws.cloudtrail.eventType") ?? "AwsApiCall");

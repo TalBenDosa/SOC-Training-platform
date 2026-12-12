@@ -184,7 +184,7 @@ describe("G1: a learner is never dealt a story again before the pool is used up"
     }
   }, 120_000);
 
-  it("the guest history fits its token: 150 deals, story tags unique over the whole catalog, an old history still read", () => {
+  it("the guest history fits its token: GUEST_HISTORY_CAP deals, story tags unique over the whole catalog, an old history still read", () => {
     const tags = new Map<string, string>();
     for (const s of ATTACK_STORIES) {
       const t = storyTag(s.id);
@@ -199,6 +199,7 @@ describe("G1: a learner is never dealt a story again before the pool is used up"
       deals: Array.from({ length: 12 }, (_, k) => ({ at: k * 100_000, ce: k * 100_000 + 5, n: 3, b: 90, x: [["WS-NEXA-0001", 2, 1] as [string, number, number]] })), h: sealIds(ids) });
     expect(decodeGuestToken(token)).not.toBeNull();
     expect(DEAL_HISTORY_CAP).toBeGreaterThanOrEqual(3 * Math.max(...POOLS.map(p => soloCandidates(p.c, p.d).length)));
+    expect(GUEST_HISTORY_CAP).toBeGreaterThanOrEqual(3 * Math.max(...POOLS.map(p => soloCandidates(p.c, p.d).length)));
   });
 });
 
