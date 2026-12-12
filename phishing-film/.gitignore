@@ -2,3 +2,4 @@ node_modules/
 out/
 public/screens/*.png
 !public/screens/.gitkeep
+public/music/

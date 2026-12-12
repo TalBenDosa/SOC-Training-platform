@@ -1,0 +1,20 @@
+{
+  "welcome-hook": 7.848,
+  "welcome-title": 6.744,
+  "welcome-channels": 6.96,
+  "welcome-steps": 7.536,
+  "welcome-tools": 10.464,
+  "welcome-verdicts": 9.12,
+  "welcome-levels": 8.88,
+  "welcome-debrief": 5.904,
+  "welcome-next": 3.624,
+  "demo-intro": 3.744,
+  "demo-read": 7.056,
+  "demo-parts": 6.432,
+  "demo-label": 4.608,
+  "demo-benign": 6.216,
+  "demo-tools": 7.608,
+  "demo-decide": 9.12,
+  "demo-debrief": 4.776,
+  "demo-end": 3.864
+}

@@ -1,0 +1,25 @@
+{
+  "voice": "en-US-AndrewMultilingualNeural",
+  "welcome": [
+    { "id": "hook", "text": "Phishing is still one of the most common ways attackers get in. Most of it is caught. Some of it gets reported. That is where you come in." },
+    { "id": "title", "text": "Welcome to Phishing Investigation. Here you work reported messages the way a SOC analyst does." },
+    { "id": "channels", "text": "Every case is a reported email, text message or web page, with the ticket the user sent about it." },
+    { "id": "steps", "text": "You read the ticket. You mark the parts that matter. You check them with analyst tools. Then you decide, and respond." },
+    { "id": "tools", "text": "Your tools are the ones a real analyst opens: the raw headers, a URL sandbox, domain and DNS lookups, and the mail, sign-in and proxy logs." },
+    { "id": "verdicts", "text": "Some messages are malicious. Some are only spam. And some are perfectly legitimate. Your job is to prove which, with evidence." },
+    { "id": "levels", "text": "Cases climb from beginner to expert. The help fades as you grow, and at the higher levels you also find out what happened after the click." },
+    { "id": "debrief", "text": "Every case ends with a debrief: what you found, what you missed, and why it matters." },
+    { "id": "next", "text": "Next, watch a short demo of a full investigation." }
+  ],
+  "demo": [
+    { "id": "intro", "text": "Here is a full investigation, on the practice case." },
+    { "id": "read", "text": "Step one: read the ticket. It says who reported the message, and why. Then read the message itself." },
+    { "id": "parts", "text": "Step two: mark parts. Every part of the message can be clicked. Show clickable parts outlines them all." },
+    { "id": "label", "text": "Click a part, and say what it shows. You can give it up to three labels." },
+    { "id": "benign", "text": "If you checked a part and it shows the message is fine, mark it Checked: benign, and pick the reason." },
+    { "id": "tools", "text": "Step three: check with tools. Open the headers, look up the domain, and back up every mark with evidence." },
+    { "id": "decide", "text": "Step four: decide and respond. Choose Malicious, Spam or Legitimate, pick your actions, and close the case." },
+    { "id": "debrief", "text": "Then read your debrief. It shows what you found, what you missed, and why." },
+    { "id": "end", "text": "Now it's your turn. Open the practice case and try it yourself." }
+  ]
+}

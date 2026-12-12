@@ -1,16 +1,16 @@
 "use client";
 /**
  * "How it works" (ONBOARDING-SPEC C3): a small menu, available at every level, that replays the tour,
- * plays the demo, or opens the practice case. Replaying never changes the device's "seen" flag.
+ * plays the welcome film or the demo, or opens the practice case. Replaying never changes the device's "seen" flag.
  */
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CircleHelp, Compass, GraduationCap, PlayCircle } from "lucide-react";
+import { CircleHelp, Clapperboard, Compass, GraduationCap, PlayCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PHISH_TUTORIAL_ID } from "@/lib/phishing/tutorial";
 
-export function HowItWorksMenu({ onTour, onDemo, onPractice = true, pulse, compact, className }: {
-  onTour?: () => void; onDemo: () => void; onPractice?: boolean; pulse?: boolean; compact?: boolean; className?: string;
+export function HowItWorksMenu({ onTour, onDemo, onWelcome, onPractice = true, pulse, compact, className }: {
+  onTour?: () => void; onDemo: () => void; onWelcome?: () => void; onPractice?: boolean; pulse?: boolean; compact?: boolean; className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -42,6 +42,7 @@ export function HowItWorksMenu({ onTour, onDemo, onPractice = true, pulse, compa
       {open && (
         <div role="menu" aria-label="How it works" className={cn("absolute z-50 mt-1.5 w-[230px] rounded-xl border border-border-strong bg-bg-elevated p-1.5 shadow-2xl", compact ? "bottom-full left-0 mb-1.5" : "right-0")}>
           {onTour && <button type="button" role="menuitem" className={item} onClick={pick(onTour)}><Compass className="h-4 w-4 text-cyber-300" aria-hidden />Take the tour</button>}
+          {onWelcome && <button type="button" role="menuitem" className={item} onClick={pick(onWelcome)}><Clapperboard className="h-4 w-4 text-cyber-300" aria-hidden />Watch the welcome film</button>}
           <button type="button" role="menuitem" className={item} onClick={pick(onDemo)}><PlayCircle className="h-4 w-4 text-cyber-300" aria-hidden />Watch the demo</button>
           {onPractice && <Link role="menuitem" href={`/phishing/${PHISH_TUTORIAL_ID}?tour=1`} className={item} onClick={() => setOpen(false)}><GraduationCap className="h-4 w-4 text-cyber-300" aria-hidden />Try the practice case</Link>}
         </div>

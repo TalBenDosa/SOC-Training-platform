@@ -1,46 +1,53 @@
 WEBVTT
 
 1
-00:00:00.000 --> 00:00:05.000
-How a phishing investigation works
-A walk through the practice case.
+00:00:00.367 --> 00:00:04.100
+Here is a full investigation, on the practice case.
 
 2
-00:00:05.000 --> 00:00:13.000
-1. Read the ticket
-Then read the message it is about.
+00:00:05.367 --> 00:00:10.333
+Step one: read the ticket. It says who reported the message, and why.
 
 3
-00:00:13.000 --> 00:00:22.000
-2. Mark parts
-Every part of the message can be clicked.
+00:00:10.333 --> 00:00:12.433
+Then read the message itself.
 
 4
-00:00:22.000 --> 00:00:30.000
-2. Mark parts
-Say what a part shows: up to three labels.
+00:00:13.467 --> 00:00:17.433
+Step two: mark parts. Every part of the message can be clicked.
 
 5
-00:00:30.000 --> 00:00:36.000
-2. Mark parts
-Checked it and it is fine? Say why.
+00:00:17.433 --> 00:00:19.900
+Show clickable parts outlines them all.
 
 6
-00:00:36.000 --> 00:00:46.000
-3. Check with tools
-Look things up to back up your marks.
+00:00:22.467 --> 00:00:27.067
+Click a part, and say what it shows. You can give it up to three labels.
 
 7
-00:00:46.000 --> 00:00:57.000
-4. Decide and respond
-Choose a verdict and your actions.
+00:00:30.467 --> 00:00:36.667
+If you checked a part and it shows the message is fine, mark it Checked: benign, and pick the reason.
 
 8
-00:00:57.000 --> 00:01:02.000
-Then read your debrief
-Every case ends with a full debrief.
+00:00:37.733 --> 00:00:39.867
+Step three: check with tools.
 
 9
-00:01:02.000 --> 00:01:05.000
-Ready?
-Open your first case.
+00:00:39.867 --> 00:00:45.333
+Open the headers, look up the domain, and back up every mark with evidence.
+
+10
+00:00:47.733 --> 00:00:50.333
+Step four: decide and respond.
+
+11
+00:00:50.333 --> 00:00:56.867
+Choose Malicious, Spam or Legitimate, pick your actions, and close the case.
+
+12
+00:00:58.733 --> 00:01:03.500
+Then read your debrief. It shows what you found, what you missed, and why.
+
+13
+00:01:04.533 --> 00:01:08.400
+Now it's your turn. Open the practice case and try it yourself.

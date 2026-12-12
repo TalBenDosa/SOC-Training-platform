@@ -1,5 +1,5 @@
-import { AbsoluteFill, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { CAPTIONS, END_FROM, FADE, rectOf, SCENES, stepName, TOTAL, type Scene } from "./timeline";
+import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { CAPTIONS, END_FROM, FADE, rectOf, SCENES, stepName, TOTAL, VOICE, type Scene } from "./timeline";
 
 const W = 1280, H = 720;
 const CYAN = "34, 211, 238";
@@ -113,7 +113,7 @@ function EndCard() {
     <AbsoluteFill style={{ opacity: o, background: "radial-gradient(900px 500px at 50% 35%, rgba(34,211,238,0.12), transparent), #070a10", alignItems: "center", justifyContent: "center", fontFamily: FONT }}>
       <div style={{ fontSize: 15, letterSpacing: 6, color: "#67e8f9", fontWeight: 600 }}>HACK THE SOC</div>
       <div style={{ fontSize: 52, fontWeight: 700, color: "#fff", marginTop: 10 }}>Phishing Investigation</div>
-      <div style={{ marginTop: 30, padding: "14px 26px", borderRadius: 12, background: "rgb(6,182,212)", color: "#04121a", fontSize: 20, fontWeight: 700 }}>Start your first case</div>
+      <div style={{ marginTop: 30, padding: "14px 26px", borderRadius: 12, background: "rgb(6,182,212)", color: "#04121a", fontSize: 20, fontWeight: 700 }}>Open the practice case</div>
     </AbsoluteFill>
   );
 }
@@ -128,5 +128,9 @@ export const HowItWorks: React.FC = () => (
     <Sequence from={END_FROM - FADE}><EndCard /></Sequence>
     <StepBadge />
     <CaptionPill />
+    <Audio src={staticFile("music/pad.wav")} volume={(fr: number) => interpolate(fr, [0, 30, TOTAL - 45, TOTAL], [0, 0.09, 0.09, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+    {VOICE.map(v => (
+      <Sequence key={v.id} from={v.at} durationInFrames={v.dur + 6}><Audio src={staticFile(`voice/demo-${v.id}.mp3`)} /></Sequence>
+    ))}
   </AbsoluteFill>
 );

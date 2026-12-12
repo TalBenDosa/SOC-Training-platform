@@ -29,7 +29,7 @@ export interface FlowBarProps {
   onStep: (n: 1 | 2 | 3 | 4) => void;
   onDecide: () => void;
   onTour: () => void;
-  onDemo: () => void;
+  onDemo: () => void; onWelcome?: () => void;
   practice: boolean;
   pulse: boolean;
 }
@@ -140,7 +140,7 @@ export function PhishFlowBar(p: FlowBarProps) {
           <span className="sr-only" aria-live="polite">Marks {announced}</span>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          <HowItWorksMenu onTour={p.onTour} onDemo={p.onDemo} onPractice={p.practice} pulse={p.pulse} />
+          <HowItWorksMenu onTour={p.onTour} onDemo={p.onDemo} onWelcome={p.onWelcome} onPractice={p.practice} pulse={p.pulse} />
           <DecideButton {...p} />
         </div>
       </nav>
@@ -166,7 +166,7 @@ export function PhishFlowBar(p: FlowBarProps) {
               <span>Marks {p.nMarks}</span><span className="text-slate-200">Verdict: {verdictText}</span><span>Actions {p.nActions}</span>
               {p.score !== null && <span className="text-slate-100">Score {p.score}</span>}
             </div>
-            <HowItWorksMenu onTour={p.onTour} onDemo={p.onDemo} onPractice={p.practice} pulse={p.pulse} compact />
+            <HowItWorksMenu onTour={p.onTour} onDemo={p.onDemo} onWelcome={p.onWelcome} onPractice={p.practice} pulse={p.pulse} compact />
           </div>
         )}
         <div className="flex h-14 items-center gap-3 px-4">

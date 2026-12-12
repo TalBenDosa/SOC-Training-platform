@@ -29,12 +29,39 @@ export const TOUR_STEPS: readonly TourStep[] = [
 export const TOUR_REPLAY_NOTE = "You can replay this tour from How it works.";
 export const TOUR_SKIPPED_TOAST = "Tour skipped. You can replay it from How it works.";
 
-/** The demo film, served from public/ (phishing-film/ renders it). */
-export const DEMO_FILM = {
-  src: "/phishing/how-it-works.mp4",
-  captions: "/phishing/how-it-works.vtt",
-  poster: "/phishing/how-it-works-poster.jpg",
-} as const;
+/** A narrated film served from public/phishing/ (phishing-film/ renders them). */
+export interface PhishFilm { id: "welcome" | "demo"; title: string; src: string; captions: string; poster: string }
+/** The welcome film: what the module is and what a case asks of you. */
+export const WELCOME_FILM: PhishFilm = {
+  id: "welcome", title: "Welcome to Phishing Investigation",
+  src: "/phishing/welcome.mp4", captions: "/phishing/welcome.vtt", poster: "/phishing/welcome-poster.jpg",
+};
+/** The demo film: one full investigation on the practice case. */
+export const DEMO_FILM: PhishFilm = {
+  id: "demo", title: "How to investigate",
+  src: "/phishing/how-it-works.mp4", captions: "/phishing/how-it-works.vtt", poster: "/phishing/how-it-works-poster.jpg",
+};
+/** The intro every learner must watch, in order, before the first case (Tal 2026-12-12). */
+export const INTRO_FILMS: readonly PhishFilm[] = [WELCOME_FILM, DEMO_FILM];
+
+// ── The mandatory intro. Per device, like the tour flag: no account field, no migration. ──
+const INTRO_KEY = "hts.phish.intro.v1";
+/** When each film was watched to the end (ms since epoch). */
+export type IntroState = Partial<Record<PhishFilm["id"], number>>;
+export function readIntro(): IntroState {
+  if (typeof window === "undefined") return {};
+  try {
+    const v: unknown = JSON.parse(window.localStorage.getItem(INTRO_KEY) ?? "{}");
+    return v && typeof v === "object" ? (v as IntroState) : {};
+  } catch { return {}; }
+}
+export function writeIntro(patch: IntroState): void {
+  try { window.localStorage.setItem(INTRO_KEY, JSON.stringify({ ...readIntro(), ...patch })); } catch { /* blocked storage: the intro shows again next visit */ }
+}
+/** Done = every intro film watched to the end on this device. */
+export const introDone = (s: IntroState): boolean => INTRO_FILMS.every(f => typeof s[f.id] === "number");
+/** Seeking forward past what was watched is allowed by at most this many seconds. */
+export const INTRO_SEEK_SLACK = 1.5;
 
 // ── Device storage. The "seen" flag is per device (Tal 2026-12-12): no account field, no migration. ──
 const KEY = "hts.phish.tour.v1";

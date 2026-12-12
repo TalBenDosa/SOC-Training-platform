@@ -1,18 +1,20 @@
 {
   "name": "phishing-film",
   "version": "1.0.0",
-  "description": "HACK THE SOC phishing investigation demo film (silent, captions). Not part of the app bundle.",
+  "description": "HACK THE SOC phishing films: the welcome film and the demo (narrated, captions). Not part of the app bundle.",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
     "capture": "node scripts/capture.mjs",
     "captions": "tsx scripts/vtt.ts",
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts HowItWorks out/how-it-works.mp4 --codec=h264 --crf=26",
-    "poster": "remotion still src/index.ts HowItWorks out/how-it-works-poster.jpg --frame=200 --image-format=jpeg",
-    "web": "remotion ffmpeg -y -i out/how-it-works.mp4 -c:v libx264 -preset slow -crf 34 -tune animation -pix_fmt yuv420p -movflags +faststart -an out/how-it-works-web.mp4",
+    "render": "remotion render src/index.ts HowItWorks out/how-it-works.mp4 --codec=h264 --crf=24 && remotion render src/index.ts Welcome out/welcome.mp4 --codec=h264 --crf=24",
+    "poster": "remotion still src/index.ts HowItWorks out/how-it-works-poster.jpg --frame=200 --image-format=jpeg && remotion still src/index.ts Welcome out/welcome-poster.jpg --frame=420 --image-format=jpeg",
+    "web": "remotion ffmpeg -y -i out/how-it-works.mp4 -c:v libx264 -preset slow -crf 32 -tune animation -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart out/how-it-works-web.mp4 && remotion ffmpeg -y -i out/welcome.mp4 -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart out/welcome-web.mp4",
     "publish": "node scripts/publish.cjs",
-    "all": "npm run capture && npm run render && npm run poster && npm run web && npm run captions && npm run publish"
+    "all": "npm run voice && npm run capture && npm run render && npm run poster && npm run web && npm run captions && npm run publish",
+    "voice": "node scripts/voice.mjs",
+    "pad": "node scripts/pad.mjs 100"
   },
   "dependencies": {
     "@remotion/cli": "4.0.518",

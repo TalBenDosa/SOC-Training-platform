@@ -1,0 +1,57 @@
+WEBVTT
+
+1
+00:00:00.600 --> 00:00:05.467
+Phishing is still one of the most common ways attackers get in. Most of it is caught.
+
+2
+00:00:05.467 --> 00:00:08.433
+Some of it gets reported. That is where you come in.
+
+3
+00:00:09.300 --> 00:00:11.767
+Welcome to Phishing Investigation.
+
+4
+00:00:11.767 --> 00:00:16.033
+Here you work reported messages the way a SOC analyst does.
+
+5
+00:00:16.900 --> 00:00:23.867
+Every case is a reported email, text message or web page, with the ticket the user sent about it.
+
+6
+00:00:24.733 --> 00:00:30.400
+You read the ticket. You mark the parts that matter. You check them with analyst tools.
+
+7
+00:00:30.400 --> 00:00:32.300
+Then you decide, and respond.
+
+8
+00:00:33.100 --> 00:00:43.567
+Your tools are the ones a real analyst opens: the raw headers, a URL sandbox, domain and DNS lookups, and the mail, sign-in and proxy logs.
+
+9
+00:00:44.433 --> 00:00:50.500
+Some messages are malicious. Some are only spam. And some are perfectly legitimate.
+
+10
+00:00:50.500 --> 00:00:53.567
+Your job is to prove which, with evidence.
+
+11
+00:00:54.400 --> 00:00:56.733
+Cases climb from beginner to expert.
+
+12
+00:00:56.733 --> 00:01:03.267
+The help fades as you grow, and at the higher levels you also find out what happened after the click.
+
+13
+00:01:04.133 --> 00:01:10.033
+Every case ends with a debrief: what you found, what you missed, and why it matters.
+
+14
+00:01:10.867 --> 00:01:14.500
+Next, watch a short demo of a full investigation.

@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { autoSweep, tourPolicy } from "./guidance";
 import { placeNear } from "./placeNear";
-import { FLOW_STEPS, readTour, TOUR_STEPS, tourSeen, writeTour } from "./tour";
+import { FLOW_STEPS, INTRO_FILMS, introDone, readTour, TOUR_STEPS, tourSeen, writeTour } from "./tour";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { INDICATOR_TYPES } from "./types";
 
 describe("tour policy by level (ONBOARDING-SPEC C1, B6)", () => {
@@ -69,5 +71,20 @@ describe("placeNear", () => {
     const p = placeNear({ top: 300, bottom: 500, left: 10, right: 380 }, { width: 400, height: 600 }, { width: 390, height: 844 });
     expect(p.maxHeight).toBeGreaterThanOrEqual(160);
     expect(p.width).toBe(390 - 24);
+  });
+});
+
+describe("mandatory intro (Tal 2026-12-12)", () => {
+  it("is the welcome film, then the demo", () => {
+    expect(INTRO_FILMS.map(f => f.id)).toEqual(["welcome", "demo"]);
+  });
+  it("is done only when every film was watched to the end", () => {
+    expect(introDone({})).toBe(false);
+    expect(introDone({ welcome: 1 })).toBe(false);
+    expect(introDone({ demo: 1 })).toBe(false);
+    expect(introDone({ welcome: 1, demo: 2 })).toBe(true);
+  });
+  it("ships every film, captions track and poster it names", () => {
+    for (const f of INTRO_FILMS) for (const p of [f.src, f.captions, f.poster]) expect(existsSync(join(process.cwd(), "public", p)), p).toBe(true);
   });
 });

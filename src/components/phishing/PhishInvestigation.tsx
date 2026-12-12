@@ -10,7 +10,7 @@ import { MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks
 import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
 import { autoSweep, groupedActions, guidanceAt, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
-import { bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
+import { DEMO_FILM, WELCOME_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
 import { placeNear } from "@/lib/phishing/placeNear";
 import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
@@ -69,7 +69,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
   const [offerChip, setOfferChip] = useState(false);
   const [pulse, setPulse] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  const [demo, setDemo] = useState(false);
+  const [film, setFilm] = useState<PhishFilm | null>(null);
   const [showParts, setShowParts] = useState(false);
   const [reveal, setReveal] = useState<"off" | "sweep" | "flash">("off");
   const [markHint, setMarkHint] = useState(false);
@@ -265,7 +265,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
 
       <PhishFlowBar states={states} nMarks={nMarks} marks={markItems} thing={thing} verdict={verdict ? VERDICT_DEFS[verdict].label : null} nActions={actions.length}
         sheetOpen={sheetOpen} busy={busy} score={result ? result.score : null} onStep={onStep} onDecide={onDecide}
-        onTour={startTour} onDemo={() => setDemo(true)} practice={!tutorial} pulse={pulse} />
+        onTour={startTour} onDemo={() => setFilm(DEMO_FILM)} onWelcome={() => setFilm(WELCOME_FILM)} practice={!tutorial} pulse={pulse} />
 
       {result && <ResultBanner r={result} onRetry={reset} nextId={nextId} tutorial={tutorial} />}
 
@@ -344,7 +344,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
       )}
 
       <PhishTour open={tourOpen && !result} paused={!!picker} onFinish={() => closeTour("done")} onSkip={() => closeTour("skipped")} />
-      <PhishDemoModal open={demo} onClose={() => setDemo(false)} />
+      <PhishDemoModal open={!!film} film={film ?? undefined} onClose={() => setFilm(null)} />
 
       {offerChip && !tourOpen && !result && (
         <div role="region" aria-label="Tour offer" className="fixed bottom-20 left-4 z-30 flex items-center gap-3 rounded-xl lg:left-[264px] border border-border-strong bg-bg-elevated px-3.5 py-2.5 shadow-2xl xl:bottom-4">
