@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Check, X, Terminal as TerminalIcon, Lightbulb, Search, ClipboardList, ChevronRight, Network } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BriefingLab } from "@/lib/rooms/experience";
+import { matchesAnswer } from "@/lib/rooms/experience/answerMatch";
 
 // Professional practice labs: a simulated shell, a cross-log trace and a
 // packet builder. Everything is simulated in the browser; they teach and
@@ -19,12 +20,7 @@ function useDoneOnce(done: boolean, onDone: () => void) {
   useEffect(() => { if (done && !fired) { setFired(true); onDone(); } }, [done, fired, onDone]);
 }
 
-// "9.0" and "9" are the same answer, and so are "1,200" and "1200".
-const norm = (s: string) => {
-  const t = s.trim().toLowerCase().replace(/\s+/g, " ");
-  const n = t.replace(/,/g, "");
-  return /^-?\d+(\.\d+)?$/.test(n) ? String(Number(n)) : t;
-};
+// Typed answers are checked by matchesAnswer (src/lib/rooms/experience/answerMatch.ts).
 
 // ─── Terminal: type commands, answer from the output ─────────────────────────
 const NOT_FOUND: Record<"cmd" | "powershell" | "bash", (c: string) => string> = {
@@ -89,7 +85,7 @@ export function TerminalLab({ lab, onDone }: LabProps<"terminal">) {
 
   function check() {
     if (!obj) return;
-    if (obj.answer.some(a => norm(a) === norm(answer))) { setResult("ok"); }
+    if (matchesAnswer(obj.answer, answer)) { setResult("ok"); }
     else setResult("bad");
   }
   function nextObjective() { setOi(i => i + 1); setAnswer(""); setResult(null); setHint(false); }
@@ -448,7 +444,7 @@ export function WorksheetLab({ lab, onDone }: LabProps<"worksheet">) {
 
   function check(id: string) {
     const q = lab.questions.find(x => x.id === id)!;
-    if (q.answer.some(a => norm(a) === norm(answers[id] ?? ""))) { setOk(s => new Set(s).add(id)); setBad(s => { const n = new Set(s); n.delete(id); return n; }); }
+    if (matchesAnswer(q.answer, answers[id] ?? "")) { setOk(s => new Set(s).add(id)); setBad(s => { const n = new Set(s); n.delete(id); return n; }); }
     else setBad(s => new Set(s).add(id));
   }
 
