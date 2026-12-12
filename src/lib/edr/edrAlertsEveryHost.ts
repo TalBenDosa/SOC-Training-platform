@@ -35,6 +35,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { edrAlertFor, isEdrAlertRow } from "./processStart";
 import { ecsTechnique, signState } from "@/lib/logs/ecsFields";
 import { edrFacts, threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
+import { edrProductOf, mdeIncidentNumber, productAlertKeys, type EdrProduct } from "./edrAlertKeys";
 
 /**
  * Rows an EDR sensor on the same host sees the behaviour of: the host's own logs, and the product's own
@@ -146,20 +147,15 @@ const CATEGORY: Record<string, string> = {
  * mdeAlert relabelled to the session's product), so an engine-added alert has the shape of any other alert in
  * the feed, attack or not (decoyShape.test). No title: each product names the alert itself from the technique.
  */
-function alertRaw(e: TelemetryEvent, sev: string): Record<string, unknown> {
+function alertRaw(e: TelemetryEvent, sev: string, product: EdrProduct, mdeIncidentId: string): Record<string, unknown> {
   const p = e.process!;
   const [dom, acc] = (p.user ?? "").includes("\\") ? p.user!.split("\\") : ["", p.user ?? (e.user_email ?? "").split("@")[0]];
   const category = CATEGORY[(e.mitre_tactic ?? "").toLowerCase()] ?? "SuspiciousActivity";
   const tech = (e.mitre_technique ?? "").split(",")[0].trim();
-  let x = 2166136261;
-  for (const ch of e.id) { x ^= ch.charCodeAt(0); x = Math.imul(x, 16777619); }
   return {
-    "mde.Category": category,
-    "mde.DetectionSource": "EDR",
-    "mde.EvidenceRole": "Impacted",
-    "mde.IncidentId": String(4000 + (Math.abs(x) % 5800)),
-    "mde.DeviceName": e.hostname,
-    ...(p.hash?.sha256 ? { "mde.SHA256": p.hash.sha256 } : {}),
+    // TSA-057: only the session's own product's keys (Defender's on a Defender session), and on Defender one
+    // incident number per incident and host, never a random one per row (edrAlertKeys.ts).
+    ...productAlertKeys(product, { host: e.hostname ?? "", category, severity: sev, sha256: p.hash?.sha256, mdeIncidentId }),
     "alert.severity": sev[0].toUpperCase() + sev.slice(1),
     "alert.category": category,
     ...ecsTechnique(tech || undefined),
@@ -203,6 +199,9 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
   // Every row time of the story, in order: an alert lands before the next row of the story, whatever its host.
   const times = [...new Set(events.map(e => Date.parse(e.ts)).filter(Number.isFinite))].sort((a, b) => a - b);
   const out: TelemetryEvent[] = [];
+  const product = edrProductOf(vendor);
+  // The story's incident: every alert of it on one host is correlated into one Defender incident (TSA-057).
+  const storyIncident = events.find(e => e.incident_id)?.incident_id ?? events[0]?.id ?? "story";
   for (const rows0 of byHost.values()) {
     const rows = [...rows0].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
     // An ESXi / appliance host carries no EDR agent: nothing is added there.
@@ -214,6 +213,12 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
     // TSA-054: an alert the story already has on this host covers every row of the same image (path or SHA256),
     // even when the authored alert names its process only in the raw block (no pid to match).
     const coveredImage = new Set(alerts.flatMap(alertImages));
+    // An authored Defender alert of the same incident on this host already names its incident: the added alerts
+    // join it. Otherwise one stable number for the incident on this host.
+    const incidentOn = (inc: string) => {
+      const own = alerts.find(a => (a.incident_id ?? storyIncident) === inc && typeof a.raw?.["mde.IncidentId"] === "string");
+      return own ? String(own.raw!["mde.IncidentId"]) : mdeIncidentNumber(inc, rows[0].hostname ?? "");
+    };
     let added = 0;
     for (const e of rows) {
       if (added >= MAX_PER_HOST) break;
@@ -236,7 +241,7 @@ export function sensorAlertsForStory(events: TelemetryEvent[], vendor: string | 
       // TSA-047: the alert names the trigger's own process instance. The trigger's endpoint thread (instance tag,
       // the pid the session printed on it) rides along, so the second applyStack and every native record print
       // the trigger's pid, never a fresh one derived from an instance key without the tag.
-      const built: TelemetryEvent = { ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev ?? "medium") };
+      const built: TelemetryEvent = { ...a, id: `${e.id}_sensor`, severity: sev, raw: alertRaw(e, sev ?? "medium", product, incidentOn(e.incident_id ?? storyIncident)) };
       const thread = threadOf(e);
       out.push(thread ? withThread(built, { ...thread,
         proc: { ...thread.proc, shownPid: e.process!.pid },

@@ -569,3 +569,39 @@ describe("TSA-067 sweep: on rocketstack no host shows a process of an OS other t
     expect(bad).toEqual([]);
   }, 600_000);
 });
+
+describe("edrAlertsEveryHost: TSA-057 the raw block names the session's own product", () => {
+  const steps = () => [
+    row({ incident_id: "inc-57", mitre_technique: "T1059.001" }),
+    row({ incident_id: "inc-57", mitre_technique: "T1003.001", mitre_tactic: "Credential Access", event_type: "process_create" }),
+  ];
+  it("no Defender key on a CrowdStrike, SentinelOne or Sophos session; that product's own keys instead", () => {
+    const own: Record<string, RegExp> = { "CrowdStrike Falcon": /^crowdstrike\./, SentinelOne: /^s1\./, "Sophos Intercept X": /^sophos\./ };
+    for (const [vendor, re] of Object.entries(own)) {
+      const out = sensorAlertsForStory(steps(), vendor, attack);
+      expect(out.length, vendor).toBeGreaterThan(0);
+      for (const a of out) {
+        const keys = Object.keys(a.raw ?? {});
+        expect(keys.filter(k => k.startsWith("mde.")), vendor).toEqual([]);
+        expect(keys.some(k => re.test(k)), vendor).toBe(true);
+        expect(keys.filter(k => /^(crowdstrike|s1|sophos|mde)\./.test(k) && !re.test(k)), vendor).toEqual([]);
+      }
+    }
+  });
+  it("on Defender one incident number for every alert of the incident on the host, stable across renders", () => {
+    const a = sensorAlertsForStory(steps(), "Microsoft Defender for Endpoint", attack);
+    expect(a.length).toBe(2);
+    const ids = a.map(x => x.raw?.["mde.IncidentId"]);
+    expect(ids[0]).toMatch(/^\d{4}$/);
+    expect(ids[1]).toBe(ids[0]);
+    expect(sensorAlertsForStory(steps(), "Microsoft Defender for Endpoint", attack)[0].raw?.["mde.IncidentId"]).toBe(ids[0]);
+  });
+  it("joins the incident an authored Defender alert on the same host already names", () => {
+    const authored = row({ incident_id: "inc-57", source: "edr", vendor: "Microsoft Defender for Endpoint", event_type: "edr_alert", is_detection: true,
+      mitre_technique: "T1566.001", mitre_tactic: "Initial Access", process: { pid: 9100, name: "winword.exe", path: "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE" },
+      raw: { "mde.IncidentId": "61234", "mde.AlertTitle": "Suspicious Office macro" } });
+    const out = sensorAlertsForStory([authored, ...steps()], "Microsoft Defender for Endpoint", attack);
+    expect(out.length).toBeGreaterThan(0);
+    for (const a of out) expect(a.raw?.["mde.IncidentId"]).toBe("61234");
+  });
+});

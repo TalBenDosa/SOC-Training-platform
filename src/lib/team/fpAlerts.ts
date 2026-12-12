@@ -36,6 +36,7 @@ import { companyHostOs, type CompanyAssets, type HostOs, type RosterUser } from 
 import type { Stack } from "@/lib/logs/native/stack";
 import { intIn, pickOf, rankByHistory, shuffled, docIp } from "./variety";
 import { mdeProcess, mdeAlert } from "@/lib/sim/emitters/mde";
+import { edrProductOf, withProductAlertKeys } from "@/lib/edr/edrAlertKeys";
 import { entraSignIn as entraEmit } from "@/lib/sim/emitters/entra";
 import { sentinelAlert as sentinelEmit } from "@/lib/sim/emitters/sentinel";
 import { winFailedLogon } from "@/lib/sim/emitters/windowsSecurity";
@@ -188,6 +189,9 @@ function edrDetection(c: Ctx, o: { tag: string; host: string; userEmail?: string
   // R2: an EDR alert names its tactic and the parent's command line whatever the verdict (Falcon
   // tactic / tactic_id / objective, parent_details.cmdline): a decoy alert without them was a tell.
   alert.raw!["process.parent.command_line"] = parentCmdOf(o.proc.parent, parentPath);
+  // TSA-057: the alert is written as Defender; on another EDR its raw block carries that product's keys, the same
+  // set the engine-added alerts on attack steps carry (edrAlertKeys.ts), never Defender's.
+  alert.raw = withProductAlertKeys(alert.raw!, c.stack.edr ? edrProductOf(c.stack.edr) : "mde", o.severity);
   const tactic = tacticOf(o.mitre);
   return [procEv, { ...alert, process, src_ip: procEv.src_ip, ...(tactic ? { mitre_tactic: tactic } : {}), expected_verdict: "fp", fp_explanation: o.fp } as TelemetryEvent];
 }
