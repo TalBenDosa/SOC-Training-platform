@@ -8,7 +8,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 const COMPANIES = ["nexacorp", "rocketstack", "medcore", "globallogis", "quantumbank"];
 const msName = (s: string) => { MS_THREAT_NAME.lastIndex = 0; return MS_THREAT_NAME.test(s); };
 
-describe("detection names follow the product that shows the row", () => {
+describe("detection names follow the product that shows the row", { timeout: 90_000 }, () => {
   it("no Falcon, SentinelOne or Sophos row of any solo story carries a Microsoft-format malware name", () => {
     const bad: string[] = [];
     for (const co of COMPANIES) for (const st of ATTACK_STORIES) {

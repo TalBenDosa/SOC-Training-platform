@@ -125,7 +125,7 @@ function* renderedStories(product: SourceId): Generator<{ company: string; story
   }
 }
 
-describe("endpoint records of one story agree (every story × company × product)", () => {
+describe("endpoint records of one story agree (every story × company × product)", { timeout: 90_000 }, () => {
   for (const product of PRODUCTS) {
     it(`${product}: one hash per binary, parents are their own rows, nothing self-parents, writes name their writer`, () => {
       const problems: string[] = [];

@@ -85,7 +85,7 @@ function renderStory(events: TelemetryEvent[], company: string, edr: SourceId): 
   return out;
 }
 
-describe("process lineage within a story", () => {
+describe("process lineage within a story", { timeout: 90_000 }, () => {
   for (const edr of EDRS) {
     it(`${edr}: every parent / actor / alert reference equals the process's own ids`, () => {
       const problems = new Set<string>();

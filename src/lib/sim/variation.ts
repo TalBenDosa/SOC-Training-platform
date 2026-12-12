@@ -151,7 +151,7 @@ const PREFIXES = ["my", "get", "go", "secure", "e"];
 /** Real services a story names that look like attacker names (a digit, a hyphen): never varied. */
 const REAL_DOMAINS = new Set(["office365.com", "microsoft365.com", "7-zip.org", "1password.com", "t-mobile.com", "mercedes-benz.com", "coca-cola.com", "e-boks.dk"]);
 /** A brand an attacker name imitates (a lookalike): its words stay first, only a trailing token is added. */
-const BRAND = /(docu|sign|putty|office|micro|ms-|msft|outlook|onedrive|sharepoint|teams|azure|windows|win|google|gmail|apple|icloud|adobe|acrobat|zoom|slack|dropbox|paypal|okta|github|chrome|edge|firefox|netfix|netflix|amazon|aws|dhl|fedex|ups|usps|linkedin|wetransfer|anydesk|teamviewer|support|rijksoverheid|overheid|gov|irs|hmrc|bank)/i;
+const BRAND = /(docu|sign|putty|office|micro|ms-|msft|outlook|onedrive|sharepoint|teams|azure|windows|win|google|gmail|apple|icloud|adobe|acrobat|zoom|slack|dropbox|paypal|okta|github|chrome|edge|firefox|netfix|netflix|netapp|amazon|aws|dhl|fedex|ups|usps|linkedin|wetransfer|anydesk|teamviewer|support|rijksoverheid|overheid|gov|irs|hmrc|bank)/i;
 
 const registered = (host: string) => host.toLowerCase().split(".").slice(-2).join(".");
 function hostOf(v: string): string | undefined {
@@ -240,6 +240,9 @@ function mutate(reg: string, rnd: () => number, rich = false): string {
   else if (parts.length >= 2 && r < 0.6) next = [...parts.slice(1), parts[0]].join("-");
   else if (r < 0.8) next = `${name}${rnd() < 0.5 ? "-" : ""}${SUFFIXES[Math.floor(rnd() * SUFFIXES.length)]}`;
   else next = `${PREFIXES[Math.floor(rnd() * PREFIXES.length)]}-${name}`;
+  // A suffix or prefix glued on must not spell a real brand ("...-net" + "app" read as NetApp): fall back to a
+  // fresh number on the original name.
+  if (BRAND.test(next) && !BRAND.test(name)) next = `${name}-${Math.floor(10 + rnd() * 90)}`;
   return `${next}.${tld}`;
 }
 

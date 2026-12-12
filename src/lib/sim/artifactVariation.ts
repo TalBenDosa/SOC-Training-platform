@@ -500,7 +500,13 @@ export function varyAttackerArtifacts<S extends { id: string; events: TelemetryE
     const r = streamOf(key, `dga:${d}`);
     for (let t = 0; t < 20; t++) {
       let s = "";
-      while (s.length < name.length) s += DGA_WORDS[Math.floor(r() * DGA_WORDS.length) % DGA_WORDS.length];
+      let last = "";
+      while (s.length < name.length) {
+        // Never the same word twice in a row ("maplemaple..."): a wordlist DGA joins different words.
+        let w = DGA_WORDS[Math.floor(r() * DGA_WORDS.length) % DGA_WORDS.length];
+        if (w === last) w = DGA_WORDS[(DGA_WORDS.indexOf(w) + 1) % DGA_WORDS.length];
+        s += w; last = w;
+      }
       const cand = `${s.slice(0, name.length)}.${tld}`;
       if (cand !== d && !dgaUsed.has(cand) && !benign.includes(cand) && !storyText.toLowerCase().includes(cand)) { dga.set(d, cand); dgaUsed.add(cand); break; }
     }
