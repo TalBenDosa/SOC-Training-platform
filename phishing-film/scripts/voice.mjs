@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const n = JSON.parse(readFileSync(join(root, "src/narration.json"), "utf8"));
 const out = {};
-for (const film of ["welcome", "demo"]) {
+for (const film of ["demo"]) {
   for (const { id, text } of n[film]) {
     const f = join(root, "public/voice", `${film}-${id}.mp3`);
     for (let tries = 0; (!existsSync(f) || statSync(f).size === 0 || process.env.FORCE) && tries < 8; tries++) {

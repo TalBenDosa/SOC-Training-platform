@@ -1,12 +1,11 @@
 /**
  * Writes the captions tracks from the spoken lines, at the times they are spoken:
- * out/welcome.vtt (welcomeTimeline.ts) and out/how-it-works.vtt (timeline.ts VOICE).
+ * out/how-it-works.vtt (timeline.ts VOICE).
  * Run: npx tsx scripts/vtt.ts
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FPS, VOICE } from "../src/timeline";
-import { WELCOME } from "../src/welcomeTimeline";
 
 const ts = (frame: number) => {
   const ms = Math.round((frame / FPS) * 1000);
@@ -28,5 +27,4 @@ const write = (name: string, list: [number, number, string][]) => {
   console.log("wrote out/" + name, list.length, "cues");
 };
 mkdirSync(join(__dirname, "../out"), { recursive: true });
-write("welcome.vtt", WELCOME.flatMap(s => cues(s.from + s.voiceAt, s.voiceDur, s.text)));
 write("how-it-works.vtt", VOICE.flatMap(v => cues(v.at, v.dur, v.text)));

@@ -1,13 +1,13 @@
 "use client";
 /**
  * The mandatory intro for /phishing (Tal 2026-12-12): before any case, the learner watches the
- * welcome film and then the demo of a full investigation, each to the end. Seeking forward past
+ * demo of a full investigation, to the end (no promo film, Tal 2026-12-12). Seeking forward past
  * what was watched is pulled back; pausing, rewinding and captions are free. A film that cannot
  * load never traps anyone: its Continue unlocks. Done is kept per device (tour.ts, readIntro).
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, Check, GraduationCap, Lock, PlayCircle } from "lucide-react";
+import { ArrowLeft, GraduationCap, Lock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { INTRO_FILMS, INTRO_SEEK_SLACK, introDone, readIntro, writeIntro, type IntroState } from "@/lib/phishing/tour";
 import { PHISH_TUTORIAL_ID } from "@/lib/phishing/tutorial";
@@ -80,28 +80,11 @@ export function PhishIntroGate() {
 
   const canGo = ended || failed;
   return (
-    <div className="fixed inset-0 z-[80] overflow-y-auto bg-bg/95 backdrop-blur-sm phish-fade-in">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-bg phish-fade-in">
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="phish-intro-title" className="mx-auto flex min-h-full w-full max-w-[1000px] flex-col justify-center gap-4 px-4 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-300">Before your first case</p>
-            <h2 id="phish-intro-title" className="mt-1 text-[22px] font-semibold text-white">{done ? "You are ready" : film.title}</h2>
-          </div>
-          <ol className="flex items-center gap-2" aria-label="Intro progress">
-            {INTRO_FILMS.map((f, i) => {
-              const seen = typeof state[f.id] === "number";
-              const here = !done && i === step;
-              return (
-                <li key={f.id} aria-current={here ? "step" : undefined}
-                  className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px]",
-                    seen ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200" : here ? "border-cyber-400/60 bg-cyber-400/10 text-white" : "border-border text-slate-400")}>
-                  {seen ? <Check className="h-3.5 w-3.5" aria-hidden /> : <span className="font-semibold">{i + 1}</span>}
-                  {f.id === "welcome" ? "Welcome" : "Demo"}
-                  <span className="sr-only">{seen ? " (watched)" : here ? " (now)" : " (next)"}</span>
-                </li>
-              );
-            })}
-          </ol>
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyber-300">Before your first case</p>
+          <h2 id="phish-intro-title" className="mt-1 text-[22px] font-semibold text-white">{done ? "You are ready" : film.title}</h2>
         </div>
 
         {done ? (
@@ -118,13 +101,13 @@ export function PhishIntroGate() {
                 Go to the cases
               </button>
             </div>
-            <p className="mt-5 text-[12.5px] text-slate-500">You can watch both films again any time from How it works.</p>
+            <p className="mt-5 text-[12.5px] text-slate-500">You can watch the demo again any time from How it works.</p>
           </div>
         ) : (
           <>
             <div className="overflow-hidden rounded-2xl border border-border-strong bg-black shadow-2xl">
               {failed ? (
-                <p className="aspect-video flex items-center justify-center px-6 text-center text-[13px] text-slate-400">This film could not be loaded. You can continue without it and watch it later from How it works.</p>
+                <p className="aspect-video flex items-center justify-center px-6 text-center text-[13px] text-slate-400">The demo could not be loaded. You can continue without it and watch it later from How it works.</p>
               ) : (
                 <video key={film.id} ref={video} className="block aspect-video w-full bg-black" controls playsInline preload="auto" poster={film.poster}
                   controlsList="nodownload noplaybackrate" disablePictureInPicture
@@ -144,7 +127,7 @@ export function PhishIntroGate() {
                 <button type="button" data-autofocus onClick={next} disabled={!canGo}
                   className={cn("inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-[14px] font-semibold",
                     canGo ? "bg-cyan-500 text-slate-950 hover:bg-cyan-400" : "cursor-not-allowed bg-white/5 text-slate-500")}>
-                  {step === 0 ? <><PlayCircle className="h-4 w-4" aria-hidden />Continue to the demo</> : "Continue"}
+                  Continue
                 </button>
               </div>
             </div>

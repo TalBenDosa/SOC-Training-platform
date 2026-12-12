@@ -75,14 +75,12 @@ describe("placeNear", () => {
 });
 
 describe("mandatory intro (Tal 2026-12-12)", () => {
-  it("is the welcome film, then the demo", () => {
-    expect(INTRO_FILMS.map(f => f.id)).toEqual(["welcome", "demo"]);
+  it("is the demo of a full investigation, nothing else", () => {
+    expect(INTRO_FILMS.map(f => f.id)).toEqual(["demo"]);
   });
-  it("is done only when every film was watched to the end", () => {
+  it("is done only when the demo was watched to the end", () => {
     expect(introDone({})).toBe(false);
-    expect(introDone({ welcome: 1 })).toBe(false);
-    expect(introDone({ demo: 1 })).toBe(false);
-    expect(introDone({ welcome: 1, demo: 2 })).toBe(true);
+    expect(introDone({ demo: 1 })).toBe(true);
   });
   it("ships every film, captions track and poster it names", () => {
     for (const f of INTRO_FILMS) for (const p of [f.src, f.captions, f.poster]) expect(existsSync(join(process.cwd(), "public", p)), p).toBe(true);

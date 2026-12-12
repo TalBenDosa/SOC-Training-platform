@@ -31,7 +31,7 @@ const browser = await chromium.launch({ executablePath: chromePath() });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
 // The film shows the page without the tour or the first-visit sweep, and without dev overlays.
 await ctx.addInitScript(() => {
-  try { localStorage.setItem("hts.phish.tour.v1", JSON.stringify({ status: "done", at: 1, swept: true })); localStorage.setItem("hts.phish.intro.v1", JSON.stringify({ welcome: 1, demo: 1 })); } catch {}
+  try { localStorage.setItem("hts.phish.tour.v1", JSON.stringify({ status: "done", at: 1, swept: true })); localStorage.setItem("hts.phish.intro.v1", JSON.stringify({ demo: 1 })); } catch {}
 });
 const page = await ctx.newPage();
 const CSS = "nextjs-portal, [data-nextjs-dev-tools-button], [data-nextjs-toast] { display: none !important; } * { caret-color: transparent !important; }";

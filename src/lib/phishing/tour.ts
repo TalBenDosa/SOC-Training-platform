@@ -30,19 +30,14 @@ export const TOUR_REPLAY_NOTE = "You can replay this tour from How it works.";
 export const TOUR_SKIPPED_TOAST = "Tour skipped. You can replay it from How it works.";
 
 /** A narrated film served from public/phishing/ (phishing-film/ renders them). */
-export interface PhishFilm { id: "welcome" | "demo"; title: string; src: string; captions: string; poster: string }
-/** The welcome film: what the module is and what a case asks of you. */
-export const WELCOME_FILM: PhishFilm = {
-  id: "welcome", title: "Welcome to Phishing Investigation",
-  src: "/phishing/welcome.mp4", captions: "/phishing/welcome.vtt", poster: "/phishing/welcome-poster.jpg",
-};
+export interface PhishFilm { id: "demo"; title: string; src: string; captions: string; poster: string }
 /** The demo film: one full investigation on the practice case. */
 export const DEMO_FILM: PhishFilm = {
   id: "demo", title: "How to investigate",
   src: "/phishing/how-it-works.mp4", captions: "/phishing/how-it-works.vtt", poster: "/phishing/how-it-works-poster.jpg",
 };
-/** The intro every learner must watch, in order, before the first case (Tal 2026-12-12). */
-export const INTRO_FILMS: readonly PhishFilm[] = [WELCOME_FILM, DEMO_FILM];
+/** The intro every learner must watch before the first case (Tal 2026-12-12): the demo only, no promo film. */
+export const INTRO_FILMS: readonly PhishFilm[] = [DEMO_FILM];
 
 // ── The mandatory intro. Per device, like the tour flag: no account field, no migration. ──
 const INTRO_KEY = "hts.phish.intro.v1";

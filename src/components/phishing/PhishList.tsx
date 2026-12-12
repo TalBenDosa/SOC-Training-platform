@@ -18,7 +18,7 @@ import type { Channel } from "@/lib/phishing/types";
 import { CHANNEL_META } from "./PhishInvestigation";
 import { PhishFlowStrip } from "./PhishFlowStrip";
 import { PhishDemoModal } from "./PhishDemoModal";
-import { DEMO_FILM, WELCOME_FILM, type PhishFilm } from "@/lib/phishing/tour";
+import { DEMO_FILM, type PhishFilm } from "@/lib/phishing/tour";
 
 const LEVEL_TEXT: Record<string, { title: string; blurb: string; cls: string }> = {
   beginner: { title: "Beginner", blurb: "Clear warning signs on the message itself. Learn to spot them and prove them with the tools.", cls: "text-cyber-300" },
@@ -60,16 +60,10 @@ export function PhishList({ cases }: { cases: PhishCaseSummary[] }) {
               </Link>
             )}
             {progress !== null && (
-              <>
-                <button type="button" onClick={() => setFilm(DEMO_FILM)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-[13.5px] font-medium text-slate-200 hover:bg-white/5">
-                  <MonitorPlay className="h-4 w-4" aria-hidden />Watch the demo
-                </button>
-                <button type="button" onClick={() => setFilm(WELCOME_FILM)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-[13px] text-slate-400 hover:bg-white/5 hover:text-white">
-                  Welcome film
-                </button>
-              </>
+              <button type="button" onClick={() => setFilm(DEMO_FILM)}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-[13.5px] font-medium text-slate-200 hover:bg-white/5">
+                <MonitorPlay className="h-4 w-4" aria-hidden />Watch the demo
+              </button>
             )}
           </div>
         </div>

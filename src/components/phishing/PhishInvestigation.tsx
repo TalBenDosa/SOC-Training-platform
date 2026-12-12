@@ -10,7 +10,7 @@ import { MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks
 import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
 import { autoSweep, groupedActions, guidanceAt, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
-import { DEMO_FILM, WELCOME_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
+import { DEMO_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
 import { placeNear } from "@/lib/phishing/placeNear";
 import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
@@ -265,7 +265,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
 
       <PhishFlowBar states={states} nMarks={nMarks} marks={markItems} thing={thing} verdict={verdict ? VERDICT_DEFS[verdict].label : null} nActions={actions.length}
         sheetOpen={sheetOpen} busy={busy} score={result ? result.score : null} onStep={onStep} onDecide={onDecide}
-        onTour={startTour} onDemo={() => setFilm(DEMO_FILM)} onWelcome={() => setFilm(WELCOME_FILM)} practice={!tutorial} pulse={pulse} />
+        onTour={startTour} onDemo={() => setFilm(DEMO_FILM)} practice={!tutorial} pulse={pulse} />
 
       {result && <ResultBanner r={result} onRetry={reset} nextId={nextId} tutorial={tutorial} />}
 
