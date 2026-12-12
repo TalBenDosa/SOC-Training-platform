@@ -639,7 +639,10 @@ export function teamStoryFilter(companyId: string, stack: Stack = {}, env: TeamE
     // An XDR session stands for Microsoft Sentinel only (owner, 2026-11-12): a story told in another vendor's records
     // (an nginx-bound site, AWS, Okta, a MySQL audit) is an EDR-console story.
     const sentinelData = sentinelRow(companyId, stack);
+    // An EDR with no record of one of the story's key steps (AttackStory.notOnEdr) would hide that step.
+    const sessionEdr = stackFor(companyId, stack).edr;
     return (story: AttackStory) => {
+      if (sessionEdr && story.notOnEdr?.includes(sessionEdr)) return false;
       try {
         const evs = instantiateStory(story, companyPool, edr, companyId).events ?? [];
         return evs.length > 0 && evs.every(chosen) && evs.every(sentinelData) && fits(evs);

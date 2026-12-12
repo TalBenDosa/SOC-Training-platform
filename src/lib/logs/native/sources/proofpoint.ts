@@ -160,6 +160,11 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (!["email_received", "email_blocked", "email_quarantined"].includes(ev.event_type)) return null; // outbound: no TAP SIEM record
   if (ev.event_type === "email_quarantined" && (rs(raw, "ActionType", "Action") || rs(raw, "ActionTrigger"))) return null; // post-delivery removal (TRAP, not TAP SIEM)
   if (f.direction !== "Inbound") return null;
+  // A row authored as TAP's own message record names the threat TAP associated it with (threatsInfoMap[].classification):
+  // that is TAP's verdict, readable on the public payload, where the story's answer fields are not.
+  const authoredMap = rv(raw, "threatsInfoMap");
+  const tapClass = Array.isArray(authoredMap) ? authoredMap.map(x => String((x as Record<string, unknown>)?.classification ?? "").toLowerCase()).filter(c => c === "phish" || c === "malware") : [];
+  if (tapClass.length) f.threats = [...new Set([...f.threats, ...tapClass.map(c => (c === "malware" ? "Malware" : "Phish"))])];
   if (!isThreatMail(ev, f)) return null; // TAP SIEM only reports threat-associated messages
   // Authored as "no verdict at delivery" by the other gateway (ThreatType None): no TAP threat event either.
   if (!f.threats.length && /^none$/i.test(rs(raw, "ThreatType", "ThreatTypes") ?? "")) return null;

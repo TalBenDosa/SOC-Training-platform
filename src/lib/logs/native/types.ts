@@ -46,6 +46,12 @@ export type SourceId =
   | "azure_keyvault"
   // Azure Blob Storage resource logs (StorageBlobLogs)
   | "azure_storage"
+  // Azure web tier resource logs: Front Door access log, API Management gateway log, App Service HTTP log
+  | "azure_frontdoor" | "azure_apim" | "azure_appservice"
+  // Amazon Bedrock model invocation logs (CloudWatch Logs / S3)
+  | "aws_bedrock"
+  // Windows Server DHCP audit log; a Node.js service's own request log (pino-http)
+  | "windows_dhcp" | "pino_http"
   // Source control: GitHub Enterprise audit log (streamed)
   | "github_audit"
   // Database activity monitoring and native database audit
@@ -57,7 +63,7 @@ export type SourceId =
 export type SourceCategory =
   | "edr" | "firewall" | "idp" | "onprem_ad" | "pam" | "collab" | "email_security"
   | "cloud" | "cloud_detection" | "network_flow" | "k8s" | "vpn" | "ztna" | "proxy" | "dns"
-  | "host_telemetry" | "itsm" | "hr" | "waf" | "web_server" | "detection_feed" | "siem" | "virtualization" | "database" | "ueba" | "vcs" | "threat_intel";
+  | "host_telemetry" | "itsm" | "hr" | "waf" | "web_server" | "detection_feed" | "siem" | "virtualization" | "database" | "ueba" | "vcs" | "threat_intel" | "dhcp" | "app_log";
 
 /** Wire format of the source: JSON-native, or text-native rendered as a flat JSON object. */
 export type NativeFormat = "json" | "kv" | "csv" | "syslog" | "xml" | "cef" | "ndjson";

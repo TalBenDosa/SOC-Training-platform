@@ -808,7 +808,9 @@ const DEV_SHOPS = ["nexacorp", "globallogis", "quantumbank", "rocketstack"];
 
 const STORIES: AiStoryDef[] = [
   { id: "ai-agent-skill-host-cloud-aws", title: "Coding Agent Skill from a Public Marketplace, Followed by AWS Key Use from a Hosting Provider", complexity: "advanced", companies: AWS_SHOPS, seat: "developer", events: authoredFor("rocketstack", buildAgentSkill("aws")) },
-  { id: "ai-agent-skill-host-cloud-azure", title: "Coding Agent Skill from a Public Marketplace, Followed by Azure Token Use from a Hosting Provider", complexity: "advanced", companies: ["nexacorp"], seat: "developer", events: buildAgentSkill("azure") },
+  { id: "ai-agent-skill-host-cloud-azure", title: "Coding Agent Skill from a Public Marketplace, Followed by Azure Token Use from a Hosting Provider", complexity: "advanced", companies: ["nexacorp"], seat: "developer",
+    // Its credential step (ai4sk12) is a plain read of the Azure CLI token cache: Sophos keeps no record of a file read.
+    notOnEdr: ["sophos"], events: buildAgentSkill("azure") },
   { id: "ai-hub-model-load-workstation", title: "Public Hub Model Loaded in a Notebook, Followed by Kernel Shell Activity", complexity: "core", companies: DEV_SHOPS, seat: "developer", events: buildHubModelLoad() },
   { id: "ai-ticket-triage-agent-injection", title: "AI Ticket Triage Worker Reads Beyond the Ticket and Reaches an External Domain", complexity: "core", companies: EVERY, ownServers: true, events: buildTicketAgentInjection() },
   { id: "ai-mcp-server-update-drift", title: "Approved MCP Mail Connector Updates and Gains a New Mail Recipient", complexity: "core", companies: ["nexacorp", "globallogis"], seat: "developer", events: buildMcpUpdateDrift("mail") },

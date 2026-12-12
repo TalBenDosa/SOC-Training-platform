@@ -190,6 +190,12 @@ export interface AttackStory {
    * single story, and a variant counts as "seen" once any of its family was.
    */
   family?: string;
+  /**
+   * EDR products (native source ids) that keep no record of one of the story's key steps, so the step would be
+   * invisible on a session running one: Team Training never deals the story there (teamStoryFilter), whatever
+   * company or organization it is re-homed onto. Sophos, for one, has no record of a plain file read.
+   */
+  notOnEdr?: string[];
   complexity: StoryComplexity;
 }
 
@@ -990,6 +996,7 @@ const aiStory = (d: AiStoryDef): AttackStory => ({
   ...(d.ownServers ? { ownServers: true } : {}),
   ...(d.officeEgress ? { officeEgress: d.officeEgress } : {}),
   ...(d.awsHomeRegionHosts ? { awsHomeRegionHosts: true } : {}),
+  ...(d.notOnEdr?.length ? { notOnEdr: d.notOnEdr } : {}),
 });
 const AI_STORIES: AttackStory[] = [
   ...AI_FOUNDATION_STORIES.map(aiStory),

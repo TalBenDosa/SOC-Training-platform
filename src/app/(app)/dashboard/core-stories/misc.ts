@@ -121,6 +121,9 @@ function threadHijack(): TelemetryEvent[] {
       "pps.modulesRun": ["access", "av", "zerohour", "spf", "dkimv", "spam", "dmarc", "pdr", ...(o.file ? ["sandbox"] : []), "urldefense"],
       "pps.quarantineFolder": null, "pps.quarantineRule": null,
       "pps.messageParts": parts,
+      // TAP reports a message only with its threat (threatsInfoMap): the attack's attachment, convicted as malware after
+      // delivery. The supplier's real reply (the look-alike) is clean, so TAP's SIEM API has no record of it.
+      ...(o.mitre && o.file ? { "pps.threatsInfoMap": [{ threat: o.file.sha256, threatType: "attachment", classification: "malware", threatStatus: "active" }] } : {}),
     },
   });
   };

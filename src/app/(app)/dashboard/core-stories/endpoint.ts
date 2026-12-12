@@ -217,7 +217,7 @@ function rmmFirstStage(): TelemetryEvent[] {
     mailDelivered({
       id: "crm02", ts: T(1200), incidentId: INC, user: email, sender: "notices@benefit-statement-view.example", headerFrom: "\"Pension Services\" <notices@benefit-statement-view.example>",
       subject: "Your annual pension statement is ready to view", messageId: "<71bd04e2a6f1@benefit-statement-view.example>", senderIp: "198.51.100.207", qid: "5Ee02B7A18",
-      url, urlRewritten: `https://urldefense.proofpoint.com/v2/url?u=https-3A__${lure}_d_AnnualStatement.exe`, domain: lure, spf: "pass", dkim: "pass", dmarc: "none", phishScore: 28, spamScore: 14, severity: "low", mitre: "T1566.002", tactic: "Initial Access",
+      url, urlRewritten: `https://urldefense.proofpoint.com/v2/url?u=https-3A__${lure}_d_AnnualStatement.exe`, domain: lure, spf: "pass", dkim: "pass", dmarc: "none", phishScore: 28, spamScore: 14, classification: "malware", severity: "low", mitre: "T1566.002", tactic: "Initial Access",
       description: "A pension statement notice was delivered to k.jansen from notices@benefit-statement-view.example, with a link to an .exe file on the same domain.",
     }),
     { ...mailClick({
