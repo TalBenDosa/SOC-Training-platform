@@ -34,6 +34,8 @@ import { key as fareSystemsListPost } from "./fare-systems-list-post";
 import { key as speakersCheckinInvite } from "./speakers-checkin-invite";
 import { key as supplyAgreementEnvelope } from "./supply-agreement-envelope";
 import { key as pumpPartsQuote } from "./pump-parts-quote";
+import { key as howItWorks } from "./how-it-works";
+import { PHISH_TUTORIAL_ID } from "../tutorial";
 
 export const PHISH_KEYS: PhishKey[] = [
   mailboxStorageNotice,
@@ -71,6 +73,9 @@ export const PHISH_KEYS: PhishKey[] = [
   pumpPartsQuote,
 ];
 
+/** The practice case's key (tutorial.ts): graded like any case, never credited with XP. */
+export const PHISH_TUTORIAL_KEY: PhishKey = howItWorks;
+
 export function getPhishKey(id: string): PhishKey | undefined {
-  return PHISH_KEYS.find(k => k.id === id);
+  return PHISH_KEYS.find(k => k.id === id) ?? (id === PHISH_TUTORIAL_ID ? PHISH_TUTORIAL_KEY : undefined);
 }

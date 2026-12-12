@@ -34,6 +34,8 @@ import { case_ as fareSystemsListPost } from "./fare-systems-list-post";
 import { case_ as speakersCheckinInvite } from "./speakers-checkin-invite";
 import { case_ as supplyAgreementEnvelope } from "./supply-agreement-envelope";
 import { case_ as pumpPartsQuote } from "./pump-parts-quote";
+import { case_ as howItWorks } from "./how-it-works";
+import { PHISH_TUTORIAL_ID } from "../tutorial";
 
 export const PHISH_CASES: PhishCase[] = [
   mailboxStorageNotice,
@@ -71,6 +73,12 @@ export const PHISH_CASES: PhishCase[] = [
   pumpPartsQuote,
 ].map(withRowSpots);
 
+/**
+ * The practice case (tutorial.ts): reachable by its URL and graded, but never in PHISH_CASES, so
+ * the list, the case order, the play pack and progress never see it.
+ */
+export const PHISH_TUTORIAL: PhishCase = withRowSpots(howItWorks);
+
 export function getPhishCase(id: string): PhishCase | undefined {
-  return PHISH_CASES.find(c => c.id === id);
+  return PHISH_CASES.find(c => c.id === id) ?? (id === PHISH_TUTORIAL_ID ? PHISH_TUTORIAL : undefined);
 }

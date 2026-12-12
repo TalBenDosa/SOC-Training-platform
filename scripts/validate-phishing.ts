@@ -10,7 +10,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { PHISH_CASES } from "../src/lib/phishing/cases";
+import { PHISH_CASES as LISTED_CASES, PHISH_TUTORIAL } from "../src/lib/phishing/cases";
+import { PHISH_TUTORIAL_ID } from "../src/lib/phishing/tutorial";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, specAction, type Block, type Inline, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
 import { caseSpots, collectCase, scopeCandidates, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
 import { clientCase, fieldStart, stampShownAt } from "../src/lib/phishing/clientCase";
@@ -35,6 +36,9 @@ async function loadKeys(): Promise<PhishKey[]> {
   }
   return out;
 }
+
+// The practice case (tutorial.ts) passes every check a listed case passes; it is only kept out of the list.
+const PHISH_CASES: PhishCase[] = [...LISTED_CASES, PHISH_TUTORIAL];
 
 const errors: string[] = [];
 const warns: string[] = [];
@@ -836,7 +840,24 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     const st = c.artifact.kind === "email" ? c.artifact.gateway?.stamp : undefined;
     if (st && stampShownAt(c.level) && !JSON.stringify(clientCase(c)).includes(JSON.stringify(st.split("\n")[0]).slice(1, -1))) err(c.id, "[W2-1] the gateway stamp does not ship with the case (R3: shown at every level)");
     // D6 (R3): an earlier message in mail search carries our gateway's stamp like any delivered message.
-    for (const m of c.tools.mailboxSearch?.messages ?? []) if (!/^Authentication-Results:/im.test(m.rawHeaders)) err(c.id, `[D6] earlier message ${m.id} has no Authentication-Results (our stamp)`);
+    // Exception (2026-12-12): a reply our own user sent (opened from a "Sent" row) is outbound mail, and
+    // outbound mail carries no inbound Authentication-Results, so it opens without a stamp. It must then
+    // come from the organisation's own domain (D6b).
+    for (const m of c.tools.mailboxSearch?.messages ?? []) {
+      const sentRow = c.tools.mailboxSearch?.rows.find(r => r.open === m.id && /^Sent\b/i.test(r.status));
+      if (sentRow) {
+        const dom = (/@([A-Za-z0-9.-]+)/.exec(m.from)?.[1] ?? "").toLowerCase();
+        if (!c.org?.domain || (dom !== c.org.domain.toLowerCase() && !dom.endsWith(`.${c.org.domain.toLowerCase()}`))) err(c.id, `[D6b] sent message ${m.id} is not from the organisation's domain (${dom || "no address"})`);
+        continue;
+      }
+      if (!/^Authentication-Results:/im.test(m.rawHeaders)) err(c.id, `[D6] earlier message ${m.id} has no Authentication-Results (our stamp)`);
+    }
+    // D10 (2026-12-12): a user who replied to the sender (user_replied on a mail search row) is an affected
+    // account, so a key with a scope lists that user in scope.accounts.
+    if (k.scope) for (const ind of k.indicators.filter(i => i.type === "user_replied")) for (const sp of ind.spots) {
+      const row = c.tools.mailboxSearch?.rows.find(r => r.spot === sp);
+      if (row && !k.scope.accounts.some(a => sameAccount(a, row.sender))) err(c.id, `[D10] ${row.sender} replied (user_replied on ${sp}) but is not in scope.accounts`);
+    }
     // R3 level rule (levelRule.ts): the deciding indicator needs a tool at intermediate and above.
     for (const p of levelRuleProblems(c, k)) pend(p.code, c.id, p.msg);
     // R3 signature check output agrees with the raw headers.
@@ -881,6 +902,9 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   }
 
   for (const k of keys) if (!PHISH_CASES.some(c => c.id === k.id)) err(k.id, "key without a registered case");
+  // T1 (2026-12-12): the practice case is never listed, and nothing listed shares its id.
+  if (PHISH_TUTORIAL.id !== PHISH_TUTORIAL_ID) err(PHISH_TUTORIAL.id, `[T1] the practice case id is not ${PHISH_TUTORIAL_ID}`);
+  if (LISTED_CASES.some(c => c.id === PHISH_TUTORIAL_ID)) err(PHISH_TUTORIAL_ID, "[T1] the practice case is in the listed cases");
 
   // The client bundle must never import the keys.
   const casesDir = join(__dirname, "../src/lib/phishing/cases");
