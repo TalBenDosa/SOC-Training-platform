@@ -6,8 +6,8 @@ import { ATTACK_STORIES, storiesForCompany, type AttackStory } from "@/app/(app)
 import { buildTeamTimeline, teamStoryPool } from "./buildTimeline";
 
 const WIDENED: Record<string, string[]> = {
-  "ai-shadow-chat-upload": ["nexacorp", "globallogis", "quantumbank"],
-  "ai-chat-harvest-extension": ["nexacorp", "medcore", "globallogis", "quantumbank"],
+  // ai-shadow-chat-upload and ai-chat-harvest-extension left this list (2026-12-12): single-player now offers them on
+  // every company in their list, rocketstack included (its stack writes every record they read; engine pools wave).
   "ai-claude-enterprise-departure": ["nexacorp", "medcore", "globallogis"],
   "ai-copilot-oversharing-probe": ["nexacorp", "medcore", "globallogis"],
   "ai-claude-shared-secret": ["rocketstack"],
