@@ -22,6 +22,7 @@
  *    employee from the company pool.
  */
 
+import { s1ConfidenceLevel } from "@/lib/edr/s1Verdict";
 import {
   phishingToExfilEvents, becScenarioEvents, ransomwareScenarioEvents, oauthScenarioEvents,
   insiderThreatScenarioEvents, impossibleTravelScenarioEvents, cloudKeyLeakS3ExfilScenarioEvents,
@@ -1505,10 +1506,16 @@ function reshapeEdrRaw(e: TelemetryEvent, target: EdrNs): Record<string, unknown
       // The threat's file, never a placeholder name (the S1 module falls back to the file itself).
       const tn = String(src["threat.name"] ?? "");
       if (tn) block["s1.threat.threatName"] = tn;
-      block["s1.threat.confidenceLevel"] = "malicious";
-      block["s1.threat.classification"] = "Malware";
-      block["s1.threat.mitigationStatus"] = edrAction(e) === "detect_only" ? "not_mitigated" : "mitigated";
-      block["s1.detection.classification"] = "Malware";
+      // TSA-064: the verdict follows the agent policy (s1Verdict), the same rule the engine's own S1 alerts use:
+      // a detect-only alert under Protect is "suspicious" and leaves its classification to the S1 module; a
+      // killed or quarantined one is "malicious" Malware.
+      const mitigated = edrAction(e) !== "detect_only";
+      block["s1.threat.confidenceLevel"] = s1ConfidenceLevel(mitigated);
+      block["s1.threat.mitigationStatus"] = mitigated ? "mitigated" : "not_mitigated";
+      if (mitigated) {
+        block["s1.threat.classification"] = "Malware";
+        block["s1.detection.classification"] = "Malware";
+      }
     }
     // Non-detection Deep Visibility telemetry carries no classification - stamping
     // "Benign" on a story's malicious PowerShell told the analyst the answer (wrongly).

@@ -26,6 +26,7 @@
  * events (the card documents event.type names for them but NO key names), process events with no
  * image at all, and network events with no IPv4 peer.
  */
+import { s1ConfidenceLevel, type S1MitigationMode } from "@/lib/edr/s1Verdict";
 import { techniqueName } from "./_edr_mde_sophos_common";
 import type { NativeSource, NativeLog, KindSchema, UseCase, NativeCtx } from "../types";
 import type { TelemetryEvent } from "@/lib/sim/types";
@@ -427,7 +428,6 @@ function threat(b: Base, ev: TelemetryEvent): Record<string, unknown> {
   const threatId = id19(ctx, `${ev.id}:s1:threat`);
   const tech = d.techniqueId?.split(",")[0]?.trim();
   const tactic = d.tactic ?? (tech ? TACTIC_BY_TECH.find(([re]) => re.test(tech))?.[1] : undefined);
-  const sev = lc(d.severity);
   const mitigated = d.action !== "detected";
   // TSA-051: the agents run a Protect policy (AGENT_MODE), under which SentinelOne kills and quarantines a
   // "malicious" threat by itself, and only a "suspicious" one is left for review (default policy: Malicious =
@@ -435,7 +435,8 @@ function threat(b: Base, ev: TelemetryEvent): Record<string, unknown> {
   // therefore "suspicious" whatever its severity; "malicious" only when it was mitigated. SentinelOne's policy
   // docs are portal-only; partner docs agree: https://helpdesk.sherweb.com/en-US/knowledge-base/articles/KA-03929 ,
   // https://support.guardz.com/en/articles/10823885-mitigation-and-threat-actions
-  const malicious = String(r["s1.threat.confidenceLevel"] ?? (mitigated && (sev === "critical" || sev === "high") ? "malicious" : "suspicious"));
+  // TSA-064: one rule for authored and engine records (s1Verdict), never a raw value that contradicts the policy.
+  const malicious: string = s1ConfidenceLevel(mitigated, AGENT_MODE);
   const classification = String(r["s1.threat.classification"] ?? r["s1.detection.classification"] ??
     (/^T1486/.test(tech ?? "") ? "Ransomware" : /^T1003|^T1555/.test(tech ?? "") ? "Infostealer" : /^T1219/.test(tech ?? "") ? "PUA" : fileFirst ? "Malware" : "Generic.Heuristic"));
   const behavioral = !fileFirst && !!procName(f.proc);
@@ -521,7 +522,7 @@ function threat(b: Base, ev: TelemetryEvent): Record<string, unknown> {
 }
 
 /** Agent policy mode - a property of the agent's group policy; every group runs Protect in these tenants. */
-const AGENT_MODE = "protect";
+const AGENT_MODE: S1MitigationMode = "protect";
 
 const prune = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
 
