@@ -3,8 +3,9 @@
  * "Decide and respond" (ONBOARDING-SPEC A1): the one place where the learner makes the final call.
  * Opened by the flow bar's Decide button. On xl it is a non-modal slide-over over the tools column,
  * with no backdrop, so the message stays visible and clickable (a part can still be marked while it
- * is open). Below xl it is a modal bottom sheet. In order: your marks, the authentication worksheet
- * (email), the verdict, the scope (advanced and expert), the response actions, and Close the case.
+ * is open). Below xl it is a modal bottom sheet. In order: the verdict (first, so the final call is
+ * never below the fold), your marks, the authentication worksheet (email), the scope (advanced and
+ * expert), the response actions, and Close the case.
  */
 import { useEffect, useRef, useState } from "react";
 import { Flag, Loader2, Pencil, ShieldCheck, X } from "lucide-react";
@@ -93,9 +94,9 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
 
   return (
     <>
-      {p.modal && <div aria-hidden className="fixed inset-0 z-40 bg-black/55 phish-fade-in" onClick={p.onClose} />}
+      {p.modal && <div aria-hidden className="fixed inset-0 z-[45] bg-black/55 phish-fade-in" onClick={p.onClose} />}
       <div ref={ref} id={SHEET_ID} role="dialog" aria-modal={p.modal} aria-labelledby="phish-decide-title" style={p.modal ? undefined : { top }}
-        className={cn("fixed z-40 flex flex-col border border-border-strong bg-bg-panel shadow-2xl",
+        className={cn("fixed z-[45] flex flex-col border border-border-strong bg-bg-panel shadow-2xl",
           p.modal
             ? "inset-x-0 bottom-0 max-h-[92vh] rounded-t-2xl pb-[env(safe-area-inset-bottom)] phish-sheet-up"
             : "bottom-4 right-4 w-[480px] rounded-xl phish-sheet-in")}>
@@ -105,6 +106,25 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
           <button type="button" onClick={p.onClose} aria-label="Hide this panel" className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
+          <section className="space-y-2">
+            <H3>Verdict</H3>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Verdict">
+              {VERDICTS.map(v => (
+                <button key={v.v} type="button" role="radio" aria-checked={p.verdict === v.v} onClick={() => p.onVerdict(v.v)} title={v.help}
+                  className={cn("rounded-lg border px-2 py-2.5 text-[12.5px] font-semibold transition-colors",
+                    p.verdict === v.v ? (v.v === "malicious" ? "border-rose-500 bg-rose-500/15 text-rose-200" : v.v === "spam" ? "border-amber-500 bg-amber-500/15 text-amber-200" : "border-emerald-500 bg-emerald-500/15 text-emerald-200")
+                      : "border-border bg-bg/60 text-slate-300 hover:border-border-strong")}>
+                  {v.label}
+                </button>
+              ))}
+            </div>
+            <dl className="space-y-1 text-[11px] leading-snug text-slate-400">
+              {VERDICTS.map(v => (
+                <div key={v.v} className={cn(p.verdict === v.v && "text-slate-200")}><dt className="inline font-semibold">{v.label}: </dt><dd className="inline">{v.help}</dd></div>
+              ))}
+            </dl>
+          </section>
+
           <section className="space-y-2" aria-labelledby="phish-marks-h">
             <h3 id="phish-marks-h" className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Your marks</h3>
             {flagged.length + cleared.length === 0 ? (
@@ -144,25 +164,6 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
           </section>
 
           {p.showAuth && <AuthWorksheet value={p.auth} onChange={p.onAuth} flash={p.flash} guide={p.guide} platform={p.platform} />}
-
-          <section className="space-y-2">
-            <H3>Verdict</H3>
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Verdict">
-              {VERDICTS.map(v => (
-                <button key={v.v} type="button" role="radio" aria-checked={p.verdict === v.v} onClick={() => p.onVerdict(v.v)} title={v.help}
-                  className={cn("rounded-lg border px-2 py-2.5 text-[12.5px] font-semibold transition-colors",
-                    p.verdict === v.v ? (v.v === "malicious" ? "border-rose-500 bg-rose-500/15 text-rose-200" : v.v === "spam" ? "border-amber-500 bg-amber-500/15 text-amber-200" : "border-emerald-500 bg-emerald-500/15 text-emerald-200")
-                      : "border-border bg-bg/60 text-slate-300 hover:border-border-strong")}>
-                  {v.label}
-                </button>
-              ))}
-            </div>
-            <dl className="space-y-1 text-[11px] leading-snug text-slate-400">
-              {VERDICTS.map(v => (
-                <div key={v.v} className={cn(p.verdict === v.v && "text-slate-200")}><dt className="inline font-semibold">{v.label}: </dt><dd className="inline">{v.help}</dd></div>
-              ))}
-            </dl>
-          </section>
 
           {p.hasScope && (p.verdict === "spam" || p.verdict === "legitimate"
             ? <section className="space-y-1"><H3>Scope</H3><p className="text-[11.5px] text-slate-400">Nothing to scope for a message that is not an attack.</p></section>

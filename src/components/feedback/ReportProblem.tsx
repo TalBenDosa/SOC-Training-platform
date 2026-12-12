@@ -34,7 +34,8 @@ export function ReportProblem() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const location = useReportLocation();
   // /phishing: the bottom-right corner holds the tools' buttons, the link hover bar and the
-  // case cards, so the trigger becomes a slim icon tab on the right edge (in the page gutter).
+  // case cards (and on narrow screens the Decide strip), so the trigger is a slim icon tab on the
+  // right edge at every width.
   const compact = (usePathname() ?? "").startsWith("/phishing");
   const isContent = !!location && about === "content";
 
@@ -90,7 +91,7 @@ export function ReportProblem() {
         onClick={openDialog}
         className={cn("fixed z-40 inline-flex items-center gap-2 border border-border bg-bg-elevated/95 text-xs font-semibold text-slate-300 shadow-lg backdrop-blur transition hover:border-neon-amber/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber/40",
           compact
-            ? "bottom-3 right-3 rounded-full p-2 sm:bottom-1/3 sm:right-0 sm:rounded-l-full sm:rounded-r-none sm:border-r-0 sm:py-2 sm:pl-1.5 sm:pr-1"
+            ? "bottom-1/3 right-0 rounded-l-full rounded-r-none border-r-0 py-2 pl-1.5 pr-1"
             : "bottom-4 right-4 rounded-full px-3.5 py-2")}
         title="Report a problem"
         aria-label="Report a problem"
