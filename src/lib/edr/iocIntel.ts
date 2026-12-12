@@ -510,6 +510,11 @@ function signOfHash(e: TelemetryEvent, hash: string): { s: SignState; n?: string
 }
 
 /** The well-known SaaS / cloud host name this row says `ip` served (the row's destination), if any. */
+/** The answer a DNS row got for a well-known service's own name (QuickAssist resolving remoteassistance.support.services.microsoft.com): that service's address. */
+export function serviceDnsAnswer(e: TelemetryEvent): string | undefined {
+  const q = e.dns?.query, ans = e.dns?.response;
+  return q && ans && BENIGN_DOMAIN.test(q) && !isInternalIp(ans) ? ans : undefined;
+}
 export function saasServedBy(e: TelemetryEvent, ip: string): string | undefined {
   const dst = [e.dst_ip, rawStr(e.raw, "destination.ip")].filter(Boolean);
   if (!dst.includes(ip) || isInternalIp(ip) || ownedIpOf(ip)) return undefined;

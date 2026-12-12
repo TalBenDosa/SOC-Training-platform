@@ -22,7 +22,7 @@ import type { TelemetryEvent } from "./types";
 import { docOwnerOfIp } from "./docAddresses";
 import { COMPANY_ASSETS } from "./companyProfilesMeta";
 import { addressPlace, isCloudProviderAddress, statedPlaceOf } from "./addressPlaces";
-import { companyPublicOf, saasServedBy } from "@/lib/edr/iocIntel";
+import { companyPublicOf, saasServedBy, serviceDnsAnswer } from "@/lib/edr/iocIntel";
 import { makeCtx } from "@/lib/logs/native/ctx";
 import { testNetIp } from "@/lib/logs/native/sources/remote-access-shared";
 
@@ -87,6 +87,8 @@ export function varyAttackerInfra<S extends { id: string; events: TelemetryEvent
     const pub = companyPublicOf(e);
     if (pub) reserved.add(pub);
     for (const ip of [e.dst_ip, (e.raw as Record<string, unknown> | undefined)?.["destination.ip"]]) if (typeof ip === "string" && saasServedBy(e, ip)) reserved.add(ip);
+    const answer = serviceDnsAnswer(e);
+    if (answer) reserved.add(answer);
   }
   // Never handed out (but swapped away from when it is this story's attacker): every address the catalog
   // authors (another storyline's attacker, a partner) and every address this render context already drew
