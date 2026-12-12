@@ -28,7 +28,9 @@ export function countedAttempts(r: LogRow): number {
   const rec = (typeof r.raw === "object" ? r.raw : undefined) ?? (r.ev?.raw as Record<string, unknown> | undefined) ?? {};
   let n = 0;
   for (const k of ATTEMPT_COUNT_FIELDS) {
-    const v = Number(rec[k]);
+    // The flat authored key, or the same path in the nested native record (pino-http writes nested JSON).
+    const nested = k.split(".").reduce<unknown>((o, p) => (o && typeof o === "object" ? (o as Record<string, unknown>)[p] : undefined), rec);
+    const v = Number(rec[k] ?? nested);
     if (Number.isInteger(v) && v > 0) n += v;
   }
   return n;
