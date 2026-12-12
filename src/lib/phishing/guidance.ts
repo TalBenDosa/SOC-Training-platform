@@ -91,3 +91,17 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "AD FS 1200 / 1203", tabs: ["signin"], match: /\b120[03]\b/, def: "AD FS audit events: 1200 a token was issued after a successful sign-in, 1203 a sign-in failed on the password." },
   { term: "wsignin1.0", tabs: ["proxy", "signin"], match: /wsignin1\.0/, def: "The address a company sign-in page (AD FS) uses when it signs you in to another app." },
 ];
+
+/**
+ * Onboarding by level (ONBOARDING-SPEC C1 and B6, Tal 2026-12-12). Interface cues (the flow bar, the
+ * hover tag, the empty state, "Show clickable parts") stay at every level because they describe the
+ * page, not the case. Only the automatic help fades:
+ *  - "auto": the tour starts on the first visit on this device (beginner, intermediate);
+ *  - "offer": a one-time chip offers it (advanced);
+ *  - "button": only the How it works menu starts it (expert).
+ */
+export type TourPolicy = "auto" | "offer" | "button";
+export const tourPolicy = (level: Level): TourPolicy =>
+  level === "beginner" || level === "intermediate" ? "auto" : level === "advanced" ? "offer" : "button";
+/** The first-visit sweep over the clickable parts runs at beginner and intermediate only. */
+export const autoSweep = (level: Level): boolean => level === "beginner" || level === "intermediate";

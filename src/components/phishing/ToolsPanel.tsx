@@ -154,7 +154,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
     <div ref={rootRef} className="flex min-h-0 flex-col">
       {/* Below xl the panel is not sticky: keep the tool tabs in view and give the panel a
           steady height, so switching tools does not jump the page. */}
-      <div role="tablist" aria-label="Investigation tools" className="sticky top-[60px] z-10 -mx-1 flex flex-wrap gap-1 border-b border-border bg-bg-panel px-1 pb-2 pt-1 xl:static xl:top-auto">
+      <div role="tablist" aria-label="Investigation tools" data-tour="tools" className="sticky top-[60px] z-10 -mx-1 flex flex-wrap gap-1 border-b border-border bg-bg-panel px-1 pb-2 pt-1 xl:static xl:top-auto">
         {tabs.map(t => (
           <button key={t.id} role="tab" type="button" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
             className={cn("inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-medium transition-colors",

@@ -7,7 +7,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Flag, Microscope, Gavel, PlayCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, PlayCircle, MonitorPlay } from "lucide-react";
 import { IsoScene } from "@/components/illustrations/IsoScene";
 import { useCoverAccent } from "@/lib/brand/BrandContext";
 import { cn } from "@/lib/utils";
@@ -16,6 +16,8 @@ import { firstScore, readPhishProgress, type PhishProgress } from "@/lib/phishin
 import type { PhishCaseSummary } from "@/lib/phishing/clientCase";
 import type { Channel } from "@/lib/phishing/types";
 import { CHANNEL_META } from "./PhishInvestigation";
+import { PhishFlowStrip } from "./PhishFlowStrip";
+import { PhishDemoModal } from "./PhishDemoModal";
 
 const LEVEL_TEXT: Record<string, { title: string; blurb: string; cls: string }> = {
   beginner: { title: "Beginner", blurb: "Clear warning signs on the message itself. Learn to spot them and prove them with the tools.", cls: "text-cyber-300" },
@@ -28,6 +30,7 @@ export function PhishList({ cases }: { cases: PhishCaseSummary[] }) {
   const accent = useCoverAccent() ?? "#22d3ee";
   const [progress, setProgress] = useState<Record<string, PhishProgress> | null>(null);
   const [channel, setChannel] = useState<Channel | "all">("all");
+  const [demo, setDemo] = useState(false);
   useEffect(() => { setProgress(readPhishProgress()); }, []);
   const shown = useMemo(() => cases.filter(c => channel === "all" || c.channel === channel), [cases, channel]);
   // `cases` arrive in page order (level, then registration order).
@@ -43,29 +46,29 @@ export function PhishList({ cases }: { cases: PhishCaseSummary[] }) {
           <p className="max-w-[62ch] text-[14px] leading-relaxed text-slate-300">
             A user reported a message, a text or a web page, or an alert pointed at one. Investigate it the way a SOC analyst does: read the artifact closely, prove what you see with the tools, decide, and act.
           </p>
-          <ol className="grid gap-3 sm:grid-cols-3">
-            {[
-              { Icon: Flag, t: "Flag", d: "Click every part you consider an indicator and say what it shows." },
-              { Icon: Microscope, t: "Prove", d: "Headers, URLs, domain and IP lookups, attachments, QR codes, logs." },
-              { Icon: Gavel, t: "Decide", d: "Malicious, spam or legitimate, who is affected, and the response actions." },
-            ].map(s => (
-              <li key={s.t} className="rounded-xl border border-border bg-bg/50 px-3 py-3">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-white"><s.Icon className="h-4 w-4 text-cyber-300" aria-hidden />{s.t}</div>
-                <p className="mt-1 text-[12px] leading-relaxed text-slate-400">{s.d}</p>
-              </li>
-            ))}
-          </ol>
-          {next && (
-            <Link href={`/phishing/${next.id}`}
-              className="inline-flex items-center gap-2 rounded-lg bg-cyber-500 px-4 py-2 text-[13.5px] font-semibold text-on-accent hover:bg-cyber-400">
-              <PlayCircle className="h-4 w-4" aria-hidden />
-              {isNew ? "Start here" : "Continue"}
-              <span className="font-normal opacity-80">· {next.title}</span>
-            </Link>
-          )}
+          {/* ONBOARDING-SPEC E: the same four steps as the flow bar on a case page. Expanded until
+              the learner has played a case (and while progress loads), then one line. */}
+          <PhishFlowStrip collapsed={progress !== null && !isNew} />
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            {next && (
+              <Link href={`/phishing/${next.id}`}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-cyber-500 px-4 py-2 text-[13.5px] font-semibold text-on-accent hover:bg-cyber-400">
+                <PlayCircle className="h-4 w-4" aria-hidden />
+                {isNew ? "Start here" : "Continue"}
+                <span className="font-normal opacity-80">· {next.title}</span>
+              </Link>
+            )}
+            {progress !== null && (
+              <button type="button" onClick={() => setDemo(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-[13.5px] font-medium text-slate-200 hover:bg-white/5">
+                <MonitorPlay className="h-4 w-4" aria-hidden />Watch the demo
+              </button>
+            )}
+          </div>
         </div>
         <div className="hidden md:block"><IsoScene kind="mail" accent={accent} className="h-[200px] w-full" /></div>
       </section>
+      <PhishDemoModal open={demo} onClose={() => setDemo(false)} />
 
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter by channel">
         {(["all", "email", "sms", "web"] as const).map(ch => (

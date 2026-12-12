@@ -54,6 +54,7 @@ export function Spot({ id, label, children, inline, className, href, row }: {
       role="button"
       tabIndex={0}
       data-spot={id}
+      data-marked={!mark && (flagged || cleared) ? "" : undefined}
       aria-label={`${label}${flagged ? ` (flagged: ${labels!.map(t => INDICATOR_TYPES[t].label).join("; ")})` : cleared ? " (checked: benign)" : ""}`}
       title={!mark ? badgeTitle : undefined}
       onClick={e => { e.preventDefault(); e.stopPropagation(); ctx.pick(id, label, e.currentTarget); }}
