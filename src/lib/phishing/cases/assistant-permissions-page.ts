@@ -49,13 +49,6 @@ const CLEAN = [
   { engine: "Kestrel", verdict: "clean" as const },
   { engine: "Bastion", verdict: "clean" as const },
 ];
-const UNRATED = [
-  { engine: "Arclight", verdict: "unrated" as const },
-  { engine: "Vigilo", verdict: "unrated" as const },
-  { engine: "Northwatch", verdict: "unrated" as const },
-  { engine: "Kestrel", verdict: "unrated" as const },
-  { engine: "Bastion", verdict: "unrated" as const },
-];
 
 export const case_: PhishCase = {
   id: "assistant-permissions-page",

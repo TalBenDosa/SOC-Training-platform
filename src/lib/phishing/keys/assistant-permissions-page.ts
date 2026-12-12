@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "Revoke the grant and remove the app (a password reset alone does not cut off a refresh token issued to an app), block the VPS and the domain, pull the pilot mail from the five mailboxes, and treat what the app read in the matter folders as exposed.",
   indicators: [
     {
-      spots: ["e27", "e29", "e22"], type: "device_code_consent", weight: "required", decides: true,
+      spots: ["e27", "e29", "e22"], type: "device_code_consent", accept: ["token_granted"], weight: "required", decides: true,
       explain:
         "Consent phishing does not steal the password; it asks the user to give an app a key to the mailbox on the real sign-in page. What separates this app from a normal one is only in the app record and the audit log: publisher not verified, a home tenant and an app registration from five days ago, a single reply URL on a domain registered the day before, and permissions to read all mail and keep that access (offline_access) after the browser is closed. " +
         "The audit row is the moment it happened: k.amsel's own 'Consent to application', a user consent (IsAdminConsent False), from the office address at 10:31:46, followed by 'Add service principal' and 'Add delegated permission grant'.",
@@ -26,7 +26,7 @@ export const key: PhishKey = {
       proof: "Domain lookup: clausewren.app registered 2026-12-02, NameSilo, REDACTED FOR PRIVACY; certificate Let's Encrypt YE1 notBefore 2026-12-02T18:22:51Z; A 203.0.113.23 AS64744 Vesterkrog Cloud ApS. Mail search: pilot@clausewren.app to 5 recipients at 09:58. Proxy: GET https://clausewren.app/pilot/ellerwyn 302 to login.nimbus365.net, then https://clausewren.app/welcome.",
     },
     {
-      spots: ["e23", "e26", "e31", "e32"], type: "account_misused", weight: "required", followUp: true,
+      spots: ["e23", "e26", "e31", "e32"], type: "account_misused", accept: ["token_granted"], weight: "required", followUp: true,
       explain:
         "Once consent is given the app does not need the user any more. One second after the consent the app's server exchanged the code for tokens from 203.0.113.23 (no device, client secret, python-httpx), and from that address it synchronised the mailbox: 3,559 items read under the app's ID, including two matter folders. At 11:31 it used the refresh token and read again. The user's password and MFA were never involved, so nothing in her own sign-ins looks wrong.",
       proof:

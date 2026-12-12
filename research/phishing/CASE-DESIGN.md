@@ -989,6 +989,14 @@ The testers (reports-v4 tier2, tier3, specialist) could not scope five cases fro
 - **No new registrable domain.** New names are hosts under existing case domains (webmail.isbrevik.no, gw.brunnmatt-broker.ch) and real platform hosts that appear only as log data (github.com, sso.amazonaws.com, the Okta issuer). RFC 5737 addresses only; new ASN AS64533 from the private range already used (G3 clean).
 - **Glossary** (`PHISH_GLOSSARY`, tab "audit", plus one endpoint and one sign-in term): MailItemsAccessed (Bind / Sync), AADSessionId / SessionId, GetRoleCredentials, GetSecretValue, GitHub audit actions, imap-login and Logged out (Dovecot), sasl_username (Postfix), BrowserCore.exe, primaryRefreshToken.
 
+## 11d. Round 4 playtest, wave D (2026-12-12): malicious cases only a tool decides
+
+- maritime-briefing-request (intermediate, email, malicious; Carrowmere Institute, Australia, Google Workspace): exact-domain spoof of a real outside contact under p=none, no link or attachment; our Gmail stamp (spf=softfail, no DKIM, dmarc=fail p=NONE), the hidden Reply-To and the comparison with her genuine 13 November mail decide it. Reference: FBI, State Department and NSA advisory on Kimsuky and weak DMARC policies (2 May 2024). Details in section 13.
+- assistant-permissions-page (expert, web, malicious; Ellerwyn Legal LLP, Canada): a real permissions page; the app record, the consent audit row and the app's token use decide it. token_granted is accepted on the consent and token rows (wave B label). Details in section 13.
+- supplier-remittance-update (advanced) counts as the advanced conversion: since wave A the body only asks for "our new account"; the account and its holder are in the attachment analysis and the ERP records.
+- The planned advanced file-share case (D2) was stopped by the safety filter while it was being designed and is not built (Tal's rule: a filter-blocked case is dropped, not retried).
+- Balance after the round: beginner 8, intermediate 9, advanced 9, expert 9 (bank-device-text moved from expert to advanced in wave A).
+
 ## 12. The practice case `how-it-works` (2026-12-12, hidden, unscored)
 
 Tal (2026-12-12): one hidden practice case for the guided tour, the "How it works" menu ("Try the practice case") and the silent demo film. Wired by the lead in `src/lib/phishing/tutorial.ts` (`PHISH_TUTORIAL_ID`), `cases/index.ts` (`PHISH_TUTORIAL`, not in `PHISH_CASES`) and `keys/index.ts` (`PHISH_TUTORIAL_KEY`). Never listed, never in the case order, no XP, no progress record. The gate runs every check on it (it is appended to the case list inside `validate-phishing.ts`).
