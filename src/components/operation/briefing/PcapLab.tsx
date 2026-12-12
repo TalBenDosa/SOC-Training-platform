@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Check, X, Filter, Lightbulb, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BriefingLab } from "@/lib/rooms/experience";
+import { matchesAnswer } from "@/lib/rooms/experience/answerMatch";
 
 // A packet capture in a packet-analyser layout: filter bar, packet list,
 // protocol tree and payload. Simulated; teaches and awards nothing.
@@ -16,7 +17,6 @@ const ROW: Record<string, string> = {
   udp: "bg-[#20324a]", icmp: "bg-[#4a2a3a]", dhcp: "bg-[#2a3f4f]", ftp: "bg-[#4a3a1e]", "ftp-data": "bg-[#4a3a1e]",
   ssh: "bg-[#2b3340]", smb2: "bg-[#3d3320]", smtp: "bg-[#22403a]", telnet: "bg-[#4f2626]", arp: "bg-[#3a3a22]",
 };
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
 /** A small display-filter language: protocol names, ip.addr==X, a quoted
  *  "contains" string, or free text; every term must match. */
@@ -52,7 +52,7 @@ export function PcapLab({ lab, onDone }: { lab: Lab; onDone: () => void }) {
 
   function check() {
     if (!obj) return;
-    setResult(obj.answer.some(a => norm(a) === norm(answer)) ? "ok" : "bad");
+    setResult(matchesAnswer(obj.answer, answer) ? "ok" : "bad");
   }
   function next() { setOi(i => i + 1); setAnswer(""); setResult(null); setHint(false); }
 
