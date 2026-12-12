@@ -4,11 +4,14 @@
  * own ARC set.
  */
 import { describe, expect, it } from "vitest";
-import { gradePhish } from "./grade";
+import { gradePhish as gradeAt, type PhishSubmission } from "./grade";
 import { groupedActions, guidanceAt, INTERMEDIATE_ACTIONS, plainHelp, PHISH_GLOSSARY } from "./guidance";
 import { AUTH_FIELDS, authFieldHelp } from "./grade";
 import { deriveVerify, stampResults, verifyReport } from "./verify";
-import type { PhishKey } from "./types";
+import type { Level, PhishKey } from "./types";
+/** Tests grade at beginner unless they name a level (R4: the weights depend on the level). */
+const gradePhish = (k: PhishKey, s: PhishSubmission, l: Level = "beginner") => gradeAt(k, s, l);
+
 
 const x = "x".repeat(40);
 const key: PhishKey = {
@@ -39,7 +42,7 @@ describe("R3 playtest: every mark is reported", () => {
   });
   it("shows a penalty that a bonus covers", () => {
     const r = gradePhish(key, { verdict: "malicious", flags: [{ spot: "e1", type: "account_misused" }, { spot: "from", type: "compromised_sender" }, { spot: "subj", type: "urgency" }, { spot: "body", type: "urgency" }], actions: [] });
-    expect(r.parts.indicators).toBe(r.max.indicators - 1); // 45 found + 2 bonus - 3 wrong mark
+    expect(r.parts.indicators).toBe(r.max.indicators - 1); // all found + 2 bonus - 3 wrong mark, capped
     expect(r.indicatorMath.penalty).toBe(3);
     expect(r.indicatorMath.bonus).toBe(2);
     expect(r.flags.find(y => y.spot === "body")!.indicator).toBeUndefined();
@@ -49,13 +52,13 @@ describe("R3 playtest: every mark is reported", () => {
 describe("R3 playtest: action specs", () => {
   it("meets a required action through its alternative, and an optional action earns nothing", () => {
     const viaAlt = gradePhish(key, { verdict: "malicious", flags: [], actions: ["notify_partner", "revoke_downstream"] });
-    expect(viaAlt.parts.actions).toBe(20);
+    expect(viaAlt.parts.actions).toBe(viaAlt.max.actions);
     expect(viaAlt.actions.find(a => a.action === "revoke_app_consent")).toMatchObject({ chosen: true, via: "revoke_downstream" });
     const opt = gradePhish(key, { verdict: "malicious", flags: [], actions: ["notify_partner", "revoke_app_consent", { action: "block_sender", targets: ["a@partner.example"] }] });
-    expect(opt.parts.actions).toBe(20);
+    expect(opt.parts.actions).toBe(opt.max.actions);
     expect(opt.actions.find(a => a.action === "block_sender")!.expected).toBe("optional");
     const wrongT = gradePhish(key, { verdict: "malicious", flags: [], actions: ["notify_partner", "revoke_app_consent", { action: "block_sender", targets: ["partner.example"] }] });
-    expect(wrongT.parts.actions).toBe(15);
+    expect(wrongT.parts.actions).toBe(wrongT.max.actions - 5);
   });
 });
 

@@ -32,6 +32,8 @@ import { key as bankDeviceText } from "./bank-device-text";
 import { key as emergencyContactsCheck } from "./emergency-contacts-check";
 import { key as fareSystemsListPost } from "./fare-systems-list-post";
 import { key as speakersCheckinInvite } from "./speakers-checkin-invite";
+import { key as supplyAgreementEnvelope } from "./supply-agreement-envelope";
+import { key as pumpPartsQuote } from "./pump-parts-quote";
 
 export const PHISH_KEYS: PhishKey[] = [
   mailboxStorageNotice,
@@ -65,6 +67,8 @@ export const PHISH_KEYS: PhishKey[] = [
   emergencyContactsCheck,
   fareSystemsListPost,
   speakersCheckinInvite,
+  supplyAgreementEnvelope,
+  pumpPartsQuote,
 ];
 
 export function getPhishKey(id: string): PhishKey | undefined {

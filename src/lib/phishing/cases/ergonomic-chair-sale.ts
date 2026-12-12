@@ -179,7 +179,7 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
           { method: "GET", url: "https://www.kadeo-supply.com/sale/office-chairs?utm_source=sendrift&utm_medium=email&utm_campaign=winter-sale-2026", status: 200, note: "text/html, 96 KB" },
           { method: "GET", url: "https://www.kadeo-supply.com/static/shop.js", status: 200, note: "application/javascript, 74 KB" },
         ],
-        screenshotNote: "A web shop category page with chairs, prices and a basket button. No sign-in box, no download. Requests went to kadeo-supply.com hosts only.",
+        screenshotNote: "A web shop category page with chairs, prices and a basket button. Password fields: 0. Files downloaded: 0. Hosts requested: kadeo-supply.com hosts only.",
       },
       {
         url: QUOTE,

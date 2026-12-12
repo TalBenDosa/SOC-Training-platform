@@ -184,7 +184,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
           { method: "GET", url: PRIVACY, status: 200, note: "text/html, 83 KB" },
           { method: "GET", url: "https://static.circlo.network/rsrc/privacy.5e02.js", status: 200, note: "application/javascript, 37 KB" },
         ],
-        screenshotNote: "The circlo Privacy Policy with a contents list on the left. No sign-in box. The page footer reads 'circlo Inc., 500 Tidewater Lane, Austin, TX 78701'.",
+        screenshotNote: "The circlo Privacy Policy with a contents list on the left. Password fields: 0. The page footer reads 'circlo Inc., 500 Tidewater Lane, Austin, TX 78701'.",
       },
     ],
     domains: [

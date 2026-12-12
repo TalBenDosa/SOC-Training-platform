@@ -13,7 +13,7 @@ export const key: PhishKey = {
     "Call the bank on the number on the card to reject the payee and lock the access, isolate her laptop, reset her online-banking password and revoke the trusted browsers, and escalate to finance leadership: a payee was added to the company's business account, so payments since 3 December need a review by people who can stop them.",
   indicators: [
     {
-      spots: ["e13", "e14", "e15", "e16", "e17"], type: "payload_ran", weight: "required", decides: true,
+      spots: ["e13", "e14", "e15", "e16", "e17"], type: "payload_ran", weight: "required", decides: true, followUp: true,
       explain: "A program from her Downloads folder read Chrome's Local State (the key that decrypts saved data), the saved logins and the cookie store within seven seconds, then connected out. That is how a stealer takes both the password and the trusted-browser token the bank accepted on 8 December.",
       proof: "Endpoint (IB-NB-0217, 5 Dec 17:41:56 to 17:42:09): BPViewer.exe started by explorer.exe; SensitiveFileRead on Local State, Login Data and Network\\Cookies; ConnectionSuccess to 198.51.100.57:443 (IP lookup: hosting in Moldova).",
     },
@@ -32,7 +32,7 @@ export const key: PhishKey = {
       proof: "Correlation: the 10:05 text (genuine wording, same format as the 3 Dec code) against the 10:06 request; the bank audit log adds the payee at 10:04:51 from 203.0.113.140.",
     },
     {
-      spots: ["e5", "e4"], type: "account_misused", accept: ["odd_timing"], weight: "required", decides: true,
+      spots: ["e5", "e4"], type: "account_misused", accept: ["odd_timing"], weight: "required", decides: true, followUp: true,
       explain: "Today's sign-in comes from 203.0.113.140, a hosting address in Bulgaria, while every office and VPN client leaves through 192.0.2.96 and her laptop's proxy rows show no request to the bank at 09:58. It reused the trusted-browser token issued to her laptop on 3 December, so no sign-in code was sent.",
       proof: "Bank audit log (e5) against the network inventory (e6) and the proxy rows (e7); the user administration (e4) shows the payee that session created, TRADEWAVE LTD, waiting for her SMS approval.",
     },

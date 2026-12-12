@@ -2,12 +2,18 @@
  * Grading for a phishing investigation. Pure and isomorphic (the grade API calls it with the
  * server-only key; tests call it directly). The client never holds the key before it submits.
  *
- * Score out of 100 (W2-5 rebalance, Tal 2026-12-11):
- *   email with worksheet:            verdict 30, indicators 30, worksheet 20, actions 20;
- *   email with worksheet and scope:  verdict 20, indicators 30, worksheet 15, scope 15, actions 20;
- *   SMS and web:                     verdict 35, indicators 45, actions 20;
- *   SMS and web with scope:          verdict 25, indicators 40, scope 15, actions 20.
+ * Score out of 100, weighted by LEVEL (R4, Tal 2026-12-12, path A: the verdict weight falls with
+ * level; scope, follow-up findings and targeted actions rise). See LEVEL_WEIGHTS:
+ *   beginner      verdict 30, indicators 30, worksheet 20, scope  0, actions 20;
+ *   intermediate  verdict 25, indicators 30, worksheet 20, scope  0, actions 25;
+ *   advanced      verdict 15, indicators 30, worksheet 15, scope 20, actions 20;
+ *   expert        verdict 10, indicators 30, worksheet 15, scope 20, actions 25.
+ * A part the case does not have (no worksheet on SMS and web, no scope below advanced) is spread over
+ * the others in proportion, rounded to whole points that add up to 100 (partMax).
  * The scope step exists when the key has `scope` (advanced and expert only, the gate checks).
+ *  - Follow-up findings (R4): key indicators with `followUp` (what the attacker did after the click)
+ *    are scored in the scope part at advanced and expert, one item each next to the scope picks:
+ *    the right label earns the item, another label half; the indicator part's precision scale applies.
  *
  *  - Verdict: right disposition. "spam" for a legitimate message (or the reverse) earns a quarter,
  *    a miss on malicious earns 0 (the costly error in a SOC). EVIDENCE RULE (Tal, 2026-12-08 and
@@ -32,18 +38,48 @@
  *      The indicator part can drop below zero (to minus a third of its max), so flagging everything
  *      scores below flagging nothing.
  *    A case with no required indicators starts at the max and only loses for wrong flags.
- *  - Scope 15 (W2-5): the recipients, accounts and hosts selected against the key; each right
+ *  - Scope (W2-5): the recipients, accounts and hosts selected against the key; each right
  *    pick earns its share, each wrong pick costs half a share. Nothing expected and nothing picked is full marks.
- *  - Actions 20: share of required actions chosen, minus 5 per wrong action. A required action
+ *  - Actions: share of required actions chosen, minus 5 per wrong action. A required action
  *    with targets (W2-4, advanced and expert) earns its share times the part of its targets named;
- *    each wrong target named costs 5. A case with no required actions starts at 20.
+ *    each wrong target named costs 5. A case with no required actions starts at the max.
  *    R3 playtest: a spec with `alt` is met by any of its alternative actions (same job, another
  *    tool); an `optional` spec earns and costs nothing, except its wrong targets.
  *  - Results page (R3 playtest): every flag reports the indicator it counted for (`indicator`),
  *    and a second right mark on a finding already counted says so (`extra`); the indicator part
  *    reports its arithmetic (`indicatorMath`), so no mark and no penalty is hidden.
  */
-import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, type ActionSpec, type AuthKey, type ClearReason, type IndicatorType, type PhishKey, type ResponseAction, type Verdict } from "./types";
+import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, type ActionSpec, type AuthKey, type ClearReason, type IndicatorType, type Level, type PhishKey, type ResponseAction, type Verdict } from "./types";
+
+type Part = "verdict" | "indicators" | "auth" | "scope" | "actions";
+/** R4 (Tal 2026-12-12, path A): base weights per level, out of 100. */
+export const LEVEL_WEIGHTS: Record<Level, Record<Part, number>> = {
+  beginner:     { verdict: 30, indicators: 30, auth: 20, scope: 0,  actions: 20 },
+  intermediate: { verdict: 25, indicators: 30, auth: 20, scope: 0,  actions: 25 },
+  advanced:     { verdict: 15, indicators: 30, auth: 15, scope: 20, actions: 20 },
+  expert:       { verdict: 10, indicators: 30, auth: 15, scope: 20, actions: 25 },
+};
+/** Ties in the rounding go to the evidence first, the verdict last. */
+const TIE_ORDER: Part[] = ["indicators", "scope", "actions", "auth", "verdict"];
+/**
+ * The maximum of each part for a case: the level's weights, without the parts the case lacks
+ * (no worksheet, no scope), scaled back to 100 in proportion and rounded by largest remainder.
+ */
+export function partMax(level: Level, hasAuth: boolean, hasScope: boolean): PhishGradeResult["max"] {
+  const w = LEVEL_WEIGHTS[level];
+  const parts = (["verdict", "indicators", "auth", "scope", "actions"] as Part[])
+    .filter(p => w[p] > 0 && (p !== "auth" || hasAuth) && (p !== "scope" || hasScope));
+  const sum = parts.reduce((s, p) => s + w[p], 0);
+  const exact = new Map(parts.map(p => [p, (w[p] * 100) / sum]));
+  const out = new Map(parts.map(p => [p, Math.floor(exact.get(p)! + 1e-9)]));
+  let left = 100 - [...out.values()].reduce((s, v) => s + v, 0);
+  const byRem = [...parts].sort((a, b) => (exact.get(b)! - out.get(b)!) - (exact.get(a)! - out.get(a)!) || TIE_ORDER.indexOf(a) - TIE_ORDER.indexOf(b));
+  for (const p of byRem) { if (left <= 0) break; out.set(p, out.get(p)! + 1); left--; }
+  return {
+    verdict: out.get("verdict") ?? 0, indicators: out.get("indicators") ?? 0, actions: out.get("actions") ?? 0,
+    ...(out.has("auth") ? { auth: out.get("auth") } : {}), ...(out.has("scope") ? { scope: out.get("scope") } : {}),
+  };
+}
 
 export type AuthAnswer = Partial<Omit<AuthKey, "explain">>;
 export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
@@ -174,7 +210,9 @@ export interface PhishGradeResult {
   summary: string;
   reference: string;
   /** Per key indicator: found or missed, with the teaching text. `foundOn` = the spot the learner flagged. */
-  indicators: { type: IndicatorType; weight: "required" | "bonus"; spots: string[]; found: boolean; typeCorrect: boolean; foundOn: string | null; explain: string; proof?: string }[];
+  indicators: { type: IndicatorType; weight: "required" | "bonus"; spots: string[]; found: boolean; typeCorrect: boolean; foundOn: string | null; explain: string; proof?: string;
+    /** R4: a follow-up finding, scored in the scope part (advanced and expert). */
+    followUp?: boolean }[];
   /**
    * Per learner flag: how it was judged. `indicator` = index in `indicators` of the finding this flag
    * counted for or sits on; `extra` = a right mark on a finding another flag already counted.
@@ -249,12 +287,13 @@ const PRECISION_FLOOR = 0.75;
 /** R3 (Tal 2026-12-11): a right "Checked: benign" in a malicious case earns 1, at most 2. */
 const CLEAR_BONUS_EACH = 1, CLEAR_BONUS_MAX = 2;
 
-export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResult {
+export function gradePhish(key: PhishKey, sub: PhishSubmission, level: Level): PhishGradeResult {
   const hasAuth = !!key.auth;
-  const hasScope = !!key.scope;
-  const MAX: PhishGradeResult["max"] = hasAuth
-    ? (hasScope ? { verdict: 20, indicators: 30, auth: 15, scope: 15, actions: 20 } : { verdict: 30, indicators: 30, auth: 20, actions: 20 })
-    : (hasScope ? { verdict: 25, indicators: 40, scope: 15, actions: 20 } : { verdict: 35, indicators: 45, actions: 20 });
+  const deep = level === "advanced" || level === "expert";
+  const hasScope = !!key.scope && deep;
+  const MAX = partMax(level, hasAuth, hasScope);
+  /** R4: follow-up findings move to the scope part where the scope step exists. */
+  const isFollowUp = (i: number) => hasScope && !!key.indicators[i].followUp;
 
   // ── Indicators: one flag claims one indicator ──
   const indSpots = new Set(key.indicators.flatMap(k => k.spots));
@@ -342,14 +381,16 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     }
   }
 
-  const required = key.indicators.map((k, i) => ({ k, i })).filter(({ k }) => k.weight === "required");
+  const requiredAll = key.indicators.map((k, i) => ({ k, i })).filter(({ k }) => k.weight === "required");
+  const required = requiredAll.filter(({ i }) => !isFollowUp(i));
+  const followUps = requiredAll.filter(({ i }) => isFollowUp(i));
   let credit: number;
   if (required.length === 0) credit = MAX.indicators;
   else {
     const share = MAX.indicators / required.length;
     credit = required.reduce((s, { i }) => s + (found.has(i) ? (found.get(i)!.full ? share : share / 2) : 0), 0);
   }
-  const bonusPts = key.indicators.reduce((s, k, i) => s + (k.weight === "bonus" && found.has(i) ? (found.get(i)!.full ? 2 : 1) : 0), 0);
+  const bonusPts = key.indicators.reduce((s, k, i) => s + (k.weight === "bonus" && !isFollowUp(i) && found.has(i) ? (found.get(i)!.full ? 2 : 1) : 0), 0);
   // Precision: the share of flags placed on indicator spots. Below 75% it scales the credit down,
   // so a learner who flags most of the artifact cannot collect half credit everywhere.
   const graded = flagResults.filter(f => f.outcome !== "duplicate");
@@ -358,6 +399,8 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   const scale = Math.min(1, precision / PRECISION_FLOOR);
   const clearBonus = key.verdict === "malicious" ? Math.min(CLEAR_BONUS_MAX, CLEAR_BONUS_EACH * (clearFound.size + decoyCleared)) : 0;
   const rawInd = (credit + Math.min(4, bonusPts)) * (required.length ? scale : 1) + clearBonus - penalty;
+  // R4: follow-ups found (1 for the right label, 0.5 for another), scaled like the indicator credit.
+  const followCredit = followUps.reduce((s, { i }) => s + (found.has(i) ? (found.get(i)!.full ? 1 : 0.5) : 0), 0) * scale;
   const indPts = Math.max(-MAX.indicators / 3, Math.min(MAX.indicators, rawInd));
   const indicatorMath: PhishGradeResult["indicatorMath"] = {
     credit: round(credit), bonus: Math.min(4, bonusPts), precision: round(precision * 100) / 100, scale: required.length ? round(scale * 100) / 100 : 1,
@@ -382,9 +425,9 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   // ── Scope (W2-5) ──
   let scopeRows: PhishGradeResult["scope"];
   let scopeShare = 0;
-  if (key.scope) {
+  if (hasScope && key.scope) {
     scopeRows = [];
-    let tp = 0, fp = 0, expectedN = 0;
+    let tp = 0, fp = 0, expectedN = followUps.length;
     for (const { key: kind } of SCOPE_KINDS) {
       const want = key.scope[kind], got = sub.scope?.[kind] ?? [];
       const { hits, extra } = matchPicks(want, got, kind === "accounts" ? sameAccount : sameExact);
@@ -397,7 +440,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
         scopeRows.push({ kind, value: v, chosen: true, expected: false, ...(ok ? { optional: true } : {}) });
       }
     }
-    scopeShare = expectedN === 0 ? (fp === 0 ? 1 : Math.max(0, 1 - 0.5 * fp)) : Math.max(0, (tp - 0.5 * fp) / expectedN);
+    scopeShare = expectedN === 0 ? (fp === 0 ? 1 : Math.max(0, 1 - 0.5 * fp)) : Math.max(0, (tp + followCredit - 0.5 * fp) / expectedN);
     // R3: the scope step collapses when the learner calls it legitimate or spam. Two non-malicious
     // verdicts score it full; a missed attack scores it nothing (nothing was scoped).
     if (sub.verdict !== "malicious") {
@@ -408,7 +451,8 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
 
   // ── Verdict, with the evidence rule ──
   const verdictCorrect = sub.verdict === key.verdict;
-  const citedIndicator = required.some(({ i }) => found.get(i)?.full === true) && indPts > 0;
+  // A follow-up row flagged with the right label proves it too (R4); a spray of flags cites nothing.
+  const citedIndicator = requiredAll.some(({ i }) => found.get(i)?.full === true) && (indPts > 0 || penalty === 0);
   // W2-3: bulk marketing signals found with the right label prove a spam verdict.
   const citedBulk = key.verdict === "spam" && key.indicators.some((k, i) => (k.type === "bulk_marketing" || k.type === "unsolicited_marketing") && found.get(i)?.full === true) && indPts > 0;
   const citedClear = clearFound.size > 0 || citedBulk;
@@ -427,8 +471,8 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
   }
   const specs = key.actions.required.map(toSpec), wrong = new Set(key.actions.wrong);
   const req = specs.filter(r => !r.optional);
-  const share = req.length ? 20 / req.length : 0;
-  let actPts = req.length ? 0 : 20;
+  const share = req.length ? MAX.actions / req.length : 0;
+  let actPts = req.length ? 0 : MAX.actions;
   let wrongTargets = 0;
   const targetRows = new Map<ResponseAction, NonNullable<PhishGradeResult["actions"][number]["targets"]>>();
   const via = new Map<ResponseAction, ResponseAction>();
@@ -482,7 +526,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission): PhishGradeResul
     reference: key.reference,
     indicators: key.indicators.map((k, i) => ({
       type: k.type, weight: k.weight, spots: k.spots, found: found.has(i), typeCorrect: found.get(i)?.full === true,
-      foundOn: found.get(i)?.spot ?? null, explain: k.explain, proof: k.proof,
+      foundOn: found.get(i)?.spot ?? null, explain: k.explain, proof: k.proof, ...(isFollowUp(i) ? { followUp: true } : {}),
     })),
     flags: flagResults,
     indicatorMath,

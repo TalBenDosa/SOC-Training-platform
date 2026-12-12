@@ -12,6 +12,10 @@ const WINDOW_URL =
   "https://login.fondation-aubrelle.org/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fwww.alpstein-vv.ch%2Fportal%2Fsso%2Fcallback&state=7Kq2mX9aRb";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const U = "a.fauvel@fondation-aubrelle.org";
+const CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+const HR = "HR portal (hr.fondation-aubrelle.org)";
+const HR_LOGIN = "hr.login.success (directory password, LDAP bind)";
+const OFFICE = { clientIp: "192.0.2.59", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" };
 const WKS = "WKS-AU-012";
 const MSGID = "<ZR0P278MB1294CA75C98C070E44A58131@ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM>";
 const SUBJECT = "Q4 mandate review - please sign off by Thursday";
@@ -33,7 +37,7 @@ export const case_: PhishCase = {
   org: { name: "Fondation Aubrelle", sector: "Non-profit foundation", country: "France", size: "about 1,200 staff", mailPlatform: "Exchange Online (EU region) with Okta single sign-on", domain: "fondation-aubrelle.org" },
   brief:
     "a.fauvel (Operations Manager, WKS-AU-012) opened a ticket at 10:40. Her words: 'Marco Brunner from our asset manager sent me the Q4 mandate review this morning. The link opened their document portal, I signed in with our SSO window, and then it went to their homepage without showing the document. Can you check whether something is wrong with their portal before I ask him again?' " +
-    "The sandbox browser loaded the page from her mail and pressed its main button; this is what it captured. The proxy log, the Okta System Log, the mail search and the identity team's records are attached. " +
+    "The sandbox browser loaded the page from her mail and pressed its main button; this is what it captured. The proxy log, the sign-in log, the mail search and the team records are attached. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
@@ -237,6 +241,18 @@ export const case_: PhishCase = {
           { engine: "Bastion", verdict: "clean" },
         ],
       },
+      {
+        ip: "203.0.113.181",
+        asn: "AS64715 (Fibrelune SAS)",
+        country: "France",
+        reputation: [
+          { engine: "Arclight", verdict: "suspicious", note: "Residential proxy exit node, seen 2026-11-29 to 2026-12-08" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+      },
     ],
     messageTrace: { recipients: 2, delivered: 1 },
     mailboxSearch: {
@@ -342,13 +358,16 @@ X-MS-Exchange-CrossTenant-FromEntityHeader: Internet`,
       { spot: "e7", time: "2026-12-08 10:24:13", user: U, host: WKS, method: "GET", url: HOME, status: 200, bytes: 65530, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
     ],
     signInLog: {
-      source: "Okta System Log (tenant aubrelle)",
+      source: "SIEM sign-in view: Okta System Log (tenant aubrelle) and HR portal sign-ins (hr.fondation-aubrelle.org, directory bind)",
       tz: "CET (UTC+1)",
       rows: [
+        { spot: "e19", time: "2026-12-03 13:47:18", user: U, app: HR, eventType: HR_LOGIN, outcome: "SUCCESS", ...OFFICE, userAgent: EDGE_UA, sessionId: "hrp-2c81d5f09e" },
         { spot: "e8", time: "2026-12-08 08:02:37", user: U, app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Lq7Tz4mBn0WcXzYh8sF5dL", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
         { spot: "e9", time: "2026-12-08 08:31:15", user: "l.perrin@fondation-aubrelle.org", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Vc2Ph8kRs5YdEauYHOEAkC", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
         { spot: "e10", time: "2026-12-08 08:44:09", user: "s.garnier@fondation-aubrelle.org", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (FIDO2 WebAuthn)", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Mx5Rb2Ty8WqLnPZaoHdKcE", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
+        { spot: "e17", time: "2026-12-08 09:12:44", user: "l.perrin@fondation-aubrelle.org", app: HR, eventType: HR_LOGIN, outcome: "SUCCESS", ...OFFICE, userAgent: EDGE_UA, sessionId: "hrp-4f1c9a02d7" },
         { spot: "e11", time: "2026-12-08 09:47:02", user: U, app: "Microsoft Office 365", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "192.0.2.59", userAgent: EDGE_UA, sessionId: "102Lq7Tz4mBn0WcXzYh8sF5dL", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" },
+        { spot: "e18", time: "2026-12-08 10:29:47", user: U, app: HR, eventType: HR_LOGIN, outcome: "SUCCESS", clientIp: "203.0.113.181", userAgent: CHROME_UA, sessionId: "hrp-9b27e6c4a1", asn: "AS64715 (Fibrelune SAS)", location: "Paris, FR" },
       ],
     },
     businessRecords: [
@@ -361,6 +380,32 @@ X-MS-Exchange-CrossTenant-FromEntityHeader: Internet`,
           { k: "Password", v: "Not accepted by this policy since 2025-05-12; still held in the directory for staff Wi-Fi (802.1X) and the HR portal" },
           { k: "Applies to", v: "Group 'All staff' (1,184 members)" },
           { k: "Last change", v: "2025-05-12, change CHG-2025-0419" },
+        ],
+      },
+      {
+        spot: "e20",
+        system: "HR portal audit log",
+        title: "Employee self-service change 2026-12-08 10:31:20",
+        fields: [
+          { k: "User", v: "a.fauvel" },
+          { k: "Session", v: "hrp-9b27e6c4a1" },
+          { k: "Source IP", v: "203.0.113.181" },
+          { k: "Change", v: "Salary bank account" },
+          { k: "Old value", v: "FR** **** **** **** **** **** 189 (masked)" },
+          { k: "New value", v: "LT** **** **** **** 2207 (masked), Kuvanta Pay UAB, Vilnius" },
+          { k: "Applies from", v: "Payroll run December 2026 (cut-off 2026-12-10 12:00)" },
+        ],
+      },
+      {
+        spot: "e21",
+        system: "HR portal audit log",
+        title: "Employee self-service change 2026-12-08 09:14:02",
+        fields: [
+          { k: "User", v: "l.perrin" },
+          { k: "Session", v: "hrp-4f1c9a02d7" },
+          { k: "Source IP", v: "192.0.2.59" },
+          { k: "Change", v: "Emergency contact" },
+          { k: "Applies from", v: "2026-12-08" },
         ],
       },
       {

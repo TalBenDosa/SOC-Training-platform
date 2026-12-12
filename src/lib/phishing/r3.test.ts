@@ -1,13 +1,16 @@
 /** Round 3 (Tal 2026-12-11): clear bonus, scope collapse, the level rule, signature checks, guidance. */
 import { describe, expect, it } from "vitest";
-import { gradePhish, type PhishSubmission } from "./grade";
+import { gradePhish as gradeAt, type PhishSubmission } from "./grade";
 import { PHISH_CASES } from "./cases";
 import { PHISH_KEYS } from "./keys";
 import { clientCase } from "./clientCase";
 import { levelRuleProblems } from "./levelRule";
 import { deriveVerify } from "./verify";
 import { BEGINNER_ACTIONS, guidanceAt } from "./guidance";
-import { specAction, type EmailArtifact, type PhishKey } from "./types";
+import { specAction, type EmailArtifact, type Level, type PhishKey } from "./types";
+/** Tests grade at beginner unless they name a level (R4: the weights depend on the level). */
+const gradePhish = (k: PhishKey, s: PhishSubmission, l: Level = "beginner") => gradeAt(k, s, l);
+
 
 const x = "x".repeat(40);
 const mal: PhishKey = {
@@ -44,11 +47,11 @@ describe("R3 clear bonus in malicious cases", () => {
 describe("R3 scope collapses for non-malicious verdicts", () => {
   it("scores full when both the key and the learner say not malicious", () => {
     const leg: PhishKey = { ...mal, verdict: "legitimate", indicators: [], clears: [{ spots: ["h1"], reason: "aligned_auth", explain: x }], scope: { recipients: [], accounts: [], hosts: [] } };
-    const r = gradePhish(leg, { verdict: "spam", flags: [], actions: [], scope: { recipients: ["z@x.org"] } });
-    expect(r.parts.scope).toBe(15);
+    const r = gradePhish(leg, { verdict: "spam", flags: [], actions: [], scope: { recipients: ["z@x.org"] } }, "advanced");
+    expect(r.parts.scope).toBe(r.max.scope);
   });
   it("scores nothing when an attack is called legitimate", () => {
-    const r = gradePhish(mal, { verdict: "legitimate", flags: [], actions: [], scope: { recipients: ["a@x.org"], accounts: ["a@x.org"] } });
+    const r = gradePhish(mal, { verdict: "legitimate", flags: [], actions: [], scope: { recipients: ["a@x.org"], accounts: ["a@x.org"] } }, "advanced");
     expect(r.parts.scope).toBe(0);
   });
 });

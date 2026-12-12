@@ -524,7 +524,7 @@ function ResultBanner({ r, onRetry, nextId }: { r: PhishGradeResult; onRetry: ()
           <div className="tabular-nums text-slate-400">
             Verdict {r.parts.verdict}/{r.max.verdict} · Indicators {r.parts.indicators}/{r.max.indicators}
             {r.max.auth !== undefined && <> · Authentication {r.parts.auth}/{r.max.auth}</>}
-            {r.max.scope !== undefined && <> · Scope {r.parts.scope}/{r.max.scope}</>} · Actions {r.parts.actions}/{r.max.actions}
+            {r.max.scope !== undefined && <> · {r.indicators.some(i => i.followUp) ? "Scope and follow-ups" : "Scope"} {r.parts.scope}/{r.max.scope}</>} · Actions {r.parts.actions}/{r.max.actions}
           </div>
           {r.xp && (
             <div className="flex items-center gap-1.5 text-slate-300">
@@ -613,11 +613,11 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
         <p className="text-slate-200">{r.summary}</p>
         <p className="text-[11.5px] text-slate-500">Modelled on: {r.reference}</p>
       </section>
-      {r.indicators.length > 0 && (
+      {r.indicators.some(ind => !ind.followUp) && (
         <section className="space-y-2">
           <H3>Indicators</H3>
           <ul className="space-y-2">
-            {r.indicators.map((ind, i) => (
+            {r.indicators.map((ind, i) => ind.followUp ? null : (
               <li key={i} className={cn("rounded-lg border px-3 py-2", ind.found ? "border-emerald-500/30 bg-emerald-500/5" : ind.weight === "required" ? "border-rose-500/30 bg-rose-500/5" : "border-border bg-bg/60")}>
                 <div className="flex flex-wrap items-center gap-1.5 font-semibold text-slate-100">
                   {ind.found ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden /> : ind.weight === "required" ? <XCircle className="h-3.5 w-3.5 text-rose-400" aria-hidden /> : <CircleAlert className="h-3.5 w-3.5 text-slate-400" aria-hidden />}
@@ -681,6 +681,37 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
           <H3>Our gateway&apos;s verification stamp</H3>
           <p className="text-[11.5px] text-slate-400">What our own gateway recorded when the message arrived. Compare it with your worksheet.</p>
           <pre className="max-h-[220px] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-bg/60 p-2.5 font-mono text-[10.5px] leading-relaxed text-slate-200">{r.gatewayStamp}</pre>
+        </section>
+      )}
+      {r.indicators.some(ind => ind.followUp) && (
+        <section className="space-y-2">
+          <H3>What the attacker did next (follow-up findings)</H3>
+          <p className="text-[11.5px] text-slate-400">These count in the scope part. Each one is a tool row flagged with an Aftermath label.</p>
+          <ul className="space-y-2">
+            {r.indicators.map((ind, i) => !ind.followUp ? null : (
+              <li key={i} className={cn("rounded-lg border px-3 py-2", ind.found ? "border-emerald-500/30 bg-emerald-500/5" : "border-rose-500/30 bg-rose-500/5")}>
+                <div className="flex flex-wrap items-center gap-1.5 font-semibold text-slate-100">
+                  {ind.found ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden /> : <XCircle className="h-3.5 w-3.5 text-rose-400" aria-hidden />}
+                  {INDICATOR_TYPES[ind.type].label}
+                  {ind.found && !ind.typeCorrect && <span className="rounded bg-amber-500/15 px-1 text-[10px] font-medium text-amber-300">other label, half</span>}
+                </div>
+                {onInd(i).length > 0 && (
+                  <ul className="mt-1 space-y-0.5 text-[11px]">
+                    {onInd(i).map((f, n) => (
+                      <li key={`${f.spot}-${f.type}-${n}`} className="flex min-w-0 flex-wrap gap-x-1.5 text-slate-400">
+                        <span className="text-slate-500">Your mark:</span>
+                        <span className="min-w-0 truncate text-slate-300">{spotLabels[f.spot] ?? f.spot}</span>
+                        <span className="text-slate-200">{INDICATOR_TYPES[f.type].label}</span>
+                        <span className={f.extra || f.outcome === "hit_wrong_type" ? "text-amber-300" : "text-emerald-300"}>{MARK_STATUS(f)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="mt-1 text-slate-300">{ind.explain}</p>
+                {ind.proof && <p className="mt-1 text-[11.5px] text-cyber-300">Proof: {ind.proof}</p>}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
       {r.scope && (
@@ -852,6 +883,7 @@ function ScopeStep({ opts, value, onChange, guide }: { opts: Record<ScopeKind, s
     <section className="space-y-2">
       <h3 className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Scope</h3>
       <p className="text-[11.5px] leading-relaxed text-slate-400">Select only what the tool rows show. Leave a group empty when nothing in it is affected.</p>
+      <p className="text-[11.5px] leading-relaxed text-slate-400">What the attacker did after the click also counts here: flag those tool rows (a reused session, a new mailbox rule, a payee change, a payload that ran, a second victim) with an Aftermath label.</p>
       <div className="space-y-2.5 rounded-lg border border-border bg-bg/60 p-3">
         {SCOPE_KINDS.filter(k => opts[k.key].length > 0).map(k => (
           <div key={k.key} className="space-y-1">

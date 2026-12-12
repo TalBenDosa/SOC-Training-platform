@@ -179,7 +179,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
           { method: "GET", url: WEB, status: 200, note: "text/html, 48 KB" },
           { method: "GET", url: "https://www.alpinefintechforum.ch/assets/site.css", status: 200, note: "text/css, 22 KB" },
         ],
-        screenshotNote: "The same newsletter as a web page on www.alpinefintechforum.ch. No form, no download.",
+        screenshotNote: "The same newsletter as a web page on www.alpinefintechforum.ch. Forms: 0. Files downloaded: 0.",
       },
       {
         url: PROG,
@@ -190,7 +190,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
           { method: "GET", url: PROG, status: 302, note: "Server: sendrift-click; Location on www.alpinefintechforum.ch" },
           { method: "GET", url: PROG_PAGE, status: 200, note: "text/html, 63 KB" },
         ],
-        screenshotNote: "Agenda page listing the sessions named in the email, with speaker bios. No form, no download.",
+        screenshotNote: "Agenda page listing the sessions named in the email, with speaker bios. Forms: 0. Files downloaded: 0.",
       },
       {
         url: REG,

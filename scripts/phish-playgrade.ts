@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gradePhish, type AuthAnswer, type ScopeAnswer } from "../src/lib/phishing/grade";
 import type { PhishKey } from "../src/lib/phishing/types";
+import { getPhishCase } from "../src/lib/phishing/cases";
 
 // keys/index.ts imports "server-only"; load the key files directly, as the gate does.
 async function loadKeys(): Promise<Map<string, PhishKey>> {
@@ -50,7 +51,7 @@ for (const tester of readdirSync(dir)) {
     const key = keys.get(sub.case);
     if (!key) { console.log(`NO KEY ${tester}/${f} (${sub.case})`); continue; }
     const r = gradePhish(key, { verdict: sub.verdict, flags: (sub.flags ?? []).map(x => ({ spot: x.spot, type: x.type })), clears: (sub.clears ?? []).map(x => ({ spot: x.spot, reason: x.reason })),
-      actions: sub.actions ?? [], scope: sub.scope, auth: upgradeAuth(sub.auth) });
+      actions: sub.actions ?? [], scope: sub.scope, auth: upgradeAuth(sub.auth) }, getPhishCase(sub.case)!.level);
     rows.push({ tester, case: sub.case, score: r.score, verdictOk: r.verdictCorrect, guessed: r.guessed, truth: r.truth, given: sub.verdict,
       found: r.indicators.filter(i => i.weight === "required" && i.found).length, required: r.indicators.filter(i => i.weight === "required").length,
       decoys: r.flags.filter(x => x.outcome === "decoy").length, benign: r.flags.filter(x => x.outcome === "benign").length,

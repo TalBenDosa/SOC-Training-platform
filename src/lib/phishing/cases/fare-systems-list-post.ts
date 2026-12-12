@@ -280,7 +280,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
           { method: "GET", url: SITE, status: 200, note: "text/html, 54 KB" },
           { method: "GET", url: "https://www.halvemere-tramways.co.uk/assets/main.css", status: 200, note: "text/css, 31 KB" },
         ],
-        screenshotNote: "Operator home page with a journey planner, fares, service updates and a 'Contact us' link. No sign-in form, no download.",
+        screenshotNote: "Operator home page with a journey planner, fares, service updates and a 'Contact us' link. Password fields: 0. Files downloaded: 0.",
       },
     ],
     domains: [

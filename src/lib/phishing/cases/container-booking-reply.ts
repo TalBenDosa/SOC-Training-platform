@@ -8,7 +8,8 @@ export const case_: PhishCase = {
   org: { name: "Elbquai Spedition", sector: "Freight forwarder", country: "Germany", size: "about 480 staff", mailPlatform: "Exchange Online (Germany region)", domain: "elbquai-spedition.de" },
   brief:
     "t.ahlgrimm (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He says he has not opened the attachment. " +
-    "His notebook is EQ-NB-0418; its EDR timeline for the morning is attached. Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "The mail search, the sign-in log and the EDR timelines of the recipients' notebooks (EQ-NB-0418 and EQ-NB-0377) for the morning are attached. " +
+    "Work the report: decide what it is, flag what supports your decision, scope it and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -16,6 +17,7 @@ export const case_: PhishCase = {
     fromAddress: "m.lindholm@nordhavn-shipping.dk",
     fromSpot: "s1",
     to: "t.ahlgrimm@elbquai-spedition.de",
+    cc: "Jule Ostendorf <j.ostendorf@elbquai-spedition.de>",
     date: "Tue 08/12/2026 09:26",
     dateSpot: "s3",
     subject: "RE: Booking 48817 - customs documents for container NHSU 4471881",
@@ -32,6 +34,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s9", text: "From: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>" }] },
       { t: "small", inl: [{ t: "spot", spot: "s10", text: "Sent: Friday, 16 October 2026 14:02" }] },
       { t: "small", inl: ["To: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>"] },
+      { t: "small", inl: ["Cc: Jule Ostendorf <j.ostendorf@elbquai-spedition.de>"] },
       { t: "small", inl: ["Subject: RE: Booking 48817 - customs documents for container NHSU 4471881"] },
       { t: "p", inl: [
         "Hi Marta, ",
@@ -43,6 +46,7 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s13", text: "From: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>" }] },
       { t: "small", inl: ["Sent: Friday, 16 October 2026 11:47"] },
       { t: "small", inl: ["To: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>"] },
+      { t: "small", inl: ["Cc: Jule Ostendorf <j.ostendorf@elbquai-spedition.de>"] },
       { t: "small", inl: ["Subject: Booking 48817 - customs documents for container NHSU 4471881"] },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "Dear Torben," }] },
       { t: "p", inl: [
@@ -72,8 +76,8 @@ export const case_: PhishCase = {
             "wscript.exe GET http://203.0.113.86/gate/q8.dat (HTTP 200, 412 KB, PE32+ DLL)",
             "File written: C:\\Users\\sandbox\\AppData\\Local\\Temp\\q8.dat, SHA-256 e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6",
             "wscript.exe > rundll32.exe C:\\Users\\sandbox\\AppData\\Local\\Temp\\q8.dat,DllRegisterServer",
-            "rundll32.exe connects to 203.0.113.87:2222 over TLS every 60 seconds.",
-            "No PDF is opened or shown to the user.",
+            "rundll32.exe TLS connections to 203.0.113.87:2222: 5 in the 5-minute run.",
+            "PDF viewer processes started in the run: none.",
           ],
         },
       },
@@ -111,7 +115,7 @@ Received: from mail.nordhavn-shipping.dk (198.51.100.222) by
  via Frontend Transport; Tue, 8 Dec 2026 08:26:07 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=nordhavn-shipping.dk;
 	s=nh2026; t=1796718364;
-	h=From:To:Subject:Date:Message-ID:In-Reply-To:References:MIME-Version:Content-Type;
+	h=From:To:Cc:Subject:Date:Message-ID:In-Reply-To:References:MIME-Version:Content-Type;
 	bh=dRZv4kSgCMaUFw52t1EzxjB6vxwQhLJw1ecBMzApRds=;
 	b=S8G3oEJQ0v+2HU/rXe5vj23/2NzDkLxQMJBUfkAINUpjtZsfQUO6kx87bu6d
 	 coDz0zUs6P8Q9fpM5ScYDoCsPMLAikSHdmOqprcPmXcr2du1MkKug8+bccpYmZGHtrRq2Vvj
@@ -123,12 +127,13 @@ Received: from DESKTOP-JQ4M0TA (unknown [203.0.113.93])
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
 	(Authenticated sender: m.lindholm@nordhavn-shipping.dk)
-	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4jkBrD19hLz9tLm
-	for <t.ahlgrimm@elbquai-spedition.de>; Tue,  8 Dec 2026 09:26:04 +0100 (CET)
+	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4jkBrD19hLz9tLm;
+	Tue,  8 Dec 2026 09:26:04 +0100 (CET)
 Content-Type: multipart/mixed; boundary="===============6647057940298581573=="
 MIME-Version: 1.0
 From: Marta Lindholm <m.lindholm@nordhavn-shipping.dk>
 To: Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>
+Cc: Jule Ostendorf <j.ostendorf@elbquai-spedition.de>
 Subject: RE: Booking 48817 - customs documents for container NHSU 4471881
 Date: Tue, 08 Dec 2026 09:26:02 +0100
 Message-ID: <179671836255.6236.8944194919809382952@DESKTOP-JQ4M0TA>
@@ -285,20 +290,22 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         ],
       },
     ],
-    messageTrace: { recipients: 1, delivered: 1 },
+    messageTrace: { recipients: 2, delivered: 2 },
     mailboxSearch: {
       tz: "CET/CEST (Europe/Berlin)",
       rows: [
         { spot: "e1", time: "2026-12-08 09:26:07", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "RE: Booking 48817 - customs documents for container NHSU 4471881", status: "Delivered (Inbox); reported 09:41", messageId: "<179671836255.6236.8944194919809382952@DESKTOP-JQ4M0TA>" },
+        { spot: "e13", time: "2026-12-08 09:26:07", recipient: "j.ostendorf@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "RE: Booking 48817 - customs documents for container NHSU 4471881", status: "Delivered (Inbox)", messageId: "<179671836255.6236.8944194919809382952@DESKTOP-JQ4M0TA>" },
         { spot: "e2", time: "2026-11-19 10:05:36", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "Booking 49203 - arrival notice for container NHSU 4502914", status: "Delivered (Inbox)", messageId: "<000201dd7805$20b6bf80$93a39367$@nordhavn-shipping.dk>", open: "m2" },
         { spot: "e3", time: "2026-10-16 14:02:37", recipient: "m.lindholm@nordhavn-shipping.dk", sender: "t.ahlgrimm@elbquai-spedition.de", subject: "RE: Booking 48817 - customs documents for container NHSU 4471881", status: "Sent", messageId: "<FR2P281MB2934A1C77E1F0D4B7B32E6D9F1182@FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM>" },
         { spot: "e4", time: "2026-10-16 11:47:20", recipient: "t.ahlgrimm@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "Booking 48817 - customs documents for container NHSU 4471881", status: "Delivered (Inbox)", messageId: "<000101dd5d53$532b5380$303c1065$@nordhavn-shipping.dk>", open: "m1" },
+        { spot: "e14", time: "2026-10-16 11:47:20", recipient: "j.ostendorf@elbquai-spedition.de", sender: "m.lindholm@nordhavn-shipping.dk", subject: "Booking 48817 - customs documents for container NHSU 4471881", status: "Delivered (Inbox)", messageId: "<000101dd5d53$532b5380$303c1065$@nordhavn-shipping.dk>", open: "m1" },
       ],
       messages: [
         {
           id: "m1",
           from: "Marta Lindholm <m.lindholm@nordhavn-shipping.dk>",
-          to: "Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>",
+          to: "Torben Ahlgrimm <t.ahlgrimm@elbquai-spedition.de>; Cc: Jule Ostendorf <j.ostendorf@elbquai-spedition.de>",
           date: "Fri, 16 Oct 2026 11:47:15 +0200",
           subject: "Booking 48817 - customs documents for container NHSU 4471881",
           rawHeaders: `Received: from FR2P281MB2934.DEUP281.PROD.OUTLOOK.COM (::1) by
@@ -326,7 +333,7 @@ Received: from mail.nordhavn-shipping.dk (198.51.100.222) by
  via Frontend Transport; Fri, 16 Oct 2026 09:47:18 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=nordhavn-shipping.dk;
 	s=nh2026; t=1792144037;
-	h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
+	h=From:To:Cc:Subject:Date:Message-ID:MIME-Version:Content-Type;
 	bh=ZiaWSxK3qCqizjaumtV7i/cQdX1USNy0nubsuzZ5490=;
 	b=OdCXY/PdNktcmo+hB0wr6Ngz5jsh+dZU0mb0TAIYDMvI+Y+T/MGBso1gMDdy
 	 qFBoaS/kVo2Edps7/H4ipRXI9+Gq6CoHGQOTqto9NKNPuo/cHPgKvb/Y9cT7y4qgdx6HrHdU
@@ -337,10 +344,11 @@ Received: from NHPC-014 (gw.nordhavn-shipping.dk [198.51.100.221])
 	(using TLSv1.2 with cipher ECDHE-RSA-AES256-GCM-SHA384 (256/256 bits))
 	(No client certificate requested)
 	(Authenticated sender: m.lindholm@nordhavn-shipping.dk)
-	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4j5g8P61Dlz9sWp
-	for <t.ahlgrimm@elbquai-spedition.de>; Fri, 16 Oct 2026 11:47:17 +0200 (CEST)
+	by mail.nordhavn-shipping.dk (Postfix) with ESMTPSA id 4j5g8P61Dlz9sWp;
+	Fri, 16 Oct 2026 11:47:17 +0200 (CEST)
 From: "Marta Lindholm" <m.lindholm@nordhavn-shipping.dk>
 To: "Torben Ahlgrimm" <t.ahlgrimm@elbquai-spedition.de>
+Cc: "Jule Ostendorf" <j.ostendorf@elbquai-spedition.de>
 Subject: Booking 48817 - customs documents for container NHSU 4471881
 Date: Fri, 16 Oct 2026 11:47:15 +0200
 Message-ID: <000101dd5d53$532b5380$303c1065$@nordhavn-shipping.dk>
@@ -434,17 +442,27 @@ X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a`,
       rows: [
         { spot: "e5", time: "2026-12-04 07:49:55", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
         { spot: "e6", time: "2026-12-07 07:55:03", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
+        { spot: "e15", time: "2026-12-08 07:46:31", user: "j.ostendorf@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
         { spot: "e7", time: "2026-12-08 07:58:12", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
       ],
     },
     endpointEvents: {
-      source: "EDR device timeline",
+      source: "EDR device timelines (EQ-NB-0418, EQ-NB-0377)",
       tz: "CET (UTC+1)",
       rows: [
+        { spot: "e16", time: "2026-12-08 07:45:58", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "OUTLOOK.EXE", parent: "explorer.exe", commandLine: "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"" },
         { spot: "e8", time: "2026-12-08 07:56:48", host: "EQ-NB-0418", user: "t.ahlgrimm", kind: "process", action: "ProcessCreated", process: "OUTLOOK.EXE", parent: "explorer.exe", commandLine: "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"" },
         { spot: "e9", time: "2026-12-08 08:41:10", host: "EQ-NB-0418", user: "t.ahlgrimm", kind: "file", action: "FileCreated", process: "OUTLOOK.EXE", path: "C:\\Users\\t.ahlgrimm\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\K3V9QX2M\\Lieferavis_KW50.pdf", sha256: "f4de16ee54bfa1c2bc84c8eebc31156e63b5858ddc71f834fe34fbf1afd0c7ff" },
         { spot: "e10", time: "2026-12-08 08:41:11", host: "EQ-NB-0418", user: "t.ahlgrimm", kind: "process", action: "ProcessCreated", process: "msedge.exe", parent: "OUTLOOK.EXE", commandLine: "\"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe\" --single-argument C:\\Users\\t.ahlgrimm\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\K3V9QX2M\\Lieferavis_KW50.pdf" },
         { spot: "e11", time: "2026-12-08 09:33:40", host: "EQ-NB-0418", user: "t.ahlgrimm", kind: "process", action: "ProcessCreated", process: "EXCEL.EXE", parent: "explorer.exe", commandLine: "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE\" \"C:\\Users\\t.ahlgrimm\\Documents\\Dispo\\Abholung KW50.xlsx\"" },
+        { spot: "e17", time: "2026-12-08 09:33:52", host: "EQ-NB-0377", user: "j.ostendorf", kind: "file", action: "FileCreated", process: "OUTLOOK.EXE", path: "C:\\Users\\j.ostendorf\\AppData\\Local\\Microsoft\\Windows\\INetCache\\Content.Outlook\\R7D2MW4P\\Booking_48817_docs.zip", sha256: "c88555ff479ce7ef2c75a46a279615fb0fe2e65e7b1d7637408ce293ae95ad77" },
+        { spot: "e18", time: "2026-12-08 09:34:09", host: "EQ-NB-0377", user: "j.ostendorf", kind: "file", action: "FileCreated", process: "explorer.exe", path: "C:\\Users\\j.ostendorf\\AppData\\Local\\Temp\\Temp1_Booking_48817_docs.zip\\Booking_48817_docs.pdf.js", sha256: "2570e299de2034d5548944205430095eae42b22f9c74612544df9dc7afb323a3" },
+        { spot: "e19", time: "2026-12-08 09:34:09", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "wscript.exe", parent: "explorer.exe", commandLine: "\"C:\\Windows\\System32\\WScript.exe\" \"C:\\Users\\j.ostendorf\\AppData\\Local\\Temp\\Temp1_Booking_48817_docs.zip\\Booking_48817_docs.pdf.js\"" },
+        { spot: "e20", time: "2026-12-08 09:34:11", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "wscript.exe", remote: "203.0.113.86:80" },
+        { spot: "e21", time: "2026-12-08 09:34:12", host: "EQ-NB-0377", user: "j.ostendorf", kind: "file", action: "FileCreated", process: "wscript.exe", path: "C:\\Users\\j.ostendorf\\AppData\\Local\\Temp\\q8.dat", sha256: "e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6" },
+        { spot: "e22", time: "2026-12-08 09:34:14", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "rundll32.exe", parent: "wscript.exe", commandLine: "\"C:\\Windows\\System32\\rundll32.exe\" C:\\Users\\j.ostendorf\\AppData\\Local\\Temp\\q8.dat,DllRegisterServer" },
+        { spot: "e23", time: "2026-12-08 09:34:16", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
+        { spot: "e24", time: "2026-12-08 09:35:17", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
         { spot: "e12", time: "2026-12-08 09:52:19", host: "EQ-NB-0418", user: "t.ahlgrimm", kind: "file", action: "FileModified", process: "EXCEL.EXE", path: "C:\\Users\\t.ahlgrimm\\Documents\\Dispo\\Abholung KW50.xlsx" },
       ],
     },

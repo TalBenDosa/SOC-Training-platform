@@ -1,0 +1,67 @@
+{
+  "checked": [
+    {
+      "domain": "lettermoy-foods.ie",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "No .ie RDAP in the IANA bootstrap (rdap.org 404); registry WHOIS whois.weare.ie: 'Not found: lettermoy-foods.ie' (control google.ie found, Markmonitor Inc); NS 8.8.8.8 and 1.1.1.1 ENOTFOUND (control google.ie answered); exact-string web search \"Lettermoy\": no organisation or place of that name (nearest result the Galway townland Lettermuckoo) (supply-agreement-envelope)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lettermoy.ie",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "Registry WHOIS whois.weare.ie: 'Not found'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND (checked as an alternative organisation domain, not used)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lettermoyfoods.ie",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "NS 8.8.8.8 and 1.1.1.1 ENOTFOUND (checked as an alternative, not used)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "inkpathdocs.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "RDAP rdap.verisign.com 404 (rdap.org forwards there); registry WHOIS whois.verisign-grs.com: 'No match for \"INKPATHDOCS.COM\"' (control okta.com found, MarkMonitor); NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"inkpathdocs.com\": no page (supply-agreement-envelope)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "dunvarra-packaging.ie",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "Registry WHOIS whois.weare.ie: 'Not found: dunvarra-packaging.ie'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Dunvarra Packaging\" and \"Dunvarra\": no company or place of that name (supply-agreement-envelope; the supplier first chosen, Brackwater Packaging, was dropped because brackwater-campsite.com already appears in another case)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "dunvarra.ie",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "NS 8.8.8.8 and 1.1.1.1 ENOTFOUND (checked as an alternative, not used)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brackwater-packaging.ie",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "Registry WHOIS whois.weare.ie: 'Not found'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Brackwater Packaging\": no company. Not used (name clashes with brackwater-campsite.com in another case)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brackwaterpackaging.ie",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "NS 8.8.8.8 and 1.1.1.1 ENOTFOUND. Not used",
+      "result": "unregistered"
+    },
+    {
+      "domain": "veldwerkhost.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "Name servers of the hosting provider Veldwerk Hosting B.V. (fictional). RDAP rdap.verisign.com 404; registry WHOIS whois.verisign-grs.com: 'No match'; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; exact-string web search \"Veldwerk Hosting\": no company of that name (supply-agreement-envelope)",
+      "result": "unregistered"
+    }
+  ]
+}

@@ -131,7 +131,7 @@ export const case_: PhishCase = {
             "explorer.exe opens VM_0812.zip as a folder. Double-clicking VM_0812_play.lnk shows 'Open File - Security Warning'; the sandbox clicks Open.",
             "The shortcut starts powershell.exe with a hidden window, which writes C:\\Users\\<user>\\AppData\\Roaming\\Helio\\vmsvc.dll (612 KB, SHA-256 da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a) from the data appended to the ZIP.",
             "powershell.exe starts rundll32.exe vmsvc.dll,DllRegisterServer and creates the scheduled task 'HelioMediaSync' (at logon).",
-            "rundll32.exe connects to cdn-sync.helioport-media.com (203.0.113.117:443) and POSTs to /api/v2/check every 60 seconds.",
+            "rundll32.exe connects to cdn-sync.helioport-media.com (203.0.113.117:443) and POSTs to /api/v2/check at 00:01:12, 00:02:12, 00:03:12 and 00:04:12 of the run.",
           ],
         },
       },
@@ -253,7 +253,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
           { method: "GET", url: "https://www.brunnmatt-broker.ch/", status: 200, note: "text/html, 84 KB, Brunnmatt Broker public website" },
           { method: "GET", url: PLAY, status: 302, note: "Repeated with a residential proxy exit in Switzerland and an Edge user agent: same 302 to https://www.brunnmatt-broker.ch/" },
         ],
-        screenshotNote: "The Brunnmatt Broker public homepage on www.brunnmatt-broker.ch. No player, no download, no form. No request went to any other host after the redirect.",
+        screenshotNote: "The Brunnmatt Broker public homepage on www.brunnmatt-broker.ch. Media players: 0. Files downloaded: 0. Forms: 0. Hosts requested after the redirect: www.brunnmatt-broker.ch only.",
       },
       {
         url: C2,

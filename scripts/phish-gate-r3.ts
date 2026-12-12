@@ -1,7 +1,7 @@
 /**
  * Gate checks from playtest round 3 (2026-12-11). Called by validate-phishing.ts for every case.
  *
- *  G16b  tool text states a conclusion or an absence in prose ("loads nothing from", "no PDF is
+ *  G16b  tool text (sandbox notes, request notes, reputation notes, attachment sandbox lines) states a conclusion or an absence in prose ("loads nothing from", "no PDF is
  *        downloaded", "contacted every 60 s by samples run in sandboxes"). A tool shows what it saw;
  *        an absence is a field (Downloads: none), never the author's reading of it.
  *  G7b   proxy pivots: a 3xx row names its Location, a POST row its request size, every row the
@@ -46,6 +46,8 @@ export const G16B = [
   /\b(?:samples?|DLLs?)\b[^.]{0,40}\bsandbox/i, /\bin sandboxes\b/i,
   /\bevery \d+\s?(?:s|sec|seconds?|min|minutes?)\b/i, /\bperiodic(?:ally)?\b/i,
   /\bscript user agents?\b/i, /\bcustomer networks\b/i,
+  // R4: "no download", "no sign-in box" and the like are the author's reading; a field says "Downloads: none".
+  /\bno (?:downloads?|sign-in (?:box|form)|login (?:box|form))\b/i,
 ];
 const unquote = (x: string) => x.replace(/"[^"]*"/g, '""').replace(/'[^']*'/g, "''");
 
@@ -61,6 +63,8 @@ export function checkR3(c: PhishCase, k: PhishKey, report: Report) {
   for (const u of t.urls) { prose.push([`sandbox ${u.url} screenshot`, u.screenshotNote]); u.httpRequests?.forEach(r => prose.push([`sandbox ${u.url} request note`, r.note])); }
   for (const d of t.domains) d.reputation.forEach(r => prose.push([`${d.domain} reputation note (${r.engine})`, r.note]));
   for (const ip of t.ips ?? []) ip.reputation.forEach(r => prose.push([`${ip.ip} reputation note (${r.engine})`, r.note]));
+  // R4: attachment sandbox lines are tool output too.
+  if (a.kind === "email") for (const f of a.attachments ?? []) f.analysis.sandbox?.forEach((l, n) => prose.push([`attachment ${f.name} sandbox line ${n + 1}`, l]));
   for (const [where, txt] of prose) {
     if (!txt) continue;
     const m = G16B.map(re => unquote(txt).match(re)).find(Boolean);

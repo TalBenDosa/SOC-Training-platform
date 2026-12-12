@@ -23,6 +23,7 @@ import { levelRuleProblems } from "../src/lib/phishing/levelRule";
 import { authResultsOnly, verifyReport } from "../src/lib/phishing/verify";
 import { BEGINNER_ACTIONS } from "../src/lib/phishing/guidance";
 import { checkR3 } from "./phish-gate-r3";
+import { checkR4 } from "./phish-gate-r4";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -842,6 +843,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkVerify(c, k);
     // Playtest round 3 (G7b, G16b, G20 to G24).
     checkR3(c, k, pend);
+    // Round 4 (path A): follow-up findings (F1 to F6).
+    checkR4(c, k, pend);
   }
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry

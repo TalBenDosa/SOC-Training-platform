@@ -80,7 +80,7 @@ export const case_: PhishCase = {
         ],
         screenshotNote:
           "Telvio product page: 'Unlimited 5G, EUR 9.99 per month for 6 months, then EUR 27.50'. Order button to the carrier's own checkout. " +
-          "No sign-in, no card form and no download on the landing page.",
+          "Landing page: password fields 0, card fields 0, files downloaded 0.",
       },
     ],
     domains: [

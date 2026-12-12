@@ -120,10 +120,13 @@ export const RESPONSE_ACTIONS = {
   revoke_downstream:      { label: "Revoke sessions and tokens in connected apps", channels: ALL, targets: ["account"] as TargetKind[] },
   revoke_app_consent:     { label: "Revoke one app's consent or offline token for the user", channels: ALL, targets: ["account"] as TargetKind[] },
   review_mfa_methods:     { label: "Review and remove sign-in methods the user did not add", channels: ALL, targets: ["account"] as TargetKind[] },
+  // R4: the containment step for a mailbox rule or forwarding the attacker set.
+  remove_mailbox_rules:   { label: "Remove mailbox rules and forwarding the user did not set", channels: ALL, targets: ["account"] as TargetKind[] },
   check_clicks:           { label: "Search proxy and mail logs for who else clicked or replied", channels: ALL },
   isolate_host:           { label: "Isolate the affected host", channels: ALL, targets: ["host"] as TargetKind[] },
   contact_actor_user:     { label: "Contact the user who replied or acted", channels: ALL, targets: ["account"] as TargetKind[] },
-  hold_payment:           { label: "Hold the payment and freeze the vendor change", channels: ["email"] as Channel[] },
+  // R4: offered on every channel (a payroll or payee change made through a phished account is a web case).
+  hold_payment:           { label: "Hold the payment and freeze the payee or bank-detail change", channels: ALL },
   escalate_finance:       { label: "Escalate to finance leadership (payment fraud attempt)", channels: ["email", "sms"] as Channel[] },
   notify_partner:         { label: "Tell the partner or supplier their mailbox or site is compromised", channels: ["email", "web"] as Channel[] },
   call_bank_known_number: { label: "Call the bank on the number printed on the card", channels: ["sms", "email"] as Channel[] },
@@ -131,7 +134,7 @@ export const RESPONSE_ACTIONS = {
   report_carrier:         { label: "Report the number to the mobile carrier's spam service", channels: ["sms"] as Channel[], targets: ["number"] as TargetKind[] },
   user_guidance:          { label: "Tell the user never to share codes and to enable the app PIN", channels: ["sms"] as Channel[] },
   warn_impersonated:      { label: "Tell the impersonated colleague so they can warn their contacts", channels: ALL },
-  notify_user:            { label: "Tell the reporting user the result", channels: ALL },
+  notify_user:            { label: "Tell the user the result", channels: ALL },
   report_brand:           { label: "Report the abuse to the impersonated brand or hosting provider", channels: ALL },
   verify_out_of_band:     { label: "Verify the request with the sender by a known phone number", channels: ALL },
   release_message:        { label: "Release the message to the user (no action needed)", channels: ["email"] as Channel[] },
@@ -530,6 +533,14 @@ export interface KeyIndicator {
    * the ticket. Never shipped.
    */
   decides?: boolean;
+  /**
+   * R4 (Tal 2026-12-12, path A): a follow-up finding, what the attacker did after the click (the
+   * stolen session reused, a mailbox rule, a card or payee used, a token refreshed, a payload run,
+   * a second victim). Advanced and expert only. Its type is from the Aftermath family, its spots are
+   * tool rows, and it is always required. It is scored in the scope part, not the indicator part,
+   * and the learner finds it by flagging the row with the right Aftermath label. Never shipped.
+   */
+  followUp?: boolean;
 }
 
 /**

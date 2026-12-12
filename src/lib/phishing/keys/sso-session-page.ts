@@ -46,7 +46,7 @@ export const key: PhishKey = {
       explain: "'Your session has ended' gives a reason to sign in at once without checking the address.",
     },
     {
-      spots: ["e7", "e8", "e9", "e10"], type: "account_misused", weight: "bonus",
+      spots: ["e7", "e8", "e9", "e10"], type: "account_misused", weight: "required", followUp: true,
       explain: "The session t.salmi's push created at 10:56:12 is then used from the phishing server with another browser: a sign-on policy check, AWS IAM Identity Center and GitHub. He did none of that; the session is in someone else's hands.",
       proof: "Okta rows 10:56:12 to 10:58:31: one session id from 203.0.113.160, a Windows user agent after 10:56:40.",
     },

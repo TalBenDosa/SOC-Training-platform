@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gradePhish } from "../src/lib/phishing/grade";
 import type { PhishKey } from "../src/lib/phishing/types";
+import { getPhishCase } from "../src/lib/phishing/cases";
 
 async function main() {
   const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -26,7 +27,7 @@ async function main() {
       const sub: any = JSON.parse(readFileSync(join(td, f), "utf8"));
       const key = keys.get(sub.case);
       if (!key) continue;
-      const r = gradePhish(key, { verdict: sub.verdict, flags: sub.flags ?? [], clears: sub.clears ?? [], actions: sub.actions ?? [], scope: sub.scope, auth: sub.auth });
+      const r = gradePhish(key, { verdict: sub.verdict, flags: sub.flags ?? [], clears: sub.clears ?? [], actions: sub.actions ?? [], scope: sub.scope, auth: sub.auth }, getPhishCase(sub.case)!.level);
       const lost: string[] = [];
       for (const k of ["verdict", "indicators", "auth", "scope", "actions"] as const) {
         const got = r.parts[k], max = r.max[k];

@@ -20,8 +20,8 @@ import { CHANNEL_META } from "./PhishInvestigation";
 const LEVEL_TEXT: Record<string, { title: string; blurb: string; cls: string }> = {
   beginner: { title: "Beginner", blurb: "Clear warning signs on the message itself. Learn to spot them and prove them with the tools.", cls: "text-cyber-300" },
   intermediate: { title: "Intermediate", blurb: "Fewer visible signs. At least one finding needs a tool: headers, WHOIS, a redirect or a QR code.", cls: "text-severity-medium" },
-  advanced: { title: "Advanced", blurb: "Polished messages. Prove authentication yourself with DNS and Verify signatures, and read what the gateway's stamp does and does not prove. Then scope who else is affected and aim each action.", cls: "text-severity-high" },
-  expert: { title: "Expert", blurb: "Almost clean on the surface. The proof is in raw tool rows. Scope the incident, aim each action, and do not call a real message malicious.", cls: "text-severity-critical" },
+  advanced: { title: "Advanced", blurb: "Polished messages. Prove authentication yourself with DNS and Verify signatures, and read what the gateway's stamp does and does not prove. Then scope who else is affected, find what the attacker did after the click, and aim each action. These weigh more than the verdict here.", cls: "text-severity-high" },
+  expert: { title: "Expert", blurb: "Almost clean on the surface, and some cases start from a system alert instead of a user. The proof is in raw tool rows. Most of the score is in the scope, the follow-up findings and the aimed actions; do not call a real message malicious.", cls: "text-severity-critical" },
 };
 
 export function PhishList({ cases }: { cases: PhishCaseSummary[] }) {
@@ -41,7 +41,7 @@ export function PhishList({ cases }: { cases: PhishCaseSummary[] }) {
         <div className="space-y-4">
           <h1 className="text-[26px] font-semibold tracking-tight text-white">Phishing Investigation</h1>
           <p className="max-w-[62ch] text-[14px] leading-relaxed text-slate-300">
-            A user reported a message, a text or a web page. Investigate it the way a SOC analyst does: read the artifact closely, prove what you see with the tools, decide, and act.
+            A user reported a message, a text or a web page, or an alert pointed at one. Investigate it the way a SOC analyst does: read the artifact closely, prove what you see with the tools, decide, and act.
           </p>
           <ol className="grid gap-3 sm:grid-cols-3">
             {[

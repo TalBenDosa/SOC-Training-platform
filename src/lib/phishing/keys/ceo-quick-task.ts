@@ -15,16 +15,16 @@ export const key: PhishKey = {
       proof: "From domain orbimail.io: free webmail provider (WHOIS registrant Orbimail GmbH, category Free webmail).",
     },
     {
-      spots: ["s16", "h1", "e3"], type: "reply_to_mismatch", weight: "required",
+      spots: ["s16", "h1"], type: "reply_to_mismatch", weight: "required",
       explain: "Press Reply: the reply draft is addressed to gareth.pennock@quillbarrow-ceo.com, not to the sender. The Reply-To header steers every answer there. The attacker splits sending (webmail) and receiving (their own domain) so the conversation stays with them.",
-      proof: "Reply draft and the Reply-To header; the mail search shows n.oduya's reply went to gareth.pennock@quillbarrow-ceo.com at 08:11.",
+      proof: "Reply draft and the Reply-To header.",
     },
     {
       spots: ["s10"], type: "payment_request", weight: "required",
       explain: "Gift cards are cash that cannot be recalled once the codes are shared. No business process buys client gifts by sending photos of card codes.",
     },
     {
-      spots: ["e3"], type: "user_replied", accept: ["unexpected_thread"], weight: "bonus",
+      spots: ["e3"], type: "user_replied", accept: ["unexpected_thread", "reply_to_mismatch"], weight: "bonus",
       explain: "Someone already answered: n.oduya's reply left at 08:11 for gareth.pennock@quillbarrow-ceo.com. The attacker now has a willing contact, so call her before the gift-card codes follow.",
       proof: "Mail search: 08:11:26, RE: Are you at your desk?, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound).",
     },

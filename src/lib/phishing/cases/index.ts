@@ -32,6 +32,8 @@ import { case_ as bankDeviceText } from "./bank-device-text";
 import { case_ as emergencyContactsCheck } from "./emergency-contacts-check";
 import { case_ as fareSystemsListPost } from "./fare-systems-list-post";
 import { case_ as speakersCheckinInvite } from "./speakers-checkin-invite";
+import { case_ as supplyAgreementEnvelope } from "./supply-agreement-envelope";
+import { case_ as pumpPartsQuote } from "./pump-parts-quote";
 
 export const PHISH_CASES: PhishCase[] = [
   mailboxStorageNotice,
@@ -65,6 +67,8 @@ export const PHISH_CASES: PhishCase[] = [
   emergencyContactsCheck,
   fareSystemsListPost,
   speakersCheckinInvite,
+  supplyAgreementEnvelope,
+  pumpPartsQuote,
 ].map(withRowSpots);
 
 export function getPhishCase(id: string): PhishCase | undefined {

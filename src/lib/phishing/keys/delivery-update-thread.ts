@@ -17,12 +17,12 @@ export const key: PhishKey = {
       proof: "URLs tool: GET vltr.post/r?u=... 302, Location https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/; proxy rows 09:38:55 (n.hribar) and 09:51:16 (m.zajc): 302 with that Location, then the page on www.torvanel-ceramics.com. Records: the carrier account (e15) and the help page list only vltr.post/t/<code> tracking links.",
     },
     {
-      spots: ["e8", "e10"], type: "credentials_submitted", accept: ["credential_request", "payment_request"], weight: "required", decides: true,
+      spots: ["e8", "e10"], type: "credentials_submitted", accept: ["credential_request", "payment_request"], weight: "required", decides: true, followUp: true,
       explain: "m.zajc's phone posted the address form (a 247-byte body) and, 86 seconds later, the card form (a 389-byte body). The page asks for a tiny fee so that card number, expiry and security code are typed in.",
       proof: "Proxy rows 09:52:40 and 09:54:06 from SLS-IPH-022 (POST, sent 247 B and 389 B, 302 to the next step); URLs tool: the fee page holds card number, expiry, security code and cardholder fields.",
     },
     {
-      spots: ["e16"], type: "account_misused", accept: ["payment_request"], weight: "required", decides: true,
+      spots: ["e16"], type: "account_misused", accept: ["payment_request"], weight: "required", decides: true, followUp: true,
       explain: "Eight seconds after her card form left the phone, someone asked to add the card to a mobile wallet on a phone that is not hers, and the bank sent her the one-time code for it. That code is what the kit's next page asks for, dressed up as approval of the EUR 0.89 fee: typed into the kit, it would have put her card in the attacker's phone wallet. She stopped before the code, so the token was not activated, and twelve minutes later the card was tried twice for EUR 1,186.00 at an electronics merchant. 3-D Secure stopped those, which also means the attacker may try again where it is not asked. The card details are in someone else's hands either way.",
       proof: "Records, card platform (e16): 09:54:14 mobile wallet token request from a phone not registered to the holder, one-time code sent, not entered, joined to the proxy POST at 09:54:06 on /si/4HX8PN/fee by time and card; URLs tool: the next kit page asks for 'a one-time code by SMS'; 10:06:48 and 10:07:31 EUR 1,186.00 declined (3-D Secure not completed).",
     },

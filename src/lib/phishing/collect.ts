@@ -172,7 +172,7 @@ const HOST_RE = /\b[A-Z]{2,5}(?:-[A-Z0-9]{1,5})?-\d{3,4}\b/g;
  * R3 playtest: business-record ids look like host names (INV-2026-1184, PO-2026-0931, CHG-2025-0419,
  * RITM0041187). Only real devices are hosts: an id with a year in the middle, or a document prefix, is not.
  */
-const NOT_A_HOST = /^(INV|PO|CHG|CRQ|RITM|INC|REQ|TKT|CASE|SR|CR|PR|SO|WO|TASK|PRJ|QT|ORD|BK|DOC)-|^[A-Z]{2,5}-20\d{2}-\d+$/;
+const NOT_A_HOST = /^(INV|PO|CHG|CRQ|RITM|INC|REQ|TKT|CASE|SR|CR|PR|SO|WO|TASK|PRJ|QT|ORD|BK|DOC|ALR|DLP)-|^[A-Z]{2,5}-20\d{2}-\d+$/;
 const deviceIds = (v: string) => (v.match(HOST_RE) ?? []).filter(x => !NOT_A_HOST.test(x));
 const USER_FIELD = /^(primary user|user|owner|requested by|ordered by|requester|assigned to)$/i;
 const USER_TOKEN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b[a-z]\.[a-z]+\b/g;

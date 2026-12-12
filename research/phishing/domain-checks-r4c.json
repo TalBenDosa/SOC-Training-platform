@@ -1,0 +1,32 @@
+{
+  "checked": [
+    {
+      "domain": "kortbeke.be",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "Registry WHOIS whois.dns.be port 43: 'Status: AVAILABLE' (control dnsbelgium.be: 'NOT AVAILABLE', registered 2012); rdap.org 404 (rdap.org has no .be bootstrap: the control dnsbelgium.be also 404, so the registry WHOIS decided); NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (Cloudflare DNS over HTTPS, port 53 to 1.1.1.1 timed out from this network) Status 3 NXDOMAIN; Microsoft tenant kortbeke.onmicrosoft.com: AADSTS90002 tenant not found; exact-string web search for \"Kortbeke\": no organisation or company of that name (only a historical spelling 'Cortbeke' of Korbeek-Lo, Bierbeek). The frozen vegetable processor of pump-parts-quote",
+      "result": "unregistered"
+    },
+    {
+      "domain": "dornveld-technics.nl",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "RDAP rdap.sidn.nl 404 (control sidn.nl 200); registry WHOIS whois.domain-registry.nl: 'dornveld-technics.nl is free'; NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (DNS over HTTPS) Status 3 NXDOMAIN; dornveld.nl also NXDOMAIN (not used); Microsoft tenant dornveldtechnics.onmicrosoft.com: AADSTS90002 tenant not found and no DNS record; exact-string web search for \"Dornveld\": no company or page of that name (only Dornfelder, Noordenveld, Doornzele). The supplier's old domain (Dornveld Technics B.V., renamed Pumvara) in pump-parts-quote",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pumvara.eu",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "Registry WHOIS whois.eu port 43: 'Status: AVAILABLE' (control eurid.eu: registered, registrant 'NOT DISCLOSED'); rdap.org 404 (no .eu bootstrap; control eurid.eu also 404); NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (DNS over HTTPS) Status 3 NXDOMAIN; pumvara.com also NXDOMAIN; exact-string web search for \"Pumvara\": no company or page of that name (only Pumva, a town in Chin State, Burma). The supplier's new domain (Pumvara B.V.) in pump-parts-quote; the case shows it as registered by the supplier on 2026-11-17",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lekstroom-dns.nl",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "RDAP rdap.sidn.nl 404 (control sidn.nl 200); registry WHOIS whois.domain-registry.nl: 'lekstroom-dns.nl is free'; NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (DNS over HTTPS) Status 3 NXDOMAIN; exact-string web search for \"Lekstroom\" hosting: no provider of that name. Name servers and reverse DNS of the fictional registrar and host Lekstroom Hosting B.V. (AS64710) in pump-parts-quote. Rejected before use: polderhost.nl (registered, name servers at TransIP), flowtrek.com (registered, parked), vortelo.com, fluxenda.com and valtrena.com (registered)",
+      "result": "unregistered"
+    }
+  ]
+}

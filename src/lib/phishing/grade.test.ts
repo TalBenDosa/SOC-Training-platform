@@ -2,11 +2,14 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { gradePhish, sameAccount, spotMarks, type PhishSubmission } from "./grade";
+import { gradePhish as gradeAt, sameAccount, spotMarks, type PhishSubmission } from "./grade";
 import { PHISH_CASES } from "./cases";
 import { caseSpots, collectCase, targetCandidates, urlSources, urlToolEntries } from "./collect";
 import { clientCase } from "./clientCase";
-import { INDICATOR_TYPES, type IndicatorType, type PhishKey } from "./types";
+import { INDICATOR_TYPES, type IndicatorType, type Level, type PhishKey } from "./types";
+/** Tests grade at beginner unless they name a level (R4: the weights depend on the level). */
+const gradePhish = (k: PhishKey, s: PhishSubmission, l: Level = "beginner") => gradeAt(k, s, l);
+
 
 const key: PhishKey = {
   id: "t", verdict: "malicious", summary: "s", reference: "r", skills: ["x"],
@@ -33,14 +36,14 @@ describe("gradePhish", () => {
     const r = gradePhish(key, { ...model, flags: [{ spot: "from", type: "lookalike_domain" }, { spot: "btn", type: "link_text_mismatch" }] });
     expect(r.indicators[0].found).toBe(true);
     expect(r.indicators[1].found).toBe(false);
-    expect(r.parts.indicators).toBe(30);
+    expect(r.parts.indicators).toBeCloseTo(r.max.indicators * 2 / 3, 0);
   });
   it("a label that matches nothing on an indicator spot claims one unfound indicator at half credit", () => {
     const r = gradePhish(key, { ...model, flags: [{ spot: "from", type: "urgency" }] });
     expect(r.flags[0].outcome).toBe("hit_wrong_type");
     expect(r.indicators.filter(i => i.found)).toHaveLength(1);
     expect(r.indicators[0].typeCorrect).toBe(false);
-    expect(r.parts.indicators).toBe(7.5);
+    expect(r.parts.indicators).toBeCloseTo(r.max.indicators / 6, 0);
   });
   it("a right label is never displaced by a wrong label placed first", () => {
     const r = gradePhish(key, { ...model, flags: [{ spot: "from", type: "urgency" }, { spot: "from", type: "lookalike_domain" }] });
@@ -72,7 +75,7 @@ describe("gradePhish", () => {
   it("a right verdict with no cited identifier is a guess (half)", () => {
     const r = gradePhish(key, { verdict: "malicious", actions: [], flags: [] });
     expect(r.guessed).toBe(true);
-    expect(r.parts.verdict).toBe(17.5);
+    expect(r.parts.verdict).toBe(r.max.verdict / 2);
   });
   it("wrong flags cost 3, decoys 5, and can take the indicator part below zero", () => {
     const r = gradePhish(key, { ...model, flags: [{ spot: "banner", type: "urgency" }, { spot: "a", type: "urgency" }] });
@@ -81,7 +84,7 @@ describe("gradePhish", () => {
   });
   it("a wrong action costs points", () => {
     const r = gradePhish(key, { verdict: "malicious", actions: ["purge_mailboxes", "block_url", "release_message"], flags: [] });
-    expect(r.parts.actions).toBe(15);
+    expect(r.parts.actions).toBe(r.max.actions - 5);
   });
 });
 
@@ -114,7 +117,7 @@ describe("evidence for non-malicious verdicts and the worksheet", () => {
   it("marking an indicator as benign costs points and is a miss", () => {
     const r = gradePhish(key, { ...model, clears: [{ spot: "from", reason: "brand_owned_domain" }] });
     expect(r.clearMarks[0].outcome).toBe("indicator");
-    expect(r.parts.indicators).toBe(40);
+    expect(r.parts.indicators).toBe(r.max.indicators - 5);
   });
   it("up to two reasons on one spot: right when either matches, and one mark per spot", () => {
     const r = gradePhish(legit, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "known_thread" }, { spot: "h1", reason: "aligned_auth" }] });
@@ -125,13 +128,13 @@ describe("evidence for non-malicious verdicts and the worksheet", () => {
   });
   it("optional scope values cost nothing and earn nothing (scope is graded when the learner calls it malicious)", () => {
     const k: PhishKey = { ...legit, scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["a.b@org.example"] } } };
-    const r = gradePhish(k, { verdict: "malicious", actions: [], flags: [], scope: { recipients: ["a.b@org.example"] } });
+    const r = gradePhish(k, { verdict: "malicious", actions: [], flags: [], scope: { recipients: ["a.b@org.example"] } }, "advanced");
     expect(r.parts.scope).toBe(r.max.scope);
     expect(r.scope?.find(x => x.value === "a.b@org.example")?.optional).toBe(true);
-    const r2 = gradePhish(k, { verdict: "malicious", actions: [], flags: [], scope: { recipients: ["x.y@org.example"] } });
+    const r2 = gradePhish(k, { verdict: "malicious", actions: [], flags: [], scope: { recipients: ["x.y@org.example"] } }, "advanced");
     expect(r2.parts.scope ?? 0).toBeLessThan(r2.max.scope ?? 0);
     // R3: a legitimate verdict collapses the step; any stray pick is ignored.
-    const r3 = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["x.y@org.example"] } });
+    const r3 = gradePhish(k, { verdict: "legitimate", actions: [], flags: [], clears: [{ spot: "h1", reason: "aligned_auth" }], scope: { recipients: ["x.y@org.example"] } }, "advanced");
     expect(r3.parts.scope).toBe(r3.max.scope);
   });
   it("DMARC none is its own answer (RFC 9989)", () => {
@@ -151,7 +154,7 @@ describe("account matching in scope and targets", () => {
     const k: PhishKey = { ...key, scope: { recipients: [], accounts: ["a.fauvel"], hosts: [] },
       actions: { required: [{ action: "reset_credentials", targets: ["a.fauvel"] }], wrong: [] } };
     const r = gradePhish(k, { ...model, actions: [{ action: "reset_credentials", targets: ["a.fauvel@fondation.example", "a.fauvel"] }],
-      scope: { accounts: ["a.fauvel@fondation.example", "a.fauvel"] } });
+      scope: { accounts: ["a.fauvel@fondation.example", "a.fauvel"] } }, "expert");
     expect(r.parts.scope).toBe(r.max.scope);
     expect(r.parts.actions).toBe(r.max.actions);
   });
@@ -171,11 +174,11 @@ describe("every shipped case", () => {
   it("a spray of every spot with one label scores below flagging nothing (every label of the channel)", () => {
     for (const c of PHISH_CASES) {
       const k = keys.get(c.id)!;
-      const guess = gradePhish(k, base(k)).score;
+      const guess = gradePhish(k, base(k), c.level).score;
       const spots = [...caseSpots(clientCase(c)).spots.keys()];
       for (const t of Object.keys(INDICATOR_TYPES) as IndicatorType[]) {
         if (!(INDICATOR_TYPES[t].channels as readonly string[]).includes(c.channel)) continue;
-        const spray = gradePhish(k, { ...base(k), flags: spots.map(spot => ({ spot, type: t })) });
+        const spray = gradePhish(k, { ...base(k), flags: spots.map(spot => ({ spot, type: t })) }, c.level);
         expect(spray.score, `${c.id} sprayed with ${t}: ${spray.score} vs ${guess}`).toBeLessThan(guess);
       }
     }
@@ -184,13 +187,27 @@ describe("every shipped case", () => {
   it("fewer flags than required indicators never reach full indicator points", () => {
     for (const c of PHISH_CASES) {
       const k = keys.get(c.id)!;
-      const req = k.indicators.filter(i => i.weight === "required");
+      // R4: follow-ups count in the scope part at advanced and expert.
+      const deep = c.level === "advanced" || c.level === "expert";
+      const req = k.indicators.filter(i => i.weight === "required" && !(deep && i.followUp));
       if (!req.length) continue;
       const flags = req.slice(1).map(i => ({ spot: i.spots[0], type: i.type }));
-      const r = gradePhish(k, { ...base(k), flags });
+      const r = gradePhish(k, { ...base(k), flags }, c.level);
       expect(r.parts.indicators, c.id).toBeLessThan(r.max.indicators);
-      const full = gradePhish(k, { ...base(k), flags: req.map(i => ({ spot: i.spots[0], type: i.type })) });
+      const full = gradePhish(k, { ...base(k), flags: req.map(i => ({ spot: i.spots[0], type: i.type })) }, c.level);
       expect(full.parts.indicators, `${c.id} model flags`).toBe(full.max.indicators);
+    }
+  });
+
+  it("R4: at advanced and expert the model answer with follow-ups found scores full scope", () => {
+    for (const c of PHISH_CASES) {
+      const k = keys.get(c.id)!;
+      if (k.verdict !== "malicious" || !(c.level === "advanced" || c.level === "expert")) continue;
+      const flags = k.indicators.filter(i => i.weight === "required").map(i => ({ spot: i.spots[0], type: i.type }));
+      const r = gradePhish(k, { ...base(k), flags, scope: { recipients: k.scope!.recipients, accounts: k.scope!.accounts, hosts: k.scope!.hosts } }, c.level);
+      expect(r.parts.scope, c.id).toBe(r.max.scope);
+      const noFollow = gradePhish(k, { ...base(k), flags: flags.filter((_, n) => !k.indicators.filter(i => i.weight === "required")[n].followUp), scope: k.scope }, c.level);
+      expect(noFollow.parts.scope ?? 0, `${c.id} without follow-ups`).toBeLessThan(r.max.scope ?? 0);
     }
   });
 
@@ -199,7 +216,7 @@ describe("every shipped case", () => {
       const k = keys.get(c.id)!;
       if (k.verdict === "malicious") continue;
       const cl = k.clears![0];
-      const r = gradePhish(k, { ...base(k), clears: [{ spot: cl.spots[0], reason: cl.reason }] });
+      const r = gradePhish(k, { ...base(k), clears: [{ spot: cl.spots[0], reason: cl.reason }] }, c.level);
       expect(r.guessed, c.id).toBe(false);
     }
   });

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { gradePhish, type PhishSubmission } from "./grade";
+import { gradePhish as gradeAt, partMax, type PhishSubmission } from "./grade";
 import { clientCase, mergeStamp } from "./clientCase";
 import { PHISH_CASES } from "./cases";
 import { scopeCandidates, targetCandidates, urlToolEntries } from "./collect";
 import { phishXp } from "./xp";
-import type { EmailArtifact, PhishCase, PhishKey } from "./types";
+import type { EmailArtifact, Level, PhishCase, PhishKey } from "./types";
+
+const gradePhish = (k: PhishKey, s: PhishSubmission, l: Level = "beginner") => gradeAt(k, s, l);
 
 const base: PhishKey = {
   id: "t", verdict: "malicious", summary: "s", reference: "r", skills: ["x"],
@@ -13,35 +15,80 @@ const base: PhishKey = {
 };
 const hit: PhishSubmission = { verdict: "malicious", actions: ["purge_mailboxes"], flags: [{ spot: "from", type: "lookalike_domain" }] };
 
-describe("W2-5 scope step and the rebalance", () => {
+describe("W2-5 scope step, R4 level weights", () => {
   const key: PhishKey = { ...base, scope: { recipients: ["a@x.example", "b@x.example"], accounts: ["a@x.example"], hosts: [] } };
-  it("web or SMS with scope: verdict 25, indicators 40, scope 15, actions 20", () => {
-    const r = gradePhish(key, { ...hit, scope: { recipients: ["a@x.example", "B@x.example "], accounts: ["a@x.example"], hosts: [] } });
-    expect(r.max).toEqual({ verdict: 25, indicators: 40, scope: 15, actions: 20 });
-    expect(r.parts.scope).toBe(15);
+  it("web or SMS at advanced: the worksheet share spreads in proportion", () => {
+    const r = gradePhish(key, { ...hit, scope: { recipients: ["a@x.example", "B@x.example "], accounts: ["a@x.example"], hosts: [] } }, "advanced");
+    expect(r.max).toEqual({ verdict: 18, indicators: 35, scope: 24, actions: 23 });
+    expect(r.parts.scope).toBe(24);
     expect(r.score).toBe(100);
   });
-  it("email with worksheet and scope: verdict 20, indicators 30, worksheet 15, scope 15, actions 20", () => {
+  it("email at expert: verdict 10, indicators 30, worksheet 15, scope 20, actions 25", () => {
     const auth = { sendingIp: "203.0.113.9", envelopeDomain: "x.example", fromDomain: "x.example", dkimDomain: "none", spfAuthorizes: false, dkimValid: false,
       spfAligned: true, dkimAligned: false, dmarcPolicy: "reject" as const, dmarcResult: "fail" as const };
-    const r = gradePhish({ ...key, auth: { ...auth, explain: "e" } }, { ...hit, auth, scope: { recipients: ["a@x.example", "b@x.example"], accounts: ["a@x.example"] } });
-    expect(r.max).toEqual({ verdict: 20, indicators: 30, auth: 15, scope: 15, actions: 20 });
+    const r = gradePhish({ ...key, auth: { ...auth, explain: "e" } }, { ...hit, auth, scope: { recipients: ["a@x.example", "b@x.example"], accounts: ["a@x.example"] } }, "expert");
+    expect(r.max).toEqual({ verdict: 10, indicators: 30, auth: 15, scope: 20, actions: 25 });
     expect(r.parts.auth).toBe(15);
     expect(r.score).toBe(100);
   });
   it("a wrong pick costs half a share; a miss earns nothing", () => {
-    const r = gradePhish(key, { ...hit, scope: { recipients: ["a@x.example"], accounts: ["c@x.example"], hosts: ["WKS-1"] } });
+    const r = gradePhish(key, { ...hit, scope: { recipients: ["a@x.example"], accounts: ["c@x.example"], hosts: ["WKS-1"] } }, "advanced");
     // expected 3; 1 right, 2 wrong: (1 - 1) / 3 = 0
     expect(r.parts.scope).toBe(0);
     expect(r.scope?.filter(s => !s.expected)).toHaveLength(2);
   });
   it("an empty expected scope is full marks only when nothing is picked", () => {
     const k2: PhishKey = { ...base, scope: { recipients: [], accounts: [], hosts: [] } };
-    expect(gradePhish(k2, hit).parts.scope).toBe(15);
-    expect(gradePhish(k2, { ...hit, scope: { accounts: ["a"] } }).parts.scope).toBe(7.5);
+    expect(gradePhish(k2, hit, "advanced").parts.scope).toBe(24);
+    expect(gradePhish(k2, { ...hit, scope: { accounts: ["a"] } }, "advanced").parts.scope).toBe(12);
   });
-  it("no scope in the key keeps the old split", () => {
-    expect(gradePhish(base, hit).max).toEqual({ verdict: 35, indicators: 45, actions: 20 });
+  it("below advanced there is no scope step, even when the key has one", () => {
+    expect(gradePhish(key, hit, "intermediate").max.scope).toBeUndefined();
+  });
+});
+
+describe("R4 weights per level", () => {
+  it("every level and part combination adds up to 100", () => {
+    for (const l of ["beginner", "intermediate", "advanced", "expert"] as const)
+      for (const a of [true, false]) for (const sc of [true, false]) {
+        const m = partMax(l, a, sc);
+        expect(m.verdict + m.indicators + m.actions + (m.auth ?? 0) + (m.scope ?? 0), `${l} ${a} ${sc}`).toBe(100);
+      }
+  });
+  it("email keeps the table as Tal set it", () => {
+    expect(partMax("beginner", true, false)).toEqual({ verdict: 30, indicators: 30, auth: 20, actions: 20 });
+    expect(partMax("intermediate", true, false)).toEqual({ verdict: 25, indicators: 30, auth: 20, actions: 25 });
+    expect(partMax("advanced", true, true)).toEqual({ verdict: 15, indicators: 30, auth: 15, scope: 20, actions: 20 });
+  });
+  it("the verdict weight falls with level", () => {
+    const v = (["beginner", "intermediate", "advanced", "expert"] as const).map(l => partMax(l, false, l === "advanced" || l === "expert").verdict);
+    expect([...v].sort((a, b) => b - a)).toEqual(v);
+  });
+});
+
+describe("R4 follow-up findings", () => {
+  const key: PhishKey = { ...base,
+    indicators: [...base.indicators, { spots: ["e7"], type: "account_misused", weight: "required", followUp: true, explain: "x".repeat(40) }],
+    scope: { recipients: ["a@x.example"], accounts: ["a@x.example"], hosts: [] } };
+  const scope = { recipients: ["a@x.example"], accounts: ["a@x.example"] };
+  it("score in the scope part at advanced and expert, not in the indicator part", () => {
+    const miss = gradePhish(key, { ...hit, scope }, "expert");
+    expect(miss.parts.indicators).toBe(miss.max.indicators);
+    expect(miss.parts.scope).toBeCloseTo((miss.max.scope ?? 0) * 2 / 3, 1);
+    const found = gradePhish(key, { ...hit, scope, flags: [...hit.flags, { spot: "e7", type: "account_misused" }] }, "expert");
+    expect(found.parts.scope).toBe(found.max.scope);
+    expect(found.indicators.find(i => i.followUp)?.found).toBe(true);
+    const other = gradePhish(key, { ...hit, scope, flags: [...hit.flags, { spot: "e7", type: "payload_ran" }] }, "expert");
+    expect(other.parts.scope).toBeCloseTo((other.max.scope ?? 0) * 2.5 / 3, 1);
+  });
+  it("count as an ordinary indicator where there is no scope step", () => {
+    const r = gradePhish(key, hit, "beginner");
+    expect(r.parts.indicators).toBeLessThan(r.max.indicators);
+    expect(r.indicators.some(i => i.followUp)).toBe(false);
+  });
+  it("a follow-up row with the right label alone proves the verdict", () => {
+    const r = gradePhish(key, { verdict: "malicious", actions: ["purge_mailboxes"], flags: [{ spot: "e7", type: "account_misused" }], scope }, "expert");
+    expect(r.guessed).toBe(false);
   });
 });
 
@@ -53,15 +100,15 @@ describe("W2-4 actions with targets", () => {
   } };
   it("the share of an action with targets is the share of its targets named", () => {
     const r = gradePhish(key, { ...hit, actions: ["purge_mailboxes", { action: "block_url", targets: ["https://pages.example.net/p/abc/"] }, { action: "reset_credentials", targets: ["a@x.example"] }] });
-    expect(r.parts.actions).toBeCloseTo(20 / 3 + 20 / 3 + 10 / 3, 0);
+    expect(r.parts.actions).toBeCloseTo(r.max.actions * (1 / 3 + 1 / 3 + 1 / 6), 0);
   });
   it("a wrong target costs like a wrong action", () => {
     const r = gradePhish(key, { ...hit, actions: ["purge_mailboxes", { action: "block_url", targets: ["pages.example.net"] }] });
-    expect(r.parts.actions).toBeCloseTo(20 / 3 - 5, 0);
+    expect(r.parts.actions).toBeCloseTo(r.max.actions / 3 - 5, 0);
     expect(r.actions.find(a => a.action === "block_url")?.targets?.find(t => t.value === "pages.example.net")?.expected).toBe("wrong");
   });
   it("plain ids still grade (beginner and intermediate keys)", () => {
-    expect(gradePhish(base, hit).parts.actions).toBe(20);
+    expect(gradePhish(base, hit).parts.actions).toBe(gradePhish(base, hit).max.actions);
   });
 });
 

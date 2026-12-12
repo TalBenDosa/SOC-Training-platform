@@ -80,7 +80,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   // One entry per action: the first one wins, later repeats are dropped.
   const seen = new Set<string>();
   const actions = parsed.data.actions.filter(a => { const n = typeof a === "string" ? a : a.action; if (seen.has(n)) return false; seen.add(n); return true; });
-  const r: PhishGradeResult = gradePhish(key, { ...parsed.data, actions });
+  const r: PhishGradeResult = gradePhish(key, { ...parsed.data, actions }, c.level);
   // W2-1: the debrief shows our gateway's stamp at every level, after grading.
   // R3 playtest: only the result lines (Authentication-Results, Received-SPF), not the hop or ARC lines.
   if (c.artifact.kind === "email" && c.artifact.gateway?.stamp) r.gatewayStamp = stampResults(c.artifact.gateway.stamp);
