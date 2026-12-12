@@ -385,7 +385,7 @@ function buildExtractionAws(): TelemetryEvent[] {
   const key = "AKIAZ2QF9HXD4EXAMPLE";
   const arn = `arn:aws:iam::418772153604:user/${user}`;
   const model = "arn:aws:bedrock:us-east-1:418772153604:provisioned-model/q4t8m2r6v1ks";
-  const partner = "192.0.2.64";
+  const partner = "192.0.2.153";
   const ips = ["198.51.100.179", "198.51.100.180"];
   const geo = { country: "Singapore", city: "Singapore" };
   const UA_PARTNER = "meridian-eval/2.4 Boto3/1.35.60 md/Botocore#1.35.60 ua/2.0 os/linux#6.8.0 lang/python#3.12.4";

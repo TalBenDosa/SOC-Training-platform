@@ -373,7 +373,7 @@ function vertexImpersonatedModelExport(): TelemetryEvent[] {
   const T = at("2026-11-27T21:30:00Z");
   const eng = "j.lee@rocketstack.io";
   const pipe = gsa("vertex-pipeline");
-  const atk = "203.0.113.231";
+  const atk = "198.51.100.247";
   const CI = "192.0.2.139";              // the CI runners' NAT address (benign rows only)
   const model = `projects/${PROJ}/locations/europe-west4/models/4471829305561022464`;
   const staging = "projects/_/buckets/rs-ml-staging";

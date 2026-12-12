@@ -270,9 +270,9 @@ function buildFakeWorkerFarm(): TelemetryEvent[] {
   });
   return withIncident([
     benign(entraSignIn({
-      companyId: CX, id: "r5ff01", ts: T(-120), user: "m.sato@nexacorp.com", srcIp: "198.51.100.212", app: "Microsoft Office", mfa: true, managed: true, compliant: true, deviceName: "WS-FIN-3207",
+      companyId: CX, id: "r5ff01", ts: T(-120), user: "m.sato@nexacorp.com", srcIp: "192.0.2.147", app: "Microsoft Office", mfa: true, managed: true, compliant: true, deviceName: "WS-FIN-3207",
       os: "Windows 11", browser: "Edge 141.0.0", geo: { country: "US", city: "Jacksonville", countryCode: "US" }, severity: "informational",
-      description: "Entra ID sign-in for m.sato@nexacorp.com from 198.51.100.212 (Jacksonville, United States) on the managed device WS-FIN-3207.",
+      description: "Entra ID sign-in for m.sato@nexacorp.com from 192.0.2.147 (Jacksonville, United States) on the managed device WS-FIN-3207.",
     }), "An existing employee working from home in Jacksonville: one person, one device, the same home address for months."),
     ticket({ id: "r5ff02", ts: T(-4320), table: "sc_req_item", number: "RITM0075102", state: "Closed Complete", caller: a.user, severity: "informational",
       shortDescription: "Onboarding t.whitfield, Data Engineering (remote, Jacksonville FL): laptop WS-DATA-3305 shipped",

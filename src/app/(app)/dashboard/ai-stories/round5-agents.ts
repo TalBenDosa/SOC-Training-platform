@@ -253,7 +253,7 @@ function helpdeskReplyConsole(): TelemetryEvent[] {
   const consoleSite: WebSite = { site: "support.nexacorp.com", host: "web-supportcon-02.nexacorp.com", ip: "10.20.43.21", server: "iis" };
   const agent = { host: "WS-SUP-3108", ip: "10.10.31.8", user: "s.harel@nexacorp.com" };
   const visitor = "203.0.113.229", reuse = "203.0.113.232", botEgress = "192.0.2.71";
-  const collector = "img.cdn-assets.example", collectorIp = "203.0.113.231";
+  const collector = "img.cdn-assets.example", collectorIp = "198.51.100.245";
   const dep = { resource: HELPDESK_AI, deployment: "gpt-4o-helpdesk" };
   const geo = { country: "Romania", iso: "RO", city: "Bucharest", lat: 44.4268, lon: 26.1025 };
   const where = { country: "Romania", city: "Bucharest" };

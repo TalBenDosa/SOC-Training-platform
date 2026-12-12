@@ -109,10 +109,13 @@ export function linuxSshPersistenceScenarioEvents() {
       vendor: "Cisco AnyConnect",
       event_type: "vpn_login",
       user_email: "d.okonkwo@northwind-logistics.io",
-      src_ip: "198.51.100.77",
+      src_ip: "192.0.2.149",
       severity: "informational",
+      expected_verdict: "fp",
       description:
-        "d.okonkwo connected to the Northwind remote-access VPN from 198.51.100.77 and was assigned 10.99.3.21. The gateway VPN-GW-01 egresses from the public address 192.0.2.60.",
+        "d.okonkwo connected to the corporate remote-access VPN from 192.0.2.149 and was assigned 10.99.3.21. The gateway VPN-GW-01 egresses from the public address 192.0.2.60.",
+      fp_explanation:
+        "The administrator's own remote-access session from home, minutes before the publickey SSH login from the gateway's egress 192.0.2.60: the context for that login, not part of the intrusion.",
       raw: {
         "event.action": "vpn-session-established",
         "cisco.asa.message_id": "722022",
@@ -120,7 +123,7 @@ export function linuxSshPersistenceScenarioEvents() {
         "cisco.asa.tunnel_group": "NW-RA-VPN",
         "cisco.asa.group_policy": "GP-NW-ADMINS",
         "cisco.asa.session_type": "SSL",
-        "cisco.asa.public_ip": "198.51.100.77",
+        "cisco.asa.public_ip": "192.0.2.149",
         "cisco.asa.assigned_ip": "10.99.3.21",
         "cisco.asa.client_version": "Cisco Secure Client 5.1.2.42",
         "cisco.asa.session_id": "551907",
