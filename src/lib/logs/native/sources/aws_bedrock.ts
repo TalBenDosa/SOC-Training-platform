@@ -75,7 +75,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
 const useCases: UseCase[] = [
   {
     id: "aws_bedrock.token-burst-per-principal", title: "One principal invoking a model far more than usual",
-    sourceId: "aws_bedrock", severity: "medium", mitre: ["T1496", "T1078.004"],
+    sourceId: "aws_bedrock", severity: "medium", mitre: ["T1078.004"],
     description: "Many model invocations by one identity.arn within ten minutes. A stolen key used for LLMjacking, or a partner key used to extract a model's behaviour, shows as a dense run of calls by one principal; the token counts show what it cost.",
     logic: "// CloudWatch Logs Insights (model invocation log group)\nfields identity.arn, operation, modelId, input.inputTokenCount, output.outputTokenCount\n| stats count() as calls, sum(input.inputTokenCount) as inTokens by identity.arn, modelId, bin(10m)\n| filter calls >= 50",
     match: { field: "schemaType", op: "eq", value: "ModelInvocationLog" },

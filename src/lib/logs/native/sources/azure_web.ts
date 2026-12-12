@@ -189,7 +189,7 @@ const fdUseCases: UseCase[] = [
     sourceId: "azure_frontdoor", severity: "low", mitre: ["T1595", "T1190"],
     description: "A request through Front Door whose user agent is a programming library (python-requests, aiohttp, curl, Go-http-client) rather than a browser. Normal for partners and monitoring that were given the API; from an unknown address it is often automated scraping or probing. Pivot on clientIp and count the requests per minute.",
     logic: "// KQL (AzureDiagnostics)\nAzureDiagnostics\n| where Category == \"FrontDoorAccessLog\"\n| where userAgent_s matches regex @\"(?i)python|aiohttp|curl|go-http-client|okhttp\"\n| summarize requests = count() by clientIp_s, hostName_s, userAgent_s, bin(TimeGenerated, 5m)",
-    match: { field: "properties.userAgent", op: "regex", value: "(?i)python|aiohttp|curl|go-http-client|okhttp" },
+    match: { field: "properties.userAgent", op: "regex", value: "python|aiohttp|curl|go-http-client|okhttp" },
     falsePositives: ["A partner integration or an uptime monitor that calls the API from known addresses"],
   },
   {
@@ -229,7 +229,7 @@ const appUseCases: UseCase[] = [
     sourceId: "azure_appservice", severity: "high", mitre: ["T1190", "T1213"],
     description: "A request to a path meant for internal callers (/internal, /admin, /api/internal) that the site answered with success to an address outside the company. On a site behind Front Door the client address is normally Front Door's, so a public client address also means the request bypassed the front end.",
     logic: "// KQL (AppServiceHTTPLogs)\nAppServiceHTTPLogs\n| where CsUriStem matches regex @\"(?i)^/(internal|admin|api/internal)\" and ScStatus < 400\n| where not(ipv4_is_private(CIp))\n| project TimeGenerated, CsHost, CsMethod, CsUriStem, CsUriQuery, CIp, ScStatus, ScBytes, UserAgent",
-    match: { all: [{ field: "CsUriStem", op: "regex", value: "(?i)^/(internal|admin|api/internal)" }, { field: "ScStatus", op: "lt", value: 400 }] },
+    match: { all: [{ field: "CsUriStem", op: "regex", value: "^/(internal|admin|api/internal)" }, { field: "ScStatus", op: "lt", value: 400 }] },
     falsePositives: ["An administrator using the route from home through an approved path"],
   },
   {

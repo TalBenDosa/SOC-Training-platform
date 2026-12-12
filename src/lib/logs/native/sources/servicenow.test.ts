@@ -68,7 +68,8 @@ describe("servicenow - conversion", () => {
   it("journal fields carry the authored work notes / comments (the verification evidence), else stay empty", () => {
     let withNotes = 0;
     for (const { c, log } of converted) {
-      if (!log) continue;
+      // Journal fields belong to tickets; a transaction log row (syslog_transaction) has none.
+      if (!log || log.kind === "syslog_transaction") continue;
       const r = log.record.result as Record<string, unknown>;
       for (const [field, key, label] of [["work_notes", "servicenow.work_notes", "Work notes"], ["comments", "servicenow.comments", "Additional comments"]] as const) {
         const text = c.ev.raw[key] as string | undefined;
