@@ -113,7 +113,13 @@ function statedBy(e: TelemetryEvent, ip: string): Stated {
   if (!side) return {};
   const typed = geoSide(e) === side ? e.geo : undefined;
   const country = countryInfo(str(typed?.country) ?? str(first(raw, side === "src" ? SRC_COUNTRY : DST_COUNTRY)));
-  if (side === "dst") return { country, city: str(typed?.city) ?? str(first(raw, DST_CITY)) };
+  if (side === "dst") {
+    // A session to a cloud provider's own service endpoint (sts.us-east-1.amazonaws.com): the destination is that
+    // provider's network, whatever carrier the row's source sits on.
+    const cloud = CLOUD_DOMAINS.find(c => c.re.test(str(e.network?.domain) ?? str(raw["url.domain"]) ?? ""));
+    if (cloud && !country) return { asOrg: cloud.asOrg };
+    return { country, city: str(typed?.city) ?? str(first(raw, DST_CITY)) };
+  }
   return {
     country, city: str(typed?.city) ?? str(first(raw, SRC_CITY)),
     lat: num(typed?.latitude) ?? num(first(raw, SRC_LAT)), lon: num(typed?.longitude) ?? num(first(raw, SRC_LON)),
@@ -122,6 +128,11 @@ function statedBy(e: TelemetryEvent, ip: string): Stated {
   };
 }
 
+/** Service domains that are a cloud provider's own endpoints. */
+const CLOUD_DOMAINS: { re: RegExp; asOrg: string }[] = [
+  { re: /(^|\.)amazonaws\.com$/i, asOrg: "AMAZON-02" },
+  { re: /(^|\.)googleapis\.com$/i, asOrg: "GOOGLE" },
+];
 const GENERIC_NET = /^(hosting provider|unknown|n\/a|-)$/i;
 /** The place most rows state for `ip` (country by majority; city, coordinates and network from rows of that country). */
 function consensus(rows: TelemetryEvent[], ip: string): Stated | null {

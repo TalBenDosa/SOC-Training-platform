@@ -10,6 +10,7 @@ import type { TelemetryEvent } from "@/lib/sim/types";
 import { benignMeetings, meetingPeople } from "@/lib/sim/benignMeetings";
 import { benignCloud } from "./benignCloud";
 import { winGroupMemberAdd, domainSidFor } from "@/lib/sim/emitters/windowsSecurity";
+import { webAccess, type WebSite } from "@/lib/sim/emitters/web";
 
 // The LIGHT half - interfaces, NEXACORP_PROFILE, COMPANY_PROFILES - moved to
 // companyProfilesMeta.ts so the dashboard can render from it without pulling the
@@ -3309,6 +3310,10 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
  * A SIEM alert row (Microsoft Sentinel SecurityAlert shape) - the page an analyst actually gets:
  * entities and signals only, never the verdict or the lesson.
  */
+/** The bank's internet-facing core-banking API (quantumbank-chain-c), as its nginx access log names it. */
+const QB_COREBANK: WebSite = { site: "corebanking.quantumbank.ch", host: "web-corebank-01.quantumbank.ch", ip: "10.100.2.30", server: "nginx" };
+const QB_C_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+
 function chainAlert(o: { id: string; ts: string; name: string; product: string; severity: "Medium" | "High"; mitre: string;
   user?: string; host?: string; ip?: string; props: Record<string, string>; description: string }): TelemetryEvent {
   const raw: Record<string, unknown> = { AlertName: o.name, ProductName: o.product, AlertSeverity: o.severity, Status: "New", TimeGenerated: o.ts, "event.action": "alert" };
@@ -4421,21 +4426,15 @@ const QUANTUMBANK_ATTACKS: TelemetryEvent[] = [
     mitre_technique: "T1563",
     raw: { "okta.eventType": "user.session.start", "okta.client.ipAddress": "10.100.1.44", "okta.debugContext.debugData.riskLevel": "LOW", "okta.outcome.result": "SUCCESS", "okta.authenticationContext.externalSessionId": "102TnZ8pQzWQdOBcAnJ3wKk1A", "okta.debugContext.debugData.behaviors": "New IP=POSITIVE", "action_result": "allowed" }
   },
-  {
-    id: "qb_c2", ts: "2026-05-10T13:38:00.000Z", source: "proxy", event_type: "http_request",
-    severity: "medium", vendor: "Zscaler Internet Access", user_email: "a.keller@quantumbank.ch", src_ip: "198.51.100.224", geo: { country: "Netherlands", city: "Amsterdam" },
-    description: "The hijacked Amsterdam session pulled 10,000 client trading positions from the orders API",
-    mitre_technique: "T1213",
-    raw: { "zscaler.action": "Allowed", "zscaler.category": "Financial-Services", "url.domain": "corebanking.quantumbank.ch", "url.path": "/api/v2/orders", "url.query": "account=QB-ALL&limit=10000", "action_result": "allowed" }
-  },
+  // The hijacked session calls the core-banking API from outside: the API's own access log records it (Zscaler
+  // only sees the bank's own users' traffic, never an outside client's requests to the bank).
+  webAccess(QB_COREBANK, { id: "qb_c2", ts: "2026-05-10T13:38:00.000Z", srcIp: "198.51.100.224", geo: { country: "Netherlands", city: "Amsterdam" },
+    path: "/api/v2/orders", query: "account=QB-ALL&limit=10000", status: 200, bytes: 4_812_904, ua: QB_C_UA, severity: "medium", mitre: "T1213", tactic: "Collection",
+    description: "The core-banking API access log: GET /api/v2/orders?account=QB-ALL&limit=10000 from 198.51.100.224 (Amsterdam) returned 10,000 client trading positions; the same address holds a.keller's Okta session" }),
   chainAlert({ id: "qb_c2b", ts: "2026-05-10T13:38:30.000Z", name: "One Okta session used from two locations at once", product: "Azure Sentinel", severity: "High", mitre: "T1550.004", user: "a.keller@quantumbank.ch", ip: "198.51.100.224", props: {"Session Locations": "10.100.1.44 (office); 198.51.100.224 (Amsterdam)", "Concurrent": "true"}, description: "Sentinel raised a High alert for a.keller: the same Okta session in use from the office (10.100.1.44) and from 198.51.100.224 (Amsterdam) at the same time." }),
-  {
-    id: "qb_c3", ts: "2026-05-10T13:45:00.000Z", source: "proxy", event_type: "http_request",
-    severity: "high", vendor: "Zscaler Internet Access", user_email: "a.keller@quantumbank.ch", src_ip: "198.51.100.224", geo: { country: "Netherlands", city: "Amsterdam" },
-    description: "The hijacked Amsterdam session placed 623 sell orders worth CHF 19 million through the trading API",
-    mitre_technique: "T1078",
-    raw: { "zscaler.action": "Allowed", "url.domain": "corebanking.quantumbank.ch", "url.path": "/api/v2/orders/batch", "http.request.method": "POST", "action_result": "allowed" }
-  },
+  webAccess(QB_COREBANK, { id: "qb_c3", ts: "2026-05-10T13:45:00.000Z", srcIp: "198.51.100.224", geo: { country: "Netherlands", city: "Amsterdam" },
+    method: "POST", path: "/api/v2/orders/batch", status: 202, bytes: 2_184, sent: 311_620, ua: QB_C_UA, severity: "high", mitre: "T1078", tactic: "Initial Access",
+    description: "The core-banking API access log: POST /api/v2/orders/batch from 198.51.100.224 (Amsterdam) was accepted: 623 sell orders worth CHF 19 million, eight minutes after the positions were pulled" }),
   {
     id: "qb_c4", ts: "2026-05-10T13:52:00.000Z", source: "cloudtrail", event_type: "cloud_api_call",
     severity: "critical", vendor: "AWS CloudTrail", src_ip: "198.51.100.224", geo: { country: "Netherlands", city: "Amsterdam" },

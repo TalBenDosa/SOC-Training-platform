@@ -260,6 +260,7 @@ const story = (
   bundle: { title: string; events: TelemetryEvent[] },
   complexity: StoryComplexity,
   companies?: string[],
+  opts: { officeEgress?: string } = {},
 ): AttackStory => ({
   id,
   // The instructor picks and debriefs attacks by name; the scenario's own title is a neutral ticket line.
@@ -270,6 +271,7 @@ const story = (
   mitre: deriveMitre(bundle.events),
   complexity,
   ...(companies ? { companies } : {}),
+  ...(opts.officeEgress ? { officeEgress: opts.officeEgress } : {}),
 });
 
 const GENERIC_STORIES: AttackStory[] = [
@@ -389,7 +391,8 @@ const GENERIC_STORIES: AttackStory[] = [
   story("lateral-movement-pth", _lateralMovementPth, "advanced", ["nexacorp", "medcore", "globallogis"]),
   // advanced - Golden SAML: federated sign-ins for admins with no matching AD FS
   // token issuance (Event 1200), after the signing key was read on the AD FS server.
-  story("golden-saml", _goldenSaml, "advanced", ["nexacorp", "medcore", "globallogis"]),
+  // The pack's corporate egress (the office the benign AD FS sign-ins come from) is each company's own office.
+  story("golden-saml", _goldenSaml, "advanced", ["nexacorp", "medcore", "globallogis"], { officeEgress: "203.0.113.85" }),
   // advanced - a client secret quietly added to an existing app registration, then
   // used from outside: service-principal sign-ins whose credential key id matches the
   // added secret, a self-granted role, Key Vault and Storage key reads. The two Azure estates.
