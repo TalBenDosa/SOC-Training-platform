@@ -52,6 +52,8 @@ import type { AiStoryDef } from "../ai-stories/wave2";
 import { CX, OFFICE_EGRESS, authoredFor, benign, sentinel, ticket, web, withIncident } from "../ai-stories/wave4-shared";
 import { oktaAppSso, oktaEvent } from "./shared";
 
+/** Rows in time order: an alert authored next to the case it opens still lands at its own minute. */
+const byTime = (rows: TelemetryEvent[]) => [...rows].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 const at = (iso: string) => (min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
 const OKTA_SHOPS = ["rocketstack", "quantumbank"];
 const ENTRA_SHOPS = ["nexacorp", "medcore", "globallogis"];
@@ -68,7 +70,7 @@ function oktaSmish(): TelemetryEvent[] {
   const outside = "203.0.113.198";
   const office = { companyId: CX, user: v, srcIp: OFFICE_EGRESS, userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", sessionId: "102offL7mQ2wXc9Rt4Kp1sZ8y" };
   const away = { companyId: CX, user: v, srcIp: outside, userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", isProxy: false, sessionId: "102awyD3nV8pQk2Lm7Wx4cR1t", geo: { country: "Netherlands", city: "Amsterdam" } };
-  return withIncident([
+  return withIncident(byTime([
     // Look-alike: the employee's own morning sign-in from the office.
     benign(oktaPolicyChallenge({ ...office, id: "osm00", ts: T(-470), severity: "low",
       description: `Okta sign-on policy CHALLENGE for ${v} from the office egress: password accepted, second factor required.` }),
@@ -93,7 +95,12 @@ function oktaSmish(): TelemetryEvent[] {
     ticket({ id: "osm08", ts: T(9), mitre: "T1621", tactic: "Credential Access", number: "INC0092871", state: "New", caller: v, severity: "medium",
       shortDescription: "Text message about my sign-in, then two approval prompts I did not start", eventType: "policy_modification",
       description: "ServiceNow incident INC0092871 from l.brandt: a text message said the company sign-in would be suspended and linked to nexacorp-sso.example; l.brandt typed the password there, then rejected two Okta Verify prompts that followed." }),
-  ], "inc:solo-pools:okta-smish-lookalike-push-denied");
+    sentinel({ id: "osm09", ts: T(3.2), user: v, srcIp: outside, alertName: "Okta Verify pushes denied for one user from an unfamiliar address", severity: "medium",
+      mitre: "T1621", tactic: "Credential Access", subject: "signin",
+      detail: "The user denied consecutive Okta Verify pushes for sign-ins that passed the password from an address not seen for this user in 30 days.",
+      extendedProperties: { UserPrincipalName: v, IPAddress: outside, DeniedPushes: 2 },
+      description: `Sentinel analytic: ${v} denied 2 Okta Verify pushes for sign-ins from ${outside}, an address not seen for this user; the password had been accepted.` }),
+  ]), "inc:solo-pools:okta-smish-lookalike-push-denied");
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -176,6 +183,11 @@ function oktaSpray(): TelemetryEvent[] {
       description: `${hit} rejected the Okta Verify push for the sign-in from ${sprayer}.` }),
   );
   rows.sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  rows.push(sentinel({ id: "ops40", ts: T(6), user: hit, srcIp: sprayer, alertName: "Failed Okta sign-ins across many accounts from one address", severity: "medium",
+    mitre: "T1110.003", tactic: "Credential Access", subject: "signin",
+    detail: "One IP address failed Okta sign-in to many accounts within minutes; one account from the same address passed the password and was sent a push.",
+    extendedProperties: { IPAddress: sprayer, FailedAccounts: targets.length - 1, PasswordAccepted: hit },
+    description: `Sentinel analytic: ${sprayer} failed Okta sign-in to ${targets.length - 1} accounts; ${hit} from the same address passed the password and was sent an Okta Verify push.` }));
   return withIncident(rows, "inc:solo-pools:okta-password-spray-one-hit");
 }
 
@@ -228,6 +240,11 @@ function inboxRuleOkta(): TelemetryEvent[] {
       mitre: "T1564.008", tactic: "Stealth",
       extra: { "Parameters.Name": ".", "Parameters.SubjectOrBodyContainsWords": "invoice;payment;remittance;bank", "Parameters.MoveToFolder": "Archive", "Parameters.MarkAsRead": "True" },
       description: `Unified audit log: New-InboxRule for ${v} from ${outside}, rule named '.', moves mail mentioning invoice, payment, remittance or bank to Archive and marks it read.` }),
+    sentinel({ id: "mio04", ts: T(9), user: v, srcIp: outside, alertName: "Suspicious inbox manipulation rule", severity: "medium", alertKind: "mcas",
+      mitre: "T1564.008", tactic: "Stealth",
+      detail: "The user created an inbox rule that moves messages to Archive and marks them read, from an address not seen for this user.",
+      extendedProperties: { UserPrincipalName: v, IPAddress: outside, RuleName: ".", MoveToFolder: "Archive" },
+      description: `Defender for Cloud Apps alert in Sentinel: suspicious inbox manipulation rule by ${v} from ${outside}, moving mail to Archive and marking it read.` }),
   ], "inc:solo-pools:okta-m365-inbox-rule-foreign-signin");
 }
 
@@ -245,7 +262,7 @@ function credPhish(): TelemetryEvent[] {
   const realDomain = "files.harbourline-audit.example";
   const real = `https://${realDomain}/share/2026-q4-confirmations`;
   const INC = "inc:solo-pools:credential-phish-mfa-denied";
-  return withIncident([
+  return withIncident(byTime([
     // Look-alike: the external auditor's real document-share mail, opened, with no sign-in after it.
     benign(mailDelivered({ id: "cph00", ts: T(-140), incidentId: INC, user: v, sender: "confirmations@harbourline-audit.example", headerFrom: "\"Harbourline Audit\" <confirmations@harbourline-audit.example>",
       subject: "Q4 balance confirmations: document shared with you", messageId: "<5e2a90d1c7b4@harbourline-audit.example>", senderIp: "192.0.2.156", qid: "8Bc21D4E70",
@@ -278,7 +295,12 @@ function credPhish(): TelemetryEvent[] {
     ticket({ id: "cph08", ts: T(16), mitre: "T1566.002", tactic: "Initial Access", number: "INC0093355", state: "New", caller: v, severity: "medium",
       shortDescription: "Two sign-in approval requests I did not start after opening a shared document", eventType: "policy_modification",
       description: "ServiceNow incident INC0093355 from p.santos: after opening a shared Q4 bonus schedule and entering the work password on the page, two sign-in approval requests arrived; p.santos declined both." }),
-  ], INC);
+    sentinel({ id: "cph09", ts: T(11), user: v, srcIp: outside, alertName: "Password accepted then MFA denied from an unfamiliar address", severity: "medium",
+      mitre: "T1078", tactic: "Initial Access", subject: "signin",
+      detail: "Sign-ins passed the password and were stopped at MFA (500121) from an address not seen for this user, minutes after the user clicked a link in an email.",
+      extendedProperties: { UserPrincipalName: v, IPAddress: outside, ResultType: "500121" },
+      description: `Sentinel analytic: ${v}'s password was accepted from ${outside}, an address not seen for this user, and the sign-ins stopped at MFA (500121).` }),
+  ]), INC);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -294,7 +316,7 @@ function helpdeskReset(): TelemetryEvent[] {
   const deskCtx = { companyId: CX, user: desk, srcIp: OFFICE_EGRESS, userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", sessionId: "102dskH4rT8wQm2Zp6Lx3cV9n" };
   const adm = { companyId: CX, user: admin, srcIp: outside, userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", sessionId: "102admK9pW3xRn7Tq1Zc5vB2m", geo: { country: "Poland", city: "Warsaw" } };
   const staffCtx = { companyId: CX, user: staff, srcIp: OFFICE_EGRESS, userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", sessionId: "102stfJ2mQ8vLx4Rp9Wn6cT3z" };
-  return withIncident([
+  return withIncident(byTime([
     // Look-alike: a verified reset for an employee with a new phone, then enrollment from the office.
     benign(ticket({ id: "ohr00", ts: T(-180), number: "INC0092204", state: "Resolved", caller: staff, severity: "low",
       shortDescription: "New phone: Okta Verify needs to be set up again", eventType: "account_modify",
@@ -310,7 +332,7 @@ function helpdeskReset(): TelemetryEvent[] {
       description: `Okta: ${staff} enrolled Okta Verify from the office egress.` }),
       "The employee enrolling the new phone from the office, minutes after the verified reset."),
     // The call: an administrator's factors reset on an unverified request.
-    ticket({ id: "ohr03", ts: T(0), mitre: "T1656", tactic: "Defense Evasion", number: "INC0093402", state: "Resolved", caller: admin, severity: "low",
+    ticket({ id: "ohr03", ts: T(0), mitre: "T1684.001", tactic: "Stealth", number: "INC0093402", state: "Resolved", caller: admin, severity: "low",
       shortDescription: "Lost phone, cannot approve Okta sign-in", eventType: "account_modify",
       extra: { "servicenow.u_identity_verification": "Employee ID and manager name", "servicenow.u_verification_result": "Verified" },
       description: "ServiceNow incident INC0093402 (Resolved): a caller identified as y.tanaka (IT, Okta administrator) reported a lost phone; verified by employee ID and manager name; all factors reset." }),
@@ -330,7 +352,12 @@ function helpdeskReset(): TelemetryEvent[] {
     oktaEvent({ ...adm, id: "ohr09", ts: T(17), eventType: "system.api_token.create", displayMessage: "Create API token", event_type: "account_modify",
       targetDisplayName: "directory-sync-02", severity: "high", mitre: "T1098.001", tactic: "Persistence",
       description: `Okta: ${admin} created the API token directory-sync-02 from ${outside}.` }),
-  ], "inc:solo-pools:okta-helpdesk-reset-super-admin");
+    sentinel({ id: "ohr10", ts: T(15), user: admin, srcIp: outside, alertName: "Okta administrator role granted from an unfamiliar address", severity: "high",
+      mitre: "T1098.003", tactic: "Persistence", subject: "identity",
+      detail: "An Okta account granted an administrator role from an address not seen for that account, within minutes of its password and factor reset.",
+      extendedProperties: { Actor: admin, IPAddress: outside, OktaEventType: "user.account.privilege.grant" },
+      description: `Sentinel analytic: ${admin} granted an Okta administrator role from ${outside}, an address not seen for this account, minutes after the account's reset.` }),
+  ]), "inc:solo-pools:okta-helpdesk-reset-super-admin");
 }
 
 export const SOLO_POOLS_IDENTITY: AiStoryDef[] = [

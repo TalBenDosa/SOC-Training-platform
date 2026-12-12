@@ -54,9 +54,11 @@ import { zscalerWeb } from "@/lib/sim/emitters/zscaler";
 import { wafRequest, webAccess, type WebSite } from "@/lib/sim/emitters/web";
 import { mailClick, mailDelivered } from "@/lib/sim/scenario-packs/corroboratingTelemetry.events";
 import type { AiStoryDef } from "../ai-stories/wave2";
-import { CX, OFFICE_EGRESS, authoredFor, benign, ticket, withIncident } from "../ai-stories/wave4-shared";
+import { CX, OFFICE_EGRESS, authoredFor, benign, sentinel, ticket, withIncident } from "../ai-stories/wave4-shared";
 import { oktaAppSso } from "./shared";
 
+/** Rows in time order: an alert authored next to the case it opens still lands at its own minute. */
+const byTime = (rows: TelemetryEvent[]) => [...rows].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
 const at = (iso: string) => (min: number) => new Date(Date.parse(iso) + min * 60_000).toISOString();
 const CHROME_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
 const EDGE_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.3537.71";
@@ -74,7 +76,7 @@ function aitmPaymentRedirect(): TelemetryEvent[] {
   const client = "treasury@alderbrook-holdings.example", otherClient = "finance@marlow-estates.example";
   const INC = "inc:solo-pools:okta-aitm-client-payment-redirect";
   const okta = { companyId: CX, user: rm, srcIp: proxy, sessionId: session, userAgent: CHROME_WIN, os: "Windows", browser: "CHROME", geo: { country: "United States", city: "New York" } };
-  return withIncident([
+  return withIncident(byTime([
     // Look-alike: the manager's own mail to another client, from the office.
     benign(m365Operation({ companyId: CX, id: "apr00", ts: T(-95), user: rm, operation: "Send", workload: "Exchange", srcIp: OFFICE_EGRESS, eventType: "email_sent",
       extra: { "Item.Subject": "Quarterly portfolio statement and meeting notes" }, severity: "low",
@@ -97,7 +99,7 @@ function aitmPaymentRedirect(): TelemetryEvent[] {
     oktaSignIn({ ...okta, id: "apr06", ts: T(5.6), mfaUsed: true, severity: "medium", mitre: "T1557", tactic: "Credential Access",
       description: `Okta session started for ${rm} from ${proxy} with an approved push.` }),
     // The same session id, from a second address.
-    oktaAppSso({ ...okta, srcIp: replay, geo: { country: "Netherlands", city: "Amsterdam" }, id: "apr07", ts: T(19), mitre: "T1550.004", tactic: "Defense Evasion", app: "Microsoft Office 365", severity: "high",
+    oktaAppSso({ ...okta, srcIp: replay, geo: { country: "Netherlands", city: "Amsterdam" }, id: "apr07", ts: T(19), mitre: "T1550.004", tactic: "Lateral Movement", app: "Microsoft Office 365", severity: "high",
       description: `${rm}'s Okta session signed in to Microsoft Office 365 from ${replay}, a different address from the one the session started on.` }),
     m365Operation({ companyId: CX, id: "apr08", ts: T(23), user: rm, operation: "New-InboxRule", workload: "Exchange", srcIp: replay, severity: "high",
       mitre: "T1564.008", tactic: "Stealth",
@@ -109,7 +111,12 @@ function aitmPaymentRedirect(): TelemetryEvent[] {
     ticket({ id: "apr10", ts: T(74), mitre: "T1657", tactic: "Impact", number: "INC0093518", state: "New", caller: "client.services@nexacorp.com", severity: "high",
       shortDescription: "Client asks to confirm new settlement details received by email", eventType: "policy_modification",
       description: `ServiceNow incident INC0093518: the treasurer of Alderbrook Holdings called Client Services to confirm an email from ${rm} with new settlement instructions; the manager says no such email was sent.` }),
-  ], INC);
+    sentinel({ id: "apr11", ts: T(28), user: rm, srcIp: replay, alertName: "Suspicious inbox manipulation rule", severity: "medium", alertKind: "mcas",
+      mitre: "T1564.008", tactic: "Stealth",
+      detail: "The user created an inbox rule that hides messages from a client, from an address not seen for this user.",
+      extendedProperties: { UserPrincipalName: rm, IPAddress: replay },
+      description: `Defender for Cloud Apps alert in Sentinel: suspicious inbox manipulation rule by ${rm} from ${replay}, an address not seen for this user.` }),
+  ]), INC);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -123,6 +130,7 @@ function cardTesting(): TelemetryEvent[] {
   const customer = "192.0.2.165";
   const bots = ["192.0.2.166", "192.0.2.167", "192.0.2.168", "192.0.2.169"];
   const authorize = "/api/v2/checkout/authorize";
+  const CARD_BODY = [604, 611, 598, 607, 615, 601, 609, 596, 613, 605, 600, 612, 597, 608];
   // [address index, status]: declines with a few approvals, as a card list is tried.
   const plan: [number, number][] = [[0, 402], [1, 402], [2, 402], [0, 200], [3, 402], [1, 402], [2, 200], [0, 402], [3, 402], [1, 402], [2, 402], [0, 200], [3, 402], [0, 402]];
   const rows: TelemetryEvent[] = [
@@ -135,9 +143,10 @@ function cardTesting(): TelemetryEvent[] {
       status === 200 ? "The same customer's third try going through: one person, one phone, after the checkout page." : "A customer's card declined at checkout, retried from the same phone after loading the checkout page.")),
   ];
   plan.forEach(([b, status], i) => rows.push(webAccess(site, {
-    id: `cct${String(10 + i)}`, ts: T(i * 0.45), srcIp: bots[b], method: "POST", path: authorize, status, bytes: status === 200 ? 412 : 236, sent: 604, ua: UA_BOT,
+    // Each try posts another card and cardholder name, so the request body size differs request to request.
+    id: `cct${String(10 + i)}`, ts: T(i * 0.45), srcIp: bots[b], method: "POST", path: authorize, status, bytes: status === 200 ? 412 : 236, sent: CARD_BODY[i], ua: UA_BOT,
     severity: status === 200 ? "medium" : "low", mitre: "T1657", tactic: "Impact",
-    description: `Web access log: POST ${authorize} on ${site.site} from ${bots[b]}, status ${status}, no referrer.`,
+    description: `Web access log: POST ${authorize} on ${site.site} from ${bots[b]}, status ${status}, ${CARD_BODY[i]}-byte request, no referrer.`,
   })));
   rows.push(wafRequest(site, { id: "cct30", ts: T(6.6), mitre: "T1657", tactic: "Impact", srcIp: bots[0], method: "POST", path: authorize, action: "block", rule: "rate", ruleName: "checkout-authorize-rate", rateLimit: 10, rateWindowSec: 300,
     ua: UA_BOT, severity: "medium",
@@ -181,6 +190,11 @@ function departingUpload(): TelemetryEvent[] {
     zscalerWeb({ companyId: CX, id: "dru06", ts: T(12), user: rm, srcIp: home, url: `https://${personal}/share/create`, domain: personal, method: "POST", status: 200,
       bytesSent: 1_480, bytesReceived: 2_210, userAgent: CHROME_WIN, category: "Miscellaneous or Unknown", location: "Road Warrior", severity: "medium", mitre: "T1567.002", tactic: "Exfiltration",
       description: `Zscaler: ${rm} created a share link on ${personal} from ${home}, a minute after the upload.` }),
+    sentinel({ id: "dru07", ts: T(15), user: rm, srcIp: home, alertName: "Upload to a personal file-sharing site by a user on the leavers watchlist", severity: "medium",
+      mitre: "T1567.002", tactic: "Exfiltration", subject: "network",
+      detail: "A user on the HR leavers watchlist uploaded data to a file-sharing site not sanctioned by the bank, minutes after exporting a report from the client CRM.",
+      extendedProperties: { UserPrincipalName: rm, Destination: personal, Watchlist: "Leavers" },
+      description: `Sentinel analytic: ${rm}, on the leavers watchlist, uploaded to ${personal} minutes after an export from the client CRM.` }),
   ], "inc:solo-pools:qb-departing-rm-client-list-upload");
 }
 
@@ -201,7 +215,7 @@ function dealRoomAnyoneLink(): TelemetryEvent[] {
     m365Operation({ companyId: CX, id, ts, user: banker, operation, workload: "SharePoint", srcIp: outside, userAgent: CHROME_WIN, objectId: file(name), siteUrl: room,
       fileName: name, fileExtension: name.split(".").pop(), severity: mitre === "T1567" || !mitre ? "high" : "medium", ...(mitre ? { mitre, tactic: mitre === "T1567" ? "Exfiltration" : "Collection" } : {}),
       extra: { SourceRelativeUrl: "Shared Documents/Orion", ...extra }, description: d });
-  return withIncident([
+  return withIncident(byTime([
     // Look-alike: an "Anyone" link on a published brochure, made by Marketing from the office.
     benign(m365Operation({ companyId: CX, id: "dlr00", ts: T(-140), user: marketing, operation: "AnonymousLinkCreated", workload: "SharePoint", srcIp: OFFICE_EGRESS, userAgent: EDGE_WIN,
       objectId: `${brochureSite}Shared Documents/Published/Retail_Savings_Rates_December.pdf`, siteUrl: brochureSite, fileName: "Retail_Savings_Rates_December.pdf", fileExtension: "pdf", extra: { SourceRelativeUrl: "Shared Documents/Published" },
@@ -224,7 +238,12 @@ function dealRoomAnyoneLink(): TelemetryEvent[] {
     ticket({ id: "dlr10", ts: T(95), mitre: "T1567", tactic: "Exfiltration", number: "INC0093771", state: "New", caller: lead, severity: "high",
       shortDescription: "Anyone link on the Orion valuation model that no one on the deal team created",
       description: `ServiceNow incident INC0093771 from ${lead}: the sharing panel of ${model} in DealRoom-Orion shows an Anyone link created this morning under ${banker}'s name; ${banker} says they made no link and were not working at that hour.` }),
-  ], INC);
+    sentinel({ id: "dlr11", ts: T(10), user: banker, srcIp: outside, alertName: "Activity from infrequent country", severity: "medium", alertKind: "mcas",
+      mitre: "T1078", tactic: "Initial Access",
+      detail: "SharePoint downloads and an Anyone link by the user from a country none of the organization's users signed in from recently.",
+      extendedProperties: { UserPrincipalName: banker, IPAddress: outside },
+      description: `Defender for Cloud Apps alert in Sentinel: activity from an infrequent country for ${banker} from ${outside}, SharePoint downloads and an Anyone link.` }),
+  ]), INC);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -244,7 +263,7 @@ function adminCfoMailbox(): TelemetryEvent[] {
   const read = (id: string, ts: string, who: string, ip: string, mailbox: string, access: "Bind" | "Sync", count: string, issuedAt: string, more: Partial<Parameters<typeof m365Operation>[0]>) =>
     m365Operation({ companyId: CX, id, ts, user: who, operation: "MailItemsAccessed", workload: "Exchange", srcIp: ip,
       extra: { MailboxOwnerUPN: mailbox, LogonType: "2", MailAccessType: access, OperationCount: count, "AppAccessContext.IssuedAtTime": issued(issuedAt) }, severity: "medium", description: "", ...more });
-  return withIncident([
+  return withIncident(byTime([
     benign(ticket({ id: "dxa00", ts: T(-1500), number: "RITM0042377", table: "sc_req_item", state: "Closed Complete", caller: ceo, severity: "informational",
       shortDescription: "Full Access to my mailbox for my assistant",
       description: `ServiceNow request RITM0042377 from ${ceo}: give ${assistant} Full Access to the CEO mailbox for diary and correspondence; approved by ${ceo}, fulfilled by ${admin}.` }),
@@ -264,7 +283,12 @@ function adminCfoMailbox(): TelemetryEvent[] {
     ticket({ id: "dxa08", ts: T(800), mitre: "T1098.002", tactic: "Persistence", number: "INC0093802", state: "New", caller: "iam.review@nexacorp.com", systemCaller: true, severity: "high",
       shortDescription: "Mailbox Full Access grant on the CFO mailbox with no request",
       description: `ServiceNow incident INC0093802 from the daily mailbox-permission review: FullAccess on ${cfo}'s mailbox for ${admin}, AutoMapping False, matches no approved request.` }),
-  ], INC);
+    sentinel({ id: "dxa09", ts: T(8), user: admin, srcIp: home, alertName: "FullAccess granted on an executive mailbox outside a change", severity: "medium",
+      mitre: "T1098.002", tactic: "Persistence", subject: "identity",
+      detail: "Add-MailboxPermission FullAccess on a mailbox in the executive watchlist, by an admin from an address not seen for that admin, with no open change.",
+      extendedProperties: { Actor: admin, Mailbox: cfo, IPAddress: home, AccessRights: "FullAccess" },
+      description: `Sentinel analytic: ${admin} granted FullAccess on ${cfo}'s mailbox from ${home}, an address not seen for this admin, with no open change.` }),
+  ]), INC);
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -292,9 +316,10 @@ function ebankingStuffing(): TelemetryEvent[] {
       description: `Web access log: GET /api/v1/accounts/summary on ${site.site} from ${customer}, status 200.` }), "The customer's account summary after signing in."),
   ];
   plan.forEach(([b, status], i) => rows.push(webAccess(site, {
-    id: `ebs${String(10 + i)}`, ts: T(i * 0.4), srcIp: bots[b], method: "POST", path: login, status, bytes: status === 200 ? 1_284 : 188, sent: 398, ua: UA_BOT,
+    id: `ebs${String(10 + i)}`, ts: T(i * 0.4), srcIp: bots[b], method: "POST", path: login, status, bytes: status === 200 ? 1_284 : 188, sent: 384 + ((i * 7) % 23), ua: UA_BOT,
     severity: status === 200 ? "medium" : "low", mitre: "T1110.004", tactic: "Credential Access",
-    description: `Web access log: POST ${login} on ${site.site} from ${bots[b]}, status ${status}, no referrer.`,
+    // Each try posts another username and password from the list, so the body size differs request to request.
+    description: `Web access log: POST ${login} on ${site.site} from ${bots[b]}, status ${status}, ${384 + ((i * 7) % 23)}-byte request, no referrer.`,
   })));
   rows.push(
     webAccess(site, { id: "ebs30", ts: T(5), mitre: "T1078", tactic: "Initial Access", srcIp: bots[1], path: "/api/v1/accounts/summary", status: 200, bytes: 6_104, ua: UA_BOT, severity: "medium",
