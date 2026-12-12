@@ -17,8 +17,12 @@ export const MAX_STORIES_PER_SHIFT = 12;
 export const DEAL_HISTORY_CAP = 500;
 /** Recorded trainings read for it: two attacks per training on average, so the cap's worth of deals. */
 export const DEAL_HISTORY_SHIFTS = 250;
-/** Deals a guest's sealed history keeps (it travels inside the guest token, three bytes a deal). */
-export const GUEST_HISTORY_CAP = 150;
+/**
+ * Deals a guest's sealed history keeps (it travels inside the guest token, three bytes a deal). Three times the
+ * largest solo pool, like DEAL_HISTORY_CAP: a guest's bag stays whole for three rounds of the pool (G1). The
+ * medium pools passed 50 stories when the easy pools were filled (2026-12-12), so 150 no longer held three rounds.
+ */
+export const GUEST_HISTORY_CAP = 180;
 
 /**
  * A story id's tag in a guest's sealed history: three bytes of its hash, so 150 deals stay a few hundred bytes

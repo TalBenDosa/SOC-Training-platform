@@ -44,6 +44,12 @@ const BY_ID: Record<string, StoryCategory> = {
   "bec": "bec", "oauth": "bec", "oauth-consent": "bec", "rs-oauth-consent-chaining": "bec",
   "nexacorp-chain-b": "bec",
   "bec-ap-vendor-bank-change": "bec",
+  // Solo pools round (2026-12-12)
+  "okta-smish-lookalike-push-denied": "identity", "entra-password-spray-smart-lockout": "identity", "okta-password-spray-one-hit": "identity", "okta-helpdesk-reset-super-admin": "identity",
+  "m365-inbox-rule-foreign-signin": "bec", "okta-m365-inbox-rule-foreign-signin": "bec", "okta-aitm-client-payment-redirect": "bec", "credential-phish-mfa-denied": "phishing",
+  "qb-departing-rm-client-list-upload": "insider",
+  "qb-deal-room-anyone-link": "identity",
+  "qb-exchange-admin-cfo-mailbox": "insider",
 
   "dcsync": "ad", "kerberoasting": "ad", "asrep-roasting": "ad", "ntlm-relay": "ad", "nexacorp-chain-d": "ad",
   "lateral-movement-pth": "ad", "golden-saml": "ad",
@@ -113,6 +119,10 @@ const ALSO: Record<string, StoryCategory> = {
   "ai-helpdesk-agent-tap-reset": "identity", "cloud-aws-console-guess-admin": "identity",
   "web-cred-stuffing-portal": "identity", "web-mft-sqli-shell": "exploit", "web-template-injection-wiki": "exploit", "web-viewstate-machinekey": "exploit",
   "web-ssrf-cloud-metadata": "cloud", "web-upload-webshell": "exploit",
+  "cloud-aws-leaver-key-still-active": "insider", "web-env-file-aws-key": "cloud", "cloud-aws-root-console-takeover": "identity",
+  "okta-smish-lookalike-push-denied": "phishing", "credential-phish-mfa-denied": "identity", "okta-aitm-client-payment-redirect": "fraud",
+  "web-card-testing-checkout": "fraud",
+  "web-ebanking-credential-stuffing": "fraud",
 };
 
 /** Every category a story belongs to: its own, and the attack it is a variant of. */
