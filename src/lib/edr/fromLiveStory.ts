@@ -644,6 +644,16 @@ export function buildInvestigationFromStory(
     for (let i = events.length - 1; i >= 0; i--) if (replaced.has(events[i].id) && !events[i].process) events.splice(i, 1);
     events.push(...synth);
     procEvents = synth;
+  } else {
+    // A driver load is the kernel's act whatever else the host ran (T3V-001): with process rows from the
+    // EDR beside it, the Sysmon 6 row still belongs to System at PID 4, not to no process at all.
+    const drivers = synthesizeProcessEvents(events.filter(e => ENDPOINT_SOURCES.has(e.source) && !e.process?.name && isDriverLoad(e)));
+    if (drivers.length) {
+      const replaced = new Set(drivers.map(s => s.id));
+      for (let i = events.length - 1; i >= 0; i--) if (replaced.has(events[i].id) && !events[i].process) events.splice(i, 1);
+      events.push(...drivers);
+      procEvents = [...procEvents, ...drivers];
+    }
   }
 
   // Is this a Linux / container / macOS host? Drives OS-correct tree roots, the host
