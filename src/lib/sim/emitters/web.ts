@@ -149,12 +149,14 @@ export interface GraphqlOperation {
  * request (pino's level / time / pid / hostname / msg, pino-http's req / res / responseTime), and the
  * operation summary the service adds through pino-http customProps. A batched document is one HTTP
  * 200 with one error per failed alias: the error count is the record of every guess.
+ * The service sits behind a reverse proxy on the same host, so pino-http sees the proxy (remoteAddress
+ * 127.0.0.1) and never logs the server's own address: the row names the server by hostname only.
  */
 export function graphqlAppLog(w: WebSite, o: GraphqlOperation): TelemetryEvent {
   const failed = Object.values(o.errors ?? {}).reduce((a, b) => a + b, 0);
   return {
     id: o.id, ts: o.ts, source: "app_log", vendor: "Node.js pino-http", event_type: "http_request" as EventType,
-    severity: o.severity ?? "low", hostname: w.host, src_ip: o.clientIp, dst_ip: w.ip, dst_port: 4000, protocol: "tcp",
+    severity: o.severity ?? "low", hostname: w.host, src_ip: o.clientIp,
     network: { url: `https://${w.site}/graphql`, domain: w.site, method: "POST", status: 200, user_agent: o.ua },
     description: o.description,
     ...(o.mitre ? { mitre_technique: o.mitre, mitre_tactic: o.tactic } : {}),

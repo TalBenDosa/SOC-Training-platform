@@ -33,7 +33,7 @@ import { entraSignIn } from "@/lib/sim/emitters/entra";
 import { m365Operation } from "@/lib/sim/emitters/m365";
 import { azureOpenAiRequest, defenderAiAlert, type AzureAiResource } from "@/lib/sim/emitters/azureAi";
 import type { AiStoryDef } from "./wave2";
-import { authoredFor, CX, DEV, OFFICE_EGRESS, PUBLISHED_IP, SUB, apimGateway, appServiceHttp, azureOp, bedrockInvocation, benign, dnsRow, frontDoor, inbound, proc, sentinel, ticket, web, withIncident } from "./wave4-shared";
+import { authoredFor, CX, DEV, OFFICE_EGRESS, PUBLISHED_IP, SUB, apimGateway, appServiceHttp, azureOp, bedrockInvocation, bedrockRequestId, benign, dnsRow, frontDoor, inbound, proc, sentinel, ticket, web, withIncident } from "./wave4-shared";
 
 const dev = { host: DEV.host, ip: DEV.ip, user: DEV.user };
 const home = `C:\\Users\\${DEV.bare}`;
@@ -394,6 +394,8 @@ function buildExtractionAws(): TelemetryEvent[] {
     id: o.id, ts: o.ts, companyId: CX, findingType: o.type, gdSeverity: 2, title: o.title, api: "InvokeModel", serviceName: "bedrock.amazonaws.com", callerType: "Remote IP", srcIp: o.ip, resourceType: "AccessKey",
     userType: "IAMUser", userName: user, accessKeyId: key, count: o.count, extra: { "aws.guardduty.resource.modelDetails": JSON.stringify([{ modelId: model }]) }, severity: "low", mitre: o.mitre, tactic: o.tactic, description: o.desc,
   });
+  // One call, two records: the CloudTrail InvokeModel event and the invocation log share the request id.
+  const REQ_EVAL = bedrockRequestId("ai-model-extraction-aws:eval-call"), REQ_EXTRACT = bedrockRequestId("ai-model-extraction-aws:extract-call");
   const ANOM = { type: "Impact:IAMUser/AnomalousModelInvocation", title: "An IAM identity invoked an Amazon Bedrock or Amazon SageMaker AI model in a way that deviates from the established baseline for the identity or account." };
   return withIncident([
     benign(ticket({
@@ -401,10 +403,10 @@ function buildExtractionAws(): TelemetryEvent[] {
       extra: { "servicenow.category": "Application", "servicenow.approved_by": "Change Advisory Board", "servicenow.risk": "Low", "servicenow.work_notes": `Evaluation batch from ${partner}, one run overnight, ceiling 19,000 requests. The partner moves to its new client meridian-eval/2.4 for this run.` },
       description: `ServiceNow change CHG0079290: partner Meridian's monthly evaluation batch from ${partner}, one overnight run on client meridian-eval/2.4, ceiling 19,000 requests.`,
     }), "The approved evaluation run, which names the source address, the new client and the request ceiling."),
-    benign(cloudTrailEvent({ ...c(partner), userAgent: UA_PARTNER, id: "ai4my01b", ts: "2026-10-21T01:00:12.000Z", eventName: "InvokeModel", eventSource: "bedrock.amazonaws.com", extra: { "aws.cloudtrail.requestParameters.modelId": model }, severity: "informational",
+    benign(cloudTrailEvent({ ...c(partner), userAgent: UA_PARTNER, id: "ai4my01b", ts: "2026-10-21T01:00:12.000Z", eventName: "InvokeModel", eventSource: "bedrock.amazonaws.com", extra: { "aws.cloudtrail.requestParameters.modelId": model, "aws.cloudtrail.requestID": REQ_EVAL }, severity: "informational",
       description: `AWS CloudTrail: InvokeModel on the provisioned model by ${user} from ${partner} with the meridian-eval/2.4 client.` }),
       "The approved batch from the partner's registered address, on the client the change names."),
-    benign(bedrockInvocation({ id: "ai4my01c", ts: "2026-10-21T01:00:13.000Z", arn, modelId: model, inputTokens: 1284, outputTokens: 412, severity: "informational",
+    benign(bedrockInvocation({ id: "ai4my01c", ts: "2026-10-21T01:00:12.000Z", requestId: REQ_EVAL, arn, modelId: model, inputTokens: 1284, outputTokens: 412, severity: "informational",
       description: `Bedrock invocation log: InvokeModel by ${user}, 1,284 input tokens, 412 output tokens.` }),
       "One evaluation case: long, varied scenario text, as the batch sends."),
     benign(finding({ ...ANOM, id: "ai4my02", ts: "2026-10-21T02:40:10.000Z", ip: partner, count: 18412,
@@ -419,9 +421,9 @@ function buildExtractionAws(): TelemetryEvent[] {
       description: `AWS CloudTrail: InvokeModel on the provisioned model by the same key from ${ips[0]}.` }),
     finding({ ...ANOM, id: "ai4my06", ts: "2026-10-28T03:22:40.000Z", ip: ips[0], count: 42806, mitre: "T1078.004", tactic: "Initial Access",
       desc: `GuardDuty raised Impact:IAMUser/AnomalousModelInvocation for ${user}: a new IP address and user agent, 42806 invocations of the provisioned model.` }),
-    cloudTrailEvent({ ...c(ips[1]), id: "ai4my07", ts: "2026-10-28T05:02:31.000Z", eventName: "InvokeModel", eventSource: "bedrock.amazonaws.com", extra: { "aws.cloudtrail.requestParameters.modelId": model }, severity: "medium", mitre: "T1567", tactic: "Exfiltration",
+    cloudTrailEvent({ ...c(ips[1]), id: "ai4my07", ts: "2026-10-28T05:02:31.000Z", eventName: "InvokeModel", eventSource: "bedrock.amazonaws.com", extra: { "aws.cloudtrail.requestParameters.modelId": model, "aws.cloudtrail.requestID": REQ_EXTRACT }, severity: "medium", mitre: "T1567", tactic: "Exfiltration",
       description: `AWS CloudTrail: InvokeModel on the provisioned model by the same key from a second address, ${ips[1]}.` }),
-    bedrockInvocation({ id: "ai4my07b", ts: "2026-10-28T05:02:32.000Z", arn, modelId: model, inputTokens: 212, outputTokens: 96, severity: "medium", mitre: "T1567", tactic: "Exfiltration",
+    bedrockInvocation({ id: "ai4my07b", ts: "2026-10-28T05:02:31.000Z", requestId: REQ_EXTRACT, arn, modelId: model, inputTokens: 212, outputTokens: 96, severity: "medium", mitre: "T1567", tactic: "Exfiltration",
       description: `Bedrock invocation log: InvokeModel by ${user}, 212 input tokens, 96 output tokens.` }),
     bedrockInvocation({ id: "ai4my07c", ts: "2026-10-28T05:02:33.000Z", arn, modelId: model, inputTokens: 214, outputTokens: 96, severity: "medium", mitre: "T1567", tactic: "Exfiltration",
       description: `Bedrock invocation log: InvokeModel by ${user}, 214 input tokens, 96 output tokens.` }),

@@ -356,7 +356,7 @@ export function frontDoor(o: Base & {
       "properties.requestProtocol": "HTTPS",
       "properties.securityProtocol": "TLSv1.2",
       "properties.endpoint": "afd-portal-e7f2.z01.azurefd.net",
-      "properties.pop": "AMS",
+      // properties.pop: the edge nearest the client, chosen by the Front Door renderer from the company's region.
       "properties.httpStatusCode": String(o.status),
       "properties.cacheStatus": "CACHE_NOCONFIG",
       "properties.errorInfo": "NoError",
@@ -428,9 +428,18 @@ export function apimGateway(o: Base & {
   };
 }
 
-/** Amazon Bedrock model invocation log (CloudWatch Logs): token counts per call, body logging off. */
+/** A Bedrock request id in its real form (a UUID, 8-4-4-4-12), derived from a seed so a story can author the same
+ *  value on the CloudTrail InvokeModel event and on the invocation log record of that one call. */
+export function bedrockRequestId(seed: string): string {
+  const h = makeSha256(`bedrock-request:${seed}`);
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`;
+}
+
+/** Amazon Bedrock model invocation log (CloudWatch Logs): token counts per call, body logging off.
+ *  `requestId` pairs the record with the CloudTrail event of the same call (aws.cloudtrail.requestID). */
 export function bedrockInvocation(o: Base & {
   arn: string; modelId: string; operation?: string; inputTokens: number; outputTokens: number; severity: Severity; description: string; mitre?: string; tactic?: string;
+  requestId?: string;
 }): TelemetryEvent {
   return {
     id: o.id, ts: o.ts, source: "cloudtrail", vendor: "AWS CloudWatch", event_type: "cloud_api_call", severity: o.severity,
@@ -442,7 +451,7 @@ export function bedrockInvocation(o: Base & {
       timestamp: o.ts.replace(/\.\d{3}Z$/, "Z"),
       accountId: "418772153604",
       region: "us-east-1",
-      requestId: makeSha256(`bedrock:${o.id}`).slice(0, 36),
+      requestId: o.requestId ?? bedrockRequestId(o.id),
       operation: o.operation ?? "InvokeModel",
       modelId: o.modelId,
       "identity.arn": o.arn,

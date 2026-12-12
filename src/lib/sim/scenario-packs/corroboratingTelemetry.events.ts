@@ -55,8 +55,9 @@ export function mailDelivered(o: MailDeliveredOpts): TelemetryEvent {
       "pps.malwareScore": 0, "pps.impostorScore": 0, "pps.completelyRewritten": true,
       "pps.modulesRun": ["access", "av", "zerohour", "spf", "dkimv", "spam", "dmarc", "pdr", "urldefense"],
       // TAP's SIEM API reports a message only with the threat it is associated with (email-proofpoint.md, threatsInfoMap):
-      // the link of this delivered lure, as TAP classified it. A clean message has no TAP record at all.
-      "pps.threatsInfoMap": [{ threat: o.url, threatType: "url", classification: o.classification ?? "phish", threatStatus: "active" }],
+      // the link of this delivered lure, as TAP classified it. A clean message has no TAP record at all, so the map
+      // rides only on the attack's own row (o.mitre set), as core-stories/misc.ts does.
+      ...(o.mitre ? { "pps.threatsInfoMap": [{ threat: o.url, threatType: "url", classification: o.classification ?? "phish", threatStatus: "active" }] } : {}),
     },
   };
 }
@@ -66,6 +67,9 @@ export interface MailClickOpts {
   user: string; userTitle?: string; sender: string; messageId: string; qid: string;
   url: string; domain: string; clickIp: string; userAgent: string;
   severity?: Severity; description: string;
+  /** How TAP classifies the threat behind the clicked URL (clicks*.classification): the same verdict as the delivered
+   *  message that carried it. Default: the source's own inference (phish unless the message is malware). */
+  classification?: "phish" | "malware";
 }
 export function mailClick(o: MailClickOpts): TelemetryEvent {
   return {
@@ -84,6 +88,7 @@ export function mailClick(o: MailClickOpts): TelemetryEvent {
       "pps.userAgent": o.userAgent,
       "pps.clickStatus": "permitted",
       "pps.sender": o.sender,
+      ...(o.classification ? { "pps.classification": o.classification } : {}),
     },
   };
 }

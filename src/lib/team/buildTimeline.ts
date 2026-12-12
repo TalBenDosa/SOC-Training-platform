@@ -715,11 +715,15 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   for (const [id, n] of Object.entries(history.stories)) for (const t of storyThemes(id)) themeAgo.set(t, Math.min(n, themeAgo.get(t) ?? Infinity));
   const familyAgo = new Map<string, number>();
   for (const [id, n] of Object.entries(history.stories)) familyAgo.set(familyOfId(id), Math.min(n, familyAgo.get(familyOfId(id)) ?? Infinity));
+  const sessionEdrId = stackFor(companyId, stack).edr;
+  const onSessionEdr = (s: AttackStory) => !(sessionEdrId && s.notOnEdr?.includes(sessionEdrId));
   const pickStory = (accept: (s: AttackStory) => boolean): AttackStory => {
     const fit = storyPool.filter(accept);
     // A named organization never falls back to a story outside what the admin chose: with too few
     // fitting stories a slot repeats a pick (then dropped as a duplicate) rather than leak one.
-    const from = fit.length ? fit : env ? storyPool.filter(storyFits) : storyPool;
+    // The Live-SOC fallback still never deals a story onto an EDR that has no record of one of its key steps
+    // (AttackStory.notOnEdr): the same lock teamStoryFilter applies.
+    const from = fit.length ? fit : env ? storyPool.filter(storyFits) : storyPool.filter(onSessionEdr);
     // Memory across exercises: a storyline this organization ran in its last sessions waits its turn
     // (the least recently run tier only; with no history every story is in it, so seeds replay as before).
     // A variant waits as long as its family does: the same template with another pretext is still a repeat.

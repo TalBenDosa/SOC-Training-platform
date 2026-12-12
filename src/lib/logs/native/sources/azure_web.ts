@@ -21,6 +21,7 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import type { KindSchema, NativeCtx, NativeLog, NativeSource, UseCase } from "../types";
+import { COMPANY_PROFILES } from "@/lib/sim/companyProfilesMeta";
 
 type Rec = Record<string, unknown>;
 export type AzureWebService = "azure_frontdoor" | "azure_apim" | "azure_appservice";
@@ -63,6 +64,22 @@ export function frontDoorKindOf(r: Rec): string | null {
   return r.category === "FrontDoorAccessLog" && r.properties && typeof r.properties === "object" ? "FrontDoorAccessLog" : null;
 }
 
+/**
+ * The Front Door edge (`pop`) that served a client: the PoP nearest to it. The site's users sit around the company's
+ * head office, so the PoP comes from the edge sites of that region (real Front Door PoP codes), picked once per
+ * client address so one client always lands on the same edge. Keyed on the head office city, else the server zone.
+ */
+const FD_POPS: Record<string, string[]> = {
+  London: ["LON", "LON", "DUB"], Amsterdam: ["AMS", "AMS", "FRA"], Frankfurt: ["FRA", "FRA", "AMS"], Berlin: ["BER", "FRA", "FRA"],
+  Zurich: ["ZRH", "ZRH", "FRA"], "Tel Aviv": ["TLV", "TLV", "MRS"],
+};
+function frontDoorPop(ctx: NativeCtx, clientIp: string): string {
+  const hq = COMPANY_PROFILES.find(c => c.id === ctx.companyId)?.hq?.split(",")[0]?.trim();
+  const zoneCity = ctx.timeZone.split("/")[1]?.replace(/_/g, " ");
+  const pops = (hq && FD_POPS[hq]) || (zoneCity && FD_POPS[zoneCity]) || ["AMS", "FRA", "LON"];
+  return pops[ctx.int(`afdpop:${clientIp}`, 0, pops.length - 1)];
+}
+
 function frontDoor(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (azureWebServiceOf(ev) !== "azure_frontdoor") return null;
   const timeMs = Date.parse(ev.ts);
@@ -83,7 +100,7 @@ function frontDoor(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     trackingReference: props.trackingReference ?? `${new Date(timeMs).toISOString().replace(/[-:]/g, "").slice(0, 15)}Z-${ctx.hex(`${ev.id}:afdref`, 20)}`,
     httpMethod: method, requestUri: uri, hostName: host, clientIp: ip, httpStatusCode: status,
     socketIp: ev.src_ip ?? props.socketIp ?? ip,
-    pop: props.pop ?? "AMS",
+    pop: props.pop ?? frontDoorPop(ctx, ip),
     endpoint: props.endpoint ?? `afd-${ctx.org}-${ctx.hex(`${ctx.companyId}:afd`, 4)}.z01.azurefd.net`,
   });
   if (ev.network?.user_agent && !props.userAgent) props.userAgent = ev.network.user_agent;

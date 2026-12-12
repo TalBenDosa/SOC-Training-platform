@@ -193,7 +193,7 @@ export interface AttackStory {
   /**
    * EDR products (native source ids) that keep no record of one of the story's key steps, so the step would be
    * invisible on a session running one: Team Training never deals the story there (teamStoryFilter), whatever
-   * company or organization it is re-homed onto. Sophos, for one, has no record of a plain file read.
+   * company or organization it is re-homed onto. Our Sophos renderer, for one, has no file-read record.
    */
   notOnEdr?: string[];
   complexity: StoryComplexity;

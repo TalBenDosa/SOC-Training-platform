@@ -221,7 +221,7 @@ function rmmFirstStage(): TelemetryEvent[] {
       description: "A pension statement notice was delivered to k.jansen from notices@benefit-statement-view.example, with a link to an .exe file on the same domain.",
     }),
     { ...mailClick({
-      id: "crm03", ts: T(2640), incidentId: INC, user: email, sender: "notices@benefit-statement-view.example", messageId: "<71bd04e2a6f1@benefit-statement-view.example>", qid: "5Ee02B7A18", url, domain: lure, clickIp: OFFICE_EGRESS, userAgent: UA,
+      id: "crm03", ts: T(2640), incidentId: INC, user: email, sender: "notices@benefit-statement-view.example", messageId: "<71bd04e2a6f1@benefit-statement-view.example>", qid: "5Ee02B7A18", url, domain: lure, clickIp: OFFICE_EGRESS, userAgent: UA, classification: "malware",
       description: "k.jansen followed the link in the pension statement notice from the office egress.",
     }), mitre_technique: "T1204.001", mitre_tactic: "Execution" },
     panWeb({
