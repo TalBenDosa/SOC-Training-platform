@@ -572,8 +572,9 @@ describe("TSA-067 sweep: on rocketstack no host shows a process of an OS other t
 
 describe("edrAlertsEveryHost: TSA-057 the raw block names the session's own product", () => {
   const steps = () => [
-    row({ incident_id: "inc-57", mitre_technique: "T1059.001" }),
-    row({ incident_id: "inc-57", mitre_technique: "T1003.001", mitre_tactic: "Credential Access", event_type: "process_create" }),
+    // Explicit times: row() numbers its seconds from a counter shared by the whole file.
+    row({ incident_id: "inc-57", mitre_technique: "T1059.001", ts: "2026-10-12T11:00:10.000Z" }),
+    row({ incident_id: "inc-57", mitre_technique: "T1003.001", mitre_tactic: "Credential Access", event_type: "process_create", ts: "2026-10-12T11:00:20.000Z" }),
   ];
   it("no Defender key on a CrowdStrike, SentinelOne or Sophos session; that product's own keys instead", () => {
     const own: Record<string, RegExp> = { "CrowdStrike Falcon": /^crowdstrike\./, SentinelOne: /^s1\./, "Sophos Intercept X": /^sophos\./ };
@@ -598,7 +599,7 @@ describe("edrAlertsEveryHost: TSA-057 the raw block names the session's own prod
   });
   it("joins the incident an authored Defender alert on the same host already names", () => {
     const authored = row({ incident_id: "inc-57", source: "edr", vendor: "Microsoft Defender for Endpoint", event_type: "edr_alert", is_detection: true,
-      mitre_technique: "T1566.001", mitre_tactic: "Initial Access", process: { pid: 9100, name: "winword.exe", path: "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE" },
+      ts: "2026-10-12T11:00:00.000Z", mitre_technique: "T1566.001", mitre_tactic: "Initial Access", process: { pid: 9100, name: "winword.exe", path: "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE" },
       raw: { "mde.IncidentId": "61234", "mde.AlertTitle": "Suspicious Office macro" } });
     const out = sensorAlertsForStory([authored, ...steps()], "Microsoft Defender for Endpoint", attack);
     expect(out.length).toBeGreaterThan(0);
