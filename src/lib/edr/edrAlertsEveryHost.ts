@@ -14,6 +14,8 @@
  *
  * Rules:
  *  - Only attack rows (tp / escalate verdicts), never a look-alike, an FP or context row.
+ *  - Never on a cloud control-plane CLI (az, aws, gcloud, kubectl, terraform; isCloudCliStep): the act is in the
+ *    cloud's audit log, not on the endpoint (TSA-056).
  *  - Only behaviours an EDR detects on the endpoint (BEHAVIOUR below): execution chains and LOLBins, credential
  *    access, persistence, injection, defense evasion and impairment, driver loads, side-loading, impact.
  *    Discovery commands, sign-ins, account changes and plain network connections or DNS lookups are not EDR
@@ -78,6 +80,21 @@ const BEHAVIOUR: Record<string, RegExp> = {
 const SHELL_TECH = /^T1059\.00[134]/;
 const INTERACTIVE_PARENT = /^(explorer\.exe|userinit\.exe|windowsterminal\.exe|openconsole\.exe|conhost\.exe|sshd|sshd-session|bash|zsh|login|gnome-terminal-server)$/i;
 const SCORED_CMDLINE = /(-|\/)(w(indowstyle)?\s+hidden|ep\s+bypass|executionpolicy\s+bypass|enc(odedcommand)?\s|nop(rofile)?\b)|\biex\b|invoke-expression|downloadstring|frombase64string|\bcurl\b|\bwget\b|certutil|bitsadmin|vssadmin|wbadmin|bcdedit|base64\s+-d|\/dev\/tcp\//i;
+
+/**
+ * A cloud control-plane CLI (Azure CLI, AWS CLI, gcloud, kubectl, Terraform) run on the host (TSA-056). What it
+ * does happens in the cloud provider's API, which the cloud's own audit log records (Azure Activity Log,
+ * CloudTrail, Cloud Audit Logs, the Kubernetes audit log); the endpoint only sees a CLI start. Whatever technique
+ * the row carries (T1490 for `az storage account delete`, T1485, T1098), the EDR raises no behavioural detection
+ * on it, and never one of the local-recovery titles (shadow copies, backups).
+ */
+const CLOUD_CLI_IMAGE = /^(az|az\.cmd|az\.exe|aws|aws\.exe|aws\.cmd|gcloud|gcloud\.cmd|gcloud\.exe|kubectl|kubectl\.exe|terraform|terraform\.exe)$/i;
+const CLOUD_CLI_CMD = /(^|[\s"'&|;(\\/])(az|aws|gcloud|kubectl|terraform)(\.cmd|\.exe)?"?\s+[a-z][a-z0-9-]*/i;
+export function isCloudCliStep(e: Pick<TelemetryEvent, "process">): boolean {
+  const p = e.process;
+  if (!p) return false;
+  return CLOUD_CLI_IMAGE.test(p.name ?? "") || CLOUD_CLI_CMD.test(p.cmdline ?? "");
+}
 
 /** Images a user opens a lure in: the EDR alerts on what they spawn, not on the app itself. */
 const USER_APPS = /^(msedge|chrome|firefox|iexplore|outlook|winword|excel|powerpnt|acrord32|acrobat|explorer|teams|ms-teams)\.exe$/i;
@@ -164,6 +181,7 @@ export function isDetectableStep(e: TelemetryEvent): boolean {
   const p = e.process;
   if (!p?.name || typeof p.pid !== "number") return false;
   if (USER_APPS.test(p.name)) return false;
+  if (isCloudCliStep(e)) return false;
   const re = BEHAVIOUR[e.event_type];
   const tech = e.mitre_technique.trim();
   // TSA-054: a user starting a validly signed binary is not what an EDR calls a malicious file (a side-load host
