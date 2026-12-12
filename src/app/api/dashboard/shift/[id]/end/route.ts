@@ -6,7 +6,8 @@
  * Every number that matters comes from the server's own record (Stage B2, SEC-012, GRADE-015): an attack
  * is presented once its first row reached the feed (the timeline's openAt by the browser's bounded elapsed
  * time), caught when a report against it passed here, its catch time is the elapsed time of that report
- * minus its openAt, an attack on screen and never caught is missed (its debrief joins the report), and XP
+ * minus its openAt, an attack on screen and never caught is missed (its debrief joins the report; ENG-012: not one
+ * that opened in the last five minutes of the training), and XP
  * follows the dashboard's rule per caught story plus the mission bonus. The browser adds only the rows it
  * opened, clamped. A signed-in training writes its dashboard_sessions row once (a repeat returns the row
  * already written); a guest's training is reported and written nowhere.
@@ -19,7 +20,7 @@ import { loadShift, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
 import { edrReviewOf } from "@/lib/dashboard/edrDecisions";
 import { bodyOf, clockOf, guestTokenOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { guestHistorySeal, missedDebriefOf } from "@/lib/dashboard/shiftRuntime";
-import { storyOpened } from "@/lib/dashboard/shiftTimeline";
+import { storyCounts } from "@/lib/dashboard/shiftTimeline";
 
 export const runtime = "nodejs";
 
@@ -36,7 +37,9 @@ function factsOf(h: ShiftHandle, elapsed: number) {
   const presentedIdx: number[] = [], caughtIdx: number[] = [], catchMs: number[] = [];
   for (let k = 0; k < n; k++) {
     const caught = storyCaught(h, k);
-    if (caught || storyOpened(tl, k, elapsed)) presentedIdx.push(k);
+    // ENG-012: an uncaught attack that opened in the last LATE_OPEN_GRACE_MS of the training is neither presented
+    // nor missed (no analyst could have closed it in time); a caught one always counts.
+    if (caught || storyCounts(tl, k, elapsed)) presentedIdx.push(k);
     if (caught) {
       caughtIdx.push(k);
       const ce = h.ref.kind === "db" ? h.ref.row.stories[k]?.caughtElapsed : h.ref.guest.deals[k]?.ce;

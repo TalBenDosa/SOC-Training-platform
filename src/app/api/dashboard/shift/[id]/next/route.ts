@@ -5,13 +5,15 @@
  * Stage B2: the response is { ok } (a guest also gets its new token and its sealed history): the story never leaves the server, and
  * its rows reach the browser through the rows channel when they are due, 2-3 minutes after the deal
  * (SEC-001). SEC-009: a deal is refused while the newest attack is neither caught nor past its debrief, so a
- * script cannot stack attacks; never more than MAX_STORIES_PER_SHIFT, never a story this shift already dealt.
+ * script cannot stack attacks; never more than MAX_STORIES_PER_SHIFT, never a story this shift already dealt, and
+ * never an attack that would open after minute 22 of the training (ENG-012: 409, the page treats it as no more attacks).
  */
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, MAX_STORIES_PER_SHIFT, pickBuiltInStoryId } from "@/lib/dashboard/soloShift";
 import { recentStoryIds, saveStories, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
-import { guestHistorySeal, shiftStoryEntry } from "@/lib/dashboard/shiftRuntime";
+import { dbPlan, guestHistorySeal, guestPlan, shiftStoryEntry, timelineOf } from "@/lib/dashboard/shiftRuntime";
+import { LAST_OPEN_MS, type ShiftPlan } from "@/lib/dashboard/shiftTimeline";
 import { bodyOf, debriefDue, guestTokenOf, NO_STORE, openShift, storyCaught } from "@/lib/dashboard/shiftAccess";
 
 export const runtime = "nodejs";
@@ -34,6 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     if (h.ref.kind === "guest") {
       const g = { ...h.ref.guest, deals: [...h.ref.guest.deals, { at: elapsed }] };
+      if (!opensInTime(guestPlan(g), h.org)) return tooLate();
       // `history`: the sealed anti-repeat history the page keeps in place of tokens (PRO-022).
       return NextResponse.json({ ok: true, token: guestTokenOf(g), history: guestHistorySeal(g) }, { headers: NO_STORE });
     }
@@ -52,7 +55,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     // CODE-007 (open, needs a migration): appends to the array read at request start, so a report credited
     // meanwhile can lose its caughtAt. Fix: a per-story jsonb_set RPC.
-    if (!(await saveStories(admin, row.id, [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())]))) {
+    const stories = [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())];
+    const plan = dbPlan({ ...row, stories });
+    if (plan && !opensInTime(plan, h.org)) return tooLate();
+    if (!(await saveStories(admin, row.id, stories))) {
       return NextResponse.json({ error: "This training has ended." }, { status: 410, headers: NO_STORE });
     }
     return NextResponse.json({ ok: true }, { headers: NO_STORE });
@@ -62,3 +68,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: "Could not deal the next attack." }, { status: 500 });
   }
 }
+
+/**
+ * ENG-012: the new attack's first row reaches the feed by minute 22 of the training (built with the deal: the
+ * timeline is cached per plan, so the rows channel's next poll reuses this build).
+ */
+function opensInTime(plan: ShiftPlan, org: Parameters<typeof timelineOf>[1]): boolean {
+  const k = plan.stories.length - 1;
+  const at = timelineOf(plan, org).marks[k]?.openAt;
+  return at != null && at <= LAST_OPEN_MS;
+}
+const tooLate = () => NextResponse.json({ error: "This training has no more attacks." }, { status: 409, headers: NO_STORE });

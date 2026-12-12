@@ -36,6 +36,8 @@ export const isOnceOnlyNoise = (e: TelemetryEvent) =>
 const PRIVATE = /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/;
 const HOSTISH = new Set(["edr", "sysmon", "av", "windows_security", "linux_audit", "firewall", "proxy", "dns"]);
 const SERVERISH = /^(srv|svr|server|prod|db|web|app|sql)[-_]|[-_](dc|fs|srv|sql|db|file|exch|app|web)[-_]?\d*$/i;
+/** The pool row a shown row was drawn from (a variant is `<id>_v<n>`). */
+const baseIdOf = (id: string) => id.replace(/_v\d+$/, "");
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function replaceAll(value: unknown, pairs: [RegExp, string][]): unknown {
@@ -70,15 +72,28 @@ export class NoiseDeck {
   /** VAR-009: the host each pid of this shift's noise already ran on. */
   private pidHost = new Map<number, string>();
   private instances = 0;
+  /** VAR-A02: this training's own process instances (a pid is minted per process start, so per training). */
+  private salt = "";
+  /** VAR-A02: how often each pool row was shown this training. */
+  private drawn = new Map<string, number>();
+  private capRaise = 0;
 
   /**
-   * `companyId`: renumber the processes of repeated rows (VAR-009). Without it (Team Training's deck) a repeated
-   * process keeps the pid of the row it was drawn from.
+   * `companyId` (the solo shift): every process of the training is its own instance, keyed by the training's seed
+   * (VAR-009, VAR-A02), so no pid comes back in the next training; a recurring row is run by a person of the
+   * company drawn per training (the authored person is one of them); and no pool row fills the feed (MAX_PER_ROW).
+   * Without it (Team Training's deck) rows keep their pool pids and people, as before.
    */
   constructor(private pool: TelemetryEvent[], private rnd: () => number = Math.random, private companyId?: string) {
     this.learnCompany();
+    if (companyId) this.salt = Math.floor(rnd() * 2 ** 32).toString(36);
     this.deck = this.shuffle(pool.filter(e => !isOnceOnlyNoise(e)));
   }
+
+  /** VAR-A02: a recurring pool row is shown at most this often in one training while the pool has rows shown less. */
+  static readonly MAX_PER_ROW = 4;
+  /** VAR-A02: the share of first draws a solo training moves to another person of the company. */
+  static readonly REHOME_FIRST = 0.85;
 
   /** The first `n` rows of a fresh shift (diverse sources: drawn from a shuffle of the whole pool). */
   backfill(n: number): TelemetryEvent[] {
@@ -108,17 +123,17 @@ export class NoiseDeck {
    * own (the native engine's instance key with a new instance, so the row, its record, its text and the EDR alert
    * on it agree), and no pid ever runs on two machines in one shift.
    */
-  private issue(e: TelemetryEvent, repeat: boolean): TelemetryEvent {
+  private issue(e: TelemetryEvent, _repeat: boolean): TelemetryEvent {
+    if (this.companyId) this.drawn.set(baseIdOf(e.id), (this.drawn.get(baseIdOf(e.id)) ?? 0) + 1);
     const pid = e.process?.pid;
     if (!this.companyId || typeof pid !== "number" || !e.hostname) return e;
     const host = e.hostname.toLowerCase();
-    const owner = this.pidHost.get(pid);
-    if (!repeat && (owner === undefined || owner === host)) { this.pidHost.set(pid, host); return e; }
+    // VAR-A02: a first draw is a process start of this training too (its pool pid would come back every training).
     const t = threadOf(e);
     const unpin = (p?: { shownPid?: number }) => { if (!p) return p; const { shownPid: _s, ...rest } = p; return rest; };
     let out = e;
     for (let k = 0, prev: number | undefined; k < 8; k++) {
-      out = withCanonicalPids(withThread(e, { ...t, proc: { ...unpin(t?.proc), inst: `n${++this.instances}` }, parent: unpin(t?.parent) }), this.companyId);
+      out = withCanonicalPids(withThread(e, { ...t, proc: { ...unpin(t?.proc), inst: `${this.salt}n${++this.instances}` }, parent: unpin(t?.parent) }), this.companyId);
       const p = out.process?.pid;
       // A boot or logon-session process (svchost, explorer) is one per host whatever the instance: its pid stays.
       if (typeof p !== "number" || !this.pidHost.has(p) || p === prev) break;
@@ -152,7 +167,19 @@ export class NoiseDeck {
         this.markUsed(e);
         return this.issue(e, false);
       }
-      if (this.cycle === 0 && !this.usedOneOff.has(e.id)) { this.markUsed(e); return this.issue(e, false); }
+      // A full pass found every usable row at its cap: the cap rises by one for the rest of the training, so the
+      // repeats spread over the whole pool instead of piling on one row.
+      if (tries === this.deck.length) this.capRaise++;
+      if (this.companyId && (this.drawn.get(e.id) ?? 0) >= NoiseDeck.MAX_PER_ROW + this.capRaise) continue;
+      if (this.cycle === 0 && !this.usedOneOff.has(e.id)) {
+        this.markUsed(e);
+        // VAR-A02: who runs it differs per training (the authored person is one of the company's people).
+        if (this.companyId && this.rnd() < NoiseDeck.REHOME_FIRST) {
+          const v = this.variant(e);
+          if (v && !this.blocked(v)) return this.issue(v, false);
+        }
+        return this.issue(e, false);
+      }
       const v = this.variant(e);
       if (v && !this.blocked(v)) return this.issue(v, true);
     }

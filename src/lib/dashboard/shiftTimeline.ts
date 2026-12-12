@@ -31,6 +31,7 @@ import { PHASE_WINDOW_MS, RELEASE_LAG_MS, isDue, newStoryClock, noiseQuota, nois
 import { isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { applyStack, fitsStack } from "@/lib/logs/native";
+import { threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 import { streamOf } from "@/lib/team/variety";
 import { SESSION_LIMIT_MS } from "./sessionReport";
 import type { SoloDifficulty } from "./soloShift";
@@ -44,7 +45,7 @@ import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessSt
  * the guest token carry it, and a training of another engine is refused with "started by an older version".
  * Raise it whenever a change adds, removes or reorders rows.
  */
-export const SHIFT_ENGINE = 3;
+export const SHIFT_ENGINE = 4;
 
 /** The frame the timeline is built in (any fixed instant: rows are moved to wall time when sent). */
 export const SHIFT_T0 = Date.UTC(2026, 0, 5, 9, 0, 0);
@@ -59,6 +60,21 @@ export const HORIZON_MS = SESSION_LIMIT_MS + 60_000;
  * the first attack's last row (2.5 minutes, was 9: with 9 the second attack often never arrived).
  */
 export const MISS_DEBRIEF_GRACE_MS = 150_000;
+/**
+ * ENG-012: no attack opens after this minute of the training (the first attack row on screen): a later one leaves
+ * too little time to investigate and report it. The /next route refuses a deal whose attack would open later.
+ */
+export const LAST_OPEN_MS = 22 * 60_000;
+/**
+ * ENG-012: an attack that opened this close to the end of the training (or less) and was not caught is not
+ * counted as missed nor as presented at the end of the training: no analyst could have closed it in time.
+ */
+export const LATE_OPEN_GRACE_MS = 5 * 60_000;
+/** ENG-012: did story k open in time to count (its first attack row by `elapsed` minus the grace)? */
+export const storyCounts = (tl: Timeline, k: number, elapsed: number) => {
+  const at = tl.marks[k]?.openAt;
+  return at != null && at <= elapsed && at <= elapsed - LATE_OPEN_GRACE_MS;
+};
 /** A story's first phase is armed 2-3 minutes after it is dealt (the first story: after the shift starts). */
 export const firstPhaseDelay = (rnd: () => number) => 120_000 + Math.floor(rnd() * 60_000);
 /**
@@ -290,10 +306,12 @@ export function buildTimeline(plan: ShiftPlan, storyOf: (p: PlannedStory, k: num
         const free = desks.filter(e => !busy.has(e.hostname!.toLowerCase()));
         const pickFrom = free.length ? free : desks;
         const base = pickFrom[Math.floor(prevRnd() * pickFrom.length)];
+        const inst = `${plan.seed}:p${prevN}`;
         const rowsOf = routinePrevention(base, edrVendor!, SHIFT_T0 + clock - 6_000, prevRnd, `edrprev_${clock}_${prevN++}`);
         let k = 0;
         // Through the company stack like every pool row: the pid each native record prints is the pid the row shows.
-        for (const e of rowsOf) k += pushOne(applyStack(e, plan.company, {}));
+        // VAR-A02: the writer is a process of this training (one instance for its three rows), never last training's pid.
+        for (const e of rowsOf) k += pushOne(applyStack(withThread(e, { ...threadOf(e), proc: { ...threadOf(e)?.proc, inst } }), plan.company, {}));
         if (cur?.lastPhaseAt != null) cur.noiseSince += k;
         continue;
       }

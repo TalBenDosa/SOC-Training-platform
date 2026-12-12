@@ -10,13 +10,17 @@
 //  G6  no two EDR alerts on one host and pid in a training when the engine raised one of them (ENG-006).
 //  G7  no benign EDR alert on a host of an attack dealt by then (ENG-005).
 //  G8  no pid of a benign EDR alert on two hosts in one training (VAR-009).
+//  G9  no attack opens after minute 22 of the training (/next refuses the deal), and an uncaught attack that opened
+//      in the last five minutes is neither presented nor missed at the end (ENG-012).
+//  G10 noise across consecutive trainings: no process pid comes back, the people and desks of a recurring row
+//      change, no pool row floods one training (VAR-A02).
 import { describe, it, expect, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 // ── An in-memory dashboard_shifts / dashboard_incidents, read with the same PostgREST queries as production ──
 
 type Row = Record<string, unknown>;
-const tables: Record<string, Row[]> = { dashboard_shifts: [], dashboard_incidents: [] };
+const tables: Record<string, Row[]> = { dashboard_shifts: [], dashboard_incidents: [], dashboard_sessions: [] };
 let clockMs = Date.now() - 60 * 60_000;
 let nextId = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(nextId++).padStart(12, "0")}`;
@@ -79,12 +83,16 @@ const { pickBuiltInStoryId, soloCandidates, storyIdsOf } = await import("./soloS
 const { recentStoryIds } = await import("./shiftStore");
 const { storyTag, GUEST_HISTORY_CAP, DEAL_HISTORY_CAP } = await import("./dealHistory");
 const { decodeGuestToken, encodeGuestToken, openIds, sealIds } = await import("./shiftToken");
-const { guestHistorySeal, guestPlan, startAfterDeal, storyFor } = await import("./shiftRuntime");
-const { buildTimeline, shiftNoisePool, SHIFT_ENGINE } = await import("./shiftTimeline");
+const { dbPlan, guestHistorySeal, guestPlan, shiftStoryEntry, startAfterDeal, storyFor, timelineOf } = await import("./shiftRuntime");
+const { buildTimeline, shiftNoisePool, SHIFT_ENGINE, LAST_OPEN_MS, LATE_OPEN_GRACE_MS } = await import("./shiftTimeline");
+const { buildBuiltInStory } = await import("./soloShift");
+const { NoiseDeck } = await import("@/app/(app)/dashboard/noiseDeck");
+const { isRehomeablePerson } = await import("@/lib/sim/nonHuman");
 const { isAttackEvent } = await import("@/app/(app)/dashboard/groundTruth");
 const { isEdrAlertRow } = await import("@/lib/edr/processStart");
 const startRoute = (await import("@/app/api/dashboard/shift/route")).POST;
 const nextRoute = (await import("@/app/api/dashboard/shift/[id]/next/route")).POST;
+const endRoute = (await import("@/app/api/dashboard/shift/[id]/end/route")).POST;
 
 const COMPANIES = ["nexacorp", "rocketstack", "medcore", "globallogis", "quantumbank"];
 const LEVELS = ["easy", "medium", "hard"] as const;
@@ -358,4 +366,117 @@ describe("G6-G8: EDR alerts in a training", () => {
     }
     expect(benign).toBeGreaterThan(20);
   });
+});
+
+// ── G9: the second attack still fits the training (ENG-012) ─────────────────────────────────────────────────────
+
+describe("G9: no attack opens after minute 22, and a late one is not scored as missed (ENG-012)", () => {
+  const post = (body: unknown, url: string, headers: Record<string, string> = {}) => new Request(url, { method: "POST", body: JSON.stringify(body), headers });
+  const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+  it("signed in: /next at the first attack's debrief and later, every company x level: an accepted deal opens by minute 22", async () => {
+    let accepted = 0, refused = 0;
+    for (const { c, d } of POOLS) for (const seed of ["a", "b"]) {
+      authed = { id: `late-${c}-${d}-${seed}`, orgId: null };
+      for (const at of ["debrief", 17 * 60_000, 20 * 60_000, 21.5 * 60_000] as const) {
+        const { shiftId } = await (await startRoute(post({ companyId: c, difficulty: d }, "https://x/api/dashboard/shift"))).json() as { shiftId: string };
+        const row = tables.dashboard_shifts.find(r => r.id === shiftId)!;
+        row.started_at = ago(40 * 60_000);
+        const plan0 = dbPlan(row as never)!;
+        const elapsed = at === "debrief" ? timelineOf(plan0, null).marks[0].debriefAt! : at;
+        (row.stories as { caughtAt: string | null }[])[0].caughtAt = new Date().toISOString();
+        const res = await nextRoute(post({ elapsed }, `https://x/api/dashboard/shift/${shiftId}/next`), { params: Promise.resolve({ id: shiftId }) });
+        if (res.status === 409) { refused++; expect((row.stories as unknown[]).length, `${c}/${d} refused deal kept`).toBe(1); continue; }
+        expect(res.status, `${c}/${d} at ${elapsed}`).toBe(200);
+        accepted++;
+        const open = timelineOf(dbPlan(row as never)!, null).marks[1].openAt;
+        expect(open, `${c}/${d}: dealt at ${Math.round(elapsed / 1000)} s opens at ${open}`).not.toBeNull();
+        expect(open!, `${c}/${d}: dealt at ${Math.round(elapsed / 1000)} s`).toBeLessThanOrEqual(LAST_OPEN_MS);
+      }
+    }
+    // Not vacuous: deals at the debrief mostly fit, deals at 21.5 minutes never do.
+    expect(accepted).toBeGreaterThan(POOLS.length);
+    expect(refused).toBeGreaterThanOrEqual(2 * POOLS.length);
+  }, 300_000);
+
+  it("guest: the same rule through the guest token", async () => {
+    authed = null;
+    const c = "nexacorp", d = "medium" as Level;
+    const mk = (s: string) => ({ v: 1 as const, c, d, s, t: Date.now() - 40 * 60_000, ev: SHIFT_ENGINE, deals: [{ at: 0, ce: 60_000 }] });
+    const call = (g: ReturnType<typeof mk>, elapsed: number) => nextRoute(post({ elapsed }, "https://x/api/dashboard/shift/guest/next", { "x-shift-token": encodeGuestToken(g) }), { params: Promise.resolve({ id: "guest" }) });
+    const late = await call(mk("guest-late-000000000000000"), 21.5 * 60_000);
+    expect(late.status).toBe(409);
+    const early = await call(mk("guest-early-00000000000000"), 8 * 60_000);
+    expect(early.status).toBe(200);
+    const g = decodeGuestToken((await early.json() as { token: string }).token)!;
+    expect(timelineOf(guestPlan(g), null).marks[1].openAt!).toBeLessThanOrEqual(LAST_OPEN_MS);
+  }, 120_000);
+
+  it("end of training: an uncaught attack that opened in the last five minutes is neither presented nor missed", async () => {
+    authed = { id: "late-end", orgId: null };
+    const c = "rocketstack", d = "medium" as Level;
+    const { shiftId } = await (await startRoute(post({ companyId: c, difficulty: d }, "https://x/api/dashboard/shift"))).json() as { shiftId: string };
+    const row = tables.dashboard_shifts.find(r => r.id === shiftId)!;
+    row.started_at = ago(40 * 60_000);
+    const st = row.stories as Record<string, unknown>[];
+    st[0].caughtAt = new Date().toISOString();
+    st[0].caughtElapsed = 9 * 60_000;
+    st[0].bestScore = 90;
+    const end = 30 * 60_000;
+    // A second story placed so that it opens inside the last five minutes (as an old training could hold it).
+    const second = pickBuiltInStoryId(c, d, [st[0].storyId as string], "late-end-b", [st[0].storyId as string]);
+    let placed = false;
+    for (let dealAt = 20 * 60_000; dealAt < end && !placed; dealAt += 20_000) {
+      const entry = shiftStoryEntry(buildBuiltInStory(c, second, "late-end-seed"), "late-end-seed", dealAt, Date.now());
+      const open = timelineOf(dbPlan({ ...(row as never as { id: string; company_id: string; difficulty: Level }), stories: [...st, entry] } as never)!, null).marks[1].openAt;
+      if (open != null && open > end - LATE_OPEN_GRACE_MS && open <= end) { st.push(entry as never); placed = true; }
+    }
+    expect(placed, "a late-opening placement exists").toBe(true);
+    const body = await (await endRoute(post({ elapsed: end }, `https://x/api/dashboard/shift/${shiftId}/end`), { params: Promise.resolve({ id: shiftId }) })).json() as { facts: { presented: number; caught: number; missed: unknown[] } };
+    expect(body.facts.caught).toBe(1);
+    expect(body.facts.presented).toBe(1);
+    expect(body.facts.missed).toEqual([]);
+  }, 120_000);
+});
+
+// ── G10: noise across consecutive trainings (VAR-A02) ───────────────────────────────────────────────────────────
+
+/** Boot and logon-session processes keep one pid per host or logon (procKey SINGLETON / SESSION). */
+const HOST_STABLE = /^(system|registry|smss|csrss|wininit|winlogon|services|lsass|lsaiso|svchost|spoolsv|msmpeng|dns|sysmon64|sysmon|wmiprvse|explorer|userinit|sihost|taskhostw|runtimebroker|dwm|ctfmon)(\.exe)?$|^(systemd|init|sshd|cron|crond|dockerd|containerd|kubelet|auditd|rsyslogd|launchd|kernel_task|finder|dock|loginwindow|gnome-shell)$/i;
+/** A row from a public client address (a person's home, a hotel): R3 never moves it to another person. */
+const publicClient = (e: import("@/lib/sim/types").TelemetryEvent) => [e.src_ip, e.dst_ip].some(ip => !!ip && !/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/.test(ip));
+describe("G10: noise does not repeat across consecutive trainings (VAR-A02)", () => {
+  const BUCKETS: { c: string; d: Level }[] = [{ c: "quantumbank", d: "easy" }, { c: "medcore", d: "hard" }, { c: "nexacorp", d: "medium" }, { c: "globallogis", d: "easy" }, { c: "rocketstack", d: "hard" }];
+  it("pids are per training, a recurring row's person and desk vary, no pool row floods a training", () => {
+    for (const { c, d } of BUCKETS) {
+      const per = Array.from({ length: 5 }, (_, t) => {
+        const tl = training(c, d, `noise-${t}`);
+        const noise = tl.rows.filter(r => r.story === null && !r.mirror).map(r => r.event);
+        const pids = new Set<string>(), firstSeen = new Map<string, string>(), shows = new Map<string, number>();
+        for (const e of noise) {
+          const name = e.process?.name ?? "";
+          if (typeof e.process?.pid === "number" && e.hostname && !HOST_STABLE.test(name)) pids.add(`${e.hostname.toLowerCase()}|${e.process.pid}|${name.toLowerCase()}`);
+          const base = e.id.replace(/(_v\d+)?(_w\d+|_\d+_q?\d+)$/, "").replace(/_v\d+$/, "");
+          shows.set(base, (shows.get(base) ?? 0) + 1);
+          if (!firstSeen.has(base) && e.user_email && isRehomeablePerson(e.user_email) && !publicClient(e)) firstSeen.set(base, `${e.hostname ?? ""}|${e.user_email}`);
+        }
+        return { pids, firstSeen, shows, n: noise.length };
+      });
+      for (let t = 1; t < per.length; t++) {
+        const shared = [...per[t].pids].filter(k => per[t - 1].pids.has(k));
+        expect(shared.length / Math.max(1, per[t].pids.size), `${c}/${d} training ${t + 1}: pids of the previous training ${shared.slice(0, 3)}`).toBeLessThanOrEqual(0.02);
+      }
+      const inAll = [...per[0].pids].filter(k => per.every(p => p.pids.has(k)));
+      expect(inAll, `${c}/${d}: process instances in all five trainings`).toEqual([]);
+      // A row run by a person of the company (on the company network) is first shown with the same person and desk in all
+      // five trainings for a minority only.
+      const rows = [...per[0].firstSeen.keys()].filter(b => per.every(p => p.firstSeen.has(b)));
+      const fixed = rows.filter(b => per.every(p => p.firstSeen.get(b) === per[0].firstSeen.get(b)));
+      if (rows.length >= 10) expect(fixed.length / rows.length, `${c}/${d}: rows with one person/desk in all five trainings (${fixed.length}/${rows.length})`).toBeLessThanOrEqual(0.5);
+      for (const [t, p] of per.entries()) {
+        const top = Math.max(...p.shows.values());
+        expect(top, `${c}/${d} training ${t + 1}: one pool row shown ${top} times in ${p.n}`).toBeLessThanOrEqual(Math.max(NoiseDeck.MAX_PER_ROW + 2, Math.ceil(2 * p.n / p.shows.size) + 1));
+      }
+    }
+  }, 300_000);
 });

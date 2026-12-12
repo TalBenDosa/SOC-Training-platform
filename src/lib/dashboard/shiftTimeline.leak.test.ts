@@ -96,11 +96,14 @@ describe("B2 payload gate: the rows channel never carries the answer", () => {
         }
       }
       // /next: refused while the attack is neither caught nor past its debrief, and never a story when it deals.
+      // ENG-012: dealt at the first attack's debrief (a deal whose attack would open after minute 22 is refused too).
       vi.setSystemTime(t0 + SESSION_LIMIT_MS);
-      const nx = await nextRoute(new Request("https://x/api/dashboard/shift/guest/next", { method: "POST", headers: { "x-shift-token": token }, body: JSON.stringify({ elapsed: SESSION_LIMIT_MS - 1_000 }) }), params("guest"));
-      const nj = await nx.json() as Record<string, unknown>;
       const debriefAt = tl.marks[0].debriefAt;
-      if (debriefAt != null && debriefAt <= SESSION_LIMIT_MS - 1_000) expect(Object.keys(nj).sort(), tag).toEqual(["history", "ok", "token"]);
+      const ask = (elapsed: number) => nextRoute(new Request("https://x/api/dashboard/shift/guest/next", { method: "POST", headers: { "x-shift-token": token }, body: JSON.stringify({ elapsed }) }), params("guest"));
+      if (debriefAt != null) expect((await ask(debriefAt - 1_000)).status, `${tag}: before the debrief`).toBe(409);
+      const nx = await ask(debriefAt ?? SESSION_LIMIT_MS - 1_000);
+      const nj = await nx.json() as Record<string, unknown>;
+      if (nx.status === 200) expect(Object.keys(nj).sort(), tag).toEqual(["history", "ok", "token"]);
       else expect(nx.status, tag).toBe(409);
       if (JSON.stringify(nj).includes(story.id)) problems.push(`${tag}: /next names a story`);
     }
