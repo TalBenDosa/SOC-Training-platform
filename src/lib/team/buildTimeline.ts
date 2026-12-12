@@ -30,6 +30,7 @@ import { legacyLoad, LOAD_RULES, type TeamLoad } from "./load";
 import { COMPANY_PROFILES, COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import { mapTimeString, storyTimeMap, withMappedTime, withRebasedTime, type TimeMap } from "@/lib/sim/rebaseTime";
 import { normalizeAccountSids, normalizeHostIps } from "@/lib/sim/hostIdentity";
+import { placeRows } from "@/lib/sim/addressPlaces";
 import { applyTenant, type Tenant } from "./tenant";
 import { mitreVisible, RAW_AUDIT_VENDORS } from "@/lib/sim/mitreVisible";
 import { describeEvent } from "@/lib/sim/describeEvent";
@@ -596,7 +597,9 @@ function storyBase(companyId: string, stack: Stack, env: TeamEnv | null = null) 
     if (ownPool) ownPool = basePool;
   }
   // One host, one IP across the noise (normalizeHostIps) — the story is mapped onto it.
-  const companyPool = normalizeHostIps(basePool ?? []);
+  // Every address in its one place and network (addressPlaces.ts), as the single-player pool and the stories read it:
+  // a story row from the office egress and a noise row from the same address show the same place.
+  const companyPool = placeRows(normalizeHostIps(basePool ?? []), companyId);
   const profile = COMPANY_PROFILES.find(c => c.id === companyId);
   const edr = (stack.edr && PRODUCT_LABEL[stack.edr]) || profile?.architecture.edr;
   return { ownPool, companyPool, profile, edr };
@@ -829,7 +832,13 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   for (const g of poolAttacks) for (const p of g) if (p.ev.user_email) compromised.add(p.ev.user_email);
 
   // Attack infrastructure of this session: benign noise must never share it (expert review P0-3).
-  const attackIps = new Set([...attack1, ...attack2, ...attack3, ...bonusAttack].flatMap(p => [p.ev.src_ip, p.ev.dst_ip]).filter((ip): ip is string => !!ip && !PRIVATE_IP.test(ip)));
+  // The addresses of the stories' malicious rows: a story's look-alike from the office egress shares that address
+  // with the company's ordinary traffic, and keeping the office's own rows out of the noise left the story the only
+  // one in the feed with a public address and a place (a mark of its own).
+  // The office egress is every employee's address: an insider's step from the office does not make the office's own
+  // traffic read as an attack.
+  const officeIp = COMPANY_ASSETS[companyId]?.office?.ip;
+  const attackIps = new Set([...attack1, ...attack2, ...attack3, ...bonusAttack].filter(p => isMalicious(p.verdict)).flatMap(p => [p.ev.src_ip, p.ev.dst_ip]).filter((ip): ip is string => !!ip && !PRIVATE_IP.test(ip) && ip !== officeIp));
   const noiseCandidates = pool.filter(e => {
     // Tal 2026-12-06: a ServiceNow ticket is not a log the SOC receives in its feed; background tickets
     // stay out. An analyst checks approvals with Verify with IT. Only an attack's own records keep them.
@@ -866,8 +875,12 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     avoid: { users: new Set([...compromised, ...takenVictims]), hosts: attackHosts, ips: sessionIps },
     // Severity never gives the answer away (realism R8): a high benign alert is drawn only when no story look-alike is one.
     needHigh: !planned.some(e => (e.expected_verdict === "fp" || !!e.fp_explanation) && (e.severity === "high" || e.severity === "critical")),
+    // A story alert that names a public address (and so a place): one benign-positive alert names one too.
+    needPublic: planned.some(e => e.is_detection && e.source === "siem" && !!e.src_ip && !PRIVATE_IP.test(e.src_ip)),
   });
   record.makers = fpOut.map(f => f.makerId);
+  // The look-alike alerts' addresses in their one place, like the pool's and the stories' (addressPlaces.ts).
+  for (const f of fpOut) f.rows = placeRows(f.rows, companyId);
   const fpRows = fpOut.flatMap(f => f.rows);
   // Keep the shift at its intended length: the storylines now carry their initial-access and
   // first-alert rows, so the real attack-row count runs over load.ts's estimate (≈10/story, 2/pool).

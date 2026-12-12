@@ -2090,9 +2090,31 @@ const GLOBALLOGIS_EVENTS: TelemetryEvent[] = [
   {
     id: "gl_aws_001", ts: "2026-05-10T07:00:00.000Z",
     source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
-    vendor: "AWS CloudTrail", user_email: "t.braun@globallogis.de", src_ip: "10.50.1.5",
+    vendor: "AWS CloudTrail", user_email: "t.braun@globallogis.de", src_ip: "192.0.2.240",
     description: "t.braun listed EC2 instances in the eu-central-1 AWS region",
     raw: { "aws.cloudtrail.eventSource": "ec2.amazonaws.com", "aws.cloudtrail.eventName": "DescribeInstances", "aws.cloudtrail.awsRegion": "eu-central-1", "action_result": "allowed" }
+  },
+  // People at the office reach AWS through the office egress: CloudTrail records that public address, never the laptop's.
+  {
+    id: "gl_aws_003", ts: "2026-05-10T08:40:00.000Z",
+    source: "cloudtrail", event_type: "cloud_api_call", severity: "low",
+    vendor: "AWS CloudTrail", user_email: "it.admin.gl@globallogis.de", src_ip: "192.0.2.240",
+    description: "it.admin.gl checked which identity the AWS CLI uses before the morning deployment",
+    raw: { "aws.cloudtrail.eventSource": "sts.amazonaws.com", "aws.cloudtrail.eventName": "GetCallerIdentity", "aws.cloudtrail.awsRegion": "eu-central-1", "action_result": "allowed" }
+  },
+  {
+    id: "gl_aws_004", ts: "2026-05-10T10:15:00.000Z",
+    source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
+    vendor: "AWS CloudTrail", user_email: "t.braun@globallogis.de", src_ip: "192.0.2.240",
+    description: "t.braun listed the S3 buckets in the eu-central-1 account from the console",
+    raw: { "aws.cloudtrail.eventSource": "s3.amazonaws.com", "aws.cloudtrail.eventName": "ListBuckets", "aws.cloudtrail.awsRegion": "eu-central-1", "action_result": "allowed" }
+  },
+  {
+    id: "gl_aws_005", ts: "2026-05-10T14:05:00.000Z",
+    source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
+    vendor: "AWS CloudTrail", user_email: "c.becker@globallogis.de", src_ip: "192.0.2.240",
+    description: "c.becker read the ERP service's CloudWatch log groups while checking a slow export",
+    raw: { "aws.cloudtrail.eventSource": "logs.amazonaws.com", "aws.cloudtrail.eventName": "DescribeLogGroups", "aws.cloudtrail.awsRegion": "eu-central-1", "action_result": "allowed" }
   },
   {
     id: "gl_aws_002", ts: "2026-05-10T12:00:00.000Z",
@@ -2799,7 +2821,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
   {
     id: "qb_aws_001", ts: "2026-05-10T08:15:00.000Z",
     source: "cloudtrail", event_type: "cloud_api_call", severity: "informational",
-    vendor: "AWS CloudTrail", user_email: "l.brunner@quantumbank.ch", src_ip: "10.100.1.20",
+    vendor: "AWS CloudTrail", user_email: "l.brunner@quantumbank.ch", src_ip: "198.51.100.240",
     user_title: "IT Security",
     description: "l.brunner assumed db-reader-role in the bank's AWS account (Zurich region)",
     raw: { "aws.cloudtrail.eventSource": "sts.amazonaws.com", "aws.cloudtrail.eventName": "AssumeRole", "aws.cloudtrail.awsRegion": "eu-central-2", "aws.cloudtrail.request_parameters.role_arn": "arn:aws:iam::208340629191:role/db-reader-role", "action_result": "allowed" }
@@ -3193,7 +3215,7 @@ const QUANTUMBANK_EVENTS: TelemetryEvent[] = [
     source: "cloudtrail", event_type: "cloud_api_call", severity: "medium",
     // Was l.brunner on WKS-QB-020, the IT seat a story victim lands on: in that shift the decoy export read as the
     // incident. CloudTrail records no workstation, so the row names none.
-    vendor: "AWS CloudTrail", user_email: "m.huber@quantumbank.ch", src_ip: "10.100.1.230",
+    vendor: "AWS CloudTrail", user_email: "m.huber@quantumbank.ch", src_ip: "198.51.100.240",
     user_title: "Compliance Officer",
     description: "m.huber exported 12 GB PCI audit dataset from S3 - quarterly regulator submission",
     expected_verdict: "fp",

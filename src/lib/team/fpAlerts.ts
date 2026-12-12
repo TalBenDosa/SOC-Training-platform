@@ -584,7 +584,7 @@ const MAKERS: Maker[] = [
     const t = num("CHG", c), n = intIn(12, 48, c.rnd), rg = pickOf(["rg-data-platform", "rg-shared-services", "rg-analytics", "rg-web-prod"], c.rnd);
     const role = pickOf(["Reader", "Storage Blob Data Reader", "Contributor", "Monitoring Reader"], c.rnd);
     const otherRg = c.miss ? pickOf(["rg-finance-prod", "rg-identity", "rg-keyvault-prod"], c.rnd) : null;
-    const ev = sentinelAlert(c, { id: `fpa_azperm_${c.n}`, name: "Mass Azure RBAC role assignments by one user", severity: "medium", user: p.email, eventType: "cloud_api_call",
+    const ev = sentinelAlert(c, { id: `fpa_azperm_${c.n}`, name: "Mass Azure RBAC role assignments by one user", severity: "medium", user: p.email, eventType: "cloud_api_call", ip: c.assets.office?.ip,
       detail: "One caller wrote many role assignments inside the query period.",
       props: { "Role assignments": String(n), "Role": role, "Scope": rg, "Operation": "Microsoft.Authorization/roleAssignments/write" },
       fp: `${p.name} is moving the ${rg} team to group-based access under change ${t}; ${n} ${role} assignments, all inside the approved scope.`, mitre: "T1098", tactic: "Persistence" });
@@ -618,7 +618,8 @@ const MAKERS: Maker[] = [
   { id: "delegate_forward", kind: "mail_rule", siemOnly: true, fits: c => c.stack.collab === "m365", make: c => {
     const p = c.person(), d = c.person();
     if (!p || !d) return null;
-    const ev = sentinelAlert(c, { id: `fpa_fwd_${c.n}`, name: pickOf(["New inbox rule forwarding mail", "Mail forwarding rule created"], c.rnd), severity: "medium", user: p.email,
+    // Exchange Online sees the office's public egress, the address the alert's IP entity names.
+    const ev = sentinelAlert(c, { id: `fpa_fwd_${c.n}`, name: pickOf(["New inbox rule forwarding mail", "Mail forwarding rule created"], c.rnd), severity: "medium", user: p.email, ip: c.assets.office?.ip,
       detail: "A mailbox rule that forwards or redirects mail was created.",
       props: { "Operation": "New-InboxRule", "ForwardTo": d.email, "Rule name": pickOf(["Leave cover", "OOO to delegate", "Holiday cover"], c.rnd), "Client": "Outlook" },
       fp: `${p.name} is on leave and forwards to their internal delegate ${d.name}, in the company's own domain, set from Outlook on the managed laptop.`, mitre: "T1114.003", tactic: "Collection" });
@@ -630,12 +631,13 @@ const MAKERS: Maker[] = [
     if (!p) return null;
     const n = intIn(60, 420, c.rnd), site = pickOf(["Projects-Archive", "Operations", "Legacy-Finance", "Policies"], c.rnd), t = num("CHG", c);
     const siteUrl = `https://${c.assets.domain.split(".")[0]}.sharepoint.com/sites/${site}`;
-    const ev = sentinelAlert(c, { id: `fpa_massdl_${c.n}`, name: "Mass download by a single user", severity: "medium", user: p.email, mcas: true,
+    const ev = sentinelAlert(c, { id: `fpa_massdl_${c.n}`, name: "Mass download by a single user", severity: "medium", user: p.email, mcas: true, ip: c.assets.office?.ip,
       detail: "A user downloaded an unusually large number of files in a short period.",
       props: { "Downloads": String(n), "Site": siteUrl, "Window": "1 minute", "Client": "SharePoint Migration Tool" },
       fp: `${p.name} is moving the ${site} site with the SharePoint Migration Tool under change ${t}; the burst is the tool's sync.`, mitre: "T1530", tactic: "Collection" });
     // Defender for Cloud Apps counts the SharePoint audit rows; the latest of them reach the feed with its alert.
-    const ip = `${c.assets.subnet}.${intIn(20, 199, c.rnd)}`;
+    // SharePoint Online records the public address the request reached it from (the office egress), never a LAN address.
+    const ip = c.assets.office?.ip ?? `${c.assets.subnet}.${intIn(20, 199, c.rnd)}`;
     const downloads = [0, 1].map(k => {
       const file = `${pickOf(["Budget", "Minutes", "Inventory", "Contracts", "Schedule", "Report"], c.rnd)}_${intIn(2019, 2025, c.rnd)}_${intIn(10, 99, c.rnd)}.${pickOf(["xlsx", "docx", "pdf", "pptx"], c.rnd)}`;
       return {
@@ -747,9 +749,11 @@ const SCAN_PRODUCTS = [
  * `force`: test hook (these makers first, in this order); `miss`: author one maker's ticket so
  * that it does not cover the activity (escalate, not FP).
  */
+const PRIVATE_SRC = /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|127\.)/;
+
 export function fpAlerts(assets: CompanyAssets | undefined, companyId: string, count: number, rnd: () => number, ts: string,
   opts: { siem?: boolean; fits?: (e: TelemetryEvent) => boolean; stack?: Stack; platforms?: string[]; seen?: Record<string, number>;
-    avoid?: FpAvoid; force?: string[]; miss?: boolean; needHigh?: boolean } = {}): FpOut[] {
+    avoid?: FpAvoid; force?: string[]; miss?: boolean; needHigh?: boolean; needPublic?: boolean } = {}): FpOut[] {
   if (!assets || count <= 0) return [];
   const siem = opts.siem ?? true, fits = opts.fits ?? (() => true);
   const avoidUsers = opts.avoid?.users ?? new Set<string>(), avoidHosts = opts.avoid?.hosts ?? new Set<string>();
@@ -822,6 +826,17 @@ export function fpAlerts(assets: CompanyAssets | undefined, companyId: string, c
       if (out.some(o => o.makerId === m.id) || [...kinds].some(k => k === m.kind && out[slot].kind !== k)) continue;
       const r = m.make({ ...base, n: slot, miss: false });
       if (r && r.rows.every(fits) && high(r)) { out[slot] = r; break; }
+    }
+  }
+  // Nor does an address (tell check): when a story's alert names a public address and its place, one benign-positive
+  // alert does too, a cloud-app alert on the office egress, so an alert with a location is not the attack's own mark.
+  const publicAlert = (o: FpOut) => o.rows.some(e => e.is_detection && e.source === "siem" && !!e.src_ip && !PRIVATE_SRC.test(e.src_ip));
+  const slot2 = out.map((o, i) => ({ o, i })).reverse().find(x => !forced.some(f => f.id === x.o.makerId) && !(opts.needHigh && high(x.o) && out.filter(high).length === 1))?.i;
+  if (opts.needPublic && out.length && !out.some(publicAlert) && slot2 !== undefined) {
+    for (const m of order) {
+      if (out.some(o => o.makerId === m.id) || [...kinds].some(k => k === m.kind && out[slot2].kind !== k)) continue;
+      const r = m.make({ ...base, n: slot2, miss: false });
+      if (r && r.rows.every(fits) && publicAlert(r)) { out[slot2] = r; break; }
     }
   }
   return out;
