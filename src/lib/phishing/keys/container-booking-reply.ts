@@ -11,7 +11,9 @@ export const key: PhishKey = {
     "The ZIP holds Booking_48817_docs.pdf.js, a JScript downloader that fetches a loader DLL and runs it with rundll32: the Qakbot and Pikabot reply-chain playbook. " +
     "The reply went to everyone on the October thread, and Torben was not the only reader. His claim holds: his EDR timeline shows how an opened Outlook attachment looks (a FileCreated in Content.Outlook, then the viewer started by OUTLOOK.EXE) and nothing of the kind for the ZIP, so EQ-NB-0418 stays out of scope. " +
     "Jule Ostendorf, on Cc, opened it at 09:33, before Torben reported it: on EQ-NB-0377 Outlook saved Booking_48817_docs.zip (the attachment's hash), Explorer extracted Booking_48817_docs.pdf.js (the inner script's hash) and started wscript.exe, which connected to 203.0.113.86, wrote q8.dat (the hash of the DLL in the sandbox run) and started rundll32 on it, which then held TLS to 203.0.113.87:2222. Every value matches the sandbox run of the same file. " +
-    "Isolate EQ-NB-0377 (not Torben's notebook), purge both copies, block the payload, the download URL and the beacon address, and warn Nordhavn Shipping by phone that Marta's mailbox is in someone else's hands. Resetting Jule's password is a sound precaution, as loaders of this family steal browser credentials, but no row here shows her account used.",
+    "It did not stop there. Two minutes later rundll32 ran the loader's standard reconnaissance (whoami /all, ipconfig /all, nltest /domain_trusts, net view), copied the DLL to her roaming profile as Nvqdxe.dll and registered a scheduled task that starts it every 30 minutes; the beacon to 203.0.113.87:2222 runs every 61 seconds through the end of the timeline at 09:51. Nothing blocked or quarantined it: the host is still under the operator's control until it is isolated. " +
+    "Her account is in scope because the code ran as her while she was signed in on that notebook (loaders of this family take browser passwords and cookies). Her sign-ins after 09:34 are still only her own Teams and Outlook on EQ-NB-0377 from the office address, so nobody has used the account elsewhere yet; reset it now, before anyone does. " +
+    "Isolate EQ-NB-0377 (not Torben's notebook), reset Jule's password and sessions, purge both copies, block the payload, the download URL and the beacon address, and warn Nordhavn Shipping by phone that Marta's mailbox is in someone else's hands.",
   indicators: [
     {
       spots: ["h7"], type: "compromised_sender", accept: ["odd_timing", "account_misused", "sending_software"], weight: "required", decides: true,
@@ -52,6 +54,16 @@ export const key: PhishKey = {
       explain: "Follow-up: a second recipient ran it. Jule Ostendorf was on Cc of the October thread, so the reply reached her too (delivered 09:26:07, the same Message-ID). At 09:33:52 Outlook saved the ZIP on EQ-NB-0377 with the attachment's hash; at 09:34:09 Explorer extracted Booking_48817_docs.pdf.js with the inner script's hash and started wscript.exe on it; wscript connected to 203.0.113.86, wrote q8.dat with the DLL hash from the sandbox run, and started rundll32 on q8.dat,DllRegisterServer, which connected to 203.0.113.87:2222 and again a minute later. The loader is running on her notebook; isolate EQ-NB-0377.",
       proof: "Endpoint: EQ-NB-0377, j.ostendorf, 09:33:52 FileCreated Booking_48817_docs.zip SHA-256 c88555ff..., 09:34:09 wscript.exe on Temp1_Booking_48817_docs.zip\\Booking_48817_docs.pdf.js SHA-256 2570e299..., 09:34:11 ConnectionSuccess 203.0.113.86:80, 09:34:12 q8.dat SHA-256 e8345de5..., 09:34:14 rundll32.exe q8.dat,DllRegisterServer, 09:34:16 and 09:35:17 ConnectionSuccess 203.0.113.87:2222; Mail search: delivered to j.ostendorf@elbquai-spedition.de at 09:26:07; Attachment tool: the same three hashes and addresses in the sandbox run.",
     },
+    {
+      spots: ["e26", "e27", "e28", "e29", "e31", "e32", "e33", "e25", "e30", "e34",             "e47"], type: "payload_ran", weight: "required", followUp: true,
+      explain:
+        "What the loader did next, and that it is still running. At 09:36 the rundll32 process started whoami /all, ipconfig /all, nltest /domain_trusts /all_trusts and net view /all: who am I, what network, which domains, which machines, the first questions an operator asks before moving on. " +
+        "At 09:37:58 it wrote the same DLL (same SHA-256 as q8.dat) to her roaming profile as Nvqdxe.dll, and at 09:38:02 created a scheduled task Nvqdxe that starts it every 30 minutes, so a reboot would not remove it. " +
+        "Connections to 203.0.113.87:2222 are still logged at 09:51:33, the end of the timeline. No row shows a block, a quarantine or an isolation. EQ-NB-0377 must be isolated, and the task and the DLL go when it is cleaned.",
+      proof:
+        "Endpoint: EQ-NB-0377, j.ostendorf, parent rundll32.exe: 09:36:41 whoami.exe /all, 09:36:43 ipconfig.exe /all, 09:36:46 nltest.exe /domain_trusts /all_trusts, 09:36:50 net.exe view /all; 09:37:58 FileCreated C:\\Users\\j.ostendorf\\AppData\\Roaming\\Nvqdxe\\Nvqdxe.dll SHA-256 e8345de5... (the q8.dat hash); " +
+        "09:38:02 schtasks.exe /Create /F /TN \"Nvqdxe\" ... /SC MINUTE /MO 30 and FileCreated C:\\Windows\\System32\\Tasks\\Nvqdxe; ConnectionSuccess rundll32.exe 203.0.113.87:2222 at 09:36:18, 09:37:19, 09:38:20 and still at 09:51:33.",
+    },
   ],
   decoys: [
     { spot: "h2", explain: "198.51.100.222 is Nordhavn's own mail server, in its SPF record, the same hop as in every genuine message from Marta." },
@@ -73,8 +85,8 @@ export const key: PhishKey = {
       explain: "Torben's morning on EQ-NB-0418: Outlook, an earlier PDF opened from Outlook (FileCreated in Content.Outlook, then the viewer), Excel. No FileCreated for Booking_48817_docs.zip, no wscript.exe: his claim that he did not open it holds.",
     },
     {
-      spots: ["e5", "e6", "e7", "e15"], reason: "usual_pattern",
-      explain: "Torben's own sign-ins and Jule's morning sign-in: the office address, their Outlook clients, the same pattern every day. Nothing says our side of the thread leaked; the thread was read in Marta's mailbox.",
+      spots: ["e5", "e6", "e7", "e15", "e49", "e50"], reason: "usual_pattern",
+      explain: "Torben's own sign-ins and Jule's: the office address, their own compliant notebooks, Outlook and Teams, the same pattern every day. Jule's two rows after the script ran (09:39 Teams, 09:48 Outlook) still come from EQ-NB-0377 at the office: so far nobody has used her account from anywhere else. That does not take her account out of scope (the loader ran as her while she was signed in); it tells you the reset is in time. Nothing says our side of the thread leaked; the thread was read in Marta's mailbox.",
     },
   ],
   auth: {
@@ -104,17 +116,17 @@ export const key: PhishKey = {
       "notify_partner",
       "check_clicks",
       { action: "block_sender", targets: ["m.lindholm@nordhavn-shipping.dk"], wrongTargets: ["nordhavn-shipping.dk"], optional: true },
-      { action: "reset_credentials", targets: ["j.ostendorf@elbquai-spedition.de"], wrongTargets: ["t.ahlgrimm@elbquai-spedition.de"], optional: true },
+      { action: "reset_credentials", targets: ["j.ostendorf@elbquai-spedition.de"], wrongTargets: ["t.ahlgrimm@elbquai-spedition.de"] },
     ],
     wrong: ["release_message", "mark_spam"],
   },
   scope: {
     recipients: ["t.ahlgrimm@elbquai-spedition.de", "j.ostendorf@elbquai-spedition.de"],
-    accounts: [],
+    accounts: ["j.ostendorf@elbquai-spedition.de"],
     hosts: ["EQ-NB-0377"],
-    optional: { accounts: ["j.ostendorf@elbquai-spedition.de"] },
   },
-  skills: ["Thread hijacking from a compromised partner mailbox", "Reading the Received chain against the sender's earlier mail", "Sending-software fingerprints (boundary, Message-ID, Thread-Index)", "Script files inside archives", "Checking the user's claim on the endpoint", "Finding the second recipient who ran the payload (joining mail search, EDR and sandbox hashes)"],
+  skills: ["Thread hijacking from a compromised partner mailbox", "Reading the Received chain against the sender's earlier mail", "Sending-software fingerprints (boundary, Message-ID, Thread-Index)", "Script files inside archives", "Checking the user's claim on the endpoint", "Finding the second recipient who ran the payload (joining mail search, EDR and sandbox hashes)", "Reading what a loader did after it started (discovery, a scheduled task, the beacon) and whether it is still running", "Scoping the account of a user whose host ran the loader"],
   reference:
-    "Qakbot and Pikabot reply-chain (thread hijacking) campaigns that answer stolen threads from compromised mailboxes with archive and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research; CISA and FBI on the Qakbot infrastructure takedown, August 2023).",
+    "Qakbot and Pikabot reply-chain (thread hijacking) campaigns that answer stolen threads from compromised mailboxes with archive and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research; CISA and FBI on the Qakbot infrastructure takedown, August 2023); " +
+    "post-infection discovery commands (whoami /all, ipconfig /all, nltest /domain_trusts /all_trusts, net view) and scheduled-task persistence as documented for Qakbot and Pikabot (The DFIR Report, Qakbot intrusions 2022 to 2023; Elastic Security Labs and Zscaler ThreatLabz on Pikabot, 2023 to 2024); MITRE ATT&CK T1053.005 and T1482.",
 };

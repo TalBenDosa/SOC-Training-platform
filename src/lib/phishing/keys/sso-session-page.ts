@@ -9,7 +9,11 @@ export const key: PhishKey = {
     "The kit cloaks itself: our sandbox, coming from a hosting address, was sent to the public www.pakkasranta.com and saw nothing, and a residential replay got a CAPTCHA. " +
     "The FortiGate log for t.salmi shows what his browser really reached: the sign-in page on the homoglyph host, a POST of the form to /idp/idx/identify on that host, a push challenge and two polls for the push answer (the same calls the real sign-in widget makes), then the same page again. " +
     "The Okta log shows the outcome: right after t.salmi entered his password and approved the push, a session for him was created from 203.0.113.160, the same server that hosts the page, still with his own browser's user agent because the page relayed it; " +
-    "28 seconds later the same session was replayed from that server with another browser (a Windows user agent) and used to reach AWS and GitHub. The page sat between him and our real sign-in and kept the session (adversary-in-the-middle), so MFA did not stop it. Two values join the rows: the client IP of the Okta rows, 203.0.113.160, is the A record of the phishing host, and the session id of the replayed rows (e7 to e9) is the one created for him at 10:56:12 (e10). Revoke his sessions, reset, block, and scope the other recipients.",
+    "28 seconds later the same session was replayed from that server with another browser (a Windows user agent) and used to reach AWS and GitHub. The page sat between him and our real sign-in and kept the session (adversary-in-the-middle), so MFA did not stop it. " +
+    "The downstream audit logs show what the session did there. In AWS, IAM Identity Center logged GetRoleCredentials for the DevOpsEngineer role in pakkasranta-prod from 203.0.113.160 with that Windows browser, and the role session t.salmi@pakkasranta.com, created at that second, then ran the AWS command line from the same address: who am I, list the buckets, list the secrets, and read two build secrets (the store publishing key and the code-signing passphrase). " +
+    "In GitHub, the enterprise SAML response for his account came from 203.0.113.160 one second after the Okta SSO row, and the same session downloaded ZIP archives of three private repositories, infra-live, build-pipelines and client-core. Those two secrets must be rotated and the repositories treated as copied. " +
+    "m.korhonen got the same mail and opened the page at 10:58:08, but his next requests went to our real login.pakkasranta.com, his Okta session stayed on the office address, and no POST from him reached the homoglyph host and no Okta session for him came from 203.0.113.160: he did not sign in on it, so his account stays out of scope. " +
+    "Two values join the rows: the client IP of the Okta rows, 203.0.113.160, is the A record of the phishing host, and the session id of the replayed rows (e7 to e9) is the one created for him at 10:56:12 (e10). Revoke his sessions, reset, block, and scope the other recipients.",
   indicators: [
     {
       spots: ["e1"], type: "user_clicked", weight: "bonus",
@@ -55,18 +59,53 @@ export const key: PhishKey = {
       explain: "The session t.salmi's push created at 10:56:12 is then used from the phishing server with another browser: a sign-on policy check, AWS IAM Identity Center and GitHub. He did none of that; the session is in someone else's hands.",
       proof: "Okta rows 10:56:12 to 10:58:31: one session id from 203.0.113.160, a Windows user agent after 10:56:40.",
     },
+    {
+      spots: ["e46", "e47", "e48", "e49", "e50", "e51"], type: "account_misused", weight: "required", followUp: true,
+      explain:
+        "What the session did in AWS. GetRoleCredentials is the access portal call that hands out temporary keys for a role: here the IAM Identity Center user asked for the DevOpsEngineer role in pakkasranta-prod from 203.0.113.160 with the Windows browser of the replayed Okta session, 37 seconds after the Okta SSO row. " +
+        "The keys it got show up straight away: an AssumedRole session AWSReservedSSO_DevOpsEngineer_.../t.salmi@pakkasranta.com whose creationDate is that same second, used from the same address by the AWS command line on Linux (t.salmi works on a Mac). " +
+        "It checked who it was, listed the buckets and the secrets, and read two secrets with GetSecretValue. Reading a secret's value is the loss: rotate prod/build/store-publish-key and prod/build/code-signing-passphrase, then revoke his role sessions.",
+      proof:
+        "Audit (CloudTrail): 2026-12-08T08:57:39Z sso.amazonaws.com GetRoleCredentials, userIdentity IdentityCenterUser 3448b4d8-..., roleName DevOpsEngineer, accountId 731958402617, sourceIPAddress 203.0.113.160, Chrome/131 on Windows; " +
+        "08:57:52 GetCallerIdentity, 08:58:01 ListBuckets, 08:58:09 ListSecrets, 08:58:17 GetSecretValue secretId prod/build/store-publish-key, 08:58:24 GetSecretValue prod/build/code-signing-passphrase, all by arn:aws:sts::731958402617:assumed-role/AWSReservedSSO_DevOpsEngineer_6f0c1e2a9b47d3c5/t.salmi@pakkasranta.com, creationDate 2026-12-08T08:57:39Z, from 203.0.113.160, userAgent aws-cli/2.31.4 ... os/linux. Okta: 10:57:02 EET (08:57:02 UTC) SSO to AWS IAM Identity Center in session 102Rk8wXe5JmN0aBbX37kaBed.",
+    },
+    {
+      spots: ["e54", "e55", "e56", "e57"], type: "account_misused", weight: "required", followUp: true,
+      explain:
+        "What the session did in GitHub. business.sso_response is GitHub's record of a SAML sign-in to the enterprise: his account tsalmi-pakkasranta, from 203.0.113.160 with the Windows browser, one second after Okta logged the SSO to GitHub in the replayed session. " +
+        "Within a minute the same address and browser downloaded source archives (repo.download_zip) of three private repositories: the infrastructure code, the build pipelines and the game client. His own GitHub sign-in that morning came from the office with his Mac browser. Treat the three repositories as copied: look in them for credentials and rotate what you find.",
+      proof:
+        "Audit (GitHub): 2026-12-08T08:58:32Z business.sso_response, actor tsalmi-pakkasranta, actor_ip 203.0.113.160, actor_location NL, name t.salmi@pakkasranta.com; repo.download_zip at 08:59:05 (pakkasranta-games/infra-live), 08:59:21 (build-pipelines), 08:59:40 (client-core), same actor, IP and user agent. " +
+        "Compare 06:43:20 business.sso_response from 192.0.2.58 with his Mac user agent (Okta 08:43:19 EET in his own session). Okta: 10:58:31 EET SSO to GitHub Enterprise Cloud from 203.0.113.160.",
+    },
+    {
+      spots: ["e18"], type: "user_clicked", weight: "bonus",
+      explain: "m.korhonen opened the link too, at 10:58:07, and the homoglyph page loaded for him. His next rows go to our real login.pakkasranta.com and his Okta session stays on the office address; no form POST of his reached the page.",
+      proof: "Proxy: 10:58:07 m.korhonen GET go.meetro.io/r, 302; 10:58:08 GET login.xn--pakkasrnta-kj3e.com/signin/verify, 200; then 10:58:46 GET login.pakkasranta.com/app/UserHome.",
+    },
   ],
   decoys: [
     { spot: "e5", explain: "t.salmi's genuine morning sign-in from the office address on his Mac. It is the baseline: compare the IP and user agent with the rows after 10:56." },
     { spot: "s2", explain: "The logo and layout are pixel-identical to our real page. A relay page shows the real page, so appearance proves nothing either way." },
     { spot: "s10", explain: "The Help link goes to the genuine www.pakkasranta.com help article; it was copied unchanged." },
     { spot: "s8", explain: "'Keep me signed in' is a normal option on our real sign-in page." },
+    { spot: "e53", explain: "The build service account cloning client-core from the office address with git, four seconds after t.salmi started the nightly build at 10:14:08 EET. A clone by the build account is how every build starts." },
     { spot: "s11", explain: "The 'authorised staff' notice is the standard footer text of our real sign-in page, copied with the rest of it. It is neither a tell nor proof." },
+  ],
+  clears: [
+    {
+      spots: ["e42", "e43", "e45", "e21"], reason: "usual_pattern",
+      explain: "m.korhonen after he loaded the page: his browser goes to our real login.pakkasranta.com, he opens Google Workspace from his Okta dashboard, and Okta logs that SSO in his own session 102Hc4pV..., the one he opened with his push at 09:12 from the office address, with his own browser. No POST from him to the homoglyph host and no Okta session for him from 203.0.113.160: he looked and left, so his account is not in scope.",
+    },
+    {
+      spots: ["e44", "e52", "e41"], reason: "usual_pattern",
+      explain: "t.salmi's own GitHub sign-in that morning: Okta SSO at 08:43:19 EET in his session from the office, the SAML POST from his Mac through the proxy, and GitHub's business.sso_response from 192.0.2.58 with his Mac browser. The baseline the 08:58:32 UTC response from 203.0.113.160 does not match.",
+    },
   ],
   actions: {
     required: [
       { action: "reset_credentials", targets: ["t.salmi@pakkasranta.com"], wrongTargets: ["m.korhonen@pakkasranta.com"] },
-      { action: "revoke_downstream", targets: ["t.salmi@pakkasranta.com"] },
+      { action: "revoke_downstream", targets: ["t.salmi@pakkasranta.com"], wrongTargets: ["m.korhonen@pakkasranta.com"] },
       { action: "block_url", targets: ["xn--pakkasrnta-kj3e.com"] },
       { action: "block_ip", targets: ["203.0.113.160"] },
       "check_clicks",
@@ -79,8 +118,10 @@ export const key: PhishKey = {
     accounts: ["t.salmi@pakkasranta.com"],
     hosts: [],
   },
-  skills: ["Punycode and homoglyph domains", "Open redirects on allowed sites", "Certificate transparency dates", "Sandbox cloaking and the proxy log", "Reading the IdP sign-in log after a reported click"],
+  skills: ["Punycode and homoglyph domains", "Open redirects on allowed sites", "Certificate transparency dates", "Sandbox cloaking and the proxy log", "Reading the IdP sign-in log after a reported click", "Following a stolen SSO session into CloudTrail (GetRoleCredentials, the role session) and the GitHub audit log", "Deciding from the logs whether a second recipient signed in"],
   reference:
     "Server-side cloaking that sends scanners to the impersonated brand's real site or a CAPTCHA, as described in Sekoia's Tycoon 2FA analysis (2024) and Proofpoint reporting on traffic distribution systems; " +
-    "open-redirect delivery as in Microsoft's 'Widespread credential phishing campaign abuses open redirector links' (Aug 2021); IDN homograph domains (Xudong Zheng, 'Phishing with Unicode Domains', 2017); adversary-in-the-middle session theft as in Microsoft Threat Intelligence 'From cookie theft to BEC' (Jul 2022) and Sekoia's Tycoon 2FA analysis (2024).",
+    "open-redirect delivery as in Microsoft's 'Widespread credential phishing campaign abuses open redirector links' (Aug 2021); IDN homograph domains (Xudong Zheng, 'Phishing with Unicode Domains', 2017); adversary-in-the-middle session theft as in Microsoft Threat Intelligence 'From cookie theft to BEC' (Jul 2022) and Sekoia's Tycoon 2FA analysis (2024); " +
+    "SSO sessions taken from an identity provider and used against cloud consoles and code hosting: Okta's reporting on Scatter Swine (the 0ktapus campaign named by Group-IB, 2022) and on cross-tenant impersonation (2023); " +
+    "AWS IAM Identity Center user guide, 'IAM Identity Center information in CloudTrail' (access portal events GetRoleCredentials, Federate) and the CloudTrail userIdentity element; GitHub Docs, 'Audit log events for your enterprise' (business.sso_response, repo.download_zip, git.clone).",
 };

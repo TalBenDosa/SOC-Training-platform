@@ -77,7 +77,7 @@ describe("spot density (indicator spots are a minority)", () => {
     // Message and header spots only: every tool row and WHOIS record is a spot anyway (rowSpots.ts),
     // so marks there carry no positional hint, and one finding legitimately spans many rows.
     const sc = clientCase(c);
-    const { spots } = caseSpots({ ...sc, tools: { ...sc.tools, proxyLogs: undefined, signInLog: undefined, endpointEvents: undefined, mailboxSearch: undefined, businessRecords: undefined, domains: [] } });
+    const { spots } = caseSpots({ ...sc, tools: { ...sc.tools, proxyLogs: undefined, signInLog: undefined, endpointEvents: undefined, mailboxSearch: undefined, businessRecords: undefined, auditLogs: undefined, domains: [] } });
     expect(spots.size).toBeGreaterThanOrEqual(5);
     const ind = new Set(k!.indicators.flatMap(i => i.spots).filter(s => spots.has(s)));
     const deep = c.level === "advanced" || c.level === "expert";

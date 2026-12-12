@@ -11,6 +11,7 @@ export const key: PhishKey = {
     "At 09:47 she signed in on our device page from her own laptop, consented to mail-cli (her first consent to that client) and verified the code. Three seconds later the VPS, which had been polling, exchanged the code for her tokens, including an offline refresh token, and has refreshed them every five to ten minutes since. " +
     "The two other codes expired unused exactly ten minutes after they were requested (the realm's device code lifespan), so only her account is in the attacker's hands. " +
     "The join is in the sign-in log alone: same client (mail-cli), the code lifetime (requested 09:41:52, verified 09:47:43, inside ten minutes), and the session id that her browser created at 09:47:31 and the VPS carried from 09:47:46. " +
+    "The mail server log shows what the token was for: three seconds after the exchange the VPS logged in to Dovecot IMAP as h.brennvik with XOAUTH2 and in one session fetched 1,146 messages (186 MB), the whole mailbox; after each refresh it logged in again and picked up only the new mail. It deleted and moved nothing, and Postfix shows no submission as h.brennvik from the VPS: her only submission is her own report through webmail at 10:21. Her research mail has been copied; nothing was sent in her name through our server. " +
     "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent, then block the VPS, clean up the two unused invitations and tell the organiser that the mailbox is in someone else's hands.",
   indicators: [
     {
@@ -21,6 +22,16 @@ export const key: PhishKey = {
       proof:
         "Sign-ins: 09:47:46 OAUTH2_DEVICE_CODE_TO_TOKEN for h.brennvik, client mail-cli, from 203.0.113.241 (AS64683 Kolsvik Datacenter AB, Stockholm) with session 46621846-dc45-4cba-b8fe-4dad096ff584, the session created by her LOGIN at 09:47:31 from 10.71.14.37; " +
         "REFRESH_TOKEN (Offline) from the same IP at 09:52:51, 10:02:56, 10:13:02 and 10:23:07. IP lookup: VPS hosting range in Sweden. Records: mail-cli tokens open IMAP and SMTP.",
+    },
+    {
+      spots: ["e37", "e38", "e39", "e40", "e41", "e42", "e44", "e45", "e50", "e51"], type: "account_misused", weight: "required", followUp: true,
+      explain:
+        "What the stolen token did. Dovecot writes an imap-login line for every sign-in (user=, method=, rip= the client address, session=) and a Disconnected line with the session's counters when it ends. " +
+        "Three seconds after the code-to-token exchange the VPS logged in to IMAP as h.brennvik with XOAUTH2, the mail-cli token, and in that one session fetched 1,146 message bodies, 186 MB: a full copy of her mailbox. After every refresh it logged in again and fetched only what was new. deleted=0, expunged=0 and trashed=0 in every session: nothing was removed. " +
+        "Postfix has no submission with sasl_username=h.brennvik from 203.0.113.241; her only submission is her own report through webmail (client webmail.isbrevik.no, 10.71.2.15) at 10:21. Scope this as mail read and copied, not mail sent as her.",
+      proof:
+        "Audit (mail.log): Dec  8 09:47:49 imap-login: Login: user=<h.brennvik>, method=XOAUTH2, rip=203.0.113.241, session=<Ns9Fq1sLPMvLx/H9>; 09:52:41 imap(h.brennvik)<48211><Ns9Fq1sLPMvLx/H9>: Disconnected: Logged out ... deleted=0 expunged=0 ... body_count=1146 body_bytes=186233918; " +
+        "further logins from 203.0.113.241 at 09:52:53, 10:02:58, 10:13:04 and 10:23:08, one to two seconds after the REFRESH_TOKEN rows from the same IP, each with body_count 0 or 1. Postfix submission lines: only 10:21:13 client=webmail.isbrevik.no[10.71.2.15], sasl_method=XOAUTH2, sasl_username=h.brennvik, delivered to soc@isbrevik.no.",
     },
     {
       spots: ["e18", "e19", "e20", "e26", "e27"], type: "odd_timing", weight: "required", decides: true, accept: ["account_misused", "bad_reputation"],
@@ -72,6 +83,7 @@ export const key: PhishKey = {
     { spot: "e7", explain: "A mail-cli device code request from the compute cluster login node (10.71.8.10), the use the client was built for." },
     { spot: "e10", explain: "j.solbakk's mutt on the cluster collecting its mail-cli token after he verified the code from his desktop. An offline token for mail-cli is normal when the device is ours." },
     { spot: "e17", explain: "e.mortensby signing in to webmail from home over a Norwegian broadband line with her Mac. A public IP is not a problem in itself; the client, the device and the time are what matter." },
+    { spot: "e43", explain: "e.mortensby's webmail reading her mailbox: Roundcube on our webmail server (10.71.2.15) logging in to IMAP for her a second after its token refresh at 10:09:33. Webmail always reaches IMAP from that server." },
     { spot: "s8", explain: "A real meetro meeting link. The meeting exists and waits for a host who never starts it; it only makes the invitation look complete." },
   ],
   clears: [
@@ -80,6 +92,10 @@ export const key: PhishKey = {
     {
       spots: ["e15", "e6"], reason: "usual_pattern",
       explain: "Her own morning webmail sign-ins on Monday and Tuesday: her laptop 10.71.14.37, Firefox on Linux, office hours. They give the baseline that the 09:47 consent row matches (her browser) and the 09:47:46 token row does not (the VPS).",
+    },
+    {
+      spots: ["e36", "e46", "e47", "e48", "e49", "e52"], reason: "usual_pattern",
+      explain: "Her own mail use: webmail (Roundcube on 10.71.2.15) logging in to IMAP for her at 07:58 and 10:20 after its own sign-in and token refresh, and her report to soc@isbrevik.no submitted through webmail at 10:21. Same server, same client, her session 0754e9bc: the baseline the logins from 203.0.113.241 do not match.",
     },
     {
       spots: ["e4"], reason: "known_thread", accept: ["expected_by_user", "consented_sender"],
@@ -126,10 +142,12 @@ export const key: PhishKey = {
     "Reading Keycloak sign-in events",
     "Joining sign-in rows on client, session and code lifetime",
     "Revoking offline tokens and client consent",
+    "Reading Dovecot and Postfix logs: what an IMAP token fetched and whether mail was sent as the user",
     "Authentication that passes on a partner's compromised mailbox",
   ],
   reference:
     "Microsoft Threat Intelligence, 'Storm-2372 conducts device code phishing campaign' (13 February 2025, updated 14 February 2025): meeting invitations whose 'meeting ID' is a device code entered on the identity provider's real sign-in page, tokens then used to search and collect mail; " +
     "RFC 8628, OAuth 2.0 Device Authorization Grant (2019), sections 3.2 to 3.5 (device code, user code, verification_uri_complete, polling and expired_token) and 5.4 (remote phishing); " +
-    "Keycloak server administration guide, OAuth 2.0 Device Authorization Grant and the event types OAUTH2_DEVICE_AUTH, OAUTH2_DEVICE_VERIFY_USER_CODE and OAUTH2_DEVICE_CODE_TO_TOKEN.",
+    "Keycloak server administration guide, OAuth 2.0 Device Authorization Grant and the event types OAUTH2_DEVICE_AUTH, OAUTH2_DEVICE_VERIFY_USER_CODE and OAUTH2_DEVICE_CODE_TO_TOKEN; " +
+    "Dovecot documentation, login_log_format and mail_log_prefix (imap-login Login lines, the Disconnected logout counters), and Postfix SASL_README and smtpd(8) (the smtpd line with client=, sasl_method= and sasl_username= for an authenticated submission).",
 };

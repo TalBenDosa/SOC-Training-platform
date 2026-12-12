@@ -26,6 +26,7 @@ import { BEGINNER_ACTIONS } from "../src/lib/phishing/guidance";
 import { checkR3 } from "./phish-gate-r3";
 import { checkR4 } from "./phish-gate-r4";
 import { checkWaveA } from "./phish-gate-wave-a";
+import { checkWaveC } from "./phish-gate-wave-c";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -176,6 +177,7 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
   const fresh: [string, string | undefined][] = [];
   t.businessRecords?.forEach(r => r.fields.forEach(f => fresh.push([`${r.system} ${f.k}`, f.v])));
   t.signInLog?.rows.forEach(r => fresh.push([`sign-in ${r.time} outcome`, r.outcome]));
+  t.auditLogs?.forEach(l => l.rows.forEach(r => fresh.push([`audit ${l.source} ${r.time} event`, r.event], [`audit ${l.source} ${r.time} record`, r.raw])));
   for (const [where, txt] of fresh) { const m = txt?.match(G2_WORDS); if (m) err(c.id, `[G2] ${where} judges or names the technique ("${m[0]}")`); }
   if (t.messageTrace?.note) pend("W2-2", c.id, "messageTrace.note carries prose; move the facts into mailboxSearch, signInLog, endpointEvents or businessRecords");
 
@@ -719,7 +721,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       // Every tool row is a spot (withRowSpots), so a row that is evidence looks like any other row:
       // only the spans an author placed on the artifact can give the answer away. Count those
       // indicator spans against every non-indicator spot the learner can click (artifact and rows).
-      const rowSpots = new Set<string>([...(c.tools.proxyLogs ?? []), ...(c.tools.signInLog?.rows ?? []), ...(c.tools.endpointEvents?.rows ?? []), ...(c.tools.mailboxSearch?.rows ?? []), ...(c.tools.businessRecords ?? [])].map(r => r.spot ?? ""));
+      const rowSpots = new Set<string>([...(c.tools.proxyLogs ?? []), ...(c.tools.signInLog?.rows ?? []), ...(c.tools.endpointEvents?.rows ?? []), ...(c.tools.mailboxSearch?.rows ?? []), ...(c.tools.businessRecords ?? []), ...(c.tools.auditLogs?.flatMap(l => l.rows) ?? [])].map(r => r.spot ?? ""));
       const all = [...spotsOf(c).keys()];
       const ind = new Set(k.indicators.flatMap(i => i.spots).filter(sp => !rowSpots.has(sp)));
       const allInd = new Set(k.indicators.flatMap(i => i.spots));
@@ -840,6 +842,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     // W2-2: tool rows say their time zone; signInLog and endpointEvents name their source.
     for (const [n, x] of [["signInLog", c.tools.signInLog], ["endpointEvents", c.tools.endpointEvents], ["mailboxSearch", c.tools.mailboxSearch]] as const)
       if (x && !x.tz) err(c.id, `[W2-2] ${n} has no time zone`);
+    for (const l of c.tools.auditLogs ?? []) { if (!l.tz) err(c.id, `[W2-2] audit log ${l.source} has no time zone`); if (!l.rows.length) err(c.id, `[W2-2] audit log ${l.source} has no rows`); }
     for (const r of c.tools.mailboxSearch?.rows ?? []) if (r.open && !c.tools.mailboxSearch?.messages?.some(m => m.id === r.open)) err(c.id, `[W2-2] mail search row opens a missing message ${r.open}`);
     // The shipped case never carries the gateway object or a hidden stamp.
     const sa = clientCase(c).artifact;
@@ -874,6 +877,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     // Round 4 (path A): follow-up findings (F1 to F6).
     checkR4(c, k, pend);
     checkWaveA(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkWaveC(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry

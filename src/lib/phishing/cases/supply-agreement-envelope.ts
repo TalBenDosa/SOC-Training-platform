@@ -35,6 +35,50 @@ const S_KIT = "0ab69198-94a1-4084-b66e-5ed497a117d0";
 const S_CD = "2a5936ac-73e3-4c93-97f0-3bbd2306cb8c";
 const NRD = "Newly Registered Domain";
 
+// Microsoft Purview unified audit log (Exchange mailbox records). CreationTime is UTC without a zone
+// suffix; field names as Microsoft documents them for MailItemsAccessed (RecordType 50) and Send (2).
+const TENANT = "077a77ff-e2d7-4627-9258-637e4cbb5038";
+const MBX_GUID = "5c0e8a3d-2f71-4b96-a1d4-7e93c6f20b58";
+const NT_SID = "S-1-5-21-2481935706-1384729105-3920571846-41873";
+const EXO_APP = "00000002-0000-0ff1-ce00-000000000000";
+const OWA_APP = "9199bf20-a13f-4107-85dc-02114787ef48";
+const OUTLOOK_APP = "d3590ed6-52b3-4102-aeff-aad2292ab01c";
+const X_NT = "6b8e1f04-93a2-4c57-b0d1-2e7a59c4f813";
+const X_KIT = "e05d27b9-4c16-4a83-9f72-d81b3a6c0e54";
+const F_INBOX = "LgAAAADt8Q0n9Xv4S6yM1kR2bHwJAQBc3eE7nA5uQ4mZ0t2yWv8hAAAAAAEMAAAB";
+const F_SENT = "LgAAAADt8Q0n9Xv4S6yM1kR2bHwJAQBc3eE7nA5uQ4mZ0t2yWv8hAAAAAAEJAAAB";
+const F_RSS = "LgAAAADt8Q0n9Xv4S6yM1kR2bHwJAQBc3eE7nA5uQ4mZ0t2yWv8hAAAAABr9AAAB";
+interface PurviewIn {
+  time: string; id: string; op: "MailItemsAccessed" | "Send"; ip: string; client: string; app: string;
+  session: string; aad: string; issued: string; token: string;
+  access?: "Bind" | "Sync"; folders?: { id: string; path: string; items: string[] }[]; syncFolder?: { id: string; path: string };
+  item?: { id: string; msgId: string; size: number; subject: string };
+}
+function purview(o: PurviewIn): string {
+  const rec: Record<string, unknown> = {
+    CreationTime: o.time, Id: o.id, Operation: o.op, OrganizationId: TENANT, RecordType: o.op === "Send" ? 2 : 50,
+    ResultStatus: "Succeeded", UserKey: "10032004A8C3F1D2", UserType: 0, Version: 1, Workload: "Exchange",
+    UserId: "n.tiernan@lettermoy-foods.ie",
+    AppAccessContext: { AADSessionId: o.aad, IssuedAtTime: o.issued, UniqueTokenId: o.token },
+    AppId: EXO_APP, ClientAppId: o.app, ClientIPAddress: o.ip, ClientInfoString: o.client,
+    ExternalAccess: false, InternalLogonType: 0, LogonType: 0, LogonUserSid: NT_SID,
+    MailboxGuid: MBX_GUID, MailboxOwnerSid: NT_SID, MailboxOwnerUPN: "n.tiernan@lettermoy-foods.ie",
+  };
+  if (o.op === "MailItemsAccessed") rec.OperationProperties = [{ Name: "MailAccessType", Value: o.access }, { Name: "IsThrottled", Value: "False" }];
+  rec.OrganizationName = "lettermoyfoods.onmicrosoft.com";
+  rec.OriginatingServer = "AS8PR03MB6950 (15.20.10412.012)";
+  rec.SessionId = o.session;
+  if (o.folders) {
+    rec.Folders = o.folders.map(f => ({ FolderItems: f.items.map(m => ({ InternetMessageId: m })), Id: f.id, Path: f.path }));
+    rec.OperationCount = o.folders.reduce((n, f) => n + f.items.length, 0);
+  }
+  if (o.syncFolder) { rec.Item = { Id: o.syncFolder.id, ParentFolder: { Id: o.syncFolder.id, Path: o.syncFolder.path } }; rec.OperationCount = 1; }
+  if (o.item) rec.Item = { Id: o.item.id, InternetMessageId: o.item.msgId, IsRecord: false, ParentFolder: { Id: F_SENT, Path: "\\Sent Items" }, SizeInBytes: o.item.size, Subject: o.item.subject };
+  return JSON.stringify(rec);
+}
+const MINE = { ip: "192.0.2.26", client: "Client=MSExchangeRPC", app: OUTLOOK_APP, session: X_NT, aad: S_NT };
+const KITS = { ip: "192.0.2.37", client: "Client=OWA;Action=ViaProxy", app: OWA_APP, session: X_KIT, aad: S_KIT };
+
 const CLEAN = [
   { engine: "Arclight", verdict: "clean" as const },
   { engine: "Vigilo", verdict: "clean" as const },
@@ -587,6 +631,39 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
           { k: "Purpose", v: "Dairy trade fair, customer meetings" },
           { k: "Hotel", v: "Hotel in the Navigli district, Milan, 6 to 9 Dec" },
           { k: "Approved by", v: "Chief Commercial Officer, 2026-11-17" },
+        ],
+      },
+    ],
+    auditLogs: [
+      {
+        source: "Microsoft Purview audit (unified audit log), Exchange: Search-UnifiedAuditLog -UserIds n.tiernan@lettermoy-foods.ie -Operations MailItemsAccessed,Send, 2026-12-08 07:00 to 09:12 UTC",
+        tz: "UTC",
+        format: "json",
+        rows: [
+          {
+            spot: "e42", time: "2026-12-08 07:48:31", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.26", event: "MailItemsAccessed (Sync)",
+            raw: purview({ ...MINE, time: "2026-12-08T07:48:31", id: "3f9c1a72-8e4d-4b05-a6c3-19d27e5b0f84", op: "MailItemsAccessed", access: "Sync", issued: "2026-12-08T07:48:22", token: "q2Hk7VbR0kWm3xT9nL4pAA", syncFolder: { id: F_INBOX, path: "\\Inbox" } }),
+          },
+          {
+            spot: "e43", time: "2026-12-08 08:33:15", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.26", event: "Send",
+            raw: purview({ ...MINE, time: "2026-12-08T08:33:15", id: "a7d40e19-2c6b-4f83-95e1-0b8c3d7a6f52", op: "Send", issued: "2026-12-08T07:48:22", token: "q2Hk7VbR0kWm3xT9nL4pAA", item: { id: "RgAAAADt8Q0n9Xv4S6yM1kR2bHwJBwBc3eE7nA5uQ4mZ0t2yWv8hAAAAAAEJAABc3eE7nA5uQ4mZ0t2yWv8hAAAkQ7fGAAA", msgId: "<AS8PR03MB69507C1E4A2D9F03B6E8A15C2D7F4E90@AS8PR03MB6950.eurprd03.prod.outlook.com>", size: 48211, subject: "Pallet forecast w/c 14 Dec" } }),
+          },
+          {
+            spot: "e44", time: "2026-12-08 08:40:41", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.37", event: "MailItemsAccessed (Bind)",
+            raw: purview({ ...KITS, time: "2026-12-08T08:40:41", id: "c51b7e08-94f2-4d3a-8b61-e27f0a9c4d13", op: "MailItemsAccessed", access: "Bind", issued: "2026-12-08T08:40:12", token: "Zr8nW1cK5UeYpQ0vT6hBAA", folders: [{ id: F_INBOX, path: "\\Inbox", items: ["<4jkBbG2FltzPTRk@mta-03.mail.inkpath.net>", "<a3f1c9e2-5b7d-4e08-9c61-2d4e8f0b7a13@dunvarra-packaging.ie>", "<DB7PR10MB2391E6A4C08F1B27D9E3A5C4F6B81D20@DB7PR10MB2391.EURPRD10.PROD.OUTLOOK.COM>"] }] }),
+          },
+          {
+            spot: "e45", time: "2026-12-08 08:43:58", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.37", event: "MailItemsAccessed (Bind)",
+            raw: purview({ ...KITS, time: "2026-12-08T08:43:58", id: "0e6f2d94-b73a-4c18-a0e5-5d91c8b27f36", op: "MailItemsAccessed", access: "Bind", issued: "2026-12-08T08:40:12", token: "Zr8nW1cK5UeYpQ0vT6hBAA", folders: [{ id: F_SENT, path: "\\Sent Items", items: ["<AS8PR03MB6950F21C7A3E48B9D0C6E15A2B4F7C83@AS8PR03MB6950.eurprd03.prod.outlook.com>", "<AS8PR03MB69503B8D1E6F0A27C4E9D51B8A2C6F04@AS8PR03MB6950.eurprd03.prod.outlook.com>"] }] }),
+          },
+          {
+            spot: "e46", time: "2026-12-08 08:58:53", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.37", event: "MailItemsAccessed (Bind)",
+            raw: purview({ ...KITS, time: "2026-12-08T08:58:53", id: "9b2e5f17-6a0c-4e94-b3d8-74c1f6e20a59", op: "MailItemsAccessed", access: "Bind", issued: "2026-12-08T08:58:47", token: "Lm4tS9gD2QaXjR7uE1kCAA", folders: [{ id: F_RSS, path: "\\RSS Subscriptions", items: ["<6e02b8d4-91c5-4a7f-b3e0-58d1f2c94a6b@dunvarra-packaging.ie>"] }] }),
+          },
+          {
+            spot: "e47", time: "2026-12-08 09:02:55", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.26", event: "MailItemsAccessed (Sync)",
+            raw: purview({ ...MINE, time: "2026-12-08T09:02:55", id: "5d83a0c6-1f27-4b9e-8c45-a2e60d7f3b18", op: "MailItemsAccessed", access: "Sync", issued: "2026-12-08T09:02:48", token: "Vb6yH3pN8LcTq1wZ5rMDAA", syncFolder: { id: F_INBOX, path: "\\Inbox" } }),
+          },
         ],
       },
     ],

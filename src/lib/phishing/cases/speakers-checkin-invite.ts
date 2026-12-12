@@ -21,6 +21,17 @@ const VPS = { clientIp: "203.0.113.241", asn: "AS64683 (Kolsvik Datacenter AB)",
 const LAPTOP = { clientIp: "10.71.14.37", location: CAMPUS, userAgent: FF };
 const MAIL_SCOPE = "openid email imap smtp offline_access";
 
+// mail.log on mailstore1 (Dovecot 2.3 IMAP) and mx1 (Postfix submission), BSD syslog stamps in CET.
+const DV = (t: string, msg: string) => `Dec  8 ${t} mailstore1 dovecot: ${msg}`;
+const PF = (t: string, prog: string, pid: number, msg: string) => `Dec  8 ${t} mx1 postfix/${prog}[${pid}]: ${msg}`;
+const LIP = "lip=10.71.1.12";
+const VPS_IP = "203.0.113.241";
+const WEBMAIL_IP = "10.71.2.15";
+const imapLogin = (user: string, rip: string, mpid: number, session: string) =>
+  `imap-login: Login: user=<${user}>, method=XOAUTH2, rip=${rip}, ${LIP}, mpid=${mpid}, TLS, session=<${session}>`;
+const imapOut = (user: string, mpid: number, session: string, v: { in: number; out: number; hdr: number; hdrBytes: number; body: number; bodyBytes: number }) =>
+  `imap(${user})<${mpid}><${session}>: Disconnected: Logged out in=${v.in} out=${v.out} deleted=0 expunged=0 trashed=0 hdr_count=${v.hdr} hdr_bytes=${v.hdrBytes} body_count=${v.body} body_bytes=${v.bodyBytes}`;
+
 const CLEAN = [
   { engine: "Arclight", verdict: "clean" as const },
   { engine: "Vigilo", verdict: "clean" as const },
@@ -403,6 +414,7 @@ Content-Transfer-Encoding: 7bit`,
         { spot: "e28", time: "2026-12-08 10:02:56", user: "h.brennvik", app: "mail-cli", resource: MAIL_SCOPE, eventType: "REFRESH_TOKEN (refresh_token_type=Offline)", outcome: "success", ...VPS, sessionId: "46621846-dc45-4cba-b8fe-4dad096ff584" },
         { spot: "e29", time: "2026-12-08 10:09:33", user: "e.mortensby", app: "webmail", eventType: "REFRESH_TOKEN (refresh_token_type=Refresh)", outcome: "success", clientIp: "10.71.2.15", location: CAMPUS, userAgent: WEBMAIL, sessionId: "78a4a1fc-f205-4534-9d54-7afb16dbc8a2" },
         { spot: "e30", time: "2026-12-08 10:13:02", user: "h.brennvik", app: "mail-cli", resource: MAIL_SCOPE, eventType: "REFRESH_TOKEN (refresh_token_type=Offline)", outcome: "success", ...VPS, sessionId: "46621846-dc45-4cba-b8fe-4dad096ff584" },
+        { spot: "e52", time: "2026-12-08 10:20:47", user: "h.brennvik", app: "webmail", eventType: "REFRESH_TOKEN (refresh_token_type=Refresh)", outcome: "success", clientIp: "10.71.2.15", location: CAMPUS, userAgent: WEBMAIL, sessionId: "0754e9bc-9440-4503-a959-95cdaab13301" },
         { spot: "e31", time: "2026-12-08 10:23:07", user: "h.brennvik", app: "mail-cli", resource: MAIL_SCOPE, eventType: "REFRESH_TOKEN (refresh_token_type=Offline)", outcome: "success", ...VPS, sessionId: "46621846-dc45-4cba-b8fe-4dad096ff584" },
       ],
     },
@@ -456,6 +468,31 @@ Content-Transfer-Encoding: 7bit`,
         fields: [
           { k: "Mon 7 Dec 2026, 13:30 to 15:00", v: "Seminar room B2.14 (room screen on the rooms network)" },
           { k: "Tue 8 Dec 2026", v: "No booking" },
+        ],
+      },
+    ],
+    auditLogs: [
+      {
+        source: "Dovecot and Postfix (/var/log/mail.log on mailstore1 and mx1), 2026-12-08 07:30 to 10:30, lines with user=, sasl_username= or from= for h.brennvik, j.solbakk, e.mortensby, or rip=203.0.113.241",
+        tz: "CET (UTC+1)",
+        format: "syslog",
+        rows: [
+          { spot: "e36", time: "2026-12-08 07:58:14", user: "h.brennvik", host: "mailstore1", ip: WEBMAIL_IP, event: "dovecot imap-login: Login", raw: DV("07:58:14", imapLogin("h.brennvik", WEBMAIL_IP, 40218, "aGx3r1sLtMcKRwIP")) },
+          { spot: "e37", time: "2026-12-08 09:47:49", user: "h.brennvik", host: "mailstore1", ip: VPS_IP, event: "dovecot imap-login: Login", raw: DV("09:47:49", imapLogin("h.brennvik", VPS_IP, 48211, "Ns9Fq1sLPMvLx/H9")) },
+          { spot: "e38", time: "2026-12-08 09:52:41", user: "h.brennvik", host: "mailstore1", event: "dovecot imap: Disconnected: Logged out", raw: DV("09:52:41", imapOut("h.brennvik", 48211, "Ns9Fq1sLPMvLx/H9", { in: 2918, out: 187402113, hdr: 1146, hdrBytes: 812337, body: 1146, bodyBytes: 186233918 })) },
+          { spot: "e39", time: "2026-12-08 09:52:53", user: "h.brennvik", host: "mailstore1", ip: VPS_IP, event: "dovecot imap-login: Login", raw: DV("09:52:53", imapLogin("h.brennvik", VPS_IP, 48377, "7f0Wr1sL6sjLx/H9")) },
+          { spot: "e40", time: "2026-12-08 09:53:01", user: "h.brennvik", host: "mailstore1", event: "dovecot imap: Disconnected: Logged out", raw: DV("09:53:01", imapOut("h.brennvik", 48377, "7f0Wr1sL6sjLx/H9", { in: 388, out: 6120, hdr: 0, hdrBytes: 0, body: 0, bodyBytes: 0 })) },
+          { spot: "e41", time: "2026-12-08 10:02:58", user: "h.brennvik", host: "mailstore1", ip: VPS_IP, event: "dovecot imap-login: Login", raw: DV("10:02:58", imapLogin("h.brennvik", VPS_IP, 49012, "q3tAs1wLbMbLx/H9")) },
+          { spot: "e42", time: "2026-12-08 10:03:06", user: "h.brennvik", host: "mailstore1", event: "dovecot imap: Disconnected: Logged out", raw: DV("10:03:06", imapOut("h.brennvik", 49012, "q3tAs1wLbMbLx/H9", { in: 402, out: 24817, hdr: 1, hdrBytes: 1893, body: 1, bodyBytes: 18422 })) },
+          { spot: "e43", time: "2026-12-08 10:09:34", user: "e.mortensby", host: "mailstore1", ip: WEBMAIL_IP, event: "dovecot imap-login: Login", raw: DV("10:09:34", imapLogin("e.mortensby", WEBMAIL_IP, 49388, "c1n9t1wLBM0KRwIP")) },
+          { spot: "e44", time: "2026-12-08 10:13:04", user: "h.brennvik", host: "mailstore1", ip: VPS_IP, event: "dovecot imap-login: Login", raw: DV("10:13:04", imapLogin("h.brennvik", VPS_IP, 49871, "Hb2eu1wL4sDLx/H9")) },
+          { spot: "e45", time: "2026-12-08 10:13:11", user: "h.brennvik", host: "mailstore1", event: "dovecot imap: Disconnected: Logged out", raw: DV("10:13:11", imapOut("h.brennvik", 49871, "Hb2eu1wL4sDLx/H9", { in: 391, out: 6118, hdr: 0, hdrBytes: 0, body: 0, bodyBytes: 0 })) },
+          { spot: "e46", time: "2026-12-08 10:20:48", user: "h.brennvik", host: "mailstore1", ip: WEBMAIL_IP, event: "dovecot imap-login: Login", raw: DV("10:20:48", imapLogin("h.brennvik", WEBMAIL_IP, 50417, "Pq8Kw1wLeMcKRwIP")) },
+          { spot: "e47", time: "2026-12-08 10:21:13", user: "h.brennvik", host: "mx1", ip: WEBMAIL_IP, event: "postfix/submission/smtpd: client, sasl_username", raw: PF("10:21:13", "submission/smtpd", 30117, `4jkDGq3VmNzCWp7: client=webmail.isbrevik.no[${WEBMAIL_IP}], sasl_method=XOAUTH2, sasl_username=h.brennvik`) },
+          { spot: "e48", time: "2026-12-08 10:21:13", user: "h.brennvik", host: "mx1", event: "postfix/qmgr: from", raw: PF("10:21:13", "qmgr", 1187, "4jkDGq3VmNzCWp7: from=<h.brennvik@isbrevik.no>, size=9874, nrcpt=1 (queue active)") },
+          { spot: "e49", time: "2026-12-08 10:21:13", host: "mx1", event: "postfix/lmtp: to, status=sent", raw: PF("10:21:13", "lmtp", 30124, "4jkDGq3VmNzCWp7: to=<soc@isbrevik.no>, relay=mailstore1.isbrevik.no[10.71.1.12]:24, delay=0.21, delays=0.08/0.01/0.03/0.09, dsn=2.0.0, status=sent (250 2.0.0 <soc@isbrevik.no> kP2nHkQL0hlcrQAAfYbZTw Saved)") },
+          { spot: "e50", time: "2026-12-08 10:23:08", user: "h.brennvik", host: "mailstore1", ip: VPS_IP, event: "dovecot imap-login: Login", raw: DV("10:23:08", imapLogin("h.brennvik", VPS_IP, 50566, "Wd5mx1wLjsXLx/H9")) },
+          { spot: "e51", time: "2026-12-08 10:23:16", user: "h.brennvik", host: "mailstore1", event: "dovecot imap: Disconnected: Logged out", raw: DV("10:23:16", imapOut("h.brennvik", 50566, "Wd5mx1wLjsXLx/H9", { in: 405, out: 16164, hdr: 1, hdrBytes: 1288, body: 1, bodyBytes: 9471 })) },
         ],
       },
     ],

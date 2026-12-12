@@ -28,6 +28,7 @@ function rowIndex(c: PhishCase): Map<string, RowInfo> {
   for (const r of t.signInLog?.rows ?? []) if (r.spot) m.set(r.spot, { time: r.time, tz: t.signInLog!.tz, user: r.user, kind: "signin" });
   for (const r of t.endpointEvents?.rows ?? []) if (r.spot) m.set(r.spot, { time: r.time, tz: t.endpointEvents!.tz, user: r.user, host: r.host, kind: "endpoint" });
   for (const r of t.mailboxSearch?.rows ?? []) if (r.spot) m.set(r.spot, { time: r.time, tz: t.mailboxSearch!.tz, kind: "mail" });
+  for (const l of t.auditLogs ?? []) for (const r of l.rows) if (r.spot) m.set(r.spot, { time: r.time, tz: l.tz, user: r.user, host: r.host, kind: "audit" });
   for (const r of t.businessRecords ?? []) if (r.spot) m.set(r.spot, { time: "", kind: "record" });
   return m;
 }

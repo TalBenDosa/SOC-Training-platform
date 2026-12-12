@@ -4,7 +4,7 @@
  * suspicious items), so opening a tool is investigation, not a hint.
  */
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database } from "lucide-react";
+import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database, FileClock } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
@@ -33,7 +33,7 @@ function localTime(time: string, tz: string | undefined, zone: CaseZone | null):
 }
 const localTitle = (zone: CaseZone | null, tz?: string) => (zone ? `local time, ${zoneLabel(zone)}` : `times in ${tz ?? "the logged zone"}`);
 
-type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy" | "signin" | "endpoint" | "mailbox" | "records";
+type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy" | "signin" | "endpoint" | "mailbox" | "records" | "audit";
 
 const VERDICT_CLS = {
   malicious: "border-rose-500/50 bg-rose-500/10 text-rose-300",
@@ -119,6 +119,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
   if (c.tools.signInLog?.rows.length) tabs.push({ id: "signin", label: "Sign-ins", Icon: KeyRound });
   if (c.tools.endpointEvents?.rows.length) tabs.push({ id: "endpoint", label: "Endpoint", Icon: MonitorSmartphone });
   if (c.tools.businessRecords?.length) tabs.push({ id: "records", label: "Records", Icon: Database });
+  if (c.tools.auditLogs?.some(l => l.rows.length)) tabs.push({ id: "audit", label: "Audit logs", Icon: FileClock });
   const [tabState, setTabState] = useState<Tab>(tabs[0].id);
   // A case without the remembered tab (another case opened in the same panel) falls back to the first.
   const tab: Tab = tabs.some(t => t.id === tabState) ? tabState : tabs[0].id;
@@ -160,6 +161,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
       endpoint: JSON.stringify(t.endpointEvents ?? {}),
       trace: JSON.stringify(t.messageTrace ?? {}),
       domains: JSON.stringify(t.domains),
+      audit: JSON.stringify(t.auditLogs ?? []),
     };
     const text = hay[tab];
     if (!text) return [];
@@ -198,6 +200,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} zone={zone} />}
         {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} zone={zone} ran={found.ran} run={found.run} />}
         {tab === "records" && c.tools.businessRecords && <RecordsTool records={c.tools.businessRecords} />}
+        {tab === "audit" && c.tools.auditLogs && <AuditTool logs={c.tools.auditLogs} zone={zone} />}
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
             <KV k="ASN" v={ip.asn} /><KV k="Country" v={ip.country} mono={false} /><KV k="Reverse DNS" v={ip.rdns} />
@@ -864,6 +867,50 @@ function MailboxTool({ search, zone, ran, run }: { search: NonNullable<Tools["ma
     </>
   );
 }
+/**
+ * R4 playtest wave C: audit and server logs, one block per source. Each row shows the local time,
+ * the account, the product's own event name and address; the record itself opens below it exactly
+ * as the product writes it. The whole row is a spot.
+ */
+function AuditTool({ logs, zone }: { logs: NonNullable<Tools["auditLogs"]>; zone: CaseZone }) {
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  return (
+    <>
+      {logs.map((l, li) => (
+        <Section key={li} title={`${l.source} (${localTitle(zone, l.tz)})`}>
+          <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign. Show the record to read it as the product wrote it.</p>
+          <ul className="space-y-2">
+            {l.rows.map((r, i) => {
+              const id = `${li}:${i}`;
+              return (
+                <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
+                  <RowSpot spot={r.spot} label={`Audit ${r.time} ${r.user ?? ""} ${r.event}`}>
+                    <span className="block space-y-0.5">
+                      <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{localTime(r.time, l.tz, zone)}</span><span>{r.host ?? ""}</span></span>
+                      <span className="block break-all"><span className="font-sans text-slate-500">event </span>{r.event}</span>
+                      {r.user && <span className="block break-all"><span className="font-sans text-slate-500">account </span>{r.user}</span>}
+                      {r.ip && <span className="block break-all"><span className="font-sans text-slate-500">address </span>{r.ip}</span>}
+                    </span>
+                  </RowSpot>
+                  <button type="button" aria-expanded={!!open[id]} onClick={() => setOpen(o => ({ ...o, [id]: !o[id] }))}
+                    className="mt-1.5 rounded-md border border-border px-2 py-0.5 font-sans text-[11.5px] text-slate-200 hover:bg-white/5">
+                    {open[id] ? "Hide the record" : "Show the record"}
+                  </button>
+                  {open[id] && (
+                    <pre className="mt-1.5 max-h-[320px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-border/60 bg-bg/60 p-2 text-[10.5px] leading-relaxed text-slate-300">
+                      {l.format === "json" ? (() => { try { return JSON.stringify(JSON.parse(r.raw), null, 2); } catch { return r.raw; } })() : r.raw}
+                    </pre>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      ))}
+    </>
+  );
+}
+
 /** A message Date header with the local time after it. */
 function mailDateLocal(date: string, zone: CaseZone): string {
   const u = parseMailDate(date);

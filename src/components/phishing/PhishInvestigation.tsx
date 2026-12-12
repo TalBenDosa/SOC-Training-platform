@@ -81,7 +81,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
   // Tool rows (proxy, sign-ins, endpoint, mail search, records) get the row reasons first.
   const rowSpots = useMemo(() => new Set([
     ...(c.tools.proxyLogs ?? []), ...(c.tools.signInLog?.rows ?? []), ...(c.tools.endpointEvents?.rows ?? []),
-    ...(c.tools.mailboxSearch?.rows ?? []), ...(c.tools.businessRecords ?? []),
+    ...(c.tools.mailboxSearch?.rows ?? []), ...(c.tools.businessRecords ?? []), ...(c.tools.auditLogs?.flatMap(l => l.rows) ?? []),
   ].map(r => r.spot).filter((x): x is string => !!x)), [c]);
 
   const pick = useCallback((spot: string, label: string, anchor: HTMLElement) => {

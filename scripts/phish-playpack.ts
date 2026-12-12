@@ -35,7 +35,7 @@ for (const raw of list) {
   const hayByTab: Record<string, string> = {
     headers: c.artifact.kind === "email" ? c.artifact.rawHeaders : "", proxy: JSON.stringify(t.proxyLogs ?? []), signin: JSON.stringify(t.signInLog ?? {}),
     mailbox: JSON.stringify(t.mailboxSearch ?? {}), records: JSON.stringify(t.businessRecords ?? []), endpoint: JSON.stringify(t.endpointEvents ?? {}), trace: JSON.stringify(t.messageTrace ?? {}),
-    domains: JSON.stringify(t.domains), message: c.artifact.kind === "sms" ? JSON.stringify({ sender: c.artifact.sender, messages: c.artifact.messages }) : "",
+    audit: JSON.stringify(t.auditLogs ?? []), domains: JSON.stringify(t.domains), message: c.artifact.kind === "sms" ? JSON.stringify({ sender: c.artifact.sender, messages: c.artifact.messages }) : "",
   };
   // The URLs tool lists a URL that is not on the artifact or in the ticket only once the learner opened where it sits.
   const closed = new Set(urlToolEntries(c, () => false, { tabs: new Set(), ran: new Set() }).map(u => u.url));
@@ -49,6 +49,7 @@ for (const raw of list) {
       ...(t.signInLog?.rows.length ? { signin: t.signInLog.rows.map(r => local(r.time, t.signInLog!.tz)) } : {}),
       ...(t.endpointEvents?.rows.length ? { endpoint: t.endpointEvents.rows.map(r => local(r.time, t.endpointEvents!.tz)) } : {}),
       ...(t.mailboxSearch?.rows.length ? { mailbox: t.mailboxSearch.rows.map(r => local(r.time, t.mailboxSearch!.tz)) } : {}),
+      ...(t.auditLogs?.length ? { audit: t.auditLogs.map(l => ({ source: l.source, times: l.rows.map(r => local(r.time, l.tz)) })) } : {}),
     },
     guidance: guide,
     ...(plainHelp(guide) ? { glossary: PHISH_GLOSSARY.filter(g => g.tabs.some(tab => hayByTab[tab] && g.match.test(hayByTab[tab]))).map(g => ({ term: g.term, tabs: g.tabs, def: g.def })) } : {}),

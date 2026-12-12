@@ -70,6 +70,7 @@ export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicate
   t.endpointEvents?.rows.forEach(r => add(r.spot, `endpoint ${r.time} ${r.host} ${r.action}`));
   t.mailboxSearch?.rows.forEach(r => add(r.spot, `mail ${r.time} ${r.recipient} ${r.status}`));
   t.businessRecords?.forEach(r => add(r.spot, `${r.system}: ${r.title}`));
+  t.auditLogs?.forEach(l => l.rows.forEach(r => add(r.spot, `audit ${r.time} ${r.user ?? ""} ${r.event}`)));
   t.domains.forEach(d => add(d.spot, `WHOIS ${d.domain}`));
   return { spots: m, duplicates };
 }
@@ -94,7 +95,7 @@ const SOURCE_LABEL: Record<string, string> = {
   ticket: "From the ticket", headers: "From the message headers", source: "From the page source",
   proxy: "From the proxy log", endpoint: "From the endpoint events", mailbox: "From the mail search",
   signin: "From the sign-in log", records: "From the records", files: "From the attachment analysis",
-  trace: "From the message trace",
+  trace: "From the message trace", audit: "From the audit logs",
 };
 
 /**
@@ -114,6 +115,7 @@ export function urlSources(c: PhishCase, url: string): string[] {
   if (t.mailboxSearch && has(t.mailboxSearch)) out.push("mailbox");
   if (t.signInLog?.rows.some(r => has(r))) out.push("signin");
   if (t.businessRecords?.some(r => has(r))) out.push("records");
+  if (t.auditLogs?.some(l => l.rows.some(r => has(r)))) out.push("audit");
   if (t.messageTrace && has(t.messageTrace)) out.push("trace");
   if (a.kind === "email") for (const f of a.attachments ?? []) {
     if (has(f.analysis.details)) out.push("files");
@@ -196,6 +198,7 @@ export function scopeCandidates(c: PhishCase): { recipients: string[]; accounts:
     ...(t.signInLog?.rows.map(r => r.user) ?? []),
     ...(t.proxyLogs?.map(r => r.user) ?? []),
     ...(t.endpointEvents?.rows.map(r => r.user ?? "") ?? []),
+    ...(t.auditLogs?.flatMap(l => l.rows.map(r => r.user ?? "")) ?? []),
     ...recUsers,
   ].map(u => upn(c, u) ?? undefined);
   return {
@@ -238,6 +241,7 @@ function visibleText(c: PhishCase, found: Found): string {
   if (tab("signin")) parts.push(t.signInLog);
   if (tab("records")) parts.push(t.businessRecords);
   if (tab("trace")) parts.push(t.messageTrace);
+  if (tab("audit")) parts.push(t.auditLogs);
   for (const u of t.urls) if (found === "all" || found.ran.has(`url:${u.url}`)) parts.push(u.redirects, u.finalUrl, u.httpRequests, u.formAction);
   return JSON.stringify(parts).toLowerCase();
 }

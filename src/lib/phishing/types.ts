@@ -425,6 +425,37 @@ export interface PhishTools {
   };
   /** Business systems: ERP vendor master, CRM, MDM, directory, calendar. Key-value records. */
   businessRecords?: BusinessRecord[];
+  /**
+   * R4 playtest wave C: audit and server logs in the product's own format, one block per source
+   * (Microsoft Purview audit records, AWS CloudTrail events, GitHub audit log events, Dovecot and
+   * Postfix syslog lines). What happened after the click, as raw records, never a conclusion.
+   */
+  auditLogs?: AuditLog[];
+}
+
+export interface AuditLog {
+  /** Product and record set, as the search names it ("AWS CloudTrail, event history", "Dovecot and Postfix (mail.log)"). */
+  source: string;
+  /** Zone of the `time` column (the raw record keeps the product's own timestamp, often UTC). */
+  tz: string;
+  /** How the raw lines are written: one JSON record per row, or one syslog line per row. */
+  format: "json" | "syslog";
+  rows: AuditRow[];
+}
+export interface AuditRow {
+  spot?: string;
+  /** Event time in `tz` ("YYYY-MM-DD HH:MM:SS"). */
+  time: string;
+  /** The account the record is about, as the product writes it (UPN, IAM principal, GitHub login, mail user). */
+  user?: string;
+  /** The host or service that wrote the record (mail server, AWS region service, github.com). */
+  host?: string;
+  /** Client address in the record, when it has one. */
+  ip?: string;
+  /** The product's own event name (Operation, eventName, action, program and verb). */
+  event: string;
+  /** The record exactly as the product writes it. */
+  raw: string;
 }
 
 export interface SignInRow {

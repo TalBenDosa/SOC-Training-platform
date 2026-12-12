@@ -5,6 +5,12 @@ const PLAY = "https://msg.voxpath-relay.com/l/7Qk2Z?r=Yy56d3lzc2lnQGJydW5ubWF0dC
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0";
 const DLL_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko";
 const LURE_SUBJECT = "Voice message from +44 20 7946 0807 (0:47)";
+const OUTLOOK_UA = "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.20628; Pro)";
+const REPLAY_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const S_CZ = "7d3f9a21-c84e-4b16-95a0-e2b61f0c4d87";
+const CZ_OFFICE = { clientIp: "192.0.2.29", asn: "AS64533 (Rigiwell Fiber AG)", location: "Lucerne, CH" };
+const CZ_REPLAY = { clientIp: "203.0.113.117", asn: "AS64532 (Kaskad Hosting Ltd)", location: "Sofia, BG" };
+const CZ_DEVICE = "Device: WKS-BB-033 (Microsoft Entra joined, compliant)";
 
 /** A genuine voicemail notice from the organisation's cloud telephony provider (Rufvera). */
 function notice(o: { id: string; date: string; utc: string; utcDay: string; cet: string; t: number; qid: string; ca: string; caIp: string; msgId: string; subject: string; bh: string; b: string[]; caller: string; received: string; duration: string; file: string; size: string; link: string }) {
@@ -75,7 +81,7 @@ export const case_: PhishCase = {
   org: { name: "Brunnmatt Broker", sector: "Insurance broker", country: "Switzerland", size: "about 260 staff", mailPlatform: "Exchange Online (Switzerland region); cloud telephony from an outside provider", domain: "brunnmatt-broker.ch" },
   brief:
     "c.zwyssig (Compliance Officer) reported a voice message notification at 08:31. She says she tried to play the message and nothing played. " +
-    "Her workstation is WKS-BB-033; her web proxy log for the morning and the EDR timeline of the workstation are attached. Work the report and choose the response.",
+    "Her workstation is WKS-BB-033; her web proxy log for the morning, the EDR timeline of the workstation and her Entra sign-in log are attached. Work the report and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -430,6 +436,19 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         ],
       },
       {
+        ip: "192.0.2.29",
+        asn: "AS64533 (Rigiwell Fiber AG)",
+        country: "Switzerland",
+        rdns: "gw.brunnmatt-broker.ch",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+      },
+      {
         ip: "203.0.113.104",
         asn: "AS64548 (Nordlicht Cloud B.V.)",
         country: "Netherlands",
@@ -476,6 +495,9 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       { spot: "e11", time: "2026-12-08 08:25:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
       { spot: "e12", time: "2026-12-08 08:26:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
       { spot: "e13", time: "2026-12-08 08:27:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 2604, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e27", time: "2026-12-08 08:28:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 3418, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e28", time: "2026-12-08 08:29:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
+      { spot: "e29", time: "2026-12-08 08:30:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
     ],
     messageTrace: { recipients: 9, delivered: 9, clicked: 1 },
     mailboxSearch: {
@@ -531,6 +553,19 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         { spot: "e14", time: "2026-12-08 08:23:54", host: "WKS-BB-033", user: "c.zwyssig", kind: "process", action: "ProcessCreated", process: "rundll32.exe", parent: "powershell.exe", commandLine: "rundll32.exe C:\\Users\\c.zwyssig\\AppData\\Roaming\\Helio\\vmsvc.dll,DllRegisterServer" },
         { spot: "e15", time: "2026-12-08 08:23:55", host: "WKS-BB-033", user: "SYSTEM", kind: "file", action: "FileCreated", process: "svchost.exe", path: "C:\\Windows\\System32\\Tasks\\HelioMediaSync" },
         { spot: "e8", time: "2026-12-08 08:24:06", host: "WKS-BB-033", user: "c.zwyssig", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.117:443 (cdn-sync.helioport-media.com)" },
+        { spot: "e30", time: "2026-12-08 08:27:09", host: "WKS-BB-033", user: "c.zwyssig", kind: "process", action: "ProcessCreated", process: "BrowserCore.exe", parent: "rundll32.exe", commandLine: "\"C:\\Windows\\BrowserCore\\BrowserCore.exe\"" },
+      ],
+    },
+    signInLog: {
+      source: "Microsoft Entra ID sign-in logs (interactive and non-interactive), c.zwyssig@brunnmatt-broker.ch, 07:00 to 08:35",
+      tz: "CET (UTC+1)",
+      rows: [
+        { spot: "e31", time: "2026-12-08 07:51:18", user: "c.zwyssig@brunnmatt-broker.ch", app: "Windows Sign In", resource: "Windows Azure Active Directory", eventType: "Interactive user sign-in", outcome: "Success; MFA completed (Windows Hello for Business)", ...CZ_OFFICE, userAgent: "Windows-AzureAD-Authentication-Provider/1.0", sessionId: S_CZ, details: `${CZ_DEVICE}; Correlation ID: 2b84e0f1-6c3a-4d97-a815-f09d2c7b6e43` },
+        { spot: "e32", time: "2026-12-08 07:52:03", user: "c.zwyssig@brunnmatt-broker.ch", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", ...CZ_OFFICE, userAgent: OUTLOOK_UA, sessionId: S_CZ, details: `${CZ_DEVICE}; Incoming token type: primaryRefreshToken; Correlation ID: 8f1d6a39-04be-4c72-9e5d-3a7c18b0f264` },
+        { spot: "e33", time: "2026-12-08 08:21:11", user: "c.zwyssig@brunnmatt-broker.ch", app: "Microsoft Teams Web Client", resource: "Microsoft Teams Services", eventType: "Interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", ...CZ_OFFICE, userAgent: EDGE_UA, sessionId: S_CZ, details: `${CZ_DEVICE}; Incoming token type: primaryRefreshToken; Correlation ID: c06e2b57-913f-4a8d-b4e1-75d0a9f3c218` },
+        { spot: "e34", time: "2026-12-08 08:29:41", user: "c.zwyssig@brunnmatt-broker.ch", app: "OfficeHome", resource: "OfficeHome", eventType: "Interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", ...CZ_REPLAY, userAgent: REPLAY_UA, sessionId: S_CZ, details: `${CZ_DEVICE}; Incoming token type: primaryRefreshToken; Correlation ID: 5a9c3e7d-28f1-4b06-a3d4-e1b07f6c952a` },
+        { spot: "e35", time: "2026-12-08 08:30:04", user: "c.zwyssig@brunnmatt-broker.ch", app: "One Outlook Web", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success", ...CZ_REPLAY, userAgent: REPLAY_UA, sessionId: S_CZ, details: `${CZ_DEVICE}; Correlation ID: 5a9c3e7d-28f1-4b06-a3d4-e1b07f6c952a` },
+        { spot: "e36", time: "2026-12-08 08:33:40", user: "c.zwyssig@brunnmatt-broker.ch", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", ...CZ_OFFICE, userAgent: OUTLOOK_UA, sessionId: S_CZ, details: `${CZ_DEVICE}; Incoming token type: primaryRefreshToken; Correlation ID: e47b0c92-5d18-4f3a-86c1-0b9f2e7d5a36` },
       ],
     },
   },

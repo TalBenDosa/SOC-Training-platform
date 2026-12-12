@@ -1,5 +1,7 @@
 import type { PhishCase } from "../types";
 
+const TEAMS_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0 Teams/25290.205.4069.4894";
+
 export const case_: PhishCase = {
   id: "container-booking-reply",
   title: "Container booking reply",
@@ -435,13 +437,15 @@ X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a`,
       ],
     },
     signInLog: {
-      source: "Microsoft Entra ID sign-in log",
+      source: "Microsoft Entra ID sign-in logs (interactive and non-interactive), t.ahlgrimm and j.ostendorf, to 09:52",
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e5", time: "2026-12-04 07:49:55", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
-        { spot: "e6", time: "2026-12-07 07:55:03", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
-        { spot: "e15", time: "2026-12-08 07:46:31", user: "j.ostendorf@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
-        { spot: "e7", time: "2026-12-08 07:58:12", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE" },
+        { spot: "e5", time: "2026-12-04 07:49:55", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE", details: "Device: EQ-NB-0418 (Microsoft Entra joined, compliant)" },
+        { spot: "e6", time: "2026-12-07 07:55:03", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE", details: "Device: EQ-NB-0418 (Microsoft Entra joined, compliant)" },
+        { spot: "e15", time: "2026-12-08 07:46:31", user: "j.ostendorf@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE", details: "Device: EQ-NB-0377 (Microsoft Entra joined, compliant)" },
+        { spot: "e7", time: "2026-12-08 07:58:12", user: "t.ahlgrimm@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE", details: "Device: EQ-NB-0418 (Microsoft Entra joined, compliant)" },
+        { spot: "e49", time: "2026-12-08 09:39:44", user: "j.ostendorf@elbquai-spedition.de", app: "Microsoft Teams", resource: "Microsoft Teams Services", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: TEAMS_UA, asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE", details: "Device: EQ-NB-0377 (Microsoft Entra joined, compliant)" },
+        { spot: "e50", time: "2026-12-08 09:48:27", user: "j.ostendorf@elbquai-spedition.de", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", clientIp: "192.0.2.57", userAgent: "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.18129; Pro)", asn: "AS64583 (Hansenetz Fiber GmbH)", location: "Hamburg, DE", details: "Device: EQ-NB-0377 (Microsoft Entra joined, compliant)" },
       ],
     },
     endpointEvents: {
@@ -461,6 +465,17 @@ X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a`,
         { spot: "e22", time: "2026-12-08 09:34:14", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "rundll32.exe", parent: "wscript.exe", commandLine: "\"C:\\Windows\\System32\\rundll32.exe\" C:\\Users\\j.ostendorf\\AppData\\Local\\Temp\\q8.dat,DllRegisterServer" },
         { spot: "e23", time: "2026-12-08 09:34:16", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
         { spot: "e24", time: "2026-12-08 09:35:17", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
+        { spot: "e25", time: "2026-12-08 09:36:18", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
+        { spot: "e26", time: "2026-12-08 09:36:41", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "whoami.exe", parent: "rundll32.exe", commandLine: "\"C:\\Windows\\System32\\whoami.exe\" /all" },
+        { spot: "e27", time: "2026-12-08 09:36:43", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "ipconfig.exe", parent: "rundll32.exe", commandLine: "\"C:\\Windows\\System32\\ipconfig.exe\" /all" },
+        { spot: "e28", time: "2026-12-08 09:36:46", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "nltest.exe", parent: "rundll32.exe", commandLine: "\"C:\\Windows\\System32\\nltest.exe\" /domain_trusts /all_trusts" },
+        { spot: "e29", time: "2026-12-08 09:36:50", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "net.exe", parent: "rundll32.exe", commandLine: "\"C:\\Windows\\System32\\net.exe\" view /all" },
+        { spot: "e30", time: "2026-12-08 09:37:19", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
+        { spot: "e31", time: "2026-12-08 09:37:58", host: "EQ-NB-0377", user: "j.ostendorf", kind: "file", action: "FileCreated", process: "rundll32.exe", path: "C:\\Users\\j.ostendorf\\AppData\\Roaming\\Nvqdxe\\Nvqdxe.dll", sha256: "e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6" },
+        { spot: "e32", time: "2026-12-08 09:38:02", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "schtasks.exe", parent: "rundll32.exe", commandLine: "\"C:\\Windows\\System32\\schtasks.exe\" /Create /F /TN \"Nvqdxe\" /TR \"rundll32.exe C:\\Users\\j.ostendorf\\AppData\\Roaming\\Nvqdxe\\Nvqdxe.dll,DllRegisterServer\" /SC MINUTE /MO 30" },
+        { spot: "e33", time: "2026-12-08 09:38:02", host: "EQ-NB-0377", user: "SYSTEM", kind: "file", action: "FileCreated", process: "svchost.exe", path: "C:\\Windows\\System32\\Tasks\\Nvqdxe" },
+        { spot: "e34", time: "2026-12-08 09:38:20", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
+        { spot: "e47", time: "2026-12-08 09:51:33", host: "EQ-NB-0377", user: "j.ostendorf", kind: "network", action: "ConnectionSuccess", process: "rundll32.exe", remote: "203.0.113.87:2222" },
         { spot: "e12", time: "2026-12-08 09:52:19", host: "EQ-NB-0418", user: "t.ahlgrimm", kind: "file", action: "FileModified", process: "EXCEL.EXE", path: "C:\\Users\\t.ahlgrimm\\Documents\\Dispo\\Abholung KW50.xlsx" },
       ],
     },

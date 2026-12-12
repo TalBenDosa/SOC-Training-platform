@@ -14,6 +14,7 @@ export const key: PhishKey = {
     "Entra logged her sign-in at 08:23:00 from 198.51.100.124, the A record of login.inkpathdocs.com, with her own Edge user agent and a new session 0ab69198-94a1-4084-b66e-5ed497a117d0. " +
     "Seventeen minutes later that same session was used from 192.0.2.37 (a London VPS) with a Linux Chrome 131 browser and no MFA prompt (claim in the token): that replay is what ID Protection rated as unfamiliar sign-in properties. " +
     "In the replayed session (audit AADSessionId 0ab69198-...) an inbox rule '..' was created at 08:41:37 that moves anything mentioning Dunvarra, Inkpath, invoices, bank details or remittances to RSS Subscriptions and marks it read; at 08:52 the real Dunvarra price-review reply was already moved there. That is the set-up for invoice or bank-detail fraud from her mailbox. " +
+    "The Purview audit for her mailbox shows what the replayed session did with it: from 192.0.2.37, in Outlook on the web and in the stolen session, it opened the envelope and the Dunvarra price-review mail in the Inbox at 08:40, her own sent replies to Dunvarra at 08:43, and at 08:58 the Dunvarra reply that the rule had just hidden in RSS Subscriptions. The same search returns one Send for the morning, at 08:33 from her own Outlook in the office, and none from the replayed session: so far the attacker reads the supplier thread and keeps the answers from her, the step before writing to the supplier or to finance as her. " +
     "c.dunleavy opened the same envelope and loaded the relayed sign-in page at 08:57 but sent nothing, and no relayed sign-in exists for him; r.ruane has not opened it; the copy for m.gilsenan was not delivered. " +
     "Contain n.tiernan (reset, revoke sessions, remove the rule), block the kit domain and both attacker IPs, purge the remaining copies and have Inkpath close the account.",
   indicators: [
@@ -64,6 +65,16 @@ export const key: PhishKey = {
         "Mail search: 08:52:06 orders@dunvarra-packaging.ie to n.tiernan 'RE: Price review 2027: revised schedule', delivered to RSS Subscriptions, marked read 08:52:06.",
     },
     {
+      spots: ["e44", "e45", "e46"], type: "account_misused", weight: "required", followUp: true,
+      explain:
+        "What the stolen session read. MailItemsAccessed records with MailAccessType Bind are single messages opened, listed by InternetMessageId; these three carry the replay's address 192.0.2.37, the One Outlook Web client id and, in AppAccessContext, the stolen session 0ab69198. " +
+        "At 08:40:41, seconds after the replay signed in, it opened the envelope and the Dunvarra price-review mail; at 08:43:58 her two sent replies in that thread (how she writes to the supplier); at 08:58:53, right after the 08:58:47 token refresh, the Dunvarra reply of 08:52 that the new rule had moved to RSS Subscriptions and marked read. " +
+        "Her own records look different: Sync (folder-level, desktop Outlook), office address 192.0.2.26, her own session 1a65e751. The same search returns no Send from 192.0.2.37: no mail has gone out as her yet, which is why the reset and the rule removal now, and a call to Dunvarra, still come before any fraud mail.",
+      proof:
+        "Audit (Purview): 2026-12-08T08:40:41 MailItemsAccessed, MailAccessType Bind, ClientIPAddress 192.0.2.37, ClientInfoString Client=OWA;Action=ViaProxy, ClientAppId 9199bf20-a13f-4107-85dc-02114787ef48, AppAccessContext.AADSessionId 0ab69198-94a1-4084-b66e-5ed497a117d0, \\Inbox: <4jkBbG2FltzPTRk@mta-03.mail.inkpath.net>, <a3f1c9e2-5b7d-4e08-9c61-2d4e8f0b7a13@dunvarra-packaging.ie>; 08:43:58 Bind \\Sent Items, OperationCount 2; " +
+        "08:58:53 Bind \\RSS Subscriptions <6e02b8d4-91c5-4a7f-b3e0-58d1f2c94a6b@dunvarra-packaging.ie> (Mail search: the Dunvarra reply delivered 08:52:06 to RSS Subscriptions). Only Send in the window: 08:33:15 from 192.0.2.26, Client=MSExchangeRPC, 'Pallet forecast w/c 14 Dec'.",
+    },
+    {
       spots: KIT_DOMAIN, type: "lookalike_domain", weight: "bonus",
       explain: "inkpathdocs.com puts the e-signature service's name in front of a generic word so 'view.inkpathdocs.com' reads like part of Inkpath. Inkpath's own hosts all sit under inkpath.net.",
       proof: "Domain lookup: inkpathdocs.com registered 2026-12-06 by a privacy-redacted owner; inkpath.net registered 2010 by Inkpath Systems Ltd.",
@@ -98,6 +109,11 @@ export const key: PhishKey = {
       spots: ["e25", "e28", "e34"], reason: "usual_pattern",
       explain:
         "n.tiernan's own sessions this morning: her compliant laptop LM-NB-0412, the office address 192.0.2.26, desktop Outlook and Teams, one session id from 07:48 to 09:02. They are the baseline that makes the 08:23 relay row and the 08:40 replay rows stand out, and they show the attacker's session runs alongside hers, not instead of it.",
+    },
+    {
+      spots: ["e42", "e43", "e47"], reason: "usual_pattern",
+      explain:
+        "Her own mailbox access in the same audit search: desktop Outlook (Client=MSExchangeRPC) syncing the Inbox at 07:48 and 09:02 and sending one internal mail at 08:33, all from the office address 192.0.2.26 in her own session 1a65e751. Sync records name a folder, not messages, because desktop Outlook downloads the folder. This is the baseline the three Bind records from 192.0.2.37 stand out against.",
     },
     {
       spots: ["e41"], reason: "approved_change", accept: ["usual_pattern"],
@@ -150,7 +166,7 @@ export const key: PhishKey = {
     "Adversary-in-the-middle session theft (MFA relayed through a proxy)",
     "Opening a case from an identity alert and searching back to the message",
     "Joining proxy POSTs, DNS and Entra sign-in rows on IP, time and session id",
-    "Follow-up findings: session replay and a hidden inbox rule in the audit log",
+    "Follow-up findings: session replay, a hidden inbox rule and the mail the replayed session opened (MailItemsAccessed Bind against Sync)",
     "Legitimate e-signature service abused by an account the attacker opened",
     "Scoping recipients, accounts and hosts from rows",
   ],
@@ -159,5 +175,6 @@ export const key: PhishKey = {
     "Microsoft Threat Intelligence, 'From cookie theft to BEC: Attackers use AiTM phishing sites as entry point to further financial fraud' (12 July 2022): inbox rules that move mail with finance keywords to a little-used folder and mark it read; " +
     "Microsoft Entra ID Protection documentation, risk detection types (unfamiliar sign-in properties, anomalous token, attacker in the middle) and the Session ID attribute of the sign-in logs; " +
     "Wallarm research reported by SecurityWeek, 'DocuSign APIs abused to deliver fake invoices' (November 2024), and DocuSign's own 2021 notice of malicious URLs hidden in legitimate envelopes: real e-signature accounts opened by attackers; " +
-    "Proofpoint, 'E-signature phishing attack: near crisis at an electric company' (AitM behind e-signature lures).",
+    "Proofpoint, 'E-signature phishing attack: near crisis at an electric company' (AitM behind e-signature lures); " +
+    "Microsoft Learn, 'Use MailItemsAccessed to investigate compromised accounts' (Bind against Sync, SessionId and ClientIPAddress to tell the attacker's access from the user's).",
 };

@@ -17,6 +17,41 @@ const WIN_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KH
 const ATT_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 
+// AWS CloudTrail (organization trail): IAM Identity Center in the management account, the role
+// session in pakkasranta-prod. Field names as AWS documents them; eventTime is UTC.
+const MGMT = "418306275591";
+const PROD = "731958402617";
+const ROLE = "AWSReservedSSO_DevOpsEngineer_6f0c1e2a9b47d3c5";
+const ROLE_ID = "AROA2XKQ7W3N5P4L6M8RT";
+const IC_USER = "3448b4d8-a0e1-70c4-5f2e-9c1d7b6a0e42";
+const CLI_UA = "aws-cli/2.31.4 md/awscrt#0.27.6 ua/2.1 os/linux#6.8.0-71-generic md/arch#x86_64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off";
+const roleSession = {
+  type: "AssumedRole",
+  principalId: `${ROLE_ID}:t.salmi@pakkasranta.com`,
+  arn: `arn:aws:sts::${PROD}:assumed-role/${ROLE}/t.salmi@pakkasranta.com`,
+  accountId: PROD,
+  accessKeyId: "ASIA2XKQ7W3NJEXAMPLE",
+  sessionContext: {
+    sessionIssuer: { type: "Role", principalId: ROLE_ID, arn: `arn:aws:iam::${PROD}:role/aws-reserved/sso.amazonaws.com/eu-north-1/${ROLE}`, accountId: PROD, userName: ROLE },
+    attributes: { creationDate: "2026-12-08T08:57:39Z", mfaAuthenticated: "false" },
+  },
+};
+function trail(o: { time: string; source: string; name: string; command?: string; req: unknown; resources?: unknown[]; reqId: string; evId: string; readOnly: boolean; region?: string; host?: string }): string {
+  return JSON.stringify({
+    eventVersion: "1.11", userIdentity: roleSession, eventTime: o.time, eventSource: o.source, eventName: o.name,
+    awsRegion: o.region ?? "eu-north-1", sourceIPAddress: "203.0.113.160", userAgent: `${CLI_UA} md/command#${o.command}`,
+    requestParameters: o.req, responseElements: null, requestID: o.reqId, eventID: o.evId, readOnly: o.readOnly,
+    ...(o.resources && { resources: o.resources }),
+    eventType: "AwsApiCall", managementEvent: true, recipientAccountId: PROD, eventCategory: "Management",
+    tlsDetails: { tlsVersion: "TLSv1.3", cipherSuite: "TLS_AES_128_GCM_SHA256", clientProvidedHostHeader: o.host ?? `${o.source.split(".")[0]}.eu-north-1.amazonaws.com` },
+  });
+}
+// GitHub Enterprise Cloud audit log (streamed JSON). @timestamp and created_at in epoch milliseconds.
+const GH_BIZ = { business: "pakkasranta", business_id: 48213 };
+const GH_ORG = { org: "pakkasranta-games", org_id: 91846207 };
+const gh = (o: Record<string, unknown>) => JSON.stringify(o);
+const ms = (iso: string) => Date.parse(iso);
+
 export const case_: PhishCase = {
   id: "sso-session-page",
   title: "Sign-in page from a webinar link",
@@ -249,6 +284,7 @@ export const case_: PhishCase = {
     proxyTz: "EET (UTC+2)",
     proxyLogs: [
       { spot: "e11", time: "2026-12-08 08:41:09", user: "t.salmi", clientIp: "10.40.12.37", method: "GET", url: "https://login.pakkasranta.com/app/UserHome", status: 200, bytes: 38214, action: "allowed", userAgent: MAC_UA, category: "Information Technology" },
+      { spot: "e41", time: "2026-12-08 08:43:20", user: "t.salmi", clientIp: "10.40.12.37", method: "POST", url: "https://github.com/enterprises/pakkasranta/saml/consume", status: 302, bytes: 0, requestBytes: 9816, location: "https://github.com/pakkasranta-games", referer: "https://login.pakkasranta.com/", action: "allowed", userAgent: MAC_UA, category: "Information Technology" },
       { spot: "e31", time: "2026-12-08 09:02:15", user: "t.salmi", clientIp: "10.40.12.37", method: "GET", url: "https://wiki.pakkasranta.com/ops/release-checklist", status: 200, bytes: 46120, action: "allowed", userAgent: MAC_UA, category: "Information Technology" },
       { spot: "e32", time: "2026-12-08 09:40:33", user: "t.salmi", clientIp: "10.40.12.37", method: "GET", url: "https://build.pakkasranta.com/job/client-nightly/", status: 200, bytes: 88341, action: "allowed", userAgent: MAC_UA, category: "Information Technology" },
       { spot: "e33", time: "2026-12-08 10:14:08", user: "t.salmi", clientIp: "10.40.12.37", method: "POST", url: "https://build.pakkasranta.com/job/client-nightly/build", status: 201, bytes: 512, requestBytes: 214, action: "allowed", userAgent: MAC_UA, category: "Information Technology" },
@@ -266,6 +302,8 @@ export const case_: PhishCase = {
       { spot: "e18", time: "2026-12-08 10:58:07", user: "m.korhonen", clientIp: "10.40.14.112", method: "GET", url: REDIRECTOR_MK, status: 302, bytes: 0, location: FIRST_MK, action: "allowed", userAgent: WIN_UA, category: "Business" },
       { spot: "e19", time: "2026-12-08 10:58:07", user: "m.korhonen", clientIp: "10.40.14.112", method: "GET", url: FIRST_MK, status: 302, bytes: 0, location: PAGE_MK, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domain" },
       { spot: "e20", time: "2026-12-08 10:58:08", user: "m.korhonen", clientIp: "10.40.14.112", method: "GET", url: PAGE_MK, status: 200, bytes: 14822, action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domain" },
+      { spot: "e42", time: "2026-12-08 10:58:46", user: "m.korhonen", clientIp: "10.40.14.112", method: "GET", url: "https://login.pakkasranta.com/app/UserHome", status: 200, bytes: 38214, action: "allowed", userAgent: WIN_UA, category: "Information Technology" },
+      { spot: "e43", time: "2026-12-08 10:59:02", user: "m.korhonen", clientIp: "10.40.14.112", method: "GET", url: "https://login.pakkasranta.com/app/googleworkspace/exk5f2m9QpLr8xYz4417/sso/saml", status: 200, bytes: 9921, referer: "https://login.pakkasranta.com/app/UserHome", action: "allowed", userAgent: WIN_UA, category: "Information Technology" },
     ],
     messageTrace: { recipients: 10, delivered: 9 },
     mailboxSearch: {
@@ -288,6 +326,7 @@ export const case_: PhishCase = {
       tz: "EET (UTC+2)",
       rows: [
         { spot: "e5", time: "2026-12-08 08:41:02", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "102b7Yq3nTfR8kWmnDVLoGwxw", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
+        { spot: "e44", time: "2026-12-08 08:43:19", user: "t.salmi@pakkasranta.com", app: "GitHub Enterprise Cloud", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "102b7Yq3nTfR8kWmnDVLoGwxw", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e36", time: "2026-12-08 08:52:17", user: "j.nieminen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "1028lSliBx5hoUiwlB1gQ9JNM", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e21", time: "2026-12-08 09:12:44", user: "m.korhonen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "102Hc4pVd9sLq2ZeUJrfueqde", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e37", time: "2026-12-08 09:31:05", user: "s.lahtinen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "1024wHiEeTPNOirtjBHAy14GL", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
@@ -299,7 +338,80 @@ export const case_: PhishCase = {
         { spot: "e7", time: "2026-12-08 10:56:40", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "policy.evaluate_sign_on", outcome: "ALLOW", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e8", time: "2026-12-08 10:57:02", user: "t.salmi@pakkasranta.com", app: "AWS IAM Identity Center", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e9", time: "2026-12-08 10:58:31", user: "t.salmi@pakkasranta.com", app: "GitHub Enterprise Cloud", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+        { spot: "e45", time: "2026-12-08 10:59:02", user: "m.korhonen@pakkasranta.com", app: "Google Workspace", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "102Hc4pVd9sLq2ZeUJrfueqde", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
       ],
     },
+    auditLogs: [
+      {
+        source: "AWS CloudTrail, organization trail (CloudTrail Lake): IAM Identity Center in the management account 418306275591 and account 731958402617 (pakkasranta-prod), sourceIPAddress 203.0.113.160, 2026-12-08",
+        tz: "UTC",
+        format: "json",
+        rows: [
+          {
+            spot: "e46", time: "2026-12-08 08:57:39", user: IC_USER, ip: "203.0.113.160", event: "sso.amazonaws.com GetRoleCredentials",
+            raw: JSON.stringify({
+              eventVersion: "1.10",
+              userIdentity: { type: "IdentityCenterUser", accountId: MGMT, onBehalfOf: { userId: IC_USER, identityStoreArn: `arn:aws:identitystore::${MGMT}:identitystore/d-c367a1f2b9` }, credentialId: "b0f7c2e4-6d81-4a3f-9e25-71c8d04a6b13" },
+              eventTime: "2026-12-08T08:57:39Z", eventSource: "sso.amazonaws.com", eventName: "GetRoleCredentials", awsRegion: "eu-north-1",
+              sourceIPAddress: "203.0.113.160", userAgent: ATT_UA,
+              requestParameters: { roleName: "DevOpsEngineer", accountId: PROD }, responseElements: null,
+              requestID: "4e1c7a90-2b38-4f6d-a5e2-91d0c3b78f46", eventID: "d82f6b15-0c94-4a7e-b3d1-5e27a9c08f63", readOnly: true,
+              eventType: "AwsApiCall", managementEvent: true, recipientAccountId: MGMT, eventCategory: "Management",
+            }),
+          },
+          {
+            spot: "e47", time: "2026-12-08 08:57:52", user: "t.salmi@pakkasranta.com", ip: "203.0.113.160", event: "sts.amazonaws.com GetCallerIdentity",
+            raw: trail({ time: "2026-12-08T08:57:52Z", source: "sts.amazonaws.com", name: "GetCallerIdentity", command: "sts.get-caller-identity", req: null, reqId: "7a3d1e58-6f02-4b9c-8e47-c15b0a92d6f3", evId: "1f6c9b24-e7a3-4d05-92b8-6a0e4c71d3b9", readOnly: true }),
+          },
+          {
+            spot: "e48", time: "2026-12-08 08:58:01", user: "t.salmi@pakkasranta.com", ip: "203.0.113.160", event: "s3.amazonaws.com ListBuckets",
+            raw: trail({ time: "2026-12-08T08:58:01Z", source: "s3.amazonaws.com", name: "ListBuckets", command: "s3.ls", req: { Host: "s3.eu-north-1.amazonaws.com" }, reqId: "Q8K2M7VD4XN1RZ3B", evId: "a40e7d61-93c5-4f28-b16a-d7e2c08f5b94", readOnly: true, host: "s3.eu-north-1.amazonaws.com" }),
+          },
+          {
+            spot: "e49", time: "2026-12-08 08:58:09", user: "t.salmi@pakkasranta.com", ip: "203.0.113.160", event: "secretsmanager.amazonaws.com ListSecrets",
+            raw: trail({ time: "2026-12-08T08:58:09Z", source: "secretsmanager.amazonaws.com", name: "ListSecrets", command: "secretsmanager.list-secrets", req: null, reqId: "c9b47e02-5d1a-4f83-a6e9-20f7d3c81b5e", evId: "6e28d0f9-41b7-4c3a-8d95-b03f7a6e1c42", readOnly: true }),
+          },
+          {
+            spot: "e50", time: "2026-12-08 08:58:17", user: "t.salmi@pakkasranta.com", ip: "203.0.113.160", event: "secretsmanager.amazonaws.com GetSecretValue",
+            raw: trail({ time: "2026-12-08T08:58:17Z", source: "secretsmanager.amazonaws.com", name: "GetSecretValue", command: "secretsmanager.get-secret-value", req: { secretId: "prod/build/store-publish-key" }, resources: [{ accountId: PROD, type: "AWS::SecretsManager::Secret", ARN: `arn:aws:secretsmanager:eu-north-1:${PROD}:secret:prod/build/store-publish-key-Xk3P9q` }], reqId: "2d8f5a17-c63e-4b90-9e14-7a5c0b2d86f1", evId: "b5c13e8a-7f20-4d69-a4b7-0c9e2f51d837", readOnly: true }),
+          },
+          {
+            spot: "e51", time: "2026-12-08 08:58:24", user: "t.salmi@pakkasranta.com", ip: "203.0.113.160", event: "secretsmanager.amazonaws.com GetSecretValue",
+            raw: trail({ time: "2026-12-08T08:58:24Z", source: "secretsmanager.amazonaws.com", name: "GetSecretValue", command: "secretsmanager.get-secret-value", req: { secretId: "prod/build/code-signing-passphrase" }, resources: [{ accountId: PROD, type: "AWS::SecretsManager::Secret", ARN: `arn:aws:secretsmanager:eu-north-1:${PROD}:secret:prod/build/code-signing-passphrase-T7mQ2w` }], reqId: "e7a90c34-1b5f-4d28-83c6-f4d12e9b70a5", evId: "39f4b8d2-a06e-4c15-b7d3-8e61f0c2a94b", readOnly: true }),
+          },
+        ],
+      },
+      {
+        source: "GitHub Enterprise Cloud audit log, enterprise pakkasranta (streamed events, IP disclosure on), 2026-12-08",
+        tz: "UTC",
+        format: "json",
+        rows: [
+          {
+            spot: "e52", time: "2026-12-08 06:43:20", user: "tsalmi-pakkasranta", ip: "192.0.2.58", event: "business.sso_response",
+            raw: gh({ "@timestamp": ms("2026-12-08T06:43:20.418Z"), _document_id: "q7Lm2Xc9RtV4bN8kWz1aEg", action: "business.sso_response", actor: "tsalmi-pakkasranta", actor_id: 70423918, actor_ip: "192.0.2.58", actor_is_bot: false, actor_location: { country_code: "FI" }, ...GH_BIZ, created_at: ms("2026-12-08T06:43:20.418Z"), issuer: "http://www.okta.com/exk8m3q1VbT6sPd2r417", name: "t.salmi@pakkasranta.com", operation_type: "authentication", user_agent: MAC_UA }),
+          },
+          {
+            spot: "e53", time: "2026-12-08 08:14:12", user: "pakkasranta-ci", ip: "192.0.2.58", event: "git.clone",
+            raw: gh({ "@timestamp": ms("2026-12-08T08:14:12.071Z"), _document_id: "Hc3pT8vQ1mZ6xR2nY9bKfA", action: "git.clone", actor: "pakkasranta-ci", actor_id: 88130457, actor_ip: "192.0.2.58", actor_is_bot: false, actor_location: { country_code: "FI" }, ...GH_BIZ, created_at: ms("2026-12-08T08:14:12.071Z"), ...GH_ORG, programmatic_access_type: "Fine-grained personal access token", repo: "pakkasranta-games/client-core", repository: "pakkasranta-games/client-core", repository_id: 512830476, repository_public: false, transport_protocol: 1, transport_protocol_name: "http", user_agent: "git/2.47.1" }),
+          },
+          {
+            spot: "e54", time: "2026-12-08 08:58:32", user: "tsalmi-pakkasranta", ip: "203.0.113.160", event: "business.sso_response",
+            raw: gh({ "@timestamp": ms("2026-12-08T08:58:32.207Z"), _document_id: "Vw5nK2rB8yQ3tL7mXc0dHs", action: "business.sso_response", actor: "tsalmi-pakkasranta", actor_id: 70423918, actor_ip: "203.0.113.160", actor_is_bot: false, actor_location: { country_code: "NL" }, ...GH_BIZ, created_at: ms("2026-12-08T08:58:32.207Z"), issuer: "http://www.okta.com/exk8m3q1VbT6sPd2r417", name: "t.salmi@pakkasranta.com", operation_type: "authentication", user_agent: ATT_UA }),
+          },
+          {
+            spot: "e55", time: "2026-12-08 08:59:05", user: "tsalmi-pakkasranta", ip: "203.0.113.160", event: "repo.download_zip",
+            raw: gh({ "@timestamp": ms("2026-12-08T08:59:05.664Z"), _document_id: "Bn9tR4kX1vM7qZ3cW8pLsa", action: "repo.download_zip", actor: "tsalmi-pakkasranta", actor_id: 70423918, actor_ip: "203.0.113.160", actor_is_agent: false, actor_is_bot: false, actor_location: { country_code: "NL" }, ...GH_BIZ, created_at: ms("2026-12-08T08:59:05.664Z"), operation_type: "access", ...GH_ORG, public_repo: false, repo: "pakkasranta-games/infra-live", repo_id: 498213650, user_agent: ATT_UA, visibility: "private" }),
+          },
+          {
+            spot: "e56", time: "2026-12-08 08:59:21", user: "tsalmi-pakkasranta", ip: "203.0.113.160", event: "repo.download_zip",
+            raw: gh({ "@timestamp": ms("2026-12-08T08:59:21.093Z"), _document_id: "Kp2wX7nT5rL9bQ4vZ1mCye", action: "repo.download_zip", actor: "tsalmi-pakkasranta", actor_id: 70423918, actor_ip: "203.0.113.160", actor_is_agent: false, actor_is_bot: false, actor_location: { country_code: "NL" }, ...GH_BIZ, created_at: ms("2026-12-08T08:59:21.093Z"), operation_type: "access", ...GH_ORG, public_repo: false, repo: "pakkasranta-games/build-pipelines", repo_id: 503771284, user_agent: ATT_UA, visibility: "private" }),
+          },
+          {
+            spot: "e57", time: "2026-12-08 08:59:40", user: "tsalmi-pakkasranta", ip: "203.0.113.160", event: "repo.download_zip",
+            raw: gh({ "@timestamp": ms("2026-12-08T08:59:40.512Z"), _document_id: "Zt6mQ1vN8xK3rB5wL9cJpd", action: "repo.download_zip", actor: "tsalmi-pakkasranta", actor_id: 70423918, actor_ip: "203.0.113.160", actor_is_agent: false, actor_is_bot: false, actor_location: { country_code: "NL" }, ...GH_BIZ, created_at: ms("2026-12-08T08:59:40.512Z"), operation_type: "access", ...GH_ORG, public_repo: false, repo: "pakkasranta-games/client-core", repo_id: 512830476, user_agent: ATT_UA, visibility: "private" }),
+          },
+        ],
+      },
+    ],
   },
 };

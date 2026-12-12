@@ -15,6 +15,7 @@ export function withRowSpots(c: PhishCase): PhishCase {
   t.endpointEvents?.rows.forEach(r => note(r.spot));
   t.mailboxSearch?.rows.forEach(r => note(r.spot));
   t.businessRecords?.forEach(r => note(r.spot));
+  t.auditLogs?.forEach(l => l.rows.forEach(r => note(r.spot)));
   let n = 0;
   for (const s of used) { const m = /^e(\d+)$/.exec(s); if (m) n = Math.max(n, Number(m[1])); }
   const next = () => { let id: string; do id = `e${++n}`; while (used.has(id)); used.add(id); return id; };
@@ -33,6 +34,7 @@ export function withRowSpots(c: PhishCase): PhishCase {
       ...(t.endpointEvents && { endpointEvents: { ...t.endpointEvents, rows: fill(t.endpointEvents.rows)! } }),
       ...(t.mailboxSearch && { mailboxSearch: { ...t.mailboxSearch, rows: fill(t.mailboxSearch.rows)! } }),
       ...(t.businessRecords && { businessRecords: fill(t.businessRecords) }),
+      ...(t.auditLogs && { auditLogs: t.auditLogs.map(l => ({ ...l, rows: fill(l.rows)! })) }),
     },
   };
 }

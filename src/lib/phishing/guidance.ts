@@ -59,7 +59,7 @@ export const AUTH_MEANING: string[] = [
   "None: the domain publishes no DMARC rule, so nobody checked. It proves nothing either way.",
 ];
 
-type Tab = "headers" | "proxy" | "signin" | "mailbox" | "trace" | "records" | "endpoint" | "message" | "domains";
+type Tab = "headers" | "proxy" | "signin" | "mailbox" | "trace" | "records" | "endpoint" | "message" | "domains" | "audit";
 /**
  * Glossary of tokens learners meet in headers and logs. Shown at beginner and intermediate, in the
  * tool where the term appears and only when it appears there. Definitions are general and plain,
@@ -97,6 +97,16 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "Reply Y / reply STOP", tabs: ["message"], match: /\breply\s+["'\u2018\u201c]?(?:Y|YES|STOP)\b/i, def: "A request to text a word back. STOP to a real company's short code ends its marketing. A reply to an unknown sender tells it the number is live, and on many phones a reply also switches on links the phone had kept inactive." },
   { term: "User agent", tabs: ["proxy", "signin"], match: /userAgent/, def: "The browser and system that made the request, as the browser names itself (for example Chrome on Windows). A different one suddenly appearing in the same session can mean someone else is using it." },
   { term: "Registrant (owner)", tabs: ["domains"], match: /"registrant"/, def: "Who registered the domain. Many owners hide it behind a privacy service; that is common and proves nothing. A named company that matches the claimed sender is a good sign; a stranger's name is not." },
+  // R4 playtest wave C: audit and server log terms.
+  { term: "MailItemsAccessed (Bind / Sync)", tabs: ["audit"], match: /MailItemsAccessed/, def: "A mailbox audit record for mail that was opened or downloaded. MailAccessType Bind: single messages were opened, each listed by its InternetMessageId and grouped per two minutes. Sync: a desktop Outlook downloaded a whole folder, so the record names the folder, not the messages." },
+  { term: "AADSessionId / SessionId", tabs: ["audit"], match: /AADSessionId/, def: "AppAccessContext.AADSessionId is the sign-in session the mailbox access ran in; it matches the Session ID of the identity provider's sign-in log. SessionId is the mailbox's own session. Different sessions on one mailbox are different clients, and a session can be followed from the sign-in to what it did." },
+  { term: "GetRoleCredentials", tabs: ["audit"], match: /GetRoleCredentials/, def: "The AWS access portal handing out temporary keys for one role in one account. The keys then act as an AssumedRole session named after the user; its creationDate is the moment they were issued." },
+  { term: "GetSecretValue", tabs: ["audit"], match: /GetSecretValue/, def: "An AWS Secrets Manager call that returns a stored secret (a key, a password, a token). The audit record names the secret, never its value. Listing secrets only names them; reading one is the call that matters." },
+  { term: "GitHub audit actions", tabs: ["audit"], match: /\b(?:business\.sso_response|repo\.download_zip|git\.clone)\b/, def: "business.sso_response: a single sign-on response for a member signing in to the enterprise. repo.download_zip: a source archive of a repository was downloaded. git.clone: a repository was cloned. actor is the GitHub account, actor_ip its address." },
+  { term: "imap-login and Logged out (Dovecot)", tabs: ["audit"], match: /imap-login: Login/, def: "Dovecot writes one line per IMAP sign-in: user= the account, method= how it proved itself (XOAUTH2 means a token), rip= the client's address. The Logged out line of the same session counts what it did: body_count messages fetched, body_bytes their size, deleted and expunged the messages removed." },
+  { term: "sasl_username (Postfix)", tabs: ["audit"], match: /sasl_username=/, def: "Postfix writes it when a client signs in to send mail. It is the account the mail is sent as; client= is the machine that sent it. An account that sends nothing has no such line." },
+  { term: "BrowserCore.exe", tabs: ["endpoint"], match: /BrowserCore\.exe/i, def: "A Windows helper that gives the browser a sign-in cookie made from the device's Primary Refresh Token, so the user reaches Microsoft sites without a prompt. A browser normally starts it; anything else starting it is asking for that cookie." },
+  { term: "primaryRefreshToken", tabs: ["signin"], match: /primaryRefreshToken/, def: "The sign-in came from a Primary Refresh Token, the long-lived token a Windows or Entra-joined device gets at logon. It carries the device's identity and the MFA the user did, so such sign-ins usually pass device and MFA rules." },
   { term: "wsignin1.0", tabs: ["proxy", "signin"], match: /wsignin1\.0/, def: "The address a company sign-in page (AD FS) uses when it signs you in to another app." },
 ];
 

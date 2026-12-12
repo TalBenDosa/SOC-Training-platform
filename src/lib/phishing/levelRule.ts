@@ -48,7 +48,7 @@ export function spotPlaces(c: PhishCase): Map<string, SpotPlace> {
   const a = s.artifact;
   if (a.kind === "email") a.headerSpots?.forEach(h => out.set(h.spot, "header"));
   const t = s.tools;
-  for (const r of [...(t.proxyLogs ?? []), ...(t.signInLog?.rows ?? []), ...(t.endpointEvents?.rows ?? []), ...(t.mailboxSearch?.rows ?? []), ...(t.businessRecords ?? [])])
+  for (const r of [...(t.proxyLogs ?? []), ...(t.signInLog?.rows ?? []), ...(t.endpointEvents?.rows ?? []), ...(t.mailboxSearch?.rows ?? []), ...(t.businessRecords ?? []), ...(t.auditLogs?.flatMap(l => l.rows) ?? [])])
     if (r.spot) out.set(r.spot, "row");
   return out;
 }

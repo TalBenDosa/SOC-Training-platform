@@ -89,6 +89,7 @@ export function checkTimeRealism(c: PhishCase, k: PhishKey, report: Report): voi
     ["sign-in log", t.signInLog?.tz, (t.signInLog?.rows ?? []).map(r => r.time)],
     ["endpoint events", t.endpointEvents?.tz, (t.endpointEvents?.rows ?? []).map(r => r.time)],
     ["mail search", t.mailboxSearch?.tz, (t.mailboxSearch?.rows ?? []).map(r => r.time)],
+    ...(t.auditLogs ?? []).map(l => [`audit log ${l.source}`, l.tz, l.rows.map(r => r.time)] as [string, string | undefined, string[]]),
   ];
   for (const [what, label, times] of tables) {
     if (!label || !times.length) continue;
