@@ -35,7 +35,7 @@ export const isOnceOnlyNoise = (e: TelemetryEvent) =>
 
 const PRIVATE = /^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.)/;
 const HOSTISH = new Set(["edr", "sysmon", "av", "windows_security", "linux_audit", "firewall", "proxy", "dns"]);
-const SERVERISH = /^(srv|svr|server|prod|db|web|app|sql)[-_]|[-_](dc|fs|srv|sql|db|file|exch|app|web)[-_]?\d*$/i;
+const SERVERISH = /^(srv|svr|server|prod|db|web|app|sql|dc)[-_]|[-_](dc|fs|srv|sql|db|file|exch|app|web)[-_]?\d*$/i;
 /** The pool row a shown row was drawn from (a variant is `<id>_v<n>`). */
 const baseIdOf = (id: string) => id.replace(/_v\d+$/, "");
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -52,6 +52,36 @@ function replaceAll(value: unknown, pairs: [RegExp, string][]): unknown {
 }
 
 interface Person { email: string; name?: string; home?: string; user?: TelemetryEvent["user"]; title?: string }
+
+/**
+ * The kind of work a person does, from their job title: a row a re-homed person runs must be work they do (an
+ * admin's RDP to the file server, a developer's rclone of build artifacts, a DevOps engineer's docker pull on the
+ * production server never land on a risk analyst, a lawyer or a nurse: that would be the alert, not the noise).
+ */
+type RoleGroup = "tech" | "clinical" | "business";
+const TECH_TITLE = /\b(it|admin\w*|devops|sre|engineer\w*|developer|dev|security|soc|network\w*|platform|cloud|sysadmin|infrastructure|dba|database|architect|helpdesk|service desk|support engineer)\b/i;
+const CLINICAL_TITLE = /\b(doctor|physician|nurs\w*|cardiolog\w*|radiolog\w*|clinical|clinician|surgeon|pharmac\w*|medic\w*|resident|icu|ward|oncolog\w*|patholog\w*)\b/i;
+function roleGroupOf(title: string | undefined, email: string): RoleGroup | undefined {
+  if (title && TECH_TITLE.test(title)) return "tech";
+  if (title && CLINICAL_TITLE.test(title)) return "clinical";
+  if (title) return "business";
+  return /^dr\./i.test(email) ? "clinical" : undefined;
+}
+/** Work only one job does at a business desk (a trader's Bloomberg, a quant's repository, a cloud console): same title only. */
+const JOB_TOOL = /\b(repo|repository|git|vs ?code|visual studio|docker|kubectl|terraform|python|node\.exe|powershell|wsl|ssh|rdp|putty|wireshark|ec2|aws|azure portal|key ?vault|backtest|bloomberg|swift|payroll|azure policy|compliance scan)\b/i;
+/** A business desk's own tool (a trading terminal, the payment network, payroll): never IT's daily work. */
+const DESK_TOOL = /\b(backtest|bloomberg|swift|payroll)\b/i;
+/** A person's title: what the company's rows show, else the roster, else the seat the company gives them. */
+function titleOf(p: Person): string | undefined {
+  const t = p.title ?? p.user?.title;
+  if (t) return t;
+  const [local, domain] = p.email.toLowerCase().split("@");
+  const co = Object.values(COMPANY_ASSETS).find(a => a.domain === domain);
+  const r = co?.roster.find(x => x.name.toLowerCase() === local);
+  if (r) return r.title;
+  const seat = co?.seats ? (Object.entries(co.seats) as [string, { user: string }[]][]).find(([, xs]) => xs.some(x => x.user.toLowerCase() === local))?.[0] : undefined;
+  return seat === "developer" ? "Developer" : seat === "it" ? "IT" : seat === "finance" ? "Finance" : undefined;
+}
 
 export class NoiseDeck {
   private deck: TelemetryEvent[] = [];
@@ -143,6 +173,10 @@ export class NoiseDeck {
     return out;
   }
 
+  private publicClient(e: TelemetryEvent): boolean {
+    return [e.src_ip, e.dst_ip].some(ip => !!ip && /^\d{1,3}(\.\d{1,3}){3}$/.test(ip) && !PRIVATE.test(ip));
+  }
+
   private blocked(e: TelemetryEvent): boolean {
     if (!this.avoid.size || !e.hostname || !this.avoid.has(e.hostname.toLowerCase())) return false;
     return ["medium", "high", "critical"].includes(String(e.severity)) || /blocked|ids_/.test(e.event_type)
@@ -182,6 +216,14 @@ export class NoiseDeck {
       }
       const v = this.variant(e);
       if (v && !this.blocked(v)) return this.issue(v, true);
+      // Nobody else of the company does this work (a role only its own person holds): that person does it again,
+      // as another run of the process, inside the row's cap.
+      // A row from a public client address (a VPN connect from home) is left out: its record has no instance id of
+      // its own, so it would be a copy.
+      if (!v && this.companyId && isRehomeablePerson(e.user_email) && !this.publicClient(e)) {
+        this.variants++;
+        return this.issue({ ...e, id: `${e.id}_v${this.variants}` }, true);
+      }
     }
     return null;
   }
@@ -251,9 +293,30 @@ export class NoiseDeck {
     if (e.hostname && !onHome && !SERVERISH.test(e.hostname)) return null;   // someone else's desk: not ours to move
     // A public client address is where that person was (home, hotel, mobile): another person is never there.
     if ((e.src_ip && !PRIVATE.test(e.src_ip)) || (e.dst_ip && !PRIVATE.test(e.dst_ip) && e.source === "vpn")) return null;
+    // Only someone who does that kind of work: an engineer's or admin's row goes to IT and engineering staff, a job
+    // tool (a policy scan, a cloud console, RDP, a trading terminal) to IT staff or the same job, a server's row to
+    // the same kind of staff; ordinary desk work (an unlock, a meeting, a mail) to anyone.
+    const group = from ? roleGroupOf(titleOf(from), old) : undefined;
+    const text0 = e.description ?? "";
+    const onServer = !!e.hostname && SERVERISH.test(e.hostname);
+    if (!group && onServer) return null;
+    const sameWork = (p: Person) => {
+      const g = roleGroupOf(titleOf(p), p.email);
+      if (group === "tech") return g === "tech";
+      const sameTitle = !!titleOf(p) && titleOf(p)!.toLowerCase() === titleOf(from!)?.toLowerCase();
+      if (DESK_TOOL.test(text0)) return sameTitle;
+      if (JOB_TOOL.test(text0)) return g === "tech" || sameTitle;
+      if (onServer) return g === group || g === "tech";
+      return true;
+    };
     const needsName = !!(from?.name && text.includes(from.name));
+    const namesDesk = !onHome && !!from?.home && new RegExp(`(?<![A-Za-z0-9_-])${esc(from.home)}(?![A-Za-z0-9_-])`).test(text);
     const rowOs = onHome ? this.osOf(e.hostname!, old.split("@")[1]) : undefined;
     const cands = this.people.filter(p => p.email !== old && p.email.split("@")[1] === old.split("@")[1]
+      && sameWork(p)
+      // A server's record that names the person's own desk (a DC's Kerberos row "from WS-MED-022") moves with them
+      // to their own desk: someone with no desk of their own cannot take it.
+      && (!namesDesk || (!!p.home && p.home !== from!.home && (!this.hostIp.has(from!.home!) || this.hostIp.has(p.home))))
       && (!onHome || (p.home && this.hostIp.has(p.home) === this.hostIp.has(e.hostname!)))
       // A MacBook's process row moves to another Mac, never onto a Windows desk.
       && (!onHome || !rowOs || [undefined, rowOs].includes(this.osOf(p.home!, p.email.split("@")[1])))
@@ -270,9 +333,10 @@ export class NoiseDeck {
     pairs.push([new RegExp(esc(old), "gi"), to.email]);
     pairs.push([word(old.split("@")[0]), to.email.split("@")[0]]);
     if (needsName && from?.name && to.name) pairs.push([new RegExp(esc(from.name), "g"), to.name]);
-    if (onHome && to.home) {
-      pairs.push([word(e.hostname!), to.home]);
-      const a = this.hostIp.get(e.hostname!), b = this.hostIp.get(to.home);
+    if ((onHome || namesDesk) && to.home) {
+      const desk = onHome ? e.hostname! : from!.home!;
+      pairs.push([word(desk), to.home]);
+      const a = this.hostIp.get(desk), b = this.hostIp.get(to.home);
       if (a && b) pairs.push([new RegExp(`(?<![\\d.])${esc(a)}(?![\\d])`, "g"), b]);
     }
     const { id, ts, ...rest } = e;
