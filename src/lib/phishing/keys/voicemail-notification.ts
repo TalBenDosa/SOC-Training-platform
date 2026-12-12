@@ -11,6 +11,11 @@ export const key: PhishKey = {
     "Her EDR timeline shows the rest: a hidden PowerShell from the shortcut, a DLL cut out of data appended to the ZIP, rundll32, a scheduled task (HelioMediaSync) and a beacon every minute since 08:24. Mark-of-the-Web showed a warning; a warning is not a block. WKS-BB-033 is an endpoint incident now.",
   indicators: [
     {
+      spots: ["e1"], type: "user_clicked", weight: "bonus",
+      explain: "Follow-up you can see at once: c.zwyssig's browser opened the link at 08:19:37 on WKS-BB-033, before the report. Opening alone gives nothing away; what ran next is the finding that counts.",
+      proof: "Proxy: 2026-12-08 08:19:37, c.zwyssig, WKS-BB-033, GET msg.voxpath-relay.com, 302.",
+    },
+    {
       spots: ["h5", "h8", "h9"], type: "sending_software", accept: ["brand_inconsistency"], weight: "required", decides: true,
       explain: "Our voicemail notices are written by the provider's notification platform: X-Mailer 'Rufvera Voice Notify 4.2', Message-ID <vm.<time>.4127.<id>@rufvera.ch>, handed from vmnotify-02 to mta1.rufvera.ch. This one was written in Roundcube webmail (User-Agent, a Roundcube Message-ID at felsrain.ch) and left through a hosting provider's webmail server. A phone system does not type its notices into webmail.",
       proof: "Headers: User-Agent: Roundcube Webmail/1.6.9; Message-ID <a81c0f2e9d4b7e3015cf6b2a9e7d4410@felsrain.ch>; Received from webmail.helvenmail.ch (Authenticated sender: info@felsrain.ch). Mail search m1 to m3: X-Mailer: Rufvera Voice Notify 4.2, Message-ID <vm.20261124071544.4127.4ef9faa1@rufvera.ch>, Received from vmnotify-02.int.rufvera.ch by mta1.rufvera.ch.",

@@ -28,7 +28,7 @@ export type ActionGroup = "Contain" | "Check" | "Clean up" | "Close and tell";
 export const BEGINNER_ACTIONS: { group: ActionGroup; actions: ResponseAction[] }[] = [
   { group: "Contain", actions: ["block_sender", "block_url", "block_number_mdm", "reset_credentials", "hold_payment"] },
   { group: "Check", actions: ["check_clicks", "verify_out_of_band"] },
-  { group: "Clean up", actions: ["purge_mailboxes", "mark_spam"] },
+  { group: "Clean up", actions: ["purge_mailboxes", "mark_spam", "report_junk_phone", "text_stop"] },
   { group: "Close and tell", actions: ["release_message", "notify_user", "contact_actor_user", "warn_impersonated", "notify_partner", "report_brand", "report_carrier", "user_guidance"] },
 ];
 /**
@@ -39,7 +39,7 @@ export const BEGINNER_ACTIONS: { group: ActionGroup; actions: ResponseAction[] }
 export const INTERMEDIATE_ACTIONS: { group: ActionGroup; actions: ResponseAction[] }[] = [
   { group: "Contain", actions: ["block_sender", "block_url", "block_ip", "block_number_mdm", "block_hash", "isolate_host", "reset_credentials", "review_mfa_methods", "hold_payment"] },
   { group: "Check", actions: ["check_clicks", "verify_out_of_band", "call_bank_known_number"] },
-  { group: "Clean up", actions: ["purge_mailboxes", "mark_spam"] },
+  { group: "Clean up", actions: ["purge_mailboxes", "mark_spam", "report_junk_phone", "text_stop"] },
   { group: "Close and tell", actions: ["release_message", "notify_user", "contact_actor_user", "warn_impersonated", "notify_partner", "report_brand", "report_carrier", "user_guidance"] },
 ];
 const pick = (list: typeof BEGINNER_ACTIONS, ch: Channel) =>
@@ -59,7 +59,7 @@ export const AUTH_MEANING: string[] = [
   "None: the domain publishes no DMARC rule, so nobody checked. It proves nothing either way.",
 ];
 
-type Tab = "headers" | "proxy" | "signin" | "mailbox" | "trace" | "records" | "endpoint";
+type Tab = "headers" | "proxy" | "signin" | "mailbox" | "trace" | "records" | "endpoint" | "message" | "domains";
 /**
  * Glossary of tokens learners meet in headers and logs. Shown at beginner and intermediate, in the
  * tool where the term appears and only when it appears there. Definitions are general and plain,
@@ -90,6 +90,13 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "GET and POST", tabs: ["proxy"], match: /"(GET|POST)"/, def: "GET rows are pages and files the browser fetched. POST rows are form submissions; the sent bytes show whether data left the browser." },
   { term: "CONNECT", tabs: ["proxy"], match: /"CONNECT"/, def: "An app opened an encrypted tunnel through the proxy. The proxy sees only the host and the byte counts, not the pages or the data." },
   { term: "AD FS 1200 / 1203", tabs: ["signin"], match: /\b120[03]\b/, def: "AD FS audit events: 1200 a token was issued after a successful sign-in, 1203 a sign-in failed on the password." },
+  // R4 playtest wave B: the beginner SMS terms ("message" = the text thread itself) and two tool words.
+  { term: "Short code", tabs: ["message"], match: /"sender":"\d{4,6}"/, def: "A 4 to 6 digit number a company rents to send bulk texts in one country. Each one is registered to a single company, so a real brand's own short code is a good sign; scams usually come from an ordinary mobile number or a new sender name." },
+  { term: "Sender ID (a name instead of a number)", tabs: ["message"], match: /"sender":"[A-Za-z][A-Za-z0-9 ]{2,10}"/, def: "A name shown in place of a number. The sending service lets the sender type any name, so the name alone proves nothing: a forged one can even land in the real company's thread." },
+  { term: "Shortened link", tabs: ["message"], match: /https?:\/\/[a-z0-9-]{2,12}\.(?:cc|ly|gl|to|link|post|me)\/(?:[a-z]\/)?[A-Za-z0-9]{4,8}\b/, def: "A short address that forwards to a longer one, so you cannot see where it ends. Brands use their own short domains too; open it in the URLs tool to see the whole chain before you judge it." },
+  { term: "Reply Y / reply STOP", tabs: ["message"], match: /\breply\s+["'\u2018\u201c]?(?:Y|YES|STOP)\b/i, def: "A request to text a word back. STOP to a real company's short code ends its marketing. A reply to an unknown sender tells it the number is live, and on many phones a reply also switches on links the phone had kept inactive." },
+  { term: "User agent", tabs: ["proxy", "signin"], match: /userAgent/, def: "The browser and system that made the request, as the browser names itself (for example Chrome on Windows). A different one suddenly appearing in the same session can mean someone else is using it." },
+  { term: "Registrant (owner)", tabs: ["domains"], match: /"registrant"/, def: "Who registered the domain. Many owners hide it behind a privacy service; that is common and proves nothing. A named company that matches the claimed sender is a good sign; a stranger's name is not." },
   { term: "wsignin1.0", tabs: ["proxy", "signin"], match: /wsignin1\.0/, def: "The address a company sign-in page (AD FS) uses when it signs you in to another app." },
 ];
 

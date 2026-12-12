@@ -14,7 +14,7 @@ export const key: PhishKey = {
     "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent, then block the VPS, clean up the two unused invitations and tell the organiser that the mailbox is in someone else's hands.",
   indicators: [
     {
-      spots: ["e24", "e25", "e28", "e30", "e31"], type: "account_misused", weight: "required", decides: true, followUp: true, accept: ["odd_timing"],
+      spots: ["e24", "e25", "e28", "e30", "e31"], type: "account_misused", weight: "required", decides: true, followUp: true, accept: ["odd_timing", "token_granted"],
       explain:
         "Tokens for h.brennvik were issued to, and are being refreshed by, a VPS in Stockholm, not her laptop. The code-to-token row carries the session id her own browser created two seconds earlier, so it is her sign-in that the VPS cashed in. " +
         "refresh_token_type=Offline means the token outlives her browser session: it keeps working for 30 days of use unless the offline session or the consent is revoked. A password reset alone does not end it.",

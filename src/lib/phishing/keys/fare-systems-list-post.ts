@@ -46,9 +46,9 @@ export const key: PhishKey = {
     wrong: ["purge_mailboxes", "block_sender", "report_brand", "block_url", "mark_spam", "reset_credentials"],
   },
   clears: [
-    { spots: ["h1", "h2", "h6", "h4"], reason: "aligned_auth", accept: ["real_infrastructure"],
+    { spots: ["h1", "h2", "h6", "h4"], reason: "aligned_auth", accept: ["real_infrastructure", "explained_auth_failure"],
       explain: "The list sealed the message before changing it: ARC i=1 by d=lumetram.org verifies (cv=none, first hop), and its ARC-Authentication-Results records dkim=pass for the author's signature (header.b= is the first characters of that signature's b=), spf=pass from 192.0.2.246 (the address in the author's SPF record and in the Received hop from mx2.halvemere-tramways.co.uk) and dmarc=pass for halvemere-tramways.co.uk. The list's own DKIM signature verifies too, so the seal and the delivery come from the same list server." },
-    { spots: ["e8", "e9"], reason: "approved_change", accept: ["real_infrastructure"],
+    { spots: ["e8", "e9"], reason: "approved_change", accept: ["real_infrastructure", "explained_auth_failure"],
       explain: "Our tenant trusts lumetram.org as an ARC sealer (ArcTrustedSealers), set under the approved change CHG0012947 after list posts from p=reject members landed in Junk (the March 2025 Junk row in mail search). The value is the d= of the ARC-Seal in this message, which is why the stamp reads compauth=pass reason=130 and Microsoft's own ARC-Authentication-Results says arc=pass with oda=1." },
     { spots: ["e6", "e4", "e10"], reason: "consented_sender", accept: ["known_thread"],
       explain: "The reporter subscribed to fare-ops on 26 November (the list's welcome message), a week after the Lumetram members' meeting she mentions, which she attended (membership register, 18-19 November). We have been a member of Lumetram since 2019. The same author's earlier post on 1 December reached her and m.hrubes through the same list path with the same results; today's three recipients are the three staff on the list." },

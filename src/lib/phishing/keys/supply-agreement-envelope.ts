@@ -18,6 +18,11 @@ export const key: PhishKey = {
     "Contain n.tiernan (reset, revoke sessions, remove the rule), block the kit domain and both attacker IPs, purge the remaining copies and have Inkpath close the account.",
   indicators: [
     {
+      spots: ["e10"], type: "user_clicked", weight: "bonus",
+      explain: "n.tiernan opened the document link at 08:22:09 from the Inkpath page, the first step of everything that followed.",
+      proof: "Proxy: 2026-12-08 08:22:09, n.tiernan, LM-NB-0412, GET view.inkpathdocs.com, 302.",
+    },
+    {
       spots: ["e29", "e12", "e14", "e15", "e16", "e17"], type: "aitm_proxy", weight: "required", decides: true, accept: ["account_misused"],
       explain:
         "Her browser never spoke to the identity provider during this sign-in: every step of the Entra sign-in conversation (username check, password, the Authenticator push and its polling, the keep-me-signed-in page) went to login.inkpathdocs.com, " +

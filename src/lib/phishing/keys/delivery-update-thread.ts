@@ -12,6 +12,11 @@ export const key: PhishKey = {
     "Block the compromised site, not Veltra Post's own domains; contact m.zajc and have finance call the card issuer on the number on the card to block card ending 2290; check who else opened the redirect; report the open redirect to Veltra Post and the kit to the site's host. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
   indicators: [
     {
+      spots: ["e3"], type: "user_clicked", weight: "bonus",
+      explain: "n.hribar's iPhone opened the new link at 09:38:55, so the chain ran in a real browser, not only in the sandbox.",
+      proof: "Proxy: 2026-12-08 09:38:55, n.hribar@sotlavia.si, SLS-IPH-014, GET vltr.post/r, 302.",
+    },
+    {
       spots: ["s14", "e3", "e4", "e5", "e6", "e7", "e9", "e11"], type: "open_redirect", weight: "required", decides: true,
       explain: "The link uses a redirect endpoint on the brand's real short-link domain. vltr.post/r takes any address in u= (here base64url-encoded, so the destination cannot be read in the text) and answers with a 302 to it. The trusted first hop is what made the link look like the usual one and pass the web filter.",
       proof: "URLs tool: GET vltr.post/r?u=... 302, Location https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/; proxy rows 09:38:55 (n.hribar) and 09:51:16 (m.zajc): 302 with that Location, then the page on www.torvanel-ceramics.com. Records: the carrier account (e15) and the help page list only vltr.post/t/<code> tracking links.",
@@ -71,7 +76,7 @@ export const key: PhishKey = {
       "report_brand",
       "notify_user",
     ],
-    wrong: ["block_number_mdm", "reset_credentials", "isolate_host", "mark_spam"],
+    wrong: ["block_number_mdm", "reset_credentials", "isolate_host", "report_junk_phone"],
   },
   scope: { recipients: [], accounts: ["m.zajc@sotlavia.si"], hosts: [] },
   skills: [

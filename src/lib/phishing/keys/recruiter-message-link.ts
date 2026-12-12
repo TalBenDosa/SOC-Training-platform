@@ -11,6 +11,11 @@ export const key: PhishKey = {
     "No one else at Kelvara reached the page. Reset s.ong's Microsoft 365 password and revoke her sessions, have her change the Workvine password and sign out of other sessions, block the careers domain and the sign-in source, and report the profile and the domain. Do not block workvine.io or its notification sender.",
   indicators: [
     {
+      spots: ["e3"], type: "user_clicked", weight: "bonus",
+      explain: "s.ong opened the job link at 10:05:12 from the Workvine site, so the page reached her own browser, not only the scanner.",
+      proof: "Proxy: 2026-12-08 10:05:12, s.ong@kelvara.sg, KT-LT-0112, GET jobs.workvine-careers.com, 200.",
+    },
+    {
       spots: ["e10", "e11", "e17"], type: "account_misused", accept: ["odd_timing"], weight: "required", decides: true, followUp: true,
       explain: "Two sources, one address. Workvine's own sign-in notice names 203.0.113.232 (Chrome on Linux, Frankfurt) two minutes after her POST; five minutes later the same 203.0.113.232 signs in to her Kelvara account with the right password. Entra writes 50074 only after the password was checked and accepted; a wrong password is 50126. Her own sign-ins come from the office address with Windows Chrome. Neither row alone proves the theft; the shared IP does.",
       proof: "Mail search: the 10:07:44 row opens Workvine's 'New sign-in' notice, IP address 203.0.113.232, Chrome on Linux. Sign-ins: Entra rows 10:12:03 (Interrupted, 50074) and 10:12:47 (Failure, 500121) from 203.0.113.232, Linux user agent, AS64597.",

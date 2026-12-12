@@ -10,6 +10,11 @@ export const key: PhishKey = {
     "Flickwave never asks for card details by mail link; billing is changed by signing in at flickwave.tv yourself. The same message went to 118 Traunfeld mailboxes.",
   indicators: [
     {
+      spots: ["e3"], type: "user_clicked", weight: "bonus",
+      explain: "Someone else clicked too: m.hofbauer's PC opened the same link (with his own address in it) at 07:22:18. He needs a call before he types anything.",
+      proof: "Proxy: 2026-12-08 07:22:18, m.hofbauer, TU-GEO-PC114, GET flikwave-billing.com, 302.",
+    },
+    {
       spots: ["s5", "s1"], type: "brand_inconsistency", weight: "required",
       explain: "The logo and the display name say 'Flikwave'. The real brand is Flickwave; a brand never misspells its own name.",
     },

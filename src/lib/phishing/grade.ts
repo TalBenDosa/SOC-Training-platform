@@ -143,6 +143,18 @@ export function authFieldHelp(f: (typeof AUTH_FIELDS)[number], guidance: "full" 
   return f.help;
 }
 
+/**
+ * R4 playtest wave B: the grading rules in plain words, shown in the Decide panel and the play pack.
+ * They restate what gradePhish does; grade.test.ts holds a test per sentence.
+ */
+export const GRADING_RULES: string[] = [
+  "A verdict needs evidence. Malicious: at least one finding marked with the right label. Legitimate or spam: at least one part marked \"Checked: benign\" with the reason that proves it (for spam, the bulk marketing label also counts). A right verdict without evidence earns half its points.",
+  "One right \"Checked: benign\" mark is enough for a legitimate or spam verdict; more add nothing. In an attack case each right one adds a point, at most 2.",
+  "Marks cost when they are wrong: a label on a harmless part costs 3, on a part that only looks bad 5, and marking a real indicator benign costs 5.",
+  "Below advanced, actions have no target: each one means doing it for what this case's evidence shows (the attack's own sender, its link, every account that gave something away), never for a real brand or an innocent user. A wrong action costs 5.",
+  "At advanced and expert, actions with a target score by the targets you name, and the scope step counts who received it, which accounts and hosts are affected, and what the attacker did after the click.",
+];
+
 export const MAX_LABELS_PER_SPOT = 3;
 export const MAX_CLEAR_REASONS_PER_SPOT = 2;
 
@@ -150,9 +162,9 @@ export interface ActionChoice { action: ResponseAction; targets?: string[] }
 export interface ScopeAnswer { recipients?: string[]; accounts?: string[]; hosts?: string[] }
 export type ScopeKind = keyof ScopeAnswer;
 export const SCOPE_KINDS: { key: ScopeKind; label: string; help: string }[] = [
-  { key: "recipients", label: "Who received it", help: "Mailboxes the message was delivered to (not the ones the gateway held back)." },
-  { key: "accounts", label: "Accounts affected", help: "Accounts that gave something away or replied to the sender, or that someone else used." },
-  { key: "hosts", label: "Hosts affected", help: "Devices the attack ran on, saved files to, or stole data from." },
+  { key: "recipients", label: "Who received it", help: "Mailboxes the message was delivered to. Not the ones the gateway held back." },
+  { key: "accounts", label: "Accounts affected", help: "An account counts when its owner gave away a password, code or token, replied or did what the message asked, or when the rows show someone else signed in with it, changed it, or ran attack code while it was signed in. Receiving or opening the message alone does not count." },
+  { key: "hosts", label: "Hosts affected", help: "A device counts when attack code ran on it or a file that can run code was saved on it. Opening a web page, typing a password into one or downloading a plain document does not count." },
 ];
 
 export interface PhishSubmission {

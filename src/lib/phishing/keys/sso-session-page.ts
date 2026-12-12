@@ -12,6 +12,11 @@ export const key: PhishKey = {
     "28 seconds later the same session was replayed from that server with another browser (a Windows user agent) and used to reach AWS and GitHub. The page sat between him and our real sign-in and kept the session (adversary-in-the-middle), so MFA did not stop it. Two values join the rows: the client IP of the Okta rows, 203.0.113.160, is the A record of the phishing host, and the session id of the replayed rows (e7 to e9) is the one created for him at 10:56:12 (e10). Revoke his sessions, reset, block, and scope the other recipients.",
   indicators: [
     {
+      spots: ["e1"], type: "user_clicked", weight: "bonus",
+      explain: "t.salmi opened the link at 10:55:31: the meetro redirect was his own click, and every row after it follows from it.",
+      proof: "Proxy: 2026-12-08 10:55:31, t.salmi, GET go.meetro.io/r, 302.",
+    },
+    {
       spots: ["s1", "s5", "s9", "e1", "e12", "e13", "e14", "e2", "e15", "e16", "e3", "e17", "e18", "e19", "e20", "e4", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30"], type: "lookalike_domain", weight: "bonus",
       explain: "xn-- marks a punycode (internationalised) name. Decoded it reads pakkasrạnta.com, where the a is U+1EA1, a Latin a with a dot below: at address-bar size it reads as our name, but it is a different .com domain from our real pakkasranta.com.",
       proof: "Domain tool: Unicode form pakkasrạnta.com; our real sign-in is login.pakkasranta.com.",

@@ -9,12 +9,12 @@ import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReas
 import { MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer } from "@/lib/phishing/grade";
 import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
-import { autoSweep, groupedActions, guidanceAt, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
+import { autoSweep, groupedActions, guidanceAt, PHISH_GLOSSARY, plainHelp, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
 import { DEMO_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
 import { placeNear } from "@/lib/phishing/placeNear";
 import { SpotContext } from "./spots";
 import { EmailView, SmsView, WebView } from "./ArtifactViews";
-import { foundOf, ToolsPanel, type FillField, type ToolsFound } from "./ToolsPanel";
+import { foundOf, Glossary, ToolsPanel, type FillField, type ToolsFound } from "./ToolsPanel";
 import { PhishFlowBar, type MarkItem, type StepState } from "./PhishFlowBar";
 import { PhishDecisionSheet } from "./PhishDecisionSheet";
 import { PhishTour } from "./PhishTour";
@@ -303,6 +303,12 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
           <div ref={artifactRef} tabIndex={-1} data-tour="artifact" aria-label={`The ${thing}`} className="outline-none">
             {a.kind === "email" && <EmailView a={a} company={caseOrgName(c)} />}
             {a.kind === "sms" && <SmsView a={a} />}
+            {a.kind === "sms" && !result && plainHelp(guide) && (() => {
+              // R4 playtest wave B: the SMS words a beginner meets, shown under the thread when they appear in it.
+              const hay = JSON.stringify({ sender: a.sender, messages: a.messages });
+              const terms = PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes("message") && g.match.test(hay));
+              return terms.length ? <div className="mt-3"><Glossary terms={terms} /></div> : null;
+            })()}
             {a.kind === "web" && <WebView a={a} />}
           </div>
           {result && <Legend />}
@@ -486,7 +492,7 @@ function LabelSearch({ channel, taken, onPick }: { channel: Channel; taken: Indi
       items: (Object.keys(INDICATOR_TYPES) as IndicatorType[]).filter(k => {
         const t = INDICATOR_TYPES[k];
         if (t.family !== fam || !(t.channels as readonly Channel[]).includes(channel) || taken.includes(k)) return false;
-        const hay = `${t.label} ${t.help} ${t.family}`.toLowerCase();
+        const hay = `${t.label} ${t.help} ${t.example} ${t.family}`.toLowerCase();
         return words.every(w => hay.includes(w));
       }),
     })).filter(g => g.items.length);
@@ -525,6 +531,7 @@ function LabelSearch({ channel, taken, onPick }: { channel: Channel; taken: Indi
                 className={cn("cursor-pointer rounded-md px-2 py-1.5", n === active ? "bg-cyber-500/15" : "hover:bg-white/5")}>
                 <div className="text-[12.5px] text-slate-100">{INDICATOR_TYPES[k].label}</div>
                 <div className="text-[11px] leading-snug text-slate-400">{INDICATOR_TYPES[k].help}</div>
+                <div className="text-[10.5px] leading-snug text-slate-500"><span className="font-semibold">Example: </span>{INDICATOR_TYPES[k].example}</div>
               </div>
             ); })}
           </div>

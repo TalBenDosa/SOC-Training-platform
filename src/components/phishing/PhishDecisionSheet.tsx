@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { Flag, Loader2, Pencil, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type ClearReason, type IndicatorType, type ResponseAction, type Verdict } from "@/lib/phishing/types";
-import { authFieldHelp, AUTH_FIELDS, SCOPE_KINDS, type AuthAnswer, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
+import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, SCOPE_KINDS, type AuthAnswer, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
 import { AUTH_MEANING, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
 import { useFocusTrap } from "./a11y";
 
@@ -127,6 +127,7 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
 
           <section className="space-y-2" aria-labelledby="phish-marks-h">
             <h3 id="phish-marks-h" className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Your marks</h3>
+            <ScoringRules deep={p.deep} />
             {flagged.length + cleared.length === 0 ? (
               <p className="rounded-lg border border-dashed border-border px-3 py-3 text-center text-[12.5px] text-slate-400">Nothing marked yet. Click any part of the {p.thing} to mark it.</p>
             ) : (
@@ -171,7 +172,8 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
 
           <section className="space-y-2">
             <H3>Response actions</H3>
-            {p.deep && <p className="text-[11.5px] leading-relaxed text-slate-400">For an action with a target, choose what it is aimed at.</p>}
+            {p.deep ? <p className="text-[11.5px] leading-relaxed text-slate-400">For an action with a target, choose what it is aimed at.</p>
+              : <p className="text-[11.5px] leading-relaxed text-slate-400">No targets at this level: each action is aimed at what this case&apos;s evidence points to.</p>}
             <div className="space-y-1">
               {p.grouped ? p.grouped.map(g => (
                 <div key={g.group} className="space-y-0.5 pb-1">
@@ -179,7 +181,9 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                   {g.actions.map(k => (
                     <label key={k} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                       <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={p.actions.includes(k)} onChange={e => p.onToggleAction(k, e.target.checked)} />
-                      <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}</span>
+                      <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}
+                        {p.guide !== "none" && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -190,7 +194,9 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                   <div key={k}>
                     <label className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                       <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={on} onChange={e => p.onToggleAction(k, e.target.checked)} />
-                      <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}</span>
+                      <span className="min-w-0 flex-1" title={RESPONSE_ACTIONS[k].does}>{RESPONSE_ACTIONS[k].label}
+                        {p.guide === "short" && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
+                      </span>
                       {p.needsTarget.includes(k) && <span className="shrink-0 text-[11px] font-medium text-amber-300">Choose a target</span>}
                     </label>
                     {on && kinds.length > 0 && <TargetPicker kinds={kinds} opts={p.targetOpts} value={p.targets[k] ?? []} onChange={v => p.onTargets(k, v)} />}
@@ -212,6 +218,21 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
         </div>
       </div>
     </>
+  );
+}
+
+/** R4 playtest wave B: the grading rules in plain words, folded by default. */
+function ScoringRules({ deep }: { deep: boolean }) {
+  const [open, setOpen] = useState(false);
+  const rules = GRADING_RULES.filter((_, i) => (deep ? i !== 3 : i !== 4));
+  return (
+    <div className="rounded-lg border border-border/70 bg-white/[0.02]">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
+        className="flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[11.5px] font-medium text-slate-300 hover:text-white">
+        How marks and actions are scored<span aria-hidden className="text-slate-500">{open ? "Hide" : "Show"}</span>
+      </button>
+      {open && <ul className="list-disc space-y-1 border-t border-border/70 py-2 pl-6 pr-2.5 text-[11px] leading-snug text-slate-400">{rules.map(r => <li key={r}>{r}</li>)}</ul>}
+    </div>
   );
 }
 

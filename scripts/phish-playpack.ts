@@ -13,7 +13,7 @@ import { clientCase } from "../src/lib/phishing/clientCase";
 import { scopeCandidates, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
 import { orderedPhishCases } from "../src/lib/phishing/order";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
-import { authFieldHelp, AUTH_FIELDS, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
+import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
 import { caseZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
 import { AUTH_MEANING, groupedActions, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
@@ -35,6 +35,7 @@ for (const raw of list) {
   const hayByTab: Record<string, string> = {
     headers: c.artifact.kind === "email" ? c.artifact.rawHeaders : "", proxy: JSON.stringify(t.proxyLogs ?? []), signin: JSON.stringify(t.signInLog ?? {}),
     mailbox: JSON.stringify(t.mailboxSearch ?? {}), records: JSON.stringify(t.businessRecords ?? []), endpoint: JSON.stringify(t.endpointEvents ?? {}), trace: JSON.stringify(t.messageTrace ?? {}),
+    domains: JSON.stringify(t.domains), message: c.artifact.kind === "sms" ? JSON.stringify({ sender: c.artifact.sender, messages: c.artifact.messages }) : "",
   };
   // The URLs tool lists a URL that is not on the artifact or in the ticket only once the learner opened where it sits.
   const closed = new Set(urlToolEntries(c, () => false, { tabs: new Set(), ran: new Set() }).map(u => u.url));
@@ -58,7 +59,7 @@ for (const raw of list) {
     // The URLs tool rows. QR payloads appear once decoded; a URL found only in a tool appears once that tool is opened.
     urlsTool: urlToolEntries(c).map(u => ({ url: u.url, where: u.where, ...(closed.has(u.url) ? {} : { listedOnlyAfterOpening: urlSources(c, u.url).filter(x => x !== "ticket") }) })),
     labelsOffered: Object.keys(INDICATOR_TYPES).filter(t => (INDICATOR_TYPES[t as keyof typeof INDICATOR_TYPES].channels as readonly string[]).includes(c.channel)),
-    actionsOffered: actions.map(a => ({ action: a, label: RESPONSE_ACTIONS[a].label, ...(deep && actionTargets(a).length ? { targetKinds: actionTargets(a) } : {}) })),
+    actionsOffered: actions.map(a => ({ action: a, label: RESPONSE_ACTIONS[a].label, does: RESPONSE_ACTIONS[a].does, ...(deep && actionTargets(a).length ? { targetKinds: actionTargets(a) } : {}) })),
     ...(c.artifact.kind === "email" ? { gatewayStamp: "shown in rawHeaders", verifySignatures: "artifact.verify holds what the Verify signatures button prints" } : {}),
     ...(deep && Object.values(scope).some(v => v.length) ? { scopeChoices: scope } : {}),
     ...(deep ? { targetChoices: targets } : {}),
@@ -82,10 +83,11 @@ md.push("- Follow-up findings (advanced and expert): what the attacker did after
 md.push("- \"Checked: benign\" in a malicious case (for example the genuine earlier texts of a thread) earns a small bonus, at most 2 points. The scope step is skipped when the verdict is spam or legitimate.");
 md.push("", "Verdict definitions (shown next to the buttons):", ...(["malicious", "spam", "legitimate"] as const).map(v => `- **${VERDICT_DEFS[v].label}**: ${VERDICT_DEFS[v].def}`), "");
 md.push("- Then the learner picks a verdict (malicious / spam / legitimate) and response actions (`ui.actionsOffered`). At advanced and expert the learner also fills a **scope** step (`ui.scopeChoices`) and aims each action that takes a target (`targetKinds`, choices in `ui.targetChoices`).", "");
+md.push("## How marks and actions are scored (shown in the Decide panel)", "", ...GRADING_RULES.map(r => `- ${r}`), "", "Scope rules (advanced and expert):", ...SCOPE_KINDS.map(k => `- **${k.label}**: ${k.help}`), "");
 md.push("## Cases in page order", "", "| # | id | level | channel | title |", "|---|---|---|---|---|");
 list.forEach((c, i) => md.push(`| ${i + 1} | ${c.id} | ${c.level} | ${c.artifact.kind} | ${c.title} |`));
 md.push("", "## Indicator labels (the label menu; each case lists the ones offered for its channel)", "");
-for (const [k, v] of Object.entries(INDICATOR_TYPES)) md.push(`- \`${k}\` (${v.family}; ${v.channels.join(", ")}): ${v.label}`);
+for (const [k, v] of Object.entries(INDICATOR_TYPES)) md.push(`- \`${k}\` (${v.family}; ${v.channels.join(", ")}): ${v.label}. ${v.help} Example: ${v.example}`);
 md.push("", "## \"Checked: benign\" reasons", "");
 for (const [k, v] of Object.entries(CLEAR_REASONS)) md.push(`- \`${k}\`: ${v.label}. ${v.help}`);
 md.push("", "## Response actions (each case lists the ones offered for its channel)", "");

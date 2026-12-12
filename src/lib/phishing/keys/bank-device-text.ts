@@ -17,7 +17,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["notify_user"],
-    wrong: ["block_number_mdm", "report_carrier", "reset_credentials", "isolate_host", "mark_spam", "block_ip"],
+    wrong: ["block_number_mdm", "report_carrier", "reset_credentials", "isolate_host", "report_junk_phone", "text_stop", "block_ip"],
   },
   clears: [
     {

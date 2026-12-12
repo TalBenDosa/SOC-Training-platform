@@ -56,7 +56,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["call_bank_known_number", { action: "reset_credentials", targets: ["c.lehner"] }, { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance"],
-    wrong: ["mark_spam", "block_number_mdm"],
+    wrong: ["report_junk_phone", "block_number_mdm"],
   },
   scope: { recipients: [], accounts: ["c.lehner"], hosts: ["IB-NB-0217"] },
   skills: ["Sender ID and caller ID spoofing", "Reading what a one-time code is really for", "Using the genuine thread as evidence", "Out-of-band verification with a bank"],

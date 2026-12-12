@@ -51,7 +51,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["user_guidance", "warn_impersonated", "block_url", "notify_user", "check_clicks"],
-    wrong: ["isolate_host", "mark_spam", "reset_credentials"],
+    wrong: ["isolate_host", "text_stop", "reset_credentials"],
   },
   skills: ["Messaging-app account takeover by code", "Unknown numbers claiming to be colleagues", "Running a landing page to see what it asks for", "What a one-time code is for"],
   reference:

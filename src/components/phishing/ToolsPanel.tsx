@@ -159,6 +159,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
       records: JSON.stringify(t.businessRecords ?? []),
       endpoint: JSON.stringify(t.endpointEvents ?? {}),
       trace: JSON.stringify(t.messageTrace ?? {}),
+      domains: JSON.stringify(t.domains),
     };
     const text = hay[tab];
     if (!text) return [];
@@ -190,7 +191,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
           </Section>
         )}
         {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} ran={found.ran} run={found.run} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
-        {tab === "domains" && <DomainTool domains={c.tools.domains} known={known} />}
+        {tab === "domains" && <DomainTool domains={c.tools.domains} known={known} plain={plainHelp(guide)} />}
         {tab === "dns" && <DnsTool domains={c.tools.domains} />}
         {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} zone={zone} guide={guide} />}
         {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} zone={zone} />}
@@ -506,7 +507,7 @@ function Reputation({ rep }: { rep: DomainIntel["reputation"] }) {
   );
 }
 
-function DomainTool({ domains, known }: { domains: DomainIntel[]; known: string[] }) {
+function DomainTool({ domains, known, plain }: { domains: DomainIntel[]; known: string[]; plain: boolean }) {
   const [q, setQ] = useState(known[0] ?? "");
   const [shown, setShown] = useState<string | null>(null);
   const lookup = (d: string) => {
@@ -538,7 +539,7 @@ function DomainTool({ domains, known }: { domains: DomainIntel[]; known: string[
               <WhoisSpot spot={d.spot} label={`WHOIS ${d.domain}`}>
                 <KV k="Domain" v={d.domain} />
                 <KV k="Created" v={d.registered ? `${d.registered}${age !== null ? `  (${age === 1 ? "1 day" : `${age} days`} before the report, ${REPORT_DATE})` : ""}` : undefined} />
-                <KV k="Registrar" v={d.registrar} mono={false} /><KV k="Registrant" v={d.registrant} mono={false} />
+                <KV k="Registrar" v={d.registrar} mono={false} /><KV k={plain ? "Owner (registrant)" : "Registrant"} v={d.registrant} mono={false} />
                 <KV k="Name servers" v={d.nameServers?.join(", ")} />
               </WhoisSpot>
               <KV k="First seen" v={d.firstSeen} />
@@ -921,7 +922,7 @@ function VerifyPanel({ verify, ran, run }: { verify: SigVerify[]; ran: boolean; 
 }
 
 /** R3 G9: beginner and intermediate; only the terms that appear in this case's data. */
-function Glossary({ terms }: { terms: { term: string; def: string }[] }) {
+export function Glossary({ terms }: { terms: { term: string; def: string }[] }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="rounded-lg border border-border bg-bg/40">
