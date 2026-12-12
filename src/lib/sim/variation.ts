@@ -21,7 +21,7 @@
 import type { TelemetryEvent } from "./types";
 import { docOwnerOfIp } from "./docAddresses";
 import { COMPANY_ASSETS } from "./companyProfilesMeta";
-import { addressPlace, statedPlaceOf } from "./addressPlaces";
+import { addressPlace, isCloudProviderAddress, statedPlaceOf } from "./addressPlaces";
 import { companyPublicOf, saasServedBy } from "@/lib/edr/iocIntel";
 import { makeCtx } from "@/lib/logs/native/ctx";
 import { testNetIp } from "@/lib/logs/native/sources/remote-access-shared";
@@ -97,6 +97,9 @@ export function varyAttackerInfra<S extends { id: string; events: TelemetryEvent
   const map = new Map<string, string>();
   for (const ip of [...attackIps].sort()) {
     if (reserved.has(ip) || docOwnerOfIp(ip) || companyId && COMPANY_ASSETS[companyId]?.office?.ip === ip) continue;
+    // An address inside the cloud provider (the company's own instance or NAT gateway that the stolen role calls
+    // from): no drawn documentation address is in that network.
+    if (isCloudProviderAddress(ip, companyId)) continue;
     const net = ip.slice(0, ip.lastIndexOf("."));
     // The country the story says (most of its rows), else the registry's place for the authored address; and the
     // network when the story names it (its text quotes "AS9009, M247"): a fresh address must be in both.

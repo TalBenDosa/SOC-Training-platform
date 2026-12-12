@@ -230,6 +230,13 @@ function cityXY(city?: string): [number, number] | undefined {
   return CITY_XY.get(lc(city));
 }
 
+/** Cloud providers a row names by AS organisation alone. */
+const CLOUD_NETS: { re: RegExp; asn: number; iso: string; city: string }[] = [
+  { re: /^amazon/i, asn: 16509, iso: "US", city: "Ashburn" },
+  { re: /^google/i, asn: 15169, iso: "US", city: "Council Bluffs" },
+  { re: /^microsoft/i, asn: 8075, iso: "US", city: "Boydton" },
+];
+
 function fromEntry(e: Entry, companyId: string | undefined, ip: string): AddressPlace {
   const where = e.local ? homeOf(companyId) : hubOf(ip);
   if (!e.stated) return where;
@@ -238,6 +245,14 @@ function fromEntry(e: Entry, companyId: string | undefined, ip: string): Address
   // address's own place.
   if (!s.country) {
     // A network that lives in one country (OVH in France, Hetzner in Germany): there, not at a hub it never runs in.
+    // A cloud provider's address (an AWS NAT gateway or instance, "AMAZON-02"): the provider's AS number, in its
+    // home region (us-east-1, Ashburn), not a carrier's number at a hub.
+    const cloud = CLOUD_NETS.find(c => c.re.test(s.asOrg ?? s.isp ?? ""));
+    if (cloud) {
+      const xy = cityXY(cloud.city);
+      const c = countryInfo(cloud.iso)!;
+      return { ...fromCountry(c, cloud.city, xy?.[0], xy?.[1]), asn: s.asn ?? cloud.asn, asOrg: lc(s.asOrg ?? s.isp), isp: lc(s.isp ?? s.asOrg) };
+    }
     const home = e.local ? undefined : countryInfo(asnInfo(s.asn !== undefined ? String(s.asn) : undefined)?.country);
     const at = home && home.iso !== where.iso ? fromCountry(home) : where;
     return { ...at, asn: s.asn ?? at.asn, asOrg: lc(s.asOrg ?? s.isp ?? at.asOrg), isp: lc(s.isp ?? s.asOrg ?? at.isp) };
@@ -247,6 +262,12 @@ function fromEntry(e: Entry, companyId: string | undefined, ip: string): Address
     country: c.name, iso: c.iso, city: s.city ?? c.city, lat: s.lat ?? cityXY(s.city)?.[0] ?? c.lat, lon: s.lon ?? cityXY(s.city)?.[1] ?? c.lon,
     asn: s.asn ?? c.asn, asOrg: lc(s.asOrg ?? s.isp ?? c.asOrg), isp: lc(s.isp ?? s.asOrg ?? c.isp),
   };
+}
+
+/** An address the registry puts in a cloud provider's own network (an AWS instance or NAT gateway). */
+export function isCloudProviderAddress(ip: string | undefined | null, companyId?: string): boolean {
+  const p = addressPlace(ip, companyId);
+  return !!p && CLOUD_NETS.some(c => c.re.test(p.asOrg ?? "") || c.asn === p.asn);
 }
 
 /** The one place and network of a documentation address for a company; null for any other address. */
