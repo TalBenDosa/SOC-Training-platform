@@ -13,8 +13,9 @@ import { sampleLogs, violationsOf, convertAll, contains, isNoise, type Converted
  * skipped. "Behavioral Indicators" is card-only: detections render as the Threat object.
  *
  * Documented nulls among events edrFacts marks supported (see the module header):
- *  - registry and logon events: the card lists event.type names ("Registry Value Modified",
- *    "Login") but documents no key names for them, so no record is rendered;
+ *  - logon events: the card lists the event.type name ("Login") but documents no key names for it,
+ *    so no record is rendered; a registry value write renders as "Registry Value Create" / "Modified"
+ *    on Windows only (registryValue(), Cloud Funnel 2.0 sample);
  *  - process events without any image name / command line;
  *  - network events without an IPv4 peer.
  *
@@ -32,7 +33,7 @@ function documentedNull(c: Converted): string | null {
   const f = edrFacts(ev);
   if (f.kind === "unsupported") return f.unsupportedReason ?? "unsupported";
   if (f.kind === "usb") return "USB mount (device-control telemetry has no documented record in the card)";
-  if (f.kind === "registry") return "registry (no documented keys)";
+  if (f.kind === "registry") return "registry write off Windows, or with no key path";
   if (f.kind === "logon") return "logon (no documented keys)";
   if (f.kind === "process" && !f.proc.name && !f.proc.path && !f.proc.cmdline) return "process event without an image";
   if (f.kind === "network" && !f.net.remoteIp && !(f.net.localIp && !isPrivate(f.net.localIp))) return "network event without an IPv4 peer";
@@ -169,5 +170,43 @@ describe("sentinelone - use cases", () => {
       expect(hits.length, uc.id).toBeGreaterThan(0);
       if (uc.severity === "high" || uc.severity === "critical") expect(noiseHits / Math.max(1, noise.length), uc.id).toBeLessThan(0.02);
     }
+  });
+});
+
+describe("sentinelone - registry value writes (Cloud Funnel 2.0 Registry Value events)", () => {
+  const ctx = makeCtx("medcore");
+  const reg = (over: Record<string, unknown>) => ({
+    id: "reg1", ts: "2026-10-12T10:00:00.000Z", source: "sysmon", vendor: "SentinelOne", event_type: "registry_set", severity: "high",
+    hostname: "WS-ENG-2093", user_email: "a.moreau@medcore.org",
+    process: { pid: 5820, name: "Statement_Q3.exe", path: "C:\\Users\\a.moreau\\Downloads\\Statement_Q3.exe", parent_name: "explorer.exe", user: "MEDCORE\\a.moreau" },
+    registry: { path: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdateSvc", key: "UpdateSvc", value: "C:\\Users\\a.moreau\\AppData\\Local\\UpdateSvc\\GUP.exe" },
+    raw: {}, description: "x", ...over,
+  }) as never;
+  it("a new Run value is a Registry Value Create with the key in its hive name, the value name last, the writer as src.process", () => {
+    const log = source.fromTelemetry(reg({}), ctx)!;
+    expect(log.kind).toBe("Registry Value Create");
+    expect(violationsOf(log, source)).toEqual([]);
+    const r = log.record as Record<string, unknown>;
+    expect(r["event.category"]).toBe("registry");
+    expect(String(r["registry.keyPath"])).toMatch(/^USER\\S-1-5-21-[\d-]+\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\UpdateSvc$/);
+    expect(r["registry.value"]).toBe("C:\\Users\\a.moreau\\AppData\\Local\\UpdateSvc\\GUP.exe");
+    expect(r["registry.valueType"]).toBe("SZ");
+    expect(r["src.process.name"]).toBe("Statement_Q3.exe");
+    expect(r["registry.oldValue"]).toBeUndefined();
+  });
+  it("an HKLM policy DWORD; a write with an earlier value is Registry Value Modified", () => {
+    const log = source.fromTelemetry(reg({ registry: { path: "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender", key: "DisableAntiSpyware", value: "1" },
+      raw: { "registry.oldValue": "0" } }), ctx)!;
+    expect(log.kind).toBe("Registry Value Modified");
+    const r = log.record as Record<string, unknown>;
+    expect(r["meta.event.name"]).toBe("REGVALUEMODIFIED");
+    expect(r["registry.keyPath"]).toBe("MACHINE\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\DisableAntiSpyware");
+    expect(r["registry.valueType"]).toBe("DWORD");
+    expect(r["registry.oldValue"]).toBe("0");
+    expect(violationsOf(log, source)).toEqual([]);
+  });
+  it("no record off Windows", () => {
+    const log = source.fromTelemetry(reg({ hostname: "lnx-build-01", os: "linux", process: { pid: 1, name: "bash", path: "/usr/bin/bash" } }), makeCtx("medcore"));
+    expect(String(log?.kind ?? "none")).not.toMatch(/^Registry/);
   });
 });

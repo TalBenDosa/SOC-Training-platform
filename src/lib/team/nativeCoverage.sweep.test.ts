@@ -25,10 +25,16 @@ allow("A plain file read: Sophos has no file-read record (access_productivity_do
   ["sophos|file_access|ai4cs02b", "sophos|file_access|ai4rf06b", "sophos|file_access|ai4sk12", "sophos|file_access|r5ex06"]);
 allow("A read of an ordinary file (a script, a config file on a share, a .env file): Defender records reads only of sensitive files (DeviceEvents SensitiveFileRead), never in DeviceFileEvents.",
   ["mde|file_access|ai4cs02b", "mde|file_access|ai4rf06b", "mde|file_access|r5lk05"]);
-allow("A plain file read: no documented Falcon / SentinelOne record for it in the cards (open, other modules).",
-  ["crowdstrike|file_access|ai4cs02b", "crowdstrike|file_access|ai4rf06b", "crowdstrike|file_access|r5ex06", "crowdstrike|file_access|r5lk05",
-    "sentinelone|file_access|r5lk05"]);
-allow("SentinelOne registry row the module does not render (open, other module).", ["sentinelone|registry_set|cbv11", "sentinelone|registry_set|csl10"]);
+// Researched 2026-12-12 (TSA-045/046 follow-up). Falcon: the FDR schema's only file-access record is the critical-file
+// event, "generated every time a critical file is accessed or modified" (a fixed set of OS credential and config
+// files such as the SAM and NTDS hives), https://docs.panther.com/data-onboarding/supported-logs/crowdstrike/falcon-data-replicator
+// ; a .env, a build script, .git-credentials or an app settings file on a share is not one of them.
+allow("A read of an ordinary file (.env, a build script, .git-credentials, an app settings file on a share): Falcon records file access only for its fixed list of critical OS files (FDR critical-file event), not for these.",
+  ["crowdstrike|file_access|ai4cs02b", "crowdstrike|file_access|ai4rf06b", "crowdstrike|file_access|r5ex06", "crowdstrike|file_access|r5lk05"]);
+// SentinelOne Deep Visibility / Cloud Funnel 2.0 file event types are File Creation, File Modification, File Deletion,
+// File Rename and File Scan, with no file-read type: https://docs.sekoia.com/integration/categories/endpoint/sentinelone_cloudfunnel2.0/
+allow("A plain file read: SentinelOne Deep Visibility has no file-read event type (only File Creation / Modification / Deletion / Rename / Scan).",
+  ["sentinelone|file_access|r5lk05"]);
 allow("No native module for this source yet (Windows DHCP Server log, Node.js pino-http app log).",
   ["(no module)|auth_success|b_dhcp_01", ...["002a", "002b", "002c", "006a", "007a", "008a", "009a"].map(x => `(no module)|http_request|web_gq_${x}`)]);
 allow("Azure Front Door / API Management / App Service request rows routed to the Activity Log module, which has no record for them (open, other module).",
