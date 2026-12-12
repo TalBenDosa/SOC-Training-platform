@@ -93,7 +93,11 @@ import { COMPANY_ATTACKS, COMPANY_EVENTS, ROCKETSTACK_CRED_STUFFING_CHAIN } from
 import { COMPANY_PROFILES, COMPANY_ASSETS, companyHostOs, withHostOs, type HostOs, type SeatRole } from "@/lib/sim/companyProfilesMeta";
 import { hostOsFromRows } from "@/lib/sim/hostOs";
 import type { AiStoryDef } from "./ai-stories/wave2";
-import { varyAttackerInfra, varyAttackerDomains, collectDocIps } from "@/lib/sim/variation";
+import { varyAttackerInfra, varyAttackerDomains, collectDocIps, attackerDomainsOf } from "@/lib/sim/variation";
+import { varyAttackerArtifacts, reencodeCommands, composeSwaps, type ArtifactVariation } from "@/lib/sim/artifactVariation";
+
+/** One render's variation: attacker addresses, registered domains, and the artifact layer's maps. */
+export type RenderVariation = { ips: Record<string, string>; domains: Record<string, string> } & Omit<ArtifactVariation, "domains"> & { dga: Record<string, string> };
 import { placeRows, setAddressSources } from "@/lib/sim/addressPlaces";
 import { companyFeedPool } from "./feedPool";
 import { BENIGN_EVENTS } from "./benignEvents";
@@ -1716,7 +1720,9 @@ function osFits(s: AttackStory, companyId: string): boolean {
  * storylines of one session so two of them never share an attacker address.
  */
 export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], companyEdr?: string, companyId?: string, rnd: () => number = Math.random,
-  vary: { seed?: string; usedIps?: Set<string>; usedDomains?: Set<string> } = {}): AttackStory {
+  vary: { seed?: string; usedIps?: Set<string>; usedDomains?: Set<string>; artifacts?: boolean; usedNames?: Set<string>;
+    /** Tests and staff tools: this render's variation maps (old value → new value). */
+    onVariation?: (v: RenderVariation) => void } = {}): AttackStory {
   const targetNs = edrNsOfVendor(companyEdr);
   // R7: a spray / brute-force story carries its failure burst as rows, the sprayed accounts drawn
   // from this company's people (authBursts.ts), before people and hosts are re-homed below.
@@ -2249,8 +2255,25 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   // Tal 2026-12-06: the remote-access tool a story uses is drawn too (AnyDesk, TeamViewer, ScreenConnect).
   const recast = varyRemoteTool(placed, vary.seed !== undefined ? streamOf(`${vary.seed}:${companyId ?? ""}`, `rmm:${s.id}`)
     : rnd === Math.random ? Math.random : streamOf(`fixed:${companyId ?? ""}`, `rmm:${s.id}`)).story;
-  const withIps = varyAttackerInfra(recast, companyPool, companyId, vrnd, { reserved: catalogIps(), used: vary.usedIps ?? (live ? liveDrawn(LIVE_IPS) : undefined) }).story;
-  const withDomains = varyAttackerDomains(withIps, companyPool, vrnd, { used: vary.usedDomains ?? (live ? liveDrawn(LIVE_DOMAINS) : undefined) }).story;
+  // VAR-004: the attacker's own artifacts too (hashes, lure and payload names, user agent, generated domains), and
+  // every encoded command re-encoded with this render's values. Team Training opts out (artifacts: false).
+  const artifacts = vary.artifacts !== false;
+  const infra = varyAttackerInfra(recast, companyPool, companyId, vrnd, { reserved: catalogIps(), used: vary.usedIps ?? (live ? liveDrawn(LIVE_IPS) : undefined) });
+  const doms = varyAttackerDomains(infra.story, companyPool, vrnd, { used: vary.usedDomains ?? (live ? liveDrawn(LIVE_DOMAINS) : undefined), reencode: artifacts });
+  let withDomains = doms.story;
+  if (artifacts) {
+    const artKey = vary.seed !== undefined ? `${vary.seed}:${companyId ?? ""}:${s.id}` : live ? `live:${Math.random()}:${s.id}` : `fixed:${companyId ?? ""}:${s.id}`;
+    // The attacker's hosts of this render (drawn domains and addresses, and attacker-style domains kept as authored):
+    // a file served from one of them is the attacker's file.
+    const attackerHosts = [...Object.values(doms.domains), ...Object.values(infra.variation.ips), ...attackerDomainsOf(withDomains.events)];
+    const art = varyAttackerArtifacts(withDomains, companyPool, artKey, { used: vary.usedNames, attackerHosts });
+    // The decoded command gets every rewrite its plain-text neighbours got: the re-homing (people, hosts, domain:
+    // a command authored for n.katz now names this render's victim) and this render's attacker values.
+    const swaps = composeSwaps(infra.variation.ips, doms.domains, art.variation);
+    const re = reencodeCommands(art.story, t => swaps(subStr(t)));
+    withDomains = re.story;
+    vary.onVariation?.({ ips: infra.variation.ips, domains: doms.domains, ...art.variation, blobs: re.blobs });
+  } else vary.onVariation?.({ ips: infra.variation.ips, domains: doms.domains, hashes: {}, names: {}, uas: {}, dga: {}, blobs: {} });
   // Every address in its one place and network (addressPlaces.ts): each record and the intel lookup agree.
   return { ...withDomains, events: placeRows(withDomains.events, companyId) };
 }

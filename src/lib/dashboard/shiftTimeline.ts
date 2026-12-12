@@ -44,9 +44,11 @@ import { benignAlertOf, edrAlertFor, isEdrAlertRow, isEdrTrigger, needsProcessSt
  * CODE-306: the version of the rules this file builds a shift with. Row ids are positions in the timeline, so a
  * training started on one engine cannot be continued on another (its ids would name other rows): the plan and
  * the guest token carry it, and a training of another engine is refused with "started by an older version".
- * Raise it whenever a change adds, removes or reorders rows.
+ * Raise it whenever a change adds, removes or reorders rows, or changes the values a seed renders (5: VAR-004, the
+ * attacker's hashes, names, agents and encoded commands are drawn per render; a training started on 4 would show
+ * the learner one value and grade another).
  */
-export const SHIFT_ENGINE = 4;
+export const SHIFT_ENGINE = 5;
 
 /** The frame the timeline is built in (any fixed instant: rows are moved to wall time when sent). */
 export const SHIFT_T0 = Date.UTC(2026, 0, 5, 9, 0, 0);

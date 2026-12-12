@@ -111,7 +111,7 @@ const DEPT_BY_HOST: [RegExp, string][] = [
 const HQ: Record<string, string> = { nexacorp: "London-HQ", medcore: "Amsterdam-HQ", globallogis: "Hamburg-HQ", quantumbank: "Zurich-HQ", rocketstack: "SF-HQ" };
 /** Company application hosts for authored events that logged only a URL path (e.g. "/swift/api/v3/transfers"). */
 const APP_HOST: Record<string, string> = { quantumbank: "corebanking.quantumbank.ch" };
-const CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36";
+export const CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36";
 
 const stripScheme = (u: string) => u.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
 function hostOf(u: string | undefined): string | undefined {

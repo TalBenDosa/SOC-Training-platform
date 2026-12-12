@@ -641,7 +641,7 @@ export function teamStoryFilter(companyId: string, stack: Stack = {}, env: TeamE
     const sentinelData = sentinelRow(companyId, stack);
     return (story: AttackStory) => {
       try {
-        const evs = instantiateStory(story, companyPool, edr, companyId).events ?? [];
+        const evs = instantiateStory(story, companyPool, edr, companyId, Math.random, { artifacts: false }).events ?? [];
         return evs.length > 0 && evs.every(chosen) && evs.every(sentinelData) && fits(evs);
       } catch { return false; }
     };
@@ -752,7 +752,7 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
         const story = forced ?? pickStory(s => !avoid.includes(s.id) && storyFits(s) && offTheme(s));
         if (!forced && !offTheme(story)) return null;        // none left outside those themes: the caller decides
         if (!forced && avoid.includes(story.id)) continue;   // server-side there is no anti-repeat memory
-        const events0 = instantiateStory(story, companyPool, edr, companyId, pickRnd, { seed, usedIps: storyIps, usedDomains: storyDomains }).events ?? [];
+        const events0 = instantiateStory(story, companyPool, edr, companyId, pickRnd, { seed, usedIps: storyIps, usedDomains: storyDomains, artifacts: false }).events ?? [];
         if (events0.length === 0) return null;
         if ((stacked || env) && !forced && !sessionFit(companyId, stack, env)(events0)) continue;
         const victims = victimsOf(events0);

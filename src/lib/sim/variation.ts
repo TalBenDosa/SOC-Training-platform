@@ -159,11 +159,20 @@ function hostOf(v: string): string | undefined {
   const h = (m ? m[1] : v.trim().replace(/^.*@/, "")).toLowerCase();
   return DOMAIN_RE.test(h) ? h : undefined;
 }
-function isAttackerStyle(reg: string): boolean {
+function isAttackerStyle(reg: string, lookalikes = false): boolean {
   const [name, tld] = reg.split(".");
-  if (!name || !tld || COMPANY_TOKEN.test(reg) || REAL_DOMAINS.has(reg)) return false;
+  // A look-alike of the company's own name (nexacorp-sso.com) is the attacker's too when the caller allows it: a
+  // hyphenated name is never the company's real domain (the benign check below keeps any the company uses).
+  if (!name || !tld || (COMPANY_TOKEN.test(reg) && !(lookalikes && name.includes("-"))) || REAL_DOMAINS.has(reg)) return false;
   // A mainstream TLD needs a hyphen: a name with only a digit (office365.com) is far more often a real service.
   return SUSPECT_TLD.has(tld) || name.includes("-");
+}
+
+/** The attacker-style registered domains the attack rows name (look-alikes included), and every documentation address they use. */
+export function attackerDomainsOf(events: TelemetryEvent[]): string[] {
+  const ips = new Set<string>();
+  for (const e of events) if (isAttackRow(e)) collectIps(e, ips);
+  return [...[...attackDomains(events)].filter(d => isAttackerStyle(d, true)), ...ips];
 }
 
 /** Domains the attack rows name in a host field. */
@@ -186,9 +195,39 @@ function attackDomains(events: TelemetryEvent[]): Set<string> {
  * are reordered, or a short token is added, or the digits change. `shiptrack-express.info` becomes
  * `express-shiptrack.info` or `shiptrack-express24.info`; `puttysoftware-download.com` stays a PuTTY lookalike.
  */
-function mutate(reg: string, rnd: () => number): string {
+/** Words attacker infrastructure names are built from, by meaning: one may stand in for another (VAR-004). */
+const TOKEN_GROUPS: string[][] = [
+  ["cdn", "edge", "static", "assets", "files", "dl", "content", "media"],
+  ["update", "upgrade", "patch", "updates", "upd"],
+  ["relay", "sync", "mirror", "node", "gate", "link", "proxy"],
+  ["share", "docs", "doc", "files", "drive", "box", "vault"],
+  ["invoice", "billing", "pay", "payments", "remit"],
+  ["delivery", "shipping", "parcel", "track", "post"],
+  ["secure", "safe", "trust", "verify", "auth"],
+  ["login", "signin", "sso", "portal", "account", "access"],
+  ["pkg", "package", "repo", "build", "release"],
+  ["service", "svc", "support", "help", "desk"],
+];
+/** A richer mutation (artifact variation on): one token of a hyphenated name changes to another of its meaning. */
+function swapToken(name: string, rnd: () => number): string | undefined {
+  const parts = name.split("-");
+  const idx = parts.map((p, i) => [p, i] as const).filter(([p]) => TOKEN_GROUPS.some(g => g.includes(p.toLowerCase())));
+  if (!idx.length) return undefined;
+  const [p, i] = idx[Math.floor(rnd() * idx.length) % idx.length];
+  const group = TOKEN_GROUPS.find(g => g.includes(p.toLowerCase()))!.filter(w => w !== p.toLowerCase() && !parts.some(q => q !== p && (q.toLowerCase().startsWith(w) || w.startsWith(q.toLowerCase()))));
+  if (!group.length) return undefined;
+  const next = [...parts];
+  next[i] = group[Math.floor(rnd() * group.length) % group.length];
+  return next.join("-");
+}
+
+function mutate(reg: string, rnd: () => number, rich = false): string {
   const [name, tld] = reg.split(".");
   const parts = name.split("-");
+  if (rich && !BRAND.test(name) && rnd() < 0.6) {
+    const swapped = swapToken(name, rnd);
+    if (swapped) return `${rnd() < 0.3 ? mutate(`${swapped}.${tld}`, rnd) : `${swapped}.${tld}`}`;
+  }
   const r = rnd();
   let next: string;
   // A lookalike keeps the brand it imitates in front: only the digits or a trailing token change.
@@ -210,9 +249,11 @@ function mutate(reg: string, rnd: () => number): string {
  * mainstream TLD: a real service such as proton.me or mega.co).
  */
 export function varyAttackerDomains<S extends { id: string; events: TelemetryEvent[] }>(
-  story: S, companyPool: TelemetryEvent[], rnd: () => number, opts: { used?: Set<string> } = {},
+  story: S, companyPool: TelemetryEvent[], rnd: () => number, opts: { used?: Set<string>; reencode?: boolean } = {},
 ): { story: S; domains: Record<string, string> } {
-  const cands = [...attackDomains(story.events)].filter(isAttackerStyle).sort();
+  // `reencode`: the caller re-encodes the story's base64 commands after the swap (artifactVariation.ts
+  // reencodeCommands), so a domain inside one can move and company look-alikes can too.
+  const cands = [...attackDomains(story.events)].filter(d => isAttackerStyle(d, opts.reencode)).sort();
   if (!cands.length) return { story, domains: {} };
   const benignText = (companyPool.concat(story.events.filter(e => !isAttackRow(e)))).map(e => JSON.stringify(e).toLowerCase()).join("\n");
   // A domain inside an encoded command (PowerShell -enc, a base64 blob) cannot follow a text swap: renaming
@@ -220,11 +261,11 @@ export function varyAttackerDomains<S extends { id: string; events: TelemetryEve
   const encoded = encodedText(story.events);
   const map = new Map<string, string>();
   for (const reg of cands) {
-    if (benignText.includes(reg) || encoded.includes(reg)) continue;
+    if (benignText.includes(reg) || (!opts.reencode && encoded.includes(reg))) continue;
     let pick: string | undefined;
     for (let t = 0; t < 20 && !pick; t++) {
-      const c = mutate(reg, rnd);
-      if (c !== reg && !opts.used?.has(c) && ![...map.values()].includes(c) && !COMPANY_TOKEN.test(c) && !benignText.includes(c)) pick = c;
+      const c = mutate(reg, rnd, opts.reencode);
+      if (c !== reg && !opts.used?.has(c) && ![...map.values()].includes(c) && (COMPANY_TOKEN.test(reg) || !COMPANY_TOKEN.test(c)) && !benignText.includes(c)) pick = c;
     }
     if (!pick) continue;
     opts.used?.add(pick);
