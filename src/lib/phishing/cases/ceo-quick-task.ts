@@ -250,7 +250,7 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
         country: "Romania",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Commercial VPN exit node" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Address in the published server list of 1 commercial VPN service" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },

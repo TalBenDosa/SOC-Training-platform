@@ -84,7 +84,7 @@ export const case_: PhishCase = {
         asn: "AS64537 (Prutline Hosting SRL)",
         country: "Moldova",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Receives uploads from sandboxed samples of an info-stealer family since 2026-11-28" },
+          { engine: "Arclight", verdict: "malicious", note: "Communicating files: 6 (Win64 EXE), each POSTing a ZIP body to /upload; first seen 2026-11-28" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious", note: "Hosting range; TLS on 443 with a self-signed certificate" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -97,7 +97,7 @@ export const case_: PhishCase = {
         country: "Bulgaria",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Hosting range used by commercial VPN and proxy services" },
+          { engine: "Vigilo", verdict: "suspicious", note: "ASN type: hosting. Address in the published server lists of 2 commercial VPN services" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },

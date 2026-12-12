@@ -12,7 +12,8 @@ const TENANT = "074e48bd-3aa2-4d22-beaf-9767be64193b";
 const USER = "s.dewaele@kortbeke.be";
 const NB = "KFF-NB-0142";
 const NB_IP = "10.84.12.57";
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36 Edg/142.0.0.0";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
+const UA_OCT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0";
 const MS_SPF = "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all";
 const CLEAN = [
   { engine: "Arclight", verdict: "clean" as const },
@@ -155,6 +156,8 @@ Content-Language: en-US
 X-MS-Has-Attach:
 X-MS-TNEF-Correlator:
 X-MS-Exchange-SenderADCheck: 1
+Authentication-Results-Original: dkim=none (message not signed)
+ header.d=none;dmarc=none action=none header.from=pumvara.eu;
 Content-Type: multipart/alternative;
  boundary="_000_AM9PR03MB69174C1E8B2D0A6F93E5D7B2C4A18AM9PR03MB6917eurp_"
 MIME-Version: 1.0
@@ -328,7 +331,7 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
     messageTrace: { recipients: 2, delivered: 2 },
     proxyTz: "CET/CEST (Europe/Brussels)",
     proxyLogs: [
-      { spot: "e8", time: "2026-10-13 14:05:58", user: USER, host: NB, clientIp: NB_IP, method: "POST", url: "https://shop.dornveld-technics.nl/checkout/payment", status: 302, bytes: 412, requestBytes: 1176, location: "https://shop.dornveld-technics.nl/checkout/3ds?o=2026-0877", referer: "https://shop.dornveld-technics.nl/cart", action: "allowed", userAgent: UA, category: "Business" },
+      { spot: "e8", time: "2026-10-13 14:05:58", user: USER, host: NB, clientIp: NB_IP, method: "POST", url: "https://shop.dornveld-technics.nl/checkout/payment", status: 302, bytes: 412, requestBytes: 1176, location: "https://shop.dornveld-technics.nl/checkout/3ds?o=2026-0877", referer: "https://shop.dornveld-technics.nl/cart", action: "allowed", userAgent: UA_OCT, category: "Business" },
       { spot: "e9", time: "2026-12-07 15:31:12", user: "m.desmet@kortbeke.be", host: "KFF-WS-0218", clientIp: "10.84.20.31", method: "GET", url: "https://www.pumvara.eu/catalogue/valves", status: 200, bytes: 48530, action: "allowed", userAgent: UA, category: "Newly Registered Domains" },
       { spot: "e10", time: "2026-12-08 09:52:08", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: OLD_SITE, status: 301, bytes: 0, location: SITE, action: "allowed", userAgent: UA, category: "Business" },
       { spot: "e11", time: "2026-12-08 09:52:08", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: SITE, status: 200, bytes: 61204, action: "allowed", userAgent: UA, category: "Newly Registered Domains" },
@@ -428,6 +431,8 @@ Accept-Language: nl-NL, en-US
 Content-Language: en-US
 X-MS-Has-Attach:
 X-MS-Exchange-SenderADCheck: 1
+Authentication-Results-Original: dkim=none (message not signed)
+ header.d=none;dmarc=none action=none header.from=dornveld-technics.nl;
 Content-Type: multipart/alternative;
  boundary="_000_AM9PR03MB6917E2B05C7D41A93F8E6B1D0C5A3AM9PR03MB6917eurp_"
 MIME-Version: 1.0

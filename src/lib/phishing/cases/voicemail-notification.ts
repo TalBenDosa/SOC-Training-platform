@@ -121,13 +121,13 @@ export const case_: PhishCase = {
           details: [
             "The image draws a grey audio player with the text 'Loading message...'. Inside it, one <script> block in a CDATA section of 1,481,206 characters.",
             "The script decodes a 1.38 MB base64 string with atob() into a Uint8Array and wraps it in a Blob of type application/zip.",
-            "It creates an <a download=\"VM_0812.zip\"> element in the XHTML namespace, points it at URL.createObjectURL(blob) and clicks it. The archive is assembled in the browser from the base64 string; no network request is made for it.",
-            "Decoded payload: ZIP archive 'VM_0812.zip', 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7. One entry, VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54); 1,029,884 bytes of data are appended after the end of the archive, which Explorer ignores.",
-            "LNK target: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden -ep bypass -c (reads the newest VM_0812*.zip in Downloads, XOR-decodes the appended data, writes it to %APPDATA%\\Helio\\vmsvc.dll and runs rundll32 on it); window minimised; icon borrowed from an audio file type.",
+            "It creates an <a download=\"VM_0812.zip\"> element in the XHTML namespace, points it at URL.createObjectURL(blob) and clicks it.",
+            "Decoded payload: ZIP archive 'VM_0812.zip', 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7. One entry, VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54); 1,029,884 bytes of data follow the end-of-central-directory record of the archive.",
+            "LNK target: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden -ep bypass -c (reads the newest VM_0812*.zip in Downloads, XOR-decodes the appended data, writes it to %APPDATA%\\Helio\\vmsvc.dll and runs rundll32 on it); show command: minimised; IconLocation: %SystemRoot%\\System32\\imageres.dll,125.",
             "Hash lookup (SVG): Arclight detected, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
           ],
           sandbox: [
-            "msedge.exe opens the SVG; VM_0812.zip is written to C:\\Users\\<user>\\Downloads with a Zone.Identifier stream (Mark-of-the-Web), without any network request.",
+            "msedge.exe opens the SVG; VM_0812.zip is written to C:\\Users\\<user>\\Downloads with a Zone.Identifier stream (Mark-of-the-Web) (network requests during this step: 0).",
             "explorer.exe opens VM_0812.zip as a folder. Double-clicking VM_0812_play.lnk shows 'Open File - Security Warning'; the sandbox clicks Open.",
             "The shortcut starts powershell.exe with a hidden window, which writes C:\\Users\\<user>\\AppData\\Roaming\\Helio\\vmsvc.dll (612 KB, SHA-256 da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a) from the data appended to the ZIP.",
             "powershell.exe starts rundll32.exe vmsvc.dll,DllRegisterServer and creates the scheduled task 'HelioMediaSync' (at logon).",
@@ -251,7 +251,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         httpRequests: [
           { method: "GET", url: PLAY, status: 302, note: "From the sandbox egress (hosting provider ASN). text/html, 0 bytes; Location: https://www.brunnmatt-broker.ch/" },
           { method: "GET", url: "https://www.brunnmatt-broker.ch/", status: 200, note: "text/html, 84 KB, Brunnmatt Broker public website" },
-          { method: "GET", url: PLAY, status: 302, note: "Repeated with a residential proxy exit in Switzerland and an Edge user agent: same 302 to https://www.brunnmatt-broker.ch/" },
+          { method: "GET", url: PLAY, status: 302, note: "Repeated from the sandbox's residential egress in Switzerland and an Edge user agent: same 302 to https://www.brunnmatt-broker.ch/" },
         ],
         screenshotNote: "The Brunnmatt Broker public homepage on www.brunnmatt-broker.ch. Media players: 0. Files downloaded: 0. Forms: 0. Hosts requested after the redirect: www.brunnmatt-broker.ch only.",
       },
@@ -434,7 +434,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         asn: "AS64548 (Nordlicht Cloud B.V.)",
         country: "Netherlands",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Webmail logins to several unrelated small-business mailboxes" },
+          { engine: "Arclight", verdict: "suspicious", note: "Seen 2026-12-01 to 2026-12-08: webmail logins to 14 mailboxes on 11 domains" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },

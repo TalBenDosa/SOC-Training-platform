@@ -41,7 +41,7 @@ export const key: PhishKey = {
     {
       spots: ["a1"], type: "double_extension", weight: "bonus",
       explain: "Booking_48817_docs.pdf.js is shown as 'Booking_48817_docs.pdf' by Explorer, which hides known extensions by default. Double-clicking it runs a script, not a PDF reader.",
-      proof: "Attachment tool: entry name and the Explorer note.",
+      proof: "Attachment tool: the entry name Booking_48817_docs.pdf.js and its type, Windows Script Host JScript.",
     },
     {
       spots: ["s1"], type: "compromised_sender", accept: ["unexpected_thread"], weight: "bonus",

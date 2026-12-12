@@ -7,7 +7,7 @@ export const case_: PhishCase = {
   level: "advanced",
   org: { name: "Farmagros", sector: "Pharmacy wholesaler", country: "Denmark", size: "about 900 staff", mailPlatform: "Exchange Online (EU region)", domain: "farmagros.dk" },
   brief:
-    "ERP control alert FIN-VM-07 ('Vendor bank change: bank country differs from vendor country') at 15:02 on change request CR-2026-0912 for vendor 40217 Lindqvist Medical Supplies AB. " +
+    "ERP control alert FIN-VM-07 ('Vendor bank change less than 5 days before a payment run') at 15:02 on change request CR-2026-0912 for vendor 40217 Lindqvist Medical Supplies AB. " +
     "The change was entered by s.abildgaard (Accounts Payable) at 14:31; the second approval by j.thybo is on hold until the SOC closes this ticket. " +
     "The change names a supplier email of 14:06 as its source document; the mail search found it in the Accounts Payable mailbox and it is attached, with the ERP records. " +
     "Decide what the email is, flag what supports your decision, scope it and choose the response.",
@@ -33,15 +33,9 @@ export const case_: PhishCase = {
         "Please note that ",
         { t: "spot", spot: "s9", text: "following our annual bank audit, our account at Varnsund Bank has been closed for incoming payments" },
         ". ",
-        { t: "spot", spot: "s10", text: "Please update our remittance details before Friday's payment run and use the new account below for INV-2026-1184 and INV-2026-1201 (total EUR 86,420.00)." },
+        { t: "spot", spot: "s10", text: "Please update our remittance details before Friday's payment run and use our new account for INV-2026-1184 and INV-2026-1201 (total EUR 86,420.00)." },
       ] },
-      { t: "table", rows: [
-        [["Account holder"], [{ t: "spot", spot: "s11", text: "LMS Trading SIA" }]],
-        [["Bank"], [{ t: "spot", spot: "s12", text: "Daugmala Commercial Bank, Riga, Latvia" }]],
-        [["IBAN"], [{ t: "spot", spot: "s13", text: "LV31 DGML 0000 4417 2093 8" }]],
-        [["BIC"], ["DGMLLV2X"]],
-      ] },
-      { t: "p", inl: [{ t: "spot", spot: "s14", text: "The confirmation letter on our letterhead is attached for your records. Kindly confirm once the details are updated." }] },
+      { t: "p", inl: [{ t: "spot", spot: "s14", text: "The new account details are in the attached confirmation letter on our letterhead. Kindly confirm once the details are updated." }] },
       { t: "p", inl: ["Kind regards,"] },
       { t: "p", inl: [{ t: "spot", spot: "s15", text: "Anna Berg", bold: true }] },
       { t: "small", inl: [{ t: "spot", spot: "s16", text: "Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 90 | Sveavägen 41, 111 34 Stockholm" }] },
@@ -65,7 +59,7 @@ export const case_: PhishCase = {
           details: [
             "Producer: Microsoft Word for Microsoft 365; created 2026-12-07 22:48 +01:00; Author field empty.",
             "No JavaScript, no embedded files, no launch actions, no form fields, no links.",
-            "Text: a letter on Lindqvist Medical Supplies letterhead announcing the account LMS Trading SIA, IBAN LV31 DGML 0000 4417 2093 8, signed 'Anna Berg, Accounts Receivable'.",
+            "Text: a letter on Lindqvist Medical Supplies letterhead announcing the new account: holder 'Lindqvist Medical Supplies SIA', Daugmala Commercial Bank, Riga, IBAN LV31 DGML 0000 4417 2093 8, BIC DGMLLV2X; signed 'Anna Berg, Accounts Receivable'.",
             "The signature is a pasted image; the PDF carries no digital signature.",
             "Hash lookup: unknown to all five engines.",
           ],
@@ -155,6 +149,8 @@ Content-Language: en-US
 X-MS-Has-Attach: yes
 X-MS-TNEF-Correlator:
 X-MS-Exchange-SenderADCheck: 1
+Authentication-Results-Original: dkim=none (message not signed)
+ header.d=none;dmarc=none action=none header.from=lindqvistmedical.se;
 Content-Type: multipart/mixed;
 	boundary="_004_DB9PR08MB71462C3F8A1E5D0B7AC94E1AF4A12DB9PR08MB7146eurp_"
 MIME-Version: 1.0
@@ -410,12 +406,12 @@ X-MS-Exchange-CrossTenant-Id: c393fd0e-1cc6-4be5-b836-46bf0324aac3`,
           { k: "Requested by", v: "s.abildgaard" },
           { k: "Field", v: "Bank details" },
           { k: "Old value", v: "Varnsund Bank AB, Stockholm; SE** **** **** **** **** 7466 (masked)" },
-          { k: "New value", v: "Daugmala Commercial Bank, Riga; LV31 DGML 0000 4417 2093 8; BIC DGMLLV2X; account holder LMS Trading SIA" },
-          { k: "Payee name check (bank)", v: "Match: LMS Trading SIA (2026-12-08 14:31:09)" },
+          { k: "New value", v: "Daugmala Commercial Bank, Riga; LV31 DGML 0000 4417 2093 8; BIC DGMLLV2X; account holder Lindqvist Medical Supplies SIA" },
+          { k: "Payee name check (bank)", v: "Match: Lindqvist Medical Supplies SIA (2026-12-08 14:31:09)" },
           { k: "Source document", v: "Email 2026-12-08 14:06 from anna.berg@lindqvistmedical.se, attachment Bank_change_confirmation_LMS.pdf" },
           { k: "Call-back (number, time, person)", v: "-" },
           { k: "Assigned to", v: "j.thybo (second approval)" },
-          { k: "Status", v: "On hold: control FIN-VM-07 (bank country LV, vendor country SE) at 15:02:44" },
+          { k: "Status", v: "On hold: control FIN-VM-07 (bank change 3 days before the payment run of 2026-12-11) at 15:02:44" },
         ],
       },
       {

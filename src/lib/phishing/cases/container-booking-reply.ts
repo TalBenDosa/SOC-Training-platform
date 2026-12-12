@@ -66,8 +66,7 @@ export const case_: PhishCase = {
           magic: "Zip archive, 1 entry, not encrypted",
           details: [
             "Entry: Booking_48817_docs.pdf.js (38.6 KB), Windows Script Host JScript, SHA-256 2570e299de2034d5548944205430095eae42b22f9c74612544df9dc7afb323a3",
-            "With default Explorer settings (file name extensions not shown) the entry is listed as 'Booking_48817_docs.pdf'.",
-            "Script is obfuscated: rotated string array, 31 KB encoded blob passed to eval().",
+                        "Script structure: a rotated string array and a 31 KB encoded string passed to eval().",
             "Decoded strings: WScript.Shell, MSXML2.ServerXMLHTTP, http://203.0.113.86/gate/q8.dat, rundll32.exe",
             "Hash lookup (ZIP): unknown to all five engines. Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: detected (JS/Downloader); Arclight, Vigilo, Northwatch, Bastion: unknown.",
           ],
@@ -77,8 +76,7 @@ export const case_: PhishCase = {
             "File written: C:\\Users\\sandbox\\AppData\\Local\\Temp\\q8.dat, SHA-256 e8345de597640b8406ebb261bf4b9756c0c412f3189d172ef41783305b10b9c6",
             "wscript.exe > rundll32.exe C:\\Users\\sandbox\\AppData\\Local\\Temp\\q8.dat,DllRegisterServer",
             "rundll32.exe TLS connections to 203.0.113.87:2222: 5 in the 5-minute run.",
-            "PDF viewer processes started in the run: none.",
-          ],
+                      ],
         },
       },
     ],
@@ -258,7 +256,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64523 (Lintas Residential Broadband)",
         country: "Indonesia",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Residential proxy exit; authenticated SMTP to many unrelated mail servers" },
+          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband). Seen 2026-12-01 to 2026-12-08: authenticated SMTP submissions to 37 mail servers of 29 domains" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },

@@ -193,7 +193,7 @@ export const case_: PhishCase = {
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "suspicious", note: "Newly registered; receives cross-origin form posts" },
+          { engine: "Bastion", verdict: "suspicious", note: "Newly registered" },
         ],
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-07",
@@ -255,7 +255,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Receives form posts from pages on file-sharing and site-builder hosts" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Receives POST requests with a Referer on pages.boxlane.net (12 pages) and on 2 other page-hosting services" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

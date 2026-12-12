@@ -135,14 +135,14 @@ export const case_: PhishCase = {
         ],
         formAction: FORM_ACTION,
         screenshotNote:
-          "Pressing the button opens no new browser window or tab. A box with a title bar, a padlock icon and an address line appears inside the same tab (the element #sso-window in the page source, hidden until the click). Hosts contacted in this session: www.alpstein-vv.ch.",
+          "After the button press: open windows and tabs 1 (before: 1). Element shown: #sso-window (in the page source, hidden until the click), a box with a title bar, a padlock image and an address line. Hosts contacted in this session: www.alpstein-vv.ch.",
       },
       {
         url: WINDOW_URL,
         finalUrl: WINDOW_URL,
         finalTitle: "Fondation Aubrelle - Sign In",
         httpRequests: [
-          { method: "GET", url: WINDOW_URL, status: 200, note: "Requested directly by the analyst tool, not by the page: text/html, 31 KB, Server: nginx, x-okta-request-id present" },
+          { method: "GET", url: WINDOW_URL, status: 200, note: "Analyst-tool request: text/html, 31 KB, Server: nginx, x-okta-request-id present" },
         ],
         screenshotNote:
           "Opened directly, this address shows the Fondation Aubrelle sign-in on Okta: a username box, then a prompt to touch a FIDO2 security key. It has no password field. " +
@@ -246,7 +246,7 @@ export const case_: PhishCase = {
         asn: "AS64715 (Fibrelune SAS)",
         country: "France",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Residential proxy exit node, seen 2026-11-29 to 2026-12-08" },
+          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband). Seen 2026-11-29 to 2026-12-08 with 41 distinct browser fingerprints" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "clean" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -322,6 +322,8 @@ Accept-Language: de-CH, en-US
 Content-Language: en-US
 X-MS-Has-Attach:
 X-MS-Exchange-SenderADCheck: 1
+Authentication-Results-Original: dkim=none (message not signed)
+ header.d=none;dmarc=none action=none header.from=alpstein-vv.ch;
 Content-Type: multipart/alternative;
 	boundary="_000_ZR0P278MB1294CA75C98C070E44A58131ZR0P278MB1294CHEP_"
 MIME-Version: 1.0

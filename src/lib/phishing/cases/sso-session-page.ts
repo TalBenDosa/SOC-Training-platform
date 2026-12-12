@@ -24,7 +24,7 @@ export const case_: PhishCase = {
   level: "advanced",
   org: { name: "Pakkasranta Games", sector: "Games studio", country: "Finland", size: "about 140 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "pakkasranta.com" },
   brief:
-    "t.salmi (DevOps) wrote to the SOC channel at 11:02: he followed a link in an email about his Pakkasranta session, signed in, approved the Okta Verify push, and the page then reloaded to the same screen. " +
+    "t.salmi (DevOps) asked in the SOC channel at 11:02 whether an email about his Pakkasranta session was genuine; he had opened the link in it. " +
     "He saved the page from his browser and attached it; that copy is shown below. The sandbox has also opened the link from the email, and the FortiGate web log is attached. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
@@ -101,7 +101,7 @@ export const case_: PhishCase = {
         finalTitle: "Pakkasranta Games | Winter worlds, made in Oulu",
         httpRequests: [
           { method: "GET", url: FIRST, status: 302, note: "From the sandbox egress (hosting provider ASN): Location: https://www.pakkasranta.com/" },
-          { method: "GET", url: FIRST, status: 200, note: "Repeated from a residential proxy exit in Finland: text/html, 3.1 KB, title 'Checking your browser', one CAPTCHA widget; the sandbox did not get past it" },
+          { method: "GET", url: FIRST, status: 200, note: "Repeated from the sandbox's residential egress in Finland: text/html, 3.1 KB, title 'Checking your browser', one CAPTCHA widget; the sandbox did not get past it" },
         ],
         screenshotNote: "From the hosting egress: the public Pakkasranta homepage. From the residential exit: a page 'Checking your browser' with a CAPTCHA box and no other content.",
       },
@@ -240,7 +240,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Hosts several IDN domains registered 2026-12-06 to 2026-12-07" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Passive DNS: 7 domains resolve here, all xn-- names, registered 2026-12-06 to 2026-12-07" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

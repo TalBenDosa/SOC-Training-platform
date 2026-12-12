@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "QR-code phishing (quishing) aimed at hospital staff. The only call to action is a QR code, so the mail gateway has no link to scan and the victim moves to a phone, outside the hospital proxy. " +
     "The sender domain azmeerhoven-it.com was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
     "The QR payload opens an adversary-in-the-middle copy of the AZ Meerhoven AD FS sign-in that relays the password and the MFA approval and keeps the session cookie. " +
-    "Two accounts already signed in through the proxy address: those sessions are the attacker's. The same session id then appears with another device (Safari 26.1, then 26.0): that is the stolen session being replayed from the attacker's own browser.",
+    "Two accounts already signed in through the proxy address: those sessions are the attacker's. The same session id then appears with another device (an iPhone with Safari, right after an Android phone signed in): that is the stolen session being replayed from the attacker's own browser.",
   indicators: [
     {
       spots: ["s10", "s12"], type: "qr_code", weight: "required",

@@ -14,6 +14,7 @@ import { scopeCandidates, targetCandidates, urlSources, urlToolEntries } from ".
 import { orderedPhishCases } from "../src/lib/phishing/order";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
+import { caseZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
 import { AUTH_MEANING, groupedActions, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
 const out = process.argv[2];
@@ -37,7 +38,17 @@ for (const raw of list) {
   };
   // The URLs tool lists a URL that is not on the artifact or in the ticket only once the learner opened where it sits.
   const closed = new Set(urlToolEntries(c, () => false, { tabs: new Set(), ran: new Set() }).map(u => u.url));
+  const zone = caseZone(c.org);
+  const local = (time: string, tz?: string) => { const v = showTime(time, tz, zone); return `${v.shown}${v.summer ? ` ${v.summer}` : ""}${v.logged ? ` (logged ${v.logged})` : ""}`; };
   const ui = {
+    clock: `${c.org.name} local time, ${zoneLabel(zone)}. Every log time is shown in it. Raw message headers keep each server's own zone; headerTimesLocal lists them in local time (Date first, then the hops oldest first). Certificate and intel dates are UTC.`,
+    ...(c.artifact.kind === "email" ? { headerTimesLocal: (() => { const all = headerTimes(c.artifact.rawHeaders); return [...all.filter(h => h.header === "Date"), ...all.filter(h => h.header !== "Date").reverse()]; })().map(h => ({ header: h.header === "Date" ? "Date" : `Received by ${h.host ?? "?"}`, local: fmtLocal(h.utc, zone), asWritten: h.logged })) } : {}),
+    rowTimesLocal: {
+      ...(t.proxyLogs?.length ? { proxy: t.proxyLogs.map(r => local(r.time, t.proxyTz)) } : {}),
+      ...(t.signInLog?.rows.length ? { signin: t.signInLog.rows.map(r => local(r.time, t.signInLog!.tz)) } : {}),
+      ...(t.endpointEvents?.rows.length ? { endpoint: t.endpointEvents.rows.map(r => local(r.time, t.endpointEvents!.tz)) } : {}),
+      ...(t.mailboxSearch?.rows.length ? { mailbox: t.mailboxSearch.rows.map(r => local(r.time, t.mailboxSearch!.tz)) } : {}),
+    },
     guidance: guide,
     ...(plainHelp(guide) ? { glossary: PHISH_GLOSSARY.filter(g => g.tabs.some(tab => hayByTab[tab] && g.match.test(hayByTab[tab]))).map(g => ({ term: g.term, tabs: g.tabs, def: g.def })) } : {}),
     ...(c.artifact.kind === "email" && guide !== "none" ? { worksheetHelp: Object.fromEntries(AUTH_FIELDS.map(f => [f.key, authFieldHelp(f, guide, c.org.mailPlatform)])) } : {}),

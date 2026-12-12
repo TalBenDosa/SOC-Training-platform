@@ -294,7 +294,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         a: ["203.0.113.94"],
         asn: "AS64537 (Prutline Hosting SRL, MD)",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Bulk sender seen with many unrelated From domains" },
+          { engine: "Arclight", verdict: "suspicious", note: "Seen with 40 different From domains since 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },
@@ -337,7 +337,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         country: "Moldova",
         rdns: "mta2.trivanto-mail.com",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Sent mail under the From domains of 40 unrelated organisations since 2026-11-30" },
+          { engine: "Arclight", verdict: "suspicious", note: "Sent mail with 40 different From domains since 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after spam-trap hits" },
           { engine: "Kestrel", verdict: "unrated" },

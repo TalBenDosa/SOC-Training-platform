@@ -12,7 +12,7 @@ const NEW_FEE = `${KIT}/4HX8PN/fee`;
 const NEW_DONE = `${KIT}/4HX8PN/done`;
 const CSS = `${KIT}/assets/vp.css`;
 const HELP = "https://www.veltrapost.com/help/texts";
-const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1";
+const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1";
 const NH = "n.hribar@sotlavia.si";
 const MZ = "m.zajc@sotlavia.si";
 

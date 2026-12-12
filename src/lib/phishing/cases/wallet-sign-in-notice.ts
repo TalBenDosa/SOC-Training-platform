@@ -291,7 +291,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
         title: "MV-MOB-0447",
         fields: [
           { k: "Primary user", v: "s.roth@mercavia.ch" },
-          { k: "Model / OS", v: "Samsung SM-A566B / Android 15" },
+          { k: "Model / OS", v: "Samsung SM-A566B / Android 16" },
           { k: "Enrolled", v: "2026-12-08 07:41 CET (replaces MV-MOB-0312, retired 2026-12-07)" },
           { k: "Managed apps", v: "Outlook, Teams, Paylio Business (installed 2026-12-08 07:52 from the managed store)" },
           { k: "Compliance", v: "Compliant" },

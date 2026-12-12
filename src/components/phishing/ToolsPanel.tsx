@@ -12,12 +12,26 @@ import { guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, type Guidance } from
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
+import { caseZone, fmtLocal, headerTimes, parseMailDate, showTime, zoneAbbr, zoneLabel, type CaseZone } from "@/lib/phishing/timezone";
 
 /** Worksheet fields the header viewer can fill (click a value, "Use as ..."). */
 export type FillField = "sendingIp" | "envelopeDomain" | "fromDomain" | "dkimDomain";
 const FILL_LABEL: Record<FillField, string> = {
   sendingIp: "sending IP", envelopeDomain: "envelope sender domain", fromDomain: "header From domain", dkimDomain: "DKIM signing domain (d=)",
 };
+
+/**
+ * R4 playtest (one clock): every time a tool shows is in the organisation's local time, in one
+ * labelled zone. A row logged in another zone shows the converted time first and the logged value
+ * after it; a row in summer time names its zone.
+ */
+function localTime(time: string, tz: string | undefined, zone: CaseZone | null): string {
+  if (!zone) return time;
+  const s = showTime(time, tz, zone);
+  const tag = s.summer ? ` ${s.summer}` : "";
+  return s.logged ? `${s.shown}${tag} (logged ${s.logged})` : `${s.shown}${tag}`;
+}
+const localTitle = (zone: CaseZone | null, tz?: string) => (zone ? `local time, ${zoneLabel(zone)}` : `times in ${tz ?? "the logged zone"}`);
 
 type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy" | "signin" | "endpoint" | "mailbox" | "records";
 
@@ -88,6 +102,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
   const own = useToolsFound();
   const found = given ?? own;
   const a = c.artifact;
+  const zone = useMemo(() => caseZone(c.org), [c.org]);
   const { urls, qrs } = useMemo(() => collectCase(c), [c]);
   const tabs: { id: Tab; label: string; Icon: typeof Mail }[] = [];
   if (a.kind === "email") tabs.push({ id: "headers", label: "Headers", Icon: Mail });
@@ -164,7 +179,11 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         ))}
       </div>
       <div className="min-h-[calc(100vh-140px)] space-y-4 pt-3 xl:min-h-0" role="tabpanel">
-        {tab === "headers" && a.kind === "email" && <HeadersTool raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
+        <p className="text-[11px] leading-relaxed text-slate-400" data-testid="clock-note">
+          <span className="font-semibold text-slate-300">Clock: {c.org.name} local time, {zoneLabel(zone)}.</span>{" "}
+          Every log time is shown in it. Raw message headers keep each server&apos;s own zone, with local times listed under the source. Certificate and intel dates are UTC, as those services publish them.
+        </p>
+        {tab === "headers" && a.kind === "email" && <HeadersTool zone={zone} raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
@@ -173,10 +192,10 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} ran={found.ran} run={found.run} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
         {tab === "domains" && <DomainTool domains={c.tools.domains} known={known} />}
         {tab === "dns" && <DnsTool domains={c.tools.domains} />}
-        {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} guide={guide} />}
-        {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} />}
-        {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} />}
-        {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} ran={found.ran} run={found.run} />}
+        {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} zone={zone} guide={guide} />}
+        {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} zone={zone} />}
+        {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} zone={zone} />}
+        {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} zone={zone} ran={found.ran} run={found.run} />}
         {tab === "records" && c.tools.businessRecords && <RecordsTool records={c.tools.businessRecords} />}
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
@@ -263,7 +282,7 @@ function fillTokens(raw: string): FillToken[] {
   return out;
 }
 
-function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran, run }: { raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
+function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran, run, zone }: { zone: CaseZone; raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
   // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
   // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
   // values that can be flagged are spots like any other (benign ones too).
@@ -381,6 +400,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran,
       {hiddenNote}
       {filled && <p role="status" className="rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1.5 text-[11.5px] text-cyber-200">{filled}</p>}
       {pre(false)}
+      <HopTimes raw={full} zone={zone} />
       <VerifyPanel verify={verify} ran={ran} run={run} />
       {menu && createPortal(
         <div ref={menuRef} role="menu" aria-label="Use this value" style={{ left: menu.x, top: menu.y }}
@@ -563,14 +583,39 @@ function TxtRow({ name, value, empty = "no record" }: { name: string; value?: st
   );
 }
 
-function ProxyTool({ rows, tz, guide }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string; guide: Guidance }) {
+/** Each dated header in local time: oldest hop first, the way a message travelled. */
+function HopTimes({ raw, zone }: { raw: string; zone: CaseZone }) {
+  const rows = useMemo(() => {
+    const all = headerTimes(raw);
+    const date = all.filter(r => r.header === "Date");
+    const hops = all.filter(r => r.header === "Received").reverse();
+    return [...date, ...hops];
+  }, [raw]);
+  if (!rows.length) return null;
+  return (
+    <Section title={`Header times in local time (${zoneLabel(zone)})`}>
+      <table className="w-full text-left font-mono text-[10.5px]">
+        <thead className="text-slate-500"><tr><th className="py-1 pr-2 font-medium">header</th><th className="pr-2 font-medium">local time</th><th className="font-medium">as written</th></tr></thead>
+        <tbody>{rows.map((r, i) => (
+          <tr key={i} className="border-t border-border/50 align-top text-slate-200">
+            <td className="py-1 pr-2">{r.header === "Date" ? "Date (sender's clock)" : `Received by ${r.host ?? "?"}`}</td>
+            <td className="whitespace-nowrap pr-2">{fmtLocal(r.utc, zone)}{zoneAbbr(zone, r.utc) !== zone.std ? ` ${zoneAbbr(zone, r.utc)}` : ""}</td>
+            <td className="break-all text-slate-400">{r.logged}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+    </Section>
+  );
+}
+
+function ProxyTool({ rows, tz, zone, guide }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string; zone: CaseZone; guide: Guidance }) {
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const toggle = (i: number) => setOpen(o => ({ ...o, [i]: !o[i] }));
   const ua = (v: string | undefined, i: number) => !v ? <span className="text-slate-500">-</span> : (
     <button type="button" onClick={() => toggle(i)} aria-expanded={!!open[i]} title={open[i] ? "Collapse" : v}
       className={cn("text-left text-slate-300 hover:text-white", open[i] ? "whitespace-normal break-all" : "block max-w-[180px] truncate")}>{v}</button>
   );
-  const title = `Web proxy, reporting user, around the click${tz ? ` (times in ${tz})` : " (times as logged)"}`;
+  const title = `Web proxy, reporting user, around the click (${localTitle(zone, tz)})`;
   return (
     <Section title={title}>
       <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
@@ -582,7 +627,7 @@ function ProxyTool({ rows, tz, guide }: { rows: NonNullable<PhishCase["tools"]["
           <li key={i} className="rounded-md border border-border/60 font-mono text-[11px] text-slate-200">
             <RowSpot spot={r.spot} label={`Proxy row ${r.time} ${r.method} ${r.url}`}>
               <span className="block px-2.5 pb-0.5 pt-2">
-                <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}{r.clientIp ? ` · ${r.clientIp}` : ""}</span></span>
+                <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{localTime(r.time, tz, zone)}</span><span>{r.user}{r.host ? ` · ${r.host}` : ""}{r.clientIp ? ` · ${r.clientIp}` : ""}</span></span>
                 <span className="mt-0.5 block"><span className="text-slate-400">{r.method}</span> <span>{r.status}</span>{r.action && <span className="text-slate-400"> {r.action}</span>}
                   <span className="text-slate-400">{r.requestBytes !== undefined ? ` · sent ${r.requestBytes} B` : ""}{r.bytes !== undefined ? ` · received ${r.bytes} B` : ""}</span></span>
                 <span className="mt-0.5 block break-all">{r.url}</span>
@@ -598,13 +643,13 @@ function ProxyTool({ rows, tz, guide }: { rows: NonNullable<PhishCase["tools"]["
       <div className="hidden overflow-x-auto sm:block xl:hidden">
         <table className="w-full min-w-[720px] text-left font-mono text-[10.5px]">
           <thead className="text-slate-500"><tr>
-            <th className="py-1 pr-2 font-medium">time{tz ? ` (${tz})` : ""}</th><th className="pr-2 font-medium">user</th><th className="pr-2 font-medium">method</th>
+            <th className="py-1 pr-2 font-medium">local time</th><th className="pr-2 font-medium">user</th><th className="pr-2 font-medium">method</th>
             <th className="pr-2 font-medium">status</th><th className="pr-2 font-medium">action</th><th className="pr-2 text-right font-medium">sent</th><th className="pr-2 text-right font-medium">received</th><th className="pr-2 font-medium">url</th>
             <th className="pr-2 font-medium">category</th><th className="font-medium">user agent</th>
           </tr></thead>
           <tbody>{rows.map((r, i) => {
             const cells = <>
-              <td className="whitespace-nowrap py-1 pr-2">{r.time}</td><td className="pr-2">{r.user}{r.host ? <span className="block text-slate-500">{r.host}</span> : null}</td>
+              <td className="whitespace-nowrap py-1 pr-2">{localTime(r.time, tz, zone)}</td><td className="pr-2">{r.user}{r.host ? <span className="block text-slate-500">{r.host}</span> : null}</td>
               <td className="pr-2">{r.method}</td><td className="pr-2">{r.status}</td><td className="pr-2">{r.action ?? ""}</td>
               <td className="pr-2 text-right tabular-nums">{r.requestBytes ?? ""}</td><td className="pr-2 text-right tabular-nums">{r.bytes ?? ""}</td>
               <td className="min-w-[240px] break-all pr-2">{r.url}{r.location && <span className="block text-slate-400">Location: {r.location}</span>}{r.referer && <span className="block text-slate-500">Referer: {r.referer}</span>}</td>
@@ -758,28 +803,28 @@ function RowsTool<T extends { spot?: string }>({ title, rows, cols, label }: {
 }
 
 type Tools = PhishCase["tools"];
-function SignInTool({ log }: { log: NonNullable<Tools["signInLog"]> }) {
-  return <RowsTool title={`${/sign-in/i.test(log.source) ? log.source : `${log.source} sign-in log`} (times in ${log.tz})`} rows={log.rows} label={r => `Sign-in ${r.time} ${r.user} ${r.eventType}`}
+function SignInTool({ log, zone }: { log: NonNullable<Tools["signInLog"]>; zone: CaseZone }) {
+  return <RowsTool title={`${/sign-in/i.test(log.source) ? log.source : `${log.source} sign-in log`} (${localTitle(zone, log.tz)})`} rows={log.rows} label={r => `Sign-in ${r.time} ${r.user} ${r.eventType}`}
     cols={[
-      { k: "time", get: r => r.time }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "resource", get: r => r.resource }, { k: "event", get: r => r.eventType },
+      { k: "local time", get: r => localTime(r.time, log.tz, zone) }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "resource", get: r => r.resource }, { k: "event", get: r => r.eventType },
       { k: "outcome", get: r => r.outcome }, { k: "client IP", get: r => r.clientIp }, { k: "ASN", get: r => r.asn }, { k: "location", get: r => r.location },
       { k: "session", get: r => r.sessionId }, { k: "user agent", get: r => r.userAgent, wide: true },
     ]} />;
 }
-function EndpointTool({ log }: { log: NonNullable<Tools["endpointEvents"]> }) {
-  return <RowsTool title={`${log.source} endpoint events (times in ${log.tz})`} rows={log.rows} label={r => `Endpoint ${r.time} ${r.host} ${r.action}`}
+function EndpointTool({ log, zone }: { log: NonNullable<Tools["endpointEvents"]>; zone: CaseZone }) {
+  return <RowsTool title={`${log.source} endpoint events (${localTitle(zone, log.tz)})`} rows={log.rows} label={r => `Endpoint ${r.time} ${r.host} ${r.action}`}
     cols={[
-      { k: "time", get: r => r.time }, { k: "host", get: r => r.host }, { k: "user", get: r => r.user }, { k: "action", get: r => r.action },
+      { k: "local time", get: r => localTime(r.time, log.tz, zone) }, { k: "host", get: r => r.host }, { k: "user", get: r => r.user }, { k: "action", get: r => r.action },
       { k: "process", get: r => r.process }, { k: "parent", get: r => r.parent }, { k: "command line", get: r => r.commandLine, wide: true },
       { k: "path", get: r => r.path, wide: true }, { k: "SHA-256", get: r => r.sha256, wide: true }, { k: "remote", get: r => r.remote },
     ]} />;
 }
-function MailboxTool({ search, ran, run }: { search: NonNullable<Tools["mailboxSearch"]>; ran: ReadonlySet<string>; run: (key: string) => void }) {
+function MailboxTool({ search, zone, ran, run }: { search: NonNullable<Tools["mailboxSearch"]>; zone: CaseZone; ran: ReadonlySet<string>; run: (key: string) => void }) {
   const [open, setOpen] = useState<string | null>(null);
   const msg = search.messages?.find(m => m.id === open);
   return (
     <>
-      <Section title={`Mail search, delivery rows (times in ${search.tz})`}>
+      <Section title={`Mail search, delivery rows (${localTitle(zone, search.tz)})`}>
         {search.total !== undefined && (
           <p className="mb-2 text-[11px] text-slate-400">
             {search.total} delivery rows match the reported message. A sample is shown here; Message trace counts them all.
@@ -790,7 +835,7 @@ function MailboxTool({ search, ran, run }: { search: NonNullable<Tools["mailboxS
             <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
               <RowSpot spot={r.spot} label={`Mail ${r.time} ${r.recipient} ${r.status}`}>
                 <span className="block space-y-0.5">
-                  <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{r.time}</span><span>{r.status}</span></span>
+                  <span className="flex flex-wrap justify-between gap-x-3 text-slate-400"><span>{localTime(r.time, search.tz, zone)}</span><span>{r.status}</span></span>
                   <span className="block break-all"><span className="font-sans text-slate-500">to </span>{r.recipient}</span>
                   <span className="block break-all"><span className="font-sans text-slate-500">from </span>{r.sender}</span>
                   <span className="block break-words font-sans">{r.subject}</span>
@@ -809,7 +854,7 @@ function MailboxTool({ search, ran, run }: { search: NonNullable<Tools["mailboxS
       </Section>
       {msg && (
         <Section title={`Message: ${msg.subject}`}>
-          <KV k="From" v={msg.from} /><KV k="To" v={msg.to} /><KV k="Date" v={msg.date} />
+          <KV k="From" v={msg.from} /><KV k="To" v={msg.to} /><KV k="Date" v={mailDateLocal(msg.date, zone)} />
           <pre className="mt-1 max-h-[260px] overflow-auto whitespace-pre-wrap break-all rounded-md border border-border/60 bg-bg/60 p-2 font-mono text-[10.5px] leading-relaxed text-slate-300">{msg.rawHeaders}</pre>
           <div className="mt-2"><VerifyPanel verify={msg.verify ?? []} ran={ran.has(`verify:${msg.id}`)} run={() => run(`verify:${msg.id}`)} /></div>
           <p className="mt-2 whitespace-pre-wrap text-[12px] leading-relaxed text-slate-200">{msg.body}</p>
@@ -817,6 +862,13 @@ function MailboxTool({ search, ran, run }: { search: NonNullable<Tools["mailboxS
       )}
     </>
   );
+}
+/** A message Date header with the local time after it. */
+function mailDateLocal(date: string, zone: CaseZone): string {
+  const u = parseMailDate(date);
+  if (u === null) return date;
+  const abbr = zoneAbbr(zone, u);
+  return `${date} (local ${fmtLocal(u, zone)} ${abbr})`;
 }
 function RecordsTool({ records }: { records: NonNullable<Tools["businessRecords"]> }) {
   return (

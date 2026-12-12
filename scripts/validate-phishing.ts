@@ -25,6 +25,7 @@ import { authResultsOnly, verifyReport } from "../src/lib/phishing/verify";
 import { BEGINNER_ACTIONS } from "../src/lib/phishing/guidance";
 import { checkR3 } from "./phish-gate-r3";
 import { checkR4 } from "./phish-gate-r4";
+import { checkWaveA } from "./phish-gate-wave-a";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -217,7 +218,7 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
   t.mailboxSearch?.messages?.forEach(m => raws.push([`thread ${m.id}`, m.rawHeaders]));
   const blobs: { id: string; v: string; kind: "b" | "bh" | "p"; alg?: string }[] = [];
   for (const [where, raw] of raws) for (const f of fields(raw)) {
-    if (!/^(DKIM-Signature|ARC-Message-Signature|ARC-Seal)$/i.test(f.name)) continue;
+    if (!/^(DKIM-Signature|X-Google-DKIM-Signature|ARC-Message-Signature|ARC-Seal)$/i.test(f.name)) continue;
     const b = tag(f.value, "b"), bh = tag(f.value, "bh"), alg = tag(f.value, "a");
     if (b) blobs.push({ id: `${where} ${f.name} b=`, v: b, kind: "b", alg });
     if (bh) blobs.push({ id: `${where} ${f.name} bh=`, v: bh, kind: "bh" });
@@ -245,7 +246,13 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
       sameBody.add(bl.v);
     }
     if (bl.kind === "p" && !near(L, bl.alg === "ed25519" ? [44] : [216, 392], 4)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (RSA-2048 about 392, RSA-1024 about 216, Ed25519 44)`);
-    if (bl.kind === "b" && !near(L, bl.alg?.includes("ed25519") ? [88] : [172, 344], 4)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (RSA-2048 about 344)`);
+    // R4 playtest: an RSA-2048 signature is exactly 256 bytes (344 base64 characters with one "=");
+    // Ed25519 is 64 bytes (88). Anything else is a hard failure.
+    if (bl.kind === "b") {
+      const bytes = Buffer.from(bl.v, "base64").length;
+      const want = bl.alg?.includes("ed25519") ? 64 : 256;
+      if (bytes !== want || L !== (want === 64 ? 88 : 344)) errors.push(`${c.id}: [G4] ${bl.id} decodes to ${bytes} bytes in ${L} characters (RSA-2048: 256 bytes, 344 characters; Ed25519: 64 bytes, 88)`);
+    }
     if (bl.kind === "bh" && !near(L, [44, 28], 1)) pend("G4", c.id, `${bl.id} is ${L} base64 characters (SHA-256 body hash is 44)`);
     const seen = new Set<string>();
     for (let i = 0; i + 10 <= core.length; i++) { const g = core.slice(i, i + 10); if (seen.has(g)) { pend("G4", c.id, `${bl.id} repeats the run "${g}" inside itself`); break; } seen.add(g); }
@@ -866,6 +873,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR3(c, k, pend);
     // Round 4 (path A): follow-up findings (F1 to F6).
     checkR4(c, k, pend);
+    checkWaveA(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry

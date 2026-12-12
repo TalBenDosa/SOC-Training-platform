@@ -283,7 +283,7 @@ export const case_: PhishCase = {
         country: "Germany",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Hosting range; commercial VPN exit addresses observed" },
+          { engine: "Vigilo", verdict: "suspicious", note: "ASN type: hosting. Address in the published server list of 1 commercial VPN service" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },

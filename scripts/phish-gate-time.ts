@@ -20,72 +20,15 @@
 import type { PhishCase, PhishKey } from "../src/lib/phishing/types";
 import { collectCase } from "../src/lib/phishing/collect";
 import { parseUrl, registrableDomain } from "../src/lib/phishing/urlTools";
+import { auSummer, euSummer, naSummer, nzSummer, readZone, toUtc } from "../src/lib/phishing/timezone";
+export { euSummer, nzSummer, readZone, toUtc };
+const seasonOf = (rule: "eu" | "nz" | "au" | "na", u: number) => (rule === "eu" ? euSummer(u) : rule === "nz" ? nzSummer(u) : rule === "au" ? auSummer(u) : naSummer(u));
 
 type Report = (code: string, id: string, msg: string) => void;
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const WEEKDAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const DAY = 86400000;
-
-/** Sunday on or before the last day of a month, at `hourUtc`. */
-function lastSunday(year: number, month: number, hourUtc: number): number {
-  const last = new Date(Date.UTC(year, month + 1, 0, hourUtc));
-  return last.getTime() - last.getUTCDay() * DAY;
-}
-function firstSunday(year: number, month: number, hourUtc: number): number {
-  const first = new Date(Date.UTC(year, month, 1, hourUtc));
-  return first.getTime() + ((7 - first.getUTCDay()) % 7) * DAY;
-}
-/** EU summer time: last Sunday of March 01:00 UTC to last Sunday of October 01:00 UTC. */
-export const euSummer = (utc: number): boolean => {
-  const y = new Date(utc).getUTCFullYear();
-  return utc >= lastSunday(y, 2, 1) && utc < lastSunday(y, 9, 1);
-};
-/** New Zealand daylight time: last Sunday of September 02:00 NZST (14:00 UTC the day before) to first Sunday of April 03:00 NZDT (14:00 UTC the day before). */
-export const nzSummer = (utc: number): boolean => {
-  const y = new Date(utc).getUTCFullYear();
-  const end = firstSunday(y, 3, 14) - DAY, start = lastSunday(y, 8, 14) - DAY;
-  return utc < end || utc >= start;
-};
-
-interface Zone { label: string; offsetMin: (utcGuess: number) => number; season?: { rule: "eu" | "nz"; summer: boolean } }
-const EU_WINTER: Record<string, number> = { WET: 0, GMT: 0, CET: 60, EET: 120 };
-const EU_SUMMER: Record<string, number> = { WEST: 60, BST: 60, CEST: 120, EEST: 180 };
-/** Reads a tool's time-zone label. Returns null for a label it cannot read. */
-export function readZone(label: string): Zone | null {
-  const l = label.trim();
-  const region = /\b(Europe|Pacific|Africa|Asia|America|Australia)\/([A-Za-z_]+)/.exec(l);
-  const dual = /\b([A-Z]{3,4})\/([A-Z]{3,5})\b/.exec(l);
-  if (region || dual) {
-    // A DST-aware label: the offset follows the region's rule.
-    const isNz = region?.[2] === "Auckland" || /NZST|NZDT/.test(l);
-    if (isNz) return { label: l, offsetMin: u => (nzSummer(u) ? 780 : 720) };
-    const std = dual ? EU_WINTER[dual[1]] : undefined;
-    const base = std ?? (region?.[1] === "Europe" ? (/London|Dublin|Lisbon/.test(region[2]) ? 0 : /Helsinki|Tallinn|Riga|Vilnius|Kyiv|Athens|Bucharest|Sofia/.test(region[2]) ? 120 : 60) : undefined);
-    if (base === undefined) return null;
-    return { label: l, offsetMin: u => base + (euSummer(u) ? 60 : 0) };
-  }
-  const abbr = /^([A-Z]{2,5})\b/.exec(l)?.[1];
-  const utcOff = /UTC\s*([+-])\s*(\d{1,2})(?::(\d{2}))?/.exec(l);
-  const fixed = utcOff ? (utcOff[1] === "-" ? -1 : 1) * (Number(utcOff[2]) * 60 + Number(utcOff[3] ?? 0)) : /^UTC\b|^GMT\b/.test(l) ? 0 : null;
-  if (abbr && abbr in EU_WINTER) return { label: l, offsetMin: () => fixed ?? EU_WINTER[abbr], season: { rule: "eu", summer: false } };
-  if (abbr && abbr in EU_SUMMER) return { label: l, offsetMin: () => fixed ?? EU_SUMMER[abbr], season: { rule: "eu", summer: true } };
-  if (abbr === "NZST") return { label: l, offsetMin: () => 720, season: { rule: "nz", summer: false } };
-  if (abbr === "NZDT") return { label: l, offsetMin: () => 780, season: { rule: "nz", summer: true } };
-  if (fixed !== null) return { label: l, offsetMin: () => fixed };
-  return null;
-}
-
-/** "YYYY-MM-DD HH:MM[:SS]" in a zone, as UTC ms. */
-export function toUtc(time: string, zone: Zone): number | null {
-  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/.exec(time.trim());
-  if (!m) return null;
-  const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] ?? 0));
-  // Two passes: the offset depends on the instant, the instant on the offset.
-  let u = wall - zone.offsetMin(wall) * 60000;
-  u = wall - zone.offsetMin(u) * 60000;
-  return u;
-}
 
 /** Every string inside a value, with its path. */
 function strings(v: unknown, path: string, out: [string, string][]) {
@@ -155,7 +98,7 @@ export function checkTimeRealism(c: PhishCase, k: PhishKey, report: Report): voi
     for (const tm of times) {
       const u = toUtc(tm, z);
       if (u === null) continue;
-      const summer = z.season.rule === "eu" ? euSummer(u) : nzSummer(u);
+      const summer = seasonOf(z.season.rule, u);
       if (summer !== z.season.summer) report("G15", c.id, `${what} row ${tm} is in ${summer ? "summer" : "winter"} time, but the table is labelled "${label}"`);
     }
   }
@@ -170,7 +113,7 @@ export function checkTimeRealism(c: PhishCase, k: PhishKey, report: Report): voi
       const off = (m[2][0] === "-" ? -1 : 1) * (Number(m[2].slice(1, 3)) * 60 + Number(m[2].slice(3)));
       const z = readZone(m[3]);
       if (Number.isNaN(u) || !z?.season) continue;
-      const summer = z.season.rule === "eu" ? euSummer(u) : nzSummer(u);
+      const summer = seasonOf(z.season.rule, u);
       if (summer !== z.season.summer || z.offsetMin(u) !== off) report("G15", c.id, `${where} ${f.name}: "${m[0]}" names ${m[3]}, which is not the zone in force on that date or not that offset`);
     }
   }

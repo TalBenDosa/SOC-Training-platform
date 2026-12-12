@@ -5,8 +5,8 @@ export const key: PhishKey = {
   verdict: "legitimate",
   summary:
     "Genuine bank texts about something the user did herself without noticing. The thread is the bank's own 'OrvaneBank' thread, and the two texts of today follow the bank's usual wording: a registration code at 08:41 and a new-device notice at 08:42. They are frightening ('your previous device can no longer approve payments'), and a sender ID alone proves nothing, because anyone can send under that name. " +
-    "The records settle it. IT handed her a replacement iPhone at 08:20 (RITM0027713) and moved her apps and messages to it with Quick Start; Intune enrolled HB-IPH-0091, an iPhone 16e on iOS 26.1, at 08:26 and installed the Orvane Business app at 08:31. " +
-    "The bank's own audit log shows the app activated on a new iPhone with iOS 26.1 at 08:41:06 from 192.0.2.63, the company's own egress (the Wi-Fi her new phone checked in from at 08:44), the device registered at 08:42:01, and no change to payees, payments or users. " +
+    "The records settle it. IT handed her a replacement iPhone at 08:20 (RITM0027713) and moved her apps and messages to it with Quick Start; Intune enrolled HB-IPH-0091, an iPhone 16e on iOS 27.1, at 08:26 and installed the Orvane Business app at 08:31. " +
+    "The bank's own audit log shows the app activated on a new iPhone with iOS 27.1 at 08:41:06 from 192.0.2.63, the company's own egress (the Wi-Fi her new phone checked in from at 08:44), the device registered at 08:42:01, and no change to payees, payments or users. " +
     "When she opened the Orvane Business app on the new phone and signed in with her user ID and PIN, the bank treated it as a new device and texted the registration code to the same phone, where iOS offered to fill it in from Messages; that is why she does not remember registering anything. Ask her whether she opened the app on the new phone at about 08:41, tell her what happened and that the bank texts are genuine; no reset, no block, no call to lock the access (that would only remove the phone she now approves payments with).",
   indicators: [],
   decoys: [
@@ -22,7 +22,7 @@ export const key: PhishKey = {
   clears: [
     {
       spots: ["e3", "e2", "e1"], reason: "expected_by_user", accept: ["real_infrastructure"],
-      explain: "Phone handed over at 08:20 (RITM0027713), enrolled in Intune at 08:26 with the Orvane Business app at 08:31; the bank logs the app activation on an iPhone with iOS 26.1 at 08:41:06 and the device registration at 08:42:01 from 192.0.2.63, the company egress (network inventory e4). The texts describe her own set-up minute by minute.",
+      explain: "Phone handed over at 08:20 (RITM0027713), enrolled in Intune at 08:26 with the Orvane Business app at 08:31; the bank logs the app activation on an iPhone with iOS 27.1 at 08:41:06 and the device registration at 08:42:01 from 192.0.2.63, the company egress (network inventory e4). The texts describe her own set-up minute by minute.",
     },
     {
       spots: ["s10", "s4", "e5"], reason: "brand_owned_domain",

@@ -3,7 +3,7 @@ import type { PhishCase } from "../types";
 const PAGE = "http://203.0.113.55/osmarby/personal/login.php?u=e.sjoberg%40osmarby.se&ref=roster";
 const ACTION = "http://formrelay-sync.xyz/collect.php?src=osm";
 const RESET = "http://203.0.113.55/osmarby/personal/reset.php";
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const PRIVACY = "http://203.0.113.55/osmarby/personal/privacy.html";
 
 export const case_: PhishCase = {
@@ -13,7 +13,7 @@ export const case_: PhishCase = {
   level: "beginner",
   org: { name: "Ösmarby kommun", sector: "Municipality", country: "Sweden", size: "about 5,500 staff", mailPlatform: "Exchange Server 2019 on premises behind a Postfix and rspamd gateway", domain: "osmarby.se" },
   brief:
-    "Check Point raised an alert at 09:15 for e.sjoberg (Home Care Nurse) on WS-HC-033. The page she opened was captured in the analysis browser. " +
+    "e.sjoberg (Home Care Nurse) asked the ICT service desk at 09:22 whether the staff portal page linked in this morning's rota email is ours. The page she opened on WS-HC-033 was captured in the analysis browser. " +
     "Review it, decide what happened, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
@@ -25,7 +25,7 @@ export const case_: PhishCase = {
     theme: { page: "#eef4f3", text: "#1f2937", font: "sans" },
     arrivedFrom:
       "Check Point gateway GW-OSM-01 log: URL Filtering blade, rule 'Staff web access', action Accept, category Uncategorized: e.sjoberg on WS-HC-033 (10.42.16.33) opened this page at 09:14, " +
-      "referred from the municipal web mail (Outlook on the web). At 09:15 the custom rule 'Credentials over HTTP' (severity High, action Detect) fired on the same host; the gateway's rows are under Proxy logs.",
+      "referred from the municipal web mail (Outlook on the web). The gateway's rows for the host are under Proxy logs.",
     body: [
       { t: "logo", spot: "s2", brand: "Ösmarby", color: "#1d4e89", sub: "Staff Portal" },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "Sign in with your Ösmarby account", bold: true }] },
@@ -139,10 +139,10 @@ export const case_: PhishCase = {
         a: ["203.0.113.56"],
         asn: "AS64514 (Strovia Cloud SRL, RO)",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Newly registered, receives cross-site form posts" },
+          { engine: "Arclight", verdict: "suspicious", note: "Newly registered" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "malicious", note: "Receives cross-site form posts with login and passwd fields from pages on other hosts" },
+          { engine: "Kestrel", verdict: "malicious", note: "Crawled: /collect.php accepts POST with the fields login and passwd; Referer on 6 other hosts" },
           { engine: "Bastion", verdict: "unrated" },
         ],
         categories: ["Newly registered domain"],
@@ -174,7 +174,7 @@ export const case_: PhishCase = {
         country: "Romania",
         rdns: "vps55.strovia-cloud.net",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Serves sign-in pages for several organisations under /<name>/personal/" },
+          { engine: "Arclight", verdict: "malicious", note: "Crawled 2026-12-07: sign-in pages under /<name>/personal/ for 6 different organisation names" },
           { engine: "Vigilo", verdict: "suspicious" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "malicious" },

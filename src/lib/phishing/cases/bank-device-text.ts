@@ -12,7 +12,7 @@ export const case_: PhishCase = {
   id: "bank-device-text",
   title: "Business banking text thread",
   channel: "sms",
-  level: "expert",
+  level: "advanced",
   org: { name: "Hollerbusch Backstuben", sector: "Bakery chain (central bakery and 34 shops)", country: "Germany", size: "about 450 staff", mailPlatform: "Exchange Online (Germany region)", domain: "hollerbusch-backstuben.de" },
   brief:
     "f.weidinger (Head of Finance) called the service desk at 08:55; the call is ticket INC-2026-4417 with a screenshot of the Orvane Bank thread from her company iPhone. Her words: " +
@@ -103,7 +103,7 @@ export const case_: PhishCase = {
         title: "HB-IPH-0091",
         fields: [
           { k: "Primary user", v: "f.weidinger@hollerbusch-backstuben.de" },
-          { k: "Model / OS", v: "iPhone 16e / iOS 26.1" },
+          { k: "Model / OS", v: "iPhone 16e / iOS 27.1" },
           { k: "Enrolled", v: "2026-12-08 08:26:14 (automated device enrolment)" },
           { k: "Managed apps", v: "Orvane Business 7.4 (installed 08:31:02), Outlook, Teams, Authenticator" },
           { k: "Compliance", v: "Compliant" },
@@ -116,8 +116,8 @@ export const case_: PhishCase = {
         title: "Sign-ins and changes since 2026-11-30",
         fields: [
           { k: "2026-11-30 11:20:31", v: "Sign-in Business Online; password + SMS code; 192.0.2.63; Chrome 159 on Windows" },
-          { k: "2026-12-08 08:41:06", v: "Orvane Business app on a new device: activation with user ID and PIN; iPhone, iOS 26.1, app 7.4; 192.0.2.63; registration code sent by SMS" },
-          { k: "2026-12-08 08:42:01", v: "Device registered for approvals: iPhone, iOS 26.1; previous device (iPhone, iOS 26.1, registered 2024-03-11) removed from approvals; 192.0.2.63" },
+          { k: "2026-12-08 08:41:06", v: "Orvane Business app on a new device: activation with user ID and PIN; iPhone, iOS 27.1, app 7.4; 192.0.2.63; registration code sent by SMS" },
+          { k: "2026-12-08 08:42:01", v: "Device registered for approvals: iPhone, iOS 27.1; previous device (iPhone, iOS 27.1, registered 2024-03-11) removed from approvals; 192.0.2.63" },
           { k: "2026-12-08 08:44:12", v: "App sign-in with PIN; 192.0.2.63; account overview viewed" },
           { k: "Payees, payments, users", v: "No changes since 2026-11-30" },
         ],

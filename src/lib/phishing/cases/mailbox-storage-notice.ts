@@ -230,7 +230,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Bulk sending to several tenants on 2026-12-08" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Mail to 61 receiving domains on 2026-12-08" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
         ],

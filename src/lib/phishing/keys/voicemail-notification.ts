@@ -17,7 +17,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["h7"], type: "odd_timing", accept: ["sending_software", "account_misused"], weight: "required", decides: true,
-      explain: "Odd location: the webmail session that wrote this notice came from 203.0.113.104, a cloud server in the Netherlands that logs in to many unrelated small-business mailboxes. Genuine notices start inside the provider's own network. A stolen webmail password in use, not a phone system.",
+      explain: "Odd location: the webmail session that wrote this notice came from 203.0.113.104, a cloud server in the Netherlands that intel saw logging in to 14 mailboxes on 11 different domains in the last week. Genuine notices start inside the provider's own network. A stolen webmail password in use, not a phone system.",
       proof: "Headers: Received: from [203.0.113.104] by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST). IP lookup: 203.0.113.104 AS64548, Netherlands. Mail search m1 to m3: first hop vmnotify-02.int.rufvera.ch [10.40.8.22].",
     },
     {
