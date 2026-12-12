@@ -89,11 +89,14 @@ import { infostealerSessionTheftScenarioEvents }  from "@/lib/sim/scenario-packs
 import { edgeVpnCveExploitScenarioEvents }        from "@/lib/sim/scenario-packs/edgeVpnCveExploit.events";
 import { exfilFirstExtortionScenarioEvents }      from "@/lib/sim/scenario-packs/exfilFirstExtortion.events";
 import { helpdeskMfaResetScenarioEvents }         from "@/lib/sim/scenario-packs/helpdeskMfaReset.events";
-import { COMPANY_ATTACKS, ROCKETSTACK_CRED_STUFFING_CHAIN } from "@/lib/sim/companyProfiles";
+import { COMPANY_ATTACKS, COMPANY_EVENTS, ROCKETSTACK_CRED_STUFFING_CHAIN } from "@/lib/sim/companyProfiles";
 import { COMPANY_PROFILES, COMPANY_ASSETS, companyHostOs, withHostOs, type HostOs, type SeatRole } from "@/lib/sim/companyProfilesMeta";
 import { hostOsFromRows } from "@/lib/sim/hostOs";
 import type { AiStoryDef } from "./ai-stories/wave2";
 import { varyAttackerInfra, varyAttackerDomains, collectDocIps } from "@/lib/sim/variation";
+import { placeRows, setAddressSources } from "@/lib/sim/addressPlaces";
+import { companyFeedPool } from "./feedPool";
+import { BENIGN_EVENTS } from "./benignEvents";
 import { varyRemoteTool } from "@/lib/sim/remoteToolVariation";
 import { streamOf } from "@/lib/team/variety";
 import { AI_CORE_STORIES } from "./ai-stories/core";
@@ -1083,6 +1086,14 @@ function catalogIps(): Set<string> {
   if (!CATALOG_IPS) { CATALOG_IPS = new Set(POOL_DOC_IPS); for (const st of ATTACK_STORIES) collectDocIps(st.events, CATALOG_IPS); }
   return CATALOG_IPS;
 }
+
+// The address registry's sources (addressPlaces.ts): each company's own noise and the whole catalog, read lazily.
+const ADDRESS_SIM = { BENIGN_EVENTS, COMPANY_EVENTS };
+const ATTACK_ROW = (e: TelemetryEvent) => !e.is_baseline && e.expected_verdict !== "fp" && !e.fp_explanation && e.it_verify_result !== "confirmed";
+setAddressSources({
+  company: c => (COMPANY_PROFILES.some(p => p.id === c) ? companyFeedPool(ADDRESS_SIM, c) : []),
+  catalog: () => ({ rows: ATTACK_STORIES.flatMap(st => st.events), attack: ATTACK_ROW }),
+});
 
 const OWN_SERVERS = new Set(["nexacorp-chain-d", "webshell-rce"]);
 
@@ -2232,7 +2243,9 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
   const recast = varyRemoteTool(placed, vary.seed !== undefined ? streamOf(`${vary.seed}:${companyId ?? ""}`, `rmm:${s.id}`)
     : rnd === Math.random ? Math.random : streamOf(`fixed:${companyId ?? ""}`, `rmm:${s.id}`)).story;
   const withIps = varyAttackerInfra(recast, companyPool, companyId, vrnd, { reserved: catalogIps(), used: vary.usedIps ?? (live ? liveDrawn(LIVE_IPS) : undefined) }).story;
-  return varyAttackerDomains(withIps, companyPool, vrnd, { used: vary.usedDomains ?? (live ? liveDrawn(LIVE_DOMAINS) : undefined) }).story;
+  const withDomains = varyAttackerDomains(withIps, companyPool, vrnd, { used: vary.usedDomains ?? (live ? liveDrawn(LIVE_DOMAINS) : undefined) }).story;
+  // Every address in its one place and network (addressPlaces.ts): each record and the intel lookup agree.
+  return { ...withDomains, events: placeRows(withDomains.events, companyId) };
 }
 
 /**

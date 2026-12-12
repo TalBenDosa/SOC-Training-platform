@@ -13,6 +13,7 @@
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { documentRows } from "@/lib/logs/native/fieldPaths";
 import { countryInfo } from "@/lib/logs/native/sources/_identity-common";
+import { geoAddressOf } from "@/lib/sim/addressPlaces";
 
 export interface RealOwner { asn: string; isp: string; usage: string; country: string; cidr: string; major?: boolean }
 
@@ -155,7 +156,8 @@ export function statedNetFacts(ip: string, rows: TelemetryEvent[]): StatedNet {
     const pairs = new Map<string, string>(native ? documentRows(native) : []);
     for (const [k, v] of Object.entries(e.raw ?? {})) if (typeof v === "string" || typeof v === "number") pairs.set(k, String(v));
     const f = factsFrom(pairs, ip);
-    if (ip === e.src_ip && e.geo) {
+    // The row's typed geo describes its far end (addressPlaces geoAddressOf): the source, or a destination it reached.
+    if (e.geo && ip === geoAddressOf(e)) {
       f.country ??= countryName(e.geo.country);
       f.asn ??= e.geo.asn !== undefined ? String(e.geo.asn).replace(/^AS/i, "") : undefined;
       f.asOrg ??= clean(e.geo.as_org);

@@ -48,6 +48,8 @@ export const DOC_ADDRESS_PLACES: Record<string, DocPlace> = {
 };
 
 export const DOC_ADDRESS_OWNERS: Record<string, DocOwner> = {
+  // DigitalOcean BLR1 (Bangalore): the agentic intrusion's droplet, as its rows say ("a DigitalOcean address").
+  "198.51.100.29": { asn: 14061, asOrg: "digitalocean, llc", isp: "digitalocean", domain: "digitalocean.com", anonymous: false },
   "198.51.100.50": { asn: 9009, asOrg: "m247 europe srl", isp: "m247 ltd", domain: "m247.com", anonymous: true },
   "198.51.100.76": { asn: 212238, asOrg: "datacamp limited", isp: "datacamp limited", domain: "datacamp.co.uk", anonymous: true },
   "198.51.100.87": { asn: 60729, asOrg: "stiftung erneuerbare freiheit", isp: "tor exit node", domain: "torservers.net", anonymous: true },

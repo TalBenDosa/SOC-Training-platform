@@ -32,6 +32,7 @@ import { isAttackEvent } from "@/app/(app)/dashboard/groundTruth";
 import { withRebasedTime } from "@/lib/sim/rebaseTime";
 import { applyStack, fitsStack } from "@/lib/logs/native";
 import { threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
+import { placeRows } from "@/lib/sim/addressPlaces";
 import { streamOf } from "@/lib/team/variety";
 import { SESSION_LIMIT_MS } from "./sessionReport";
 import type { SoloDifficulty } from "./soloShift";
@@ -156,7 +157,8 @@ const SIM = { BENIGN_EVENTS, COMPANY_EVENTS };
 /** The company's noise pool as its own products log it (page.tsx stackedPool with the company's stack). */
 export function shiftNoisePool(company: string, orgPool?: TelemetryEvent[]): TelemetryEvent[] {
   const base = orgPool ?? companyFeedPool(SIM, company);
-  return base.filter(e => fitsStack(e, company, {})).map(e => applyStack(e, company, {}));
+  // Every address in its one place and network (addressPlaces.ts), as the stories read it.
+  return placeRows(base.filter(e => fitsStack(e, company, {})).map(e => applyStack(e, company, {})), company);
 }
 
 /** Run `fn` with Math.random and Date.now pinned (the build is synchronous: nothing else runs meanwhile). */

@@ -156,7 +156,7 @@ function passRoleInstanceTeam(): TelemetryEvent[] {
    * what the address is: an instance session that speaks from a private address of the subnet and, in its next call,
    * from this one is the evidence.
    */
-  const vpcEgress = "198.51.100.61";
+  const vpcEgress = "198.51.100.75";
   const builder = iamUser("svc-ami-bake", "AKIAV3HN8QT6WEXAMPLE");
   const bakeRole = "ami-bake-instance", adminRole = "platform-admin-automation";
   const bake: Launch = { instanceId: "i-04c9e2b7a1f63d80e", imageId: "ami-0e91b5d7c3a2f4068", instanceType: "t3.medium", subnetId: "subnet-0b61d4e8a27c935f1", vpcId: "vpc-07a2c4e19b63d8f05", groupId: "sg-0d52a7c9e41b6f380", profile: bakeRole };

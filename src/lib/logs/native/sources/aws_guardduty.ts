@@ -123,15 +123,16 @@ function remoteIpDetailsOf(ev: TelemetryEvent, ctx: NativeCtx, ip: string): Reco
   const cityLabel = ev.geo?.city ?? R("city.cityName") ?? rs(ev.raw, "GeoLocation.city_name", "source.geo.city_name") ?? known?.city ?? ci?.city;
   const host = /\(([^)]+)\)/.exec(cityLabel ?? "")?.[1];
   const city = cityLabel?.replace(/\s*\([^)]*\)\s*$/, "").replace(/^Tor Exit - Unknown$/, "");
-  const authoredOrg = R("organization.asnOrg") ?? R("organization.isp");
+  // The address's one network (addressPlaces.ts writes it on the row's geo) speaks first, then the finding's authored operator.
+  const authoredOrg = ev.geo?.as_org?.toUpperCase() ?? R("organization.asnOrg") ?? R("organization.isp");
   // One network per address: the authored operator wins, then a hosting provider the geo label names, then the country's default carrier.
   const hosting = HOSTING_ASN.find(([re]) => (authoredOrg && re.test(authoredOrg)) || (!authoredOrg && host && re.test(host)));
   const lat = ev.geo?.latitude ?? GN(ev, "service.action.awsApiCallAction.remoteIpDetails.geoLocation.lat") ?? known?.lat ?? ci?.lat;
   const lon = ev.geo?.longitude ?? GN(ev, "service.action.awsApiCallAction.remoteIpDetails.geoLocation.lon") ?? known?.lon ?? ci?.lon;
-  const asn = R("organization.asn") ?? (hosting ? String(hosting[1]) : !authoredOrg && ci ? String(ci.asn) : undefined);
+  const asn = (ev.geo?.asn !== undefined ? String(ev.geo.asn) : undefined) ?? R("organization.asn") ?? (hosting ? String(hosting[1]) : !authoredOrg && ci ? String(ci.asn) : undefined);
   const asnOrg = authoredOrg ?? hosting?.[2] ?? ci?.asOrg.toUpperCase();
   // A hosting network's provider name is its registry name (the country table keeps the short lower-case form the identity providers print).
-  const isp = R("organization.isp") ?? authoredOrg ?? (hosting ? hosting[2] : ci?.hosting ? ci.asOrg.toUpperCase() : ci?.isp);
+  const isp = (ev.geo?.isp ? (ci && ev.geo.isp === ci.isp.toLowerCase() ? ci.isp : ev.geo.isp.toUpperCase()) : undefined) ?? R("organization.isp") ?? authoredOrg ?? (hosting ? hosting[2] : ci?.hosting ? ci.asOrg.toUpperCase() : ci?.isp);
   const out: Record<string, unknown> = { ipAddressV4: ip };
   // GuardDuty resolves every public caller address (MaxMind), so a finding never carries a bare address. An
   // address no row placed: one of Amazon's own (a NAT gateway's) is where the company's AWS Region is, any

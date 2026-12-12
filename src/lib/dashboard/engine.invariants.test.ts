@@ -14,6 +14,9 @@
 //      in the last five minutes is neither presented nor missed at the end (ENG-012).
 //  G10 noise across consecutive trainings: no process pid comes back, the people and desks of a recurring row
 //      change, no pool row floods one training (VAR-A02).
+//  G11 one address, one place: every public address has one country, one ISP, one AS org and one ASN in every row
+//      and native record that states one, and in the threat-intel lookup, over every story a company deals
+//      (two renders each) and its noise (addressPlaces.ts).
 import { describe, it, expect, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -479,4 +482,60 @@ describe("G10: noise does not repeat across consecutive trainings (VAR-A02)", ()
       }
     }
   }, 300_000);
+});
+
+// ── G11: one address, one place (engine wave B, intel geo) ─────────────────────────────────────────────────────
+
+describe("G11: one place and one network per address, over the whole catalog of a company", () => {
+  it("every row, native record and intel lookup agrees on an address's country, ISP, AS org and ASN", async () => {
+    const { enrichEvent } = await import("@/app/(app)/dashboard/liveEventEnrich");
+    const { toWire } = await import("./feedWire");
+    const { extractIocs, isPublicIp } = await import("@/lib/edr/iocIntel");
+    const { intelReport } = await import("@/lib/edr/intelReport");
+    const { statedNetFacts } = await import("@/lib/edr/ipOwners");
+    const bad: string[] = [];
+    let addresses = 0, stated = 0;
+    for (const c of COMPANIES) {
+      const ids = [...new Set(LEVELS.flatMap(d => soloCandidates(c, d).map(s => s.id)))];
+      const wireOf = (evs: import("@/lib/sim/types").TelemetryEvent[]) =>
+        evs.map((e, i) => toWire({ key: `k${i}`, event: enrichEvent(e, i) } as never, c, 0) as unknown as import("@/lib/sim/types").TelemetryEvent);
+      const groups: [string, import("@/lib/sim/types").TelemetryEvent[]][] = [["noise", wireOf(shiftNoisePool(c))]];
+      for (const id of ids) for (const seed of ["1", "2"]) groups.push([`${id}#${seed}`, wireOf(buildBuiltInStory(c, id, seed).events)]);
+      const facts = new Map<string, Map<string, Set<string>>>();
+      const note = (ip: string, kind: string, v: string | undefined, tag: string) => {
+        if (!v) return;
+        const m = facts.get(ip) ?? facts.set(ip, new Map()).get(ip)!;
+        const k = `${kind}:${v.toLowerCase()}`;
+        m.set(k, (m.get(k) ?? new Set()).add(tag));
+      };
+      for (const [tag, wire] of groups) {
+        const ips = new Set<string>();
+        for (const w of wire) for (const i of extractIocs(w)) if (i.type === "ip" && isPublicIp(i.value)) ips.add(i.value);
+        for (const ip of ips) {
+          const rows = wire.filter(w => extractIocs(w).some(x => x.type === "ip" && x.value === ip));
+          for (const r of rows) {
+            const f = statedNetFacts(ip, [r]);
+            if (f.country) stated++;
+            note(ip, "country", f.country, tag); note(ip, "asn", f.asn, tag); note(ip, "isp", f.isp, tag); note(ip, "org", f.asOrg, tag);
+          }
+          const rep = intelReport("ip", ip, { truth: null, related: wire, refDay: "2026-01-05" });
+          if (rep.ip?.country) note(ip, "intel-country", rep.ip.country, tag);
+          if (rep.ip?.isp) note(ip, "intel-isp", rep.ip.isp, tag);
+        }
+      }
+      for (const [ip, m] of facts) {
+        addresses++;
+        for (const kind of ["country", "asn", "isp", "org", "intel-country", "intel-isp"]) {
+          const vals = [...m].filter(([k]) => k.startsWith(`${kind}:`));
+          if (vals.length > 1) bad.push(`${c} ${ip} ${kind}: ${vals.map(([k, t]) => `${k.slice(kind.length + 1)} <${[...t].slice(0, 2).join(", ")}>`).join(" | ")}`);
+        }
+        const country = [...m.keys()].find(k => k.startsWith("country:"))?.slice(8);
+        const intel = [...m.keys()].find(k => k.startsWith("intel-country:"))?.slice(14);
+        if (country && intel && country !== intel) bad.push(`${c} ${ip}: rows ${country}, intel ${intel}`);
+      }
+    }
+    expect(addresses).toBeGreaterThan(400);
+    expect(stated).toBeGreaterThan(1000);
+    expect(bad.slice(0, 25)).toEqual([]);
+  }, 600_000);
 });
