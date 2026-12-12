@@ -498,7 +498,10 @@ export function extractFacts(ev: TelemetryEvent, ctx: NativeCtx, vendorMatch: st
   // A firewall's GeoIP database places a public destination: as the rest of the feed places it, else the
   // company's own office for its egress, else a stable country for the address. (The source keeps its authored
   // country: the companies' benign firewall rows are outbound, so a filled inbound source would mark attack rows.)
-  if (!dPriv) dstCountry = dstCountry ?? geoCountryOf(dst);
+  // An inbound session's public destination is the company's own published address (a VIP / NAT on this
+  // firewall): it sits where the company's office network is, never in a hosting country picked by its octet.
+  const home = dir === "inbound" ? normCountry(COMPANY_ASSETS[ctx.companyId]?.office?.country) : undefined;
+  if (!dPriv) dstCountry = dstCountry ?? home ?? geoCountryOf(dst);
   if (sPriv) srcCountry = undefined;
   if (dPriv) dstCountry = undefined;
 

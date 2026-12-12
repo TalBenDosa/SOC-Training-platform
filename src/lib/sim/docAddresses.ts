@@ -33,7 +33,7 @@ export const DOC_ADDRESS_PLACES: Record<string, DocPlace> = {
   "198.51.100.199": { country: "Netherlands", city: "Amsterdam (DigitalOcean)", lat: 52.3, lon: 4.9 },
   "198.51.100.203": { country: "Russia", city: "Moscow", lat: 55.7, lon: 37.6 },
   "198.51.100.211": { country: "Netherlands", city: "Amsterdam", lat: 52.3, lon: 4.9 },
-  "198.51.100.213": { country: "Netherlands", city: "Amsterdam", lat: 52.3, lon: 4.9 },
+  "198.51.100.213": { country: "Romania", city: "Bucharest", lat: 44.43, lon: 26.1 },
   "198.51.100.214": { country: "Netherlands", city: "Amsterdam (DigitalOcean)", lat: 52.3, lon: 4.9 },
   "198.51.100.218": { country: "Netherlands", city: "Amsterdam", lat: 52.3, lon: 4.9 },
   "198.51.100.227": { country: "Russia", city: "Moscow", lat: 55.7, lon: 37.6 },

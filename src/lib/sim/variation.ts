@@ -23,6 +23,12 @@ import { docOwnerOfIp } from "./docAddresses";
 import { COMPANY_ASSETS } from "./companyProfilesMeta";
 import { addressPlace, statedPlaceOf } from "./addressPlaces";
 import { companyPublicOf, saasServedBy } from "@/lib/edr/iocIntel";
+import { makeCtx } from "@/lib/logs/native/ctx";
+import { testNetIp } from "@/lib/logs/native/sources/remote-access-shared";
+
+/** Each company's own derived egress (the Zscaler public address its records print): never an attacker's. */
+let TENANT_EGRESS: string[] | null = null;
+const tenantEgresses = () => (TENANT_EGRESS ??= Object.keys(COMPANY_ASSETS).map(c => testNetIp(makeCtx(c), `${c}:egress`)));
 
 const DOC_RE = /(?<![\d.])(?:192\.0\.2|198\.51\.100|203\.0\.113)\.(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(?![\d])/g;
 
@@ -85,7 +91,7 @@ export function varyAttackerInfra<S extends { id: string; events: TelemetryEvent
   // Never handed out (but swapped away from when it is this story's attacker): every address the catalog
   // authors (another storyline's attacker, a partner) and every address this render context already drew
   // (the other storylines of a team session).
-  const used = new Set<string>([...reserved, ...(opts.reserved ?? []), ...(opts.used ?? [])]);
+  const used = new Set<string>([...reserved, ...tenantEgresses(), ...(opts.reserved ?? []), ...(opts.used ?? [])]);
   collectIps(story.events, used);
 
   const map = new Map<string, string>();

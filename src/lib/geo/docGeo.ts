@@ -10,6 +10,7 @@
  * coordinate values the emitters derived from the default map.
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
+import { knownGeoForIp } from "@/lib/geo/resolveGeo";
 
 export interface DocPlace { country: string; iso: string; city?: string; latitude?: number; longitude?: number }
 
@@ -49,8 +50,11 @@ export function placeDocAddresses<T extends TelemetryEvent>(events: T[], places:
     const ip = (e.src_ip && places[e.src_ip]) ? e.src_ip : (e.dst_ip && places[e.dst_ip]) ? e.dst_ip : undefined;
     if (!ip) continue;
     const p = places[ip];
-    if (!e.geo?.country || DEFAULT_COUNTRY.has(e.geo.country)) {
-      e.geo = { ...(e.geo ?? {}), country: p.country, ...(p.city ? { city: p.city } : {}),
+    // A country the emitter took from the shared map (knownGeoForIp) is not the story's word: the pack's place wins.
+    const mapped = knownGeoForIp(ip)?.country;
+    const fromMap = !!e.geo?.country && !!mapped && e.geo.country === mapped && mapped !== p.country;
+    if (!e.geo?.country || DEFAULT_COUNTRY.has(e.geo.country) || fromMap) {
+      e.geo = { ...(fromMap ? {} : (e.geo ?? {})), country: p.country, ...(p.city ? { city: p.city } : {}),
         ...(p.latitude !== undefined ? { latitude: p.latitude, longitude: p.longitude } : {}) };
     } else if (e.geo.country === p.country || e.geo.country === p.iso) {
       // the row already names the story's country: complete the city and coordinates from the same place

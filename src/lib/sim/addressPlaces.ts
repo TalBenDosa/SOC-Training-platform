@@ -30,7 +30,8 @@ import { DOC_ADDRESS_PLACES, docOwnerOfIp } from "./docAddresses";
 import { COMPANY_ASSETS } from "./companyProfilesMeta";
 import { KNOWN_GEO, knownGeoForIp } from "@/lib/geo/resolveGeo";
 import { PLACES } from "@/lib/geo/docGeo";
-import { COMPANY_HQ, COUNTRIES, countryInfo, type CountryInfo } from "@/lib/logs/native/sources/_identity-common";
+import { COMPANY_HQ, COUNTRIES, HOME_CARRIERS, countryInfo, type CountryInfo } from "@/lib/logs/native/sources/_identity-common";
+import { asnInfo } from "@/lib/edr/ipOwners";
 
 export interface AddressPlace {
   country: string; iso: string; city: string; lat: number; lon: number;
@@ -72,6 +73,8 @@ const SRC_ASN = ["okta.securityContext.asNumber", "azure.signinlogs.properties.a
 const SRC_ORG = ["okta.securityContext.asOrg", "aws.guardduty.service.action.awsApiCallAction.remoteIpDetails.organization.asnOrg", "source.as.organization.name",
   "ExtendedProperties.SourceASOrg", "additional_data.src_data.geo_info.org"];
 const SRC_ISP = ["okta.securityContext.isp", "aws.guardduty.service.action.awsApiCallAction.remoteIpDetails.organization.isp"];
+/** Region / state of the source side (Entra location.state, Okta geographicalContext.state). */
+const SRC_STATE = ["azure.signinlogs.properties.location.state", "GeoLocation.region_name", "okta.client.geographicalContext.state"];
 const DST_COUNTRY = ["destination.geo.country_name", "destination.geo.country_iso_code", "data.dstcountry"];
 const DST_CITY = ["destination.geo.city_name"];
 
@@ -200,7 +203,10 @@ function catalogOf(): Map<string, Entry> {
 /** The head office's place and carrier (a local party: a person's home ISP, a partner in the same country). */
 function homeOf(companyId: string | undefined): AddressPlace {
   const c = countryInfo(companyId ? COMPANY_HQ[companyId] : undefined) ?? countryInfo("IL")!;
-  return fromCountry(c);
+  // An office line or a home connection is on the country's own carrier, never on the hosting network the
+  // attacker rows of that country use (a benign row must not share the attacker's network by accident).
+  const home = c.hosting ? HOME_CARRIERS[c.iso] : undefined;
+  return home ? { ...fromCountry(c), asn: home.asn, asOrg: home.asOrg, isp: home.isp } : fromCountry(c);
 }
 
 /** A place derived from the address alone. */
@@ -230,7 +236,12 @@ function fromEntry(e: Entry, companyId: string | undefined, ip: string): Address
   const s = e.stated;
   // Rows that name the network and no place (an Okta row's AS number, a finding's "AMAZON-02"): that network, at the
   // address's own place.
-  if (!s.country) return { ...where, asn: s.asn ?? where.asn, asOrg: lc(s.asOrg ?? s.isp ?? where.asOrg), isp: lc(s.isp ?? s.asOrg ?? where.isp) };
+  if (!s.country) {
+    // A network that lives in one country (OVH in France, Hetzner in Germany): there, not at a hub it never runs in.
+    const home = e.local ? undefined : countryInfo(asnInfo(s.asn !== undefined ? String(s.asn) : undefined)?.country);
+    const at = home && home.iso !== where.iso ? fromCountry(home) : where;
+    return { ...at, asn: s.asn ?? at.asn, asOrg: lc(s.asOrg ?? s.isp ?? at.asOrg), isp: lc(s.isp ?? s.asOrg ?? at.isp) };
+  }
   const c = s.country;
   return {
     country: c.name, iso: c.iso, city: s.city ?? c.city, lat: s.lat ?? cityXY(s.city)?.[0] ?? c.lat, lon: s.lon ?? cityXY(s.city)?.[1] ?? c.lon,
@@ -253,9 +264,14 @@ export function addressPlace(ip: string | undefined | null, companyId?: string):
     const c = countryInfo(office.country) ?? countryInfo(COMPANY_HQ[companyId!])!;
     out = fromCountry(c, office.city);
     const hq = homeOf(companyId);
-    if (hq.iso === c.iso) out = { ...out, asn: hq.asn, asOrg: hq.asOrg, isp: hq.isp };
+    const line = hq.iso === c.iso ? hq : c.hosting ? HOME_CARRIERS[c.iso] : undefined;
+    if (line) out = { ...out, asn: line.asn, asOrg: line.asOrg, isp: line.isp };
   } else if (fixed || owner) {
-    const base = fixed ? fromCountry(countryInfo(fixed.country)!, fixed.city.replace(/\s*\(.*\)$/, ""), fixed.lat, fixed.lon) : hubOf(ip);
+    // A known network with no fixed place (docAddresses names the owner, not the city): where the rows put it (the
+    // company's noise, else the catalog), so a story that says "M247, Amsterdam" is not moved to the owner's hub.
+    const placed = world?.stated?.country ? world : cat?.stated?.country ? cat : undefined;
+    const base = fixed ? fromCountry(countryInfo(fixed.country)!, fixed.city.replace(/\s*\(.*\)$/, ""), fixed.lat, fixed.lon)
+      : placed ? fromEntry(placed, companyId, ip) : hubOf(ip);
     out = owner ? { ...base, asn: owner.asn, asOrg: owner.asOrg, isp: owner.isp } : base;
   } else if (world || cat) {
     // What rows state wins (the company's own first); an address nobody places is a local party when the noise uses it.
@@ -309,6 +325,12 @@ export function placeRows<T extends TelemetryEvent>(rows: T[], companyId?: strin
       const keepXY = cities.has(e.src_ip!) && own.country?.iso === src.iso && own.city === city;
       rawChanged = setPresent(raw, SRC_COUNTRY, old => countryAs(old, src)) || rawChanged;
       rawChanged = setPresent(raw, SRC_CITY, () => city) || rawChanged;
+      // A region written for another place ("Moscow" under a Bucharest city): the place's own region, as the
+      // identity modules derive it (the main city's region, else the city's name).
+      if (own.country?.iso !== src.iso || (own.city !== undefined && own.city !== city)) {
+        const ci = countryInfo(src.iso);
+        rawChanged = setPresent(raw, SRC_STATE, () => (ci && city === ci.city ? ci.state : city)) || rawChanged;
+      }
       const [lat, lon] = city === src.city ? [src.lat, src.lon] : cityXY(city) ?? [src.lat, src.lon];
       rawChanged = setPresent(raw, SRC_LAT, old => (keepXY ? old : typeof old === "string" ? String(lat) : lat)) || rawChanged;
       rawChanged = setPresent(raw, SRC_LON, old => (keepXY ? old : typeof old === "string" ? String(lon) : lon)) || rawChanged;

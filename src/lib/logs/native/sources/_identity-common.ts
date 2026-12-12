@@ -12,7 +12,7 @@
  */
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { knownGeoForIp } from "@/lib/geo/resolveGeo";
-import { docOwnerOfIp } from "@/lib/sim/docAddresses";
+import { docOwnerOfIp, DOC_ADDRESS_OWNERS } from "@/lib/sim/docAddresses";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import type { NativeCtx } from "../types";
 
@@ -125,6 +125,19 @@ export const COUNTRIES: CountryInfo[] = [
   C("BG", "Bulgaria", "Sofia", "Sofia-Capital", 42.6975, 23.3242, "1000", 8866, "vivacom", "vivacom", "vivacom.bg"),
   C("HK", "Hong Kong", "Hong Kong", "Central and Western", 22.2783, 114.1747, "", 4760, "hkt limited", "hkt", "hkt.com"),
 ];
+/**
+ * The consumer and business carrier of a country whose COUNTRIES network is a hosting provider (the attacker's
+ * side of the map): where an office line or an employee's home connection in that country really sits.
+ */
+export const HOME_CARRIERS: Record<string, { asn: number; asOrg: string; isp: string; domain: string }> = {
+  NL: { asn: 1136, asOrg: "kpn b.v.", isp: "kpn", domain: "kpn.com" },
+  DE: { asn: 3320, asOrg: "deutsche telekom ag", isp: "deutsche telekom", domain: "telekom.de" },
+  US: { asn: 7922, asOrg: "comcast cable communications, llc", isp: "comcast", domain: "comcast.net" },
+  FR: { asn: 3215, asOrg: "orange s.a.", isp: "orange", domain: "orange.fr" },
+  PL: { asn: 5617, asOrg: "orange polska spolka akcyjna", isp: "orange polska", domain: "orange.pl" },
+  SE: { asn: 3301, asOrg: "telia company ab", isp: "telia", domain: "telia.se" },
+  RO: { asn: 8708, asOrg: "rcs & rds net", isp: "digi", domain: "rcs-rds.ro" },
+};
 const COUNTRY_ALIASES: Record<string, string> = {
   "uk": "GB", "great britain": "GB", "england": "GB", "usa": "US", "united states of america": "US", "the netherlands": "NL",
   "holland": "NL", "russian federation": "RU", "czech republic": "CZ", "republic of moldova": "MD", "uae": "AE", "korea, north": "KP",
@@ -203,6 +216,18 @@ function num(v: unknown): number | undefined {
 }
 
 export interface AsnFacts { asn: number | null; asOrg: string | null; isp: string | null; domain: string | null; isProxy: boolean }
+/** The registered domain of a network the platform knows, by its AS organisation (Okta securityContext.domain). */
+let AS_DOMAINS: Map<string, string> | null = null;
+function domainOfAsOrg(org: string): string | undefined {
+  if (!AS_DOMAINS) {
+    AS_DOMAINS = new Map();
+    for (const c of COUNTRIES) if (c.asDomain) AS_DOMAINS.set(c.asOrg.toLowerCase(), c.asDomain);
+    for (const h of Object.values(HOME_CARRIERS)) AS_DOMAINS.set(h.asOrg, h.domain);
+    for (const o of NET_OWNERS) AS_DOMAINS.set(o.asOrg.toLowerCase(), o.domain);
+    for (const o of Object.values(DOC_ADDRESS_OWNERS)) AS_DOMAINS.set(o.asOrg.toLowerCase(), o.domain);
+  }
+  return AS_DOMAINS.get(org.toLowerCase());
+}
 /** Network owner of the client IP: authored (structured geo, then Okta / Entra raw) → known operator ranges → the country's carrier. */
 export function asnOf(ev: TelemetryEvent, geo: GeoFacts, ip?: string): AsnFacts {
   if (isPrivateIp(ip)) return { asn: null, asOrg: null, isp: null, domain: null, isProxy: false };
@@ -217,7 +242,13 @@ export function asnOf(ev: TelemetryEvent, geo: GeoFacts, ip?: string): AsnFacts 
   const reasons = (rawStr(ev, "okta.debugContext.debugData.riskReasons") ?? "") + " " + (ev.description ?? "");
   const isProxy = proxyRaw !== undefined ? truthy(proxyRaw) : owner ? owner.anonymous :
     /\b(tor|anonymi[sz]\w*|vpn exit|commercial vpn|proxy)\b/i.test(reasons) && !/office vpn|company vpn|corporate vpn|known egress/i.test(reasons);
-  return { asn: isFinite(asn) ? asn : c.asn, asOrg: asOrg.toLowerCase(), isp: isp.toLowerCase(), domain: rawStr(ev, "okta.securityContext.domain") ?? (orgRaw ? c.asDomain : owner?.domain ?? c.asDomain), isProxy };
+  // The domain follows the network the record names (a Tor exit's operator, not the M247 an older draft wrote,
+  // and never the country's carrier under another network's name); an unknown network keeps what the row wrote.
+  const rawOrg = rawStr(ev, "okta.securityContext.asOrg");
+  const rawDomain = rawStr(ev, "okta.securityContext.domain");
+  const domain = domainOfAsOrg(asOrg) ?? (rawDomain && (!rawOrg || rawOrg.toLowerCase() === asOrg.toLowerCase()) ? rawDomain : null)
+    ?? (orgRaw ? null : owner?.domain ?? c.asDomain);
+  return { asn: isFinite(asn) ? asn : c.asn, asOrg: asOrg.toLowerCase(), isp: isp.toLowerCase(), domain, isProxy };
 }
 
 // ── user agents ──────────────────────────────────────────────────────────────
