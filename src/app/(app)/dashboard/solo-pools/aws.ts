@@ -22,7 +22,8 @@
  *     outside address is followed by ChangePassword and EnableMFADevice from the same console session, which
  *     locks the owners out; GuardDuty raises Policy:IAMUser/RootCredentialUsage and the cloud team opens a
  *     ticket when root asks them for an MFA device they do not hold. Look-alike: an approved root task signed
- *     in WITH MFA from the office. Reference: AWS CloudTrail User Guide, console sign-in events (root examples);
+ *     in from the office inside an approved change window (root MFA enrolment was still an open task, so it also
+ *     signs in without MFA: the office, the ticket and the window clear it, not the MFA flag). Reference: AWS CloudTrail User Guide, console sign-in events (root examples);
  *     GuardDuty IAM finding types.
  *
  *  4. cloud-aws-rds-snapshot-shared-out (advanced, Okta shops)
@@ -190,15 +191,15 @@ function rootTakeover(): TelemetryEvent[] {
   const serial = `arn:aws:iam::${ACCT}:mfa/root-account-mfa-device`;
   const login = T(0);
   return withIncident([
-    // Look-alike: an approved root-only task, signed in with MFA from the office.
+    // Look-alike: an approved root-only task, signed in from the office inside its change window.
     benign(ticket({ id: "rct00", ts: T(-300), table: "change_request", number: "CHG0067358", state: "Implement", caller: "m.lindqvist@nexacorp.com", severity: "informational",
       shortDescription: "AWS account: update the alternate billing contact", eventType: "policy_modification",
-      plan: { group: "Cloud Platform", type: "standard", window: [-10, 50], openedMinAgo: 1440, body: "Update the alternate billing contact on the production AWS account, a task only the root user can perform. Sign in as root with the root MFA device held in the safe, make the change, sign out. Back-out: restore the previous contact." },
-      description: "ServiceNow change CHG0067358 (Implement): update the alternate billing contact on the AWS account, a root-only task, with the root MFA device from the safe." }),
+      plan: { group: "Cloud Platform", type: "standard", window: [-10, 50], openedMinAgo: 1440, body: "Update the alternate billing contact on the production AWS account, a task only the root user can perform. Sign in as root with the password held in the safe (root MFA enrolment is still an open task with Cloud Platform), make the change, sign out. Back-out: restore the previous contact." },
+      description: "ServiceNow change CHG0067358 (Implement): update the alternate billing contact on the AWS account, a root-only task, with the root password from the safe." }),
       "The approved change for a task only the root user can do, raised the day before."),
-    benign(ct({ ...root, srcIp: OFFICE_EGRESS, userAgent: CHROME_WIN, id: "rct01", ts: T(-292), eventName: "ConsoleLogin", eventSource: "signin.amazonaws.com", mfa: true, severity: "low",
-      description: "CloudTrail ConsoleLogin success for the root user from the office egress, MFAUsed Yes." }),
-      "The root sign-in for the approved change: from the office, with the root MFA device, inside the change window."),
+    benign(ct({ ...root, srcIp: OFFICE_EGRESS, userAgent: CHROME_WIN, id: "rct01", ts: T(-292), eventName: "ConsoleLogin", eventSource: "signin.amazonaws.com", mfa: false, severity: "low",
+      description: "CloudTrail ConsoleLogin success for the root user from the office egress, MFAUsed No." }),
+      "The root sign-in for the approved change: from the office, inside the change window the ticket names, by the team that raised it. Root has no MFA yet, so MFAUsed No is expected here too."),
     // The takeover: one root sign-in, no MFA, from outside.
     ct({ ...root, srcIp: outside, userAgent: CHROME_MAC, id: "rct02", ts: login, eventName: "ConsoleLogin", eventSource: "signin.amazonaws.com", mfa: false, severity: "medium",
       mitre: "T1078.004", tactic: "Initial Access",
