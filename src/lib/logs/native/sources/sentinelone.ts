@@ -22,9 +22,13 @@
  * (the first process whose parent is a shell such as explorer.exe / services.exe), so parent
  * and child share it; the Threat's threatInfo.storyline is the same value.
  *
- * Returns null (never fakes a record) for events edrFacts marks unsupported, registry and logon
- * events (the card documents event.type names for them but NO key names), process events with no
- * image at all, and network events with no IPv4 peer.
+ * Registry: a value write on Windows is a Deep Visibility "Registry Value Create" / "Registry Value Modified"
+ * event (event.category "registry", registry.keyPath, registry.value, registry.valueType, registry.oldValue ...),
+ * see registryValue() for the source.
+ *
+ * Returns null (never fakes a record) for events edrFacts marks unsupported, logon events (the card
+ * documents event.type names for them but NO key names), process events with no image at all, and
+ * network events with no IPv4 peer.
  */
 import { s1ConfidenceLevel, type S1MitigationMode } from "@/lib/edr/s1Verdict";
 import { techniqueName } from "./_edr_mde_sophos_common";
@@ -34,7 +38,7 @@ import { signState } from "@/lib/logs/ecsFields";
 import { edrFacts, actionFlags, taskFacts, schtasksTask, type EdrFacts, type EdrProc, type TaskFacts } from "./edr-normalize";
 import {
   osOf, rhex, hostIpOf, egressIp, hostRole, companyDisplay, digits, iso, isoMicro, userOf, procName, imagePath, drivePath,
-  ntDevicePath, pidOf, procSeed, netFacts, fixPath, baseName, isIPv4, SHELLS, OFFICE, SCRIPT_HOSTS, LOLBINS, PRIVATE_CIDRS,
+  ntDevicePath, pidOf, procSeed, netFacts, registryFacts, fixPath, baseName, isIPv4, SHELLS, OFFICE, SCRIPT_HOSTS, LOLBINS, PRIVATE_CIDRS,
   USER_WRITABLE_RE, DOWNLOADS_PUBLIC_RE, type UserFacts,
   foreignDetectionName, inferredFileWriter, type ProcScope,
 } from "./_cs-s1-common";
@@ -65,6 +69,12 @@ const DNS_KIND: KindSchema = {
   optional: [...COMMON_OPT, ...ACTOR, ...px("osSrc.process.", PROC_SUFFIX), "event.dns.response", "event.dns.status"],
 };
 const DETAIL_OBJ = (o: string, keys: string[]) => keys.map(k => `${o}.${k}`);
+/** Registry value events: the registry.* keys of a Cloud Funnel 2.0 "Registry Value Modified" record (registryValue()). */
+const REG_KIND: KindSchema = {
+  required: [...COMMON_REQ, "registry.keyPath"],
+  optional: [...COMMON_OPT, ...ACTOR, ...px("registry.", ["value", "valueType", "valueFullSize", "valueIsComplete", "oldValue", "oldValueType",
+    "oldValueFullSize", "oldValueIsComplete"]), "tgt.file.isSigned"],
+};
 
 const kinds: Record<string, KindSchema> = {
   "Process Creation": {
@@ -78,6 +88,8 @@ const kinds: Record<string, KindSchema> = {
     optional: [...COMMON_OPT, ...ACTOR, "event.network.protocolName", "event.repetitionCount"],
   },
   "File Creation": FILE_KIND,
+  "Registry Value Create": REG_KIND,
+  "Registry Value Modified": REG_KIND,
   "File Modification": FILE_KIND,
   "File Deletion": FILE_KIND,
   // Card: event.type "Scheduled Task Register" / category scheduled_task (spelling UNVERIFIED); the Deep
@@ -373,6 +385,47 @@ function file(b: Base, ev: TelemetryEvent): { type: string; rec: Record<string, 
   };
 }
 
+/**
+ * A registry value write (Windows only). Source: a SentinelOne Cloud Funnel 2.0 raw record of event.type
+ * "Registry Value Modified" (meta.event.name "REGVALUEMODIFIED", event.category "registry") published in the Sekoia
+ * integration page, https://docs.sekoia.com/integration/categories/endpoint/sentinelone_cloudfunnel2.0/ : it
+ * carries registry.keyPath (the key in its kernel hive name, MACHINE\..., with the value name as the last
+ * segment), registry.value, registry.valueType ("BINARY", the REG_ type without its prefix), registry.valueFullSize,
+ * registry.valueIsComplete, registry.oldValue / oldValueType / oldValueFullSize / oldValueIsComplete, and the
+ * writer as src.process.* / src.process.parent.*. The same page lists "Registry Value Create" among the event types;
+ * a write with no earlier value is that type. UNVERIFIED: the meta.event.name of a Create ("REGVALUECREATE"), the
+ * user hive as "USER\<SID>" (by analogy with MACHINE), and the "SZ" / "DWORD" spellings (by analogy with BINARY).
+ */
+function registryValue(b: Base, ev: TelemetryEvent): { type: string; rec: Record<string, unknown> } | null {
+  if (b.os !== "Win") return null;
+  const rf = registryFacts(b.f, ev);
+  if (!rf) return null;
+  const hive = rf.hive === "HKCU" ? `USER\\${b.u.sid ?? "S-1-5-18"}` : rf.hive === "HKU" ? "USER" : rf.hive === "HKCR" ? "MACHINE\\SOFTWARE\\Classes" : "MACHINE";
+  const name = rf.valueName === "(Default)" ? "" : rf.valueName;
+  const keyPath = `${hive}\\${rf.keyPath}\\${name}`;
+  const data = rf.data ?? "";
+  const r = (ev.raw ?? {}) as Record<string, unknown>;
+  const authoredType = String(r["registry.data.type"] ?? r["registry.valueType"] ?? "").replace(/^REG_/i, "").toUpperCase();
+  const type = authoredType || (/^(0x[0-9a-f]{1,8}|\d{1,10})$/i.test(data) ? "DWORD" : "SZ");
+  const size = type === "DWORD" ? 4 : (data.length + 1) * 2;
+  const old = r["registry.oldValue"] ?? r["registry.previous_value"];
+  const modified = old !== undefined && old !== null && old !== "";
+  const evType = modified ? "Registry Value Modified" : "Registry Value Create";
+  // The writer: the row's process, else the image its record names (a Falcon-authored AsepValueUpdate names the
+  // writer only as FileName). A value write always has one; the agent records it as src.process.
+  const named = String(r["crowdstrike.FileName"] ?? r["process.name"] ?? "") || undefined;
+  const writer: EdrProc | undefined = procName(b.f.proc) ? b.f.proc : named ? { name: named, ...(/^regedit\.exe$/i.test(named) ? { path: "C:\\Windows\\regedit.exe" } : {}) } : undefined;
+  return {
+    type: evType,
+    rec: {
+      ...common(b, evType, "registry", modified ? "REGVALUEMODIFIED" : "REGVALUECREATE", writer ? actorUid(b, writer) : undefined),
+      "registry.keyPath": keyPath, "registry.value": data, "registry.valueType": type, "registry.valueFullSize": size, "registry.valueIsComplete": true,
+      ...(modified ? { "registry.oldValue": String(old), "registry.oldValueType": type, "registry.oldValueIsComplete": true } : {}),
+      ...(writer ? actorKeys(b, writer) : {}),
+    },
+  };
+}
+
 /** A handle the actor opened on another process (lsass.exe, a browser): the target is its own storyline root. */
 function openProcess(b: Base): Record<string, unknown> | null {
   const { ctx, f, host } = b;
@@ -549,7 +602,8 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
     case "dns": { const r = dns(b, ev); return r ? out(r.type, r.rec) : null; }
     case "file": { const r = file(b, ev); return r ? out(r.type, r.rec) : null; }
     case "detection": return out("threat", threat(b, ev));
-    // Registry / logon: the card names the event types but documents no keys - not rendered.
+    case "registry": { const r = registryValue(b, ev); return r ? out(r.type, r.rec) : null; }
+    // Logon: the card names the event type but documents no keys - not rendered.
     default: return null;
   }
 }
