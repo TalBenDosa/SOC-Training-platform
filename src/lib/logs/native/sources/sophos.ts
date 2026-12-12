@@ -290,8 +290,12 @@ function behaviouralName(f: EdrFacts, ctx: NativeCtx, detectOnly = false): { rul
   const key = `sophos:rule:${tid ?? "none"}:${image}`;
   if (detectOnly) {
     const beh = XDR_BEHAVIOUR[(tid ?? "").split(".")[0]] ?? "SUSPICIOUS-BEHAVIOR";
-    // The platform prefix follows the host (WIN on Windows; LINUX / MAC prefixes are UNVERIFIED).
-    const plat = f.os === "Win" ? "WIN" : f.os === "Mac" ? "MAC" : "LINUX";
+    // The platform prefix follows the host (TSA-063). WIN- is documented (Sophos Community, Sekoia Threat Analysis
+    // Center samples) and so is LNX- for Linux (Sekoia sample LNX-DET-UNPRIVILEGED-UNSHARE-DETECTED,
+    // https://docs.sekoia.com/integration/categories/network_security/sophos_threat_analysis_center). The macOS
+    // prefix is not publicly documented: MAC- is kept as a placeholder, UNVERIFIED. The family and behaviour
+    // segments after the prefix are generic and also UNVERIFIED (Sophos does not publish its rule catalogue).
+    const plat = f.os === "Win" ? "WIN" : f.os === "Mac" ? "MAC" : "LNX";
     const rule = `${plat}-DET-${seg}-${beh}-${ctx.int(`${key}:det`, 1, 3)}`;
     return { rule, name: rule, tactic };
   }

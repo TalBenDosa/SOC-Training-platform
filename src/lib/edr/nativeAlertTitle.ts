@@ -6,7 +6,7 @@
  *  - CrowdStrike Falcon (Alerts API resource): display_name
  *  - Microsoft Defender for Endpoint (AlertInfo / AlertEvidence): Title
  *  - SentinelOne (threat): threatName and its classification
- *  - Sophos (Detections API item / SIEM event): detection_name
+ *  - Sophos (Detections API item / SIEM event): detection_name, else the SIEM event's threat, else its name
  *
  * An engine-raised alert (edrAlertFor, edrAlertsEveryHost) has no authored name: the product names it from the
  * technique, so the title says no more than the real product would. The title is stamped as raw `alert.name`,
@@ -49,7 +49,13 @@ export function titleOfNativeLog(log: Pick<NativeLog, "sourceId" | "record"> | n
       const cls = str(find(r, "classification"));
       return name ? (cls ? `${name} (${cls})` : name) : undefined;
     }
-    case "sophos": return str(find(r, "detection_name"));
+    case "sophos": {
+      // TSA-053: a Detections API item names the rule in rawData.detection_name; a Sophos Central SIEM event
+      // (Event::Endpoint::CoreBehavioralDetection, Event::Endpoint::Threat::Detected) has none and names the
+      // threat in its top-level `threat`, with the console sentence in `name`.
+      const top = r && typeof r === "object" ? r as Record<string, unknown> : {};
+      return str(find(r, "detection_name")) ?? str(top.threat) ?? str(top.name);
+    }
     default: return undefined;
   }
 }
