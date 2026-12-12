@@ -234,7 +234,12 @@ export function asnOf(ev: TelemetryEvent, geo: GeoFacts, ip?: string): AsnFacts 
   const owner = docOwnerOfIp(ip) ?? netOwnerOf(ip);
   const proxyRaw = ev.geo?.anonymous ?? rawAny(ev, "okta.securityContext.isProxy");
   const asnRaw = ev.geo?.asn !== undefined ? String(ev.geo.asn) : rawStr(ev, "okta.securityContext.asNumber", "azure.signinlogs.properties.autonomousSystemNumber");
-  const c = countryInfo(geo.iso)!;
+  const c0 = countryInfo(geo.iso)!;
+  // A company's office egress is on the country's business carrier, never the hosting network of that country's
+  // attacker rows (the same rule as the address registry).
+  const office = !!ip && Object.values(COMPANY_ASSETS).some(a => a.office?.ip === ip);
+  const line = office && c0.hosting ? HOME_CARRIERS[c0.iso] : undefined;
+  const c = line ? { ...c0, asn: line.asn, asOrg: line.asOrg, isp: line.isp, asDomain: line.domain } : c0;
   const orgRaw = ev.geo?.as_org ?? rawStr(ev, "okta.securityContext.asOrg");
   const asOrg = orgRaw ?? owner?.asOrg ?? c.asOrg;
   const isp = ev.geo?.isp ?? rawStr(ev, "okta.securityContext.isp") ?? orgRaw ?? owner?.isp ?? c.isp;

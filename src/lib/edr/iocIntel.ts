@@ -36,7 +36,7 @@ import { knownGeoForIp } from "@/lib/geo/resolveGeo";
 import { ecsTechniqueId, signState, type SignState } from "@/lib/logs/ecsFields";
 import { COMPANY_ASSETS } from "@/lib/sim/companyProfilesMeta";
 import { docOwnerOfIp } from "@/lib/sim/docAddresses";
-import { countryInfo } from "@/lib/logs/native/sources/_identity-common";
+import { HOME_CARRIERS, countryInfo } from "@/lib/logs/native/sources/_identity-common";
 import { asnInfo, isDocumentationIp, isLookalike, realOwnerOf, registeredDomain, statedNetFacts, statedVerdicts, type StatedNet, type StatedVerdicts } from "./ipOwners";
 import {
   urlReputation, extraAvResult, EXTRA_AV_ENGINES, FILE_TOTAL, URL_TOTAL, rrnd, seededOrder, isoMinus,
@@ -1213,7 +1213,10 @@ export function ipIntel(value: string, opts: IntelOpts = {}): IpIntel {
       if (known && !statedName) return { asn: `AS${stated.asn}`, isp: known.name, usage: known.usage };
       const name = statedName ?? (carrier && String(carrier.asn) === stated.asn ? carrier.isp : "");
       const sameCarrier = !!carrier && (String(carrier.asn) === stated.asn || carrier.isp === name?.toLowerCase() || carrier.asOrg === name?.toLowerCase());
-      domain = stated.domain ?? (sameCarrier ? carrier!.asDomain : undefined);
+      // The country's consumer / business line (an office egress, a home connection) publishes its PTR names too.
+      const line = carrier ? HOME_CARRIERS[carrier.iso] : undefined;
+      const sameLine = !!line && (String(line.asn) === stated.asn || line.isp === name?.toLowerCase() || line.asOrg === name?.toLowerCase());
+      domain = stated.domain ?? (sameCarrier ? carrier!.asDomain : sameLine ? line!.domain : undefined);
       return { asn: stated.asn ? `AS${stated.asn}` : sameCarrier ? `AS${carrier!.asn}` : undefined,
         isp: name ? titleCase(name) : "Unknown", usage: usageOf(name ?? "", sameCarrier && carrier!.hosting) };
     })()
