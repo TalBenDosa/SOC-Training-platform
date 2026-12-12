@@ -1002,3 +1002,62 @@ Tal (2026-12-12): one hidden practice case for the guided tour, the "How it work
 - **Tripsela mail look (first use, the same in every later case).** Page #EAF4F6, white card, sans, 580 px, teal header bar #0E7490; brandmark (two-tone wordmark, teal squircle "t" icon) left; teal hero band #0E7490 with a white headline and a booking line; orange pill button #FB923C with dark text #2A1606; footer links "Help Centre" (help.tripsela.com) and "Manage notifications" (www.tripsela.com/account/notifications); line "Tripsela Travel AB, Stockholm, Sweden. You are receiving this message because you have a Tripsela account." Genuine domain tripsela.com (MX mx1/mx2.tripsela.com, SPF include:_spf.tripsela.com, DMARC p=reject, AS64723 Tripsela Travel AB, SE, 192.0.2.172, Sectigo OV certificate *.tripsela.com); genuine senders bookings@tripsela.com via mail.tripsela.com. Add this row to section 7 when the table is next edited.
 - **Reference.** Netcraft, "Thousands of Domains Target Hotel Guests in Massive Phishing Campaign" (11 November 2025): booking-confirmation lures, brand names joined with words such as "confirmation" and "reservation". CISA, "Recognize and Report Phishing". Brand is fictional.
 - **Domain checks (2026-12-12), recorded in `domain-checks-tutorial.json`.** Method: RDAP (rdap.verisign.com for .com, rdap.nominet.uk for .co.uk; 404 = not registered; controls verisign.com and nominet.uk returned 200), registry WHOIS on port 43 (whois.verisign-grs.com "No match", whois.nic.uk "This domain name has not been registered"), NS, A and MX through dns.google and cloudflare-dns.com (DNS over HTTPS; Status 3 NXDOMAIN), Microsoft tenant lookup for the organisation (AADSTS90002 not found), and exact-string web searches. Unregistered and undelegated: quaystead-events.co.uk (org), tripsella-booking.com (attacker), tripsela.com (brand, re-check of the 2026-12-09 record); also free and not used: quaystead.co.uk, tripsella.com. Web searches for "Quaystead", "Tripsela" / "Tripsella" and the hosting name "Drusvale" found no organisation or page of those names. People are initial plus surname only (h.kestley, j.penhallow, r.amberley); none of these surnames appears elsewhere in the set.
+
+## 13. Round 5 / Wave D: malicious cases only a tool decides
+
+Why: in the round-4 blind playtest all 28 malicious cases were decided before a tool was opened. Wave D adds malicious cases whose visible artifact is clean and believable, and whose deciding fact sits only in a tool row or header. D2 (a file-share link that ends on an adversary-in-the-middle page) was dropped by the lead and is not built in any form.
+
+### 13.1 Cases
+
+| Id | Channel | Level | Verdict | Organisation | Platform |
+|---|---|---|---|---|---|
+| maritime-briefing-request | email | intermediate | malicious | Carrowmere Institute, policy research institute, Australia, carrowmere.org.au | Google Workspace |
+| assistant-permissions-page | web | expert | malicious | Ellerwyn Legal LLP, law firm, Canada, ellerwyn-legal.ca | Nimbus 365 (Nimbus ID) |
+
+**maritime-briefing-request (D1).** An exact-domain spoof of a known outside contact, Dr. Maren Oudekerk of the Velmont Institute (The Hague), whose domain publishes DMARC p=none. The visible mail is a polite request for a written view for a closed briefing, with a true detail (last month's Canberra dialogue, public speakers' list), no link, no attachment, no urgency theatre. What decides it:
+- Our Gmail stamp: spf=softfail ("domain of transitioning ... does not designate 203.0.113.17"), no dkim clause because the message carries no DKIM-Signature, dmarc=fail (p=NONE sp=NONE dis=NONE). Gmail delivers because the policy is none. Key: dmarc_fail, decides, accept spf_fail and dkim_fail, spots h1 (stamp AR, G20), s1, h5.
+- Raw headers only: Reply-To maren.oudekerk.vi@orbimail.io (reply_to_mismatch, required, header spot h2, accept freemail_sender). The artifact has no replyTo field, so the message view does not show it.
+- The benign twin in Mail search: her genuine 13 November invitation (m1) from mail.velmont-institute.org 198.51.100.162, Thunderbird, Postfix, DKIM d=velmont-institute.org s=vel2025 and a full Gmail stamp (dkim=pass, spf=pass, dmarc=pass, p=NONE) (D6). Against it, the reported copy came straight from vps-17.tarnhollow-host.net through PHPMailer with the VPS's own Message-ID (sending_software, required, header spots h3, h4, h7).
+- Bonus: odd_timing (Date 23:41 +0000, 00:41 in The Hague) and unusual_request.
+- Decoys: the dialogue detail, the copied signature, the institute line, the personal greeting. Clear: the genuine mail row e2 plus Velmont's WHOIS block w1 (real_infrastructure, accept aligned_auth, known_thread).
+- Actions (intermediate, no targets, no scope): notify_user, warn_impersonated (alt verify_out_of_band), check_clicks; optional purge_mailboxes, block_sender. Wrong: release_message, mark_spam, reset_credentials, isolate_host.
+- What the learner sees before a tool: a clean mail from the right address of a person she knows, about an event she attended. Nothing on the artifact decides it.
+
+**assistant-permissions-page (D3).** An illicit consent grant on the organisation's real identity provider. The artifact is the genuine Nimbus 365 permissions page (login.nimbus365.net, real certificate, form posting to /common/consent, no password field) for a multi-tenant app "Clausewren Assistant" asking for mail.read, offline_access, profile and email. The redirect_uri inside the address is URL-encoded and the only pointer elsewhere. What decides it:
+- Enterprise apps record e27: publisher not verified, home tenant created 2026-12-03 (Denmark), app registered the same day, one reply URL https://clausewren.app/auth/nimbus/callback, 1 client secret, added to this tenant by user consent at 10:31:46. Audit row e29: "Consent to application" by k.amsel, IsAdminConsent False, the permissions, office IP. Sign-in row e22: consent granted. Key: device_code_consent (the existing type covers "approve an app on a real sign-in page"), required, decides, row spots only.
+- clausewren.app: registered 2026-12-02, privacy redacted, Let's Encrypt YE1 cert the same evening, A record on the VPS, NRD category, one engine suspicious (new_domain, required, decides; every spot that shows the domain is listed, G14).
+- Follow-up (Aftermath, required): account_misused on the app's non-interactive sign-ins from 203.0.113.23 (python-httpx, no device, client secret; authorization_code then refresh_token) and the MailItemsAccessed records with the app's AppId from that IP (3,559 Sync operations, then 63 Bind).
+- Benign look-alikes: the Inkpath for Nimbus 365 app (verified publisher, tenant since 2017, reply URL on app.inkpath.net, files.read, certificate credential), m.dhaliwal's consent to it on 12 November and its refreshes from Inkpath's own network; r.thibodeau opened the same page and pressed Cancel (consent_declined, no grant). Decoys also on the artifact: the real login URL, the Nimbus permission wording, the Accept form.
+- Actions: revoke_app_consent (alt revoke_downstream) targets k.amsel, wrong targets m.dhaliwal and r.thibodeau; block_ip 203.0.113.23 (wrong: office 192.0.2.101, Inkpath 198.51.100.141, Nimbus 192.0.2.105); block_url clausewren.app (wrong: nimbus365.net, login.nimbus365.net, inkpath.net); purge_mailboxes; check_clicks; notify_user. Optional: block_sender pilot@clausewren.app, reset_credentials (Microsoft Learn: a password reset alone is not effective against a consent grant), report_brand. Wrong: isolate_host.
+- Scope: recipients = the five lawyers who received the pilot mail; accounts = k.amsel; hosts none.
+- It differs from speakers-checkin-invite (device code entered on Keycloak, a compromised partner mailbox, an email artifact): here the artifact is the consent page itself, the identity provider is the work suite, the grant is an authorization-code consent with offline_access, and the proof is the app registration and the audit log, not the code lifetime.
+- What the learner sees before a tool: a correct, real permissions page on the real domain, and a ticket in which the user asks whether the assistant is approved. Nothing on the page decides it.
+
+### 13.2 Network allocations (new in this wave)
+
+| IP | ASN | Role |
+|---|---|---|
+| 203.0.113.17 | AS64740 Tarnhollow Hosting LLC, US | D1 sending VPS, rDNS vps-17.tarnhollow-host.net |
+| 198.51.100.162 | AS64741 Duinmark Hosting B.V., NL | D1 Velmont mail server (SPF ip4); web A 198.51.100.163 |
+| 192.0.2.104, 192.0.2.105 | AS64742 Nimbus Software Ltd., IE | D3 nimbus365.net and login.nimbus365.net |
+| 192.0.2.101 | AS64743 Dunmerrow Fibre Inc., CA | D3 Ellerwyn office egress |
+| 203.0.113.23 | AS64744 Vesterkrog Cloud ApS, DK | D3 VPS: clausewren.app A record and the app's token use |
+| 198.51.100.141 | AS64634 Inkpath Systems Ltd., IE (existing ASN) | D3 Inkpath connector egress |
+
+orbimail.io (D1) and inkpath.net (D3) are copied byte for byte from supply-agreement-envelope.
+
+### 13.3 References
+
+- FBI, U.S. Department of State and NSA, joint advisory "North Korean Actors Exploit Weak DMARC Security Policies to Mask Spearphishing Efforts", 2 May 2024: https://www.ic3.gov/CSA/2024/240502.pdf ; NSA press release: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/3762915/
+- Microsoft Learn, "Detect and remediate illicit consent grants": https://learn.microsoft.com/en-us/defender-office-365/detect-and-remediate-illicit-consent-grants
+- Microsoft incident response playbook, app consent grant investigation: https://learn.microsoft.com/en-us/security/compass/incident-response-playbook-app-consent
+- Proofpoint Threat Research, "Microsoft OAuth App Impersonation Campaign Leads to MFA Phishing" (July 2025): https://www.proofpoint.com/us/blog/threat-insight/microsoft-oauth-app-impersonation-campaign-leads-mfa-phishing
+
+### 13.4 Domain and name checks (research/phishing/domain-checks-r5.json, 2026-12-12)
+
+Unregistered by registry RDAP or port-43 WHOIS with a control domain, plus NXDOMAIN on Google and Cloudflare DNS: carrowmere.org.au, carrowmere.com.au, velmont-institute.org, tarnhollow-host.net, ellerwyn-legal.ca, ellerwyn.ca, clausewren.app, clausewren.com, clausewren.io, vesterkrog-dns.net; brand rechecks orbimail.io, nimbus365.net, inkpath.net. Rejected because registered: velmont.org, lexquill.com (the first app name), docketwren.com. Exact-string web searches found no organisation or person for Carrowmere, Velmont Institute, Ellerwyn, Clausewren, Tarnhollow, Duinmark, Dunmerrow, Vesterkrog (only a Danish owners association "Vesterkrogen"), Maren Oudekerk, Tamsin Westgarth. "Kallioranta" was dropped as a provider name (too close to an existing case name and a real hoster). Other people are initial plus surname only.
+
+### 13.5 Open questions
+
+- types.ts was not changed in this run. A dedicated indicator type for an app consent grant (separate from device code) would make the label clearer; device_code_consent already covers "approve an app on a real sign-in page".
+- D1 is intermediate: no auth worksheet, no targets. The proof is the stamp, the hidden Reply-To and the genuine twin. If blind testers still call it from the request alone, the request wording (s6, s10) can be made more routine; the tool evidence does not need to change.

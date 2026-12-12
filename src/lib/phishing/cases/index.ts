@@ -34,6 +34,8 @@ import { case_ as fareSystemsListPost } from "./fare-systems-list-post";
 import { case_ as speakersCheckinInvite } from "./speakers-checkin-invite";
 import { case_ as supplyAgreementEnvelope } from "./supply-agreement-envelope";
 import { case_ as pumpPartsQuote } from "./pump-parts-quote";
+import { case_ as maritimeBriefingRequest } from "./maritime-briefing-request";
+import { case_ as assistantPermissionsPage } from "./assistant-permissions-page";
 import { case_ as howItWorks } from "./how-it-works";
 import { PHISH_TUTORIAL_ID } from "../tutorial";
 
@@ -71,6 +73,8 @@ export const PHISH_CASES: PhishCase[] = [
   speakersCheckinInvite,
   supplyAgreementEnvelope,
   pumpPartsQuote,
+  maritimeBriefingRequest,
+  assistantPermissionsPage,
 ].map(withRowSpots);
 
 /**
