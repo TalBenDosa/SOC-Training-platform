@@ -1310,6 +1310,35 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     next.at = Math.min(next.at, timed[k].at + Math.max(1, gap));
     carried.push([timed[k], next]);
   }
+  // One request, several records: a model call's CloudTrail event and its Bedrock invocation log (one request id,
+  // one moment), the calls of one invocation stream seconds apart, and the hops one web request crosses in Azure
+  // (Front Door, then API Management or App Service, then Azure OpenAI). The feed cadence put such rows 20 to 115
+  // seconds apart (browser check and integrity review 2026-12-12). A story's request-hop rows authored at most
+  // CARRIED_CALL_MS after the previous story row of the incident, itself a hop, keep their authored distance from
+  // it. A row is only ever pulled earlier, never past its next story row; the feed is sorted by time afterwards.
+  const isHop = (e: TelemetryEvent) => {
+    const r = e.raw ?? {};
+    return r.schemaType === "ModelInvocationLog"
+      || (e.source === "cloudtrail" && r["aws.cloudtrail.eventSource"] === "bedrock.amazonaws.com" && /^(InvokeModel|Converse)/.test(String(r["aws.cloudtrail.eventName"] ?? "")))
+      || (e.source === "cloud_azure" && (r.category === "FrontDoorAccessLog" || r.Type === "AppServiceHTTPLogs" || r.Type === "ApiManagementGatewayLogs" || r["azure.open_ai.category"] === "RequestResponse"));
+  };
+  const hopRows = new Map<string, (typeof timed)[number][]>();
+  for (const x of timed) {
+    if (x.p.origin !== "story" || !x.p.incident || !Number.isFinite(Date.parse(x.p.ev.ts))) continue;
+    const key = `${x.p.held ? "bonus" : "feed"}|${x.p.incident}`;
+    (hopRows.get(key) ?? hopRows.set(key, []).get(key)!).push(x);
+  }
+  for (const rows of hopRows.values()) {
+    const s = [...rows].sort((a, b) => Date.parse(a.p.ev.ts) - Date.parse(b.p.ev.ts) || a.at - b.at);
+    for (let i = 1; i < s.length; i++) {
+      const prev = s[i - 1], x = s[i];
+      if (!isHop(prev.p.ev) || !isHop(x.p.ev)) continue;
+      const gap = Date.parse(x.p.ev.ts) - Date.parse(prev.p.ev.ts);
+      if (!(gap >= 0 && gap <= CARRIED_CALL_MS)) continue;
+      const want = prev.at + Math.max(1, gap);
+      if (x.at > want) { x.at = want; carried.push([prev, x]); }
+    }
+  }
   keepAuthBursts(timed);
   keepPeriodicRuns(timed);
   const span = timed.length ? timed[timed.length - 1].at : 0;

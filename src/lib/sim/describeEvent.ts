@@ -71,6 +71,37 @@ function awsCaller(raw: Record<string, unknown> | undefined): string {
  * read from the logged backend response: each analysis and its attackDetected value, as the service
  * returned them, with no wording of ours.
  */
+/** A count as the logs' readers write it (1,284). */
+const grouped = (v: unknown) => { const n = Number(v); return Number.isFinite(n) ? n.toLocaleString("en-US") : ""; };
+
+/**
+ * An Azure Front Door access log (FrontDoorAccessLog) or an App Service HTTP log (AppServiceHTTPLogs): the
+ * request the edge or the site served, from which client address, its status and response size, as the
+ * web_server line reads a server's own access log. Field values only.
+ */
+function edgeLine(e: TelemetryEvent): string {
+  const raw = e.raw ?? {};
+  if (rawStr(raw, "Type") === "AppServiceHTTPLogs") {
+    const q = rawStr(raw, "CsUriQuery");
+    const size = grouped(raw.ScBytes);
+    return `${rawStr(raw, "CsMethod") || "GET"} ${rawStr(raw, "CsUriStem") || "/"}${q ? `?${q}` : ""} on ${rawStr(raw, "CsHost") || "the site"} from ${rawStr(raw, "CIp") || e.src_ip || "a client"} answered ${String(raw.ScStatus ?? "")}${size ? `, ${size} bytes out` : ""}`;
+  }
+  const uri = rawStr(raw, "properties.requestUri");
+  let path = "/";
+  try { const u = new URL(uri); path = u.pathname + u.search; } catch { /* keep "/" */ }
+  const size = grouped(rawStr(raw, "properties.responseBytes"));
+  return `Front Door: ${rawStr(raw, "properties.httpMethod") || "GET"} ${path} on ${rawStr(raw, "properties.hostName") || "the endpoint"} from ${rawStr(raw, "properties.clientIp") || e.src_ip || "a client"} answered ${rawStr(raw, "properties.httpStatusCode")}${size ? `, ${size} bytes out` : ""}`;
+}
+
+/** A Bedrock model invocation log: the operation, the calling identity (the ARN's last part) and the token counts. */
+function invocationLine(e: TelemetryEvent): string {
+  const raw = e.raw ?? {};
+  const caller = rawStr(raw, "identity.arn").split("/").pop() || "an identity";
+  const inT = grouped(raw["input.inputTokenCount"] ?? (raw.input as Record<string, unknown> | undefined)?.inputTokenCount);
+  const outT = grouped(raw["output.outputTokenCount"] ?? (raw.output as Record<string, unknown> | undefined)?.outputTokenCount);
+  return `Bedrock invocation log: ${rawStr(raw, "operation") || "a model call"} by ${caller}${inT ? `, ${inT} input tokens` : ""}${outT ? `, ${outT} output tokens` : ""}`;
+}
+
 function apimLine(e: TelemetryEvent): string {
   const raw = e.raw ?? {};
   const sub = rawStr(raw, "ApimSubscriptionId");
@@ -342,6 +373,8 @@ export function describeEvent(event: TelemetryEvent, opts: DescribeOptions = {})
       const res = rawStr(event.raw, "azure.resource.name", "gcp.resource.name");
       const dep = rawStr(event.raw, "azure.open_ai.properties.model_deployment_name");
       if (op && res && !event.src_ip) return `${op} request to ${res}${dep ? ` (${dep})` : ""}`;
+      // A Bedrock model invocation log (CloudWatch Logs) carries no eventName: its operation, caller and token counts.
+      if (rawStr(event.raw, "schemaType") === "ModelInvocationLog") return invocationLine(event);
       return op ? `${who} called ${op}` : `${who} made a cloud API call`;
     }
     case "cloud_storage_access": {
@@ -447,6 +480,8 @@ export function describeEvent(event: TelemetryEvent, opts: DescribeOptions = {})
       if (event.source === "web_server") return `${n?.method ?? "GET"} ${String(event.raw?.["url.path"] ?? "/")} on ${n?.domain ?? "web server"} answered ${n?.status ?? 200}`;
       // An API gateway's own log (Azure API Management): the API operation it proxied, never browsing.
       if (rawStr(event.raw, "Type") === "ApiManagementGatewayLogs") return apimLine(event);
+      // An edge or web host's own access log (Front Door, App Service): the request it served, never browsing.
+      if (rawStr(event.raw, "category") === "FrontDoorAccessLog" || rawStr(event.raw, "Type") === "AppServiceHTTPLogs") return edgeLine(event);
     {
       const site = n?.domain || hostOf(n?.url) || hostOf(rawStr(event.raw, "zscaler.url", "data.http.url")) || rawStr(event.raw, "zscaler.hostname", "url.domain") || event.dst_ip || "a website";
       // A script or a command-line tool fetching a URL is not someone browsing: name the client the record shows.
