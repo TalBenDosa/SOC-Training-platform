@@ -20,7 +20,7 @@ import { loadShift, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
 import { edrReviewOf } from "@/lib/dashboard/edrDecisions";
 import { bodyOf, clockOf, guestTokenOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { guestHistorySeal, missedDebriefOf } from "@/lib/dashboard/shiftRuntime";
-import { storyCounts } from "@/lib/dashboard/shiftTimeline";
+import { storyCounts, trainingComplete } from "@/lib/dashboard/shiftTimeline";
 
 export const runtime = "nodejs";
 
@@ -54,7 +54,11 @@ function factsOf(h: ShiftHandle, elapsed: number) {
   const stories: Pick<ShiftStory, "caughtAt" | "bestScore">[] = tl.plan.stories.map((_, k) => h.ref.kind === "db"
     ? { caughtAt: h.ref.row.stories[k]?.caughtAt ?? null, bestScore: h.ref.row.stories[k]?.bestScore ?? null }
     : { caughtAt: h.ref.guest.deals[k]?.ce != null ? "x" : null, bestScore: h.ref.guest.deals[k]?.b ?? null });
-  const totals = shiftTotals(stories as ShiftStory[], 0, k => presentedIdx.includes(k));
+  // ENG-012: every dealt attack caught and no further attack could be dealt in time: secured, with full credit.
+  const closedOut = h.ref.kind === "db" ? h.ref.row.stories.some(s => s.closedOut) : h.ref.guest.z === 1;
+  const lastCatch = Math.max(-1, ...(h.ref.kind === "db" ? h.ref.row.stories.map(s => s.caughtElapsed ?? -1) : h.ref.guest.deals.map(x => x.ce ?? -1)));
+  const complete = trainingComplete(caughtIdx.length, n, closedOut, lastCatch >= 0 ? lastCatch : null);
+  const totals = shiftTotals(stories as ShiftStory[], 0, k => presentedIdx.includes(k), complete);
   return {
     presented: presentedIdx.length, caught: caughtIdx.length, missed, xp: totals.xp, detectRate: totals.detectRate,
     avgCatchMs: catchMs.length ? Math.round(catchMs.reduce((a, b) => a + b, 0) / catchMs.length) : null,

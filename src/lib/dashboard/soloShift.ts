@@ -71,6 +71,8 @@ export interface ShiftStory extends StoryTruth {
   engine?: number;
   /** EDR calls made while this story was the newest (CODE-301). One per host per training. */
   edr?: { host: string; choice: number; elapsed: number }[];
+  /** ENG-012: /next refused a further attack after this one (it would open after minute 22): no more attacks. */
+  closedOut?: boolean;
 }
 
 export const isBuiltInCompany = (id: string) => COMPANY_PROFILES.some(c => c.id === id);
@@ -188,11 +190,14 @@ export const CATCH_XP = (score: number) => Math.max(25, Math.round(score * 1.5))
 export const MISSION_BONUS_XP = 250;
 export const ADVANCE_CATCHES = 2;
 
-/** `opened(k)`: has story k reached the feed (B2 reads the timeline; B1 the wall-clock opensAt). */
-export function shiftTotals(stories: ShiftStory[], now: number, opened?: (k: number) => boolean) {
+/**
+ * `opened(k)`: has story k reached the feed (B2 reads the timeline; B1 the wall-clock opensAt). `complete`: the
+ * training was complete with fewer catches (ENG-012, shiftTimeline trainingComplete): the mission bonus too.
+ */
+export function shiftTotals(stories: ShiftStory[], now: number, opened?: (k: number) => boolean, complete = false) {
   const presented = stories.filter((s, k) => s.caughtAt || (opened ? opened(k) : storyHasOpened(s, now))).length;
   const caught = stories.filter(s => s.caughtAt).length;
   const xp = stories.reduce((a, s) => a + (s.caughtAt && s.bestScore != null ? CATCH_XP(s.bestScore) : 0), 0)
-    + (caught >= ADVANCE_CATCHES ? MISSION_BONUS_XP : 0);
+    + (caught >= ADVANCE_CATCHES || complete ? MISSION_BONUS_XP : 0);
   return { presented, caught, xp, detectRate: presented > 0 ? Math.round((caught / presented) * 100) : 0 };
 }

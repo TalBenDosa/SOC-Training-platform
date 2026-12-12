@@ -10,8 +10,9 @@
 //  G6  no two EDR alerts on one host and pid in a training when the engine raised one of them (ENG-006).
 //  G7  no benign EDR alert on a host of an attack dealt by then (ENG-005).
 //  G8  no pid of a benign EDR alert on two hosts in one training (VAR-009).
-//  G9  no attack opens after minute 22 of the training (/next refuses the deal), and an uncaught attack that opened
-//      in the last five minutes is neither presented nor missed at the end (ENG-012).
+//  G9  no attack opens after minute 22 of the training (/next deals none: the training has no more attacks); every
+//      dealt attack caught then = complete, the company secured with full credit; an uncaught attack that opened in
+//      the last five minutes is neither presented nor missed at the end (ENG-012).
 //  G10 noise across consecutive trainings: no process pid comes back, the people and desks of a recurring row
 //      change, no pool row floods one training (VAR-A02).
 //  G11 one address, one place: every public address has one country, one ISP, one AS org and one ASN in every row
@@ -23,7 +24,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 // ── An in-memory dashboard_shifts / dashboard_incidents, read with the same PostgREST queries as production ──
 
 type Row = Record<string, unknown>;
-const tables: Record<string, Row[]> = { dashboard_shifts: [], dashboard_incidents: [], dashboard_sessions: [] };
+const tables: Record<string, Row[]> = { dashboard_shifts: [], dashboard_incidents: [], dashboard_sessions: [], user_progress: [] };
 let clockMs = Date.now() - 60 * 60_000;
 let nextId = 1;
 const uuid = () => `00000000-0000-4000-8000-${String(nextId++).padStart(12, "0")}`;
@@ -88,7 +89,7 @@ const { storyTag, GUEST_HISTORY_CAP, DEAL_HISTORY_CAP } = await import("./dealHi
 const { decodeGuestToken, encodeGuestToken, openIds, sealIds } = await import("./shiftToken");
 const { dbPlan, guestHistorySeal, guestPlan, shiftStoryEntry, startAfterDeal, storyFor, timelineOf } = await import("./shiftRuntime");
 const { buildTimeline, shiftNoisePool, SHIFT_ENGINE, LAST_OPEN_MS, LATE_OPEN_GRACE_MS } = await import("./shiftTimeline");
-const { buildBuiltInStory } = await import("./soloShift");
+const { buildBuiltInStory, CATCH_XP, MISSION_BONUS_XP } = await import("./soloShift");
 const { NoiseDeck } = await import("@/app/(app)/dashboard/noiseDeck");
 const { isRehomeablePerson } = await import("@/lib/sim/nonHuman");
 const { isAttackEvent } = await import("@/app/(app)/dashboard/groundTruth");
@@ -379,6 +380,7 @@ describe("G9: no attack opens after minute 22, and a late one is not scored as m
 
   it("signed in: /next at the first attack's debrief and later, every company x level: an accepted deal opens by minute 22", async () => {
     let accepted = 0, refused = 0;
+    tables.user_progress.push(...POOLS.flatMap(({ c, d }) => ["a", "b"].map(seed => ({ user_id: `late-${c}-${d}-${seed}`, cleared_companies: [] }))));
     for (const { c, d } of POOLS) for (const seed of ["a", "b"]) {
       authed = { id: `late-${c}-${d}-${seed}`, orgId: null };
       for (const at of ["debrief", 17 * 60_000, 20 * 60_000, 21.5 * 60_000] as const) {
@@ -389,8 +391,16 @@ describe("G9: no attack opens after minute 22, and a late one is not scored as m
         const elapsed = at === "debrief" ? timelineOf(plan0, null).marks[0].debriefAt! : at;
         (row.stories as { caughtAt: string | null }[])[0].caughtAt = new Date().toISOString();
         const res = await nextRoute(post({ elapsed }, `https://x/api/dashboard/shift/${shiftId}/next`), { params: Promise.resolve({ id: shiftId }) });
-        if (res.status === 409) { refused++; expect((row.stories as unknown[]).length, `${c}/${d} refused deal kept`).toBe(1); continue; }
         expect(res.status, `${c}/${d} at ${elapsed}`).toBe(200);
+        const j = await res.json() as { ok?: boolean; done?: boolean; secured?: boolean };
+        if (j.done) {
+          // No second deal: every dealt attack was caught, so the training is complete and the company secured.
+          refused++;
+          expect((row.stories as unknown[]).length, `${c}/${d} refused deal kept`).toBe(1);
+          expect(j.secured, `${c}/${d} late catch secures`).toBe(true);
+          expect((row.stories as { closedOut?: boolean }[])[0].closedOut, `${c}/${d} no more attacks noted`).toBe(true);
+          continue;
+        }
         accepted++;
         const open = timelineOf(dbPlan(row as never)!, null).marks[1].openAt;
         expect(open, `${c}/${d}: dealt at ${Math.round(elapsed / 1000)} s opens at ${open}`).not.toBeNull();
@@ -408,7 +418,14 @@ describe("G9: no attack opens after minute 22, and a late one is not scored as m
     const mk = (s: string) => ({ v: 1 as const, c, d, s, t: Date.now() - 40 * 60_000, ev: SHIFT_ENGINE, deals: [{ at: 0, ce: 60_000 }] });
     const call = (g: ReturnType<typeof mk>, elapsed: number) => nextRoute(post({ elapsed }, "https://x/api/dashboard/shift/guest/next", { "x-shift-token": encodeGuestToken(g) }), { params: Promise.resolve({ id: "guest" }) });
     const late = await call(mk("guest-late-000000000000000"), 21.5 * 60_000);
-    expect(late.status).toBe(409);
+    expect(late.status).toBe(200);
+    const lj = await late.json() as { done?: boolean; secured?: boolean; token?: string; ok?: boolean };
+    expect(lj.done).toBe(true);
+    expect(lj.secured).toBe(true);
+    expect(lj.ok).toBeUndefined();
+    const lg = decodeGuestToken(lj.token)!;
+    expect(lg.deals.length, "no second deal").toBe(1);
+    expect(lg.z).toBe(1);
     const early = await call(mk("guest-early-00000000000000"), 8 * 60_000);
     expect(early.status).toBe(200);
     const g = decodeGuestToken((await early.json() as { token: string }).token)!;
@@ -439,6 +456,51 @@ describe("G9: no attack opens after minute 22, and a late one is not scored as m
     expect(body.facts.caught).toBe(1);
     expect(body.facts.presented).toBe(1);
     expect(body.facts.missed).toEqual([]);
+  }, 120_000);
+});
+
+describe("G9b: a late catch with no further deal ends the training secured, with full credit (ENG-012)", () => {
+  const post = (body: unknown, url: string, headers: Record<string, string> = {}) => new Request(url, { method: "POST", body: JSON.stringify(body), headers });
+  const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+
+  it("signed in: catch at 19 minutes, /next deals nothing, the end is secured with the mission bonus", async () => {
+    authed = { id: "late-catch", orgId: null };
+    tables.user_progress.push({ user_id: "late-catch", cleared_companies: [] });
+    const c = "medcore", d = "hard" as Level;
+    const { shiftId } = await (await startRoute(post({ companyId: c, difficulty: d }, "https://x/api/dashboard/shift"))).json() as { shiftId: string };
+    const row = tables.dashboard_shifts.find(r => r.id === shiftId)!;
+    row.started_at = ago(40 * 60_000);
+    const st = row.stories as Record<string, unknown>[];
+    Object.assign(st[0], { caughtAt: new Date().toISOString(), caughtElapsed: 19 * 60_000, bestScore: 88 });
+    const nx = await nextRoute(post({ elapsed: 21.5 * 60_000 }, `https://x/api/dashboard/shift/${shiftId}/next`), { params: Promise.resolve({ id: shiftId }) });
+    expect(nx.status).toBe(200);
+    expect(await nx.json()).toEqual({ done: true, secured: true });
+    expect(st.length, "no second attack").toBe(1);
+    expect(tables.user_progress.find(r => r.user_id === "late-catch")!.cleared_companies).toEqual([c]);
+    const body = await (await endRoute(post({ elapsed: 30 * 60_000 }, `https://x/api/dashboard/shift/${shiftId}/end`), { params: Promise.resolve({ id: shiftId }) })).json() as { facts: { presented: number; caught: number; missed: unknown[]; xp: number; detectRate: number } };
+    expect(body.facts).toMatchObject({ presented: 1, caught: 1, missed: [], detectRate: 100, xp: CATCH_XP(88) + MISSION_BONUS_XP });
+  }, 120_000);
+
+  it("guest: the same through the token", async () => {
+    authed = null;
+    const g0 = { v: 1 as const, c: "quantumbank", d: "easy" as Level, s: "guest-late-catch-0000000000", t: Date.now() - 40 * 60_000, ev: SHIFT_ENGINE, deals: [{ at: 0, ce: 19 * 60_000, b: 80 }] };
+    const nx = await nextRoute(post({ elapsed: 21 * 60_000 }, "https://x/api/dashboard/shift/guest/next", { "x-shift-token": encodeGuestToken(g0) }), { params: Promise.resolve({ id: "guest" }) });
+    const j = await nx.json() as { done: boolean; secured: boolean; token: string };
+    expect([nx.status, j.done, j.secured]).toEqual([200, true, true]);
+    const end = await endRoute(post({ elapsed: 30 * 60_000 }, "https://x/api/dashboard/shift/guest/end", { "x-shift-token": j.token }), { params: Promise.resolve({ id: "guest" }) });
+    const body = await end.json() as { facts: { presented: number; caught: number; missed: unknown[]; xp: number } };
+    expect(body.facts).toMatchObject({ presented: 1, caught: 1, missed: [], xp: CATCH_XP(80) + MISSION_BONUS_XP });
+  }, 120_000);
+
+  it("a catch after minute 22 needs no /next: the end is secured with the mission bonus; a missed attack never is", async () => {
+    authed = null;
+    const mk = (deals: { at: number; ce?: number; b?: number }[]) => encodeGuestToken({ v: 1, c: "nexacorp", d: "medium", s: "guest-late-catch-1111111111", t: Date.now() - 40 * 60_000, ev: SHIFT_ENGINE, deals });
+    const endOf = async (token: string) => (await (await endRoute(post({ elapsed: 30 * 60_000 }, "https://x/api/dashboard/shift/guest/end", { "x-shift-token": token }), { params: Promise.resolve({ id: "guest" }) })).json() as { facts: { caught: number; xp: number } }).facts;
+    expect(await endOf(mk([{ at: 0, ce: 24 * 60_000, b: 70 }]))).toMatchObject({ caught: 1, xp: CATCH_XP(70) + MISSION_BONUS_XP });
+    // Caught before minute 22 and nothing asked since: a further attack was still possible, so no bonus.
+    expect(await endOf(mk([{ at: 0, ce: 12 * 60_000, b: 70 }]))).toMatchObject({ caught: 1, xp: CATCH_XP(70) });
+    // One caught, one dealt and missed: never complete.
+    expect((await endOf(mk([{ at: 0, ce: 10 * 60_000, b: 70 }, { at: 11 * 60_000 }]))).xp).toBe(CATCH_XP(70));
   }, 120_000);
 });
 

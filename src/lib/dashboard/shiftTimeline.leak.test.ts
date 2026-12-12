@@ -103,8 +103,9 @@ describe("B2 payload gate: the rows channel never carries the answer", () => {
       if (debriefAt != null) expect((await ask(debriefAt - 1_000)).status, `${tag}: before the debrief`).toBe(409);
       const nx = await ask(debriefAt ?? SESSION_LIMIT_MS - 1_000);
       const nj = await nx.json() as Record<string, unknown>;
-      if (nx.status === 200) expect(Object.keys(nj).sort(), tag).toEqual(["history", "ok", "token"]);
-      else expect(nx.status, tag).toBe(409);
+      expect(nx.status, tag).toBe(200);
+      // A deal, or no further attack this training (ENG-012): never anything else.
+      expect(Object.keys(nj).sort(), tag).toEqual(nj.done ? ["done", "secured", "token"] : ["history", "ok", "token"]);
       if (JSON.stringify(nj).includes(story.id)) problems.push(`${tag}: /next names a story`);
     }
     expect(problems.slice(0, 20)).toEqual([]);

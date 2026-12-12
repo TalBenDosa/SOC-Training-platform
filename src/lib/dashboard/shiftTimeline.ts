@@ -76,6 +76,13 @@ export const storyCounts = (tl: Timeline, k: number, elapsed: number) => {
   const at = tl.marks[k]?.openAt;
   return at != null && at <= elapsed && at <= elapsed - LATE_OPEN_GRACE_MS;
 };
+/**
+ * ENG-012: a training is complete when every attack it dealt was caught and no further attack can be dealt in time
+ * (`closedOut`: /next refused one that would open after minute 22; or the last catch came after minute 22, when no
+ * deal could open in time). A complete training secures the company like a second catch, with full credit.
+ */
+export const trainingComplete = (caught: number, dealt: number, closedOut: boolean, lastCatchElapsed?: number | null): boolean =>
+  caught >= 1 && caught === dealt && (closedOut || (lastCatchElapsed != null && lastCatchElapsed > LAST_OPEN_MS));
 /** A story's first phase is armed 2-3 minutes after it is dealt (the first story: after the shift starts). */
 export const firstPhaseDelay = (rnd: () => number) => 120_000 + Math.floor(rnd() * 60_000);
 /**

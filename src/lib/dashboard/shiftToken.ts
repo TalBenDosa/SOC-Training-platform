@@ -80,6 +80,8 @@ export interface GuestShift {
   e?: number;
   /** The feed engine the training was started on (CODE-306, shiftTimeline.ts SHIFT_ENGINE). */
   ev?: number;
+  /** ENG-012: /next refused a further attack (it would open after minute 22): the training has no more attacks. */
+  z?: 1;
 }
 
 const b64 = (b: Buffer) => b.toString("base64url");

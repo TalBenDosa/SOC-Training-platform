@@ -17,13 +17,15 @@ export const SESSION_WARN_MS = 5 * 60_000;
  * Why a training ended. CODE-108: "server" (the server closed or no longer serves it: another tab, the page's
  * own close beacon, an outdated training) and "signed-out" (the sign-in lapsed) are not the learner's choice.
  */
-export type SessionEnd = "time" | "secured" | "manual" | "server" | "signed-out";
+/** "complete": every attack the training dealt was caught and no further attack could be dealt in time (ENG-012). */
+export type SessionEnd = "time" | "secured" | "complete" | "manual" | "server" | "signed-out";
 
 /** The training report's line for how the training ended (an unknown stored value reads as a plain end). */
 export function endedByText(e: string): string {
   switch (e) {
     case "time": return "The 30-minute training time ended.";
     case "secured": return "You secured the company.";
+    case "complete": return "Training complete: you caught every attack this shift sent, and there are no further attacks this shift.";
     case "manual": return "You ended the training.";
     case "server": return "The training was closed by the server (for example from another tab).";
     case "signed-out": return "Your sign-in expired, so the training stopped.";

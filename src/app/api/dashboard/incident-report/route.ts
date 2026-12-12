@@ -38,10 +38,11 @@ import { buildSystemPrompt, buildUserPrompt, filterModelProse } from "@/lib/dash
 import { MAX_REPORT_ATTEMPTS } from "@/lib/dashboard/reportRules";
 import { loadShift, saveStories, saveStoriesIfUnset, type ShiftRow } from "@/lib/dashboard/shiftStore";
 import { ADVANCE_CATCHES, storyHasOpened, type ShiftStory, type StoryTruth } from "@/lib/dashboard/soloShift";
+import { secureCompany } from "@/lib/dashboard/secureCompany";
 import { edrReviewOf, type EdrReviewItem } from "@/lib/dashboard/edrDecisions";
 import { GUEST_ENDED, guestTokenOf, injectedWallAt, openShift, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
 import { chainRowsOf, decoysSeenOf, openStoryIndex, truthOf } from "@/lib/dashboard/shiftRuntime";
-import type { TimelineRow } from "@/lib/dashboard/shiftTimeline";
+import { trainingComplete, type TimelineRow } from "@/lib/dashboard/shiftTimeline";
 import { toWire } from "@/lib/dashboard/feedWire";
 import { describeEvent } from "@/lib/sim/describeEvent";
 import type { TelemetryEvent } from "@/lib/sim/types";
@@ -374,9 +375,12 @@ export async function POST(req: Request) {
       recorded = kept && data.passed;
       // B2: the catch is the shift row just saved; the history row above is the learner's Progress copy.
       credited = firstCatch && (b2 ? true : recorded);
-      // GRADE-015: the company is secured by the server, on the training's second credited catch. CODE-012:
+      // GRADE-015: the company is secured by the server, on the training's second credited catch, or on a catch
+      // that leaves every dealt attack caught when no further attack can be dealt (ENG-012). CODE-012:
       // `secured` is said only once the write succeeded (CODE-008: under the training's organisation).
-      if (b2 && credited && stories.filter(s => s.caughtAt).length >= ADVANCE_CATCHES) {
+      const caughtN = stories.filter(s => s.caughtAt).length;
+      if (b2 && credited && (caughtN >= ADVANCE_CATCHES
+        || trainingComplete(caughtN, stories.length, stories.some(s => s.closedOut), b2.elapsed))) {
         try {
           await secureCompany(admin, user, shift.company_id, shift.org_id ?? user.orgId);
           extra.secured = true;
@@ -393,7 +397,8 @@ export async function POST(req: Request) {
       });
       extra.token = guestTokenOf({ ...g, deals });
       credited = firstCatch;
-      if (credited && deals.filter(x => x.ce != null).length >= ADVANCE_CATCHES) extra.secured = true;
+      const caughtN = deals.filter(x => x.ce != null).length;
+      if (credited && (caughtN >= ADVANCE_CATCHES || trainingComplete(caughtN, deals.length, g.z === 1, b2.elapsed))) extra.secured = true;
     }
     if (data.passed && b2 && tl) {
       extra.decoys = decoyDebrief(decoysSeenOf(tl, b2.elapsed));
@@ -433,29 +438,6 @@ function decoyDebrief(events: TelemetryEvent[]) {
 /** A chain-board row: the wire row plus its technique (the attack is caught, so it may be named). */
 function chainRow(r: TimelineRow, company: string, delta: number) {
   return { ...toWire(r, company, delta), mitre_technique: r.event.mitre_technique ?? null, mitre_tactic: r.event.mitre_tactic ?? null };
-}
-
-/**
- * Add the company to the learner's secured companies (service role; from 0136 the browser cannot write it).
- * Throws when it could not be written (CODE-012), so the caller never says "secured" for a company it did not
- * record. A new row is created under the training's organisation (CODE-008).
- */
-async function secureCompany(admin: SupabaseClient, user: AuthedUser, companyId: string, orgId: string | null) {
-  const { data, error } = await admin.from("user_progress").select("cleared_companies").eq("user_id", user.id).maybeSingle();
-  if (error) throw new Error(error.message);
-  const cur = (data as { cleared_companies?: unknown } | null)?.cleared_companies;
-  const list = Array.isArray(cur) ? cur.filter((x): x is string => typeof x === "string") : [];
-  if (list.includes(companyId)) return;
-  const next = [...list, companyId];
-  if (data) {
-    const { error: upErr } = await admin.from("user_progress").update({ cleared_companies: next }).eq("user_id", user.id);
-    if (upErr) throw new Error(upErr.message);
-  } else if (orgId) {
-    const { error: insErr } = await admin.from("user_progress").insert({ user_id: user.id, org_id: orgId, cleared_companies: next });
-    if (insErr) throw new Error(insErr.message);
-  } else {
-    throw new Error("no organization to record the secured company under");
-  }
 }
 
 /** The incident has had all the reports it accepts: nothing is graded or kept. */

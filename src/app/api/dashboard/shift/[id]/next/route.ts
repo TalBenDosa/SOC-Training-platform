@@ -6,7 +6,8 @@
  * its rows reach the browser through the rows channel when they are due, 2-3 minutes after the deal
  * (SEC-001). SEC-009: a deal is refused while the newest attack is neither caught nor past its debrief, so a
  * script cannot stack attacks; never more than MAX_STORIES_PER_SHIFT, never a story this shift already dealt, and
- * never an attack that would open after minute 22 of the training (ENG-012: 409, the page treats it as no more attacks).
+ * never an attack that would open after minute 22 of the training (ENG-012). Then the answer is { done, secured }:
+ * the training has no more attacks, and when every dealt attack was caught it is complete and the company secured.
  */
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
@@ -14,7 +15,8 @@ import { buildBuiltInStory, dealOrgStory, isBuiltInCompany, MAX_STORIES_PER_SHIF
 import { recentStoryIds, saveStories, ShiftSchemaMissing } from "@/lib/dashboard/shiftStore";
 import { dbPlan, guestHistorySeal, guestPlan, shiftStoryEntry, timelineOf } from "@/lib/dashboard/shiftRuntime";
 import { LAST_OPEN_MS, type ShiftPlan } from "@/lib/dashboard/shiftTimeline";
-import { bodyOf, debriefDue, guestTokenOf, NO_STORE, openShift, storyCaught } from "@/lib/dashboard/shiftAccess";
+import { bodyOf, debriefDue, guestTokenOf, NO_STORE, openShift, storyCaught, type ShiftHandle } from "@/lib/dashboard/shiftAccess";
+import { secureCompany } from "@/lib/dashboard/secureCompany";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -36,7 +38,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   try {
     if (h.ref.kind === "guest") {
       const g = { ...h.ref.guest, deals: [...h.ref.guest.deals, { at: elapsed }] };
-      if (!opensInTime(guestPlan(g), h.org)) return tooLate();
+      if (!opensInTime(guestPlan(g), h.org)) {
+        const z = { ...h.ref.guest, z: 1 as const };
+        return NextResponse.json({ done: true, secured: allCaught(h), token: guestTokenOf(z) }, { headers: NO_STORE });
+      }
       // `history`: the sealed anti-repeat history the page keeps in place of tokens (PRO-022).
       return NextResponse.json({ ok: true, token: guestTokenOf(g), history: guestHistorySeal(g) }, { headers: NO_STORE });
     }
@@ -57,7 +62,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     // meanwhile can lose its caughtAt. Fix: a per-story jsonb_set RPC.
     const stories = [...row.stories, shiftStoryEntry(story, seed, elapsed, Date.now())];
     const plan = dbPlan({ ...row, stories });
-    if (plan && !opensInTime(plan, h.org)) return tooLate();
+    if (plan && !opensInTime(plan, h.org)) {
+      // No more attacks this training: noted on the newest story, so the end of the training reads it.
+      const last = row.stories.length - 1;
+      if (last >= 0 && !row.stories[last].closedOut) await saveStories(admin, row.id, row.stories.map((s, i) => (i === last ? { ...s, closedOut: true } : s)));
+      let secured = allCaught(h);
+      if (secured) {
+        try { await secureCompany(admin, user, row.company_id, row.org_id ?? user.orgId); }
+        catch (e) { secured = false; console.error("[dashboard/shift/next] secure company failed:", e instanceof Error ? e.message : e); }
+      }
+      return NextResponse.json({ done: true, secured }, { headers: NO_STORE });
+    }
     if (!(await saveStories(admin, row.id, stories))) {
       return NextResponse.json({ error: "This training has ended." }, { status: 410, headers: NO_STORE });
     }
@@ -78,4 +93,5 @@ function opensInTime(plan: ShiftPlan, org: Parameters<typeof timelineOf>[1]): bo
   const at = timelineOf(plan, org).marks[k]?.openAt;
   return at != null && at <= LAST_OPEN_MS;
 }
-const tooLate = () => NextResponse.json({ error: "This training has no more attacks." }, { status: 409, headers: NO_STORE });
+/** Every attack this training dealt was caught (at least one). */
+const allCaught = (h: ShiftHandle): boolean => h.plan.stories.length > 0 && h.plan.stories.every((_, k) => storyCaught(h, k));

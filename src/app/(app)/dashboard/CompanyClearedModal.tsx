@@ -10,10 +10,12 @@ interface Props {
   xpAwarded?: number;
   /** How many attacks the analyst caught to complete the mission. */
   attacksCaught?: number;
+  /** ENG-012: every attack the shift dealt was caught and no further attack could be dealt in time. */
+  complete?: boolean;
   onContinue: () => void;
 }
 
-export function CompanyClearedModal({ clearedCompanyName, nextCompanyName, xpAwarded, attacksCaught, onContinue }: Props) {
+export function CompanyClearedModal({ clearedCompanyName, nextCompanyName, xpAwarded, attacksCaught, complete, onContinue }: Props) {
   // a11y: modal dialog with a single required action - focus is trapped, no Escape.
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(true, dialogRef);
@@ -35,7 +37,9 @@ export function CompanyClearedModal({ clearedCompanyName, nextCompanyName, xpAwa
             <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-neon-green mb-2"><span aria-hidden="true">🎉 </span>Mission Complete</p>
             <h2 id="company-cleared-title" className="text-2xl font-bold text-white">{clearedCompanyName} Secured</h2>
             <p id="company-cleared-desc" className="text-sm text-slate-400 mt-2 leading-relaxed">
-              You caught {attacksCaught ?? 2} attacks within 30 minutes and secured the company. Outstanding work, analyst.
+              {complete
+                ? <>Training complete. You caught every attack this shift sent, and there are no further attacks this shift. The company is secured. Well done, analyst.</>
+                : <>You caught {attacksCaught ?? 2} attacks within 30 minutes and secured the company. Outstanding work, analyst.</>}
             </p>
           </div>
 

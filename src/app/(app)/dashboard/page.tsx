@@ -486,6 +486,10 @@ export default function DashboardPage() {
     [clearedCompanies],
   );
   const [showClearedModal, setShowClearedModal] = useState(false);
+  /** ENG-012: the training was complete with fewer than ADVANCE_CATCHES catches (no further attack could be dealt). */
+  const [clearedComplete, setClearedComplete] = useState<number | null>(null);
+  /** ENG-012: the server dealt no further attack this training (it would have opened too late). */
+  const [noMoreAttacks, setNoMoreAttacks] = useState(false);
   const showClearedRef = useRef(false);
   showClearedRef.current = showClearedModal;
 
@@ -1017,6 +1021,7 @@ export default function DashboardPage() {
     setEdrInvestigated(false);
     setAttackChain(null);
     setDealFailed(false);
+    setNoMoreAttacks(false);
   };
 
   const hasActiveFilters =
@@ -1106,6 +1111,7 @@ export default function DashboardPage() {
     setPausedForReport(false);
     setReportPassed(false);      // PRO-111: "Report Submitted" belongs to the training that ended
     setDealFailed(false);
+    setNoMoreAttacks(false);
     caughtTimesRef.current = [];
     creditedDealsRef.current.clear();
     setCaughtInWindow(0);
@@ -1136,13 +1142,18 @@ export default function DashboardPage() {
     openSetup();
   };
 
-  /** The training secured the company (the server said so on its second credited catch): end the shift and
-   *  show Mission Complete, then the training report. */
+  /** The training secured the company (the server said so on its second credited catch, or when every dealt attack
+   *  was caught and no further attack could be dealt, ENG-012): end the shift and show Mission Complete, then the
+   *  training report. */
   const autoAdvanceCompany = () => {
     live.addXp(MISSION_BONUS_XP);  // reward the completed mission (session XP)
+    const caughtNow = creditedDealsRef.current.size;
+    const complete = caughtNow < ADVANCE_CATCHES;
+    setClearedComplete(complete ? caughtNow : null);
+    setNoMoreAttacks(false);
     // PRO-024: a company secured before needs no Company Secured window again: the training report shows at once.
     const securedBefore = clearedCompanies.includes(selectedCompanyId);
-    void closeTraining("secured").then(r => {
+    void closeTraining(complete ? "complete" : "secured").then(r => {
       // Mission Complete may already be closed: then the report shows at once.
       if (showClearedRef.current) pendingReportRef.current = r; else showTrainingReport(r);
     });
@@ -1168,7 +1179,7 @@ export default function DashboardPage() {
 
   // ── Start training ─────────────────────────────────────────────────────────────
   /** The training's next attack (after a pass, or a debrief): dealt by the server, which never sends it. */
-  const dealNext = async (): Promise<boolean> => {
+  const dealNext = async (fromReport = false): Promise<boolean> => {
     const c = live.conn();
     if (!c) return false;
     setDealFailed(false);
@@ -1177,7 +1188,18 @@ export default function DashboardPage() {
       const now = live.conn();
       return now ? shiftRequest(now, "next", { method: "POST", body: { elapsed: Math.floor(live.elapsed()) }, clock: live.clock() }) : Promise.resolve({ ok: false, status: 410, data: null });
     });
-    const r = last.data as { ok?: boolean; token?: string; history?: string } | null;
+    const r = last.data as { ok?: boolean; token?: string; history?: string; done?: boolean; secured?: boolean } | null;
+    if (outcome === "dealt" && r?.done) {
+      // ENG-012: no further attack this training (it would open too late). Every dealt attack caught: complete.
+      if (r.token) live.setToken(r.token);
+      if (r.secured) {
+        // From the passed report: closing it secures the company (F1, one window at a time); otherwise at once.
+        if (fromReport) advancePendingRef.current = true; else autoAdvanceCompany();
+      } else {
+        setNoMoreAttacks(true);
+      }
+      return false;
+    }
     if (outcome === "dealt") {
       if (r?.token) live.setToken(r.token);
       rememberGuestHistory(r?.history);
@@ -1219,6 +1241,7 @@ export default function DashboardPage() {
     lastConnRef.current = conn;
     edrTrainingRef.current = null;
     setDealFailed(false);
+    setNoMoreAttacks(false);
     setServerEndNotice(null);
     setServerShiftId(started.recorded ? started.shiftId : null);
     // A signed-in learner whose training the server could not record is told so above the feed.
@@ -1665,6 +1688,13 @@ export default function DashboardPage() {
             >
               Start a new training
             </button>
+          </div>
+        )}
+
+        {noMoreAttacks && sessionStartedAt !== null && !timeUp && (
+          <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-cyber-500/40 bg-cyber-500/10 px-5 py-3">
+            <Clock className="h-4 w-4 shrink-0 text-cyber-300" aria-hidden="true" />
+            <p className="text-sm text-slate-200">No further attacks this shift: there is not enough time left for another one. Finish your open work, then end the training when you are ready.</p>
           </div>
         )}
 
@@ -2170,7 +2200,7 @@ export default function DashboardPage() {
               // ONE incident at a time: only now, with the current one reported, is the next attack dealt.
               if (!armedNextRef.current) {
                 armedNextRef.current = true;
-                await dealNext();
+                await dealNext(true);
               }
             }}
           />
@@ -2194,7 +2224,8 @@ export default function DashboardPage() {
           clearedCompanyName={selectedCompany.name}
           nextCompanyName={nextCompany?.name ?? null}
           xpAwarded={MISSION_BONUS_XP}
-          attacksCaught={ADVANCE_CATCHES}
+          attacksCaught={clearedComplete ?? ADVANCE_CATCHES}
+          complete={clearedComplete != null}
           onContinue={handleClearedContinue}
         />
       )}
