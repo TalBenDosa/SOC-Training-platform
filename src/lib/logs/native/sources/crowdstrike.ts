@@ -29,6 +29,7 @@
  * events with no image at all, network events with no IPv4 peer, and client-side logon failures
  * (an ssh/RDP client failing against a REMOTE server is not a logon on the sensor host).
  */
+import { techniqueById } from "@/lib/mitre/attack";
 import { techniqueName } from "./_edr_mde_sophos_common";
 import type { NativeSource, NativeLog, KindSchema, UseCase, NativeCtx } from "../types";
 import type { TelemetryEvent } from "@/lib/sim/types";
@@ -541,6 +542,44 @@ function dispositionOf(ev: TelemetryEvent, action: string, fileNeverRan: boolean
   return DISPOSITION.killed;
 }
 
+/**
+ * Falcon pattern names (display_name / name of a behavioural detection), keyed by behaviour (TSA-052). Only names
+ * seen in public Falcon records are used; CrowdStrike's own pattern catalogue is behind the customer portal.
+ *  - SEKOIA  https://docs.sekoia.com/integration/categories/endpoint/crowdstrike_falcon/ (AutomatedLeadSummaryEvent:
+ *            DisplayName UserExecution / User Execution, SuspiciousMshta / Mshta, PShellDownload / PowerShell)
+ *  - ELASTIC https://raw.githubusercontent.com/elastic/integrations/main/packages/crowdstrike/data_stream/alert/_dev/test/pipeline/test-automated-lead.log
+ *            (display_name and name WebServiceExecutesSuspiciousCommands, a command run under a web service;
+ *            ReconUnderWebService)
+ * A behaviour with no published name gets its ATT&CK technique name in CamelCase, the documented shape (the
+ * published UserExecution is exactly that for T1204); its content is UNVERIFIED. Never a spaced sentence.
+ */
+const FALCON_PS_DOWNLOAD = /downloadstring|downloadfile|invoke-webrequest|\biwr\b|invoke-restmethod|\birm\b|net\.webclient|start-bitstransfer/i;
+const FALCON_WEB_PARENT = /^(w3wp\.exe|httpd|apache2|nginx|php-fpm[\d.]*|php|tomcat\d*|java|java\.exe|node|node\.exe)$/i;
+const FALCON_PATTERNS: { tech?: RegExp; image?: RegExp; cmd?: RegExp; parent?: RegExp; pattern: string; src: string }[] = [
+  { image: /^mshta\.exe$/i, pattern: "SuspiciousMshta", src: "SEKOIA" },
+  { tech: /^T1218\.005/, pattern: "SuspiciousMshta", src: "SEKOIA" },
+  { image: /^(powershell|pwsh)(\.exe)?$/i, cmd: FALCON_PS_DOWNLOAD, pattern: "PShellDownload", src: "SEKOIA" },
+  { tech: /^T1059\.001/, cmd: FALCON_PS_DOWNLOAD, pattern: "PShellDownload", src: "SEKOIA" },
+  { parent: FALCON_WEB_PARENT, tech: /^(T1059|T1505|T1068|T1105|T1190)/, pattern: "WebServiceExecutesSuspiciousCommands", src: "ELASTIC" },
+  { tech: /^T1505/, pattern: "WebServiceExecutesSuspiciousCommands", src: "ELASTIC" },
+  { tech: /^T1204/, pattern: "UserExecution", src: "SEKOIA" },
+];
+const camel = (s: string) => s.replace(/[^A-Za-z0-9]+(.)?/g, (_, c: string | undefined) => (c ? c.toUpperCase() : "")).replace(/^./, c => c.toUpperCase());
+export function falconPattern(b: { technique?: string; image?: string; cmdline?: string; parent?: string }, techName?: string): string {
+  const tech = (b.technique ?? "").split(",")[0].trim().toUpperCase();
+  const image = (b.image ?? "").split(/[\\/]/).pop() ?? "";
+  const parent = (b.parent ?? "").split(/[\\/]/).pop() ?? "";
+  for (const e of FALCON_PATTERNS) {
+    if (e.tech && !e.tech.test(tech)) continue;
+    if (e.image && !e.image.test(image)) continue;
+    if (e.cmd && !e.cmd.test(b.cmdline ?? "")) continue;
+    if (e.parent && !e.parent.test(parent)) continue;
+    return e.pattern;
+  }
+  // The technique's own name, CamelCase; with no technique at all, the published generic UserExecution.
+  return techName ? camel(techName) : "UserExecution";
+}
+
 function alert(b: Base, ev: TelemetryEvent): Record<string, unknown> {
   const { ctx, f, host, os, u, aid } = b;
   const d = f.detection!;
@@ -566,8 +605,13 @@ function alert(b: Base, ev: TelemetryEvent): Record<string, unknown> {
   const ownName = foreignDetectionName(d.name) || /^[A-Za-z][A-Za-z0-9_-]*(\.[A-Za-z0-9_-]+)+$/.test(d.name ?? "") ? undefined : d.name;
   const mlFile = !ownName && (d.action === "quarantined" || /malware|trojan|ransom/i.test(d.name ?? ""));
   const techName = techniqueName(d.techniqueId?.split(",")[0]?.trim(), d.technique);
-  const display = ownName ?? (mlFile ? "Sensor-based ML" : techName ?? (d.tactic ? `${d.tactic} via Suspicious Process` : "Suspicious Process Behavior"));
-  const name = ownName && /^[A-Za-z0-9_.]+$/.test(ownName) ? ownName : mlFile ? "MLSensorHighConfidence" : display.replace(/[^A-Za-z0-9]+(.)?/g, (_, c: string | undefined) => (c ? c.toUpperCase() : "")).replace(/^./, c => c.toUpperCase());
+  // TSA-052: Falcon names a behavioural detection by its CamelCase pattern name, in display_name and name alike
+  // (UserExecution, SuspiciousMshta, PShellDownload, WebServiceExecutesSuspiciousCommands); the ATT&CK words go in
+  // tactic / technique only. falconPattern never returns a spaced sentence.
+  const patternTech = techName ?? techniqueById(d.techniqueId?.split(",")[0]?.trim() ?? "")?.name.split(": ").pop();
+  const pattern = mlFile ? "MLSensorHighConfidence" : falconPattern({ technique: d.techniqueId, image: tName, cmdline: trig.cmdline, parent: procName(parent) }, patternTech);
+  const display = ownName ?? pattern;
+  const name = ownName && /^[A-Za-z0-9_.]+$/.test(ownName) ? ownName : pattern;
   const patternId = ctx.int(`crowdstrike:pattern:${name}`, 10_000, 59_999);
   const n = digits(ctx, `${ev.id}:cs:ind`, 7);
   const indicator = `ind:${aid}:${processId}-${patternId}-${n}`;

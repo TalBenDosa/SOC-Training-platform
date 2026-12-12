@@ -45,6 +45,9 @@ import { categoryOf, PRODUCT_LABEL, productSourceFor, type Stack } from "@/lib/l
 import { syncRawPids, threadOf, withThread } from "@/lib/logs/native/sources/edr-normalize";
 import { isXdrStack, NOT_SENTINEL } from "./investigationConsole";
 import { storyThemes, type StoryCategory } from "./storyCategory";
+import { sensorAlertsForStory } from "@/lib/edr/edrAlertsEveryHost";
+import { hostOsOf } from "./hostOs";
+import { nativeAlertTitle, withNativeAlertTitle } from "@/lib/edr/nativeAlertTitle";
 
 // channel "feed" → promoted as a feed.event (a log); "inject" → a staff.inject
 // (an MSEL curveball: management pressure, a help-desk ticket, an announcement).
@@ -639,7 +642,10 @@ export function teamStoryFilter(companyId: string, stack: Stack = {}, env: TeamE
     // An XDR session stands for Microsoft Sentinel only (owner, 2026-11-12): a story told in another vendor's records
     // (an nginx-bound site, AWS, Okta, a MySQL audit) is an EDR-console story.
     const sentinelData = sentinelRow(companyId, stack);
+    // An EDR with no record of one of the story's key steps (AttackStory.notOnEdr) would hide that step.
+    const sessionEdr = stackFor(companyId, stack).edr;
     return (story: AttackStory) => {
+      if (sessionEdr && story.notOnEdr?.includes(sessionEdr)) return false;
       try {
         const evs = instantiateStory(story, companyPool, edr, companyId, Math.random, { artifacts: false }).events ?? [];
         return evs.length > 0 && evs.every(chosen) && evs.every(sentinelData) && fits(evs);
@@ -712,11 +718,15 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
   for (const [id, n] of Object.entries(history.stories)) for (const t of storyThemes(id)) themeAgo.set(t, Math.min(n, themeAgo.get(t) ?? Infinity));
   const familyAgo = new Map<string, number>();
   for (const [id, n] of Object.entries(history.stories)) familyAgo.set(familyOfId(id), Math.min(n, familyAgo.get(familyOfId(id)) ?? Infinity));
+  const sessionEdrId = stackFor(companyId, stack).edr;
+  const onSessionEdr = (s: AttackStory) => !(sessionEdrId && s.notOnEdr?.includes(sessionEdrId));
   const pickStory = (accept: (s: AttackStory) => boolean): AttackStory => {
     const fit = storyPool.filter(accept);
     // A named organization never falls back to a story outside what the admin chose: with too few
     // fitting stories a slot repeats a pick (then dropped as a duplicate) rather than leak one.
-    const from = fit.length ? fit : env ? storyPool.filter(storyFits) : storyPool;
+    // The Live-SOC fallback still never deals a story onto an EDR that has no record of one of its key steps
+    // (AttackStory.notOnEdr): the same lock teamStoryFilter applies.
+    const from = fit.length ? fit : env ? storyPool.filter(storyFits) : storyPool.filter(onSessionEdr);
     // Memory across exercises: a storyline this organization ran in its last sessions waits its turn
     // (the least recently run tier only; with no history every story is in it, so seeds replay as before).
     // A variant waits as long as its family does: the same template with another pretext is still a repeat.
@@ -762,7 +772,11 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
         // A random pick tries another story; a chosen one is re-instantiated onto another victim.
         if (victims.some(v => takenVictims.has(v)) && attempt < maxAttempts - 1) { if (!forced) avoid.push(story.id); continue; }
         for (const v of victims) takenVictims.add(v);
-        const events = events0.map(e => applyStack(e, companyId, stack));
+        const stacked0 = events0.map(e => applyStack(e, companyId, stack));
+        // Every endpoint runs the session's EDR (Tal, 2026-12-11): a detectable step a host logged only in its own
+        // logs gets the product's own alert, once per host and step (edrAlertsEveryHost.ts).
+        const sensorAlerts = sensorAlertsForStory(stacked0, edr, e => isMalicious(classifyStoryEvent(e))).map(e => applyStack(e, companyId, stack));
+        const events = sensorAlerts.length ? [...stacked0, ...sensorAlerts] : stacked0;
         const incident0 = events.find(e => e.incident_id)?.incident_id ?? `story:${story.id}`;
         const incident = env ? incident0.replace(DEMO_COMPANY, "org") : incident0;
         return { id: story.id, incident, events, name: story.title };
@@ -1399,9 +1413,9 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     // The host's OS, from the story's own records of it: a Linux web server or a Mac laptop never
     // gets a rundll32 beacon or a Run key.
     const onHostEvs = [...attack1, ...attack2, ...attack3].filter(p => p.ev.hostname === host).map(p => p.ev);
-    const paths = onHostEvs.flatMap(e => [e.process?.path, e.file?.path]).filter((x): x is string => !!x);
-    const hostOs: "windows" | "linux" | "mac" = paths.some(x => x.startsWith("/Users/")) || /macbook|mbp/i.test(host) ? "mac"
-      : paths.some(x => x.startsWith("/")) || onHostEvs.some(e => e.source === "linux_audit" || e.source === "k8s_audit" || e.source === "web_server") ? "linux" : "windows";
+    // Only the host's own endpoint records decide (TSA-058): a proxy row's URL path in file.path is not a Unix path.
+    // A host with no endpoint rows of its own takes the company inventory OS (TSA-067).
+    const hostOs = hostOsOf(host, onHostEvs, companyId);
     const usedHosts = new Set<string>([...attackHosts, ...fpOut.map(f => f.host).filter((h): h is string => !!h), host]);
     const usedUsers = new Set<string>([...compromised, ...takenVictims, ...fpOut.map(f => f.person).filter((u): u is string => !!u)]);
     const twist = twistInject ? buildTwist({
@@ -1524,7 +1538,16 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     .map((entry, i) => toPublicEntry(entry, i, seed, tier, companyId, clocks[i]))
     .sort((a, b) => a.due_offset_ms - b.due_offset_ms);
   // A named organization (the instructor's own): its people, domain and brand everywhere.
-  return tenant ? applyTenant(out, companyId, tenant, seed) : out;
+  const done = tenant ? applyTenant(out, companyId, tenant, seed) : out;
+  // The session EDR's own alerts (edrAlertsEveryHost) are named by the product: the title the analyst's view of the
+  // finished public row renders (same id, company, stack and identity), stamped where the EDR console reads it.
+  const identity = tenant ? { domain: tenant.domain, netbios: tenant.netbios } : undefined;
+  for (const e of done) {
+    if (e.channel === "inject" || !String((e.answer as { original_id?: unknown } | undefined)?.original_id ?? "").includes("_sensor")) continue;
+    const body = e.body as unknown as TelemetryEvent;
+    e.body = withNativeAlertTitle(body, nativeAlertTitle(body, companyId, stack, identity)) as unknown as TimelineEntry["body"];
+  }
+  return done;
 }
 
 // ── What the player sees: the same shape for an attack row and a noise row ──────

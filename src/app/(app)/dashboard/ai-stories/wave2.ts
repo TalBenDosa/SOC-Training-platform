@@ -50,6 +50,8 @@ export interface AiStoryDef {
   officeEgress?: string;
   /** Host names of AWS regional endpoints on rows of other products follow the company's home Region (AttackStory.awsHomeRegionHosts). */
   awsHomeRegionHosts?: boolean;
+  /** EDR products with no record of one of the story's key steps (AttackStory.notOnEdr). */
+  notOnEdr?: string[];
   events: TelemetryEvent[];
 }
 

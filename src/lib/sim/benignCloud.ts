@@ -20,7 +20,7 @@
  * No row here is an alert, and none is a look-alike of an attack: they are baseline.
  */
 import type { TelemetryEvent } from "./types";
-import { COMPANY_ASSETS } from "./companyProfilesMeta";
+import { COMPANY_ASSETS, companyHostOs } from "./companyProfilesMeta";
 import { makeCtx } from "@/lib/logs/native/ctx";
 import { makeSha256 } from "./iocs";
 import { ipFor } from "./fabric";
@@ -158,19 +158,41 @@ function endpointRows(c: string, people: Desk[]): TelemetryEvent[] {
     ["ms-teams.exe", "C:\\Program Files\\WindowsApps\\MSTeams_24277.3507.3205.5228_x64__8wekyb3d8bbwe\\ms-teams.exe", "\"C:\\Program Files\\WindowsApps\\MSTeams_24277.3507.3205.5228_x64__8wekyb3d8bbwe\\ms-teams.exe\"", "teams.microsoft.com", 96_330, 1_204_776, "192.0.2.213"],
     ["svchost.exe", "C:\\Windows\\System32\\svchost.exe", "C:\\Windows\\System32\\svchost.exe -k netsvcs -p -s wuauserv", "fe2.update.microsoft.com", 2_208, 9_417_728, "192.0.2.214"],
   ];
+  // The desk's own OS from the company inventory (TSA-067): a MacBook runs the macOS builds of the same apps and a
+  // Linux laptop uses them in its browser, never EXCEL.EXE from C:\Program Files. Same destinations either way.
+  const MAC: [string, string][] = [
+    ["Microsoft Edge", "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"],
+    ["Microsoft Outlook", "/Applications/Microsoft Outlook.app/Contents/MacOS/Microsoft Outlook"],
+    ["MSTeams", "/Applications/Microsoft Teams.app/Contents/MacOS/MSTeams"],
+    ["Microsoft AutoUpdate", "/Library/Application Support/Microsoft/MAU2.0/Microsoft AutoUpdate.app/Contents/MacOS/Microsoft AutoUpdate"],
+  ];
+  const appFor = (os: string, i: number): { name: string; path: string; cmdline: string; parent: string; system: boolean } => {
+    const [name, path, cmdline] = apps[i % apps.length];
+    if (os === "mac") { const [n, pth] = MAC[i % MAC.length]; return { name: n, path: pth, cmdline: `"${pth}"`, parent: "launchd", system: false }; }
+    if (os === "linux") return { name: "firefox", path: "/usr/lib/firefox/firefox", cmdline: "/usr/lib/firefox/firefox", parent: "systemd", system: false };
+    const system = name === "svchost.exe";
+    return { name, path, cmdline, parent: system ? "services.exe" : "explorer.exe", system };
+  };
   const rows: TelemetryEvent[] = [];
   people = people.filter(p => !!p.ip);
   people.slice(0, 4).forEach((p, i) => {
-    const [name, path, cmdline, domain, out, inn, ip] = apps[i % apps.length];
-    const pid = 4200 + i * 388, system = name === "svchost.exe";
+    const [, , , domain, out, inn, ip] = apps[i % apps.length];
+    const a = appFor(companyHostOs(c, p.host), i);
+    const pid = 4200 + i * 388;
     rows.push(csNetwork({ companyId: c, id: `b_epn_0${i + 1}`, ts: T(i * 53 + 2), host: p.host, user: p.user, srcIp: p.ip, remoteIp: ip, remotePort: 443, application: "tls", domain,
-      processName: name, processPath: path, cmdline, pid, parentName: system ? "services.exe" : "explorer.exe", parentPid: system ? 764 : 3980 + i * 12, bytesOut: out, bytesIn: inn, severity: "informational",
-      description: `${name} on ${p.host} connected to ${domain} over TLS.` }));
+      processName: a.name, processPath: a.path, cmdline: a.cmdline, pid, parentName: a.parent, parentPid: a.system ? 764 : a.parent === "launchd" ? 1 : 3980 + i * 12, bytesOut: out, bytesIn: inn, severity: "informational",
+      description: `${a.name} on ${p.host} connected to ${domain} over TLS.` }));
   });
-  people.slice(0, 2).forEach((p, i) => rows.push(csProcess({ companyId: c, id: `b_epp_0${i + 1}`, ts: T(i * 61 + 20), host: p.host, user: p.user, srcIp: p.ip, pid: 6100 + i * 212,
-    processName: i ? "WINWORD.EXE" : "EXCEL.EXE", processPath: `C:\\Program Files\\Microsoft Office\\root\\Office16\\${i ? "WINWORD.EXE" : "EXCEL.EXE"}`, parentName: "explorer.exe", parentPid: 3980 + i * 12,
-    cmdline: `"C:\\Program Files\\Microsoft Office\\root\\Office16\\${i ? "WINWORD.EXE" : "EXCEL.EXE"}"`, signed: true, severity: "informational",
-    description: `${i ? "WINWORD.EXE" : "EXCEL.EXE"} started by explorer.exe on ${p.host}.` })));
+  people.slice(0, 2).forEach((p, i) => {
+    const os = companyHostOs(c, p.host);
+    const win = { name: i ? "WINWORD.EXE" : "EXCEL.EXE", path: `C:\\Program Files\\Microsoft Office\\root\\Office16\\${i ? "WINWORD.EXE" : "EXCEL.EXE"}`, parent: "explorer.exe" };
+    const doc = os === "mac" ? { name: i ? "Microsoft Word" : "Microsoft Excel", path: `/Applications/${i ? "Microsoft Word" : "Microsoft Excel"}.app/Contents/MacOS/${i ? "Microsoft Word" : "Microsoft Excel"}`, parent: "launchd" }
+      : os === "linux" ? { name: "soffice.bin", path: "/usr/lib/libreoffice/program/soffice.bin", parent: "systemd" } : win;
+    rows.push(csProcess({ companyId: c, id: `b_epp_0${i + 1}`, ts: T(i * 61 + 20), host: p.host, user: p.user, srcIp: p.ip, pid: 6100 + i * 212,
+      processName: doc.name, processPath: doc.path, parentName: doc.parent, parentPid: doc.parent === "launchd" ? 1 : 3980 + i * 12,
+      cmdline: `"${doc.path}"`, signed: true, severity: "informational",
+      description: `${doc.name} started by ${doc.parent} on ${p.host}.` }));
+  });
   return rows;
 }
 

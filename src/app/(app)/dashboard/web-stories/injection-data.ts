@@ -352,7 +352,10 @@ export const WEB_INJECTION_DATA_STORIES: WebStoryDef[] = [
   { id: "web-inj-nosql-support", family: "web-inj-nosql", mode: "solo", title: "Support Portal Sign-In With No Password Check", complexity: "core", events: nosqlSupport() },
   { id: "web-inj-nosql-events", family: "web-inj-nosql", mode: "team", title: "Event Attendee List Read Through the Sign-In API", complexity: "foundation", events: nosqlEvents() },
   { id: "web-inj-ldap-people", family: "web-inj-ldap", mode: "solo", title: "Staff Directory Search Returning the Whole Directory", complexity: "core", events: ldapPeople() },
-  { id: "web-inj-ldap-sspr", family: "web-inj-ldap", mode: "team", title: "Self-Service Reset of an IT Account From Outside", complexity: "advanced", events: ldapSspr(), seat: "it" },
+  { id: "web-inj-ldap-sspr", family: "web-inj-ldap", mode: "team", title: "Self-Service Reset of an IT Account From Outside", complexity: "advanced", events: ldapSspr(), seat: "it",
+    // The reset account's mailbox read (web_lb_008) is a Unified Audit Log MailItemsAccessed record: a Google Workspace
+    // shop (RocketStack) has no such record, and the story never fit there (teamStoryFilter).
+    companies: ["nexacorp", "medcore", "globallogis", "quantumbank"] },
   { id: "web-inj-jwt-devportal", family: "web-inj-jwt", mode: "solo", title: "Developer Portal Key Issued to Another Organization", complexity: "advanced", events: jwtDevportal() },
   { id: "web-inj-jwt-mobile", family: "web-inj-jwt", mode: "team", title: "Mobile API Admin Export With an Unsigned Token", complexity: "foundation", events: jwtMobile() },
 ];

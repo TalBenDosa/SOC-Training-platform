@@ -27,10 +27,14 @@
  *     known on its own ProcessCreated row, and a guessed value would break the documented
  *     DeviceId + InitiatingProcessId + InitiatingProcessCreationTime join.
  *
+ *   file read→ DeviceEvents         (ActionType SensitiveFileRead) for a credential store or mail archive only.
+ *
  * Returns null when Defender has no truthful row: edrFacts marks the event unsupported (USB /
- * device control, file-read scans), a process event carries no image identity at all, or a
+ * device control, a read of an ordinary file), a process event carries no image identity at all, or a
  * network event has no remote endpoint.
  */
+import { mdeBehaviourTitle } from "./mde-alert-titles";
+import { techniqueById } from "@/lib/mitre/attack";
 import type { NativeSource, NativeLog, KindSchema, UseCase, NativeCtx } from "../types";
 import type { TelemetryEvent } from "@/lib/sim/types";
 import { scriptCommands } from "@/lib/sim/scriptCommands";
@@ -43,7 +47,7 @@ import { imagePath } from "./_cs-s1-common";
 import { aadObjectId } from "./collab-email-shared";
 import {
   TACTICS, TECHNIQUES, techniqueName, tacticOf, fixPath, baseOf, dirOf, effectiveAction, imageName,
-  isPrivate, ipType, isSystemUser, isoFrac, isServer,
+  isPrivate, ipType, isSystemUser, isoFrac, isServer, isCredentialStorePath,
 } from "./_edr_mde_sophos_common";
 
 // ── Schema ──────────────────────────────────────────────────────────────────
@@ -323,7 +327,11 @@ function scanCommands(ev: TelemetryEvent): string[] {
 function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const f = edrFacts(ev);
   const scriptScan = isScriptScan(ev) && f.os === "Win";
-  if ((f.kind === "unsupported" && !scriptScan) || !f.host) return null;
+  // A plain file read is not in DeviceFileEvents (create / modify / rename / delete only). Defender records a read
+  // only of a sensitive file - a credential store or mail archive - as DeviceEvents ActionType SensitiveFileRead
+  // (isCredentialStorePath); any other read has no Defender row.
+  const sensitiveRead = f.kind === "unsupported" && ev.event_type === "file_access" && isCredentialStorePath(f.file.path);
+  if ((f.kind === "unsupported" && !scriptScan && !sensitiveRead) || !f.host) return null;
   const host = f.host;
   const seed = (p: string) => `${ev.id}:mde:${p}`;
   const u = who(ctx, f, host);
@@ -374,6 +382,31 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (scriptScan) {
     const rows = scriptScanRows(ev, ctx);
     return rows[0] ? wrap("DeviceEvents", rows[0]) : null;
+  }
+
+  // DeviceEvents SensitiveFileRead: the file read is FileName / FolderPath (+ its hashes and size when known), the
+  // reader is InitiatingProcess*. Columns: https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceevents-table
+  // (the table's ActionType values are listed in the portal's schema reference, which describes SensitiveFileRead as
+  // "processes reading sensitive files such as ssh keys, Outlook mail archives etc."). Google SecOps' Defender for
+  // Endpoint parser maps the same row (FolderPath, FileName, InitiatingProcess*) to a FILE_READ event:
+  // https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-endpoint
+  // AdditionalFields content for this action type is not documented: left null (UNVERIFIED).
+  if (sensitiveRead) {
+    const path = f.file.path!;
+    return wrap("DeviceEvents", {
+      ...base,
+      ActionType: "SensitiveFileRead",
+      FileName: f.file.name ?? baseOf(path) ?? null,
+      FolderPath: path,
+      SHA1: f.file.sha256 ? sha1Of(ctx, f.file.sha256) : null,
+      SHA256: f.file.sha256 ?? null,
+      MD5: f.file.md5 ?? null,
+      FileSize: f.file.size ?? null,
+      AccountDomain: u.domain, AccountName: u.name, AccountSid: u.sid,
+      ...initiatingCols(p.name ? p : { ...p, pid: null, sha1: null, uniqueId: null }, parent ?? osParentOf(p), u, integ),
+      AdditionalFields: null,
+      ...tail,
+    });
   }
 
   // A task registration is a DeviceEvents ScheduledTaskCreated row, not a ProcessCreated row of the task's program.
@@ -627,10 +660,11 @@ function alertEvidence(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
     title = `'${family}' malware was ${verb}`;
   } else if (entity === "File") {
     title = `Malware was ${verb}`;
-  } else if (techName) {
-    title = `Suspicious ${techName} activity`;
   } else {
-    title = tactic ? `Suspicious ${tactic.toLowerCase()} activity` : "Suspicious activity";
+    // TSA-048: a real Defender title for the behaviour (mde-alert-titles.ts, cited per entry), never one built
+    // from the ATT&CK technique or tactic name.
+    title = mdeBehaviourTitle({ technique: d.techniqueId, image: p.name ?? undefined, cmdline: p.cmdline ?? undefined, unix: f.os !== "Win",
+      path: p.path ?? undefined, parent: parent?.name ?? undefined });
   }
   // The techniques Defender maps the alert to ("User Execution (T1204)", "Malicious Copy and Paste (T1204.004)"):
   // authored for Defender when given, else the detection's own technique. An alert never lists none.
@@ -703,8 +737,12 @@ function defenderTechniques(id: string | undefined, name: string | undefined): s
   if (!id) return "[]";
   const out: string[] = [];
   const parent = id.includes(".") ? id.split(".")[0] : null;
-  if (parent && TECHNIQUES[parent]) out.push(`${TECHNIQUES[parent][0]} (${parent})`);
-  const own = TECHNIQUES[id]?.[0] ?? name;
+  // TSA-060: a technique the native table lacks (T1649, T1556 on an engine-added alert, which carries no authored
+  // technique name) takes its ATT&CK name from the platform's MITRE data, so the alert never lists none.
+  const attackName = (t: string) => techniqueById(t)?.name.split(": ").pop();
+  const parentName = parent ? TECHNIQUES[parent]?.[0] ?? attackName(parent) : undefined;
+  if (parent && parentName) out.push(`${parentName} (${parent})`);
+  const own = TECHNIQUES[id]?.[0] ?? name ?? attackName(id);
   if (own) out.push(`${own} (${id})`);
   return JSON.stringify(out);
 }

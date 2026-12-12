@@ -14,7 +14,8 @@ import type { TelemetryEvent } from "@/lib/sim/types";
  * Sample 4.1 is the Event Hub message `{"records":[…]}` - unwrapped to its single record; none skipped.
  *
  * Documented nulls (fromTelemetry → null):
- *   - edrFacts marks the event unsupported (USB / device control, file-read scans, file events without a path);
+ *   - edrFacts marks the event unsupported (USB / device control, a read of an ordinary file, file events without a path);
+ *     a read of a credential store is DeviceEvents SensitiveFileRead (edrLinuxAndReads.test.ts);
  *   - a process event with no image name, path or command line (Defender never emits a nameless
  *     ProcessCreated row) - e.g. the scheduled-task event of the cracked-software story;
  *   - a network event with no remote IP in the facts (inbound / IMDS events authored without one).

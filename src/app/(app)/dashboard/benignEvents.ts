@@ -1816,7 +1816,7 @@ export const BENIGN_EVENTS: TelemetryEvent[] = [
   // ── DHCP ─────────────────────────────────────────────────────────────────
   {
     id: "b_dhcp_01", ts: T(0), source: "dhcp", vendor: "Windows DHCP Server",
-    event_type: "auth_success", severity: "informational",
+    event_type: "dhcp_lease", severity: "informational",
     hostname: "WS-FIN-2847", src_ip: "10.10.20.14",
     description: "WS-FIN-2847 renewed DHCP lease",
     raw: { "event.code": "11", "dhcp.event_type": "renew", "dhcp.client_ip": "10.10.20.14",

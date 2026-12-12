@@ -11553,6 +11553,7 @@
         "pps.spamScore",
         "pps.spf",
         "pps.subject",
+        "pps.threatsInfoMap",
         "pps.toAddresses",
         "pps.url",
         "pps.urls[0]",

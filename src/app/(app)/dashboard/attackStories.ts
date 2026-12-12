@@ -22,6 +22,7 @@
  *    employee from the company pool.
  */
 
+import { s1ConfidenceLevel } from "@/lib/edr/s1Verdict";
 import {
   phishingToExfilEvents, becScenarioEvents, ransomwareScenarioEvents, oauthScenarioEvents,
   insiderThreatScenarioEvents, impossibleTravelScenarioEvents, cloudKeyLeakS3ExfilScenarioEvents,
@@ -196,6 +197,12 @@ export interface AttackStory {
    * single story, and a variant counts as "seen" once any of its family was.
    */
   family?: string;
+  /**
+   * EDR products (native source ids) that keep no record of one of the story's key steps, so the step would be
+   * invisible on a session running one: Team Training never deals the story there (teamStoryFilter), whatever
+   * company or organization it is re-homed onto. Our Sophos renderer, for one, has no file-read record.
+   */
+  notOnEdr?: string[];
   complexity: StoryComplexity;
 }
 
@@ -1000,6 +1007,7 @@ const aiStory = (d: AiStoryDef): AttackStory => ({
   ...(d.ownServers ? { ownServers: true } : {}),
   ...(d.officeEgress ? { officeEgress: d.officeEgress } : {}),
   ...(d.awsHomeRegionHosts ? { awsHomeRegionHosts: true } : {}),
+  ...(d.notOnEdr?.length ? { notOnEdr: d.notOnEdr } : {}),
 });
 const AI_STORIES: AttackStory[] = [
   ...AI_FOUNDATION_STORIES.map(aiStory),
@@ -1556,10 +1564,16 @@ function reshapeEdrRaw(e: TelemetryEvent, target: EdrNs): Record<string, unknown
       // The threat's file, never a placeholder name (the S1 module falls back to the file itself).
       const tn = String(src["threat.name"] ?? "");
       if (tn) block["s1.threat.threatName"] = tn;
-      block["s1.threat.confidenceLevel"] = "malicious";
-      block["s1.threat.classification"] = "Malware";
-      block["s1.threat.mitigationStatus"] = edrAction(e) === "detect_only" ? "not_mitigated" : "mitigated";
-      block["s1.detection.classification"] = "Malware";
+      // TSA-064: the verdict follows the agent policy (s1Verdict), the same rule the engine's own S1 alerts use:
+      // a detect-only alert under Protect is "suspicious" and leaves its classification to the S1 module; a
+      // killed or quarantined one is "malicious" Malware.
+      const mitigated = edrAction(e) !== "detect_only";
+      block["s1.threat.confidenceLevel"] = s1ConfidenceLevel(mitigated);
+      block["s1.threat.mitigationStatus"] = mitigated ? "mitigated" : "not_mitigated";
+      if (mitigated) {
+        block["s1.threat.classification"] = "Malware";
+        block["s1.detection.classification"] = "Malware";
+      }
     }
     // Non-detection Deep Visibility telemetry carries no classification - stamping
     // "Benign" on a story's malicious PowerShell told the analyst the answer (wrongly).
@@ -1989,6 +2003,22 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
         ?? pickFrom(owned, h) ?? pickFrom(unowned, h) ?? pickFrom(notOthers, h) ?? pickFrom(desks, h, true);
     }
     if (!t) t = registryHostPool.length ? registryHostPool[hostHash(h) % registryHostPool.length] : h;
+    // TSA-067: the machine keeps the OS the story shows it running, against the company's inventory. A host whose
+    // rows run Windows processes (cmd.exe, powershell.exe, a C:\ image) never lands on a host the inventory
+    // records as Linux or macOS, and a Linux or Mac host never lands on a Windows one: another company host of
+    // the same OS and role is drawn instead. A server role the company has no machine of that OS for keeps the
+    // story's own server (renamed to the company's server prefix), which the inventory does not list and so
+    // cannot contradict; a desk falls back to any company desk of that OS (osSeats included).
+    const needOs = assets?.hostOs && !(s.ownServers && isServerHost(h)) ? storyHostOs(h, s.events) : undefined;
+    if (needOs && companyHostOs(companyId, t) !== needOs) {
+      const sameOs = (c: string) => companyHostOs(companyId, c) === needOs && !used.has(c);
+      const serverRole = isDcHost(h) || isServerHost(h);
+      const deskCands = [...new Set([...workstationTargets, ...Object.values(assets!.osSeats ?? {}).flat().map(x => x.host)])].filter(sameOs);
+      const srvCands = [...new Set([...serverTargets, ...(assets!.infra ?? []).filter(c => !c.includes("."))])].filter(c => !isDcHost(c) && sameOs(c));
+      const own = assets!.serverPrefix ? h.replace(/^SRV-NXC(?=-)/, assets!.serverPrefix) : h;
+      t = serverRole ? (pickFrom(srvCands, h) ?? (companyHostOs(companyId, own) === needOs ? own : t))
+        : (pickFrom(deskCands, h) ?? t);
+    }
     used.add(t);
     if (t !== h) { hostMap.set(h, t); pairs.push([h, t]); }
   });

@@ -65,6 +65,12 @@ for (const table of Object.keys(CMDB_CLASS)) kinds[table] = { required: CMDB_REQ
 // One journal entry (a work note or a comment) of a ticket: where the Table API keeps the text that the
 // ticket's own work_notes / comments columns return empty. element_id is the ticket's sys_id.
 kinds.sys_journal_field = { required: P("sys_id", "element", "element_id", "name", "value", "sys_created_by", "sys_created_on"), optional: [] };
+// One row of the transaction log (System Logs > Transactions, table syslog_transaction): every request the instance
+// served, a REST call to the Table API included. The fields an analyst reads are its Created, Created by, Type, URL
+// and Response time (ms) (ServiceNow docs, Transaction logs:
+// https://www.servicenow.com/docs/r/zurich/platform-security/r_TransactionLogs.html); `url` holds the path and query
+// of the call, `type` the kind of transaction ("REST" for a REST API call).
+kinds.syslog_transaction = { required: P("sys_id", "sys_created_on", "sys_created_by", "url", "type", "response_time"), optional: [] };
 const CMDB_BY_LABEL = new Map(Object.entries(CMDB_CLASS).map(([t, l]) => [l, t]));
 // install_status / operational_status choice labels (out-of-the-box values).
 const INSTALL_STATUS: Record<string, string> = { "1": "Installed", "2": "On Order", "3": "In Maintenance", "4": "Pending Install", "5": "Pending Repair", "6": "In Stock", "7": "Retired", "100": "Absent" };
@@ -74,6 +80,7 @@ export function kindOf(record: Record<string, unknown>): string | null {
   const r = record.result as Record<string, unknown> | undefined;
   if (!r || typeof r !== "object" || Array.isArray(r)) return null;
   if (typeof r.element === "string" && typeof r.element_id === "string") return "sys_journal_field";
+  if (typeof r.url === "string" && typeof r.response_time === "string" && typeof r.type === "string") return "syslog_transaction";
   // Display-value mode (sysparm_display_value=all) wraps every field in {display_value, value}; not rendered.
   if (typeof r.sys_class_name !== "string") return null;
   if (kinds[r.sys_class_name] && !CMDB_CLASS[r.sys_class_name]) return r.sys_class_name;
@@ -118,6 +125,7 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const table = sn("table");
   if (table && CMDB_CLASS[table]) return cmdbRecord(ev, ctx, table, sn);
   if (table === "sys_journal_field") return journalRecord(ev, ctx, sn);
+  if (table === "syslog_transaction") return transactionRecord(ev, ctx, sn);
   const number = sn("number");
   if (!table || !kinds[table] || !number) return null;
 
@@ -219,6 +227,24 @@ export function ciSysId(ctx: NativeCtx, name: string): string {
  * returns it: the field it belongs to (work_notes | comments), the ticket's table and sys_id, the
  * text, and who wrote it when. The ticket record itself does not say when a note was added.
  */
+/** A transaction log row (syslog_transaction), as the Table API returns it: every value a string. */
+function transactionRecord(ev: TelemetryEvent, ctx: NativeCtx, sn: (k: string) => string | undefined): NativeLog | null {
+  const url = sn("url");
+  const by = sn("sys_created_by") ?? (ev.user_email ? userName(ev.user_email) : undefined);
+  const timeMs = Date.parse(ev.ts);
+  if (!url || !by || !Number.isFinite(timeMs)) return null;
+  const result = {
+    sys_id: hx(ctx, `${ev.id}:snowtx`, 32),
+    // Created follows the row's own clock (a team shift rebases it).
+    sys_created_on: snowTime(ev.ts),
+    sys_created_by: userName(by),
+    url,
+    type: sn("type") ?? "REST",
+    response_time: String(Math.round(Number(sn("response_time") ?? "0")) || 0),
+  };
+  return { sourceId: "servicenow", kind: "syslog_transaction", format: "json", record: { result }, timeMs };
+}
+
 function journalRecord(ev: TelemetryEvent, ctx: NativeCtx, sn: (k: string) => string | undefined): NativeLog | null {
   const number = sn("number");
   const value = sn("value") ?? sn("work_notes");

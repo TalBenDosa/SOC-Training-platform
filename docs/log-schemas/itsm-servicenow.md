@@ -80,6 +80,17 @@ The ticket record does not say when a note was written or by whom: `work_notes` 
 | `sys_created_by` | string | user_name of the author |
 | `sys_created_on` | datetime | when the note was added (UTC) |
 
+### syslog_transaction (the transaction log: one row per request the instance served)
+
+System Logs > Transactions. Every request the instance served, a REST call to the Table API included, as one row:
+`sys_id`, `sys_created_on` (Created), `sys_created_by` (Created by, the user_name that made the call), `url` (the
+path and query, e.g. `/api/now/table/customer_account?sysparm_limit=500`), `type` (`REST` for a REST API call) and
+`response_time` (Response time, in milliseconds). The documentation lists the fields by label only (Created, Type,
+Created by, Response time, URL ...): https://www.servicenow.com/docs/r/zurich/platform-security/r_TransactionLogs.html.
+The platform shows the six columns above, read through the Table API in raw mode (`{"result": {...}}`, every value a
+string). It is the only record of what a service account read through the API: the ticket it was working on does
+not show it.
+
 ## 4. Realistic samples (raw mode, trimmed to the investigation-relevant columns — a real response returns ~80–100 columns)
 
 ### 4.1 Approved, scheduled normal change (justifies an admin login at night)

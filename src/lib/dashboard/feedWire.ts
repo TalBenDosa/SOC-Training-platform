@@ -9,6 +9,7 @@ import { mitreVisible } from "@/lib/sim/mitreVisible";
 import { itVerifyApplies } from "@/lib/sim/itVerify";
 import { nativeView } from "@/lib/logs/native";
 import { edrPopOf } from "@/lib/edr/edrPop";
+import { titleOfNativeLog, withNativeAlertTitle } from "@/lib/edr/nativeAlertTitle";
 import type { LiveEvent } from "@/app/(app)/dashboard/liveEventEnrich";
 import { WIRE_KEYS, type WireRow } from "@/app/(app)/dashboard/wireRow";
 import type { TimelineRow } from "./shiftTimeline";
@@ -17,9 +18,12 @@ import type { TimelineRow } from "./shiftTimeline";
 export function toWire(row: TimelineRow, company: string, delta: number): WireRow {
   const truth = row.event;
   const at = Date.parse(truth.ts ?? "");
-  const moved: LiveEvent = Number.isFinite(at) ? withRebasedTime(truth, new Date(at + delta).toISOString()) : truth;
+  let moved: LiveEvent = Number.isFinite(at) ? withRebasedTime(truth, new Date(at + delta).toISOString()) : truth;
   let native: WireRow["native"] = null;
   try { native = nativeView(moved, company, {}); } catch { native = null; }
+  // The EDR's own alert on an endpoint step (processStart.ts edrAlertFor) carries no authored name: the EDR
+  // console names it with the title its product prints in this very record (nativeAlertTitle.ts).
+  if (/_edralert$/.test(truth.id ?? "")) moved = withNativeAlertTitle(moved, titleOfNativeLog(native?.log));
   // A technique is shown only where a real product tags the log (a detection): never on a raw log (QA H1).
   const tagged = mitreVisible(truth);
   const src: Record<string, unknown> = {

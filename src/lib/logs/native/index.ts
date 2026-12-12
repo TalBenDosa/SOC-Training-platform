@@ -70,6 +70,12 @@ import { source as github_audit } from "./sources/github_audit";
 // Round 7 (Azure): resource logs of a Key Vault.
 import { source as azure_keyvault } from "./sources/azure_keyvault";
 import { source as azure_storage } from "./sources/azure_storage";
+// Team native coverage (2026-12-12): web tier resource logs, Bedrock invocation logs, DHCP audit log, pino-http app log.
+import { frontDoorSource as azure_frontdoor, apimSource as azure_apim, appServiceSource as azure_appservice } from "./sources/azure_web";
+import { source as aws_bedrock } from "./sources/aws_bedrock";
+import { source as windows_dhcp } from "./sources/windows_dhcp";
+import { source as pino_http } from "./sources/pino_http";
+import { relabelAlertRaw } from "@/lib/edr/edrAlertKeys";
 
 export const NATIVE_SOURCES: Partial<Record<SourceId, NativeSource>> = {
   anyconnect, aws_cloudtrail, aws_guardduty, aws_vpcflow, azure_activity, checkpoint, cisco_asa, cisco_ftd,
@@ -81,6 +87,7 @@ export const NATIVE_SOURCES: Partial<Record<SourceId, NativeSource>> = {
   mssql_audit, guardium, mysql_audit, exabeam, securonix,
   // Round 7 (Azure)
   azure_keyvault, azure_storage,
+  azure_frontdoor, azure_apim, azure_appservice, aws_bedrock, windows_dhcp, pino_http,
 };
 
 export function stackFor(companyId: string, override?: Stack): Stack {
@@ -304,7 +311,8 @@ function applyStackLabels(ev: TelemetryEvent, companyId: string, stack?: Stack):
   // Proofpoint is a mail gateway, not part of Office 365 - the row's source badge says so.
   if (cat === "email_security") next.source = (id === "proofpoint" ? "email_gateway" : base.source === "email_gateway" ? "o365" : base.source) as TelemetryEvent["source"];
   // A Defender-format malware name never appears under another EDR's label (threatNames.ts).
-  return cat === "edr" ? withVendorThreatName(next) as StackedEvent : next;
+  // TSA-057: an alert authored as Defender carries the shown product's alert keys, never Defender's (edrAlertKeys.ts).
+  return cat === "edr" ? relabelAlertRaw(withVendorThreatName(next), id) as StackedEvent : next;
 }
 
 /**
