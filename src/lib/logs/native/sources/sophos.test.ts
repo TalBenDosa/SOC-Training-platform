@@ -10,13 +10,14 @@ import type { NativeLog } from "../types";
 import type { TelemetryEvent } from "@/lib/sim/types";
 
 /*
- * Card samples (edr-sophos.md): 6 of 7 blocks are supported kinds (3 SIEM events, 1 SIEM alert,
- * 1 Detections API item, 1 Data Lake row). SKIPPED: §4.7 Live Discover journal row {time, sophosPID, name} -
+ * Card samples (edr-sophos.md): 8 of 9 blocks are supported kinds (3 SIEM events, 1 SIEM alert,
+ * 1 Detections API item, 1 Windows Data Lake process row, 1 Linux Data Lake process row, 1 open_sockets row). SKIPPED: §4.7 Live Discover journal row {time, sophosPID, name} -
  * the card marks its column set UNVERIFIED and it is an on-demand query result, not a native stream.
  *
  * Documented nulls (fromTelemetry → null):
- *   - network / dns / file / registry / logon facts: Sophos has no native per-event stream for them (card §4.7, §6);
- *   - process events from Linux/macOS endpoints: only the Windows Data Lake query's column set is documented;
+ *   - dns / file / registry / logon facts, and network facts off Linux: no documented native record (card §4.7, §6);
+ *   - process events from macOS endpoints (Windows and Linux process rows are Data Lake rows, card §3d / §4.6b);
+ *   - a Linux network event with no remote IP or no process name;
  *   - a process event with no image name, path or command line;
  *   - edrFacts marks the event unsupported (USB / device control, file-read scans).
  */
@@ -43,7 +44,8 @@ const converted = events.map(c => ({ c, log: source.fromTelemetry(c.ev, makeCtx(
 function representable(ev: TelemetryEvent): boolean {
   const f = edrFacts(ev);
   if (f.kind === "detection") return true;
-  if (f.kind === "process") return f.os === "Win" && !!(f.proc.name || f.proc.path || f.proc.cmdline);
+  if (f.kind === "process") return f.os !== "Mac" && !!(f.proc.name || f.proc.path || f.proc.cmdline);
+  if (f.kind === "network") return f.os === "Lin" && !!f.net.remoteIp && !!(f.proc.name || f.proc.path || f.proc.cmdline);
   return false;
 }
 
@@ -52,7 +54,7 @@ describe("sophos - card samples", () => {
     const skipped = raw.filter(r => !kindOf(r));
     expect(skipped.length).toBe(1);
     expect(Object.keys(skipped[0]).sort()).toEqual(["name", "sophosPID", "time"]);
-    expect(samples.map(s => s.kind).sort()).toEqual(["alert", "detection", "event", "event", "event", "running_processes_windows_sophos"]);
+    expect(samples.map(s => s.kind).sort()).toEqual(["alert", "detection", "event", "event", "event", "open_sockets", "running_processes_linux_events", "running_processes_windows_sophos"]);
     for (const l of samples) expect(validateNative(l, source.schema), l.kind).toEqual([]);
   });
 });
@@ -73,6 +75,12 @@ describe("sophos - corpus conversion", () => {
       }
       if (log!.kind === "detection") expect(typeof r.severity).toBe("number");
       if (log!.kind === "running_processes_windows_sophos") expect(String(r.sophos_pid)).toMatch(/^\d+:\d{18}$/);
+      if (log!.kind === "running_processes_linux_events") {
+        expect(String(r.sophos_pid)).toMatch(/^\d+:\d{18}$/);
+        expect(String(r.sophos_pid).split(":")[0]).toBe(r.pids);
+        expect(r.meta_os_platform).toBe("linux");
+      }
+      if (log!.kind === "open_sockets") expect(r.meta_os_platform).toBe("linux");
     }
   });
 
@@ -105,7 +113,9 @@ describe("sophos - corpus conversion", () => {
         if (f.file.path && !/^memory:/i.test(f.file.path)) expect(contains(r, f.file.path), `${id} file path`).toBe(true);
       } else {
         if (f.proc.cmdline) expect(contains(r, f.proc.cmdline), `${id} cmdline`).toBe(true);
-        if (f.proc.sha256) expect(contains(r, f.proc.sha256), `${id} process sha256`).toBe(true);
+        // open_sockets has no hash column (schema: name, cmdline, pid, parent, path, remote/local address).
+        if (f.proc.sha256 && log.kind !== "open_sockets") expect(contains(r, f.proc.sha256), `${id} process sha256`).toBe(true);
+        if (log.kind === "open_sockets") expect(r.remote_address, `${id} remote`).toBe(f.net.remoteIp);
       }
     }
   });
