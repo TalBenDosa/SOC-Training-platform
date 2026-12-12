@@ -310,7 +310,7 @@ export function roleFromEvent(e: TelemetryEvent): IocRole | undefined {
  * lookup"). Runs on the server over the full story; only the role's real-world vocabulary leaves it (feed
  * categories, engine labels, abuse categories): never the story's title, family, ATT&CK id or text.
  */
-export function storyRole(e: TelemetryEvent, type: IocType, value: string): IocRole | undefined {
+export function storyRole(e: TelemetryEvent, type: IocType, value: string, ctx?: { delivery?: ReadonlySet<string> }): IocRole | undefined {
   if (type === "hash") return "payload";
   const raw = e.raw ?? {};
   const et = (e.event_type ?? "").toLowerCase();
@@ -329,7 +329,13 @@ export function storyRole(e: TelemetryEvent, type: IocType, value: string): IocR
   // 1. Structured facts of the row (CODE-204): direction, event type, port, bytes, auth result, a download.
   if (e.geo?.anonymous || docOwnerOfIp(n)?.anonymous) return /tor/i.test(docOwnerOfIp(n)?.isp ?? "") ? "tor" : "proxy";
   if (/email|mail_/.test(et) && isSrc) return "mail-sender";
-  if (isSrc && auth) return authFail ? "blocked" : "signin";
+  // A host a mail in the story links to is where the lure was delivered from (a credential-phish page is not C2).
+  if (ctx?.delivery?.has(n) && !isSrc) return "delivery";
+  // A failure only at the second factor means the password was right: the address signed in, it was not refused
+  // at the door (Entra 500121/50074/50076, Okta auth_via_mfa FAILURE, an mfa_denied row).
+  const mfaOnly = authFail && (/mfa_denied|mfa_fail/.test(et) || /^(500121|50074|50076|50158)$/.test(String(raw["azure.signinlogs.resultType"] ?? ""))
+    || /auth_via_mfa|deny_push/.test(String(raw["okta.eventType"] ?? "")));
+  if (isSrc && auth) return authFail && !mfaOnly ? "blocked" : "signin";
   if (inbound) {
     if (/waf|web_attack|sqli|injection/.test(et) || raw["waf.attack.type"]) return "web-attack";
     if ([22, 23, 3389, 445, 1433, 3306, 5900, 21, 2202].includes(port) && authFail) return "blocked";
@@ -582,6 +588,16 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
     cur.k = cur.k ?? cand.k;
   };
 
+  // Where the story's attack mail points (its link's host, and the address that host was served from).
+  const deliveryHosts = new Set<string>();
+  const mailRow = (e: TelemetryEvent) => /^email_|mail_/.test(e.event_type ?? "") && !(e.expected_verdict === "fp" || e.is_baseline === true);
+  for (const e of events) if (mailRow(e)) for (const i of extractIocs(e)) if (i.type === "domain" && !isCompanyDomain(i.value) && !BENIGN_DOMAIN.test(i.value)) deliveryHosts.add(i.value);
+  for (const e of events) {
+    if (!e.dst_ip || isInternalIp(e.dst_ip) || !e.src_ip || !isInternalIp(e.src_ip)) continue;
+    if (extractIocs(e).some(i => i.type === "domain" && deliveryHosts.has(i.value))) deliveryHosts.add(normalizeIoc("ip", e.dst_ip));
+  }
+  const roleCtx = { delivery: deliveryHosts };
+
   for (const e of events) {
     const benignEvent = e.expected_verdict === "fp" || e.expected_verdict === "informational" || e.is_baseline === true;
     const inAttack = attackScenario && !benignEvent && (e.incident_id ? attackIncidents.has(e.incident_id) : TP(e));
@@ -614,11 +630,11 @@ export function buildIocTruth(bundle: { events: TelemetryEvent[]; iocs?: IOC[] }
             (!!e.file || /\.(docm?|xlsm?|pptm|exe|dll|msi|iso|img|zip|rar|7z|js|hta|vbs|lnk|scr)(\?|$)/i.test(e.network?.url ?? "")) ? "delivery" : undefined;
           // No role from the event's ATT&CK mapping (TOOL-005): only what the record shows.
           // The role the IOC plays in the story drives what the lookup calls it (Tal, 2026-12-01).
-          if (RANK[v] > RANK[cand.v]) cand = { v, r: h.r ?? delivered ?? storyRole(e, type, value), ...(storySaysKnown(e) ? {} : { s: 1 as const }) };
+          if (RANK[v] > RANK[cand.v]) cand = { v, r: h.r ?? delivered ?? storyRole(e, type, value, roleCtx), ...(storySaysKnown(e) ? {} : { s: 1 as const }) };
         }
         // Convicted by the row itself (its answer key, a vendor field): still the story's role, and its freshness.
         if (inAttack && RANK[cand.v] >= RANK.suspicious) {
-          cand.r = cand.r ?? storyRole(e, type, value);
+          cand.r = cand.r ?? storyRole(e, type, value, roleCtx);
           if (storySaysKnown(e)) delete cand.s;
         }
       }

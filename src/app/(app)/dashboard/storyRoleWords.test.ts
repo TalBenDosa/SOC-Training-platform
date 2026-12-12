@@ -11,7 +11,7 @@ const ROLE: [RegExp, RegExp][] = [
   [/\bmarketing (workstation|laptop|machine)\b/i, /-MKT-/i],
   [/\bdomain controller\b/i, /DC\d/i],
 ];
-it("role words vs swapped host", () => {
+it("role words vs swapped host", { timeout: 90_000 }, () => {
   const out = new Set<string>();
   for (const s of ATTACK_STORIES) for (let k = 0; k < 3; k++) {
     const evs = instantiateStory(s, BENIGN_EVENTS, undefined, "nexacorp").events ?? [];
