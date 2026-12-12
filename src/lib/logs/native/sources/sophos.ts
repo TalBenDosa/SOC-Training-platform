@@ -9,15 +9,20 @@
  *   "running_processes_windows_sophos" - a Data Lake (XDR Query API) result row of that hydration query.
  *
  * Mapping from edrFacts():
- *   process   → Data Lake `running_processes_windows_sophos` row (Windows only - the card documents
- *               the column set of the Windows query only; Linux/macOS process rows → null).
+ *   process   → Data Lake `running_processes_windows_sophos` row (Windows) or `running_processes_linux_events`
+ *               row (Linux). Both column sets are in the official Data Lake schema
+ *               (https://docs.sophos.com/fusion/References/schemas/index.html?schema=xdr_schema_docs, download
+ *               schemas/xdr_schema_docs.json). macOS process rows → null.
  *   detection → Detections API item when the event is from a Windows endpoint and carries a command
  *               line (rawData.process_cmd_line is the only native place a command line exists);
  *               otherwise a SIEM event: Threat::Detected / Threat::PuaDetected for a file detection,
  *               CoreBehavioralDetection for a behavioural one, with core_remedy_items describing what
  *               was cleaned (absent when nothing was cleaned).
- *   network / dns / file / registry / logon → null: Sophos has NO native per-event stream for these
- *               (card §4.7 and §6 - only on-demand Live Discover journals with undocumented columns).
+ *   network   → Data Lake `open_sockets` row on Linux (a 30-second snapshot of each process's open sockets; the
+ *               table is documented for windows, linux and darwin, wired for Linux only so far).
+ *   dns / file / registry / logon, and Windows/macOS network → null: no documented native record (card §4.7, §6).
+ *               The Linux Data Lake schema has no file-change table (changed_files_windows_sophos is Windows only),
+ *               and runtime_activity only records runtime techniques, so a Linux file write stays without one.
  *   "alert" records are never produced from telemetry (an alert duplicates its event); the kind exists
  *   so the card sample validates and the not-cleaned use case can read data.threat_status.
  *
@@ -49,6 +54,9 @@ const RAW_DATA = [
   "process_parent_name", "process_sha256", "process_global_rep", "username", "counter", "epoch", "folded",
   "host_identifier", "numerics", "tag", "unix_time",
 ];
+const DATA_LAKE_ENVELOPE = ["query_name", "calendar_time", "endpoint_id", "customer_id", "meta_hostname"];
+const DATA_LAKE_ENVELOPE_OPT = ["host_identifier", "ingestion_timestamp", "message_identifier", "query_source", "schema_version", "upload_size",
+  "counter", "epoch", "numerics", "osquery_action", "unix_time"];
 const DATA_LAKE_META = [
   "meta_ip_address", "meta_public_ip", "meta_mac_address", "meta_os_name", "meta_os_platform", "meta_os_version",
   "meta_endpoint_type", "meta_eid", "meta_username", "meta_boot_time", "meta_query_pack_version", "meta_ip_mask", "meta_os_type",
@@ -106,6 +114,17 @@ const kinds: Record<string, KindSchema> = {
       "sha1", "sha256", "username", "counter", "epoch", "numerics", "osquery_action", "unix_time",
     ],
   },
+  // Official Data Lake schema (xdr_schema_docs.json): running_processes_linux_events columns.
+  running_processes_linux_events: {
+    required: [...DATA_LAKE_ENVELOPE, "name", "path", "cmdline", "pids", "sophos_pid", "time"],
+    optional: [...DATA_LAKE_ENVELOPE_OPT, ...DATA_LAKE_META, "parent_name", "parent_sophos_pid", "gid", "groupname", "uid", "username",
+      "euid", "egid", "sha1", "sha256", "category", "subcategory", "timestamp_nano"],
+  },
+  // Official Data Lake schema (xdr_schema_docs.json): open_sockets columns (platforms windows, linux, darwin).
+  open_sockets: {
+    required: [...DATA_LAKE_ENVELOPE, "name", "pid", "remote_address", "remote_port"],
+    optional: [...DATA_LAKE_ENVELOPE_OPT, ...DATA_LAKE_META, "cmdline", "parent", "path", "local_address"],
+  },
 };
 
 /**
@@ -115,6 +134,8 @@ const kinds: Record<string, KindSchema> = {
 export function kindOf(record: Record<string, unknown>): string | null {
   if (typeof record.detectionRule === "string" && record.rawData && typeof record.rawData === "object") return "detection";
   if (record.query_name === "running_processes_windows_sophos") return "running_processes_windows_sophos";
+  if (record.query_name === "running_processes_linux_events") return "running_processes_linux_events";
+  if (record.query_name === "open_sockets") return "open_sockets";
   if (typeof record.type === "string" && record.type.startsWith("Event::")) return record.data && typeof record.data === "object" ? "alert" : "event";
   return null;
 }
@@ -139,8 +160,8 @@ function filetime(ms: number, ctx: NativeCtx, seed: string): string {
 function sophosUser(f: EdrFacts, ctx: NativeCtx): string | undefined {
   const u = f.user ?? (f.userEmail ? f.userEmail.split("@")[0] : undefined);
   if (!u) return undefined;
-  if (isSystemUser(u)) return `NT AUTHORITY\\${u.toUpperCase()}`;
   if (f.os !== "Win") return u;
+  if (isSystemUser(u)) return `NT AUTHORITY\\${u.toUpperCase()}`;
   return `${(f.userDomain ?? ctx.netbios).toUpperCase()}\\${u}`;
 }
 /** OS pid of a process instance (./_proc-identity) - the same id every EDR module gives that process. */
@@ -158,6 +179,21 @@ function pidOf(ctx: NativeCtx, ev: TelemetryEvent, f: EdrFacts, host: string, na
 const endpointIdOf = (ctx: NativeCtx, host: string) => ctx.uuid(`${ctx.companyId}:${host.toLowerCase()}:sophos-endpoint`);
 const macOf = (ctx: NativeCtx, host: string) => (ctx.hex(`${ctx.companyId}:${host.toLowerCase()}:mac`, 12).match(/../g) ?? []).join(":");
 
+/**
+ * The host's OS decoration. Windows values as the card's samples; Linux follows the distribution the other EDR
+ * modules give a Linux host (Ubuntu 22.04, ./crowdstrike.ts) - the exact meta_os_name / meta_os_version strings a
+ * Linux endpoint uploads are UNVERIFIED (the schema lists the columns, not their values).
+ */
+function osMeta(os: EdrFacts["os"], server: boolean) {
+  if (os === "Lin") return { meta_os_name: "Ubuntu 22.04.4 LTS", meta_os_platform: "linux", meta_os_type: "", meta_os_version: "22.04" };
+  if (os === "Mac") return { meta_os_name: "macOS Sonoma", meta_os_platform: "darwin", meta_os_type: "", meta_os_version: "14.6.1" };
+  return {
+    meta_os_name: server ? "Microsoft Windows Server 2022 Standard" : "Microsoft Windows 11 Enterprise",
+    meta_os_platform: "windows", meta_os_type: "", meta_os_version: server ? "10.0.20348" : "10.0.26100",
+  };
+}
+const osPlatform = (os: EdrFacts["os"]) => (os === "Lin" ? "linux" : os === "Mac" ? "darwin" : "windows");
+
 function deviceMeta(f: EdrFacts, ctx: NativeCtx, host: string, endpointId: string) {
   const server = isServer(host);
   const bootSec = Math.floor(f.timeMs / 1000) - ctx.int(`${ctx.companyId}:${host.toLowerCase()}:boot`, 3_600, 432_000);
@@ -168,10 +204,7 @@ function deviceMeta(f: EdrFacts, ctx: NativeCtx, host: string, endpointId: strin
       meta_hostname: host,
       ...(ip ? { meta_ip_address: ip, meta_ip_mask: "255.255.255.0" } : {}),
       meta_mac_address: macOf(ctx, host),
-      meta_os_name: server ? "Microsoft Windows Server 2022 Standard" : "Microsoft Windows 11 Enterprise",
-      meta_os_platform: "windows",
-      meta_os_type: "",
-      meta_os_version: server ? "10.0.20348" : "10.0.26100",
+      ...osMeta(f.os, server),
       meta_endpoint_type: server ? "server" : "computer",
       meta_eid: endpointId,
       meta_boot_time: bootSec,
@@ -184,11 +217,12 @@ function deviceMeta(f: EdrFacts, ctx: NativeCtx, host: string, endpointId: strin
 function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const f = edrFacts(ev);
   if (!f.host) return null;
-  if (f.kind === "process") return dataLakeProcess(ev, f, ctx, f.host);
+  if (f.kind === "process") return f.os === "Lin" ? dataLakeLinuxProcess(ev, f, ctx, f.host) : dataLakeProcess(ev, f, ctx, f.host);
   if (f.kind === "detection") {
     return f.os === "Win" && f.proc.cmdline ? detectionItem(ev, f, ctx, f.host) : siemEvent(ev, f, ctx, f.host);
   }
-  // network / dns / file / registry / logon / unsupported: no native Sophos record (card §4.7, §6).
+  if (f.kind === "network" && f.os === "Lin") return openSocket(ev, f, ctx, f.host);
+  // dns / file / registry / logon / unsupported, Windows and macOS network: no native Sophos record (card §4.7, §6).
   return null;
 }
 
@@ -252,6 +286,121 @@ function dataLakeProcess(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: 
     customer_id: ctx.uuid(`${ctx.companyId}:sophos-customer`),
   };
   return { sourceId: "sophos", kind: "running_processes_windows_sophos", format: "json", record, timeMs: f.timeMs };
+}
+
+/** The Data Lake row envelope every hydration row carries (as the Windows row and the card sample). */
+function dataLakeEnvelope(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: string, queryName: string, user: string) {
+  const seed = (p: string) => `${ev.id}:sophos:${p}`;
+  const endpointId = endpointIdOf(ctx, host);
+  const meta = deviceMeta(f, ctx, host, endpointId);
+  const calSec = Math.floor(f.timeMs / 1000);
+  return {
+    calendar_time: isoFrac(calSec * 1000, 0, ctx, seed("c")),
+    endpoint_id: endpointId,
+    host_identifier: host,
+    ingestion_timestamp: isoFrac(calSec * 1000 + ctx.int(seed("ingest"), 1_500, 6_000), 3, ctx, seed("i")),
+    message_identifier: ctx.hex(seed("msg"), 64),
+    query_name: queryName,
+    query_source: "xdr_only",
+    schema_version: "1",
+    upload_size: ctx.int(seed("upload"), 1_200, 4_800),
+    ...meta.cols,
+    meta_username: user,
+    counter: ctx.int(seed("counter"), 1, 400),
+    epoch: meta.bootSec + 1,
+    numerics: false,
+    osquery_action: "added",
+    unix_time: calSec,
+    customer_id: ctx.uuid(`${ctx.companyId}:sophos-customer`),
+  };
+}
+
+/**
+ * A Linux account's uid: root is 0; any other account gets one stable uid per company, host and name in the
+ * range useradd gives regular (1000+) accounts. The same number on every row of that account on that host.
+ */
+function linuxUid(ctx: NativeCtx, host: string, user: string): number {
+  if (!user || user === "root") return 0;
+  return ctx.int(`${ctx.companyId}:${hostKey(host)}:uid:${user.toLowerCase()}`, 1_001, 1_999);
+}
+
+/**
+ * The Linux sophos_pid: "<pid>:<64-bit integer>" (schema: runtime_activity.sophos_pid - on Windows the integer is the
+ * process start FILETIME; what the Linux integer holds is not documented, UNVERIFIED). It is seeded from the process
+ * instance (host + pid), so a child's parent_sophos_pid is the very key of its parent's own row.
+ */
+function linuxSophosPid(ctx: NativeCtx, host: string, pid: number): string {
+  const k = `${ctx.companyId}:${hostKey(host)}:${pid}:sophos-lnx`;
+  return `${pid}:${ctx.int(`${k}:hi`, 100_000_000, 999_999_999)}${String(ctx.int(`${k}:lo`, 0, 999_999_999)).padStart(9, "0")}`;
+}
+
+/**
+ * Data Lake `running_processes_linux_events` row (official schema, xdr_schema_docs.json): an event-driven table
+ * (interval 0) with one row per process start - category process_activity, subcategory process_create, `pids` the
+ * single pid as a string, uid / gid / euid / egid and their names, sha1 / sha256 of the image.
+ */
+function dataLakeLinuxProcess(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: string): NativeLog | null {
+  const name = imageName(f.proc);
+  if (!name) return null;
+  const pid = pidOf(ctx, ev, f, host, name);
+  const parentName = f.parent.name;
+  const ppid = parentName ? pidOf(ctx, ev, f, host, parentName, "parent") : 0;
+  const user = sophosUser(f, ctx) ?? "root";
+  const uid = linuxUid(ctx, host, user);
+  const path = fixPath(f.proc.path) ?? "";
+  const ident = f.proc.sha256 ?? (path || name).toLowerCase();
+  const record: Record<string, unknown> = {
+    ...dataLakeEnvelope(ev, f, ctx, host, "running_processes_linux_events", user),
+    sophos_pid: linuxSophosPid(ctx, host, pid),
+    pids: String(pid),
+    name,
+    cmdline: f.proc.cmdline ?? "",
+    parent_name: parentName ?? "",
+    parent_sophos_pid: parentName ? linuxSophosPid(ctx, host, ppid) : "",
+    path,
+    gid: uid,
+    groupname: user,
+    uid,
+    username: user,
+    euid: uid,
+    egid: uid,
+    sha1: sha1Of(ctx, ident),
+    sha256: f.proc.sha256 ?? "",
+    time: Math.floor(f.timeMs / 1000),
+    category: "process_activity",
+    subcategory: "process_create",
+    // Nanoseconds as a JSON number: whole milliseconds keep it exact (a sub-ms part would exceed 2^53 precision).
+    timestamp_nano: f.timeMs * 1_000_000,
+  };
+  return { sourceId: "sophos", kind: "running_processes_linux_events", format: "json", record, timeMs: f.timeMs };
+}
+
+/**
+ * Data Lake `open_sockets` row (official schema, xdr_schema_docs.json; platforms windows, linux, darwin; interval 30):
+ * the process that holds the socket (name, cmdline, pid, parent pid, path) and the socket's remote and local address.
+ * The snapshot is taken at the row's time, so the connection is open when it is recorded.
+ */
+function openSocket(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: string): NativeLog | null {
+  const n = f.net;
+  if (!n.remoteIp) return null;
+  const name = imageName(f.proc);
+  if (!name) return null;
+  const pid = pidOf(ctx, ev, f, host, name);
+  const parentName = f.parent.name;
+  const user = sophosUser(f, ctx) ?? "";
+  const meta = deviceMeta(f, ctx, host, endpointIdOf(ctx, host));
+  const record: Record<string, unknown> = {
+    ...dataLakeEnvelope(ev, f, ctx, host, "open_sockets", user),
+    name,
+    cmdline: f.proc.cmdline ?? "",
+    pid,
+    parent: parentName ? pidOf(ctx, ev, f, host, parentName, "parent") : 0,
+    path: fixPath(f.proc.path) ?? "",
+    remote_address: n.remoteIp,
+    remote_port: n.remotePort ?? 0,
+    local_address: n.localIp ?? meta.ip ?? "",
+  };
+  return { sourceId: "sophos", kind: "open_sockets", format: "json", record, timeMs: f.timeMs };
 }
 
 /**
@@ -326,7 +475,7 @@ function detectionItem(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
   const entities: Record<string, unknown>[] = [
     { id: ctx.hex(seed("ent:dev"), 64), type: "device", category: "impacted", attributes: {
       domain_controller: /(^|-)DC\d*($|-)/i.test(host) ? "True" : "False", endpoint_type: meta.server ? "server" : "computer",
-      hostname: host, id: endpointId, mac_address: macOf(ctx, host), os_platform: "windows", os_type: "" } },
+      hostname: host, id: endpointId, mac_address: macOf(ctx, host), os_platform: osPlatform(f.os), os_type: "" } },
   ];
   if (meta.ip) entities.push({ id: ctx.hex(seed("ent:ip"), 64), type: "ip_address", category: "impacted",
     attributes: { address: meta.ip, external: false, id: ctx.hex(`${ctx.companyId}:${meta.ip}:ipent`, 64), type: "ipv4" } });
@@ -337,7 +486,7 @@ function detectionItem(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
     meta_eid: endpointId,
     meta_licence: "XDR",
     meta_aggressive_activity: "False",
-    meta_os_platform: "windows",
+    meta_os_platform: meta.cols.meta_os_platform,
     meta_os_version: meta.cols.meta_os_version,
     meta_domain_controller: entities[0].attributes && (entities[0].attributes as Record<string, string>).domain_controller,
     ...(meta.ip ? { meta_ip_address: meta.ip, meta_ip_mask: "255.255.255.0" } : {}),
@@ -382,7 +531,9 @@ function detectionItem(ev: TelemetryEvent, f: EdrFacts, ctx: NativeCtx, host: st
     epoch: meta.bootSec + 1,
     folded: 0,
     host_identifier: ctx.uuid(`${ctx.companyId}:${host.toLowerCase()}:hostid`).toUpperCase(),
-    query_name: "sophos_detections_windows",
+    // The Data Lake schema names the per-OS detection tables sophos_detections_windows / sophos_detections_linux
+    // (xdr_schema_docs.json); a macOS detection table is not listed (sophos_events_darwin), UNVERIFIED.
+    query_name: f.os === "Lin" ? "sophos_detections_linux" : f.os === "Mac" ? "sophos_events_darwin" : "sophos_detections_windows",
     numerics: false,
     tag: "stream",
     stream_ingest_time: String(sensorMs + ctx.int(seed("ingest"), 200, 4_000)),

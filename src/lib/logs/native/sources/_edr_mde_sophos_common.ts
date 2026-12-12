@@ -215,3 +215,22 @@ export function isoFrac(ms: number, digits: 0 | 3 | 7, ctx: NativeCtx, seed: str
 export function isServer(host: string): boolean {
   return /^(srv|dc|sql|web|app|db|fs|file|exch|ad)[-_\d]/i.test(host) || /-dc\d|dc\d\d/i.test(host) || /^SRV/i.test(host);
 }
+
+/**
+ * A credential store or mail archive: the kind of file whose plain read Defender for Endpoint records as DeviceEvents
+ * ActionType SensitiveFileRead ("processes reading sensitive files such as ssh keys, Outlook mail archives etc.", the
+ * action type's description in the Defender portal schema reference). Microsoft does not publish the exact list of
+ * monitored paths, so this set (SSH private keys, cloud CLI credential and token caches, browser credential stores,
+ * Outlook archives, kube config, git credentials) is UNVERIFIED beyond the two named examples.
+ */
+const CREDENTIAL_STORE = new RegExp([
+  String.raw`[\\/]\.ssh[\\/]id_[a-z0-9]+$`,
+  String.raw`[\\/]\.aws[\\/](credentials|sso[\\/]cache[\\/][^\\/]+)$`,
+  String.raw`[\\/]\.azure[\\/](msal_token_cache\.(bin|json)|accessTokens\.json|service_principal_entries\.(bin|json))$`,
+  String.raw`[\\/]gcloud[\\/](credentials\.db|access_tokens\.db|application_default_credentials\.json)$`,
+  String.raw`[\\/]\.kube[\\/]config$`,
+  String.raw`[\\/]\.git-credentials$`,
+  String.raw`[\\/](Login Data|Cookies|Web Data|key4\.db|logins\.json)$`,
+  String.raw`\.(pst|ost)$`,
+].join("|"), "i");
+export const isCredentialStorePath = (p?: string): boolean => !!p && CREDENTIAL_STORE.test(p);

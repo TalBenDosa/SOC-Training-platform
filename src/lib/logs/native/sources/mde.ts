@@ -27,8 +27,10 @@
  *     known on its own ProcessCreated row, and a guessed value would break the documented
  *     DeviceId + InitiatingProcessId + InitiatingProcessCreationTime join.
  *
+ *   file read→ DeviceEvents         (ActionType SensitiveFileRead) for a credential store or mail archive only.
+ *
  * Returns null when Defender has no truthful row: edrFacts marks the event unsupported (USB /
- * device control, file-read scans), a process event carries no image identity at all, or a
+ * device control, a read of an ordinary file), a process event carries no image identity at all, or a
  * network event has no remote endpoint.
  */
 import { mdeBehaviourTitle } from "./mde-alert-titles";
@@ -45,7 +47,7 @@ import { imagePath } from "./_cs-s1-common";
 import { aadObjectId } from "./collab-email-shared";
 import {
   TACTICS, TECHNIQUES, techniqueName, tacticOf, fixPath, baseOf, dirOf, effectiveAction, imageName,
-  isPrivate, ipType, isSystemUser, isoFrac, isServer,
+  isPrivate, ipType, isSystemUser, isoFrac, isServer, isCredentialStorePath,
 } from "./_edr_mde_sophos_common";
 
 // ── Schema ──────────────────────────────────────────────────────────────────
@@ -325,7 +327,11 @@ function scanCommands(ev: TelemetryEvent): string[] {
 function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   const f = edrFacts(ev);
   const scriptScan = isScriptScan(ev) && f.os === "Win";
-  if ((f.kind === "unsupported" && !scriptScan) || !f.host) return null;
+  // A plain file read is not in DeviceFileEvents (create / modify / rename / delete only). Defender records a read
+  // only of a sensitive file - a credential store or mail archive - as DeviceEvents ActionType SensitiveFileRead
+  // (isCredentialStorePath); any other read has no Defender row.
+  const sensitiveRead = f.kind === "unsupported" && ev.event_type === "file_access" && isCredentialStorePath(f.file.path);
+  if ((f.kind === "unsupported" && !scriptScan && !sensitiveRead) || !f.host) return null;
   const host = f.host;
   const seed = (p: string) => `${ev.id}:mde:${p}`;
   const u = who(ctx, f, host);
@@ -376,6 +382,31 @@ function fromTelemetry(ev: TelemetryEvent, ctx: NativeCtx): NativeLog | null {
   if (scriptScan) {
     const rows = scriptScanRows(ev, ctx);
     return rows[0] ? wrap("DeviceEvents", rows[0]) : null;
+  }
+
+  // DeviceEvents SensitiveFileRead: the file read is FileName / FolderPath (+ its hashes and size when known), the
+  // reader is InitiatingProcess*. Columns: https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceevents-table
+  // (the table's ActionType values are listed in the portal's schema reference, which describes SensitiveFileRead as
+  // "processes reading sensitive files such as ssh keys, Outlook mail archives etc."). Google SecOps' Defender for
+  // Endpoint parser maps the same row (FolderPath, FileName, InitiatingProcess*) to a FILE_READ event:
+  // https://docs.cloud.google.com/chronicle/docs/ingestion/default-parsers/microsoft-defender-endpoint
+  // AdditionalFields content for this action type is not documented: left null (UNVERIFIED).
+  if (sensitiveRead) {
+    const path = f.file.path!;
+    return wrap("DeviceEvents", {
+      ...base,
+      ActionType: "SensitiveFileRead",
+      FileName: f.file.name ?? baseOf(path) ?? null,
+      FolderPath: path,
+      SHA1: f.file.sha256 ? sha1Of(ctx, f.file.sha256) : null,
+      SHA256: f.file.sha256 ?? null,
+      MD5: f.file.md5 ?? null,
+      FileSize: f.file.size ?? null,
+      AccountDomain: u.domain, AccountName: u.name, AccountSid: u.sid,
+      ...initiatingCols(p.name ? p : { ...p, pid: null, sha1: null, uniqueId: null }, parent ?? osParentOf(p), u, integ),
+      AdditionalFields: null,
+      ...tail,
+    });
   }
 
   // A task registration is a DeviceEvents ScheduledTaskCreated row, not a ProcessCreated row of the task's program.
