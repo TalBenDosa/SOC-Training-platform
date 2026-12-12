@@ -107,10 +107,28 @@ export function productAlertKeys(product: EdrProduct, f: AlertKeyFacts): Record<
 export function withProductAlertKeys(raw: Record<string, unknown>, product: EdrProduct, severity: string): Record<string, unknown> {
   if (product === "mde") return raw;
   const host = String(raw["mde.DeviceName"] ?? raw["DeviceName"] ?? "");
-  const sha = raw["mde.SHA256"] ?? raw["process.hash.sha256"];
+  // The process's own hash only: an authored Defender alert's SHA256 may be the file it is about, and a Falcon
+  // DetectionSummaryEvent's SHA256String is the triggering process's hash (edr-normalize reads it as such).
+  const sha = raw["process.hash.sha256"];
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(raw)) if (!(MDE_ALERT_KEYS as readonly string[]).includes(k)) out[k] = v;
   return { ...productAlertKeys(product, { host, category: String(raw["mde.Category"] ?? ""), severity, sha256: typeof sha === "string" ? sha : undefined }), ...out };
+}
+
+/** Event types of an EDR / AV alert row (the rows whose raw block carries alert keys). */
+const ALERT_TYPES = new Set(["edr_alert", "av_detection", "av_quarantine", "av_blocked"]);
+
+/**
+ * An EDR alert row relabelled to the session's product (logs/native applyStack): an alert authored as Defender and
+ * shown as CrowdStrike, SentinelOne or Sophos loses its Defender alert keys for that product's own. mde.AlertTitle
+ * stays (the authored title every native renderer turns into its own alert name). Any other row, a Defender session,
+ * or a block with no Defender alert key is returned as it is (so a second pass changes nothing).
+ */
+export function relabelAlertRaw<T extends { event_type?: string; severity?: string; raw?: Record<string, unknown> }>(ev: T, productId: string | undefined): T {
+  const product = edrProductOf(productId);
+  if (product === "mde" || product === "other" || !ev.raw || !ALERT_TYPES.has(ev.event_type ?? "")) return ev;
+  if (!MDE_ALERT_KEYS.some(k => k in ev.raw!)) return ev;
+  return { ...ev, raw: withProductAlertKeys(ev.raw, product, ev.severity ?? "medium") };
 }
 
 /** A stable Defender incident number for one incident on one host: the same for every alert of it, 4000-9799. */

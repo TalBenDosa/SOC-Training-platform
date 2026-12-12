@@ -70,6 +70,7 @@ import { source as github_audit } from "./sources/github_audit";
 // Round 7 (Azure): resource logs of a Key Vault.
 import { source as azure_keyvault } from "./sources/azure_keyvault";
 import { source as azure_storage } from "./sources/azure_storage";
+import { relabelAlertRaw } from "@/lib/edr/edrAlertKeys";
 
 export const NATIVE_SOURCES: Partial<Record<SourceId, NativeSource>> = {
   anyconnect, aws_cloudtrail, aws_guardduty, aws_vpcflow, azure_activity, checkpoint, cisco_asa, cisco_ftd,
@@ -304,7 +305,8 @@ function applyStackLabels(ev: TelemetryEvent, companyId: string, stack?: Stack):
   // Proofpoint is a mail gateway, not part of Office 365 - the row's source badge says so.
   if (cat === "email_security") next.source = (id === "proofpoint" ? "email_gateway" : base.source === "email_gateway" ? "o365" : base.source) as TelemetryEvent["source"];
   // A Defender-format malware name never appears under another EDR's label (threatNames.ts).
-  return cat === "edr" ? withVendorThreatName(next) as StackedEvent : next;
+  // TSA-057: an alert authored as Defender carries the shown product's alert keys, never Defender's (edrAlertKeys.ts).
+  return cat === "edr" ? relabelAlertRaw(withVendorThreatName(next), id) as StackedEvent : next;
 }
 
 /**
