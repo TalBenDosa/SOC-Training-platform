@@ -151,7 +151,7 @@ export function PhishTour({ open, paused, onFinish, onSkip, onStepChange }: {
             </div>
           </div>
         )}
-        {(i === 0 || last) && <p className="mt-2 text-[11px] text-slate-500">{TOUR_REPLAY_NOTE}</p>}
+        {last && <p className="mt-2 text-[11px] text-slate-500">{TOUR_REPLAY_NOTE}</p>}
         <div className="mt-3 flex items-center gap-2">
           <button type="button" onClick={onSkip} className="min-h-[36px] rounded-md px-1 text-[12.5px] text-slate-400 hover:text-white">Skip tour</button>
           <span className="ml-auto" />

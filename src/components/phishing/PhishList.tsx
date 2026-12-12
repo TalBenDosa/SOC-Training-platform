@@ -44,7 +44,7 @@ export function PhishList({ cases }: { cases: PhishCaseSummary[] }) {
         <div className="space-y-4">
           <h1 className="text-[26px] font-semibold tracking-tight text-white">Phishing Investigation</h1>
           <p className="max-w-[62ch] text-[14px] leading-relaxed text-slate-300">
-            A user reported a message, a text or a web page, or an alert pointed at one. Investigate it the way a SOC analyst does: read the artifact closely, prove what you see with the tools, decide, and act.
+            A user reported a message, a text or a web page, or an alert pointed at one. Investigate it the way a SOC analyst does.
           </p>
           {/* ONBOARDING-SPEC E: the same four steps as the flow bar on a case page. Expanded until
               the learner has played a case (and while progress loads), then one line. */}

@@ -6,8 +6,8 @@
 export interface FlowStep { n: 1 | 2 | 3 | 4; name: string; short: string; line: string }
 
 export const FLOW_STEPS: readonly FlowStep[] = [
-  { n: 1, name: "Read the report", short: "Read", line: "Read the ticket and the message." },
-  { n: 2, name: "Mark evidence", short: "Mark", line: "Click any part and say what it shows." },
+  { n: 1, name: "Read the ticket", short: "Read", line: "Read the ticket, then the message or page it is about." },
+  { n: 2, name: "Mark parts", short: "Mark", line: "Click any part and say what it shows." },
   { n: 3, name: "Check with tools", short: "Check", line: "Look things up to back up your marks." },
   { n: 4, name: "Decide and respond", short: "Decide", line: "Choose a verdict and your actions." },
 ];
@@ -17,16 +17,16 @@ export type TourAnchor = "ticket" | "artifact" | "tools" | "stepbar" | "decide";
 export interface TourStep { anchor: TourAnchor; title: string; body: string; illustration?: "label" }
 
 export const TOUR_STEPS: readonly TourStep[] = [
-  { anchor: "ticket", title: "Start with the report", body: "A user sent this in. Read the ticket, then the message below." },
-  { anchor: "artifact", title: "Click any part to mark it", body: "Senders, links, logos, buttons and header lines can all be clicked. Try one now." },
-  { anchor: "artifact", title: "Say what it shows", body: "Give a part up to three labels, or mark it Checked: benign with a reason. Both count.", illustration: "label" },
-  { anchor: "tools", title: "Check with tools", body: "Headers, links, domains and logs. Use them to back up your marks." },
-  { anchor: "stepbar", title: "Your progress stays here", body: "Your marks, verdict and actions stay in view. Click a step to go to it." },
-  { anchor: "decide", title: "Decide when you are ready", body: "Choose Malicious, Spam or Legitimate, tick your actions, then close the case. You can still change your marks." },
+  { anchor: "ticket", title: "Start with the ticket", body: "Read the ticket first. Then read the message or page below it." },
+  { anchor: "artifact", title: "Click any part to mark it", body: "Every part can be clicked, and so can the rows in the tools. Try one now." },
+  { anchor: "artifact", title: "Say what it shows", body: "Give a part up to three labels, or mark it Checked: benign with a reason. Both are graded.", illustration: "label" },
+  { anchor: "tools", title: "Check with tools", body: "Each tab here is a tool. Use them to back up your marks." },
+  { anchor: "stepbar", title: "Your progress stays here", body: "Your marks, verdict and actions stay in view. Each step takes you to its part of the page." },
+  { anchor: "decide", title: "Decide when you are ready", body: "Choose Malicious, Spam or Legitimate, tick your actions, then Close the case to see your debrief. Until then you can still change your marks." },
 ];
 
-/** Shown under the first and last tour cards. */
-export const TOUR_REPLAY_NOTE = "You can replay it from How it works.";
+/** Shown under the last tour card. */
+export const TOUR_REPLAY_NOTE = "You can replay this tour from How it works.";
 export const TOUR_SKIPPED_TOAST = "Tour skipped. You can replay it from How it works.";
 
 /** The demo film, served from public/ (phishing-film/ renders it). */

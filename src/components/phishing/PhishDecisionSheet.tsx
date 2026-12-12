@@ -59,6 +59,7 @@ export interface DecisionSheetProps {
   busy: boolean;
   error: string | null;
   onSubmit: () => void;
+  tutorial: boolean;
 }
 
 export function PhishDecisionSheet(p: DecisionSheetProps) {
@@ -101,7 +102,7 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
         {p.modal && <div aria-hidden className="mx-auto mt-2 h-1 w-10 rounded-full bg-slate-600" />}
         <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
           <h2 id="phish-decide-title" ref={headRef} tabIndex={-1} className="text-[15px] font-semibold text-white outline-none">Decide and respond</h2>
-          <button type="button" onClick={p.onClose} aria-label="Close and go back to the message" className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
+          <button type="button" onClick={p.onClose} aria-label="Hide this panel" className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4">
           <section className="space-y-2" aria-labelledby="phish-marks-h">
@@ -205,7 +206,8 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-cyber-500 py-2.5 text-[13.5px] font-semibold text-on-accent hover:bg-cyber-400 disabled:cursor-not-allowed disabled:opacity-50">
             {p.busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}Close the case
           </button>
-          {!p.verdict && <p className="text-center text-[11.5px] text-slate-500">Choose a verdict to close the case.</p>}
+          {!p.verdict ? <p className="text-center text-[11.5px] text-slate-500">Choose a verdict to close the case.</p>
+            : <p className="text-center text-[11.5px] text-slate-500">{p.tutorial ? "Practice case: not saved, no XP." : "Your first attempt sets your score and XP."}</p>}
         </div>
       </div>
     </>
@@ -223,8 +225,8 @@ export function AuthWorksheet({ value, onChange, flash, guide, platform }: { val
         <span className="text-[11px] tabular-nums text-slate-500">{filled}/{AUTH_FIELDS.length}</span>
       </div>
       {guide !== "none" && <p className="text-[11.5px] leading-relaxed text-slate-400">{guide === "full" || guide === "medium"
-        ? "Read the identifiers in Headers (click a dotted value to copy it here), prove each control with DNS query and Verify signatures, then check our gateway's stamp against what you found."
-        : "Identifiers from Headers; prove them with DNS query and Verify signatures."}</p>}
+        ? "Hide this panel to use the tools: a dotted value you click in Headers is copied here. Prove each control with DNS query and Verify signatures, then compare our gateway's stamp with what you found."
+        : "Identifiers from Headers; prove them with DNS query and Verify signatures. Hide this panel to reach the tools."}</p>}
       {plainHelp(guide) && (
         <ul className="space-y-0.5 rounded-md border border-border/70 bg-white/[0.02] px-2.5 py-1.5 text-[11px] leading-snug text-slate-400" aria-label="What the DMARC result means for your verdict">
           {AUTH_MEANING.map(m => <li key={m}>{m}</li>)}
@@ -293,7 +295,7 @@ export function ScopeStep({ opts, value, onChange, guide }: { opts: Record<Scope
     <section className="space-y-2">
       <H3>Scope</H3>
       <p className="text-[11.5px] leading-relaxed text-slate-400">Select only what the tool rows show. Leave a group empty when nothing in it is affected.</p>
-      <p className="text-[11.5px] leading-relaxed text-slate-400">What the attacker did after the click also counts here: flag those tool rows (a reused session, a new mailbox rule, a payee change, a payload that ran, a second victim) with an Aftermath label.</p>
+      <p className="text-[11.5px] leading-relaxed text-slate-400">What the attacker did after the click also counts here: mark those tool rows (a reused session, a new mailbox rule, a payee change, a payload that ran, a second victim) with an Aftermath label. Hide this panel to reach the tools.</p>
       <div className="space-y-2.5 rounded-lg border border-border bg-bg/60 p-3">
         {SCOPE_KINDS.filter(k => opts[k.key].length > 0).map(k => (
           <div key={k.key} className="space-y-1">

@@ -231,8 +231,8 @@ select option:checked { background-color: rgb(var(--cyber-700)); color: #fff; }
   100% { outline-color: rgb(56 189 248 / 0); }
 }
 /* "Mark this": a small tag on hover for the first hovers of a session, the same on every part. */
-[data-mark-hint="on"] [data-spot]:not(tr):hover::after,
-[data-mark-hint="on"] tr[data-spot]:hover > td:first-child::after {
+[data-mark-hint="on"] [data-spot]:not(tr):not([data-marked]):hover::after,
+[data-mark-hint="on"] tr[data-spot]:not([data-marked]):hover > td:first-child::after {
   content: "Mark this";
   position: absolute;
   left: 0;

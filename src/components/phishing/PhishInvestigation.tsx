@@ -215,7 +215,8 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
   const states: StepState[] = useMemo(() => {
     if (result) return ["done", "done", "done", "done"];
     const done = [everMarked || toolTouched || !!verdict, nMarks > 0, toolTouched, false];
-    const cur = sheetOpen || verdict ? 4 : done[0] ? (done[1] ? (done[2] ? 4 : 3) : 2) : 1;
+    // The furthest step the learner has reached (spec A2); it can move back when the sheet closes.
+    const cur = sheetOpen || verdict ? 4 : toolTouched ? 3 : done[0] ? 2 : 1;
     return done.map((d, i) => (i + 1 === cur ? "current" : d ? "done" : "upcoming"));
   }, [result, everMarked, toolTouched, verdict, nMarks, sheetOpen]);
 
@@ -254,7 +255,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
             <span className="inline-flex items-center gap-1 rounded border border-border bg-bg-panel px-2 py-0.5 font-medium text-slate-300"><Ch.Icon className="h-3 w-3" aria-hidden />{Ch.label}</span>
             <span className={cn("rounded border px-2 py-0.5 font-bold uppercase", LEVEL_CLS[c.level])}>{c.level}</span>
             <span className="text-slate-400">{caseOrgName(c)}</span>
-            {tutorial && <span className="rounded border border-border px-2 py-0.5 font-medium text-slate-300">Practice case, not scored</span>}
+            {tutorial && <span className="rounded border border-border px-2 py-0.5 font-medium text-slate-300">Practice case: not saved, no XP</span>}
           </div>
         </div>
       </div>
@@ -262,7 +263,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
         <span className="mr-2 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-cyber-300">Ticket</span>{c.brief}
       </div>
 
-      <PhishFlowBar states={states} nMarks={nMarks} marks={markItems} verdict={verdict ? VERDICT_DEFS[verdict].label : null} nActions={actions.length}
+      <PhishFlowBar states={states} nMarks={nMarks} marks={markItems} thing={thing} verdict={verdict ? VERDICT_DEFS[verdict].label : null} nActions={actions.length}
         sheetOpen={sheetOpen} busy={busy} score={result ? result.score : null} onStep={onStep} onDecide={onDecide}
         onTour={startTour} onDemo={() => setDemo(true)} practice={!tutorial} pulse={pulse} />
 
@@ -293,9 +294,9 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
           <div className="flex items-center justify-between gap-2 px-1 text-[11.5px] text-slate-400">
             <span className="inline-flex items-center gap-1.5"><Ch.Icon className="h-3.5 w-3.5" aria-hidden />{thing === "message" ? "The message" : thing === "page" ? "The page" : "The text message"}</span>
             {!result && (
-              <button type="button" aria-pressed={showParts} onClick={toggleParts}
+              <button type="button" onClick={toggleParts}
                 className={cn("inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-medium", showParts ? "border-sky-500/60 bg-sky-500/10 text-sky-200" : "border-border text-slate-300 hover:bg-white/5")}>
-                <MousePointerClick className="h-3.5 w-3.5" aria-hidden />Show clickable parts
+                <MousePointerClick className="h-3.5 w-3.5" aria-hidden />{showParts ? "Hide clickable parts" : "Show clickable parts"}
               </button>
             )}
           </div>
@@ -335,7 +336,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
         verdict={verdict} onVerdict={setVerdict} hasScope={hasScope} scopeOpts={scopeOpts} scope={scope} onScope={setScope}
         deep={deep} grouped={grouped} offered={offered} actions={actions} onToggleAction={toggleAction}
         targets={targets} targetOpts={targetOpts} onTargets={(k, v) => setTargets(t => ({ ...t, [k]: v }))} needsTarget={needsTarget}
-        busy={busy} error={error} onSubmit={submit} />
+        busy={busy} error={error} onSubmit={submit} tutorial={tutorial} />
 
       {picker && !result && (
         <SpotPicker picker={picker} channel={c.channel} labels={bySpot[picker.spot] ?? []} clear={clears[picker.spot] ?? []} row={rowSpots.has(picker.spot)}
@@ -347,9 +348,9 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
 
       {offerChip && !tourOpen && !result && (
         <div role="region" aria-label="Tour offer" className="fixed bottom-20 left-4 z-30 flex items-center gap-3 rounded-xl lg:left-[264px] border border-border-strong bg-bg-elevated px-3.5 py-2.5 shadow-2xl xl:bottom-4">
-          <span className="text-[12.5px] text-slate-200">New here? Take the tour.</span>
-          <button type="button" onClick={startTour} className="rounded-md bg-cyber-500 px-2.5 py-1 text-[12px] font-semibold text-on-accent hover:bg-cyber-400">Start</button>
-          <button type="button" onClick={() => { setOfferChip(false); writeTour({ status: "skipped", at: Date.now() }); }} className="text-[12px] text-slate-400 hover:text-white">Dismiss</button>
+          <span className="text-[12.5px] text-slate-200">New here?</span>
+          <button type="button" onClick={startTour} className="rounded-md bg-cyber-500 px-2.5 py-1 text-[12px] font-semibold text-on-accent hover:bg-cyber-400">Take the tour</button>
+          <button type="button" onClick={() => { setOfferChip(false); writeTour({ status: "skipped", at: Date.now() }); setToast(TOUR_SKIPPED_TOAST); setPulse(true); }} className="text-[12px] text-slate-400 hover:text-white">No thanks</button>
         </div>
       )}
       {toast && (
@@ -568,7 +569,7 @@ function ResultBanner({ r, onRetry, nextId, tutorial }: { r: PhishGradeResult; o
       </div>
       <div className="flex gap-2">
         <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-1.5 text-[12.5px] text-slate-200 hover:bg-white/5"><RotateCcw className="h-3.5 w-3.5" aria-hidden />Investigate again</button>
-        {nextId && <Link href={`/phishing/${nextId}`} className="inline-flex items-center gap-1.5 rounded-md bg-cyber-500 px-3 py-1.5 text-[12.5px] font-semibold text-on-accent hover:bg-cyber-400">{tutorial ? "Start your first case" : "Next case"}<ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>}
+        {nextId && <Link href={`/phishing/${nextId}`} className="inline-flex items-center gap-1.5 rounded-md bg-cyber-500 px-3 py-1.5 text-[12.5px] font-semibold text-on-accent hover:bg-cyber-400">{tutorial ? "Start the first case" : "Next case"}<ArrowRight className="h-3.5 w-3.5" aria-hidden /></Link>}
       </div>
     </div>
   );

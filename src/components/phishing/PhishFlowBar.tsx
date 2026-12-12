@@ -19,6 +19,8 @@ export interface FlowBarProps {
   states: StepState[];
   nMarks: number;
   marks: MarkItem[];
+  /** "message", "text message" or "page". */
+  thing: string;
   verdict: string | null;
   nActions: number;
   sheetOpen: boolean;
@@ -34,7 +36,7 @@ export interface FlowBarProps {
 
 function decideLabel(p: FlowBarProps): string {
   if (p.score !== null) return "Debrief";
-  if (p.sheetOpen) return "Back to the message";
+  if (p.sheetOpen) return "Hide panel";
   return p.verdict ? "Review and close" : "Decide";
 }
 
@@ -64,14 +66,14 @@ function DecideButton(p: FlowBarProps & { full?: boolean }) {
   );
 }
 
-function MarksPopover({ marks, onClose }: { marks: MarkItem[]; onClose: () => void }) {
+function MarksPopover({ marks, thing, onClose }: { marks: MarkItem[]; thing: string; onClose: () => void }) {
   return (
     <div role="dialog" aria-label="Your marks" className="absolute left-0 top-full z-50 mt-2 w-[320px] rounded-xl border border-border-strong bg-bg-elevated p-3 shadow-2xl">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Your marks</span>
         <button type="button" aria-label="Close" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-white/5 hover:text-white"><X className="h-3.5 w-3.5" /></button>
       </div>
-      {marks.length === 0 ? <p className="text-[12px] text-slate-400">Nothing marked yet. Click any part of the message to mark it.</p> : (
+      {marks.length === 0 ? <p className="text-[12px] text-slate-400">Nothing marked yet. Click any part of the {thing} to mark it.</p> : (
         <ul className="max-h-[280px] space-y-1.5 overflow-y-auto">
           {marks.map(m => (
             <li key={m.spot} className="rounded-md border border-border bg-bg/60 px-2 py-1.5">
@@ -130,7 +132,7 @@ export function PhishFlowBar(p: FlowBarProps) {
           <div ref={marksRef} className="relative">
             <button type="button" aria-haspopup="dialog" aria-expanded={marksOpen} onClick={() => setMarksOpen(o => !o)}
               className="whitespace-nowrap rounded-md border border-border px-2 py-1 hover:bg-white/5">Marks {p.nMarks}</button>
-            {marksOpen && <MarksPopover marks={p.marks} onClose={() => setMarksOpen(false)} />}
+            {marksOpen && <MarksPopover marks={p.marks} thing={p.thing} onClose={() => setMarksOpen(false)} />}
           </div>
           <span className="whitespace-nowrap text-slate-200">Verdict: {verdictText}</span>
           <span className="whitespace-nowrap">Actions {p.nActions}</span>

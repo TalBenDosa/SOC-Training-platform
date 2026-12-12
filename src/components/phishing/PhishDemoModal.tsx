@@ -31,7 +31,7 @@ export function PhishDemoModal({ open, onClose }: { open: boolean; onClose: () =
           <button type="button" data-autofocus onClick={onClose} aria-label="Close the demo" className="rounded-md p-1.5 text-slate-400 hover:bg-white/5 hover:text-white"><X className="h-4 w-4" /></button>
         </div>
         {failed ? (
-          <p className="px-4 py-10 text-center text-[13px] text-slate-400">The demo could not be loaded. Take the tour from How it works on any case instead.</p>
+          <p className="px-4 py-10 text-center text-[13px] text-slate-400">The demo could not be loaded. Open any case, choose How it works, then Take the tour.</p>
         ) : (
           <video className="block aspect-video w-full bg-black" controls playsInline preload="metadata" poster={DEMO_FILM.poster} onError={() => setFailed(true)}>
             <source src={DEMO_FILM.src} type="video/mp4" onError={() => setFailed(true)} />

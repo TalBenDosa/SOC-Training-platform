@@ -27,5 +27,5 @@
    * WRONG React types and fail — which broke `next build` for the whole app
    * over code that isn't part of it. Excluded for the same reason `scripts` is.
    */
-  "exclude": ["node_modules", "scripts", "promo", "promo-remotion"]
+  "exclude": ["node_modules", "scripts", "promo", "promo-remotion", "phishing-film"]
 }
