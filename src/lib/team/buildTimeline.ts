@@ -1394,7 +1394,8 @@ export function buildTeamTimeline(companyId: string, difficulty: "easy" | "mediu
     // gets a rundll32 beacon or a Run key.
     const onHostEvs = [...attack1, ...attack2, ...attack3].filter(p => p.ev.hostname === host).map(p => p.ev);
     // Only the host's own endpoint records decide (TSA-058): a proxy row's URL path in file.path is not a Unix path.
-    const hostOs = hostOsOf(host, onHostEvs);
+    // A host with no endpoint rows of its own takes the company inventory OS (TSA-067).
+    const hostOs = hostOsOf(host, onHostEvs, companyId);
     const usedHosts = new Set<string>([...attackHosts, ...fpOut.map(f => f.host).filter((h): h is string => !!h), host]);
     const usedUsers = new Set<string>([...compromised, ...takenVictims, ...fpOut.map(f => f.person).filter((u): u is string => !!u)]);
     const twist = twistInject ? buildTwist({

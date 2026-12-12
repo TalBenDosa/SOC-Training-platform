@@ -1943,6 +1943,22 @@ export function instantiateStory(s: AttackStory, companyPool: TelemetryEvent[], 
         ?? pickFrom(owned, h) ?? pickFrom(unowned, h) ?? pickFrom(notOthers, h) ?? pickFrom(desks, h, true);
     }
     if (!t) t = registryHostPool.length ? registryHostPool[hostHash(h) % registryHostPool.length] : h;
+    // TSA-067: the machine keeps the OS the story shows it running, against the company's inventory. A host whose
+    // rows run Windows processes (cmd.exe, powershell.exe, a C:\ image) never lands on a host the inventory
+    // records as Linux or macOS, and a Linux or Mac host never lands on a Windows one: another company host of
+    // the same OS and role is drawn instead. A server role the company has no machine of that OS for keeps the
+    // story's own server (renamed to the company's server prefix), which the inventory does not list and so
+    // cannot contradict; a desk falls back to any company desk of that OS (osSeats included).
+    const needOs = assets?.hostOs && !(s.ownServers && isServerHost(h)) ? storyHostOs(h, s.events) : undefined;
+    if (needOs && companyHostOs(companyId, t) !== needOs) {
+      const sameOs = (c: string) => companyHostOs(companyId, c) === needOs && !used.has(c);
+      const serverRole = isDcHost(h) || isServerHost(h);
+      const deskCands = [...new Set([...workstationTargets, ...Object.values(assets!.osSeats ?? {}).flat().map(x => x.host)])].filter(sameOs);
+      const srvCands = [...new Set([...serverTargets, ...(assets!.infra ?? []).filter(c => !c.includes("."))])].filter(c => !isDcHost(c) && sameOs(c));
+      const own = assets!.serverPrefix ? h.replace(/^SRV-NXC(?=-)/, assets!.serverPrefix) : h;
+      t = serverRole ? (pickFrom(srvCands, h) ?? (companyHostOs(companyId, own) === needOs ? own : t))
+        : (pickFrom(deskCands, h) ?? t);
+    }
     used.add(t);
     if (t !== h) { hostMap.set(h, t); pairs.push([h, t]); }
   });

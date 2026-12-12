@@ -32,7 +32,7 @@
  * SecurityAlert of the event type the attacks' analytics use (decoyShape.test.ts holds the parity).
  */
 import type { TelemetryEvent, EventType } from "@/lib/sim/types";
-import type { CompanyAssets, RosterUser } from "@/lib/sim/companyProfilesMeta";
+import { companyHostOs, type CompanyAssets, type HostOs, type RosterUser } from "@/lib/sim/companyProfilesMeta";
 import type { Stack } from "@/lib/logs/native/stack";
 import { intIn, pickOf, rankByHistory, shuffled, docIp } from "./variety";
 import { mdeProcess, mdeAlert } from "@/lib/sim/emitters/mde";
@@ -82,9 +82,14 @@ interface Person { name: string; email: string; host: string; title: string }
 interface Ctx {
   assets: CompanyAssets; companyId: string; rnd: () => number; ts: string; n: number;
   stack: Stack; siem: boolean; platforms: Set<string>; miss: boolean;
-  person: (re?: RegExp) => Person | null;
-  workstation: () => string | null;
-  server: () => string | null;
+  /**
+   * `os`: the person's machine must run this OS in the company's inventory (TSA-067). A maker that writes
+   * Windows endpoint rows (an EDR detection with a C:\ image, a Windows Security logon) asks for "windows", so a
+   * decoy never puts a Windows process on a MacBook or a Linux server.
+   */
+  person: (re?: RegExp, os?: HostOs) => Person | null;
+  workstation: (os?: HostOs) => string | null;
+  server: (os?: HostOs) => string | null;
   ips: Set<string>;
   scanner: { host: string; ip: string; product: string; account: string };
   /** An account the attacks use (a victim, a sprayed or abused account): never the subject of a decoy. */
@@ -345,7 +350,7 @@ const MAKERS: Maker[] = [
   } },
   // ── An IT admin runs a command on a server remotely, with one of four real tools: PsExec, PowerShell remoting, WMI or WinRM.
   { id: "remote_admin", kind: "remote_admin", canMiss: true, make: c => {
-    const admin = c.person(IT_RE), target = c.server();
+    const admin = c.person(IT_RE, "windows"), target = c.server("windows");
     if (!admin || !target) return null;
     const t = num("CHG", c);
     const task = pickOf([
@@ -367,7 +372,7 @@ const MAKERS: Maker[] = [
           ? { name: "WMIC.exe", path: "C:\\Windows\\System32\\wbem\\WMIC.exe", parent: "cmd.exe", integrity: "High", cmdline: `wmic /node:"${target}" process call create "cmd.exe /c ${task.cmd}"` }
           : { name: "winrs.exe", parent: "cmd.exe", integrity: "High", cmdline: `winrs -r:${target} cmd /c "${task.cmd}"` };
     const label = { psexec: "PsExec", psremoting: "PowerShell remoting", wmi: "WMI", winrs: "WinRM (winrs)" }[tool];
-    const missHost = c.miss ? c.server() : null;
+    const missHost = c.miss ? c.server("windows") : null;
     const rows = edrDetection(c, { tag: "remote", host: admin.host, userEmail: admin.email, severity: "high", proc,
       alertTitle: tool === "psremoting" ? "Suspicious PowerShell command line" : tool === "wmi" ? "Suspicious WMI process creation" : "Suspicious remote activity",
       category: tool === "psremoting" || tool === "wmi" ? "Execution" : "LateralMovement", mitre: tool === "psexec" ? "T1569.002" : tool === "wmi" ? "T1047" : "T1021.006",
@@ -380,7 +385,7 @@ const MAKERS: Maker[] = [
   } },
   // ── A management agent runs its script with the execution policy bypassed (Configuration Manager, Intune or PDQ Deploy).
   { id: "mgmt_script", kind: "mgmt_script", make: c => {
-    const host = c.workstation();
+    const host = c.workstation("windows");
     if (!host) return null;
     const agent = pickOf([
       { parent: "CcmExec.exe", name: "powershell.exe", cmd: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\\Windows\\CCM\\SystemTemp\\${guid(c)}.ps1`, label: "Configuration Manager" },
@@ -520,7 +525,7 @@ const MAKERS: Maker[] = [
   } },
   // ── An authorised penetration test: a credential or AD-recon tool on the testers' own host.
   { id: "redteam_tool", kind: "redteam", canMiss: true, make: c => {
-    const host = c.workstation();
+    const host = c.workstation("windows");
     if (!host) return null;
     const firm = pickOf([["Halcyon Assurance", "hal"], ["Northpoint Offensive", "npo"], ["Greyfield Security", "gfs"]] as const, c.rnd);
     const acct = `pt-${firm[1]}${intIn(1, 4, c.rnd)}`, t = num("CHG", c), dir = `C:\\PT\\${firm[1]}-${intIn(10, 99, c.rnd)}`;
@@ -530,7 +535,7 @@ const MAKERS: Maker[] = [
       { name: "Certify.exe", cmd: `${dir}\\Certify.exe find /vulnerable`, mitre: "T1649", what: "certificate template enumeration", threat: "HackTool:MSIL/Certify", category: "CredentialAccess" },
       { name: "Seatbelt.exe", cmd: `${dir}\\Seatbelt.exe -group=user`, mitre: "T1082", what: "host survey", threat: "HackTool:MSIL/Seatbelt", category: "Discovery" },
     ], c.rnd);
-    const missHost = c.miss ? c.workstation() : null;
+    const missHost = c.miss ? c.workstation("windows") : null;
     const rows = edrDetection(c, { tag: "redteam", host, userEmail: mail(c.assets, acct), severity: "high", category: tool.category, mitre: tool.mitre,
       alertTitle: tool.threat,
       proc: { name: tool.name, path: `${dir}\\${tool.name}`, parent: "powershell.exe", cmdline: tool.cmd, signed: false },
@@ -543,7 +548,7 @@ const MAKERS: Maker[] = [
   } },
   // ── A potentially-unwanted-application verdict on an admin's network tool.
   { id: "pua_admin_tool", kind: "pua", make: c => {
-    const p = c.person(IT_RE);
+    const p = c.person(IT_RE, "windows");
     if (!p) return null;
     const tool = pickOf([
       { exe: "advanced_ip_scanner.exe", dir: "C:\\Program Files (x86)\\Advanced IP Scanner", label: "Advanced IP Scanner" },
@@ -562,7 +567,7 @@ const MAKERS: Maker[] = [
   } },
   // ── A developer's packet capture.
   { id: "pcap_dev", kind: "sniffing", make: c => {
-    const p = c.person(DEV_RE);
+    const p = c.person(DEV_RE, "windows");
     if (!p) return null;
     const tool = pickOf([
       { name: "dumpcap.exe", path: "C:\\Program Files\\Wireshark\\dumpcap.exe", parent: "Wireshark.exe", cmd: `"C:\\Program Files\\Wireshark\\dumpcap.exe" -i ${intIn(1, 4, c.rnd)} -w C:\\Users\\${p.name}\\captures\\tls-${intIn(100, 999, c.rnd)}.pcapng` },
@@ -651,7 +656,7 @@ const MAKERS: Maker[] = [
   } },
   // ── A rotated service-account password still cached in a scheduled task on one server (SIEM analytic).
   { id: "stale_service_cred", kind: "svc_cred", siemOnly: true, fits: c => !!c.stack.onprem_ad, make: c => {
-    const server = c.server();
+    const server = c.server("windows");
     if (!server) return null;
     const svcPool = c.assets.serviceAccounts.filter(s => !/backup|scan/.test(s) && !c.attackUser(s));
     const svc = pickOf(svcPool.length ? svcPool : ["svc-report"], c.rnd), fails = intIn(40, 300, c.rnd), t = num("CHG", c);
@@ -679,7 +684,7 @@ const MAKERS: Maker[] = [
   } },
   // ── IT pulls a package from its internal repository with a built-in downloader (certutil, bitsadmin or curl).
   { id: "lolbin_download", kind: "lolbin", make: c => {
-    const p = c.person(IT_RE);
+    const p = c.person(IT_RE, "windows");
     if (!p) return null;
     const repo = `http://${c.assets.fileServer.toLowerCase()}.${c.assets.domain}/repo`;
     const file = pickOf(["printer-driver-x64.zip", "vpn-client-update.msi", "bios-utility.exe", "root-ca-2026.cer"], c.rnd);
@@ -697,7 +702,7 @@ const MAKERS: Maker[] = [
   } },
   // ── The help desk's licensed remote-support tool on a user's laptop.
   { id: "remote_support", kind: "remote_support", make: c => {
-    const agent = c.person(IT_RE), p = c.person();
+    const agent = c.person(IT_RE), p = c.person(undefined, "windows");
     if (!p || !agent) return null;
     const tool = pickOf([
       { name: "TeamViewer.exe", path: "C:\\Program Files\\TeamViewer\\TeamViewer.exe", label: "TeamViewer" },
@@ -715,7 +720,7 @@ const MAKERS: Maker[] = [
   } },
   // ── A freshly compiled, unsigned build run from a developer's workspace (low-prevalence binary).
   { id: "dev_build", kind: "unsigned_build", make: c => {
-    const p = c.person(DEV_RE);
+    const p = c.person(DEV_RE, "windows");
     if (!p) return null;
     const app = pickOf(["invoice-sync", "ledger-cli", "route-planner", "report-gen", "api-mock"], c.rnd);
     const path = `C:\\Users\\${p.name}\\source\\repos\\${app}\\bin\\${pickOf(["Debug", "Release"], c.rnd)}\\net8.0\\${app}.exe`;
@@ -760,16 +765,17 @@ export function fpAlerts(assets: CompanyAssets | undefined, companyId: string, c
   const seatHost = new Map<string, string>(Object.values(assets.seats ?? {}).flat().map(s => [s.user, s.host]));
   const wsPool = shuffled(assets.hosts.filter(h => h !== assets.dc && h !== assets.fileServer && !isServer(h)), rnd);
   const srvPool = shuffled([assets.fileServer, ...assets.hosts.filter(h => isServer(h) && h !== assets.dc)].filter(Boolean), rnd);
-  const freeHost = (pool: string[]) => pool.find(h => !usedHosts.has(h) && !avoidHosts.has(h)) ?? null;
+  const osOk = (h: string, os?: HostOs) => !os || companyHostOs(companyId, h) === os;
+  const freeHost = (pool: string[], os?: HostOs) => pool.find(h => !usedHosts.has(h) && !avoidHosts.has(h) && osOk(h, os)) ?? null;
   const take = (h: string | null) => { if (h) usedHosts.add(h); return h; };
-  const person = (re?: RegExp): Person | null => {
+  const person = (re?: RegExp, os?: HostOs): Person | null => {
     for (const r of roster) {
       if (usedPeople.has(r.name) || avoidUsers.has(mail(assets, r.name)) || (re && !re.test(r.title ?? ""))) continue;
       const own = seatHost.get(r.name);
       // One person, one desk: somebody whose own machine is already in this shift (an attack's rows name it) is
       // not sat at a colleague's (QA 2026-11-30: the IT seat's person, whose laptop a story named, ran a tool on a colleague's laptop).
-      if (own && (usedHosts.has(own) || avoidHosts.has(own))) continue;
-      const host = own ?? freeHost(wsPool);
+      if (own && (usedHosts.has(own) || avoidHosts.has(own) || !osOk(own, os))) continue;
+      const host = own ?? freeHost(wsPool, os);
       if (!host) continue;
       usedPeople.add(r.name); usedHosts.add(host);
       return { name: r.name, email: mail(assets, r.name), host, title: r.title ?? "" };
@@ -781,7 +787,7 @@ export function fpAlerts(assets: CompanyAssets | undefined, companyId: string, c
   const scanner = { host: `${prefix}-${sp.host}0${intIn(1, 3, rnd)}`, ip: `${assets.subnet}.${intIn(240, 252, rnd)}`, product: sp.product, account: sp.account };
   const attackUser = (a: string) => avoidUsers.has(a) || avoidUsers.has(mail(assets, a.replace(/@.*$/, "")));
   const base = { assets, companyId, rnd, ts, stack: opts.stack ?? {}, siem, platforms: new Set(opts.platforms ?? []), ips, scanner, attackUser,
-    person, workstation: () => take(freeHost(wsPool)), server: () => take(freeHost(srvPool)) };
+    person, workstation: (os?: HostOs) => take(freeHost(wsPool, os)), server: (os?: HostOs) => take(freeHost(srvPool, os)) };
 
   const eligible = MAKERS.filter(m => (siem || !m.siemOnly) && (!m.fits || m.fits({ ...base, n: 0, miss: false })));
   const ranked = rankByHistory(eligible, m => m.id, opts.seen ?? {}, rnd);
