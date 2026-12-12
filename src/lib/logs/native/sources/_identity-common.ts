@@ -76,8 +76,17 @@ export function nameFromLogin(login: string): string {
 }
 export function displayNameOf(ev: TelemetryEvent, email?: string): string | undefined {
   const raw = ev.user?.full_name ?? rawStr(ev, "okta.actor.displayName", "azure.signinlogs.properties.userDisplayName", "azure.signinlogs.user_display_name");
-  if (raw && raw !== "Okta System" && !raw.includes("Token")) return raw;
+  if (raw && raw !== "Okta System" && !raw.includes("Token") && !namesAnotherPerson(raw, email)) return raw;
   return email ? nameFromLogin(email) : undefined;
+}
+/** A first.last login whose authored display name ends in another surname: the story re-homed the login onto a
+ *  roster person and the raw name still names the old one (one record, two people). */
+const flat = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+function namesAnotherPerson(raw: string, email?: string): boolean {
+  const local = email?.split("@")[0];
+  const m = local?.match(/^[a-z]+[._]([a-z][a-z-]+)$/i);
+  if (!m) return false;
+  return !flat(raw).endsWith(flat(m[1]));
 }
 
 // ── network / geo ────────────────────────────────────────────────────────────

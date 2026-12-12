@@ -332,6 +332,13 @@ export class NoiseDeck {
     const word = (s: string) => new RegExp(`(?<![A-Za-z0-9._-])${esc(s)}(?![A-Za-z0-9_-])`, "g");
     pairs.push([new RegExp(esc(old), "gi"), to.email]);
     pairs.push([word(old.split("@")[0]), to.email.split("@")[0]]);
+    // The same login squashed the way Windows and SAM names write it ("MC\lwillems", "lwillems$"): that person too.
+    const squash = (s: string) => s.replace(/[._]/g, "");
+    const oldSq = squash(old.split("@")[0]), toSq = squash(to.email.split("@")[0]);
+    if (oldSq !== old.split("@")[0] && oldSq.length >= 4) {
+      pairs.push([word(oldSq), toSq]);
+      pairs.push([word(oldSq.toUpperCase()), toSq.toUpperCase()]);
+    }
     if (needsName && from?.name && to.name) pairs.push([new RegExp(esc(from.name), "g"), to.name]);
     if ((onHome || namesDesk) && to.home) {
       const desk = onHome ? e.hostname! : from!.home!;
