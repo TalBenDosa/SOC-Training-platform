@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "The cooperative's own new sign-in page. Everything the user noticed is true: the domain kaurivale-id.nz is a week old, its certificate is six days old, intel has nothing on it and one engine flags it as newly registered. A look-alike would look exactly like this on the surface, so the surface decides nothing. " +
     "The rows decide. WHOIS names Kaurivale Growers Cooperative Limited as registrant, at the same registrar as kaurivale.nz, and both zones sit on the same four Route 53 name servers (one reusable delegation set). The zone export shows login.kaurivale-id.nz as a CNAME to kaurivale.customdomains.okta.com, the cooperative's own identity provider tenant, with the verification TXT next to it; the identity provider's console lists the domain as verified and in use. " +
     "Change CHG0041187 registered the domain on 1 December and switched the intranet tile on 7 December at 22:40; IT announced it to all staff on 4 December and reminded them on 7 December. " +
-    "The decisive correlation: her POST to /idp/idx/identify at 08:47:21 is followed at 08:47:29 by a successful push sign-in in our own Okta System Log from her own address 192.0.2.62 with her own browser, and her session then went only to our apps. A relay page would have produced a sign-in from the relay's address, not hers. " +
+    "The decisive correlation: her POST to /idp/idx/identify at 08:47:21 is followed by a session start at 08:47:22 and a successful push sign-in at 08:47:29 in our own Okta System Log, both from her own address 192.0.2.62 with her own browser, and her session then went only to our apps. A relay page would have produced a sign-in from the relay's address, not hers. " +
     "Tell her it is the real page and thank her for checking the address; nothing to reset, nothing to block. Blocking the domain would lock every member of staff out of sign-in.",
   indicators: [],
   decoys: [
@@ -28,7 +28,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["e3", "e4", "e20", "e21", "e10"], reason: "real_infrastructure", accept: ["brand_owned_domain", "usual_pattern"],
-      explain: "The sign-in landed in the cooperative's own Okta tenant: a push sign-in and a session start at 08:47:29 from 192.0.2.62 (the Te Puke office, AS64599) with her own Chrome, eight seconds after her POST, and SSO only to our own apps. The admin console lists the domain as verified and in use.",
+      explain: "The sign-in landed in the cooperative's own Okta tenant: a session start at 08:47:22, right after her password POST of 08:47:21, and the push sign-in at 08:47:29, both from 192.0.2.62 (the Te Puke office, AS64599) with her own Chrome, and SSO only to our own apps. The admin console lists the domain as verified and in use.",
     },
     {
       spots: ["e8", "e6", "e7"], reason: "expected_by_user",

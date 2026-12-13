@@ -69,8 +69,9 @@ export function parseUrl(raw: string): UrlParts | null {
 /**
  * R5 playtest: what a browser's address bar shows for a URL. Browsers display an internationalised
  * host in Unicode when it passes their spoof checks (Chromium docs/idn.md: one script, no
- * whole-script confusable, not a top domain once diacritics are removed), so the bar shows
- * login.pakkasr\u1ea1nta.com while the request, the proxy log and DNS carry login.xn--pakkasrnta-kj3e.com.
+ * whole-script confusable, not a top domain once diacritics are removed), so the bar shows the Unicode
+ * form while the request, the proxy log and DNS carry the xn-- form. No case uses an IDN host since wave K
+ * (round 7: a visible homoglyph decided an expert case); the rule stays for any future one.
  */
 export function addressBarParts(url: string): { scheme: string; host: string; rest: string } {
   const scheme = url.startsWith("https://") ? "https://" : url.startsWith("http://") ? "http://" : "";

@@ -1,0 +1,11 @@
+{
+  "checked": [
+    {
+      "domain": "pakkasranta-sso.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain/pakkasranta-sso.com: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"pakkasranta-sso\": no page or site (sso-session-page, the look-alike sign-in host login.pakkasranta-sso.com, replaces the IDN host of round 6)",
+      "result": "unregistered"
+    }
+  ]
+}
