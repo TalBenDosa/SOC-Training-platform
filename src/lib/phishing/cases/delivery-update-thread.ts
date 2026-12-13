@@ -25,7 +25,7 @@ export const case_: PhishCase = {
   brief:
     "n.hribar (Customer Service Lead) mailed the SOC at 09:46 with a screenshot of the courier thread on her company iPhone (SLS-IPH-014). Her words: " +
     "'Two texts from VeltraPost this morning about the Kestner delivery. The second one asks me to confirm our address before 12:00. The link looks like their usual one. I opened it and closed it again without typing anything. Is it real?' " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "VeltraPost",
@@ -169,7 +169,7 @@ export const case_: PhishCase = {
         httpRequests: [{ method: "GET", url: HELP, status: 200, note: "text/html, 44 KB; Last-Modified: Mon, 02 Nov 2026 09:00:00 GMT" }],
         screenshotNote:
           "Veltra Post help page 'How we contact you'. Text: 'Our delivery texts come from the sender name VeltraPost. Our tracking links look like https://vltr.post/t/ followed by a short code and open your parcel on veltrapost.com. " +
-          "We never ask for card details, payments or address confirmation by text; delivery changes are made on the tracking page or in the Veltra Post app.'",
+          "We never ask for card details or address confirmation by text; delivery changes are made on the tracking page or in the Veltra Post app. The only charge a text from us can point to is import charges on a parcel from outside the EU: that link looks like https://vltr.post/i/ followed by a short code and opens the charges on veltrapost.com.'",
       },
     ],
     domains: [

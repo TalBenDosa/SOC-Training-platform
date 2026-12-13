@@ -39,6 +39,9 @@ import { case_ as assistantPermissionsPage } from "./assistant-permissions-page"
 import { case_ as cardPaymentCheckText } from "./card-payment-check-text";
 import { case_ as partnerFilesPage } from "./partner-files-page";
 import { case_ as voiceMessageLink } from "./voice-message-link";
+import { case_ as bookingCardPage } from "./booking-card-page";
+import { case_ as importChargesText } from "./import-charges-text";
+import { case_ as payrollRegisterMessage } from "./payroll-register-message";
 import { case_ as howItWorks } from "./how-it-works";
 import { PHISH_TUTORIAL_ID } from "../tutorial";
 
@@ -81,6 +84,9 @@ export const PHISH_CASES: PhishCase[] = [
   cardPaymentCheckText,
   partnerFilesPage,
   voiceMessageLink,
+  bookingCardPage,
+  importChargesText,
+  payrollRegisterMessage,
 ].map(withRowSpots);
 
 /**

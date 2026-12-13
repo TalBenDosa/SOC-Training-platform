@@ -1,0 +1,32 @@
+{
+  "checked": [
+    {
+      "domain": "wirbonia.pl",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.dns.pl (from the IANA bootstrap) /domain/wirbonia.pl: HTTP 404 (control google.pl 200, registered 2002-09-19); registry WHOIS whois.dns.pl port 43: 'No information available about domain name wirbonia.pl in the Registry NASK database'; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both, control google.pl resolves; wirbonia.com: rdap.verisign.com 404, NXDOMAIN; exact-string web search \"Wirbonia\": no company, product or site of that name (only unrelated taxon names Virbia, Wirenia) (booking-card-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "reserve-guestdesk.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); Verisign WHOIS whois.verisign-grs.com: 'No match for domain RESERVE-GUESTDESK.COM'; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN on both; exact-string web search \"reserve-guestdesk\": no page or site (booking-card-page, the page host tripsela.reserve-guestdesk.com)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "holdcheck-api.top",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.zdnsgtld.com/top/domain: HTTP 404 (control google.top 200); registry WHOIS whois.nic.top: 'The queried object does not exist'; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN on both, control google.top resolves; exact-string web search \"holdcheck-api\": no page or site (booking-card-page, the card form target)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "tripsela.com",
+      "role": "brand",
+      "checkedOn": "2026-12-13",
+      "method": "Recheck: rdap.verisign.com/com/v1/domain 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (fictional Tripsela brand; www, help, static, mail and reply hosts under it in booking-card-page)",
+      "result": "unregistered"
+    }
+  ]
+}

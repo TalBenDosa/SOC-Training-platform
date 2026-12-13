@@ -1,0 +1,53 @@
+{
+  "checked": [
+    {
+      "domain": "kranoria.gr",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "The .gr registry (FORTH-ICS) offers no RDAP and no port-43 WHOIS for automated clients, so the delegation decided: NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both (control google.gr: NOERROR). Exact-string web search \"Kranoria\": no organisation of that name (nearest unrelated: the village Kranochori, Kastoria) (payroll-register-message)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "kranoria.com",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "Alternative of the org name, not used, checked so the name has no live .com. rdap.verisign.com 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (payroll-register-message)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "misthoria.gr",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Fictional payroll processor (Misthoria Payroll Services I.K.E.), data only. No .gr RDAP or port-43 WHOIS; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN on both (control google.gr NOERROR). Exact-string web search \"Misthoria\" payroll: no company or page of that name (nearest unrelated: the Greek payroll software KatharosMisthos; misthos is the Greek word for wage) (payroll-register-message)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "misthoria.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Alternative of the partner name, not used. rdap.verisign.com 404; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (payroll-register-message)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "cloisend.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Fictional email encryption service (Cloisend B.V., Utrecht), data only, not a registry brand. rdap.verisign.com 404 (control google.com 200); Verisign WHOIS whois.verisign-grs.com: 'No match for \"CLOISEND.NET\".' (control google.com found); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN. Exact-string web search \"Cloisend\": no company, product or page of that name (nearest unrelated: cloisonne, cloister) (payroll-register-message)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "cloisend.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Corporate and help site of the fictional service. rdap.verisign.com 404 (control google.com 200); Verisign WHOIS whois.verisign-grs.com: 'No match for \"CLOISEND.COM\".'; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (payroll-register-message)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "draxenet.gr",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Fictional Greek access and hosting provider (Draxenet Telecom S.A., AS64781), appears only in reverse DNS. No .gr RDAP or port-43 WHOIS; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN on both. Exact-string web search \"Draxenet\" / \"Draxenet Telecom\": no company of that name (payroll-register-message)",
+      "result": "unregistered"
+    }
+  ]
+}

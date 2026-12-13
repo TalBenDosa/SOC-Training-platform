@@ -10,7 +10,7 @@ export const case_: PhishCase = {
   org: { name: "Corrabeg Wines", sector: "Wine importer and distributor", country: "Ireland", size: "about 25 staff", mailPlatform: "Google Workspace", domain: "corrabegwines.ie" },
   brief:
     "s.dunphy (Office Coordinator) sent the SOC mailbox a screenshot of two texts she received this morning on her company iPhone, " +
-    "and asks what she should do with them. Decide what they are, flag what supports your decision and choose the response.",
+    "and asks what she should do with them. Decide what they are, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "+44 7700 900318",
@@ -182,7 +182,7 @@ export const case_: PhishCase = {
           { k: "Text sender", v: "VeltraPost (sender name); no mobile numbers" },
           { k: "Links in texts", v: "vltr.post and veltrapost.com only" },
           { k: "Redelivery", v: "Free of charge; book it in the app or at veltrapost.com/redelivery" },
-          { k: "Customs or duty", v: "'Shown in your account at veltrapost.com before delivery; pay in the account or the Veltra Post app.'" },
+          { k: "Customs or duty", v: "'Import charges on a parcel from outside the EU are shown in your account at veltrapost.com before delivery, and we text a link to them (vltr.post/i/ and a short code); pay on veltrapost.com or in the Veltra Post app.'" },
         ],
       },
       {

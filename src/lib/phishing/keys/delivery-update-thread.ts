@@ -19,7 +19,7 @@ export const key: PhishKey = {
     {
       spots: ["s14", "e3", "e4", "e5", "e6", "e7", "e9", "e11"], type: "open_redirect", weight: "required", decides: true,
       explain: "The link uses a redirect endpoint on the brand's real short-link domain. vltr.post/r takes any address in u= (here base64url-encoded, so the destination cannot be read in the text) and answers with a 302 to it. The trusted first hop is what made the link look like the usual one and pass the web filter.",
-      proof: "URLs tool: GET vltr.post/r?u=... 302, Location https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/; proxy rows 09:38:55 (n.hribar) and 09:51:16 (m.zajc): 302 with that Location, then the page on www.torvanel-ceramics.com. Records: the carrier account (e15) and the help page list only vltr.post/t/<code> tracking links.",
+      proof: "URLs tool: GET vltr.post/r?u=... 302, Location https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si/9DW7RX/; proxy rows 09:38:55 (n.hribar) and 09:51:16 (m.zajc): 302 with that Location, then the page on www.torvanel-ceramics.com. Records: the carrier account (e15) lists only vltr.post/t/<code> tracking links, and the help page adds only vltr.post/i/<code> for import charges.",
     },
     {
       spots: ["e8", "e10"], type: "credentials_submitted", accept: ["credential_request", "payment_request"], weight: "required", decides: true, followUp: true,
@@ -34,7 +34,7 @@ export const key: PhishKey = {
     {
       spots: ["s1", "s10"], type: "spoofed_sender_id", weight: "required",
       explain: "An alphanumeric sender ID is a free-text label set by whoever submits the text to an SMS gateway; the phone threads every message with that label together. Being in the genuine thread proves nothing. What shows the 09:37 text is not Veltra Post's is where its link lands and what it asks: the brand's redirect sends this one to a ceramics shop's WordPress folder instead of www.veltrapost.com, and the page asks for an address and a fee.",
-      proof: "URLs tool: the 26 Nov and 08:12 links end on www.veltrapost.com, the 09:37 link on www.torvanel-ceramics.com; the carrier account record (e15) and the Veltra Post help page say texts never ask for address confirmation or payment.",
+      proof: "URLs tool: the 26 Nov and 08:12 links end on www.veltrapost.com, the 09:37 link on www.torvanel-ceramics.com; the carrier account record (e15) and the Veltra Post help page say texts never ask for address confirmation or card details, and point to a charge only for import charges on a parcel from outside the EU, which this text does not claim.",
     },
     {
       spots: ["s11", "e14", "s13"], type: "unusual_request", accept: ["brand_inconsistency"], weight: "bonus",

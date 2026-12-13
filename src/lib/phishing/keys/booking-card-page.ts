@@ -1,0 +1,94 @@
+import type { PhishKey } from "../types";
+
+export const key: PhishKey = {
+  id: "booking-card-page",
+  verdict: "malicious",
+  summary:
+    "Card theft through a taken-over hotel account on a booking platform. Someone has the login of Hotel Lindtorp's partner account on Tripsela and uses it the way the hotel would: through Tripsela's own guest messaging. " +
+    "That is why the message reached m.kurowiecka as a genuine Tripsela notice (SPF, DKIM and DMARC aligned for tripsela.com) and why the page knows her name, her dates, her room and the price: the person behind it can read the hotel's reservations. Real details prove access to the booking, not who is asking. " +
+    "The page itself is a faithful copy of the Tripsela look, but it is not on tripsela.com. The host is tripsela.reserve-guestdesk.com: 'tripsela' is only a label on reserve-guestdesk.com, a domain created on 4 December at a retail registrar with the owner hidden, with a Let's Encrypt certificate from the same evening. Tripsela's own domain is from 2011, registered by Tripsela Travel AB at CSC, with an organisation-validated certificate. " +
+    "The card form posts to holdcheck-api.top, a third domain created on 3 December. The proxy shows that her browser opened the page and its three resources and sent nothing to holdcheck-api.top. A colleague, b.wilczarski, has a booking at the same hotel and got a notice of a message from it six seconds later. " +
+    "Block both attacker hosts at the proxy (never tripsela.com, which carries every real booking mail), check who else opened the link, tell her and her colleague not to enter card data, call the hotel on the number in the booking confirmation so it can secure its account, and report the page and the abused hotel account to Tripsela. Nothing was downloaded and nothing ran, so isolating the laptop does nothing.",
+  indicators: [
+    {
+      spots: ["s1", "e2"], type: "subdomain_trick", accept: ["lookalike_domain"], weight: "required",
+      explain:
+        "Read the address bar from the right. The registrable domain is reserve-guestdesk.com; 'tripsela' is a label its owner put in front of it, which anyone can do for a domain they own. A Tripsela page sits on tripsela.com, like the Help Centre and Privacy links at the bottom of this same page.",
+      proof: "Address bar: tripsela.reserve-guestdesk.com; Domain lookup: reserve-guestdesk.com is its own registered domain, not a Tripsela name.",
+    },
+    {
+      spots: ["w1", "w2", "s1", "s12", "e2", "e3", "e4", "e5"], type: "new_domain", weight: "required", decides: true,
+      explain:
+        "The ownership record settles who runs the page. reserve-guestdesk.com was created on 4 December, four days before the message, at NameSilo with the owner redacted and the registrar's default name servers; its certificate was issued by Let's Encrypt the same evening and first logged that day. " +
+        "Tripsela's domain was created in 2011 by Tripsela Travel AB at CSC, runs its own name servers and has an organisation-validated wildcard certificate. A brand does not take card details on a four-day-old domain with none of its own fingerprints. The form target holdcheck-api.top is a day older still.",
+      proof:
+        "Domain lookup / WHOIS: reserve-guestdesk.com registered 2026-12-04, NameSilo, REDACTED FOR PRIVACY, ns1 to ns3.dnsowl.com; certificate Let's Encrypt YR1, notBefore 2026-12-04 19:41, CT first seen 2026-12-04. holdcheck-api.top registered 2026-12-03, Gname. " +
+        "tripsela.com: 2011-04-12, CSC Corporate Domains, Tripsela Travel AB, ns-a1/ns-a2.tripsela.com, Sectigo OV certificate.",
+    },
+    {
+      spots: ["s12"], type: "form_offsite", weight: "required", decides: true,
+      explain:
+        "The card form does not post to the page's own host, and not to Tripsela either: it sends name, card number, expiry and security code to holdcheck-api.top. Nothing on the page shows this; only the page source and the URLs tool do. A real payment step posts to the platform or its payment provider.",
+      proof: "Page source: <form method=\"POST\" action=\"https://holdcheck-api.top/v2/card/hold\">; URLs tool: form action of the replayed page; GET on it answers 405 Allow: POST.",
+    },
+    {
+      spots: ["e7", "e8"], type: "compromised_sender", weight: "required",
+      explain:
+        "The link did not come from a look-alike mail. It came through Tripsela's own messaging, written in the hotel's name: the notice is real Tripsela mail and quotes the hotel's message, link included, and a notice of a message from the same hotel reached the second Wirbonia guest there six seconds later. " +
+        "The channel is genuine; the hotel's partner account behind it is in someone else's hands. This is why 'it came from Tripsela' does not clear the link.",
+      proof:
+        "Mail search: notice from messages@tripsela.com at 07:52:41, open it: DKIM d=mail.tripsela.com pass, SPF pass for 192.0.2.118, DMARC pass for tripsela.com; body 'Message from Hotel Lindtorp' with the reserve-guestdesk.com link. Next row: a notice of a message from Hotel Lindtorp about booking TS-6182-5519 (b.wilczarski) at 07:52:47.",
+    },
+    {
+      spots: ["s14", "s15", "s16"], type: "credential_request", accept: ["payment_request"], weight: "bonus",
+      explain:
+        "Full card number, expiry and security code. A card form alone is not the tell: real booking sites ask for a card on their own pages. Where the form lives and where it posts decide.",
+    },
+    {
+      spots: ["s10"], type: "urgency", weight: "bonus",
+      explain: "Twenty-four hours, so the guest acts before calling the hotel.",
+    },
+    {
+      spots: ["s11", "s9"], type: "threat_consequence", accept: ["unusual_request"], weight: "bonus",
+      explain: "Losing the room before a business trip is the pressure. A property that cannot charge a guaranteed card contacts the platform or calls the guest; it does not send a link to a card form.",
+    },
+    {
+      spots: ["s13"], type: "prefilled_victim", weight: "bonus",
+      explain: "Her name is already in the card form, filled in from the reservation the attacker can read in the hotel's account.",
+    },
+    {
+      spots: ["e2"], type: "user_clicked", weight: "bonus",
+      explain: "Her browser opened the page at 08:58:26 and loaded its three resources. Opening alone gives nothing away; there is no request to holdcheck-api.top after it.",
+    },
+  ],
+  decoys: [
+    { spot: "s2", explain: "The Tripsela wordmark is right. A brand's look takes minutes to copy and proves nothing either way." },
+    { spot: "s4", explain: "The greeting uses her full name. It comes from the reservation, which the attacker can read in the hotel's account; it does not show that Tripsela wrote the page." },
+    { spot: "s6", explain: "The dates are correct: they match booking TS-6182-3407 in the travel desk record. Correct details prove access to the reservation, not who is asking." },
+    { spot: "s8", explain: "The price and 'pay at the property' match the booking record. Copied from the reservation, like the dates." },
+    { spot: "s18", explain: "'Encrypted in transit' is true of any HTTPS page, the attacker's included. A padlock says the connection is encrypted, not who is on the other end." },
+    { spot: "s19", explain: "The Help Centre link goes to the real help.tripsela.com. Copied pages keep the brand's own footer links; the form target decides." },
+    { spot: "e1", explain: "This is the real Tripsela message page on www.tripsela.com, where she read the hotel's message. Visiting it is normal; the message inside is the problem." },
+  ],
+  clears: [
+    { spots: ["e9", "e10"], reason: "real_infrastructure", accept: ["brand_owned_domain", "known_thread"],
+      explain: "The booking confirmations of 24 November are Tripsela's own mail (bookings@tripsela.com, Message-IDs from mail.tripsela.com) for two real, confirmed bookings in the company's travel account. They explain why a hotel message is plausible; they say nothing about who wrote this morning's message." },
+    { spots: ["w3"], reason: "brand_owned_domain",
+      explain: "tripsela.com belongs to Tripsela Travel AB since 2011 (CSC, own name servers, OV certificate). It is the yardstick the page host fails, and the reason tripsela.com itself must stay unblocked." },
+  ],
+  actions: {
+    required: ["block_url", "check_clicks", "notify_user", "notify_partner", "report_brand",
+      { action: "verify_out_of_band", optional: true }, { action: "block_ip", optional: true }, { action: "purge_mailboxes", optional: true },
+      { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
+    wrong: ["block_sender", "isolate_host"],
+  },
+  skills: ["Messages through a booking platform from a taken-over partner account", "Reading the registrable domain behind a brand label", "Domain age and ownership with WHOIS and the certificate", "Where a card form posts"],
+  reference:
+    "Hotel partner-account takeover on a booking platform, then card phishing of the hotel's guests through the platform's genuine messaging: " +
+    "Secureworks Counter Threat Unit, 'Vidar Infostealer Steals Booking.com Credentials in Fraud Scam' (November 2023; stolen admin.booking.com logins used to message guests and ask them to confirm card details); " +
+    "Akamai Security Intelligence Group, 'Sophisticated Phishing Campaign Targeting Hospitality' (September 2023; a message through the platform with a card 'verification' link and a 24-hour cancellation threat, a payment page in the platform's look with the real reservation); " +
+    "Perception Point research on compromised Booking.com hotel accounts (September 2023; hosts that put the platform's name as a label in front of an unrelated domain); " +
+    "Swiss NCSC weekly review 10/2024 'Fraudulent emails sent using booking.com platform'; " +
+    "Microsoft Threat Intelligence, 'Phishing campaign impersonates Booking.com, delivers a suite of credential-stealing malware' (13 March 2025; Storm-1865 targets hotel staff, and in 2023 targeted hotel guests with the same techniques). " +
+    "Brands and the hotel are fictional.",
+};
