@@ -234,6 +234,11 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
     },
   },
   tools: {
+    people: [
+      { user: "j.thornbury", role: "Housing officer" },
+      { user: "s.blackwood", role: "Income officer" },
+      { user: "e.tolliver", role: "Customer contact centre lead" },
+    ],
     urls: [
       {
         url: PLAY,

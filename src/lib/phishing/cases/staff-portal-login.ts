@@ -93,6 +93,11 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "j.holmqvist", role: "Social services caseworker" },
+      { user: "s.nyberg", role: "Planning officer" },
+      { user: "k.ostlund", role: "Payroll administrator" },
+    ],
     urls: [
       {
         url: PAGE,

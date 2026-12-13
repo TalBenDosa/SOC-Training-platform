@@ -120,6 +120,9 @@ Authentication-Results: mx.google.com;
     },
   },
   tools: {
+    people: [
+      { user: "m.oudekerk", role: "Outside our directory: the Velmont Institute address the message gives" },
+    ],
     urls: [],
     domains: [
       {

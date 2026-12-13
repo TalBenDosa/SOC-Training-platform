@@ -57,7 +57,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["call_bank_known_number", "bank_revoke_access", { action: "reset_credentials", targets: ["c.lehner"] }, "rotate_browser_secrets", { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance", "block_hash", { action: "preserve_evidence", targets: ["IB-NB-0217"] }, "fix_alert_gap", { action: "block_url", targets: ["bauplanviewer-pro.com"], wrongTargets: ["orvanebank.de"] }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["report_junk_phone", "block_number_mdm", "bank_cancel_card", "approve_bank_check", "confirm_payment_bank"],
+    wrong: ["close_tune_detection", "report_junk_phone", "block_number_mdm", "bank_cancel_card", "approve_bank_check", "confirm_payment_bank"],
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {

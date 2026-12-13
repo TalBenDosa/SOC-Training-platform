@@ -61,6 +61,11 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "Texts are not logged on the phone or by IT; the carrier's fleet portal lists the texts Telvio itself sent to the line (Records), not texts from other senders. Web traffic from company phones goes through the proxy (Proxy logs).",
+    people: [
+      { user: "y.brosius", role: "Transfer agency officer" },
+      { user: "l.olinger", role: "Mobile fleet administrator (IT)" },
+    ],
     urls: [
       {
         url: LINK,

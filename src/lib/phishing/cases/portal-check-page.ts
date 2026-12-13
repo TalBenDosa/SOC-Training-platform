@@ -100,6 +100,9 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "l.mardesic", role: "Fleet technical manager" },
+    ],
     urls: [
       {
         url: PAGE,

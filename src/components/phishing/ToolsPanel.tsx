@@ -118,7 +118,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
   if (c.tools.proxyLogs?.length) tabs.push({ id: "proxy", label: "Proxy logs", Icon: ScrollText });
   if (c.tools.signInLog?.rows.length) tabs.push({ id: "signin", label: "Sign-ins", Icon: KeyRound });
   if (c.tools.endpointEvents?.rows.length) tabs.push({ id: "endpoint", label: "Endpoint", Icon: MonitorSmartphone });
-  if (c.tools.businessRecords?.length) tabs.push({ id: "records", label: "Records", Icon: Database });
+  if (c.tools.businessRecords?.length || c.tools.people?.length) tabs.push({ id: "records", label: "Records", Icon: Database });
   if (c.tools.auditLogs?.some(l => l.rows.length)) tabs.push({ id: "audit", label: "Audit logs", Icon: FileClock });
   const [tabState, setTabState] = useState<Tab>(tabs[0].id);
   // A case without the remembered tab (another case opened in the same panel) falls back to the first.
@@ -174,6 +174,11 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
           <span className="font-semibold text-slate-300">Clock: {c.org.name} local time, {zoneLabel(zone)}.</span>{" "}
           Every log time is shown in it. Raw message headers keep each server&apos;s own zone, with local times listed under the source. Certificate and intel dates are UTC, as those services publish them.
         </p>
+        {c.tools.phoneLogs && (
+          <p className="text-[11px] leading-relaxed text-slate-400" data-testid="phone-logs-note">
+            <span className="font-semibold text-slate-300">Phone logs:</span> {c.tools.phoneLogs}
+          </p>
+        )}
         {tab === "headers" && a.kind === "email" && <HeadersTool zone={zone} senderLocation={a.senderLocation} raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
@@ -187,7 +192,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} zone={zone} />}
         {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} zone={zone} />}
         {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} zone={zone} ran={found.ran} run={found.run} />}
-        {tab === "records" && c.tools.businessRecords && <RecordsTool records={c.tools.businessRecords} />}
+        {tab === "records" && <RecordsTool records={c.tools.businessRecords ?? []} people={c.tools.people} />}
         {tab === "audit" && c.tools.auditLogs && <AuditTool logs={c.tools.auditLogs} zone={zone} />}
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
@@ -926,9 +931,14 @@ function mailDateLocal(date: string, zone: CaseZone): string {
   const abbr = zoneAbbr(zone, u);
   return `${date} (local ${fmtLocal(u, zone)} ${abbr})`;
 }
-function RecordsTool({ records }: { records: NonNullable<Tools["businessRecords"]> }) {
+function RecordsTool({ records, people }: { records: NonNullable<Tools["businessRecords"]>; people?: Tools["people"] }) {
   return (
     <>
+      {people?.length ? (
+        <Section title="Staff directory: people named in these records">
+          {people.map(p => <KV key={p.user} k={p.user} v={p.role} mono={false} />)}
+        </Section>
+      ) : null}
       {records.map((r, i) => (
         <Section key={i} title={r.system}>
           {/* R2 G10: the whole record is the click target. */}

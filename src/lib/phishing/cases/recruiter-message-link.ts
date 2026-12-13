@@ -85,6 +85,11 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "d.nair", role: "Grains trader" },
+      { user: "w.chua", role: "Risk analyst" },
+      { user: "k.rajan", role: "Treasury operations officer" },
+    ],
     urls: [
       {
         url: SIGNIN,

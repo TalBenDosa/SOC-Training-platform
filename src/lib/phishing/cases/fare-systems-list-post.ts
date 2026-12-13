@@ -262,6 +262,10 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
     ],
   },
   tools: {
+    people: [
+      { user: "m.hrubes", role: "Fare systems engineer" },
+      { user: "l.kratochvil", role: "Ticketing operations manager" },
+    ],
     urls: [
       {
         url: INFO,

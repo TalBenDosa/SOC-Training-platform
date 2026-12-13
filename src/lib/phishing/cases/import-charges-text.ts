@@ -82,6 +82,7 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "Texts are not logged on the phone or by IT: the thread on her phone is the only copy. Web traffic from company phones goes through the proxy (Proxy logs).",
     urls: [
       {
         url: OLD_LINK,

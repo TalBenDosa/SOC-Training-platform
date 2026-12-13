@@ -135,6 +135,9 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
     },
   },
   tools: {
+    people: [
+      { user: "r.mcbride", role: "Port operations coordinator" },
+    ],
     urls: [
       {
         url: BTN,

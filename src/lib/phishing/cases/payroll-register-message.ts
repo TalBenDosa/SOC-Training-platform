@@ -271,6 +271,9 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
     },
   },
   tools: {
+    people: [
+      { user: "s.lianidis", role: "HR and payroll officer" },
+    ],
     urls: [
       {
         url: HELP,

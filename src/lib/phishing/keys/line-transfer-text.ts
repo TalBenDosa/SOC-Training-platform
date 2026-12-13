@@ -82,13 +82,13 @@ export const key: PhishKey = {
   ],
   actions: {
     required: [
-      "block_url", "check_clicks", "warn_recipients", "contact_actor_user", "carrier_lock_line", "report_brand",
+      "block_url", "check_clicks", "warn_recipients", "contact_actor_user", "carrier_lock_line", "bank_secure_line", "report_brand",
       { action: "notify_user", optional: true }, { action: "verify_out_of_band", optional: true }, { action: "report_carrier", optional: true },
       { action: "block_number_mdm", optional: true }, { action: "report_junk_phone", optional: true }, { action: "block_ip", optional: true },
       { action: "user_guidance", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["isolate_host", "reimage_device", "text_stop", "bank_cancel_card"],
+    wrong: ["close_tune_detection", "isolate_host", "reimage_device", "text_stop", "bank_cancel_card"],
   },
   // R7 playtest: the light intermediate scope step (accounts only). She posted the form; y.brosius only opened it.
   scope: { recipients: [], accounts: ["a.feltgen@kelsbour.lu"], hosts: [] },

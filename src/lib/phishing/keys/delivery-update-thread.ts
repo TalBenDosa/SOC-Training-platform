@@ -80,7 +80,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["block_number_mdm", "reset_credentials", "isolate_host", "report_junk_phone", "bank_revoke_access"],
+    wrong: ["close_tune_detection", "block_number_mdm", "reset_credentials", "isolate_host", "report_junk_phone", "bank_revoke_access"],
   },
   scope: { recipients: [], accounts: ["m.zajc@sotlavia.si"], hosts: [] },
   keyTerms: ["Redirect parameter (u=, url=, next=)", "Sender ID (a name instead of a number)"],

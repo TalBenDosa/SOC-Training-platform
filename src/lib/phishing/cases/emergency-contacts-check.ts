@@ -144,6 +144,10 @@ Authentication-Results: mx.google.com;
     },
   },
   tools: {
+    people: [
+      { user: "k.mcgarry", role: "Housing officer" },
+      { user: "d.oyelaran", role: "Repairs coordinator" },
+    ],
     urls: [
       {
         url: PORTAL_EC,

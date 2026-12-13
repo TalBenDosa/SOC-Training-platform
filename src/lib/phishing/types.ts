@@ -70,6 +70,8 @@ export const INDICATOR_TYPES = {
   open_redirect: { family: "Links", label: "Trusted site used as a redirect to another site", channels: ["email", "sms", "web"] as Channel[], help: "A known site's redirect endpoint sends the visitor on to an outside address carried in the link (url=, next=, redirect=). Click tracking that ends on the sender's own site does not count.", example: "https://trusted.example/out?url=https://other.example/ : a site's redirect endpoint forwards to an outside address carried in the link itself. A marketing click-tracking link that ends on the sender's own site is not this." },
   cloaking: { family: "Links", label: "Link shows scanners a different page than the victim", channels: ["email", "sms", "web"] as Channel[], help: "A sandbox or scanner gets a harmless page; the user's own browser gets another one.", example: "The sandbox gets a blank 'not found' page; a normal browser from the victim's country gets the sign-in page." },
   subdomain_trick: { family: "Links", label: "Brand name placed in a subdomain or path of another domain", channels: ["email", "sms", "web"] as Channel[], help: "A known name sits left of the real domain or in the path.", example: "example-bank.example.account-check.example: the real domain is account-check.example." },
+  // R8 playtest: a sponsored result as the entry point, its own finding (it was stretched onto brand_inconsistency).
+  malvertising: { family: "Links", label: "Sponsored search result or ad that leads to a look-alike", channels: ["email", "sms", "web"] as Channel[], help: "A paid result or ad sits above the real one and sends the click to a host the brand does not own. The ad redirect itself belongs to the ad network; what matters is where it lands.", example: "The top 'Sponsored' result for a meeting app download goes to meetingapp-desktop.example, not to the vendor's own domain." },
   // QR
   qr_code: { family: "QR", label: "QR code that moves the victim off the protected device", channels: ["email", "web"] as Channel[], help: "A code to scan with a phone, outside the company's link checks.", example: "\"Scan this code with your phone to re-activate MFA\" in a mail opened on a work laptop." },
   // Attachments
@@ -79,6 +81,8 @@ export const INDICATOR_TYPES = {
   malicious_hash: { family: "Attachments", label: "Attachment hash known as malicious", channels: ["email"] as Channel[], help: "The file's hash is already known to intel sources.", example: "The attachment's SHA-256 is already known to intel engines as a downloader." },
   // Web page
   cert_issue: { family: "Web page", label: "Certificate problem (mismatch, very new, free cert on a brand page)", channels: ["email", "sms", "web"] as Channel[], help: "The certificate does not fit the site it claims to be.", example: "A certificate issued yesterday for a brand name on a page that should be the brand's own." },
+  // R8 playtest: the publisher in the code signature, as a finding of its own.
+  untrusted_signer: { family: "Attachments", label: "File signed by a publisher that is not the vendor (or not signed)", channels: ["email", "sms", "web"] as Channel[], help: "The code signature names who signed the file. A valid signature in another company's name, or none, on what claims to be a vendor's installer means it is not the vendor's file.", example: "An installer for ExampleApp signed by 'Northgate Trading Ltd' with a certificate created last month, where the vendor signs as ExampleApp Inc." },
   form_offsite: { family: "Web page", label: "Form sends data to a different domain", channels: ["email", "web"] as Channel[], help: "What you type is posted to another domain than the page's.", example: "A page on one domain whose form posts the password to collect.other-domain.example." },
   // R6 playtest: the page itself builds the file in the browser, so no download request crosses the proxy.
   html_smuggling: { family: "Web page", label: "Page or attachment builds a file in the browser and saves it (HTML smuggling)", channels: ["email", "sms", "web"] as Channel[], help: "Script in the page assembles the file locally and saves it, so the gateway and the proxy never see a file download.", example: "A 'voicemail player' page that saves VM_0812.zip to Downloads although the proxy shows no request for any zip." },
@@ -129,9 +133,9 @@ export const RESPONSE_ACTIONS = {
   block_ip:               { label: "Block the IP address (firewall, proxy and sign-in policy)", channels: ALL, targets: ["ip"] as TargetKind[], does: "Blocks the address at the firewall, the proxy and in the sign-in policy." },
   // R6 playtest: a file can arrive from a text or a page too; the hunt is part of the same step.
   block_hash:             { label: "Block the file hash on endpoints and hunt for it", channels: ALL, does: "Stops the file (by its SHA-256) from running on our endpoints and searches every device for it, so other copies are found." },
-  reset_credentials:      { label: "Reset the password and revoke sessions", channels: ALL, targets: ["account"] as TargetKind[], does: "Sets a new password and signs the account out everywhere. Aimed at the account that gave its password away or was used by someone else." },
+  reset_credentials:      { label: "Reset the work account password and revoke its sessions", channels: ALL, targets: ["account"] as TargetKind[], does: "Sets a new password and signs the account out everywhere. Aimed at the account that gave its password away or was used by someone else. For a secret outside the work directory (a personal platform password, a phone account PIN) use the outside-account action instead." },
   revoke_downstream:      { label: "Revoke sessions and tokens in connected apps", channels: ALL, targets: ["account"] as TargetKind[], does: "Ends sessions and tokens in the apps the account reaches through single sign-on (cloud consoles, code hosting, HR)." },
-  revoke_app_consent:     { label: "Revoke one app's consent or offline token for the user", channels: ALL, targets: ["account"] as TargetKind[], does: "Removes one app's permission or long-lived token from the account, without a password reset." },
+  revoke_app_consent:     { label: "End one app's offline sessions and refresh tokens, or revoke its consent", channels: ALL, targets: ["account"] as TargetKind[], does: "Removes one app's permission or long-lived token from the account, without a password reset." },
   review_mfa_methods:     { label: "Review and remove sign-in methods the user did not add", channels: ALL, targets: ["account"] as TargetKind[], does: "Lists the account's sign-in methods and removes any the owner did not add." },
   // R4: the containment step for a mailbox rule or forwarding the attacker set.
   remove_mailbox_rules:   { label: "Remove mailbox rules and forwarding the user did not set", channels: ALL, targets: ["account"] as TargetKind[], does: "Deletes inbox rules and forwarding the owner did not create." },
@@ -161,7 +165,7 @@ export const RESPONSE_ACTIONS = {
   isolate_host:           { label: "Isolate the affected host", channels: ALL, targets: ["host"] as TargetKind[], does: "Cuts the device off the network, except from the EDR console, so the attack cannot spread." },
   contact_actor_user:     { label: "Contact the user who replied or acted", channels: ALL, targets: ["account"] as TargetKind[], does: "Calls the person who already acted (replied, paid, typed a password) to stop them and learn what they did." },
   // R4: offered on every channel (a payroll or payee change made through a phished account is a web case).
-  hold_payment:           { label: "Hold the payment and freeze the payee or bank-detail change", channels: ALL, does: "Stops the payment run for this payee and freezes the bank-detail change until it is verified." },
+  hold_payment:           { label: "Hold the payment and freeze the payee, bank-detail or salary-account change", channels: ALL, does: "Stops the payment run for this payee and freezes the bank-detail change until it is verified. A salary-account change made through a stolen login goes to HR and payroll to freeze before the next payroll run." },
   // R7 playtest: what a BEC case and a genuine bank check need.
   report_mule_account:    { label: "Report the receiving bank account to our bank (recall and fraud report)", channels: ALL, does: "Asks our bank to recall any payment already sent and to report the account the attacker gave to the receiving bank as a fraud account, so it can be frozen." },
   approve_bank_check:     { label: "Tell the user to answer the bank's check as genuine (reply as asked or confirm in the bank app)", channels: ["sms", "email"] as Channel[], does: "Tells the user the bank's check is real and the payment is ours, so she answers it as the bank asked (the reply it names, or the confirmation in the bank's own app)." },
@@ -178,7 +182,7 @@ export const RESPONSE_ACTIONS = {
   // R7 playtest: a warning for copies that cannot be purged (a platform message, a text, a page), and every release request.
   warn_recipients:        { label: "Warn the other people who got the same message", channels: ALL, does: "Tells every other person who got the same message (or the same kind of message) that it is an attack and what to do if they acted. Use it when their copies cannot be purged: a platform message, a text, a page." },
   notify_user:            { label: "Tell the user the result", channels: ALL, does: "Tells the person who reported it what it was and what to do now." },
-  report_brand:           { label: "Report the abuse to the impersonated brand or hosting provider", channels: ALL, does: "Reports the page or account to the brand that was copied or to the hosting provider, so it is taken down. Use it for a copied brand or a page host; when a real partner's or platform account sent the lure, notify the partner." },
+  report_brand:           { label: "Report the abuse to the impersonated brand or hosting provider (copied page, spoofed sender ID, abused redirect)", channels: ALL, does: "Reports the page or account to the brand that was copied or to the hosting provider, so it is taken down. Use it for a copied brand or a page host; when a real partner's or platform account sent the lure, notify the partner. A spoofed sender ID or an abused open redirect goes to the brand that owns them, without blocking its genuine sender ID or domain." },
   verify_out_of_band:     { label: "Verify the request with the sender by a known phone number", channels: ALL, does: "Calls the claimed sender on a number you already have, not one from the message. Use it to check a request before anyone acts on it; once the name is known to be abused, tell the impersonated person instead." },
   release_message:        { label: "Release the message to the user (no action needed)", channels: ["email"] as Channel[], does: "Lets the held or reported message through to the user: use it only for a genuine message." },
   mark_spam:              { label: "Move to junk and tune the spam filter", channels: ["email"] as Channel[], does: "Moves the message to junk and teaches the spam filter. For unwanted mail that is not an attack." },
@@ -186,6 +190,12 @@ export const RESPONSE_ACTIONS = {
   // R4 playtest wave B: what a phone report needs instead of the mail gateway's junk folder.
   report_junk_phone:      { label: "Tell the user to report the text as junk on the phone and delete it", channels: ["sms"] as Channel[], does: "Tells the user to report the text as junk in the phone's messages app and delete it." },
   text_stop:              { label: "Tell the user to reply STOP to the sender", channels: ["sms"] as Channel[], does: "Tells the user to reply STOP to the sender. Safe only for a real company's marketing short code; replying to a scam confirms the number is live." },
+  // R8 playtest: the steps the testers looked for and did not find (wave N).
+  quarantine_file:        { label: "Delete or quarantine the downloaded file (the host stays online)", channels: ALL, targets: ["host"] as TargetKind[], does: "Has the EDR quarantine a file that was saved but never run, keeping a copy for analysis. Nothing ran, so the device is not cut off the network." },
+  bank_secure_line:       { label: "Warn the bank and move its codes and approvals off the line at risk", channels: ALL, does: "Tells the bank, on its known number, that the phone line that receives its one-time codes or payment approvals may be taken over, and moves those codes to another method until the line is safe." },
+  fix_auth_gap:           { label: "Close the sign-in gap the attacker used (MFA or SSO on an app that still takes the password)", channels: ALL, does: "Opens the fix for an application or protocol that still accepts the password alone (a legacy login, an LDAP bind, a Wi-Fi profile), so a stolen password stops working there too." },
+  close_tune_detection:   { label: "Close the alert as benign and tune the detection", channels: ALL, does: "Closes an alert-led case as a benign true positive and adjusts the rule that raised it (an allow-list entry for a known supplier, a category correction), so the same lawful activity does not raise the alert again." },
+  reset_outside_account:  { label: "Have the user change an outside account's password or PIN", channels: ALL, does: "For a secret that is not the work directory password (a personal platform account, a phone account PIN): the user changes it on the provider's own site or app and signs out its other sessions, and the SOC checks whether it was reused at work." },
 } as const satisfies Record<string, { label: string; channels: Channel[]; targets?: TargetKind[]; does: string }>;
 export type ResponseAction = keyof typeof RESPONSE_ACTIONS;
 export const actionTargets = (a: ResponseAction): readonly TargetKind[] => (RESPONSE_ACTIONS[a] as { targets?: readonly TargetKind[] }).targets ?? [];
@@ -478,6 +488,14 @@ export interface PhishTools {
   };
   /** Business systems: ERP vendor master, CRM, MDM, directory, calendar. Key-value records. */
   businessRecords?: BusinessRecord[];
+  /**
+   * R8 playtest: a directory line (job role) for every person the records name who is not introduced in the
+   * brief, so a row can be cleared or kept by who the person is, not by guessing. Job titles only, neutral:
+   * never what the person did in this case (gate G61).
+   */
+  people?: { user: string; role: string }[];
+  /** R8 playtest: for a text or phone case, what the phone and IT keep (often nothing), said plainly (gate G62). */
+  phoneLogs?: string;
   /**
    * R4 playtest wave C: audit and server logs in the product's own format, one block per source
    * (Microsoft Purview audit records, AWS CloudTrail events, GitHub audit log events, Dovecot and

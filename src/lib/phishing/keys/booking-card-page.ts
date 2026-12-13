@@ -80,7 +80,7 @@ export const key: PhishKey = {
     required: ["block_url", "check_clicks", "notify_user", "notify_partner", "report_brand", "warn_recipients",
       { action: "verify_out_of_band", optional: true }, { action: "block_ip", optional: true }, { action: "purge_mailboxes", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["block_sender", "isolate_host"],
+    wrong: ["close_tune_detection", "block_sender", "isolate_host"],
   },
   // R7 playtest: the light intermediate scope step (accounts only).
   scope: { recipients: [], accounts: [], hosts: [] },

@@ -37,7 +37,7 @@ export const key: PhishKey = {
       "DMARC (RFC 9989): _dmarc.pumvara.eu publishes p=none, a monitoring policy that is common on a domain set up weeks ago; both identifiers pass and align, so DMARC passes. The policy only says what a receiver should do on a failure; there is none here.",
   },
   actions: {
-    required: ["notify_user", { action: "verify_out_of_band", optional: true }],
+    required: ["notify_user", "close_tune_detection", { action: "verify_out_of_band", optional: true }],
     wrong: ["block_url", "block_sender", "purge_mailboxes", "call_bank_known_number", "hold_payment", "escalate_finance", "reset_credentials", "notify_partner", "report_brand", "isolate_host", "block_ip"],
   },
   clears: [

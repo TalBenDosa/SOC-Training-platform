@@ -276,6 +276,15 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
     },
   },
   tools: {
+    people: [
+      { user: "r.lauber", role: "Account executive, commercial lines" },
+      { user: "p.egli", role: "Claims handler" },
+      { user: "d.frei", role: "Underwriting assistant" },
+      { user: "a.bachmann", role: "Client service manager" },
+      { user: "n.kaelin", role: "Broker, private clients" },
+      { user: "j.schnyder", role: "Finance controller" },
+      { user: "s.ammann", role: "Office manager" },
+    ],
     urls: [
       {
         url: PLAY,

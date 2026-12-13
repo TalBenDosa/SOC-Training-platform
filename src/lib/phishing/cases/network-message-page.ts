@@ -83,6 +83,13 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "e.solberg", role: "Recruitment consultant" },
+      { user: "k.nygaard", role: "Recruitment consultant" },
+      { user: "m.lie", role: "Resourcing coordinator" },
+      { user: "t.berge", role: "Account manager" },
+      { user: "h.dahl", role: "Office administrator" },
+    ],
     urls: [
       {
         url: PAGE,

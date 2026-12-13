@@ -203,6 +203,10 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
     },
   },
   tools: {
+    people: [
+      { user: "r.holmgaard", role: "Accounts payable clerk" },
+      { user: "m.kjaergaard", role: "Purchasing manager, medical devices" },
+    ],
     urls: [],
     domains: [
       {

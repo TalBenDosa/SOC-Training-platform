@@ -97,6 +97,7 @@ export const key: PhishKey = {
       { action: "revoke_downstream", targets: [U], wrongTargets: ["l.perrin@fondation-aubrelle.org"] },
       { action: "block_ip", targets: ["203.0.113.181"], wrongTargets: ["192.0.2.59"] },
       "hold_payment",
+      "fix_auth_gap",
       "check_clicks",
       "purge_mailboxes",
       "notify_partner",
@@ -104,7 +105,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["isolate_host"],
+    wrong: ["close_tune_detection", "isolate_host"],
   },
   scope: {
     recipients: [U],

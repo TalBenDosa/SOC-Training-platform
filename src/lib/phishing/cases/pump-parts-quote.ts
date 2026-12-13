@@ -210,6 +210,10 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
     },
   },
   tools: {
+    people: [
+      { user: "m.desmet", role: "Maintenance technician, processing lines" },
+      { user: "j.vanacker", role: "Line maintenance supervisor" },
+    ],
     urls: [
       {
         url: QUOTE,

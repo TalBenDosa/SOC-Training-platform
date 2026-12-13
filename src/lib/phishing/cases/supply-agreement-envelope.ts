@@ -245,6 +245,13 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
     },
   },
   tools: {
+    people: [
+      { user: "n.tiernan", role: "Procurement manager" },
+      { user: "c.dunleavy", role: "Packaging buyer" },
+      { user: "e.mcgrory", role: "Head of sales" },
+      { user: "r.ruane", role: "Quality manager" },
+      { user: "m.gilsenan", role: "No mailbox in the directory (former purchasing assistant, left in 2025)" },
+    ],
     urls: [
       {
         url: ENV,

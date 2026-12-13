@@ -54,7 +54,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["block_url", "reset_credentials", "purge_mailboxes", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["isolate_host", "notify_partner"],
+    wrong: ["close_tune_detection", "isolate_host", "notify_partner"],
   },
   skills: ["Reading the address bar", "Plain HTTP and raw IP addresses", "Where a form really posts", "Pre-filled victim addresses", "When to reset credentials"],
   reference:

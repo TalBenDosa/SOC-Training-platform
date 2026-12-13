@@ -64,13 +64,14 @@ export const key: PhishKey = {
       { action: "reset_credentials", targets: ["s.ong@kelvara.sg"], wrongTargets: ["d.nair@kelvara.sg"] },
       { action: "block_url", targets: ["workvine-careers.com"], wrongTargets: ["workvine.io", "www.workvine.io"] },
       { action: "block_ip", targets: ["203.0.113.232"], wrongTargets: ["192.0.2.60"] },
+      "reset_outside_account",
       "check_clicks",
       "notify_user",
       "report_brand",
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["isolate_host", "block_sender"],
+    wrong: ["close_tune_detection", "isolate_host", "block_sender"],
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {

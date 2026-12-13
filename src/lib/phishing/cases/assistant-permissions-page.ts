@@ -130,6 +130,13 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "r.thibodeau", role: "Associate, real estate" },
+      { user: "m.dhaliwal", role: "Legal assistant" },
+      { user: "a.mcrae", role: "Partner, commercial litigation" },
+      { user: "d.ferland", role: "Paralegal" },
+      { user: "h.lavoie", role: "Records manager" },
+    ],
     urls: [
       {
         url: AUTH,

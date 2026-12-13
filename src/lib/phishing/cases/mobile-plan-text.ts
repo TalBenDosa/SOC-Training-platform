@@ -51,6 +51,7 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "No phone logs. Texts and calls are not recorded anywhere the SOC can search, and no web proxy data covers this phone; the asset register (Records) lists the phone, not what it received.",
     urls: [
       {
         url: OLD_LINK,

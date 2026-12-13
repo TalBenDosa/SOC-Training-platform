@@ -101,7 +101,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam"],
   },
   skills: ["Internal IT notices that come from outside", "Link text versus real target", "Look-alike sender domains", "Plain HTTP sign-in pages", "SPF pass on an attacker domain"],
   reference:

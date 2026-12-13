@@ -61,6 +61,10 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "Texts and calls are not logged on the phone or by IT: the thread on her phone and the bank's Messages export (Records) are the only copies of the texts. Web traffic from company devices goes through the proxy (Proxy logs).",
+    people: [
+      { user: "t.brauckmann", role: "Project manager, stand builds abroad" },
+    ],
     urls: [],
     domains: [
       {

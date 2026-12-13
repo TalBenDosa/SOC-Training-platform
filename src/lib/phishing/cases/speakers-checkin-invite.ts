@@ -148,6 +148,11 @@ Content-Transfer-Encoding: 7bit`,
     },
   },
   tools: {
+    people: [
+      { user: "j.solbakk", role: "Sea-ice researcher" },
+      { user: "e.mortensby", role: "Oceanographer" },
+      { user: "k.aasen", role: "Glaciologist" },
+    ],
     urls: [
       {
         url: CHECKIN,

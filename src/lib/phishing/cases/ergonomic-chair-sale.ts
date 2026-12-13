@@ -165,6 +165,9 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
     },
   },
   tools: {
+    people: [
+      { user: "t.wagenknecht", role: "Building services design engineer" },
+    ],
     urls: [
       {
         url: SHOP,

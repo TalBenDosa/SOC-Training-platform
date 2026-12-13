@@ -142,6 +142,9 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "b.wilczarski", role: "Sales engineer" },
+    ],
     urls: [
       {
         url: PAGE,

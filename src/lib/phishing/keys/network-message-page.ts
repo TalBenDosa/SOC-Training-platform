@@ -60,8 +60,8 @@ export const key: PhishKey = {
     { spot: "e5", explain: "The Workvine sign-in her browser reached after the POST is the real www.workvine.io. It is where the collector sent her, not a second collection point." },
   ],
   actions: {
-    required: ["block_url", "reset_credentials", "purge_mailboxes", "block_sender", "report_brand", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["isolate_host"],
+    required: ["block_url", { action: "reset_outside_account", alt: ["reset_credentials"] }, "purge_mailboxes", "block_sender", "report_brand", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
+    wrong: ["close_tune_detection", "isolate_host"],
   },
   skills: ["Legitimate hosting services abused for phishing", "Reading where a form posts", "Proxy logs as proof of submission", "Why a clean domain reputation is not a verdict"],
   reference:

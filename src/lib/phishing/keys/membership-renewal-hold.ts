@@ -98,7 +98,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["block_url", "block_sender", "notify_user", "deny_release_all", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam"],
   },
   authDecisive: true,
   skills: ["Exact-domain spoofing and DMARC", "Following click-tracking redirects to the final host", "Comparing with the brand's real sending infrastructure", "Deciding on quarantine release requests"],

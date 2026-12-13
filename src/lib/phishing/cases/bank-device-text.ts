@@ -54,6 +54,7 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "No phone logs. The Intune record (Records) holds the phone's inventory, not its texts, calls or browsing; the bank's own audit export is in Records.",
     urls: [],
     domains: [
       {

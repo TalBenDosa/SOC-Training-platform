@@ -140,6 +140,11 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
     },
   },
   tools: {
+    people: [
+      { user: "n.peeters", role: "Ward nurse, cardiology" },
+      { user: "j.claes", role: "Radiographer" },
+      { user: "s.wouters", role: "Pharmacy technician" },
+    ],
     urls: [
       {
         url: QR,

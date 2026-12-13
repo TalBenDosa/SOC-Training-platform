@@ -56,6 +56,7 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "No phone logs. Texts and calls are not recorded anywhere the SOC can search, and no web proxy data covers this phone: the screenshot is the only copy of the thread.",
     urls: [
       {
         url: SHORT,

@@ -87,6 +87,10 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    people: [
+      { user: "t.harland", role: "Packhouse supervisor" },
+      { user: "r.devlin", role: "Export logistics coordinator" },
+    ],
     urls: [
       {
         url: PAGE,

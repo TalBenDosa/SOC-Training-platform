@@ -124,7 +124,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam"],
   },
   scope: {
     recipients: ["t.ahlgrimm@elbquai-spedition.de", "j.ostendorf@elbquai-spedition.de"],

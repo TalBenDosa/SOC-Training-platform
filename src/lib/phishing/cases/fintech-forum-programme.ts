@@ -168,6 +168,21 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
     },
   },
   tools: {
+    people: [
+      { user: "m.gisler", role: "Head of retail banking" },
+      { user: "r.ammann", role: "Credit officer" },
+      { user: "t.kaufmann", role: "Compliance officer" },
+      { user: "b.zurfluh", role: "Payments operations specialist" },
+      { user: "l.odermatt", role: "IT architect" },
+      { user: "s.inderbitzin", role: "Treasury analyst" },
+      { user: "c.rohrer", role: "Branch manager" },
+      { user: "f.betschart", role: "Digital channels manager" },
+      { user: "n.waser", role: "Risk manager" },
+      { user: "d.amstutz", role: "Marketing lead" },
+      { user: "k.bucher", role: "Board secretary" },
+      { user: "j.fassbind", role: "Mortgage advisor" },
+      { user: "a.mettler", role: "Head of IT operations" },
+    ],
     urls: [
       {
         url: VIEW,

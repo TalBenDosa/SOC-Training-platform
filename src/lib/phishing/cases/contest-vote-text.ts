@@ -54,6 +54,7 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    phoneLogs: "No phone logs. The device management record (Records) lists the phone; it keeps no texts, calls or browsing. The screenshot is the only copy of the thread.",
     urls: [
       {
         url: VOTE,

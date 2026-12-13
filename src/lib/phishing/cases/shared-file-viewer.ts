@@ -114,6 +114,10 @@ export const case_: PhishCase = {
 <footer>&copy; 2026 Alpstein Verm&ouml;gensverwaltung AG, Zug <a href="${PRIVACY}">Datenschutz</a></footer>`,
   },
   tools: {
+    people: [
+      { user: "l.perrin", role: "Programme officer" },
+      { user: "s.garnier", role: "Finance assistant" },
+    ],
     urls: [
       {
         url: PAGE,

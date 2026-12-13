@@ -106,6 +106,9 @@ Content-Type: multipart/alternative;
     },
   },
   tools: {
+    people: [
+      { user: "m.hofbauer", role: "Research associate, geophysics" },
+    ],
     urls: [
       {
         url: LINK,

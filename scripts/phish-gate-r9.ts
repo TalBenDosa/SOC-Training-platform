@@ -13,6 +13,8 @@
  *  G58  record formats (redirect bytes, AdditionalFields column, no Exchange text on a fictional platform,
  *       DBEB rejection, explicit proxy as the endpoint's remote address).
  *  G59  a web domain's entry carries an A or CNAME answer, and an A answer its ASN.
+ *  G61  every person in the rows has a neutral role line (brief, record or tools.people).
+ *  G62  a text case says plainly what the phone and IT keep.
  *  G60  every advanced and expert key names the glossary terms the case turns on (keyTerms); each is a
  *       PHISH_GLOSSARY term that this case's tools or thread show (so the learner sees its definition),
  *       and at least one is not one of the terms every case shows.
@@ -174,4 +176,39 @@ export function checkR9Dns(c: PhishCase, report: Report): void {
     if (!d.a?.length && !d.cname?.length) report("G59", c.id, `domain ${d.domain} serves web pages in this case but its entry has no A or CNAME answer`);
     if (d.a?.length && !d.asn) report("G59", c.id, `domain ${d.domain} has an A answer without its ASN`);
   }
+}
+
+// ── G61 ──────────────────────────────────────────────────────────────────────
+/**
+ * Every person the rows name (proxy, sign-in, endpoint, audit, mail search recipients) has a role line: in the
+ * brief or a record as "name (Role)", or in tools.people. The roles are job titles; they never say what the
+ * person did in the case (VERDICT_LEAN-free, checked with G42's pattern).
+ */
+const VERDICT_WORDS = /\b(phish|malicious|attacker|compromis|victim|legitimate|benign|fraud|scam|spoof|stolen)\w*/i;
+export function checkR9People(c: PhishCase, report: Report): void {
+  const t = c.tools;
+  const users = new Set<string>();
+  const add = (x?: string) => { if (!x || x === "-") return; const l = x.toLowerCase().split("@")[0].replace(/^.*\\/, ""); if (/^[a-z]\.[a-z-]+$/.test(l)) users.add(l); };
+  t.proxyLogs?.forEach(r => add(r.user)); t.signInLog?.rows.forEach(r => add(r.user)); t.endpointEvents?.rows.forEach(r => add(r.user));
+  t.auditLogs?.forEach(l => l.rows.forEach(r => add(r.user))); t.mailboxSearch?.rows.forEach(r => add(r.recipient));
+  const named = new Set((t.people ?? []).map(p => p.user.toLowerCase()));
+  const hay = `${c.brief} ${JSON.stringify(t.businessRecords ?? [])}`;
+  for (const u of users) {
+    if (named.has(u)) continue;
+    if (new RegExp(`${u.replace(".", "\\.")}[^,.;]{0,6}\\(`, "i").test(hay)) continue;
+    report("G61", c.id, `${u} appears in the rows but has no role line (brief, a record, or tools.people)`);
+  }
+  for (const p of t.people ?? []) if (VERDICT_WORDS.test(p.role)) report("G61", c.id, `people: the role of ${p.user} says what happened ("${p.role}")`);
+}
+
+// ── G62 ──────────────────────────────────────────────────────────────────────
+/** A text case says plainly what the phone and IT keep (tools.phoneLogs), and the line agrees with the tools shown. */
+export function checkR9PhoneLogs(c: PhishCase, report: Report): void {
+  if (c.artifact.kind !== "sms") return;
+  const n = c.tools.phoneLogs;
+  if (!n) { report("G62", c.id, "a text case has no phoneLogs line saying what the phone and IT keep"); return; }
+  const hasProxy = !!c.tools.proxyLogs?.length;
+  if (hasProxy && !/proxy/i.test(n)) report("G62", c.id, "phoneLogs does not mention the proxy log the case shows");
+  if (!hasProxy && /\(Proxy logs\)/.test(n)) report("G62", c.id, "phoneLogs points to Proxy logs, which the case does not have");
+  if (/\(Records\)/.test(n) && !c.tools.businessRecords?.length) report("G62", c.id, "phoneLogs points to Records, which the case does not have");
 }

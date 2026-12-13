@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "Block both attacker hosts at the proxy (never meetro.io or the search provider), block the installer's hash on every endpoint and hunt for other copies, check who else reached the page, tell her to delete the file and install meetro from the Company Portal, and report the ad and both hosts to the search provider, to the hosting providers and to Meetro. Isolating her laptop and resetting her password answer something that did not happen.",
   indicators: [
     {
-      spots: ["s1", "s6", "e13", "e14", "e15", "e16", "e17", "e7", "e8", "e9"], type: "lookalike_domain", weight: "required",
+      spots: ["s1", "s6", "e13", "e14", "e15", "e16", "e17", "e7", "e8", "e9"], type: "lookalike_domain", accept: ["malvertising"], weight: "required",
       explain:
         "The address bar says meetro-desktop.com. meetro's own pages live on meetro.io, which is also where every footer link on this very page points. A brand name plus a plausible word on a .com is the commonest shape of a download look-alike, and an ad can put such a host at the top of the results.",
       proof: "Address bar: meetro-desktop.com; Domain lookup: meetro.io (Meetro Inc., 2015) is the brand's domain, meetro-desktop.com is a separate registration.",
@@ -26,13 +26,19 @@ export const key: PhishKey = {
         "meetro.io: 2015-09-03, Meetro Inc., Amazon-issued wildcard certificate.",
     },
     {
-      spots: ["e27", "e26", "e18"], type: "brand_inconsistency", weight: "required", decides: true,
+      spots: ["e27", "e26", "e18"], type: "untrusted_signer", accept: ["brand_inconsistency"], weight: "required", decides: true,
       explain:
         "The installer is not meetro's. Its code signature names Penlowe Systems Ltd, a publisher with a certificate created on 19 November; meetro's real 6.4.2 package is signed by Meetro Inc. The file came from swiftpkg-cdn.com through a redirect, not from dl.meetro.io where meetro publishes its Windows installers, and it is 6.5 MB against 112.8 MB for the real package. " +
         "A valid signature only says who signed the file and that it was not changed afterwards; it has to be the vendor's own name. Fake installers in malvertising campaigns are often signed with certificates bought or stolen in other companies' names, so 'signed and trusted' alone proves nothing.",
       proof:
         "Records: Defender advanced hunting DeviceFileCertificateInfo for SHA-1 428bc015...: Signer Penlowe Systems Ltd, Issuer Sectigo Public Code Signing CA EV R36, CertificateCreationTime 2026-11-19; for the Intune package SHA-1 4bf8f804...: Signer Meetro Inc. (DigiCert). " +
         "DeviceFileEvents: FileOriginUrl https://swiftpkg-cdn.com/f/7Kq2Lw9xRt/meetro-desktop-6.4.2-x64.msi, FileOriginReferrerUrl https://meetro-desktop.com/, FileSize 6482944. Intune: package meetro-6.4.2-x64.msi, 112,846,336 bytes, from dl.meetro.io. Proxy: /get/win64 302 to swiftpkg-cdn.com.",
+    },
+    {
+      spots: ["e12", "e6"], type: "malvertising", accept: ["lookalike_domain"], weight: "bonus",
+      explain:
+        "The way in was a paid result. Her click at 08:58:14 and k.brynjarsson's yesterday went through the search provider's ad redirect on ads.lookwyse.com, and its Location sent both to meetro-desktop.com. The redirector itself is the ad network's and every paid result passes through it (a.sveinsdottir's click on meetro's genuine ad on 2 December did too and ended on meetro.io); what makes this one malvertising is where it lands.",
+      proof: "Proxy: 08:58:14 GET ads.lookwyse.com/aclk ... 302, Location on meetro-desktop.com; 2026-12-07 15:41:09 the same for k.brynjarsson; 2026-12-02 10:14:12 a.sveinsdottir's ad click 302 to meetro.io/download.",
     },
     {
       spots: ["s7"], type: "language_errors", accept: ["brand_inconsistency"], weight: "bonus",
@@ -54,7 +60,6 @@ export const key: PhishKey = {
     { spot: "s4", explain: "6.4.2 is meetro's current release (release notes of 1 December, the Intune package). Copied pages copy the version number too; a right number proves nothing." },
     { spot: "s8", explain: "True: meetro retired 6.3 and earlier on 7 December, and that is why her app stopped joining calls. The page reuses a real announcement to make the download feel necessary." },
     { spot: "s12", explain: "The release notes link goes to the real meetro.io. Copied pages keep the brand's own links; where the download button leads decides." },
-    { spot: "e12", explain: "This is the search provider's own ad click redirect on ads.lookwyse.com. Every paid result goes through one; a.sveinsdottir's click on meetro's genuine ad on 2 December went through the same redirector and ended on meetro.io. The ad itself is not the tell; where it ends is." },
     { spot: "e10", explain: "Her meetro 6.3.9 app asking api.meetro.io for the current version: the real app talking to the real service, and the reason she went looking for an update." },
     { spot: "e2", explain: "A sponsored result can be the brand's own. a.sveinsdottir's ad click on 2 December redirected to meetro.io/download and she fetched the real package from dl.meetro.io, the same file that sits in Intune." },
   ],
@@ -65,10 +70,10 @@ export const key: PhishKey = {
       explain: "The company's own meetro 6.4.2 package came from dl.meetro.io, is signed by Meetro Inc. and is deployed through Intune and the Company Portal. This is the genuine installer and the way staff are meant to get it." },
   ],
   actions: {
-    required: ["block_url", "block_hash", "check_clicks", "notify_user", "report_brand",
+    required: ["block_url", "block_hash", "quarantine_file", "check_clicks", "notify_user", "report_brand",
       { action: "block_ip", optional: true }, { action: "warn_recipients", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["isolate_host", "reset_credentials", "block_sender", "purge_mailboxes"],
+    wrong: ["close_tune_detection", "isolate_host", "reset_credentials", "block_sender", "purge_mailboxes"],
   },
   // R7 light intermediate scope (accounts only): nothing ran and nothing was typed, so none.
   scope: { recipients: [], accounts: [], hosts: [] },

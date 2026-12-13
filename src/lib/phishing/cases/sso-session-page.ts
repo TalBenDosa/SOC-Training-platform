@@ -131,6 +131,16 @@ export const case_: PhishCase = {
 <!-- 14 resources referenced (logo, CSS, two scripts, fonts), saved to ./Pakkasranta - Sign In_files/ -->`,
   },
   tools: {
+    people: [
+      { user: "m.korhonen", role: "Gameplay programmer" },
+      { user: "j.nieminen", role: "Build engineer" },
+      { user: "s.lahtinen", role: "Technical artist" },
+      { user: "o.vuorela", role: "QA lead" },
+      { user: "k.hamalainen", role: "Backend engineer" },
+      { user: "p.anttila", role: "Producer" },
+      { user: "a.koskinen", role: "Former animator (left the studio in October; mailbox removed)" },
+      { user: "l.ruotsalainen", role: "Release manager" },
+    ],
     urls: [
       {
         url: REDIRECTOR,
