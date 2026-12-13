@@ -13,7 +13,7 @@ const USER = "s.dewaele@kortbeke.be";
 const NB = "KFF-NB-0142";
 const NB_IP = "10.84.12.57";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
-const UA_OCT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0";
+const UA_OCT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0";
 const MS_SPF = "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all";
 const CLEAN = [
   { engine: "Arclight", verdict: "clean" as const },
@@ -93,16 +93,16 @@ export const case_: PhishCase = {
 Received: from DU7P195CA0011.EURP195.PROD.OUTLOOK.COM (2603:10a6:10:54d::15)
  by PA4PR03MB7342.eurprd03.prod.outlook.com (2603:10a6:102:10c::8) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10394.7; Tue, 8 Dec
  2026 08:47:32 +0000
 Received: from AM2PEPF0001C711.eurprd05.prod.outlook.com
  (2603:10a6:10:54d:cafe::2b) by DU7P195CA0011.outlook.office365.com
  (2603:10a6:10:54d::15) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10394.7 via Frontend Transport; Tue,
  8 Dec 2026 08:47:32 +0000
 Received: from EUR03-AM7-obe.outbound.protection.outlook.com (40.107.105.92) by
  AM2PEPF0001C711.mail.protection.outlook.com (10.167.16.94) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10394.7
  via Frontend Transport; Tue, 8 Dec 2026 08:47:31 +0000
 ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
  b=WBGmgmG9xpSm38t8nJ/4DLzc4/+HniPLawPdVdZlhwF6ZdK5y8ryo0LASInv
@@ -134,11 +134,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=pumvara.eu;
 Received: from AM9PR03MB6917.eurprd03.prod.outlook.com (2603:10a6:20b:2d6::11)
  by DB9PR03MB7520.eurprd03.prod.outlook.com (2603:10a6:10:2c4::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10394.7; Tue, 8 Dec
  2026 08:47:29 +0000
 Received: from AM9PR03MB6917.eurprd03.prod.outlook.com
  ([fe80::8a41:2c7d:b3e9:61f0]) by AM9PR03MB6917.eurprd03.prod.outlook.com
- ([fe80::8a41:2c7d:b3e9:61f0%4]) with mapi id 15.20.10412.012; Tue, 8 Dec 2026
+ ([fe80::8a41:2c7d:b3e9:61f0%4]) with mapi id 15.20.10394.007; Tue, 8 Dec 2026
  08:47:28 +0000
 From: Ruud Kamphorst <r.kamphorst@pumvara.eu>
 To: Sofie Dewaele <s.dewaele@kortbeke.be>
@@ -194,7 +194,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: PA4PR03MB7342
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:05.2207714
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10394.007
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -364,12 +364,12 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
 Received: from DU7P195CA0004.EURP195.PROD.OUTLOOK.COM (2603:10a6:10:54d::8)
  by PA4PR03MB7342.eurprd03.prod.outlook.com (2603:10a6:102:10c::8) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Mon, 23 Nov
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10394.7; Mon, 23 Nov
  2026 09:05:19 +0000
 Received: from AM2PEPF0001C70E.eurprd05.prod.outlook.com
  (2603:10a6:10:54d:cafe::5c) by DU7P195CA0004.outlook.office365.com
  (2603:10a6:10:54d::8) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Mon,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10394.7 via Frontend Transport; Mon,
  23 Nov 2026 09:05:19 +0000
 Authentication-Results: spf=pass (sender IP is 40.107.105.92)
  smtp.mailfrom=dornveld-technics.nl; dkim=pass (signature was verified)
@@ -381,7 +381,7 @@ Received-SPF: Pass (protection.outlook.com: domain of dornveld-technics.nl
  helo=EUR03-AM7-obe.outbound.protection.outlook.com; pr=C
 Received: from EUR03-AM7-obe.outbound.protection.outlook.com (40.107.105.92) by
  AM2PEPF0001C70E.mail.protection.outlook.com (10.167.16.91) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10394.7
  via Frontend Transport; Mon, 23 Nov 2026 09:05:18 +0000
 ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
  b=EXo2Q+f2VW/p5/UED/8QxDu65fp+UFQvgaed76VFuWMtfPpBcczJIqr0mRF9
@@ -414,11 +414,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=dornveld-technics.nl;
 Received: from AM9PR03MB6917.eurprd03.prod.outlook.com (2603:10a6:20b:2d6::11)
  by DB9PR03MB7520.eurprd03.prod.outlook.com (2603:10a6:10:2c4::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Mon, 23 Nov
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10394.7; Mon, 23 Nov
  2026 09:05:16 +0000
 Received: from AM9PR03MB6917.eurprd03.prod.outlook.com
  ([fe80::8a41:2c7d:b3e9:61f0]) by AM9PR03MB6917.eurprd03.prod.outlook.com
- ([fe80::8a41:2c7d:b3e9:61f0%4]) with mapi id 15.20.10412.012; Mon, 23 Nov 2026
+ ([fe80::8a41:2c7d:b3e9:61f0%4]) with mapi id 15.20.10394.007; Mon, 23 Nov 2026
  09:05:15 +0000
 From: Dornveld Technics <service@dornveld-technics.nl>
 To: Dornveld Technics <service@dornveld-technics.nl>

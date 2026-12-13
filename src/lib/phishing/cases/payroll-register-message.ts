@@ -43,12 +43,12 @@ function earlier(o: { id: string; month: string; date: string; utcDay: string; u
 Received: from ${o.ca}.EURP190.PROD.OUTLOOK.COM (${o.caIp})
  by VI1PR04MB5926.eurprd04.prod.outlook.com (2603:10a6:803:e2::11) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; ${o.utcDay}
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10402.19; ${o.utcDay}
  ${o.utc} +0000
 Received: from AMS0EPF000001B4.eurprd04.prod.outlook.com
  (2603:10a6:802:2b:cafe::4d) by ${o.ca}.outlook.office365.com
  (${o.caIp}) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport;
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10402.19 via Frontend Transport;
  ${o.utcDay} ${o.utc} +0000
 Authentication-Results: spf=pass (sender IP is ${o.relayIp})
  smtp.mailfrom=cloisend.net; dkim=pass (signature was verified)
@@ -59,7 +59,7 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
  client-ip=${o.relayIp}; helo=${o.relay}; pr=C
 Received: from ${o.relay} (${o.relayIp}) by
  AMS0EPF000001B4.mail.protection.outlook.com (10.167.16.211) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10402.19
  via Frontend Transport; ${o.utcDay} ${o.utc} +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=misthoria.gr; s=csm1;
 	t=${o.t}; h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
@@ -191,16 +191,16 @@ export const case_: PhishCase = {
 Received: from VI1P190CA0027.EURP190.PROD.OUTLOOK.COM (2603:10a6:802:2b::15)
  by VI1PR04MB6283.eurprd04.prod.outlook.com (2603:10a6:803:e2::7) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10402.19; Tue, 8 Dec
  2026 07:15:48 +0000
 Received: from AMS0EPF000001B4.eurprd04.prod.outlook.com
  (2603:10a6:802:2b:cafe::4d) by VI1P190CA0027.outlook.office365.com
  (2603:10a6:802:2b::15) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10402.19 via Frontend Transport; Tue,
  8 Dec 2026 07:15:47 +0000
 Received: from mta2.cloisend.net (198.51.100.72) by
  AMS0EPF000001B4.mail.protection.outlook.com (10.167.16.211) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10402.19
  via Frontend Transport; Tue, 8 Dec 2026 07:15:47 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=misthoria.gr; s=csm1;
 	t=1796714144; h=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
@@ -255,7 +255,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: VI1PR04MB6283
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.8817342
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10402.019
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {

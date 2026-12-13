@@ -52,10 +52,15 @@ export function safariMajorAt(day: string): number {
   const y = Number(day.slice(0, 4)), m = Number(day.slice(5, 7));
   return y - 2000 + (m >= 9 && Number(day.slice(8, 10)) >= 15 ? 1 : m >= 10 ? 1 : 0);
 }
-/** Firefox stable major: four-weekly, 144 on 2025-10-14. */
+/**
+ * Firefox stable major: four-weekly (144 on 2025-10-14) up to 154, two-weekly from 155 on 2026-09-01
+ * (Mozilla SUMO blog, "Firefox new release cadence and what to expect", 2026-08-19; checked 2026-12-13).
+ */
 export function firefoxMajorAt(day: string): number {
   const d = Date.parse(`${day.slice(0, 10)}T12:00:00Z`);
-  return 144 + Math.floor((d - Date.parse("2025-10-14T00:00:00Z")) / (28 * 86400000));
+  const a155 = Date.parse("2026-09-01T00:00:00Z"), DAY = 86400000;
+  if (d >= a155) return 155 + Math.floor((d - a155) / (14 * DAY));
+  return Math.min(154, 144 + Math.floor((d - Date.parse("2025-10-14T00:00:00Z")) / (28 * DAY)));
 }
 
 function browserEra(ua: string, day: string, old: boolean): string | null {

@@ -72,17 +72,17 @@ export const case_: PhishCase = {
 Received: from LO2P265CA0418.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:1a0::22)
  by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10409.23; Tue, 8 Dec
  2026 06:47:20 +0000
 Received: from LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:1a0:cafe::6e) by LO2P265CA0418.outlook.office365.com
  (2603:10a6:600:1a0::22) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10409.23 via Frontend Transport; Tue,
  8 Dec 2026 06:47:20 +0000
 Received: from mail.fenmarrow-itdesk.com (203.0.113.41) by
  LO1PEPF000027B4.mail.protection.outlook.com (10.167.242.36) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 06:47:19 +0000
+ 15.20.10409.23 via Frontend Transport; Tue, 8 Dec 2026 06:47:19 +0000
 Received: from localhost (localhost [127.0.0.1])
 	by mail.fenmarrow-itdesk.com (Postfix) with ESMTPSA id 4jk8fF56PHz9sWx
 	for <r.ashworth@fenmarrow-water.co.uk>; Tue,  8 Dec 2026 06:47:17 +0000 (UTC)
@@ -127,7 +127,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: LO4P265MB6331
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:02.1047316
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10409.023
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -250,7 +250,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
     ],
     messageTrace: { recipients: 46, delivered: 46 },
     mailboxSearch: {
-      tz: "UTC",
+      tz: "GMT (UTC+0)",
       total: 46,
       rows: [
         { spot: "e1", time: "2026-12-08 06:47:19", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<q7Xv2LmB9tRk4WzN0cHs8YpE3uJf6aDg1nKoVi5bQ@mail.fenmarrow-itdesk.com>" },

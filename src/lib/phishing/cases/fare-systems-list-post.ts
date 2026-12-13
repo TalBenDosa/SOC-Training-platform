@@ -70,16 +70,16 @@ export const case_: PhishCase = {
 Received: from DU2PR04CA0217.eurprd04.prod.outlook.com (2603:10a6:10:2b1::12)
  by PA4PR03MB7130.eurprd03.prod.outlook.com (2603:10a6:102:f3::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10398.14; Tue, 8 Dec
  2026 09:42:01 +0000
 Received: from DB1PEPF000509F3.eurprd03.prod.outlook.com
  (2603:10a6:10:2b1:cafe::4d) by DU2PR04CA0217.outlook.office365.com
  (2603:10a6:10:2b1::12) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10398.14 via Frontend Transport; Tue,
  8 Dec 2026 09:42:01 +0000
 Received: from mail.lists.lumetram.org (192.0.2.245) by
  DB1PEPF000509F3.mail.protection.outlook.com (10.167.242.70) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10398.14
  via Frontend Transport; Tue, 8 Dec 2026 09:42:00 +0000
 Received: from mail.lists.lumetram.org (localhost [IPv6:::1])
 	by mail.lists.lumetram.org (Postfix) with ESMTP id 4jkDWp5DHPz9vRt;
@@ -196,7 +196,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: PA4PR03MB7130
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.9218804
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10398.014
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -375,11 +375,11 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
 Received: from VI1PR04CA0103.eurprd04.prod.outlook.com (2603:10a6:803:64::44)
  by VI1PR03MB6588.eurprd03.prod.outlook.com (2603:10a6:802:2e::17) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Thu, 26 Nov 2026 14:12:41 +0000
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10398.14; Thu, 26 Nov 2026 14:12:41 +0000
 Received: from DB1PEPF000509E8.eurprd03.prod.outlook.com
  (2603:10a6:803:64:cafe::51) by VI1PR04CA0103.outlook.office365.com
  (2603:10a6:803:64::44) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Thu, 26 Nov 2026 14:12:40 +0000
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10398.14 via Frontend Transport; Thu, 26 Nov 2026 14:12:40 +0000
 Authentication-Results: spf=pass (sender IP is 192.0.2.245)
  smtp.mailfrom=lists.lumetram.org; dkim=pass (signature was verified)
  header.d=lumetram.org;dmarc=pass action=none
@@ -389,7 +389,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
  client-ip=192.0.2.245; helo=mail.lists.lumetram.org; pr=C
 Received: from mail.lists.lumetram.org (192.0.2.245) by
  DB1PEPF000509E8.mail.protection.outlook.com (10.167.242.61) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10398.14
  via Frontend Transport; Thu, 26 Nov 2026 14:12:40 +0000
 Received: from mail.lists.lumetram.org (localhost [IPv6:::1])
 	by mail.lists.lumetram.org (Postfix) with ESMTP id 4jZz5f37YRz9vRb
@@ -437,11 +437,11 @@ X-Forefront-Antispam-Report:
 Received: from VI1PR04CA0088.eurprd04.prod.outlook.com (2603:10a6:803:3b::44)
  by VI1PR03MB6588.eurprd03.prod.outlook.com (2603:10a6:802:2e::17) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 1 Dec 2026 15:07:23 +0000
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10398.14; Tue, 1 Dec 2026 15:07:23 +0000
 Received: from DB1PEPF000509E8.eurprd03.prod.outlook.com
  (2603:10a6:803:3b:cafe::51) by VI1PR04CA0088.outlook.office365.com
  (2603:10a6:803:3b::44) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue, 1 Dec 2026 15:07:22 +0000
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10398.14 via Frontend Transport; Tue, 1 Dec 2026 15:07:22 +0000
 ARC-Seal: i=2; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=pass;
  b=TzR7O8IGVrkrw5Bk4ailqg0ksPQTDis7jU1PkHe/D8SLu1XAB38tTcLBwEsg
 	 rUvILVr3WJCV6o+h0Gyq98cWRQAE2aGUCuVkh54/i7erit7qGwSJuz5X3WcQXdUlOzv0BQP7
@@ -476,7 +476,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
  client-ip=192.0.2.245; helo=mail.lists.lumetram.org; pr=C
 Received: from mail.lists.lumetram.org (192.0.2.245) by
  DB1PEPF000509E8.mail.protection.outlook.com (10.167.242.61) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10398.14
  via Frontend Transport; Tue, 1 Dec 2026 15:07:21 +0000
 Received: from mail.lists.lumetram.org (localhost [IPv6:::1])
 	by mail.lists.lumetram.org (Postfix) with ESMTP id 4jf44R72fbz9vRm;

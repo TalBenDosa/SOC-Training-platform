@@ -71,17 +71,17 @@ export const case_: PhishCase = {
 Received: from ZR0P278CA0102.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:22::2a)
  by GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM (2603:10a6:710:3e::7) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10426.12; Tue, 8 Dec
  2026 07:05:18 +0000
 Received: from ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
  (2603:10a6:910:22:cafe::4d) by ZR0P278CA0102.outlook.office365.com
  (2603:10a6:910:22::2a) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10426.12 via Frontend Transport; Tue,
  8 Dec 2026 07:05:18 +0000
 Received: from mta-21.em.paylio.money (192.0.2.141) by
  ZR1PEPF0000A2C1.mail.protection.outlook.com (10.167.247.20) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 07:05:17 +0000
+ 15.20.10426.12 via Frontend Transport; Tue, 8 Dec 2026 07:05:17 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=paylio.money;
 	s=pl2026; t=1796713515; h=from:to:subject:date:message-id:mime-version:
 	content-type:feedback-id; bh=dSRon+E0dUEj364aN+nAwIORwHvBmd5CfAP/eBAUEOs=;
@@ -133,7 +133,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB0384
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.4407713
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012`,
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10426.012`,
     gateway: {
       mxHop: "ZR1PEPF0000A2C1.mail.protection.outlook.com",
       stamp: `Authentication-Results: spf=pass (sender IP is 192.0.2.141)

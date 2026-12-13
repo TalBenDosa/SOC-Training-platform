@@ -282,7 +282,7 @@ Received-SPF: Pass (protection.outlook.com: domain of tripsella-booking.com
     ],
     messageTrace: { recipients: 9, delivered: 9 },
     mailboxSearch: {
-      tz: "UTC",
+      tz: "GMT (UTC+0)",
       total: 9,
       rows: [
         { spot: "e1", time: "2026-12-08 06:52:13", recipient: "h.kestley@quaystead-events.co.uk", sender: "reservations@tripsella-booking.com", subject: SUBJECT, status: "Delivered", messageId: "<4128e2a0f8d4e90b10871f7350950c6a@tripsella-booking.com>" },

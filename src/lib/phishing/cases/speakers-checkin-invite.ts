@@ -10,7 +10,7 @@ const SUBJECT = "Session 3 speakers: short check-in today at 09:50 CET";
 const KEY =
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArzwsZ19koSDMuPzG2QS9fgL6aO/or+fuYE7SRkxrpi4gRdQwSXluzy/iINU9nAHuryhjo1K1fdIRXcEsVv6PQ8o0laGNwT6iOMOBf/INGNRbNbGCxVvG98UTnZvABymbCNwpXK7LejfuC7gqXL/+5jmEERsW8AikI+LUFscuyLm64nDhe0v5CrO/DI+p2+8nR8TI1vKA28X3d+gM31Sf4KLK8cbB1VRoaRMdZq9sSW1whI1UJQtPULvwsVeyXkJ2l3k+k/QgoyEaSdifXGOcF2vI7gv1Soyl1I8n3vT/8fTgi625jJM3MJZOtfTMwzVrLkplyfe9b6QwEQjrY5WtYQIDAQAB";
 
-const FF = "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0";
+const FF = "Mozilla/5.0 (X11; Linux x86_64; rv:161.0) Gecko/20100101 Firefox/161.0";
 const CHROME_WIN = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 const SAFARI_MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Safari/605.1.15";
 const PY = "python-requests/2.32.3";

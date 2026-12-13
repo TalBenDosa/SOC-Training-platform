@@ -81,17 +81,17 @@ export const case_: PhishCase = {
 Received: from FR3P281CA0102.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:7c::14)
  by FR2P281MB2563.DEUP281.PROD.OUTLOOK.COM (2603:10a6:d10:58::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10424.17; Tue, 8 Dec
  2026 09:02:13 +0000
 Received: from FR2PEPF00000A3C.DEUP281.PROD.OUTLOOK.COM
  (2603:10a6:d10:7c:cafe::1f) by FR3P281CA0102.outlook.office365.com
  (2603:10a6:d10:7c::14) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10424.17 via Frontend Transport; Tue,
  8 Dec 2026 09:02:13 +0000
 Received: from mta202.sendrift.net (198.51.100.202) by
  FR2PEPF00000A3C.mail.protection.outlook.com (10.167.243.12) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id
- 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
+ 15.20.10424.17 via Frontend Transport; Tue, 8 Dec 2026 09:02:12 +0000
 Received: by mta202.sendrift.net id 7Kq2Hx0001Zb for <f.brenner@kessring-ingenieure.de>;
  Tue, 8 Dec 2026 09:02:09 +0000 (UTC)
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=kadeo-supply.com;
@@ -149,7 +149,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: FR2P281MB2563
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6620148
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10424.017
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -285,15 +285,15 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
     ],
     messageTrace: { recipients: 187, delivered: 187 },
     mailboxSearch: {
-      tz: "UTC",
+      tz: "CET (UTC+1)",
       total: 187,
       rows: [
-        { spot: "e1", time: "2026-12-08 09:02:12", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>" },
-        { spot: "e2", time: "2026-12-08 09:02:15", recipient: "info@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zc.winter-sale-2026.a8f3@sendrift.net>" },
-        { spot: "e9", time: "2026-12-08 09:04:51", recipient: "einkauf@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0002Mf.winter-sale-2026.a8f3@sendrift.net>" },
-        { spot: "e10", time: "2026-12-08 09:11:37", recipient: "t.wagenknecht@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0004Rw.winter-sale-2026.a8f3@sendrift.net>" },
-        { spot: "e3", time: "2026-12-08 09:19:02", recipient: "karriere@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0007Bt.winter-sale-2026.a8f3@sendrift.net>" },
-        { spot: "e4", time: "2026-11-10 08:47:33", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Autumn clearance: monitor arms from EUR 49", status: "Delivered", messageId: "<5Hm1Pq0003Kd.autumn-clearance-2026.c17e@sendrift.net>" },
+        { spot: "e1", time: "2026-12-08 10:02:12", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e2", time: "2026-12-08 10:02:15", recipient: "info@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0001Zc.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e9", time: "2026-12-08 10:04:51", recipient: "einkauf@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0002Mf.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e10", time: "2026-12-08 10:11:37", recipient: "t.wagenknecht@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0004Rw.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e3", time: "2026-12-08 10:19:02", recipient: "karriere@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Winter Office Sale: up to 60% off ergonomic chairs, this week only", status: "Delivered", messageId: "<7Kq2Hx0007Bt.winter-sale-2026.a8f3@sendrift.net>" },
+        { spot: "e4", time: "2026-11-10 09:47:33", recipient: "f.brenner@kessring-ingenieure.de", sender: "deals@kadeo-supply.com", subject: "Autumn clearance: monitor arms from EUR 49", status: "Delivered", messageId: "<5Hm1Pq0003Kd.autumn-clearance-2026.c17e@sendrift.net>" },
       ],
     },
     proxyTz: "CET (UTC+1)",

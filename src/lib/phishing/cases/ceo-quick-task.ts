@@ -68,17 +68,17 @@ export const case_: PhishCase = {
 Received: from LO2P265CA0507.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:13b::19)
  by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10427.6; Tue, 8 Dec
  2026 07:58:34 +0000
 Received: from LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:13b:cafe::d2) by LO2P265CA0507.outlook.office365.com
  (2603:10a6:600:13b::19) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10427.6 via Frontend Transport; Tue,
  8 Dec 2026 07:58:34 +0000
 Received: from out-04.smtp.orbimail.io (198.51.100.211) by
  LO1PEPF00002A51.mail.protection.outlook.com (10.167.242.71) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 07:58:33 +0000
+ 15.20.10427.6 via Frontend Transport; Tue, 8 Dec 2026 07:58:33 +0000
 Received: from webmail-07.int.orbimail.io (unknown [10.44.3.17])
 	by out-04.smtp.orbimail.io (Orbimail SMTP) with ESMTPSA id 7Hq2Lp0Xz4nR
 	for <b.farrant@quillbarrow.co.uk>; Tue, 08 Dec 2026 08:58:31 +0100 (CET)
@@ -133,7 +133,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: LO4P265MB6331
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.6610442
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10427.006
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -259,7 +259,7 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
     ],
     messageTrace: { recipients: 4, delivered: 4 },
     mailboxSearch: {
-      tz: "UTC",
+      tz: "GMT (UTC+0)",
       rows: [
         { spot: "e1", time: "2026-12-08 07:58:33", recipient: "b.farrant@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716711.Qd4xN8cW2fLb@orbimail.io>" },
         { spot: "e2", time: "2026-12-08 07:59:47", recipient: "n.oduya@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716785.Rt5Wc8Ns1Kq3@orbimail.io>" },

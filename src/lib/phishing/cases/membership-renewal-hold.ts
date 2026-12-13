@@ -71,17 +71,17 @@ export const case_: PhishCase = {
     rawHeaders: `Received: from LO2P265CA0377.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:1a0::1b)
  by LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (2603:10a6:600:2a7::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10430.5; Tue, 8 Dec
  2026 07:36:43 +0000
 Received: from LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:1a0:cafe::6e) by LO2P265CA0377.outlook.office365.com
  (2603:10a6:600:1a0::1b) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10430.5 via Frontend Transport; Tue,
  8 Dec 2026 07:36:43 +0000
 Received: from mta2.trivanto-mail.com (203.0.113.94) by
  LO1PEPF000027B4.mail.protection.outlook.com (10.167.242.36) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 07:36:42 +0000
+ 15.20.10430.5 via Frontend Transport; Tue, 8 Dec 2026 07:36:42 +0000
 Received: by mta2.trivanto-mail.com (Postfix, from userid 1004)
 	id 4dQBz81TmLz7wPq; Tue,  8 Dec 2026 07:36:40 +0000 (UTC)
 From: "Cartwell" <membership@cartwell.co.uk>
@@ -360,7 +360,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
     ],
     messageTrace: { recipients: 31, delivered: 0 },
     mailboxSearch: {
-      tz: "UTC",
+      tz: "GMT (UTC+0)",
       total: 31,
       rows: [
         { spot: "e1", time: "2026-12-08 07:36:42", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined; release requested 08:02", messageId: "<4dQBz81TmLz7wPq@mta2.trivanto-mail.com>" },

@@ -81,16 +81,16 @@ export const case_: PhishCase = {
 Received: from AS9PR06CA0388.eurprd06.prod.outlook.com (2603:10a6:20b:460::21)
  by AM8PR04MB7745.eurprd04.prod.outlook.com (2603:10a6:20b:3c4::16) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10436.4; Tue, 8 Dec
  2026 13:06:14 +0000
 Received: from AM4PEPF00027A63.eurprd04.prod.outlook.com
  (2603:10a6:20b:460:cafe::5e) by AS9PR06CA0388.outlook.office365.com
  (2603:10a6:20b:460::21) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10436.4 via Frontend Transport; Tue,
  8 Dec 2026 13:06:14 +0000
 Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
  AM4PEPF00027A63.mail.protection.outlook.com (10.167.16.81) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10436.4
  via Frontend Transport; Tue, 8 Dec 2026 13:06:13 +0000
 ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
  b=FOFhAad+RJo0mQSbKdrJbKnlFv77dVrQXtbpglq4/uhkfvo74W5gB2ncOFzH
@@ -123,11 +123,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
 Received: from DB9PR08MB7146.eurprd08.prod.outlook.com (2603:10a6:10:2a4::18)
  by DU0PR08MB9301.eurprd08.prod.outlook.com (2603:10a6:10:47d::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10436.4; Tue, 8 Dec
  2026 13:06:12 +0000
 Received: from DB9PR08MB7146.eurprd08.prod.outlook.com
  ([fe80::5c1a:9b2e:41d0:7c3e]) by DB9PR08MB7146.eurprd08.prod.outlook.com
- ([fe80::5c1a:9b2e:41d0:7c3e%5]) with mapi id 15.20.10412.012; Tue, 8 Dec 2026
+ ([fe80::5c1a:9b2e:41d0:7c3e%5]) with mapi id 15.20.10436.004; Tue, 8 Dec 2026
  13:06:11 +0000
 From: Anna Berg <anna.berg@lindqvistmedical.se>
 To: Rasmus Holmgaard <r.holmgaard@farmagros.dk>
@@ -187,7 +187,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: AM8PR04MB7745
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:04.1173508
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10436.004
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -301,12 +301,12 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
 Received: from AS9PR06CA0219.eurprd06.prod.outlook.com (2603:10a6:20b:45e::26)
  by AM8PR04MB7745.eurprd04.prod.outlook.com (2603:10a6:20b:3c4::16) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Mon, 7 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10436.4; Mon, 7 Dec
  2026 10:12:40 +0000
 Received: from AM4PEPF00027A63.eurprd04.prod.outlook.com
  (2603:10a6:20b:45e:cafe::7b) by AS9PR06CA0219.outlook.office365.com
  (2603:10a6:20b:45e::26) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Mon,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10436.4 via Frontend Transport; Mon,
  7 Dec 2026 10:12:40 +0000
 Authentication-Results: spf=pass (sender IP is 40.107.20.58)
  smtp.mailfrom=lindqvistmedical.se; dkim=pass (signature was verified)
@@ -318,7 +318,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
  pr=C
 Received: from EUR05-DB8-obe.outbound.protection.outlook.com (40.107.20.58) by
  AM4PEPF00027A63.mail.protection.outlook.com (10.167.16.81) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10436.4
  via Frontend Transport; Mon, 7 Dec 2026 10:12:39 +0000
 ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
  b=H+SxlPnTmq9HUZ6ZOF2g8YBtZCNUDif4Xfdn0xn8Qmpk8O8/SLR1k9an9bdN
@@ -351,11 +351,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=lindqvistmedical.se;
 Received: from DB9PR08MB7146.eurprd08.prod.outlook.com (2603:10a6:10:2a4::18)
  by DU0PR08MB9301.eurprd08.prod.outlook.com (2603:10a6:10:47d::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Mon, 7 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10436.4; Mon, 7 Dec
  2026 10:12:38 +0000
 Received: from DB9PR08MB7146.eurprd08.prod.outlook.com
  ([fe80::5c1a:9b2e:41d0:7c3e]) by DB9PR08MB7146.eurprd08.prod.outlook.com
- ([fe80::5c1a:9b2e:41d0:7c3e%5]) with mapi id 15.20.10412.012; Mon, 7 Dec 2026
+ ([fe80::5c1a:9b2e:41d0:7c3e%5]) with mapi id 15.20.10436.004; Mon, 7 Dec 2026
  10:12:38 +0000
 From: Anna Berg <anna.berg@lindqvistmedical.se>
 To: Rasmus Holmgaard <r.holmgaard@farmagros.dk>
