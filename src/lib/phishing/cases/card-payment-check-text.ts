@@ -14,7 +14,7 @@ export const case_: PhishCase = {
   brief:
     "s.oberdiek (Travel and Card Coordinator) brought her company iPhone to the SOC desk at 10:08. The thread is with Orvane Bank, which issues the Kornhaupt Messebau corporate cards; she holds the company's central travel card and administers the employee cards in Orvane Business Online. " +
     "She did not make the payment in today's texts. At 09:55 a man called from +49 69 90009 770, read out the payment and asked whether she recognised it; she said she would check and call back, and hung up. Her question: 'Do I answer Y, N, or nothing at all?' " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "OrvaneBank",

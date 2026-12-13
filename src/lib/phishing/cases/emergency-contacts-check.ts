@@ -23,7 +23,7 @@ export const case_: PhishCase = {
   brief:
     "r.ashdown (Housing Officer) used the Report button in the mail client at 09:47 on a message that asks her to check her emergency contacts by Friday. " +
     "Reporting moved it out of her inbox. She says she does not remember a message like this before and does not want to type her password anywhere unless she has to. " +
-    "Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

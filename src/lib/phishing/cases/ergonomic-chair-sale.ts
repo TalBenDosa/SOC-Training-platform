@@ -15,7 +15,7 @@ export const case_: PhishCase = {
   org: { name: "Kessring Ingenieure", sector: "Engineering consultancy (building services)", country: "Germany", size: "about 220 staff", mailPlatform: "Exchange Online (Germany region)", domain: "kessring-ingenieure.de" },
   brief:
     "f.brenner (Project Engineer) used the Report button in the mail client at 10:20 on a message offering office chairs. " +
-    "Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

@@ -13,7 +13,7 @@ export const case_: PhishCase = {
   org: { name: "Paekivi Studio", sector: "Architecture practice", country: "Estonia", size: "about 18 staff", mailPlatform: "Google Workspace", domain: "paekivi-studio.ee" },
   brief:
     "k.tamm (Office and Finance Manager) forwarded this message at 08:31 to soc@paekivi-studio.ee, the reporting address of the studio's managed SOC service. Paekivi Studio pays some freelance renderers through a Paylio business wallet that she manages. " +
-    "Decide what it is, flag what supports your decision and choose the response.",
+    "Decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

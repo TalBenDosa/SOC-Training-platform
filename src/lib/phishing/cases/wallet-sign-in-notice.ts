@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   org: { name: "Mercavia", sector: "Retail chain", country: "Switzerland", size: "about 20,000 staff", mailPlatform: "Exchange Online (Switzerland region)", domain: "mercavia.ch" },
   brief:
     "s.roth (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

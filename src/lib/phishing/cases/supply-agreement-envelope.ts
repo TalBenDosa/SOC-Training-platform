@@ -110,7 +110,7 @@ export const case_: PhishCase = {
   brief:
     "Alert ALR-2026-12-08-0193 (Microsoft Entra ID Protection, through the SIEM), opened 08:41 Europe/Dublin: 'Unfamiliar sign-in properties', risk level medium, user n.tiernan@lettermoy-foods.ie (Procurement Manager). " +
     "The detection refers to the Entra sign-in event at 08:40:12 with correlation ID eda49e16-a8a0-4ba8-baa5-c31b00f63c2c. n.tiernan has not contacted the service desk today. " +
-    "A mail search of her mailbox for messages with links received this morning returned the envelope below. Decide what it is, flag what supports your decision, scope it and choose the response.",
+    "A mail search of her mailbox for messages with links received this morning returned the envelope below. Decide what it is, mark what supports your decision, scope it and choose the response.",
   artifact: {
     kind: "email",
     folder: "Inbox",

@@ -12,7 +12,7 @@ export const case_: PhishCase = {
   org: { name: "Rathmoy Ceramics", sector: "Ceramics studio and online shop", country: "Ireland", size: "about 30 staff", mailPlatform: "Exchange Online (EU region)", domain: "rathmoy-ceramics.ie" },
   brief:
     "o.keaveny (Operations and Finance Lead) reported this message with the Report button at 10:12, which moved it to her Deleted Items. Rathmoy Ceramics takes the card payments of its online shop through a Paylio Business account that she manages. " +
-    "Her note: 'I have never had mail from this address before. Is this really Paylio?' Decide what it is, flag what supports your decision and choose the response.",
+    "Her note: 'I have never had mail from this address before. Is this really Paylio?' Decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

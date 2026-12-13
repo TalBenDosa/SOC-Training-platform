@@ -12,7 +12,7 @@ export const case_: PhishCase = {
   org: { name: "AZ Meerhoven", sector: "Regional hospital", country: "Belgium", size: "about 4,200 staff", mailPlatform: "Exchange Online (EU region) with AD FS", domain: "azmeerhoven.be" },
   brief:
     "l.declercq (Ward Nurse) used the Report button in the mail client at 08:05 on a message about her authenticator app, saying several colleagues on her ward received it too. " +
-    "Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   org: { name: "Fenmarrow Water", sector: "Water utility", country: "United Kingdom", size: "about 1,400 staff", mailPlatform: "Exchange Online (UK region)", domain: "fenmarrow-water.co.uk" },
   brief:
     "r.ashworth (Finance Analyst) used the Report button in her mail client at 07:12 on a message about her mailbox storage. " +
-    "Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

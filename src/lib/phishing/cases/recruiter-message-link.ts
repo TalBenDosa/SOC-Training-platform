@@ -21,7 +21,7 @@ export const case_: PhishCase = {
   brief:
     "Ticket INC-30815, opened at 10:21 by s.ong (Head of Treasury, laptop KT-LT-0112) through the service portal. Her words: " +
     "'I clicked a link in a recruiter message on Workvine, the page looked normal, then it sent me to my feed. Just letting you know.' " +
-    "Decide what happened, flag what supports your decision and choose the response.",
+    "Decide what happened, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: SIGNIN,

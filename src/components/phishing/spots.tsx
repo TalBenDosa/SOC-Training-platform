@@ -55,7 +55,7 @@ export function Spot({ id, label, children, inline, className, href, row }: {
       tabIndex={0}
       data-spot={id}
       data-marked={!mark && (flagged || cleared) ? "" : undefined}
-      aria-label={`${label}${flagged ? ` (flagged: ${labels!.map(t => INDICATOR_TYPES[t].label).join("; ")})` : cleared ? " (checked: benign)" : ""}`}
+      aria-label={`${label}${flagged ? ` (marked as indicator: ${labels!.map(t => INDICATOR_TYPES[t].label).join("; ")})` : cleared ? " (checked: benign)" : ""}`}
       title={!mark ? badgeTitle : undefined}
       onClick={e => { e.preventDefault(); e.stopPropagation(); ctx.pick(id, label, e.currentTarget); }}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ctx.pick(id, label, e.currentTarget); } }}

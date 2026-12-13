@@ -566,12 +566,12 @@ function ResultBanner({ r, onRetry, nextId, tutorial }: { r: PhishGradeResult; o
           {r.guessed && (
             <div className="text-amber-300">
               {r.truth === "malicious"
-                ? "Right verdict, but your flags do not prove it, so it counts as a guess (half the verdict points)."
+                ? "Right verdict, but your marks do not prove it, so it counts as a guess (half the verdict points)."
                 : "Right verdict, but nothing you marked as \"Checked: benign\" proves it, so it counts as a guess (half the verdict points)."}
             </div>
           )}
           <IndicatorMath r={r} />
-          {r.parts.indicators < 0 && <div className="text-rose-300">Flags on parts that are not indicators cost more than your indicators earned.</div>}
+          {r.parts.indicators < 0 && <div className="text-rose-300">Indicator marks on parts that are not indicators cost more than your indicators earned.</div>}
         </div>
       </div>
       <div className="flex gap-2">
@@ -591,7 +591,7 @@ function IndicatorMath({ r }: { r: PhishGradeResult }) {
   if (!m) return null;
   const bits: string[] = [`found ${m.credit}`];
   if (m.bonus) bits.push(`bonus +${m.bonus}`);
-  if (m.scale < 1) bits.push(`scaled x${m.scale} (only ${Math.round(m.precision * 100)}% of your flags were on indicators)`);
+  if (m.scale < 1) bits.push(`scaled x${m.scale} (only ${Math.round(m.precision * 100)}% of your indicator marks were on indicators)`);
   if (m.clearBonus) bits.push(`checked benign +${m.clearBonus}`);
   if (m.penalty) bits.push(`wrong marks -${m.penalty}`);
   if (m.capped) bits.push(`capped at ${r.max.indicators}`);
@@ -717,7 +717,7 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
       {r.indicators.some(ind => ind.followUp) && (
         <section className="space-y-2">
           <H3>What the attacker did next (follow-up findings)</H3>
-          <p className="text-[11.5px] text-slate-400">These count in the scope part. Each one is a tool row flagged with an Aftermath label.</p>
+          <p className="text-[11.5px] text-slate-400">These count in the scope part. Each one is a tool row marked with an Aftermath label.</p>
           <ul className="space-y-2">
             {r.indicators.map((ind, i) => !ind.followUp ? null : (
               <li key={i} className={cn("rounded-lg border px-3 py-2", ind.found ? "border-emerald-500/30 bg-emerald-500/5" : "border-rose-500/30 bg-rose-500/5")}>

@@ -16,7 +16,7 @@ export const case_: PhishCase = {
   org: { name: "Tollmere Shipping", sector: "Shipping agent (port agency)", country: "United Kingdom", size: "about 70 staff", mailPlatform: "Exchange Online (UK region)", domain: "tollmere-shipping.co.uk" },
   brief:
     "j.pengelly (Office Manager) asked for this message to be released from quarantine: she buys office supplies through the company's Cartwell Plus business membership and says it looks like Cartwell's normal mail. " +
-    "Decide whether to release it, flag what supports your decision and choose the response.",
+    "Decide whether to release it, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Quarantine",

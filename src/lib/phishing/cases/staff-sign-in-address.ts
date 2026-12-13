@@ -30,7 +30,7 @@ export const case_: PhishCase = {
   brief:
     "j.mcalister (Packhouse Planner, Te Puke site, workstation KG-TP-WS-044) reported the page below with the Report button at 08:52 (ticket INC-55210). Her words: " +
     "'The sign-in page this morning had a different address, kaurivale-id.nz. I typed my password and approved the push before I noticed the address.' " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,

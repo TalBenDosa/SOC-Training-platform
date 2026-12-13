@@ -38,7 +38,7 @@ export const case_: PhishCase = {
   brief:
     "a.fauvel (Operations Manager, WKS-AU-012) opened a ticket at 10:40. Her words: 'Marco Brunner from our asset manager sent me the Q4 mandate review this morning. The link opened their document portal, I signed in with our SSO window, and then it went to their homepage without showing the document. Can you check whether something is wrong with their portal before I ask him again?' " +
     "The sandbox browser loaded the page from her mail and pressed its main button; this is what it captured. The proxy log, the sign-in log, the mail search and the team records are attached. " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,

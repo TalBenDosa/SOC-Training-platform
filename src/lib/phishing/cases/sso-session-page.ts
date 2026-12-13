@@ -63,7 +63,7 @@ export const case_: PhishCase = {
   brief:
     "t.salmi (DevOps) asked in the SOC channel at 11:02 whether an email about his Pakkasranta session was the usual IT notice, and attached the page its link opened. " +
     "He saved it from his browser ('Save page as'); that copy is shown below. The sandbox has also opened the link from the email, and the web proxy log is attached. " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,

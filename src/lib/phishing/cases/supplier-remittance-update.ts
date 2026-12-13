@@ -10,7 +10,7 @@ export const case_: PhishCase = {
     "ERP control alert FIN-VM-07 ('Vendor bank change less than 5 days before a payment run') at 15:02 on change request CR-2026-0912 for vendor 40217 Lindqvist Medical Supplies AB. " +
     "The change was entered by s.abildgaard (Accounts Payable) at 14:31; the second approval by j.thybo is on hold until the SOC closes this ticket. " +
     "The change names a supplier email of 14:06 as its source document; the mail search found it in the Accounts Payable mailbox and it is attached, with the ERP records. " +
-    "Decide what the email is, flag what supports your decision, scope it and choose the response.",
+    "Decide what the email is, mark what supports your decision, scope it and choose the response.",
   artifact: {
     kind: "email",
     folder: "Inbox",

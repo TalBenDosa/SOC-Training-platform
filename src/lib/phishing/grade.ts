@@ -136,7 +136,7 @@ export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; 
     short: "p= at _dmarc.<From domain>." },
   { key: "dmarcResult", label: "DMARC result", kind: "dmarc",
     plain: "Pass if SPF or DKIM passed and matched the From domain. Fail if the From domain has a DMARC record and neither did. None if there is no record.",
-    help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed). A trusted ARC sealer can make Exchange Online deliver a message that failed DMARC (compauth reason 130); the DMARC result is still fail.",
+    help: "RFC 9989 (DMARC, May 2026, Proposed Standard; obsoletes RFC 7489 and RFC 9091): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (RFC 9989 section 4.10.1; Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed). A trusted ARC sealer can make Exchange Online deliver a message that failed DMARC (compauth reason 130); the DMARC result is still fail.",
     means: "For the verdict: pass proves the From domain sent it (not that the domain is honest); fail means it did not, or the message was changed; none proves nothing.",
     short: "Pass on one aligned pass; fail with a record; none without one." },
 ];

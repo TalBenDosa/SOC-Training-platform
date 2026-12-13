@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   org: { name: "Traunfeld University", sector: "University (Institute of Earth Sciences)", country: "Austria", size: "about 4,800 staff", mailPlatform: "Self-hosted Postfix with rspamd and Dovecot", domain: "traunfeld-uni.at" },
   brief:
     "s.pichler (Institute Administrator, Institute of Earth Sciences) forwarded a message from her university mailbox to the SOC mailbox at 08:05 asking whether she must update her card for her personal streaming membership. " +
-    "Decide what it is, flag what supports your decision and choose the response.",
+    "Decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

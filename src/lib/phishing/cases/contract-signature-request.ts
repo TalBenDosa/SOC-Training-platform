@@ -14,7 +14,7 @@ export const case_: PhishCase = {
   org: { name: "Trekvault Telematics", sector: "Fleet telematics software", country: "South Africa", size: "about 320 staff", mailPlatform: "Google Workspace", domain: "trekvault.co.za" },
   brief:
     "t.mokoena (Legal Counsel) used the Report button in the mail client at 10:24 on a request to sign a contract. She says she did not expect a document from Inkpath this morning, " +
-    "and the page asks for an access code she does not have in writing. Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "and the page asks for an access code she does not have in writing. Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

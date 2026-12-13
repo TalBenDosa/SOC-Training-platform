@@ -398,7 +398,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran,
           {guide === "full" && <>Newest hop on top: the first outside server is the lowest Received line.{" "}
             {stamp && "Our gateway's verification stamp is the Authentication-Results and Received-SPF next to our MX's Received line (above it on Exchange Online and Postfix, below it on Google). Exchange Online writes no authserv-id, so its line starts with spf=; a gateway that writes one starts with its own host name. A result line anywhere else was written by someone else and proves nothing. A passing stamp says the sending domain is who it claims to be, not that the message is safe."}{" "}</>}
           {guide === "short" && "Our stamp sits next to our MX hop. "}
-          Click a value to flag it.{onFill && guide !== "none" && " Dotted values (IPs, addresses, d=) can be copied into the authentication worksheet."}
+          Click a value to mark it.{onFill && guide !== "none" && " Dotted values (IPs, addresses, d=) can be copied into the authentication worksheet."}
         </p>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <button type="button" onClick={() => setWide(true)} className="rounded-md border border-border px-2 py-1 text-[11.5px] font-medium text-slate-200 hover:bg-white/5">Full screen</button>
@@ -638,7 +638,7 @@ function ProxyTool({ rows, tz, source, zone, guide }: { rows: NonNullable<PhishC
   const title = `${source ?? PROXY_SOURCE}, around the click (${localTitle(zone, tz)})`;
   return (
     <Section title={title}>
-      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
+      <p className="mb-2 text-[11px] text-slate-400">Click a row to mark it as an indicator or as benign.</p>
       {plainHelp(guide) && <p className="mb-2 rounded-md border border-border/70 bg-white/[0.02] px-2.5 py-1.5 text-[11px] leading-snug text-slate-300">{PROXY_HELP}</p>}
       {/* One card per row where the panel is narrow (phones, and the side column at xl); a table
           where the panel spans the page (sm to xl). */}
@@ -792,7 +792,7 @@ function RowsTool<T extends { spot?: string }>({ title, rows, cols, label }: {
 }) {
   return (
     <Section title={title}>
-      <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>
+      <p className="mb-2 text-[11px] text-slate-400">Click a row to mark it as an indicator or as benign.</p>
       <ul className="space-y-2 sm:hidden xl:block">
         {rows.map((r, i) => (
           <li key={i} className="rounded-md border border-border/60 px-2.5 py-2 font-mono text-[11px] text-slate-200">
@@ -894,7 +894,7 @@ function AuditTool({ logs, zone }: { logs: NonNullable<Tools["auditLogs"]>; zone
     <>
       {logs.map((l, li) => (
         <Section key={li} title={`${l.source} (${localTitle(zone, l.tz)})`}>
-          <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign. Show the record to read it as the product wrote it.</p>
+          <p className="mb-2 text-[11px] text-slate-400">Click a row to mark it as an indicator or as benign. Show the record to read it as the product wrote it.</p>
           <ul className="space-y-2">
             {l.rows.map((r, i) => {
               const id = `${li}:${i}`;

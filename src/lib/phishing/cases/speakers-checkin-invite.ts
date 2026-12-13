@@ -52,7 +52,7 @@ export const case_: PhishCase = {
     "h.brennvik (researcher, Sea Ice group) sent this message to soc@isbrevik.no at 10:21 with a note: \"This came from the workshop organiser this morning. " +
     "I used the room check-in for C1.05 a little before ten. " +
     "Is the invitation all right, and should I tell the organiser?\" " +
-    "Decide what it is, flag what supports your decision and choose the response.",
+    "Decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

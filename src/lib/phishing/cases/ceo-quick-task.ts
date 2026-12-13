@@ -8,7 +8,7 @@ export const case_: PhishCase = {
   org: { name: "Quillbarrow Software", sector: "Software start-up (field-service scheduling)", country: "United Kingdom", size: "about 60 staff", mailPlatform: "Exchange Online (UK region)", domain: "quillbarrow.co.uk" },
   brief:
     "b.farrant (Account Executive) forwarded a message to the SOC mailbox at 08:20 and asked whether he should go ahead with the request. " +
-    "Work the report: decide what it is, flag what supports your decision and choose the response.",
+    "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

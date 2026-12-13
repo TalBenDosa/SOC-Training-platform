@@ -58,7 +58,7 @@ export const case_: PhishCase = {
   org: { name: "Ellerwyn Legal LLP", sector: "Law firm (commercial litigation and real estate)", country: "Canada", size: "about 140 staff", mailPlatform: "Nimbus 365 (mail, files and Nimbus ID sign-in)", domain: "ellerwyn-legal.ca" },
   brief:
     "k.amsel (Associate, Commercial Litigation) opened ticket INC-20418 at 10:47 with the screenshot below, taken in her browser at 10:31, and this note: 'This contract-review assistant was offered to us in a pilot email this morning and I tried it out. " +
-    "Is it approved for client work? I do not want to use anything IT has not cleared.' Decide what it is, flag what supports your decision, scope it and choose the response.",
+    "Is it approved for client work? I do not want to use anything IT has not cleared.' Decide what it is, mark what supports your decision, scope it and choose the response.",
   artifact: {
     kind: "web",
     url: AUTH,

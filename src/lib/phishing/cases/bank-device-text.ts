@@ -17,7 +17,7 @@ export const case_: PhishCase = {
   brief:
     "f.weidinger (Head of Finance) called the service desk at 08:55; the call is ticket INC-2026-4417 with a screenshot of the Orvane Bank thread from her company iPhone. Her words: " +
     "'I got a text from Orvane Bank that a new device was registered for our business banking and my old phone can no longer approve payments. I did not register anything at the bank. Has someone got into our bank account?' " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "OrvaneBank",

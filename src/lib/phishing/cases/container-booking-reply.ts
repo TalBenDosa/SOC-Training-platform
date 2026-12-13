@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   brief:
     "t.ahlgrimm (Operations) reported a reply in a booking thread with Nordhavn Shipping at 09:41. He says he has not opened the attachment. " +
     "The mail search, the sign-in log and the EDR timelines of the recipients' notebooks (EQ-NB-0418 and EQ-NB-0377) for the morning are attached. " +
-    "Work the report: decide what it is, flag what supports your decision, scope it and choose the response.",
+    "Work the report: decide what it is, mark what supports your decision, scope it and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

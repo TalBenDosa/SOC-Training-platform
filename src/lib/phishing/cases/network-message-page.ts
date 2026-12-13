@@ -14,7 +14,7 @@ export const case_: PhishCase = {
   org: { name: "Fjordrekrutt", sector: "Recruitment agency", country: "Norway", size: "about 90 staff", mailPlatform: "Google Workspace", domain: "fjordrekrutt.no" },
   brief:
     "i.haugen (Recruitment Consultant, WKS-FR-031) reported a 'You have 1 new message from a recruiter' email at 09:58 and says she opened the link before reporting it. " +
-    "The page she opened was replayed in the analysis browser. Decide what this is, flag what supports your decision and choose the response.",
+    "The page she opened was replayed in the analysis browser. Decide what this is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,

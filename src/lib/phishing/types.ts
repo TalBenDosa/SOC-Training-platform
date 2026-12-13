@@ -638,9 +638,10 @@ export interface AuthKey {
   dkimAligned: boolean;
   dmarcPolicy: "none" | "quarantine" | "reject" | "no record";
   /**
-   * RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF passes aligned or DKIM passes aligned;
+   * RFC 9989 (DMARC, May 2026, Proposed Standard; obsoletes RFC 7489 and RFC 9091; checked against
+   * rfc-editor.org/info/rfc9989 on 2026-12-13): pass when SPF passes aligned or DKIM passes aligned;
    * fail when a record exists and neither does; none when the From domain publishes no record
-   * (DMARC is not applied; Exchange Online writes dmarc=none or bestguesspass).
+   * (section 4.10.1: DMARC is not applied; Exchange Online writes dmarc=none or bestguesspass).
    */
   dmarcResult: "pass" | "fail" | "none";
   /** One line per field for the debrief: where the value comes from. */

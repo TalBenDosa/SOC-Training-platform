@@ -19,7 +19,7 @@ export const case_: PhishCase = {
   org: { name: "Vescarta Hotels", sector: "Hotel group (nine hotels)", country: "Italy", size: "about 1,100 staff", mailPlatform: "Exchange Server 2019 on premises behind a Postfix and rspamd edge gateway", domain: "vescartahotels.it" },
   brief:
     "g.ferraris (Marketing Coordinator) runs the Vescarta Hotels company page on the circlo social network. She reported this message with the Report button at 10:41 and asks whether the page is really at risk. " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

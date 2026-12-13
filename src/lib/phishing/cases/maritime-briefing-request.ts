@@ -21,7 +21,7 @@ export const case_: PhishCase = {
   org: { name: "Carrowmere Institute", sector: "Policy research institute (Indo-Pacific security and foreign policy)", country: "Australia", size: "about 55 staff", mailPlatform: "Google Workspace", domain: "carrowmere.org.au" },
   brief:
     "t.westgarth (Senior Research Fellow) used the Report button at 11:05 on a message from an outside contact. Her note: 'Maren and I worked together on the maritime dialogue last month. " +
-    "Before I write up my views for her, can you check this is all right?' Decide what it is, flag what supports your decision and choose the response.",
+    "Before I write up my views for her, can you check this is all right?' Decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",

@@ -167,7 +167,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg-elevated text-[11px] font-bold text-slate-400">
               G
             </span>
-            <span className="text-sm font-medium text-slate-300">Guest — progress saved on this device</span>
+            <span className="text-sm font-medium text-slate-300">Guest: progress saved on this device</span>
           </div>
         )}
       </div>
