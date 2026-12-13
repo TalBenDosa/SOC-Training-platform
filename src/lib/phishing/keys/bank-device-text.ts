@@ -22,7 +22,7 @@ export const key: PhishKey = {
   clears: [
     {
       spots: ["e3", "e2", "e1"], reason: "expected_by_user", accept: ["real_infrastructure"],
-      explain: "Phone handed over at 08:20 (RITM0027713), enrolled in Intune at 08:26 with the Orvane Business app at 08:31; the bank logs the app activation on an iPhone with iOS 27.1 at 08:41:06 and the device registration at 08:42:01 from 192.0.2.63, the company egress (network inventory e4). The texts describe her own set-up minute by minute.",
+      explain: "Phone handed over at 08:20 (RITM0027713), enrolled in Intune at 08:26 with the Orvane Business app at 08:31; the work notes say she set the app up herself at the IT desk at 08:40 with her own user ID and PIN, with j.brandl present; the bank logs the app activation on an iPhone with iOS 27.1 at 08:41:06 and the device registration at 08:42:01 from 192.0.2.63, the company egress (network inventory e4). The texts describe her own set-up minute by minute.",
     },
     {
       spots: ["s10", "s4", "e5"], reason: "brand_owned_domain",

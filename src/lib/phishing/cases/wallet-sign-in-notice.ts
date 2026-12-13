@@ -7,7 +7,7 @@ export const case_: PhishCase = {
   id: "wallet-sign-in-notice",
   title: "Wallet sign-in message",
   channel: "email",
-  level: "advanced",
+  level: "intermediate",
   org: { name: "Mercavia", sector: "Retail chain", country: "Switzerland", size: "about 20,000 staff", mailPlatform: "Exchange Online (Switzerland region)", domain: "mercavia.ch" },
   brief:
     "s.roth (Treasury) reported this message at 08:20. He administers the Paylio Business wallet that Treasury uses for small vendor refunds. " +

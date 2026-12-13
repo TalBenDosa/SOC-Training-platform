@@ -100,7 +100,7 @@ export const key: PhishKey = {
       "Every check is about the attacker's own domain: none of it says anything about fenmarrow-water.co.uk.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks"],
+    required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
   skills: ["Internal IT notices that come from outside", "Link text versus real target", "Look-alike sender domains", "Plain HTTP sign-in pages", "SPF pass on an attacker domain"],

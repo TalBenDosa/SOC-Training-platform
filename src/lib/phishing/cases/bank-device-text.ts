@@ -94,6 +94,7 @@ export const case_: PhishCase = {
           { k: "Requested", v: "2026-12-03 09:12 by f.weidinger ('display cracked on HB-IPH-0047')" },
           { k: "Fulfilled", v: "2026-12-08 08:20 at the IT desk, central bakery, by j.brandl" },
           { k: "Set-up", v: "Quick Start transfer from HB-IPH-0047 to HB-IPH-0091 (apps and data, messages included); physical SIM moved to the new phone" },
+          { k: "Work notes", v: "08:31 Intune installed Orvane Business (a banking app's device registration does not move with a Quick Start transfer, so the app asks to be set up again). 08:40 user opened the app at the desk and set it up herself with her bank user ID and PIN (IT does not hold them); j.brandl present. 08:45 user left with the phone." },
           { k: "Old device", v: "HB-IPH-0047 kept by IT; retire and wipe scheduled 2026-12-10" },
         ],
       },
@@ -116,7 +117,7 @@ export const case_: PhishCase = {
         title: "Sign-ins and changes since 2026-11-30",
         fields: [
           { k: "2026-11-30 11:20:31", v: "Sign-in Business Online; password + SMS code; 192.0.2.63; Chrome 159 on Windows" },
-          { k: "2026-12-08 08:41:06", v: "Orvane Business app on a new device: activation with user ID and PIN; iPhone, iOS 27.1, app 7.4; 192.0.2.63; registration code sent by SMS" },
+          { k: "2026-12-08 08:41:06", v: "Orvane Business app on a new device: activation by user F. WEIDINGER with user ID and PIN; iPhone, iOS 27.1, app 7.4; 192.0.2.63; registration code sent by SMS" },
           { k: "2026-12-08 08:42:01", v: "Device registered for approvals: iPhone, iOS 27.1; previous device (iPhone, iOS 27.1, registered 2024-03-11) removed from approvals; 192.0.2.63" },
           { k: "2026-12-08 08:44:12", v: "App sign-in with PIN; 192.0.2.63; account overview viewed" },
           { k: "Payees, payments, users", v: "No changes since 2026-11-30" },

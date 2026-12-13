@@ -90,7 +90,7 @@ export const key: PhishKey = {
       "None of this touches tripsela.com, whose DMARC is p=reject: the sender did not forge Tripsela's domain, it registered a similar one and authenticated as itself.",
   },
   actions: {
-    required: ["block_sender", "block_url", "purge_mailboxes", "check_clicks"],
+    required: ["block_sender", "block_url", "purge_mailboxes", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
   skills: ["Look-alike sender domains", "Link text versus real target", "Misspelled brand names and logos", "Urgency and deadline pressure", "Reading the sender in the headers"],

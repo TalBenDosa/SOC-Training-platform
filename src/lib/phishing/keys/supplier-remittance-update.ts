@@ -104,6 +104,8 @@ export const key: PhishKey = {
       { action: "contact_actor_user", targets: ["s.abildgaard@farmagros.dk"] },
       "escalate_finance",
       "purge_mailboxes",
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["release_message", "mark_spam", "isolate_host", "block_hash", "reset_credentials"],
   },

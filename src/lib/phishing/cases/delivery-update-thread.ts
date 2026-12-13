@@ -80,13 +80,13 @@ export const case_: PhishCase = {
       {
         url: OLD_LINK,
         redirects: [
-          { url: OLD_LINK, status: 301 },
+          { url: OLD_LINK, status: 302 },
           { url: "https://www.veltrapost.com/track/VP5520771406?src=sms", status: 200 },
         ],
         finalUrl: "https://www.veltrapost.com/track/VP5520771406?src=sms",
         finalTitle: "Track parcel VP 5520 7714 06 | Veltra Post",
         httpRequests: [
-          { method: "GET", url: OLD_LINK, status: 301, note: "Location: https://www.veltrapost.com/track/VP5520771406?src=sms" },
+          { method: "GET", url: OLD_LINK, status: 302, note: "Location: https://www.veltrapost.com/track/VP5520771406?src=sms" },
           { method: "GET", url: "https://www.veltrapost.com/track/VP5520771406?src=sms", status: 200, note: "text/html, 60 KB" },
         ],
         screenshotNote: "Tracking page: 'Delivered 26 Nov 15:40, signed by RECEPTION', sender Kestner Labware. No forms.",

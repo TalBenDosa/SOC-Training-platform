@@ -6,6 +6,7 @@
  * README with the answer form.
  * Usage: npx tsx scripts/phish-playpack.ts <outDir>
  */
+import { smsTimeLabel } from "../src/lib/phishing/smsTime";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PHISH_CASES } from "../src/lib/phishing/cases";
@@ -72,7 +73,9 @@ for (const raw of list) {
   // so the pack never shows the punycode form first.
   const artifact = c.artifact.kind === "web"
     ? (() => { const { kind, url, ...rest } = c.artifact; return { kind, addressBar: addressBarText(url), url, ...rest }; })()
-    : c.artifact;
+    : c.artifact.kind === "sms"
+      ? { ...c.artifact, messages: c.artifact.messages.map(m => ({ ...m, time: smsTimeLabel(m.time) })) }
+      : c.artifact;
   writeFileSync(join(out, "cases", `${c.id}.json`), JSON.stringify({ ...c, artifact, ui }, null, 2));
 }
 

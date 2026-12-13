@@ -264,6 +264,8 @@ export function AuthWorksheet({ value, onChange, flash, guide, platform }: { val
             <div key={f.key} className={cn("space-y-1 rounded-md transition-colors", flash === f.key && "bg-cyber-500/10 ring-1 ring-cyber-500/50")}>
               <label htmlFor={id} className="block text-[11.5px] font-medium text-slate-200">{f.label}</label>
               {help && <p id={`${id}-help`} className="text-[10.5px] leading-snug text-slate-500">{help}</p>}
+              {/* R6 playtest: at beginner, what each answer means for the verdict. */}
+              {guide === "full" && <p className="text-[10.5px] leading-snug text-cyber-200/80">{f.means}</p>}
               {f.kind === "text" ? (
                 <input id={id} aria-describedby={help ? `${id}-help` : undefined} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)} spellCheck={false} autoComplete="off"
                   className="w-full rounded-md border border-border bg-bg px-2 py-1 font-mono text-[12px] text-slate-100 outline-none focus:border-cyber-500" />

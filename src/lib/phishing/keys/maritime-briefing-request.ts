@@ -64,6 +64,8 @@ export const key: PhishKey = {
       "check_clicks",
       { action: "purge_mailboxes", optional: true },
       { action: "block_sender", optional: true },
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["release_message", "mark_spam", "reset_credentials", "isolate_host"],
   },

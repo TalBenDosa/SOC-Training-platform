@@ -79,7 +79,7 @@ export const key: PhishKey = {
       "Everything authenticates, for paylio-alerts.com. Authentication tells you which domain sent the mail; only the domain lookup tells you who owns that domain.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_sender", "block_url", "report_brand"],
+    required: ["purge_mailboxes", "block_sender", "block_url", "report_brand", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
   skills: ["Proving domain ownership with WHOIS and RDAP", "Following the link to the form action", "Authentication that passes for the sender's own domain", "Account-limitation lures"],

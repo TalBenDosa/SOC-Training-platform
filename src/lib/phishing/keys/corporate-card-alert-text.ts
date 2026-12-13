@@ -51,7 +51,7 @@ export const key: PhishKey = {
     { spot: "e7", explain: "Her own ERP work at 09:46 from IB-NB-0217. It is the alibi, not the attack: at 09:58 the bank sign-in came from another address while her laptop sent nothing to the bank." },
   ],
   actions: {
-    required: ["call_bank_known_number", "bank_revoke_access", { action: "reset_credentials", targets: ["c.lehner"] }, { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance"],
+    required: ["call_bank_known_number", "bank_revoke_access", { action: "reset_credentials", targets: ["c.lehner"] }, { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance", "block_hash", { action: "preserve_evidence", targets: ["IB-NB-0217"] }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["report_junk_phone", "block_number_mdm"],
   },
   scope: { recipients: [], accounts: ["c.lehner"], hosts: ["IB-NB-0217"] },

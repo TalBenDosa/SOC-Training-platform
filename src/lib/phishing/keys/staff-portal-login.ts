@@ -53,7 +53,7 @@ export const key: PhishKey = {
     { spot: "s3", explain: "The real sign-in also shows a 'session expired' notice. The notice is not the tell; where the page lives and where it posts are." },
   ],
   actions: {
-    required: ["block_url", "reset_credentials", "purge_mailboxes", "check_clicks"],
+    required: ["block_url", "reset_credentials", "purge_mailboxes", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["isolate_host", "notify_partner"],
   },
   skills: ["Reading the address bar", "Plain HTTP and raw IP addresses", "Where a form really posts", "Pre-filled victim addresses", "When to reset credentials"],

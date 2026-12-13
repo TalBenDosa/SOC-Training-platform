@@ -91,7 +91,7 @@ export const key: PhishKey = {
       "All of it is true and all of it is about a four-day-old domain that is not ours: azmeerhoven.be publishes p=reject and was never involved.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "review_mfa_methods", "check_clicks"],
+    required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "review_mfa_methods", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
   skills: ["QR codes in email (quishing)", "Look-alike domains that pass SPF, DKIM and DMARC", "WHOIS and certificate age", "Scoping when the click happens on a phone"],

@@ -121,6 +121,8 @@ export const key: PhishKey = {
       "check_clicks",
       { action: "block_sender", targets: ["m.lindholm@nordhavn-shipping.dk"], wrongTargets: ["nordhavn-shipping.dk"], optional: true },
       { action: "reset_credentials", targets: ["j.ostendorf@elbquai-spedition.de"], wrongTargets: ["t.ahlgrimm@elbquai-spedition.de"] },
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["release_message", "mark_spam"],
   },

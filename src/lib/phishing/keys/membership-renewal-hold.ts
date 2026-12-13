@@ -97,7 +97,7 @@ export const key: PhishKey = {
       "DMARC (RFC 9989): _dmarc.cartwell.co.uk 'p=quarantine'; no aligned pass: fail, so the message went to quarantine as the policy asks. Releasing it would override the brand's own instruction.",
   },
   actions: {
-    required: ["block_url", "block_sender", "notify_user"],
+    required: ["block_url", "block_sender", "notify_user", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
   authDecisive: true,

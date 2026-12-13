@@ -74,6 +74,8 @@ export const key: PhishKey = {
       { action: "block_sender", targets: ["pilot@clausewren.app"], wrongTargets: ["ellerwyn-legal.ca", "nimbus365.net"], optional: true },
       { action: "reset_credentials", optional: true },
       { action: "report_brand", optional: true },
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["isolate_host"],
   },

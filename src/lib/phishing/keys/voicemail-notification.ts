@@ -14,7 +14,7 @@ export const key: PhishKey = {
     "Isolate the host, reset her password and revoke her sessions (that also invalidates the stolen cookie), and block 203.0.113.117 in the sign-in policy as well as at the firewall. The device claim was stolen with the cookie: disable WKS-BB-033 in Entra so its device token stops working, and rebuild it before it goes back to her. r.lauber opened the link on his iPhone and was sent to our homepage: he needs to be told, not reset.",
   indicators: [
     {
-      spots: ["e1", "e37", "e2"], type: "user_clicked", weight: "bonus",
+      spots: ["e1", "e37", "e2"], type: "user_clicked", accept: ["html_smuggling"], weight: "bonus",
       explain: "Follow-up you can see at once: c.zwyssig's browser opened the link at 08:19:37 on WKS-BB-033, before the report, and r.lauber opened his copy on his company iPhone at 08:22:47. Opening alone gives nothing away; what ran next is the finding that counts.",
       proof: "Proxy: 2026-12-08 08:19:37, c.zwyssig, WKS-BB-033, GET msg.voxpath-relay.com, 302; 08:22:47, r.lauber, IPH-BB-0310, GET msg.voxpath-relay.com (his own r= token), 302.",
     },
@@ -44,12 +44,12 @@ export const key: PhishKey = {
       proof: "WHOIS voxpath-relay.com registered 2026-12-06; URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET msg.voxpath-relay.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1482915 bytes).",
     },
     {
-      spots: ["e5", "e6", "e7", "e14", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30", "e40", "e41", "e42"], type: "payload_ran", accept: ["bad_reputation", "account_misused"], weight: "required", followUp: true,
+      spots: ["e5", "e6", "e7", "e14", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30", "e40", "e41", "e42"], type: "payload_ran", accept: ["bad_reputation", "account_misused", "html_smuggling"], weight: "required", followUp: true,
       explain: "The payload ran: the ZIP landed in Downloads, explorer.exe started a hidden PowerShell from the shortcut, which wrote a DLL and started rundll32; a scheduled task was created to start it again at logon, and the host has POSTed to the new domain every minute since. Every row of that chain proves it.",
       proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll, 08:23:55 task HelioMediaSync, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06. Defender XDR raised 'Suspicious PowerShell command line' on WKS-BB-033 at 08:24, and Entra ID Protection turned the BrowserCore launch into an offline 'Possible attempt to access Primary Refresh Token (PRT)' detection at 08:32: user risk High.",
     },
     {
-      spots: ["e1", "e2", "e37", "s16"], type: "cloaking", weight: "bonus",
+      spots: ["e1", "e2", "e37", "s16"], type: "cloaking", accept: ["html_smuggling"], weight: "bonus",
       explain: "The same Play link gave our sandbox and r.lauber's iPhone our own homepage and gave c.zwyssig's Windows browser a 1.48 MB page on another domain. A link that answers differently depending on who asks is hiding its payload from scanners and from devices it cannot infect.",
       proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; Proxy 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1482915 bytes).",
     },
@@ -131,6 +131,9 @@ export const key: PhishKey = {
       "check_clicks",
       { action: "block_sender", targets: ["info@felsrain.ch"], wrongTargets: ["rufvera.ch", "voicemail@rufvera.ch"] },
       { action: "notify_partner", optional: true },
+      { action: "preserve_evidence", targets: ["WKS-BB-033"], wrongTargets: ["IPH-BB-0310"] },
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["release_message", "mark_spam"],
   },

@@ -137,6 +137,8 @@ export const key: PhishKey = {
         wrongTargets: ["sign@inkpath.net", "inkpath.net", "orbimail.io", "dunvarra-packaging.ie", "orders@dunvarra-packaging.ie"],
       },
       { action: "warn_impersonated", optional: true },
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },

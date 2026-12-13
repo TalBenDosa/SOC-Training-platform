@@ -63,6 +63,8 @@ export const key: PhishKey = {
       "check_clicks",
       "notify_user",
       "report_brand",
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["isolate_host", "block_sender"],
   },

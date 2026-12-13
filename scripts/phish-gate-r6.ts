@@ -24,6 +24,7 @@
  *  G40   proxy byte counts: two users fetching the same page (same host and path, status 200, over 1 KB) do not
  *        get the very same byte count (pages carry the user's address, cookies and compression differ).
  *  G41   every organisation country has a time zone on purpose (COUNTRY_ZONE or CET_COUNTRIES in timezone.ts).
+ *  G42   the glossary advanced and expert see (deep ?? def) says what a term is, never what it means for a verdict.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -32,6 +33,7 @@ import { INDICATOR_TYPES } from "../src/lib/phishing/types";
 import { spotPlaces } from "../src/lib/phishing/levelRule";
 import { addressBarText, parseUrl } from "../src/lib/phishing/urlTools";
 import { zoneKnown } from "../src/lib/phishing/timezone";
+import { PHISH_GLOSSARY } from "../src/lib/phishing/guidance";
 import { readdirSync } from "node:fs";
 
 type Report = (code: string, id: string, msg: string) => void;
@@ -154,6 +156,14 @@ export function checkR6Sources(report: Report): void {
     const m = KEY_ID.exec(src);
     if (m) report("G39", `${dir}/${f}`, `contiguous AWS key id literal ${m[0].slice(0, 8)}...: join it at run time`);
     if (/\b(?:AKIA|ASIA)\w*EXAMPLE\b/.test(src)) report("G39", `${dir}/${f}`, "documentation placeholder key id (EXAMPLE)");
+  }
+}
+
+const VERDICT_LEAN = /\b(attack\w*|malicious|phish\w*|suspicious|stolen|steal\w*|is asking for|that matters|proves nothing|forged|fake|scam\w*|someone else|good sign)\b/i;
+export function checkR6Glossary(report: Report): void {
+  for (const g of PHISH_GLOSSARY) {
+    const m = VERDICT_LEAN.exec(g.deep ?? g.def);
+    if (m) report("G42", `glossary "${g.term}"`, `the advanced and expert definition leans toward a verdict ("${m[0]}"): add a neutral deep text`);
   }
 }
 

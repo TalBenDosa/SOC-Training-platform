@@ -100,6 +100,8 @@ export const key: PhishKey = {
       "purge_mailboxes",
       "notify_partner",
       { action: "block_sender", targets: ["m.brunner@alpstein-vv.ch"], wrongTargets: ["alpstein-vv.ch"], optional: true },
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["isolate_host"],
   },

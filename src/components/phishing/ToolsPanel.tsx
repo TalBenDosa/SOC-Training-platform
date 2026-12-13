@@ -150,7 +150,9 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
   // R3 G9 and R3 playtest: beginner and intermediate get a glossary of the terms that appear in the
   // open tool's own data, and only there.
   const terms = useMemo(() => {
-    if (!plainHelp(guide)) return [];
+    // R6 playtest: advanced and expert get the same raw-term glossary, with the neutral definition
+    // (what the field is, never what it means for this case's verdict).
+    const deep = !plainHelp(guide);
     const t = c.tools;
     const hay: Partial<Record<Tab, string>> = {
       headers: a.kind === "email" ? a.rawHeaders : "",
@@ -165,7 +167,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
     };
     const text = hay[tab];
     if (!text) return [];
-    return PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes(tab) && g.match.test(text));
+    return PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes(tab) && g.match.test(text)).map(g => ({ term: g.term, def: deep ? (g.deep ?? g.def) : g.def }));
   }, [guide, a, c.tools, tab]);
 
   return (
@@ -988,7 +990,7 @@ function VerifyPanel({ verify, ran, run }: { verify: SigVerify[]; ran: boolean; 
   );
 }
 
-/** R3 G9: beginner and intermediate; only the terms that appear in this case's data. */
+/** R3 G9: only the terms that appear in this case's data (R6: every level; neutral definitions at advanced and expert). */
 export function Glossary({ terms }: { terms: { term: string; def: string }[] }) {
   const [open, setOpen] = useState(false);
   return (

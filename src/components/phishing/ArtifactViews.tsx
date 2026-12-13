@@ -5,6 +5,7 @@
  * Nothing here navigates: links and buttons are spots, and hovering shows the real target
  * in the status line, the way a mail client or browser does.
  */
+import { smsTimeLabel } from "@/lib/phishing/smsTime";
 import { useContext, useState } from "react";
 import {
   Archive, ChevronLeft, Forward, Lock, MoreHorizontal, Paperclip, Reply, RotateCw, Signal, Star, Trash2,
@@ -53,6 +54,7 @@ function initials(name: string): string {
 }
 
 // ─── Email ────────────────────────────────────────────────────────────────────
+
 
 export function EmailView({ a, company }: { a: EmailArtifact; company: string }) {
   const [href, setHref] = useState<string | null>(null);
@@ -196,7 +198,7 @@ export function SmsView({ a }: { a: SmsArtifact }) {
             <div className="flex min-h-[420px] flex-col gap-2 px-3 py-4">
               {a.messages.map((m, i) => (
                 <div key={i} className={m.from === "me" ? "flex flex-col items-end" : "flex flex-col items-start"}>
-                  <span className="mb-1 self-center text-[10px] text-[#8a8f98]">{m.time}</span>
+                  <span className="mb-1 self-center text-[10px] text-[#8a8f98]">{smsTimeLabel(m.time)}</span>
                   <div className={m.from === "me"
                     ? "max-w-[78%] rounded-2xl rounded-br-md bg-[#2563eb] px-3 py-2 text-[13.5px] leading-snug text-white"
                     : "max-w-[78%] rounded-2xl rounded-bl-md bg-[#e9ebef] px-3 py-2 text-[13.5px] leading-snug text-[#111]"}>

@@ -88,46 +88,56 @@ export type AuthFieldKind = "text" | "bool" | "policy" | "dmarc";
  * definition per field holds whether or not the receiver's Authentication-Results stamp is shown.
  * R2 W1: the two alignment fields mean "passes AND aligns" (what DMARC counts), never a bare domain match.
  */
-export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; plain: string; short: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
+export const AUTH_FIELDS: { key: keyof Omit<AuthKey, "explain">; label: string; help: string; plain: string; short: string; means: string; kind: AuthFieldKind; fill?: "ip" | "envelope" | "from" | "dkim" }[] = [
   { key: "sendingIp", label: "Sending IP", kind: "text", fill: "ip",
     plain: "The address of the server that handed the message to our mail system. Find our own server's Received line (the lowest one our company added) and copy the IP in its from part.",
     help: "Connecting IP: the from IP of the Received header added by our own MX. Read the Received lines bottom-up.",
+    means: "For the verdict: the server that really delivered it. A server the claimed sender does not use is a reason to doubt the From.",
     short: "The from IP of our MX's Received line." },
   { key: "envelopeDomain", label: "Envelope sender domain", kind: "text", fill: "envelope",
     plain: "The domain in Return-Path, the hidden sender address used for bounces. It can differ from the From the reader sees.",
     help: "The domain of the Return-Path address. SPF is checked against this domain.",
+    means: "For the verdict: a different domain here than in From is common for mailing services; it matters only if it does not belong to the sender's organisation.",
     short: "Return-Path domain." },
   { key: "fromDomain", label: "Header From domain", kind: "text", fill: "from",
     plain: "The domain in the From address the reader sees. This is the one an attacker wants you to trust.",
     help: "The domain of the From address the reader sees. DMARC protects this domain.",
+    means: "For the verdict: the name you are asked to trust. Check below whether the checks prove this domain, and then who owns it.",
     short: "From domain." },
   { key: "dkimDomain", label: "DKIM signing domain (d=)", kind: "text", fill: "dkim",
     plain: "The d= value of the DKIM-Signature: the domain that signed the message. With several signatures, take the one that passes and matches From; if none matches, the top one. No signature: write none.",
     help: "d= of the DKIM-Signature, not of ARC-Message-Signature. If there are several, the one that passes and aligns with From; if none aligns, the topmost DKIM-Signature. Write none if there is no signature.",
+    means: "For the verdict: the domain that signed. A signature by a domain unrelated to From proves nothing about the From domain.",
     short: "d= of the DKIM-Signature that aligns, else the topmost; none if unsigned." },
   { key: "spfAuthorizes", label: "SPF of the envelope domain authorises the sending IP", kind: "bool",
     plain: "Look up the SPF record (a TXT record) of the Return-Path domain in DNS query. Yes if the sending IP is in it, directly or through an include.",
     help: "Query TXT of the envelope domain and follow its include: terms (RFC 7208).",
+    means: "For the verdict: Yes means the envelope domain allows this server. It says nothing about From unless it also aligns.",
     short: "TXT of the envelope domain, includes followed." },
   { key: "dkimValid", label: "DKIM signature verifies", kind: "bool",
     plain: "Run Verify signatures in Headers. Yes if the signature you named above checks out. A missing or empty key is No.",
     help: "Yes when the body hash (bh=) matches the body and b= verifies with the public key at <s=>._domainkey.<d=> (RFC 6376, section 6.1.3), for the signature you named above. No key, or an empty p= (a revoked key), means No. A published key alone does not prove it: run Verify signatures in Headers, or read our gateway's dkim= result in its stamp.",
+    means: "For the verdict: Yes means the message was not changed after that domain signed it. It still proves only that domain.",
     short: "Verify signatures in Headers, or our stamp's dkim= for that d=." },
   { key: "spfAligned", label: "SPF passes and aligns with From (counts for DMARC)", kind: "bool",
     plain: "Yes only if SPF passed and the Return-Path domain belongs to the same organisation as the From domain.",
     help: "Yes only when SPF passes (the envelope domain authorises the sending IP) and the envelope domain has the same organisational domain as From (relaxed, the default; exact match if aspf=s). Matching domains with a failing SPF is No: DMARC counts only identifiers that passed (RFC 9989).",
+    means: "For the verdict: Yes is one of the two ways the From domain is proven (DMARC needs one).",
     short: "SPF pass and same organisational domain as From." },
   { key: "dkimAligned", label: "DKIM passes and aligns with From (counts for DMARC)", kind: "bool",
     plain: "Yes only if the DKIM signature checks out and its d= belongs to the same organisation as the From domain.",
     help: "Yes only when the DKIM signature verifies and its d= has the same organisational domain as From (relaxed, the default; exact match if adkim=s). No signature, or one that does not verify, is No.",
+    means: "For the verdict: Yes is the other way the From domain is proven, and it survives forwarding.",
     short: "DKIM verifies and d= has the same organisational domain as From." },
   { key: "dmarcPolicy", label: "DMARC policy published for the From domain", kind: "policy",
     plain: "Look up the TXT record at _dmarc.<From domain> in DNS query and read its p= value: none, quarantine or reject. No record is its own answer.",
     help: "The p= tag of the TXT record at _dmarc.<From domain>, or no record.",
+    means: "For the verdict: what the From domain asks receivers to do with mail that fails. p=none asks nothing, so a fail may still arrive.",
     short: "p= at _dmarc.<From domain>." },
   { key: "dmarcResult", label: "DMARC result", kind: "dmarc",
     plain: "Pass if SPF or DKIM passed and matched the From domain. Fail if the From domain has a DMARC record and neither did. None if there is no record.",
     help: "RFC 9989 (May 2026, obsoletes RFC 7489): pass when SPF or DKIM passes and aligns; fail when a record exists and neither does; none when there is no record, so DMARC is not applied (Exchange Online then writes dmarc=none, or dmarc=bestguesspass when the message would have passed). A trusted ARC sealer can make Exchange Online deliver a message that failed DMARC (compauth reason 130); the DMARC result is still fail.",
+    means: "For the verdict: pass proves the From domain sent it (not that the domain is honest); fail means it did not, or the message was changed; none proves nothing.",
     short: "Pass on one aligned pass; fail with a record; none without one." },
 ];
 
@@ -377,6 +387,12 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission, level: Level): P
   }
   for (const [spot, reasons] of reasonsBySpot) {
     const base = { spot, reason: reasons[0], reasons };
+    // R6 playtest: "opened but sent nothing" on a row whose only finding is that the user opened it is
+    // true as well; it neither costs nor earns (the open still counts as the finding).
+    if (indSpots.has(spot) && reasons.includes("opened_no_data") && onSpot(spot).every(o => o.k.type === "user_clicked")) {
+      clearMarks.push({ ...base, reason: "opened_no_data", outcome: "neutral", note: "True: this person opened it and sent nothing. The open itself is still a finding (the user opened the link)." });
+      continue;
+    }
     if (indSpots.has(spot)) {
       penalty += PENALTY.clearedIndicator;
       const k = onSpot(spot)[0].k;

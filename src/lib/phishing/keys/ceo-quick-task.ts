@@ -84,7 +84,7 @@ export const key: PhishKey = {
       "Everything authenticates the free webmail provider. Nothing in it ties the message to quillbarrow.co.uk, and the Reply-To domain is not part of any of these checks.",
   },
   actions: {
-    required: ["verify_out_of_band", "contact_actor_user", "block_sender", "purge_mailboxes"],
+    required: ["verify_out_of_band", "contact_actor_user", "block_sender", "purge_mailboxes", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "isolate_host", "block_hash"],
   },
   skills: ["Reply-To versus From", "Free webmail posing as an executive", "Gift card requests", "WHOIS age of a reply domain", "Authentication pass on a webmail provider"],

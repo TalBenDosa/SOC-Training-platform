@@ -50,7 +50,7 @@ export const key: PhishKey = {
     { spot: "s4", explain: "Failed deliveries really happen; the story is not the tell, the sender, link and fee are." },
   ],
   actions: {
-    required: ["block_url", "check_clicks", "notify_user", { action: "report_junk_phone", optional: true }],
+    required: ["block_url", "check_clicks", "notify_user", { action: "report_junk_phone", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["isolate_host", "text_stop"],
   },
   skills: ["Smishing lures", "Expanding short links", "Sender numbers versus brand sender IDs", "Small-fee card harvesting"],

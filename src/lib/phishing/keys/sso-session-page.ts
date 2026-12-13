@@ -103,7 +103,7 @@ export const key: PhishKey = {
   ],
   clears: [
     {
-      spots: ["e42", "e43", "e45", "e21"], reason: "usual_pattern",
+      spots: ["e42", "e43", "e45", "e21"], reason: "usual_pattern", accept: ["opened_no_data"],
       explain: "m.korhonen after he loaded the page: his browser goes to our real login.pakkasranta.com, he opens Google Workspace from his Okta dashboard, and Okta logs that SSO in his own session 102Hc4pV..., the one he opened with his push at 09:12 from the office address, with his own browser. No POST from him to the homoglyph host and no Okta session for him from 203.0.113.160: he looked and left, so his account is not in scope.",
     },
     {
@@ -121,6 +121,11 @@ export const key: PhishKey = {
       "purge_mailboxes",
       "rotate_secrets",
       "revoke_cloud_credentials",
+      "revoke_code_host_tokens",
+      "hunt_cloud_persistence",
+      "escalate_management",
+      { action: "confirm_with_user", optional: true },
+      { action: "escalate_tier2", optional: true },
     ],
     wrong: ["isolate_host"],
   },

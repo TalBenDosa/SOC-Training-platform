@@ -96,7 +96,7 @@ export const key: PhishKey = {
       "Nothing here says anything about flickwave.tv, whose own DMARC is p=reject: the attacker did not spoof the real domain, they registered a look-alike.",
   },
   actions: {
-    required: ["purge_mailboxes", "block_sender", "block_url", "check_clicks"],
+    required: ["purge_mailboxes", "block_sender", "block_url", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
   skills: ["Misspelled brand names and wordmarks", "Look-alike sender domains", "Link text versus real target", "Plain HTTP payment pages"],
