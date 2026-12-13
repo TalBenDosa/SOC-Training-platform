@@ -261,7 +261,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         { spot: "e4", time: "2026-12-07 16:02:11", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "servicedesk@fenmarrow-water.co.uk", subject: "INC0048126 resolved: printer on floor 2", status: "Delivered", messageId: "<CWLP265MB4418A2C7E05D91F3B64E8D0C2A7F19B5@CWLP265MB4418.GBRP265.PROD.OUTLOOK.COM>" },
       ],
     },
-    proxyTz: "UTC",
+    proxyTz: "GMT (UTC+0)",
     proxyLogs: [
       { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, location: "/mail/signin.php?u=d.mensah%40fenmarrow-water.co.uk", bytes: 408, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 06:58:41", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: SIGNIN.replace("r.ashworth", "d.mensah"), status: 200, bytes: 6239, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },

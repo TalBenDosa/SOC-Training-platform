@@ -363,11 +363,11 @@ export const case_: PhishCase = {
     mailboxSearch: {
       tz: "EST (UTC-5)",
       rows: [
-        { spot: "e1", time: "2026-12-08 09:58:12", recipient: "k.amsel@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); read 10:30", messageId: "<20261208145811.7Q2kXw@mail.clausewren.app>" },
-        { spot: "e2", time: "2026-12-08 09:58:13", recipient: "r.thibodeau@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); read 10:12", messageId: "<20261208145812.Lm8tRc@mail.clausewren.app>" },
-        { spot: "e3", time: "2026-12-08 09:58:13", recipient: "a.mcrae@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); unread", messageId: "<20261208145812.Vz3pHn@mail.clausewren.app>" },
-        { spot: "e4", time: "2026-12-08 09:58:14", recipient: "d.ferland@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); read 10:41", messageId: "<20261208145813.Qe6wJb@mail.clausewren.app>" },
-        { spot: "e5", time: "2026-12-08 09:58:15", recipient: "h.lavoie@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); unread", messageId: "<20261208145814.Ty1kGd@mail.clausewren.app>" },
+        { spot: "e1", time: "2026-12-08 09:58:12", recipient: "k.amsel@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208145811.7Q2kXw@mail.clausewren.app>" },
+        { spot: "e2", time: "2026-12-08 09:58:13", recipient: "r.thibodeau@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208145812.Lm8tRc@mail.clausewren.app>" },
+        { spot: "e3", time: "2026-12-08 09:58:13", recipient: "a.mcrae@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208145812.Vz3pHn@mail.clausewren.app>" },
+        { spot: "e4", time: "2026-12-08 09:58:14", recipient: "d.ferland@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208145813.Qe6wJb@mail.clausewren.app>" },
+        { spot: "e5", time: "2026-12-08 09:58:15", recipient: "h.lavoie@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208145814.Ty1kGd@mail.clausewren.app>" },
         { spot: "e35", time: "2026-12-08 09:58:15", recipient: "litigation-all@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Failed (550 5.7.133 RESOLVER.RST.SenderNotAuthenticatedForGroup)", messageId: "<20261208145814.Hc5nWr@mail.clausewren.app>" },
       ],
     },

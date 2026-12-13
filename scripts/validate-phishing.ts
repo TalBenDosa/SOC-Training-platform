@@ -13,7 +13,7 @@ import { pathToFileURL } from "node:url";
 import { PHISH_CASES as LISTED_CASES, PHISH_TUTORIAL } from "../src/lib/phishing/cases";
 import { PHISH_TUTORIAL_ID } from "../src/lib/phishing/tutorial";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, specAction, type Block, type Inline, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
-import { caseSpots, collectCase, scopeCandidates, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
+import { caseSpots, collectCase, scopeCandidates, scopeOptionsAt, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
 import { clientCase, fieldStart, stampShownAt } from "../src/lib/phishing/clientCase";
 import { normTarget, sameAccount } from "../src/lib/phishing/grade";
 import { parseHeaders } from "../src/lib/phishing/headers";
@@ -30,6 +30,7 @@ import { checkWaveC } from "./phish-gate-wave-c";
 import { checkR5, checkR5Choices, checkR5Headers } from "./phish-gate-r5";
 import { checkR6, checkR6Glossary, checkR6Pack, checkR6Set, checkR6Sources } from "./phish-gate-r6";
 import { checkR7, checkR7Set } from "./phish-gate-r7";
+import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -524,12 +525,14 @@ function checkActionsScope(c: PhishCase, k: PhishKey) {
     for (const x of k.actions.required.map(specAction)) if (!short.has(x)) err(c.id, `[G9] beginner key requires ${x}, which the beginner action list does not offer`);
   }
   if (k.scope) {
-    if (!deep) err(c.id, "[W2-5] scope is asked only at advanced and expert");
+    if (!deep && c.level !== "intermediate") err(c.id, "[W2-5] scope is asked only at intermediate (accounts only), advanced and expert");
+    if (c.level === "intermediate" && (k.scope.recipients.length || k.scope.hosts.length)) err(c.id, "[G46] an intermediate scope holds accounts only");
     const sc = scopeCandidates(shipped);
     for (const kind of ["recipients", "accounts", "hosts"] as const) for (const v of [...k.scope[kind], ...(k.scope.optional?.[kind] ?? [])]) {
       if (!sc[kind].some(x => kind === "accounts" ? sameAccount(x, v) : normTarget(x) === normTarget(v))) err(c.id, `[W2-5] scope ${kind} "${v}" is not a row value the page offers`);
     }
-  } else if (deep && k.verdict === "malicious") pend("W2-5", c.id, "advanced or expert malicious case without key.scope");
+  } else if (c.level === "intermediate" && scopeOptionsAt(shipped).accounts.length) pend("G46", c.id, "intermediate case whose rows name accounts: the page shows the light scope step, so the key needs scope.accounts (empty when none)");
+  else if (deep && k.verdict === "malicious") pend("W2-5", c.id, "advanced or expert malicious case without key.scope");
   else if (deep) pend("W2-5", c.id, "advanced or expert case without key.scope (an empty scope proves nothing else was touched)");
 }
 
@@ -886,12 +889,15 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR5Headers(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR6(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR7(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkWaveK(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Pack((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   // Round 7: every level offers every channel and a non-malicious case; advanced and expert at least 40% non-malicious.
   checkR7Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  // Waves K and L: attacker browser strings are not shared between cases (G53).
+  checkWaveKSet(LISTED_CASES, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Sources((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Glossary((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
 

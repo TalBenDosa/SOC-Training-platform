@@ -57,7 +57,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["e18"], type: "account_misused", accept: ["odd_timing"], weight: "required", followUp: true,
-      explain: "Follow-up: the password she typed at 10:24 was used five minutes later. The HR portal still signs staff in with the directory password, and at 10:29:47 it accepted a.fauvel's from 203.0.113.181, a residential proxy exit in Paris, with Chrome 158. Her own sessions that day come from the Lyon office (192.0.2.59) with Edge 159, and her workstation WKS-AU-012 was still on the proxy in Lyon. Same user, a new IP and browser, right after the POST: someone else holds her password.",
+      explain: "Follow-up: the password she typed at 10:24 was used five minutes later. The HR portal still signs staff in with the directory password, and at 10:29:47 it accepted a.fauvel's from 203.0.113.181, a residential proxy exit in Paris, with Chrome 159 on a Mac. Her own sessions that day come from the Lyon office (192.0.2.59) with Edge 159, and her workstation WKS-AU-012 was still on the proxy in Lyon. Same user, a new IP and browser, right after the POST: someone else holds her password.",
       proof: "Sign-ins: 2026-12-08 10:29:47, a.fauvel@fondation-aubrelle.org, HR portal, directory password, 203.0.113.181, AS64715 (Fibrelune SAS), Paris, session hrp-9b27e6c4a1; Proxy: POST auth.php 10:24:12 from WKS-AU-012; IP lookup: 203.0.113.181 France, residential proxy exit; Records: the 'All staff' policy keeps the password for the HR portal.",
     },
     {

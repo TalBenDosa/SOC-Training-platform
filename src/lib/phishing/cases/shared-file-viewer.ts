@@ -12,7 +12,7 @@ const WINDOW_URL =
   "https://login.fondation-aubrelle.org/oauth2/v1/authorize?client_id=0oa4fvn2k1TzQb7Xa417&response_type=code&scope=openid%20profile&redirect_uri=https%3A%2F%2Fwww.alpstein-vv.ch%2Fportal%2Fsso%2Fcallback&state=7Kq2mX9aRb";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const U = "a.fauvel@fondation-aubrelle.org";
-const CHROME_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+const CHROME_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 const HR = "HR portal (hr.fondation-aubrelle.org)";
 const HR_LOGIN = "hr.login.success (directory password, LDAP bind)";
 const OFFICE = { clientIp: "192.0.2.59", asn: "AS64585 (Rhodanet SAS)", location: "Lyon, FR" };
