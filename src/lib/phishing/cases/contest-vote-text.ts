@@ -7,7 +7,7 @@ export const case_: PhishCase = {
   id: "contest-vote-text",
   title: "Text from an unknown number",
   channel: "sms",
-  level: "intermediate",
+  level: "beginner",
   org: { name: "Hollinbrook Learning Trust", sector: "School trust (six schools)", country: "United Kingdom", size: "about 900 staff", mailPlatform: "Google Workspace", domain: "hollinbrook-trust.org.uk" },
   brief:
     "d.okeke (IT Technician) sent the SOC a screenshot of a text thread on his trust-issued phone and asks if it is fine to go ahead. " +

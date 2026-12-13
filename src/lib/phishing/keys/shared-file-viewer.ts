@@ -1,6 +1,6 @@
 import type { PhishKey } from "../types";
 
-const BASE = "https://www.alpstein-vv.ch/wp-content/uploads/2026/12/portal";
+const BASE = "https://www.alpstein-vv.ch/portal/dokumente";
 const PAGE = `${BASE}/view.html?doc=7Kq2mX9aRb&u=a.fauvel%40fondation-aubrelle.org`;
 const FORM_ACTION = `${BASE}/auth.php`;
 const U = "a.fauvel@fondation-aubrelle.org";
@@ -10,7 +10,7 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Browser-in-the-browser credential phishing hosted on a partner's own website and sent from the partner's own mailbox. Nothing on the surface is new or foreign: the mail came from Marco Brunner's real Exchange Online mailbox at alpstein-vv.ch (SPF, DKIM and DMARC pass, the same mailbox server as his genuine November report), " +
-    "and the link points to www.alpstein-vv.ch, registered in 2009, with a valid certificate and a clean reputation apart from one engine that saw one URL under /wp-content/uploads/ today. The site was broken into and a kit was uploaded to its uploads folder; the asset manager has no client portal (its own contact page and our CRM record: reports come as PDF attachments). " +
+    "and the link points to www.alpstein-vv.ch, registered in 2009, with a valid certificate and a clean reputation apart from one engine that saw one URL under /portal/dokumente/ today. The address looks like a client portal on the partner's own site, and on the surface that is plausible. It is not one: the site was broken into and a kit was placed in a folder the asset manager never had (its own contact page and our CRM record: reports come as PDF attachments, sign-offs by reply). " +
     "What decides it is in the page source and the proxy. 'Continue with Aubrelle SSO' opens no window: it un-hides div#sso-window, drawn with a title bar, a padlock and the address of our real sign-in. The form inside posts to auth.php on the partner's site, not to login.fondation-aubrelle.org, and it asks for a password, which our sign-in policy has not accepted since May 2025 (FIDO2 keys only). " +
     "The proxy joins the two: at 10:24:12 a.fauvel's browser sent a 71-byte POST to that same auth.php and was sent on to the partner's homepage (her 'it went to their homepage'). Her password left the browser. It cannot sign in to our Okta, but the directory still accepts it for staff Wi-Fi and the HR portal. " +
     "And it was used. At 10:29:47, five minutes after the POST, the HR portal accepted her directory password from 203.0.113.181, a residential proxy exit in Paris, with a Chrome browser she does not use; in that session (hrp-9b27e6c4a1) her salary account was changed at 10:31:20 to an account at Kuvanta Pay UAB in Vilnius, effective for the December payroll. She was at her desk in Lyon the whole time (her proxy rows from WKS-AU-012). " +
@@ -24,8 +24,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["s12", "e6"], type: "form_offsite", accept: ["credentials_submitted"], weight: "required", decides: true,
-      explain: "The window shows login.fondation-aubrelle.org, but the form sends the username and password to auth.php in the partner site's uploads folder. Our own sign-in never posts anywhere but our identity provider.",
-      proof: "Page source: <form method=\"post\" action=\"https://www.alpstein-vv.ch/wp-content/uploads/2026/12/portal/auth.php\">; the URLs tool lists the same form target for the button's page.",
+      explain: "The window shows login.fondation-aubrelle.org, but the form sends the username and password to auth.php in the kit's folder on the partner's site. Our own sign-in never posts anywhere but our identity provider.",
+      proof: "Page source: <form method=\"post\" action=\"https://www.alpstein-vv.ch/portal/dokumente/auth.php\">; the URLs tool lists the same form target for the button's page.",
     },
     {
       spots: ["e6"], type: "credentials_submitted", accept: ["form_offsite", "credential_request"], weight: "required", decides: true,
@@ -44,11 +44,12 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1"], type: "compromised_site", weight: "bonus",
-      explain: "www.alpstein-vv.ch is the partner's real website: registered in 2009, a valid certificate, a clean reputation. The page sits in wp-content/uploads/2026/12/portal, the WordPress media folder, where no owner builds a client portal: someone broke into the site and uploaded the kit. The old domain is not the tell; the path and the page source are.",
+      explain: "www.alpstein-vv.ch is the partner's real website: registered in 2009, a valid certificate, a clean reputation. The page sits in /portal/dokumente/, a folder that looks like a client portal, but the partner has none: no link to it on the site, reports by PDF attachment in our CRM record. Someone with access to the site's hosting placed the kit there. Neither the old domain nor the path is the tell; the page source (a drawn window, a form posting to the same folder) is.",
     },
     {
-      spots: ["s4"], type: "compromised_sender", accept: ["unusual_request"], weight: "bonus",
-      explain: "Marco Brunner is a real contact at the partner, and the mail came from his real mailbox (the same Exchange Online mailbox server as his genuine report, with SPF, DKIM and DMARC passing). His mailbox is in someone else's hands: it now sends a portal link where he always attached PDFs. Warn his firm by phone.",
+      spots: ["s4", "e22"], type: "compromised_sender", accept: ["unusual_request"], weight: "bonus",
+      explain: "Marco Brunner is a real contact at the partner, and the mail came from his real mailbox (the same Exchange Online mailbox server as his genuine report, with SPF, DKIM and DMARC passing). His mailbox was in someone else's hands: the partner's own IT called the service desk at 11:02 to say a third party signed in to it this morning and sent mail in his name until 10:50. Tell his firm the website is compromised too, which their call does not mention.",
+      proof: "Records: service desk call log 11:02, Alpstein IT on the number in the CRM record: m.brunner's mailbox used by a third party 09:05 to 10:50, locked 10:51; mail search e12: the lure from his mailbox at 10:14.",
     },
     {
       spots: ["s13"], type: "prefilled_victim", weight: "bonus",

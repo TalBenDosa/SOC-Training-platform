@@ -42,7 +42,6 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "s1", explain: "The address bar is the real www.workvine.io, the site she names. It is the page to compare against, not where she typed her password." },
     { spot: "s2", explain: "The genuine Workvine wordmark on the genuine Workvine page." },
     { spot: "e14", explain: "Workvine's own notification that a message was waiting, sent from workvine.io's mail servers with aligned DKIM. It carries no link to the careers host; the message itself sits inside Workvine." },
     { spot: "e6", explain: "The feed that opened after the POST is the real www.workvine.io with her existing session. It is how the kit hides, not a second collection point." },
@@ -50,6 +49,11 @@ export const key: PhishKey = {
     { spot: "s8", explain: "'Forgot password?' on the real page goes to the real reset page. Every link on this page is Workvine's own." },
   ],
   clears: [
+    {
+      // R7 playtest (tier3): the artifact is the genuine site she named; marking it benign is right, not a trap.
+      spots: ["s1"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      explain: "The address bar is the real www.workvine.io, the site she names, opened by our sandbox for comparison. Checked benign is right for this page: it is not where she typed her password. The page she saw is in the proxy log.",
+    },
     {
       spots: ["e8"], reason: "usual_pattern",
       explain: "Her 08:52 sign-in: office address 192.0.2.60, Windows Chrome, number matching passed. This is her normal pattern, and it is what makes the 10:12 rows from 203.0.113.232 on Linux stand out.",

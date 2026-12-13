@@ -1,7 +1,7 @@
 import type { PhishCase } from "../types";
 
 const SITE = "https://www.alpstein-vv.ch";
-const BASE = `${SITE}/wp-content/uploads/2026/12/portal`;
+const BASE = `${SITE}/portal/dokumente`;
 const PAGE = `${BASE}/view.html?doc=7Kq2mX9aRb&u=a.fauvel%40fondation-aubrelle.org`;
 const SSO_BTN = `${BASE}/sso.php?doc=7Kq2mX9aRb`;
 const FORM_ACTION = `${BASE}/auth.php`;
@@ -135,7 +135,7 @@ export const case_: PhishCase = {
         ],
         formAction: FORM_ACTION,
         screenshotNote:
-          "After the button press: a sign-in window titled 'Sign in with Aubrelle SSO' with a padlock and an address line, over the document page. Hosts contacted in this session: www.alpstein-vv.ch.",
+          "After the button press: a sign-in window titled 'Sign in - Fondation Aubrelle' with a padlock and an address line, over the document page. Hosts contacted in this session: www.alpstein-vv.ch.",
       },
       {
         url: WINDOW_URL,
@@ -194,7 +194,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
           { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "suspicious", note: "1 URL under /wp-content/uploads/2026/12/ reported on 2026-12-08" },
+          { engine: "Kestrel", verdict: "suspicious", note: "1 URL under /portal/dokumente/ reported on 2026-12-08" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Finance", "Asset management"],
@@ -275,12 +275,12 @@ export const case_: PhishCase = {
 Received: from DU2PR04CA0187.eurprd04.prod.outlook.com (2603:10a6:10:28d::12)
  by AM8PR02MB7311.eurprd02.prod.outlook.com (2603:10a6:20b:3d1::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10421.10; Tue, 8 Dec
  2026 09:14:20 +0000
 Received: from DU2PEPF0001E9C3.eurprd03.prod.outlook.com
  (2603:10a6:10:28d:cafe::4a) by DU2PR04CA0187.outlook.office365.com
  (2603:10a6:10:28d::12) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10421.10 via Frontend Transport; Tue,
  8 Dec 2026 09:14:20 +0000
 Authentication-Results: spf=pass (sender IP is 40.107.167.110)
  smtp.mailfrom=alpstein-vv.ch; dkim=pass (signature was verified)
@@ -292,7 +292,7 @@ Received-SPF: Pass (protection.outlook.com: domain of alpstein-vv.ch
  helo=ZRAP278CU002.outbound.protection.outlook.com; pr=C
 Received: from ZRAP278CU002.outbound.protection.outlook.com (40.107.167.110) by
  DU2PEPF0001E9C3.mail.protection.outlook.com (10.167.8.68) with Microsoft
- SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
+ SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10421.10
  via Frontend Transport; Tue, 8 Dec 2026 09:14:20 +0000
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpstein-vv.ch;
  s=selector1;
@@ -306,11 +306,11 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=alpstein-vv.ch;
 Received: from ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:2c::9)
  by ZR0P278MB0712.CHEP278.PROD.OUTLOOK.COM (2603:10a6:910:46::14) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10421.10; Tue, 8 Dec
  2026 09:14:18 +0000
 Received: from ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM
  ([fe80::3d41:7a2e:9c15:b06f]) by ZR0P278MB1294.CHEP278.PROD.OUTLOOK.COM
- ([fe80::3d41:7a2e:9c15:b06f%4]) with mapi id 15.20.10412.012; Tue, 8 Dec 2026
+ ([fe80::3d41:7a2e:9c15:b06f%4]) with mapi id 15.20.10421.010; Tue, 8 Dec 2026
  09:14:17 +0000
 From: Marco Brunner <m.brunner@alpstein-vv.ch>
 To: "a.fauvel@fondation-aubrelle.org" <a.fauvel@fondation-aubrelle.org>, "s.garnier@fondation-aubrelle.org" <s.garnier@fondation-aubrelle.org>
@@ -408,6 +408,18 @@ X-MS-Exchange-CrossTenant-FromEntityHeader: Internet`,
           { k: "Source IP", v: "192.0.2.59" },
           { k: "Change", v: "Emergency contact" },
           { k: "Applies from", v: "2026-12-08" },
+        ],
+      },
+      {
+        // R7 playtest (tier2): partner-side proof for the compromised mailbox.
+        spot: "e22",
+        system: "Service desk (ITSM call log)",
+        title: "Incoming call 2026-12-08 11:02, logged by the service desk",
+        fields: [
+          { k: "Caller", v: "IT support, Alpstein Vermögensverwaltung AG (number matches the CRM partner record)" },
+          { k: "Summary", v: "A third party signed in to the mailbox m.brunner@alpstein-vv.ch this morning and sent messages in his name between 09:05 and 10:50. Account locked and password reset at 10:51. Asks clients not to act on messages from that address dated today and to confirm by phone anything they received." },
+          { k: "Logged by", v: "Service desk, agent 2207" },
+          { k: "Linked ticket", v: "None yet" },
         ],
       },
       {

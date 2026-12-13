@@ -32,7 +32,7 @@ export const case_: PhishCase = {
     faviconBrand: "workvine",
     theme: { page: "#f4f2ee", text: "#1d2226", font: "sans" },
     arrivedFrom:
-      "Ticket INC-30815 holds no link. The analysis browser (cloud sandbox) opened www.workvine.io, the site the user names, at 10:34.",
+      "Ticket INC-30815 holds no link. The analysis browser (cloud sandbox) opened www.workvine.io at 10:34: the site the user names, shown for comparison. It is not a capture of the page she saw.",
     body: [
       { t: "brandmark", spot: "s2", brand: "workvine", size: 28 },
       { t: "h", inl: [{ t: "spot", spot: "s3", text: "Sign in" }] },

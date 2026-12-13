@@ -62,17 +62,17 @@ export const case_: PhishCase = {
 Received: from AS9PR06CA0412.eurprd06.prod.outlook.com (2603:10a6:20b:461::10)
  by AM8PR04MB7745.eurprd04.prod.outlook.com (2603:10a6:20b:24d::7) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10418.9; Tue, 8 Dec
  2026 06:31:05 +0000
 Received: from AM4PEPF00027A6C.eurprd04.prod.outlook.com
  (2603:10a6:20b:461:cafe::5b) by AS9PR06CA0412.outlook.office365.com
  (2603:10a6:20b:461::10) with Microsoft SMTP Server (version=TLS1_3,
- cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12 via Frontend Transport; Tue,
+ cipher=TLS_AES_256_GCM_SHA384) id 15.20.10418.9 via Frontend Transport; Tue,
  8 Dec 2026 06:31:05 +0000
 Received: from mail.azmeerhoven-it.com (203.0.113.60) by
  AM4PEPF00027A6C.mail.protection.outlook.com (10.167.16.90) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
- 15.20.10412.12 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
+ 15.20.10418.9 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
 Received: from [10.0.0.4] (unknown [203.0.113.61])
 	by mail.azmeerhoven-it.com (Postfix) with ESMTPSA id 4jk8HV54f7z1xKq
 	for <l.declercq@azmeerhoven.be>; Tue,  8 Dec 2026 07:31:02 +0100 (CET)
@@ -125,7 +125,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: AM8PR04MB7745
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:03.9012457
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10418.009
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -262,7 +262,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         { time: "2026-12-08 07:58:47", user: "j.claes@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "0b5d9e3f-27c8-4a91-b6d4-e15f803a7c29", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
         { spot: "e6", time: "2026-12-08 08:10:09", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", sessionId: "f41a7c58-0e93-4d2b-a8c6-5b17e920d43f", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
         { spot: "e7", time: "2026-12-08 08:11:36", user: "s.wouters@azmeerhoven.be", app: "Microsoft Entra ID (My Sign-Ins, security info)", eventType: "User registered security info: Authenticator app (device name 'iPhone')", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "9d36e0a4-7b1f-4c85-92e7-3fa8c614b05d", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "AD FS", eventType: "Credential validation (1203)", outcome: "Failure; wrong password", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", sessionId: "e41a7c09-5b3d-4f82-9a16-d07c2e95b4f1", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
       ],
     },
   },
