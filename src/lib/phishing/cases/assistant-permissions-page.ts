@@ -75,6 +75,7 @@ export const case_: PhishCase = {
       { t: "p", inl: [{ t: "spot", spot: "s3", text: "k.amsel@ellerwyn-legal.ca" }] },
       { t: "h", inl: [{ t: "spot", spot: "s4", text: "Permissions requested" }] },
       { t: "p", inl: [{ t: "spot", spot: "s5", text: "Clausewren Assistant", bold: true }] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "unverified" }] },
       { t: "p", inl: ["This app would like to:"] },
       { t: "list", items: [
         [{ t: "spot", spot: "s6", text: "Read your mail" }],
@@ -106,6 +107,7 @@ export const case_: PhishCase = {
   <div class="nid-account">k.amsel@ellerwyn-legal.ca</div>
   <h1>Permissions requested</h1>
   <div class="nid-app-name">Clausewren Assistant</div>
+  <div class="nid-app-publisher nid-unverified">unverified</div>
   <p>This app would like to:</p>
   <ul class="nid-scopes">
     <li data-scope="mail.read">Read your mail</li>
@@ -378,7 +380,7 @@ export const case_: PhishCase = {
       { spot: "e10", time: "2026-12-08 10:12:58", ...R, method: "GET", url: CB_R, status: 302, bytes: 0, location: HOME, action: "allowed", category: NRD },
       { spot: "e11", time: "2026-12-08 10:12:59", ...R, method: "GET", url: HOME, status: 200, bytes: 26614, action: "allowed", category: NRD },
       { spot: "e12", time: "2026-12-08 10:30:58", ...K, method: "GET", url: `${PILOT}?r=k7f3a2`, status: 302, bytes: 0, location: AUTH, action: "allowed", category: NRD },
-      { spot: "e13", time: "2026-12-08 10:30:59", ...K, method: "GET", url: AUTH, status: 200, bytes: 21480, action: "allowed", category: "Business and Economy" },
+      { spot: "e13", time: "2026-12-08 10:30:59", ...K, method: "GET", url: AUTH, status: 200, bytes: 21511, action: "allowed", category: "Business and Economy" },
       { spot: "e14", time: "2026-12-08 10:31:45", ...K, method: "POST", url: CONSENT, status: 302, bytes: 0, requestBytes: 436, location: CB_K, action: "allowed", category: "Business and Economy" },
       { spot: "e15", time: "2026-12-08 10:31:46", ...K, method: "GET", url: CB_K, status: 302, bytes: 0, location: "/welcome", action: "allowed", category: NRD },
       { spot: "e16", time: "2026-12-08 10:31:47", ...K, method: "GET", url: WELCOME, status: 200, bytes: 9318, action: "allowed", category: NRD },
@@ -481,7 +483,7 @@ export const case_: PhishCase = {
           { k: "AppId", v: APP_ID },
           { k: "ClientAppName", v: "Clausewren Assistant" },
           { k: "ClientIPAddress", v: "203.0.113.23" },
-          { k: "MailAccessType", v: "Sync" },
+          { k: "MailAccessType", v: "Bind" },
           { k: "Folders", v: "Inbox (2,318 items), Sent Items (1,104 items), Matters/2026-0412 (86 items), Matters/2026-0377 (51 items)" },
           { k: "OperationCount", v: "3,559" },
         ],

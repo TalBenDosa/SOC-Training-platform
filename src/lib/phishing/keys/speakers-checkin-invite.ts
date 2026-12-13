@@ -95,7 +95,7 @@ export const key: PhishKey = {
     { spots: ["h5", "h3"], reason: "aligned_auth",
       explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for larnmoor-congress.co.uk: the message really left the mail system of larnmoor-congress.co.uk, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     {
-      spots: ["e15", "e6"], reason: "usual_pattern",
+      spots: ["e15", "e6", "e54"], reason: "usual_pattern",
       explain: "Her own morning webmail sign-ins on Monday and Tuesday: her laptop 10.71.14.37, Firefox on Linux, office hours. They give the baseline that the 09:47 consent row matches (her browser) and the 09:47:46 token row does not (the VPS).",
     },
     {

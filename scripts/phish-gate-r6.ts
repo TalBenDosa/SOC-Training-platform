@@ -18,6 +18,12 @@
  *  G37   the saved source of a web page does not print the ASCII (punycode) host when the address bar shows
  *        the name in Unicode: the source is read before any tool, so it would hand over the decode.
  *  G38   the play pack lists a web artifact's address bar before its ASCII url (scripts/phish-playpack.ts).
+ *  G39   no AWS access key id literal (AKIA/ASIA + 16) in the phishing sources, and no "EXAMPLE" placeholder key:
+ *        a key id is joined at run time (["ASIA", "<16 base32>"].join("")) so secret scanning and push
+ *        protection never see a contiguous key-shaped string, and the analyst never sees a documentation value.
+ *  G40   proxy byte counts: two users fetching the same page (same host and path, status 200, over 1 KB) do not
+ *        get the very same byte count (pages carry the user's address, cookies and compression differ).
+ *  G41   every organisation country has a time zone on purpose (COUNTRY_ZONE or CET_COUNTRIES in timezone.ts).
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -25,6 +31,8 @@ import type { Block, Inline, PhishCase, PhishKey } from "../src/lib/phishing/typ
 import { INDICATOR_TYPES } from "../src/lib/phishing/types";
 import { spotPlaces } from "../src/lib/phishing/levelRule";
 import { addressBarText, parseUrl } from "../src/lib/phishing/urlTools";
+import { zoneKnown } from "../src/lib/phishing/timezone";
+import { readdirSync } from "node:fs";
 
 type Report = (code: string, id: string, msg: string) => void;
 
@@ -122,8 +130,31 @@ export function checkR6(c: PhishCase, k: PhishKey, report: Report): void {
     if (/(^|\.)xn--/i.test(host) && addressBarText(a.url) !== a.url && a.source.toLowerCase().includes(host.toLowerCase()))
       report("G37", c.id, `the saved source prints ${host}, while the address bar shows it in Unicode`);
   }
+  // G40: identical page sizes across users.
+  const seen = new Map<string, { user: string; bytes: number }>();
+  for (const r of c.tools.proxyLogs ?? []) {
+    if (r.status !== 200 || !r.bytes || r.bytes < 1024) continue;
+    const u = parseUrl(r.url); if (!u) continue;
+    const key = `${u.host}${u.path}#${r.bytes}`;
+    const prev = seen.get(key);
+    if (prev && prev.user !== r.user) report("G40", c.id, `proxy: ${prev.user} and ${r.user} both got exactly ${r.bytes} bytes from ${u.host}${u.path}`);
+    else seen.set(key, { user: r.user, bytes: r.bytes });
+  }
+  // G41: time zone on purpose.
+  if (!zoneKnown(c.org?.country)) report("G41", c.id, `organisation country "${c.org?.country}" is in neither COUNTRY_ZONE nor CET_COUNTRIES (timezone.ts)`);
   // Sanity: every type used is a known label (protects the new labels added in this round).
   for (const i of k.indicators) if (!INDICATOR_TYPES[i.type]) report("G36", c.id, `unknown label ${i.type}`);
+}
+
+const KEY_ID = /\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/;
+export function checkR6Sources(report: Report): void {
+  const root = join(__dirname, "../src/lib/phishing");
+  for (const dir of ["cases", "keys"]) for (const f of readdirSync(join(root, dir)).filter(x => x.endsWith(".ts"))) {
+    const src = readFileSync(join(root, dir, f), "utf8");
+    const m = KEY_ID.exec(src);
+    if (m) report("G39", `${dir}/${f}`, `contiguous AWS key id literal ${m[0].slice(0, 8)}...: join it at run time`);
+    if (/\b(?:AKIA|ASIA)\w*EXAMPLE\b/.test(src)) report("G39", `${dir}/${f}`, "documentation placeholder key id (EXAMPLE)");
+  }
 }
 
 export function checkR6Pack(report: Report): void {

@@ -17,7 +17,9 @@ const CZ_DEVICE_ID = "fce409d1-9c76-4794-ba3c-3b3824af1dce";
 const CZ_DEVICE = `Device: WKS-BB-033 (Microsoft Entra joined, compliant), device ID ${CZ_DEVICE_ID}`;
 
 /** A genuine voicemail notice from the organisation's cloud telephony provider (Rufvera). */
-function notice(o: { id: string; date: string; utc: string; utcDay: string; cet: string; t: number; qid: string; ca: string; caIp: string; msgId: string; subject: string; bh: string; b: string[]; caller: string; received: string; duration: string; file: string; size: string; link: string }) {
+/** "Mon, 16 Nov 2026" -> "16 Nov 2026" as Exchange writes it in the X-MS-Exchange time headers. */
+const exo = (day: string) => day.replace(/^\w+, (\d) /, "0$1 ").replace(/^\w+, /, "");
+function notice(o: { id: string; nmid: string; date: string; utc: string; utcDay: string; cet: string; t: number; qid: string; ca: string; caIp: string; msgId: string; subject: string; bh: string; b: string[]; caller: string; received: string; duration: string; file: string; size: string; link: string }) {
   return {
     id: o.id,
     from: "Brunnmatt Voice <voicemail@rufvera.ch>",
@@ -64,11 +66,40 @@ X-Mailer: Rufvera Voice Notify 4.2
 MIME-Version: 1.0
 Content-Type: multipart/mixed; boundary="rvn-${o.msgId.slice(-20, -12)}-mixed"
 Return-Path: <bounce-vm@rufvera.ch>
+X-MS-Exchange-Organization-ExpirationStartTime: ${exo(o.utcDay)} ${o.utc}.${5000 + (o.t % 4999)}
+ (UTC)
+X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
+X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
+X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
+X-MS-Exchange-Organization-Network-Message-Id:
+ ${o.nmid}
+X-EOPAttributedMessage: 0
+X-EOPTenantAttributedMessage: 3f8d6e57-9544-4bea-bb32-b2227869faaa:0
+X-MS-Exchange-Organization-MessageDirectionality: Incoming
+X-MS-PublicTrafficType: Email
+X-MS-TrafficTypeDiagnostic:
+ ZR1PEPF0000A2C1:EE_|GV0P278MB0384:EE_|ZR0P278MB0712:EE_
+X-MS-Exchange-Organization-AuthSource:
+ ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
+X-MS-Office365-Filtering-Correlation-Id: ${o.nmid}
 X-MS-Exchange-AtpMessageProperties: SA|SL
+X-MS-Exchange-Organization-SCL: 1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.224;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta1.rufvera.ch;PTR:mta1.rufvera.ch;CAT:NONE;SFS:(13230040)(376014)(82310400026);DIR:INB;
-X-MS-Exchange-CrossTenant-Id: 3f8d6e57-9544-4bea-bb32-b2227869faaa`,
+X-MS-Exchange-CrossTenant-OriginalArrivalTime: ${exo(o.utcDay)} ${o.utc}.${1000 + (o.t % 3989)}
+ (UTC)
+X-MS-Exchange-CrossTenant-Network-Message-Id: ${o.nmid}
+X-MS-Exchange-CrossTenant-Id: 3f8d6e57-9544-4bea-bb32-b2227869faaa
+X-MS-Exchange-CrossTenant-AuthSource:
+ ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
+X-MS-Exchange-CrossTenant-AuthAs: Anonymous
+X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: GV0P278MB0384
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-Microsoft-Antispam-Mailbox-Delivery:
+ ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     body:
       `You have a new voice message\n\nCaller: ${o.caller}\nReceived: ${o.received}\nDuration: ${o.duration}\nMailbox: Corina Zwyssig (ext. 4127)\n\n` +
       `The recording is attached to this notification. Press Play to listen to the message in your browser.\n[Play message] ${o.link}\n\n` +
@@ -148,12 +179,6 @@ Received: from mx-out02.helvenmail.ch (192.0.2.21) by
  ZR1PEPF0000A2C1.mail.protection.outlook.com (10.167.247.20) with Microsoft
  SMTP Server (version=TLS1_3, cipher=TLS_AES_256_GCM_SHA384) id 15.20.10412.12
  via Frontend Transport; Tue, 8 Dec 2026 07:12:03 +0000
-Received: from webmail.helvenmail.ch (webmail.helvenmail.ch [192.0.2.22])
-	(Authenticated sender: info@felsrain.ch)
-	by mx-out02.helvenmail.ch (Postfix) with ESMTPSA id 4jk9Bn573nz1xRq
-	for <c.zwyssig@brunnmatt-broker.ch>; Tue,  8 Dec 2026 08:12:01 +0100 (CET)
-Received: from [203.0.113.104]
-	by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST); Tue, 08 Dec 2026 08:11:58 +0100
 DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
 	d=felsrain.ch; s=hm2024; t=1796713921;
 	bh=/MzYF+gkXUYkDKfRa86PWXXWmhuqn/bJCTedh6nzHD8=;
@@ -163,6 +188,12 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
 	 PC4vb+9gOcaLoDp/3cibV/1B9c+npiEp0RZFw0sIqacOIayoeRmqa4Qgq7lgqclGJ2Stk0cI
 	 JTlgLAtx+35nYa2OrIPQFv7WUB2mcn9Cyt9zaYR6v2futLR629SFVxpVZfBMxetRpjA3ZNN7
 	 NIA1xE7hUY6lILy6YNPcYclibN2MFP+vlO5m74bJkRQiPZskHn8Cb4tBe0sZhvIcsg==
+Received: from webmail.helvenmail.ch (webmail.helvenmail.ch [192.0.2.22])
+	(Authenticated sender: info@felsrain.ch)
+	by mx-out02.helvenmail.ch (Postfix) with ESMTPSA id 4jk9Bn573nz1xRq
+	for <c.zwyssig@brunnmatt-broker.ch>; Tue,  8 Dec 2026 08:12:01 +0100 (CET)
+Received: from [203.0.113.104]
+	by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST); Tue, 08 Dec 2026 08:11:58 +0100
 From: Brunnmatt Voice <info@felsrain.ch>
 To: c.zwyssig@brunnmatt-broker.ch
 Subject: ${LURE_SUBJECT}
@@ -512,7 +543,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       ],
       messages: [
         notice({
-          id: "m1", date: "Mon, 16 Nov 2026 14:42:08 +0100", utcDay: "Mon, 16 Nov 2026", utc: "13:42:11", cet: "Mon, 16 Nov 2026 14:42:10", t: 1794836529,
+          id: "m1", nmid: "7b14c9e2-3a60-4f8d-6c21-08df43e76a7d", date: "Mon, 16 Nov 2026 14:42:08 +0100", utcDay: "Mon, 16 Nov 2026", utc: "13:42:11", cet: "Mon, 16 Nov 2026 14:42:10", t: 1794836529,
           qid: "4jSpv63tkdz3wVn", ca: "ZR0P278CA0117", caIp: "2603:10a6:910:22::2a", msgId: "<vm.20261116134208.4127.5cff335b@rufvera.ch>",
           subject: "Voice message from +44 20 7946 0512 (0:58)",
           bh: "KVPZnp03MzvxNQImXm7g7HaUgdYsQO7NrObgKeo81UI=",
@@ -520,7 +551,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
           caller: "+44 20 7946 0512", received: "Mon 16.11.2026 14:41", duration: "0:58", file: "VM_+442079460512_1441.wav", size: "465 KB", link: "https://voice.rufvera.ch/p/5cff335b",
         }),
         notice({
-          id: "m2", date: "Tue, 24 Nov 2026 08:15:44 +0100", utcDay: "Tue, 24 Nov 2026", utc: "07:15:47", cet: "Tue, 24 Nov 2026 08:15:46", t: 1795504545,
+          id: "m2", nmid: "e3059a7d-c1b8-4e26-9f04-08df49fac31c", date: "Tue, 24 Nov 2026 08:15:44 +0100", utcDay: "Tue, 24 Nov 2026", utc: "07:15:47", cet: "Tue, 24 Nov 2026 08:15:46", t: 1795504545,
           qid: "4jYYxZ14ypz3wVb", ca: "ZR0P278CA0064", caIp: "2603:10a6:910:22::11", msgId: "<vm.20261124071544.4127.4ef9faa1@rufvera.ch>",
           subject: "Voice message from ext. 4310 (0:32)",
           bh: "OL3FBNCCa1j0vGx1OobClEZH4CW3GrJoiVY+Zfj2IEM=",
@@ -528,7 +559,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
           caller: "ext. 4310 (Reto Lauber)", received: "Tue 24.11.2026 08:15", duration: "0:32", file: "VM_4310_0815.wav", size: "256 KB", link: "https://voice.rufvera.ch/p/4ef9faa1",
         }),
         notice({
-          id: "m3", date: "Wed, 2 Dec 2026 16:03:26 +0100", utcDay: "Wed, 2 Dec 2026", utc: "15:03:29", cet: "Wed,  2 Dec 2026 16:03:28", t: 1796223807,
+          id: "m3", nmid: "41d8b6f3-07ae-4c95-d2e7-08df50856c8d", date: "Wed, 2 Dec 2026 16:03:26 +0100", utcDay: "Wed, 2 Dec 2026", utc: "15:03:29", cet: "Wed,  2 Dec 2026 16:03:28", t: 1796223807,
           qid: "4jfgxX3BnPz3wVd", ca: "ZR0P278CA0091", caIp: "2603:10a6:910:22::18", msgId: "<vm.20261202150326.4127.052387c6@rufvera.ch>",
           subject: "Voice message from +44 20 7946 0233 (1:14)",
           bh: "c/09rwNF7WAlFY6MTUubn7TExMX0Pmnun3/iqT9ln4A=",
@@ -542,6 +573,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e5", time: "2026-12-08 08:19:40", host: "WKS-BB-033", user: "c.zwyssig", kind: "file", action: "FileCreated", process: "msedge.exe", path: "C:\\Users\\c.zwyssig\\Downloads\\VM_0812.zip", sha256: "ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7" },
+        { spot: "e40", time: "2026-12-08 08:23:48", host: "WKS-BB-033", user: "c.zwyssig", kind: "file", action: "FileCreated", process: "explorer.exe", path: "C:\\Users\\c.zwyssig\\AppData\\Local\\Temp\\Temp1_VM_0812.zip\\VM_0812_play.lnk", sha256: "fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54" },
         { spot: "e6", time: "2026-12-08 08:23:51", host: "WKS-BB-033", user: "c.zwyssig", kind: "process", action: "ProcessCreated", process: "powershell.exe", parent: "explorer.exe", commandLine: "powershell.exe -w hidden -ep bypass -c \"$z=gci $env:USERPROFILE\\Downloads\\VM_0812*.zip|sort LastWriteTime|select -l 1;...\"" },
         { spot: "e7", time: "2026-12-08 08:23:53", host: "WKS-BB-033", user: "c.zwyssig", kind: "file", action: "FileCreated", process: "powershell.exe", path: "C:\\Users\\c.zwyssig\\AppData\\Roaming\\Helio\\vmsvc.dll", sha256: "da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a" },
         { spot: "e14", time: "2026-12-08 08:23:54", host: "WKS-BB-033", user: "c.zwyssig", kind: "process", action: "ProcessCreated", process: "rundll32.exe", parent: "powershell.exe", commandLine: "rundll32.exe C:\\Users\\c.zwyssig\\AppData\\Roaming\\Helio\\vmsvc.dll,DllRegisterServer" },
@@ -562,5 +594,43 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         { spot: "e36", time: "2026-12-08 08:33:40", user: "c.zwyssig@brunnmatt-broker.ch", app: "Microsoft Office", resource: "Office 365 Exchange Online", eventType: "Non-interactive user sign-in", outcome: "Success; MFA requirement satisfied by claim in the token", ...CZ_OFFICE, userAgent: OUTLOOK_UA, sessionId: S_CZ, details: `${CZ_DEVICE}; Incoming token type: primaryRefreshToken; Correlation ID: e47b0c92-5d18-4f3a-86c1-0b9f2e7d5a36` },
       ],
     },
+    businessRecords: [
+      {
+        spot: "e41",
+        system: "Microsoft Defender XDR (alert queue)",
+        title: "Suspicious PowerShell command line, WKS-BB-033",
+        fields: [
+          { k: "Alert ID", v: "da638703218317402958_1093647215" },
+          { k: "Severity", v: "Medium" },
+          { k: "Category", v: "Execution" },
+          { k: "Detection source", v: "EDR" },
+          { k: "Status", v: "New (unassigned)" },
+          { k: "First activity", v: "2026-12-08 08:23:51 (CET)" },
+          { k: "Generated", v: "2026-12-08 08:24:39 (CET)" },
+          { k: "Device", v: "WKS-BB-033 (Windows 11, risk level Medium)" },
+          { k: "User", v: "c.zwyssig@brunnmatt-broker.ch" },
+          { k: "Process", v: "powershell.exe -w hidden -ep bypass -c ..., parent explorer.exe" },
+          { k: "MITRE ATT&CK", v: "T1059.001 PowerShell; T1027 Obfuscated Files or Information" },
+          { k: "Automated investigation", v: "Pending approval (device group: semi-automated)" },
+        ],
+      },
+      {
+        spot: "e42",
+        system: "Microsoft Entra ID Protection",
+        title: "Risk detection: Possible attempt to access Primary Refresh Token (PRT)",
+        fields: [
+          { k: "Detection type", v: "Possible attempt to access Primary Refresh Token (PRT) (attemptedPrtAccess)" },
+          { k: "Source", v: "Microsoft Defender for Endpoint" },
+          { k: "Detection timing", v: "Offline" },
+          { k: "Risk level", v: "High" },
+          { k: "User", v: "c.zwyssig@brunnmatt-broker.ch" },
+          { k: "Activity time", v: "2026-12-08 08:27:09 (CET)" },
+          { k: "Detected", v: "2026-12-08 08:32:47 (CET)" },
+          { k: "Device", v: `WKS-BB-033 (${CZ_DEVICE_ID})` },
+          { k: "User risk level", v: "High" },
+          { k: "Risk state", v: "At risk" },
+        ],
+      },
+    ],
   },
 };

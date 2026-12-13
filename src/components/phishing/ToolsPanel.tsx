@@ -195,7 +195,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} ran={found.ran} run={found.run} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
         {tab === "domains" && <DomainTool domains={c.tools.domains} known={known} plain={plainHelp(guide)} />}
         {tab === "dns" && <DnsTool domains={c.tools.domains} />}
-        {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} zone={zone} guide={guide} />}
+        {tab === "proxy" && c.tools.proxyLogs && <ProxyTool rows={c.tools.proxyLogs} tz={c.tools.proxyTz} source={c.tools.proxySource} zone={zone} guide={guide} />}
         {tab === "signin" && c.tools.signInLog && <SignInTool log={c.tools.signInLog} zone={zone} />}
         {tab === "endpoint" && c.tools.endpointEvents && <EndpointTool log={c.tools.endpointEvents} zone={zone} />}
         {tab === "mailbox" && c.tools.mailboxSearch && <MailboxTool search={c.tools.mailboxSearch} zone={zone} ran={found.ran} run={found.run} />}
@@ -623,14 +623,17 @@ function HopTimes({ raw, zone, senderLocation }: { raw: string; zone: CaseZone; 
   );
 }
 
-function ProxyTool({ rows, tz, zone, guide }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string; zone: CaseZone; guide: Guidance }) {
+/** R6 playtest: say which proxy wrote the rows and which devices it sees. */
+const PROXY_SOURCE = "Web proxy: cloud secure web gateway, every managed laptop, desktop and phone, on site and remote";
+
+function ProxyTool({ rows, tz, source, zone, guide }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string; source?: string; zone: CaseZone; guide: Guidance }) {
   const [open, setOpen] = useState<Record<number, boolean>>({});
   const toggle = (i: number) => setOpen(o => ({ ...o, [i]: !o[i] }));
   const ua = (v: string | undefined, i: number) => !v ? <span className="text-slate-500">-</span> : (
     <button type="button" onClick={() => toggle(i)} aria-expanded={!!open[i]} title={open[i] ? "Collapse" : v}
       className={cn("text-left text-slate-300 hover:text-white", open[i] ? "whitespace-normal break-all" : "block max-w-[180px] truncate")}>{v}</button>
   );
-  const title = `Web proxy, reporting user, around the click (${localTitle(zone, tz)})`;
+  const title = `${source ?? PROXY_SOURCE}, around the click (${localTitle(zone, tz)})`;
   return (
     <Section title={title}>
       <p className="mb-2 text-[11px] text-slate-400">Click a row to flag it or mark it benign.</p>

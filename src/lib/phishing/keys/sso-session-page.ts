@@ -13,7 +13,7 @@ export const key: PhishKey = {
     "The downstream audit logs show what the session did there. In AWS, IAM Identity Center logged GetRoleCredentials for the DevOpsEngineer role in pakkasranta-prod from 203.0.113.160 with that Windows browser, and the role session t.salmi@pakkasranta.com, created at that second, then ran the AWS command line from the same address: who am I, list the buckets, list the secrets, and read two build secrets (the store publishing key and the code-signing passphrase). " +
     "In GitHub, the enterprise SAML response for his account came from 203.0.113.160 one second after the Okta SSO row, and the same session downloaded ZIP archives of three private repositories, infra-live, build-pipelines and client-core. Those two secrets must be rotated and the repositories treated as copied. " +
     "m.korhonen got the same mail and opened the page at 10:58:08, but his next requests went to our real login.pakkasranta.com, his Okta session stayed on the office address, and no POST from him reached the homoglyph host and no Okta session for him came from 203.0.113.160: he did not sign in on it, so his account stays out of scope. " +
-    "Two values join the rows: the client IP of the Okta rows, 203.0.113.160, is the A record of the phishing host, and the session id of the replayed rows (e7 to e9) is the one created for him at 10:56:12 (e10). Revoke his sessions, reset, block, and scope the other recipients.",
+    "Two values join the rows: the client IP of the Okta rows, 203.0.113.160, is the A record of the phishing host, and the session id of the replayed rows (e7 to e9) is the one Okta opened for him at 10:56:04 (e10), after the relayed password, and his push completed at 10:56:12. Revoke his sessions, reset, block, and scope the other recipients.",
   indicators: [
     {
       spots: ["e1", "e13"], type: "user_clicked", weight: "bonus",
@@ -36,10 +36,10 @@ export const key: PhishKey = {
       proof: "URL tool: login_hint=t.salmi%40pakkasranta.com in the u= parameter and the first hop; proxy log: t.salmi's browser loaded /signin/verify?login_hint=t.salmi%40pakkasranta.com.",
     },
     {
-      spots: ["s5", "e2", "e15", "e16", "e3", "e6", "e10", "e7", "e8", "e9"], type: "aitm_proxy", accept: ["credentials_submitted"], weight: "required", decides: true,
+      spots: ["s5", "e2", "e15", "e16", "e3", "e6", "e10", "e7", "e8", "e9", "e58", "e59", "e60"], type: "aitm_proxy", accept: ["credentials_submitted"], weight: "required", decides: true,
       explain: "t.salmi's browser never talked to login.pakkasranta.com during the sign-in: it posted his password and the push verification to the homoglyph host, and Okta saw the sign-in come from that host's IP. " +
         "That is a relay page that passes the credentials and push through and keeps the session cookie. The sandbox cannot show it, because the kit sends scanners to the real homepage; the proxy log can.",
-      proof: "Proxy log: 10:56:04 POST login.xn--pakkasrnta-kj3e.com/idp/idx/identify, 10:56:05 POST /idp/idx/challenge, 10:56:09 and 10:56:13 POST /idp/idx/authenticators/poll, no request to login.pakkasranta.com; Okta log: auth_via_mfa SUCCESS and user.session.start at 10:56:12 from 203.0.113.160 (the A record of that host) with his own Mac user agent, relayed by the page; from 10:56:40 the same session id 102Rk8wXe5JmN0aBbX37kaBed is used from that IP with a Windows user agent, and SSO to AWS and GitHub.",
+      proof: "Proxy log: 10:56:04 POST login.xn--pakkasrnta-kj3e.com/idp/idx/identify, 10:56:05 POST /idp/idx/challenge, 10:56:09 and 10:56:13 POST /idp/idx/authenticators/poll, no request to login.pakkasranta.com; Okta log: user.session.start at 10:56:04, the sign-on policy CHALLENGE and the push sent at 10:56:05, auth_via_mfa and user.authentication.verify SUCCESS at 10:56:12, all from 203.0.113.160 (the A record of that host) with his own Mac user agent, relayed by the page; from 10:57:01 the same session id 102Rk8wXe5JmN0aBbX37kaBed is used from that IP with a Windows user agent for app sign-on to AWS and GitHub.",
     },
     {
       spots: ["e1"], type: "open_redirect", weight: "bonus",
@@ -55,33 +55,33 @@ export const key: PhishKey = {
       explain: "'Your session has ended' gives a reason to sign in at once without checking the address.",
     },
     {
-      spots: ["e7", "e8", "e9", "e10", "e6"], type: "account_misused", weight: "required", followUp: true,
-      explain: "The session t.salmi's push created at 10:56:12 is then used from the phishing server with another browser: a sign-on policy check, AWS IAM Identity Center and GitHub. He did none of that; the session is in someone else's hands.",
-      proof: "Okta rows 10:56:12 to 10:58:31: one session id from 203.0.113.160, a Windows user agent after 10:56:40.",
+      spots: ["e7", "e8", "e9", "e10", "e6", "e61"], type: "account_misused", weight: "required", followUp: true,
+      explain: "The session t.salmi's push completed at 10:56:12 is then used from the phishing server with another browser: app sign-on to AWS IAM Identity Center and to GitHub, each after its sign-on policy check. He did none of that; the session is in someone else's hands.",
+      proof: "Okta rows 10:56:04 to 10:58:31: one session id from 203.0.113.160, his Mac user agent while the page relays his sign-in, a Windows user agent from 10:57:01.",
     },
     {
-      spots: ["e46", "e47", "e48", "e49", "e50", "e51"], type: "account_misused", weight: "required", followUp: true,
+      spots: ["e46", "e47", "e48", "e49", "e50", "e51", "e62", "e63", "e64"], type: "account_misused", weight: "required", followUp: true,
       explain:
-        "What the session did in AWS. GetRoleCredentials is the access portal call that hands out temporary keys for a role: here the IAM Identity Center user asked for the DevOpsEngineer role in pakkasranta-prod from 203.0.113.160 with the Windows browser of the replayed Okta session, 37 seconds after the Okta SSO row. " +
+        "What the session did in AWS. The replayed Okta session opened the AWS access portal from 203.0.113.160 with the Windows browser one second after the Okta SSO row (Authenticate), listed the accounts and the roles in pakkasranta-prod (ListAccounts, ListAccountRoles), and then asked for temporary keys for the DevOpsEngineer role: GetRoleCredentials is the access portal call that hands them out. " +
         "The keys it got show up straight away: an AssumedRole session AWSReservedSSO_DevOpsEngineer_.../t.salmi@pakkasranta.com whose creationDate is that same second, used from the same address by the AWS command line on Linux (t.salmi works on a Mac). " +
         "It checked who it was, listed the buckets and the secrets, and read two secrets with GetSecretValue. Reading a secret's value is the loss: rotate prod/build/store-publish-key and prod/build/code-signing-passphrase, then revoke his role sessions.",
       proof:
-        "Audit (CloudTrail): 2026-12-08T08:57:39Z sso.amazonaws.com GetRoleCredentials, userIdentity IdentityCenterUser 3448b4d8-..., roleName DevOpsEngineer, accountId 731958402617, sourceIPAddress 203.0.113.160, Chrome/131 on Windows; " +
+        "Audit (CloudTrail): 2026-12-08T08:57:03Z sso.amazonaws.com Authenticate, 08:57:05 ListAccounts, 08:57:31 ListAccountRoles accountId 731958402617, 08:57:39 GetRoleCredentials, userIdentity IdentityCenterUser 3448b4d8-..., roleName DevOpsEngineer, accountId 731958402617, sourceIPAddress 203.0.113.160, Chrome/131 on Windows; " +
         "08:57:52 GetCallerIdentity, 08:58:01 ListBuckets, 08:58:09 ListSecrets, 08:58:17 GetSecretValue secretId prod/build/store-publish-key, 08:58:24 GetSecretValue prod/build/code-signing-passphrase, all by arn:aws:sts::731958402617:assumed-role/AWSReservedSSO_DevOpsEngineer_6f0c1e2a9b47d3c5/t.salmi@pakkasranta.com, creationDate 2026-12-08T08:57:39Z, from 203.0.113.160, userAgent aws-cli/2.31.4 ... os/linux. Okta: 10:57:02 EET (08:57:02 UTC) SSO to AWS IAM Identity Center in session 102Rk8wXe5JmN0aBbX37kaBed.",
     },
     {
       spots: ["e54", "e55", "e56", "e57"], type: "account_misused", weight: "required", followUp: true,
       explain:
-        "What the session did in GitHub. business.sso_response is GitHub's record of a SAML sign-in to the enterprise: his account tsalmi-pakkasranta, from 203.0.113.160 with the Windows browser, one second after Okta logged the SSO to GitHub in the replayed session. " +
+        "What the session did in GitHub. business.sso_response is GitHub's record of a SAML sign-in to the enterprise: his account tsalmi_pakkasranta, from 203.0.113.160 with the Windows browser, one second after Okta logged the SSO to GitHub in the replayed session. " +
         "Within a minute the same address and browser downloaded source archives (repo.download_zip) of three private repositories: the infrastructure code, the build pipelines and the game client. His own GitHub sign-in that morning came from the office with his Mac browser. Treat the three repositories as copied: look in them for credentials and rotate what you find.",
       proof:
-        "Audit (GitHub): 2026-12-08T08:58:32Z business.sso_response, actor tsalmi-pakkasranta, actor_ip 203.0.113.160, actor_location NL, name t.salmi@pakkasranta.com; repo.download_zip at 08:59:05 (pakkasranta-games/infra-live), 08:59:21 (build-pipelines), 08:59:40 (client-core), same actor, IP and user agent. " +
+        "Audit (GitHub): 2026-12-08T08:58:32Z business.sso_response, actor tsalmi_pakkasranta, actor_ip 203.0.113.160, actor_location NL, name t.salmi@pakkasranta.com; repo.download_zip at 08:59:05 (pakkasranta-games/infra-live), 08:59:21 (build-pipelines), 08:59:40 (client-core), same actor, IP and user agent. " +
         "Compare 06:43:20 business.sso_response from 192.0.2.58 with his Mac user agent (Okta 08:43:19 EET in his own session). Okta: 10:58:31 EET SSO to GitHub Enterprise Cloud from 203.0.113.160.",
     },
     {
       spots: ["e50", "e51", "e55", "e56", "e57"], type: "data_accessed", weight: "required", followUp: true,
       explain: "What left: the values of two production secrets (the store publishing key and the code-signing passphrase) and ZIP archives of three private repositories. Treat all of it as copied: the secrets and anything stored in the repositories must be rotated, and the AWS role sessions revoked, because a password reset does not touch either.",
-      proof: "Audit (CloudTrail): 08:58:17 and 08:58:24 GetSecretValue prod/build/store-publish-key and prod/build/code-signing-passphrase from 203.0.113.160; Audit (GitHub): repo.download_zip 08:59:05, 08:59:21, 08:59:40 by tsalmi-pakkasranta from 203.0.113.160.",
+      proof: "Audit (CloudTrail): 08:58:17 and 08:58:24 GetSecretValue prod/build/store-publish-key and prod/build/code-signing-passphrase from 203.0.113.160; Audit (GitHub): repo.download_zip 08:59:05, 08:59:21, 08:59:40 by tsalmi_pakkasranta from 203.0.113.160.",
     },
     {
       spots: ["e18", "e20"], type: "user_clicked", weight: "bonus",

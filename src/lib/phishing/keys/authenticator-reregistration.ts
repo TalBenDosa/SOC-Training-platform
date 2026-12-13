@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "QR-code phishing (quishing) aimed at hospital staff. The only call to action is a QR code, so the mail gateway has no link to scan and the victim moves to a phone, outside the hospital proxy. " +
     "The sender domain azmeerhoven-it.com was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
     "The QR payload opens an adversary-in-the-middle copy of the AZ Meerhoven AD FS sign-in that relays the password and the MFA approval and keeps the session cookie. " +
-    "Two accounts already signed in through the proxy address: those sessions are the attacker's. The same session id then appears with another device (an iPhone with Safari, right after an Android phone signed in): that is the stolen session being replayed from the attacker's own browser.",
+    "Two accounts already signed in through the proxy address: those sessions are the attacker's. Within two minutes of each relayed sign-in, the same account registered a new authenticator app from the same proxy address, once from another browser (an iPhone with Safari, right after an Android phone signed in): that is the stolen session being used from the attacker's own browser. AD FS and Entra ID each log their own id (ActivityId, correlationId), so the rows join on user, address and minute, not on an id.",
   indicators: [
     {
       spots: ["s10", "s12"], type: "qr_code", weight: "required",
@@ -35,7 +35,7 @@ export const key: PhishKey = {
     {
       spots: ["e5", "e7"], type: "account_misused", weight: "bonus",
       explain: "The proof that the page worked: right after each relayed sign-in, a new authenticator app was registered on the same session from the page's own address. The attacker now has a second factor of their own on n.peeters and s.wouters; resetting the password alone does not remove it.",
-      proof: "Sign-in log: 'User registered security info' at 07:54 and 08:11 from 203.0.113.62, same session ids as the relayed sign-ins.",
+      proof: "Sign-in log: 'User registered security info' at 07:54 (n.peeters) and 08:11 (s.wouters) from 203.0.113.62, one and two minutes after their AD FS token rows from the same address.",
     },
     {
       spots: ["s8"], type: "generic_greeting", weight: "bonus",

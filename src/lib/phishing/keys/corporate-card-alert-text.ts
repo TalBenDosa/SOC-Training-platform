@@ -13,9 +13,9 @@ export const key: PhishKey = {
     "Call the bank on the number on the card to reject the payee and lock the access, isolate her laptop, reset her online-banking password and revoke the trusted browsers, and escalate to finance leadership: a payee was added to the company's business account, so payments since 3 December need a review by people who can stop them.",
   indicators: [
     {
-      spots: ["e13", "e14", "e15", "e16", "e17"], type: "payload_ran", accept: ["data_accessed"], weight: "required", decides: true, followUp: true,
+      spots: ["e13", "e14", "e15", "e16", "e17", "e20"], type: "payload_ran", accept: ["data_accessed"], weight: "required", decides: true, followUp: true,
       explain: "A program from her Downloads folder read Chrome's Local State (the key that decrypts saved data), the saved logins and the cookie store within seven seconds, then connected out. That is how a stealer takes both the password and the trusted-browser token the bank accepted on 8 December.",
-      proof: "Endpoint (IB-NB-0217, 5 Dec 17:41:56 to 17:42:09): BPViewer.exe started by explorer.exe; SensitiveFileRead on Local State, Login Data and Network\\Cookies; ConnectionSuccess to 198.51.100.57:443 (IP lookup: hosting in Moldova).",
+      proof: "Endpoint (IB-NB-0217, 5 Dec 17:41:56 to 17:42:09): BPViewer.exe started by explorer.exe; SensitiveFileRead on Local State, Login Data and Network\\Cookies; ConnectionSuccess to 198.51.100.57:443 (IP lookup: hosting in Moldova). Defender XDR raised 'Possible theft of passwords and other sensitive web browser information' on IB-NB-0217 at 17:43 that Saturday; it is still New and unassigned, so nobody has acted on it.",
     },
     {
       spots: ["s1", "s14", "e19"], type: "spoofed_sender_id", weight: "required",

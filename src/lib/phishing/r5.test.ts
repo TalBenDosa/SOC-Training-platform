@@ -28,7 +28,7 @@ describe("scope and target choices", () => {
   it("no account is made up from a cloud user id, a code-hosting handle or a CI account", () => {
     const acc = scopeCandidates(byId("sso-session-page")).accounts;
     expect(acc).toContain("t.salmi@pakkasranta.com");
-    expect(acc.some(a => /^[0-9a-f]{8}-|tsalmi-pakkasranta@|pakkasranta-ci@/.test(a))).toBe(false);
+    expect(acc.some(a => /^[0-9a-f]{8}-|tsalmi_pakkasranta@|buildbot_pakkasranta@/.test(a))).toBe(false);
   });
   it("voicemail offers a clicker who is not affected, as account, host and target", () => {
     const c = byId("voicemail-notification");

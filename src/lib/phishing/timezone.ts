@@ -111,6 +111,13 @@ const COUNTRY_ZONE: Record<string, CaseZone> = {
 };
 const CENTRAL: CaseZone = { std: "CET", dst: "CEST", base: 60, rule: euSummer };
 export const caseZone = (org?: { country?: string }): CaseZone => COUNTRY_ZONE[org?.country ?? ""] ?? CENTRAL;
+/**
+ * R6 (gate G41): the countries that really keep Central European Time. caseZone falls back to CET for any
+ * name it does not know, so a new country must be added either to COUNTRY_ZONE or here, never left to the
+ * fallback by accident.
+ */
+export const CET_COUNTRIES: ReadonlySet<string> = new Set(["Austria", "Belgium", "Croatia", "Czechia", "Denmark", "France", "Germany", "Hungary", "Italy", "Luxembourg", "Netherlands", "Norway", "Poland", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland"]);
+export const zoneKnown = (country?: string): boolean => !!country && (country in COUNTRY_ZONE || CET_COUNTRIES.has(country));
 
 const summer = (z: CaseZone, utc: number) => !!(z.dst && z.rule?.(utc));
 export const zoneOffset = (z: CaseZone, utc: number): number => z.base + (summer(z, utc) ? 60 : 0);

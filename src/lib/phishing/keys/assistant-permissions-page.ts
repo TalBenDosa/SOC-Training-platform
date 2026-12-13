@@ -28,10 +28,10 @@ export const key: PhishKey = {
     {
       spots: ["e23", "e26", "e31", "e32"], type: "account_misused", accept: ["token_granted", "data_accessed"], weight: "required", followUp: true,
       explain:
-        "Once consent is given the app does not need the user any more. One second after the consent the app's server exchanged the code for tokens from 203.0.113.23 (no device, client secret, python-httpx), and from that address it synchronised the mailbox: 3,559 items read under the app's ID, including two matter folders. At 11:31 it used the refresh token and read again. The user's password and MFA were never involved, so nothing in her own sign-ins looks wrong.",
+        "Once consent is given the app does not need the user any more. One second after the consent the app's server exchanged the code for tokens from 203.0.113.23 (no device, client secret, python-httpx), and from that address it read the mailbox through the API: 3,559 items opened one by one under the app's ID (Bind; Sync is only recorded for desktop Outlook), including two matter folders. At 11:31 it used the refresh token and read again. The user's password and MFA were never involved, so nothing in her own sign-ins looks wrong.",
       proof:
         "Sign-in log: 10:31:47 and 11:31:52 (EST) Clausewren Assistant, non-interactive, k.amsel@ellerwyn-legal.ca, 203.0.113.23 AS64744 Vesterkrog Cloud ApS, python-httpx/0.28.1, grant authorization_code then refresh_token. " +
-        "Audit log (mailbox auditing): MailItemsAccessed, AppId 71459c7d-c787-4285-a40e-be29e80f29be, ClientIPAddress 203.0.113.23, MailAccessType Sync, OperationCount 3,559; then Bind, OperationCount 63.",
+        "Audit log (mailbox auditing): MailItemsAccessed, AppId 71459c7d-c787-4285-a40e-be29e80f29be, ClientIPAddress 203.0.113.23, MailAccessType Bind, OperationCount 3,559 (10:32 to 10:51); then Bind again, OperationCount 63 (11:32 to 11:38).",
     },
     {
       spots: ["e14"], type: "token_granted", weight: "bonus",
@@ -40,6 +40,10 @@ export const key: PhishKey = {
     {
       spots: ["e12"], type: "user_clicked", weight: "bonus",
       explain: "Her browser opened the pilot link from the mail at 10:30:58.",
+    },
+    {
+      spots: ["s16"], type: "unverified_app", weight: "bonus",
+      explain: "The consent screen marks the app 'unverified': its publisher has not proven who it is through the partner programme. On its own that is common for small vendors; next to a brand-new multi-tenant app asking for mail.read and offline access, it is a reason to check the app record before anyone consents.",
     },
   ],
   decoys: [

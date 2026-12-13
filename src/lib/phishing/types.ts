@@ -426,6 +426,8 @@ export interface PhishTools {
   proxyLogs?: { spot?: string; time: string; user: string; host?: string; clientIp?: string; method: string; url: string; status: number; bytes?: number; requestBytes?: number; location?: string; referer?: string; action?: string; userAgent?: string; category?: string }[];
   /** Time zone of the proxy `time` column, e.g. "UTC" or "CET (UTC+1)". Shown in the table header. */
   proxyTz?: string;
+  /** R6 playtest: which proxy and which devices it covers. Default: the cloud secure web gateway on every managed device. */
+  proxySource?: string;
   /**
    * Mailbox search, counts only: how many users got the same message. `note` is legacy (it
    * carried conclusions and non-mail evidence); Wave 3 moves that into the tools below and drops it.

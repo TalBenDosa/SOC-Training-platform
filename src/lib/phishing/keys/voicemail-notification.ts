@@ -44,9 +44,9 @@ export const key: PhishKey = {
       proof: "WHOIS voxpath-relay.com registered 2026-12-06; URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET msg.voxpath-relay.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1482915 bytes).",
     },
     {
-      spots: ["e5", "e6", "e7", "e14", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30"], type: "payload_ran", accept: ["bad_reputation"], weight: "required", followUp: true,
+      spots: ["e5", "e6", "e7", "e14", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30", "e40", "e41", "e42"], type: "payload_ran", accept: ["bad_reputation", "account_misused"], weight: "required", followUp: true,
       explain: "The payload ran: the ZIP landed in Downloads, explorer.exe started a hidden PowerShell from the shortcut, which wrote a DLL and started rundll32; a scheduled task was created to start it again at logon, and the host has POSTed to the new domain every minute since. Every row of that chain proves it.",
-      proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll, 08:23:55 task HelioMediaSync, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06.",
+      proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll, 08:23:55 task HelioMediaSync, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06. Defender XDR raised 'Suspicious PowerShell command line' on WKS-BB-033 at 08:24, and Entra ID Protection turned the BrowserCore launch into an offline 'Possible attempt to access Primary Refresh Token (PRT)' detection at 08:32: user risk High.",
     },
     {
       spots: ["e1", "e2", "e37", "s16"], type: "cloaking", weight: "bonus",
