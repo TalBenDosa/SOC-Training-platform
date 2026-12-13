@@ -217,6 +217,10 @@ export const case_: PhishCase = {
         registrar: "NiceNIC International Group Co., Limited",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["ns1.dravonhost.net", "ns2.dravonhost.net"],
+        mx: ["10 mail.pakkasranta-sso.com"],
+        spf: "v=spf1 ip4:203.0.113.160 -all",
+        dmarc: "v=DMARC1; p=none",
+        dkim: [{ selector: "mail", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA37C8apsAhE3P6ClMwJGwhyi67XQmot22IibK92YVpXpuHUhnbzFSd0nJm/c9MsGhqDJzdzJVQxYo4or9zmYkTDFozQA/E99OK9qe85ITUGnfnsRUyE+pIUlrJqlxh6Clh5rTgjzZdM2rtepsGoENjuI5yacgmTrw5pVbRCQzf7vsV2XyENfN0Rl7va2msjSBeHk80tbZP/zLFCQdKQXmGfNTlS9T1IKMyKX0oKkAc8wqVD82xETi3BtPORDqWcjjFA8fxaONWLK0wLOC38Vkm63npPIfghvE6f3YMryJoOT8pOu2xuqip+gvBac8rwb1ouXDUcMybfExdpJW4ZZ+TgIDAQAB" }],
         a: ["203.0.113.160"],
         asn: "AS64543 (Dravon Hosting B.V., NL)",
         reputation: [
@@ -265,6 +269,8 @@ export const case_: PhishCase = {
       {
         domain: "pakkasranta.com",
         registered: "2014-03-27",
+        a: ["198.51.100.247"],
+        asn: "AS64808 (Kuuranet Oy, FI)",
         registrar: "Gandi SAS",
         registrant: "Pakkasranta Games Oy",
         nameServers: ["ns-cloud-c1.googledomains.com", "ns-cloud-c2.googledomains.com"],
@@ -331,7 +337,7 @@ export const case_: PhishCase = {
     mailboxSearch: {
       tz: "EET (UTC+2)",
       rows: [
-        { spot: "e4", time: "2026-12-08 10:51:12", recipient: "t.salmi@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<eee65f53e9421ce50211670e@pakkasranta-sso.com>" },
+        { spot: "e4", time: "2026-12-08 10:51:12", recipient: "t.salmi@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<eee65f53e9421ce50211670e@pakkasranta-sso.com>", open: "m1" },
         { spot: "e22", time: "2026-12-08 10:51:14", recipient: "m.korhonen@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<ae679f02e8d28a79023c39c2@pakkasranta-sso.com>" },
         { spot: "e23", time: "2026-12-08 10:51:16", recipient: "j.nieminen@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<00661fccd268a29a0d347301@pakkasranta-sso.com>" },
         { spot: "e24", time: "2026-12-08 10:51:18", recipient: "s.lahtinen@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<ef56e64dc3cd6089065c3146@pakkasranta-sso.com>" },
@@ -342,12 +348,88 @@ export const case_: PhishCase = {
         { spot: "e29", time: "2026-12-08 10:51:27", recipient: "a.koskinen@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Bounced (550 5.1.1 The email account that you tried to reach does not exist)", messageId: "<5b2d90e4c17f38a6e01d9c43@pakkasranta-sso.com>" },
         { spot: "e30", time: "2026-12-08 10:51:28", recipient: "l.ruotsalainen@pakkasranta.com", sender: "noreply@pakkasranta-sso.com", subject: "Your Pakkasranta session expires today", status: "Delivered (Inbox)", messageId: "<0cc022238daceee2092f073f@pakkasranta-sso.com>" },
       ],
+      messages: [
+        {
+          id: "m1",
+          from: "Pakkasranta IT <noreply@pakkasranta-sso.com>",
+          to: "t.salmi@pakkasranta.com",
+          date: "Tue, 08 Dec 2026 08:51:10 +0000",
+          subject: "Your Pakkasranta session expires today",
+          rawHeaders: `Delivered-To: t.salmi@pakkasranta.com
+Received: by 2002:a05:7208:4c91:b0:c41:2e07:9b13 with SMTP id k17csp1840632rbc;
+        Tue, 8 Dec 2026 00:51:12 -0800 (PST)
+X-Received: by 2002:a05:6512:3b8e:b0:5a1:7c22:40fd with SMTP id 2adb3069b0e04-5a1e2c7b1e4mr4417921e87.18.1796719872031;
+        Tue, 08 Dec 2026 00:51:12 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1796719872; cv=none;
+        d=google.com; s=arc-20240605;
+        b=0v8/0/UqcgyNEnFzFnZklIfRQV63sp7DZUcNdb9WLmJ/owpcvHFB
+	 pQPAHZzSlCUHUDaShOKc2/3b/mGHrCFrS3h8jpYu1Ma7GjkFJH8yUiD+TWnzFpWVkw
+	 +IRFkAi84YXvV8AAKhXFcTPJuwvIfFBE0IgK6jitGIl50U/kjL+Rz3n+LTCOgS4TAw
+	 O4ZOzmf3o+ICQZgeNmL++F3UspdsqjWe1njG6KdB930NKXdBs+oEfVRcqITTPZDVXa
+	 IYXAy9JE268WMmYvnot5veTzunzrb+MWeq62g+cHdDZbvqN6hSB8wbwcP//7SPZWZs
+	 Aejcyo2KVUirSfqmCoXmdkzwBg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=content-transfer-encoding:mime-version:message-id:date:subject:to
+         :from:dkim-signature;
+        bh=T7jNI6s6Rvw0MKW2ctCINxRmgwNxGe+D9GlWn/6AfC4=;
+        fh=2tZfOR+4EUJFxxrwjTxtTIxwcWX2uw+UUgRssAQM7oU=;
+        b=ruN0VICOiwMY7WgaytInhApEj6ZlEKpUNPROt2UTaTEbSXHX2Ywz
+	 5NhLduS+ulEZ1cueMnduwzoize/piUYuUbizwKleZHOefIygJCU8d6/S769NzQG3la
+	 0VHmFoKE/alV+vann9Rz2szkl4Z31qfjf5lxvDnpifoLdAEhS8Iz4dfgsWB95RqhTu
+	 Inady/kQcw9KH+aQWO8dlU9BXB5yqWi/gnIrKWKMJtsnp9W5AcEvw4uHSzAzhYtWEk
+	 ZHSUBmImIK3Hq6XW3b4LP9sUz5ZZnjTi5t3S0iyFphDa/rjqp0xWl0JWsDOiBIVV1B
+	 HtYLG6yxufs628l1+KHgHtKdRA==
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@pakkasranta-sso.com header.s=mail header.b=iBK0kql9;
+       spf=pass (google.com: domain of noreply@pakkasranta-sso.com designates 203.0.113.160 as permitted sender) smtp.mailfrom=noreply@pakkasranta-sso.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=pakkasranta-sso.com
+Return-Path: <noreply@pakkasranta-sso.com>
+Received: from mail.pakkasranta-sso.com (mail.pakkasranta-sso.com. [203.0.113.160])
+        by mx.google.com with ESMTPS id 2adb3069b0e04-5a1e2b9d0c7si2208156e87.402.2026.12.08.00.51.11
+        for <t.salmi@pakkasranta.com>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Tue, 08 Dec 2026 00:51:12 -0800 (PST)
+Received-SPF: pass (google.com: domain of noreply@pakkasranta-sso.com designates 203.0.113.160 as permitted sender) client-ip=203.0.113.160;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@pakkasranta-sso.com header.s=mail header.b=iBK0kql9;
+       spf=pass (google.com: domain of noreply@pakkasranta-sso.com designates 203.0.113.160 as permitted sender) smtp.mailfrom=noreply@pakkasranta-sso.com;
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=pakkasranta-sso.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=pakkasranta-sso.com;
+\ts=mail; t=1796719870;
+\tbh=T7jNI6s6Rvw0MKW2ctCINxRmgwNxGe+D9GlWn/6AfC4=;
+\th=From:To:Subject:Date:Message-ID:MIME-Version:Content-Type:
+\t Content-Transfer-Encoding;
+\tb=iBK0kql9yAIhM24umq05Q2CeTgb9SKNnmIUXGBI5K6boBYt
+	 yUZE2lMp+2lP1ky6WiPMdQlMJS5wgjMdiwckbgsNEddd+4/8RU1unuBEw7dh5BjF32
+	 aCSDD267aLz3ZJxIONqu1UFriSVVcN2gJ3SeY2/918t6tlHDQyL2OcTdBF7S8W7Ret
+	 c5aV4HWvnvet4GP/RAQp4aieLycWtls94AFU7CtgaMeBrW85X2fxK1RS3qykgPncju
+	 lu7qrMeIpeJockvkeRzA3W54dDc6p/+DURyBzhdsU1BRk4FfgJTNx6RLMixyNGQNNp
+	 pahRyyEWs/LPzjyWl/q7N4TQRZD+yWw==
+Received: from localhost (localhost [127.0.0.1])
+\tby mail.pakkasranta-sso.com (Postfix) with ESMTP id 4jkCPB1RTKzKwl2
+\tfor <t.salmi@pakkasranta.com>; Tue,  8 Dec 2026 08:51:10 +0000 (UTC)
+From: Pakkasranta IT <noreply@pakkasranta-sso.com>
+To: t.salmi@pakkasranta.com
+Subject: Your Pakkasranta session expires today
+Date: Tue, 08 Dec 2026 08:51:10 +0000
+Message-ID: <eee65f53e9421ce50211670e@pakkasranta-sso.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset=UTF-8
+Content-Transfer-Encoding: quoted-printable`,
+          body:
+            "Hello Tuomas,\n\n" +
+            "Your Pakkasranta single sign-on session expires today at 12:00. To keep access to the developer tools, sign in once to renew it:\n\n" +
+            "Renew my session (link: https://go.meetro.io/r?u=https%3A%2F%2Flogin.pakkasranta-sso.com%2Fsignin%3Flogin_hint%3Dt.salmi%2540pakkasranta.com&cid=wbn-58213)\n\n" +
+            "If you do not renew, you will be asked to sign in again on every app.\n\n" +
+            "Pakkasranta IT",
+        },
+      ],
     },
     signInLog: {
       source: "Okta System Log: MFA and app sign-in events today, and every event for t.salmi since 10:50",
       tz: "EET (UTC+2)",
       rows: [
-        { spot: "e5", time: "2026-12-08 08:41:02", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "102b7Yq3nTfR8kWmnDVLoGwxw", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
+        { spot: "e5", time: "2026-12-08 08:41:02", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "102b7Yq3nTfR8kWmnDVLoGwxw", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI", details: "debugContext.debugData: behaviors={New Geo-Location=NEGATIVE, New Device=NEGATIVE, New IP=NEGATIVE, New State=NEGATIVE, New Country=NEGATIVE, Velocity=NEGATIVE, New City=NEGATIVE}; risk={level=LOW}; threatSuspected=false" },
         { spot: "e44", time: "2026-12-08 08:43:19", user: "t.salmi@pakkasranta.com", app: "GitHub Enterprise Cloud", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "102b7Yq3nTfR8kWmnDVLoGwxw", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e36", time: "2026-12-08 08:52:17", user: "j.nieminen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "1028lSliBx5hoUiwlB1gQ9JNM", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e21", time: "2026-12-08 09:12:44", user: "m.korhonen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "102Hc4pVd9sLq2ZeUJrfueqde", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
@@ -355,12 +437,12 @@ export const case_: PhishCase = {
         { spot: "e38", time: "2026-12-08 09:47:50", user: "o.vuorela@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "102LM0usJUsV1I5V7UbiBaqDS", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e39", time: "2026-12-08 10:12:26", user: "k.hamalainen@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: MAC_UA, sessionId: "10290a4xrux7Iy639LE0kETji", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
         { spot: "e40", time: "2026-12-08 10:31:44", user: "p.anttila@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "192.0.2.58", userAgent: WIN_UA, sessionId: "102fFsljpQUzuaEsrMi6cyJHK", asn: "AS64584 (Arktinen Kuitu Oy)", location: "Oulu, FI" },
-        { spot: "e10", time: "2026-12-08 10:56:04", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.session.start", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: MAC_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+        { spot: "e10", time: "2026-12-08 10:56:04", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.session.start", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: MAC_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL", details: "debugContext.debugData: behaviors={New Geo-Location=POSITIVE, New Device=POSITIVE, New IP=POSITIVE, New State=POSITIVE, New Country=POSITIVE, Velocity=NEGATIVE, New City=POSITIVE}; risk={reasons=Anomalous Location, New Device, New IP, level=HIGH}; threatSuspected=false" },
         { spot: "e58", time: "2026-12-08 10:56:04", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "policy.evaluate_sign_on", outcome: "CHALLENGE", clientIp: "203.0.113.160", userAgent: MAC_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e59", time: "2026-12-08 10:56:05", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "system.push.send_factor_verify_push", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: MAC_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e6", time: "2026-12-08 10:56:12", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.auth_via_mfa (Okta Verify push)", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: MAC_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e60", time: "2026-12-08 10:56:12", user: "t.salmi@pakkasranta.com", app: "Okta Dashboard", eventType: "user.authentication.verify (Okta Verify)", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: MAC_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
-        { spot: "e7", time: "2026-12-08 10:57:01", user: "t.salmi@pakkasranta.com", app: "AWS IAM Identity Center", eventType: "policy.evaluate_sign_on", outcome: "ALLOW", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
+        { spot: "e7", time: "2026-12-08 10:57:01", user: "t.salmi@pakkasranta.com", app: "AWS IAM Identity Center", eventType: "policy.evaluate_sign_on", outcome: "ALLOW", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL", details: "debugContext.debugData: behaviors={New Geo-Location=POSITIVE, New Device=POSITIVE, New IP=POSITIVE, New State=POSITIVE, New Country=POSITIVE, Velocity=NEGATIVE, New City=POSITIVE}; risk={reasons=Anomalous Location, New Device, New IP, level=HIGH}; threatSuspected=false" },
         { spot: "e8", time: "2026-12-08 10:57:02", user: "t.salmi@pakkasranta.com", app: "AWS IAM Identity Center", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e61", time: "2026-12-08 10:58:30", user: "t.salmi@pakkasranta.com", app: "GitHub Enterprise Cloud", eventType: "policy.evaluate_sign_on", outcome: "ALLOW", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },
         { spot: "e9", time: "2026-12-08 10:58:31", user: "t.salmi@pakkasranta.com", app: "GitHub Enterprise Cloud", eventType: "user.authentication.sso", outcome: "SUCCESS", clientIp: "203.0.113.160", userAgent: ATT_UA, sessionId: "102Rk8wXe5JmN0aBbX37kaBed", asn: "AS64543 (Dravon Hosting B.V.)", location: "Amsterdam, NL" },

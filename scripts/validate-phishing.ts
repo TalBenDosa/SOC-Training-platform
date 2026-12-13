@@ -32,7 +32,7 @@ import { checkR6, checkR6Glossary, checkR6Pack, checkR6Set, checkR6Sources } fro
 import { checkR7, checkR7Set } from "./phish-gate-r7";
 import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 import { checkR8Sources } from "./phish-gate-r8";
-import { checkR9Browsers, checkR9Eop, checkR9Formats, checkR9Terms } from "./phish-gate-r9";
+import { checkR9Browsers, checkR9Dns, checkR9Eop, checkR9Formats, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -850,7 +850,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     // W2-2: tool rows say their time zone; signInLog and endpointEvents name their source.
     for (const [n, x] of [["signInLog", c.tools.signInLog], ["endpointEvents", c.tools.endpointEvents], ["mailboxSearch", c.tools.mailboxSearch]] as const)
       if (x && !x.tz) err(c.id, `[W2-2] ${n} has no time zone`);
-    for (const l of c.tools.auditLogs ?? []) { if (!l.tz) err(c.id, `[W2-2] audit log ${l.source} has no time zone`); if (!l.rows.length) err(c.id, `[W2-2] audit log ${l.source} has no rows`); }
+    for (const l of c.tools.auditLogs ?? []) { if (!l.tz) err(c.id, `[W2-2] audit log ${l.source} has no time zone`); if (!l.rows.length && !l.note) err(c.id, `[W2-2] audit log ${l.source} has no rows and no note saying what the search returned`); }
     for (const r of c.tools.mailboxSearch?.rows ?? []) if (r.open && !c.tools.mailboxSearch?.messages?.some(m => m.id === r.open)) err(c.id, `[W2-2] mail search row opens a missing message ${r.open}`);
     // The shipped case never carries the gateway object or a hidden stamp.
     const sa = clientCase(c).artifact;
@@ -897,6 +897,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR9Terms(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR9Eop(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR9Formats(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR9Dns(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));

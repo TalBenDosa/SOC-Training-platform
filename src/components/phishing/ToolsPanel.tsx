@@ -540,7 +540,7 @@ function DomainTool({ domains, known, plain }: { domains: DomainIntel[]; known: 
             </Section>
           )}
           <Section title="DNS (A, MX, NS)">
-            <KV k="A" v={d.a?.join(", ")} /><KV k="ASN" v={d.asn} mono={false} /><KV k="MX" v={d.mx?.join(", ")} />
+            <KV k="A" v={d.a?.join(", ")} /><KV k="CNAME" v={d.cname?.join(", ")} /><KV k="ASN" v={d.asn} mono={false} /><KV k="MX" v={d.mx?.join(", ")} />
             <KV k="NS" v={d.nameServers?.join(", ")} />
             {!d.a && !d.mx && <p className="py-1 text-[12px] text-slate-400">No A or MX records returned.</p>}
           </Section>
@@ -818,6 +818,7 @@ function SignInTool({ log, zone }: { log: NonNullable<Tools["signInLog"]>; zone:
       { k: "local time", get: r => localTime(r.time, log.tz, zone) }, { k: "user", get: r => r.user }, { k: "app", get: r => r.app }, { k: "resource", get: r => r.resource }, { k: "event", get: r => r.eventType },
       { k: "outcome", get: r => r.outcome }, { k: "client IP", get: r => r.clientIp }, { k: "ASN", get: r => r.asn }, { k: "location", get: r => r.location },
       { k: "session", get: r => r.sessionId }, { k: "user agent", get: r => r.userAgent, wide: true },
+      { k: "details", get: r => r.details, wide: true },
     ]} />;
 }
 function EndpointTool({ log, zone }: { log: NonNullable<Tools["endpointEvents"]>; zone: CaseZone }) {
@@ -884,7 +885,8 @@ function AuditTool({ logs, zone }: { logs: NonNullable<Tools["auditLogs"]>; zone
     <>
       {logs.map((l, li) => (
         <Section key={li} title={`${l.source} (${localTitle(zone, l.tz)})`}>
-          <p className="mb-2 text-[11px] text-slate-400">Click a row to mark it as an indicator or as benign. Show the record to read it as the product wrote it.</p>
+          {l.note && <p className="mb-2 font-mono text-[11px] text-slate-300">{l.note}</p>}
+          {l.rows.length > 0 && <p className="mb-2 text-[11px] text-slate-400">Click a row to mark it as an indicator or as benign. Show the record to read it as the product wrote it.</p>}
           <ul className="space-y-2">
             {l.rows.map((r, i) => {
               const id = `${li}:${i}`;

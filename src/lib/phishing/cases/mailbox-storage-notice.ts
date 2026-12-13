@@ -205,6 +205,8 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
       {
         domain: "fenmarrow-water.co.uk",
         registered: "2001-06-19",
+        a: ["198.51.100.251"],
+        asn: "AS64812 (Thornwick Hosting Ltd, GB)",
         registrar: "Nominet UK registrar member",
         registrant: "Fenmarrow Water Ltd.",
         nameServers: ["ns1-07.azure-dns.com", "ns2-07.azure-dns.net", "ns3-07.azure-dns.org", "ns4-07.azure-dns.info"],

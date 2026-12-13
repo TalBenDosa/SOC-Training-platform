@@ -159,6 +159,8 @@ export const case_: PhishCase = {
       {
         domain: "osmarby.se",
         registered: "1998-11-02",
+        a: ["198.51.100.252"],
+        asn: "AS64813 (Lingvik Drift AB, SE)",
         registrar: "Loopia AB",
         registrant: "Ösmarby kommun",
         nameServers: ["ns1.osmarby.se", "ns2.osmarby.se"],

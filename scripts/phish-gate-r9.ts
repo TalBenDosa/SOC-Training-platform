@@ -12,6 +12,7 @@
  *  G57  an Exchange Online inbound message carries both EOP antispam headers.
  *  G58  record formats (redirect bytes, AdditionalFields column, no Exchange text on a fictional platform,
  *       DBEB rejection, explicit proxy as the endpoint's remote address).
+ *  G59  a web domain's entry carries an A or CNAME answer, and an A answer its ASN.
  *  G60  every advanced and expert key names the glossary terms the case turns on (keyTerms); each is a
  *       PHISH_GLOSSARY term that this case's tools or thread show (so the learner sees its definition),
  *       and at least one is not one of the terms every case shows.
@@ -153,5 +154,24 @@ export function checkR9Formats(c: PhishCase, report: Report): void {
       const m = /^(\d+\.\d+\.\d+\.\d+):(80|443)\b/.exec(r.remote ?? "");
       if (r.kind === "network" && m && siteIps.has(m[1])) report("G58", c.id, `endpoint ${r.spot ?? r.time}: the proxy is explicit, so the remote address of a web connection is the proxy, not ${m[1]}`);
     }
+  }
+}
+
+// ── G59 ──────────────────────────────────────────────────────────────────────
+/**
+ * A domain whose hosts appear in the proxy log or the URLs tool is a web domain: its entry answers the first
+ * thing a responder runs (dig A or CNAME), so it carries an A or CNAME answer, and an A answer carries its ASN.
+ * Mail-only names (SPF includes, bounce domains) are exempt.
+ */
+export function checkR9Dns(c: PhishCase, report: Report): void {
+  const hosts = new Set<string>();
+  const add = (u?: string) => { if (!u) return; try { hosts.add(new URL(u).hostname.toLowerCase()); } catch { /* not a URL */ } };
+  for (const r of c.tools.proxyLogs ?? []) add(r.url);
+  for (const u of c.tools.urls ?? []) { add(u.url); add(u.finalUrl); }
+  for (const d of c.tools.domains) {
+    const dom = d.domain.toLowerCase();
+    if (![...hosts].some(h => h === dom || h.endsWith(`.${dom}`))) continue;
+    if (!d.a?.length && !d.cname?.length) report("G59", c.id, `domain ${d.domain} serves web pages in this case but its entry has no A or CNAME answer`);
+    if (d.a?.length && !d.asn) report("G59", c.id, `domain ${d.domain} has an A answer without its ASN`);
   }
 }

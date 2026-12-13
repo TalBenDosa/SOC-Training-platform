@@ -418,6 +418,8 @@ export interface DomainIntel {
   spf?: string;                      // TXT record
   dmarc?: string;                    // _dmarc TXT
   a?: string[];
+  /** R8 playtest: CNAME answers for names in this zone ("login.example.com. CNAME target.example.net."), shown where an analyst runs dig. */
+  cname?: string[];
   asn?: string;                      // "AS14061 (hosting provider)"
   /** Reputation from several intel engines. Our own neutral engine names. */
   reputation: { engine: string; verdict: "malicious" | "suspicious" | "clean" | "unrated"; note?: string }[];
@@ -492,6 +494,8 @@ export interface AuditLog {
   /** How the raw lines are written: one JSON record per row, or one syslog line per row. */
   format: "json" | "syslog";
   rows: AuditRow[];
+  /** R8 playtest: what the search returned when that is the finding (an empty result is evidence too). Neutral wording. */
+  note?: string;
 }
 export interface AuditRow {
   spot?: string;

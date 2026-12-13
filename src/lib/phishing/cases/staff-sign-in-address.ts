@@ -142,6 +142,9 @@ export const case_: PhishCase = {
         nameServers: NS,
         spf: "v=spf1 -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@kaurivale.nz",
+        cname: ["login.kaurivale-id.nz. CNAME kaurivale.customdomains.okta.com. (A below is the answer for login through the CNAME; the apex has no A record)"],
+        a: ["198.51.100.214"],
+        asn: "AS16509 (Amazon.com, Inc., US)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
@@ -187,6 +190,12 @@ export const case_: PhishCase = {
         ip: "192.0.2.64",
         asn: "AS64599 (Southfern Broadband Ltd)",
         country: "New Zealand",
+        reputation: CLEAN,
+      },
+      {
+        ip: "198.51.100.214",
+        asn: "AS16509 (Amazon.com, Inc.)",
+        country: "United States",
         reputation: CLEAN,
       },
       {

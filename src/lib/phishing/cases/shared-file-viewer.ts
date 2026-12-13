@@ -217,6 +217,8 @@ export const case_: PhishCase = {
       {
         domain: "fondation-aubrelle.org",
         registered: "2007-05-14",
+        a: ["198.51.100.248"],
+        asn: "AS64809 (Valcerise Hosting SAS, FR)",
         registrar: "Gandi SAS",
         registrant: "Fondation Aubrelle",
         nameServers: ["ns-1204.awsdns-22.org", "ns-411.awsdns-51.com", "ns-1950.awsdns-51.co.uk", "ns-702.awsdns-23.net"],

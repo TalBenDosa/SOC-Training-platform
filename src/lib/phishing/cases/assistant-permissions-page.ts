@@ -312,6 +312,8 @@ export const case_: PhishCase = {
       {
         domain: "ellerwyn-legal.ca",
         registered: "2004-02-17",
+        a: ["198.51.100.250"],
+        asn: "AS64811 (Corvallen Hosting Inc., CA)",
         registrar: "Tucows.com Co.",
         registrant: "Ellerwyn Legal LLP",
         nameServers: ["ns1.ellerwyn-legal.ca", "ns2.ellerwyn-legal.ca"],

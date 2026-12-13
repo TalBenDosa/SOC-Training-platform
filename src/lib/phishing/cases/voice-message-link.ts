@@ -271,6 +271,8 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
       {
         domain: "dunwray-alerts.com",
         registered: "2026-11-12",
+        a: ["198.51.100.54"],
+        asn: "AS64750 (Dunwray Communications Ltd, GB)",
         registrar: "MarkMonitor Inc.",
         registrant: "Dunwray Communications Ltd (other registrant fields redacted for privacy)",
         nameServers: NS,

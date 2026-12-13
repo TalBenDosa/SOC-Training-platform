@@ -248,6 +248,8 @@ export const case_: PhishCase = {
       {
         domain: "kelvara.sg",
         registered: "2009-03-17",
+        a: ["198.51.100.249"],
+        asn: "AS64810 (Merlintide Hosting Pte. Ltd., SG)",
         registrar: "Singnet Pte Ltd",
         registrant: "Kelvara Trading Pte. Ltd.",
         nameServers: ["ns-201.awsdns-25.com", "ns-736.awsdns-28.net", "ns-1180.awsdns-19.org", "ns-1822.awsdns-35.co.uk"],

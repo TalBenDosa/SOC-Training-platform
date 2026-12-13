@@ -328,6 +328,8 @@ export const case_: PhishCase = {
       {
         domain: "lookwyse.com",
         registered: "2009-05-14",
+        a: ["198.51.100.245"],
+        asn: "AS64806 (Lookwyse Inc., US)",
         registrar: "MarkMonitor Inc.",
         registrant: "Lookwyse Inc.",
         nameServers: ["ns1.lookwyse.com", "ns2.lookwyse.com"],

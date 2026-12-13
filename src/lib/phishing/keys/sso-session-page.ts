@@ -141,7 +141,7 @@ export const key: PhishKey = {
     accounts: ["t.salmi@pakkasranta.com"],
     hosts: [],
   },
-  keyTerms: ["user.session.start (Okta)", "GetRoleCredentials"],
+  keyTerms: ["user.session.start (Okta)", "GetRoleCredentials", "Okta behaviors, risk and threatSuspected"],
   skills: ["Look-alike domains with an added word (company-sso): WHOIS, name servers and the IdP log decide, not the name", "Open redirects on allowed sites", "Certificate transparency dates", "Sandbox cloaking and the proxy log", "Reading the IdP sign-in log after a reported click", "Following a stolen SSO session into CloudTrail (GetRoleCredentials, the role session) and the GitHub audit log", "Deciding from the logs whether a second recipient signed in"],
   reference:
     "Server-side cloaking that sends scanners to the impersonated brand's real site or a CAPTCHA, as described in Sekoia's Tycoon 2FA analysis (2024) and Proofpoint reporting on traffic distribution systems; " +

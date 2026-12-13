@@ -374,6 +374,8 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
       {
         domain: "brunnmatt-broker.ch",
         registered: "2004-08-23",
+        a: ["198.51.100.246"],
+        asn: "AS64807 (Wesselgrat Hosting AG, CH)",
         registrar: "Hostpoint AG",
         registrant: "Not disclosed (.ch registry policy)",
         nameServers: ["ns1.brunnmatt-broker.ch", "ns2.brunnmatt-broker.ch"],
@@ -639,6 +641,13 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
                 { id: F_SENT, path: "\\Sent Items", items: ["<GV0P278MB0384A3DE7902F44641278164C089F36E364E@GV0P278MB0384.CHEP278.PROD.OUTLOOK.COM>"] },
               ] }) },
         ],
+      },
+      {
+        source: "Microsoft Purview audit (unified audit log), Exchange: Search-UnifiedAuditLog -UserIds c.zwyssig@brunnmatt-broker.ch -Operations New-InboxRule,Set-InboxRule,UpdateInboxRules,Send,SendAs,SendOnBehalf, 2026-12-08 06:30 to 09:10 UTC",
+        tz: "CET (UTC+1)",
+        format: "json",
+        rows: [],
+        note: "0 results. Mailbox auditing is on for this mailbox with the default owner, delegate and admin actions (Send included for this licence); the search covers mailbox rules set from any client and every message sent from the mailbox.",
       },
     ],
   },

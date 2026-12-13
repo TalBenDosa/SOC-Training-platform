@@ -353,6 +353,8 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
       {
         domain: "cloisend.net",
         registered: "2013-05-21",
+        a: ["198.51.100.74"],
+        asn: "AS64780 (Cloisend B.V., NL)",
         registrar: "Realtime Register B.V.",
         registrant: "Cloisend B.V.",
         nameServers: CLOISEND_NS,
