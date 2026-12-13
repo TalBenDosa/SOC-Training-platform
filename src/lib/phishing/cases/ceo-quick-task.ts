@@ -108,7 +108,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- b7e14d09-2c3a-4f81-0d55-08de17a8f6c3
+ b7e14d09-2c3a-4f81-0d55-08df55010e1c
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 83492602-ae10-464c-8fd1-70e9166705a1:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -118,14 +118,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: b7e14d09-2c3a-4f81-0d55-08de17a8f6c3
+X-MS-Office365-Filtering-Correlation-Id: b7e14d09-2c3a-4f81-0d55-08df55010e1c
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.211;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:out-04.smtp.orbimail.io;PTR:out-04.smtp.orbimail.io;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:58:33.9871
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: b7e14d09-2c3a-4f81-0d55-08de17a8f6c3
+X-MS-Exchange-CrossTenant-Network-Message-Id: b7e14d09-2c3a-4f81-0d55-08df55010e1c
 X-MS-Exchange-CrossTenant-Id: 83492602-ae10-464c-8fd1-70e9166705a1
 X-MS-Exchange-CrossTenant-AuthSource:
  LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
@@ -257,7 +257,7 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
         ],
       },
     ],
-    messageTrace: { recipients: 4, delivered: 4, replied: 1 },
+    messageTrace: { recipients: 4, delivered: 4 },
     mailboxSearch: {
       tz: "UTC",
       rows: [

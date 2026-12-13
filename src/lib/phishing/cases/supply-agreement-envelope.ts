@@ -76,6 +76,20 @@ function purview(o: PurviewIn): string {
   if (o.item) rec.Item = { Id: o.item.id, InternetMessageId: o.item.msgId, IsRecord: false, ParentFolder: { Id: F_SENT, Path: "\\Sent Items" }, SizeInBytes: o.item.size, Subject: o.item.subject };
   return JSON.stringify(rec);
 }
+// Exchange admin cmdlet records in the unified audit log (RecordType 1, ExchangeAdmin): the cmdlet's
+// parameters as a Name/Value array, ResultStatus "True", ClientIP with the source port.
+function exoAdmin(o: { time: string; id: string; ip: string; port: number; app: string; pool: string; server: string; session: string; aad?: string; issued?: string; token?: string; rule: string; params: [string, string][] }): string {
+  return JSON.stringify({
+    CreationTime: o.time, Id: o.id, Operation: "New-InboxRule", OrganizationId: TENANT, RecordType: 1, ResultStatus: "True",
+    UserKey: "10032004A8C3F1D2", UserType: 0, Version: 1, Workload: "Exchange", ClientIP: `${o.ip}:${o.port}`,
+    ObjectId: `EURPR03A007.prod.outlook.com/Microsoft Exchange Hosted Organizations/lettermoyfoods.onmicrosoft.com/n.tiernan\\${o.rule}`,
+    UserId: "n.tiernan@lettermoy-foods.ie", AppId: EXO_APP, AppPoolName: o.pool, ClientAppId: o.app, CorrelationID: "", ExternalAccess: false,
+    OrganizationName: "lettermoyfoods.onmicrosoft.com", OriginatingServer: `${o.server} (15.20.10412.012)`,
+    Parameters: o.params.map(([Name, Value]) => ({ Name, Value })),
+    SessionId: o.session,
+    ...(o.aad ? { AppAccessContext: { AADSessionId: o.aad, IssuedAtTime: o.issued, UniqueTokenId: o.token } } : {}),
+  });
+}
 const MINE = { ip: "192.0.2.26", client: "Client=MSExchangeRPC", app: OUTLOOK_APP, session: X_NT, aad: S_NT };
 const KITS = { ip: "192.0.2.37", client: "Client=OWA;Action=ViaProxy", app: OWA_APP, session: X_KIT, aad: S_KIT };
 
@@ -178,11 +192,11 @@ Reply-To: Dunvarra Packaging <dunvarra.contracts@orbimail.io>
 To: Niamh Tiernan <n.tiernan@lettermoy-foods.ie>
 Subject: ${SUBJECT}
 Date: Tue, 08 Dec 2026 08:14:50 +0000
-Message-ID: <4jkBbG2FltzPTRk@mta-03.mail.inkpath.net>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="ip_alt_8e4b27c1f6"
 X-Inkpath-Envelope: ${ENVID}
 X-Inkpath-Template: envelope.sign_request.v7
+Message-Id: <4jkBbG2FltzPTRk@mta-03.mail.inkpath.net>
 Return-Path: <bounce-c4a81f3e@mail.inkpath.net>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 08:14:52.6318
  (UTC)
@@ -190,7 +204,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 5b2e91c7-4d3a-4f86-0c27-08de17abbc42
+ 5b2e91c7-4d3a-4f86-0c27-08df550355a4
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 077a77ff-e2d7-4627-9258-637e4cbb5038:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -200,14 +214,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  DB1PEPF000509F4.eurprd03.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 5b2e91c7-4d3a-4f86-0c27-08de17abbc42
+X-MS-Office365-Filtering-Correlation-Id: 5b2e91c7-4d3a-4f86-0c27-08df550355a4
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.179;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta-03.mail.inkpath.net;PTR:mta-03.mail.inkpath.net;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:14:52.4127
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 5b2e91c7-4d3a-4f86-0c27-08de17abbc42
+X-MS-Exchange-CrossTenant-Network-Message-Id: 5b2e91c7-4d3a-4f86-0c27-08df550355a4
 X-MS-Exchange-CrossTenant-Id: 077a77ff-e2d7-4627-9258-637e4cbb5038
 X-MS-Exchange-CrossTenant-AuthSource:
  DB1PEPF000509F4.eurprd03.prod.outlook.com
@@ -569,36 +583,6 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
         ],
       },
       {
-        spot: "e37",
-        system: "Microsoft Purview audit (Exchange)",
-        title: "New-InboxRule, 2026-12-08 08:41:37 (UTC)",
-        fields: [
-          { k: "User", v: "n.tiernan@lettermoy-foods.ie" },
-          { k: "Operation", v: "New-InboxRule" },
-          { k: "Client IP", v: "192.0.2.37" },
-          { k: "Client application", v: "One Outlook Web" },
-          { k: "AppAccessContext.AADSessionId", v: S_KIT },
-          { k: "Rule name", v: ".." },
-          { k: "Parameters", v: "-Name \"..\" -SubjectOrBodyContainsWords \"Dunvarra\",\"Inkpath\",\"invoice\",\"bank details\",\"remittance\" -MoveToFolder \"RSS Subscriptions\" -MarkAsRead $true -StopProcessingRules $true" },
-          { k: "Result", v: "Succeeded" },
-        ],
-      },
-      {
-        spot: "e38",
-        system: "Microsoft Purview audit (Exchange)",
-        title: "New-InboxRule, 2026-03-02 09:14:05 (UTC)",
-        fields: [
-          { k: "User", v: "n.tiernan@lettermoy-foods.ie" },
-          { k: "Operation", v: "New-InboxRule" },
-          { k: "Client IP", v: "192.0.2.26" },
-          { k: "Client application", v: "Microsoft Outlook (Windows)" },
-          { k: "AppAccessContext.AADSessionId", v: "f6014ae0-cb76-4bc5-af56-f167102aac2a" },
-          { k: "Rule name", v: "Supplier statements" },
-          { k: "Parameters", v: "-Name \"Supplier statements\" -SubjectContainsWords \"Statement of account\" -MoveToFolder \"Statements\"" },
-          { k: "Result", v: "Succeeded" },
-        ],
-      },
-      {
         spot: "e39",
         system: "Microsoft Entra ID (authentication methods)",
         title: "n.tiernan@lettermoy-foods.ie",
@@ -635,6 +619,23 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
       },
     ],
     auditLogs: [
+      {
+        source: "Microsoft Purview audit (unified audit log), Exchange admin: Search-UnifiedAuditLog -UserIds n.tiernan@lettermoy-foods.ie -Operations New-InboxRule,Set-InboxRule,UpdateInboxRules, 2026-01-01 to 2026-12-08 09:12 UTC",
+        tz: "UTC",
+        format: "json",
+        rows: [
+          {
+            spot: "e38", time: "2026-03-02 09:14:05", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.26", event: "New-InboxRule",
+            raw: exoAdmin({ time: "2026-03-02T09:14:05", id: "d2a7f4c1-5e38-4b96-8a0d-31c6e9b72f45", ip: "192.0.2.26", port: 51384, app: OWA_APP, pool: "MSExchangeOWAAppPool", server: "AS8PR03MB6950", session: "b13e6d02-8f4a-4c71-9d25-6e0a8b3f17c4", aad: "f6014ae0-cb76-4bc5-af56-f167102aac2a", issued: "2026-03-02T08:02:11", token: "Pq3sV8mX1bNcW6tY0zLKAA", rule: "Supplier statements",
+              params: [["Name", "Supplier statements"], ["SubjectContainsWords", "Statement of account"], ["MoveToFolder", "Statements"], ["AlwaysDeleteOutlookRulesBlob", "False"], ["Force", "False"]] }),
+          },
+          {
+            spot: "e37", time: "2026-12-08 08:41:37", user: "n.tiernan@lettermoy-foods.ie", ip: "192.0.2.37", event: "New-InboxRule",
+            raw: exoAdmin({ time: "2026-12-08T08:41:37", id: "7c4e19a3-0b6d-4f28-95e7-c8a2d1f60b39", ip: "192.0.2.37", port: 44102, app: OWA_APP, pool: "MSExchangeOWAAppPool", server: "AS8PR03MB6950", session: X_KIT, aad: S_KIT, issued: "2026-12-08T08:40:12", token: "Zr8nW1cK5UeYpQ0vT6hBAA", rule: "..",
+              params: [["AlwaysDeleteOutlookRulesBlob", "False"], ["Force", "False"], ["Name", ".."], ["SubjectOrBodyContainsWords", "Dunvarra;Inkpath;invoice;bank details;remittance"], ["MoveToFolder", "RSS Subscriptions"], ["MarkAsRead", "True"], ["StopProcessingRules", "True"]] }),
+          },
+        ],
+      },
       {
         source: "Microsoft Purview audit (unified audit log), Exchange: Search-UnifiedAuditLog -UserIds n.tiernan@lettermoy-foods.ie -Operations MailItemsAccessed,Send, 2026-12-08 07:00 to 09:12 UTC",
         tz: "UTC",

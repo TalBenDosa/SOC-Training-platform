@@ -145,6 +145,17 @@ export function showTime(time: string, srcTz: string | undefined, z: CaseZone): 
 }
 
 const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** UTC ms as "YYYY-MM-DD HH:MM:SS ABBR" in a place's zone label ("CET/CEST (Europe/Amsterdam)"), or null when unreadable. */
+export function fmtInZone(utc: number, tz: string): string | null {
+  const z = readZone(tz);
+  if (!z) return null;
+  const offMin = z.offsetMin(utc);
+  const d = new Date(utc + offMin * 60000);
+  const dual = /\b([A-Z]{3,4})\/([A-Z]{3,5})\b/.exec(tz);
+  const abbr = dual ? (offMin === (EU_WINTER[dual[1]] ?? NaN) ? dual[1] : dual[2]) : (/^([A-Z]{2,5})\b/.exec(tz.trim())?.[1] ?? "");
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}${abbr ? ` ${abbr}` : ""}`;
+}
+
 /** RFC 5322 date ("Tue, 8 Dec 2026 13:06:15 +0000 (UTC)") as UTC ms, or null. */
 export function parseMailDate(v: string): number | null {
   const m = /(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4})/.exec(v);

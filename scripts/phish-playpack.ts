@@ -15,8 +15,8 @@ import { orderedPhishCases } from "../src/lib/phishing/order";
 import { addressBarText } from "../src/lib/phishing/urlTools";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
-import { caseZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
-import { AUTH_MEANING, groupedActions, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
+import { caseZone, fmtInZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
+import { AUTH_MEANING, groupedActions, NO_LINK_HINT, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
 const out = process.argv[2];
 if (!out) throw new Error("out dir required");
@@ -46,7 +46,7 @@ for (const raw of list) {
     clock: `${c.org.name} local time, ${zoneLabel(zone)}. Every log time is shown in it. Raw message headers keep each server's own zone; headerTimesLocal lists them in local time (Date first, then the hops oldest first). Certificate and intel dates are UTC.`,
     // R5: the address bar shows the host as a browser displays it (Unicode for an internationalised name); artifact.url is the ASCII form the URL tool and the logs hold.
     ...(c.artifact.kind === "web" ? { addressBar: addressBarText(c.artifact.url) } : {}),
-    ...(c.artifact.kind === "email" ? { headerTimesLocal: (() => { const all = headerTimes(c.artifact.rawHeaders); return [...all.filter(h => h.header === "Date"), ...all.filter(h => h.header !== "Date").reverse()]; })().map(h => ({ header: h.header === "Date" ? "Date" : `Received by ${h.host ?? "?"}`, local: fmtLocal(h.utc, zone), asWritten: h.logged })) } : {}),
+    ...(c.artifact.kind === "email" ? { headerTimesLocal: (() => { const all = headerTimes(c.artifact.rawHeaders); return [...all.filter(h => h.header === "Date"), ...all.filter(h => h.header !== "Date").reverse()]; })().map(h => ({ header: h.header === "Date" ? "Date" : `Received by ${h.host ?? "?"}`, local: fmtLocal(h.utc, zone), asWritten: h.logged, ...(h.header === "Date" && c.artifact.kind === "email" && c.artifact.senderLocation ? { atSenderLocation: `${fmtInZone(h.utc, c.artifact.senderLocation.tz)} (${c.artifact.senderLocation.place}, the sender's stated location)` } : {}) })) } : {}),
     rowTimesLocal: {
       ...(t.proxyLogs?.length ? { proxy: t.proxyLogs.map(r => local(r.time, t.proxyTz)) } : {}),
       ...(t.signInLog?.rows.length ? { signin: t.signInLog.rows.map(r => local(r.time, t.signInLog!.tz)) } : {}),
@@ -57,7 +57,7 @@ for (const raw of list) {
     guidance: guide,
     ...(plainHelp(guide) ? { glossary: PHISH_GLOSSARY.filter(g => g.tabs.some(tab => hayByTab[tab] && g.match.test(hayByTab[tab]))).map(g => ({ term: g.term, tabs: g.tabs, def: g.def })) } : {}),
     ...(c.artifact.kind === "email" && guide !== "none" ? { worksheetHelp: Object.fromEntries(AUTH_FIELDS.map(f => [f.key, authFieldHelp(f, guide, c.org.mailPlatform)])) } : {}),
-    ...(c.artifact.kind === "email" && plainHelp(guide) ? { worksheetMeaning: AUTH_MEANING } : {}),
+    ...(c.artifact.kind === "email" && plainHelp(guide) ? { worksheetMeaning: AUTH_MEANING, noLinkHint: NO_LINK_HINT } : {}),
     ...(t.proxyLogs?.length && plainHelp(guide) ? { proxyHelp: PROXY_HELP } : {}),
     ...(grouped ? { actionGroups: grouped } : {}),
     // The URLs tool rows. QR payloads appear once decoded; a URL found only in a tool appears once that tool is opened.
@@ -82,7 +82,7 @@ md.push("- Tools: Headers (raw message source), URLs (`ui.urlsTool`, with sandbo
 md.push("- Our gateway's verification stamp (Authentication-Results and Received-SPF, plus an ARC set where our own mail system adds one: Gmail on inbound mail, Exchange Online only in some flows, for example a message that arrives with an ARC chain from a list; the Verify signatures output marks our own set) is in the headers at every level, as in a real mailbox. A passing stamp says the sending domain is who it claims to be, not that the message is safe. The Headers tool also has a Verify signatures button: its output is `artifact.verify` (and `verify` on each earlier message in Mail search). It sits next to our MX's Received line: above it on Exchange Online and Postfix, below it on Google. Exchange Online writes no authserv-id (its Authentication-Results starts with spf=) and its Received-SPF names receiver=protection.outlook.com; a gateway that writes one (Postfix with OpenDMARC, Google) starts the line with its own host name. A result line anywhere else, or with another authserv-id, was written by someone else and proves nothing (RFC 8601).");
 md.push("- Web cases: the page's address bar shows `ui.addressBar`, the address the way a browser displays it (an internationalised host in Unicode). `artifact.url` is the same address in the ASCII form that the URL tool, the proxy and DNS hold.");
 md.push("- Email cases have an authentication worksheet (below).");
-md.push("- Guidance fades by level (`ui.guidance`): beginner and intermediate get the glossary (`ui.glossary`, each term shown in the tools named in `tabs`), plain-language worksheet help with what each DMARC result means for the verdict (`ui.worksheetMeaning`) and a one-line proxy reading guide (`ui.proxyHelp`); advanced short help; expert none. Beginners get a short action list in groups, intermediates a longer grouped list (`ui.actionGroups`); advanced and expert get every action.");
+md.push("- Guidance fades by level (`ui.guidance`): beginner and intermediate get the glossary (`ui.glossary`, each term shown in the tools named in `tabs`), plain-language worksheet help with what each DMARC result means for the verdict (`ui.worksheetMeaning`) and the hint that no link does not mean safe (`ui.noLinkHint`) and a one-line proxy reading guide (`ui.proxyHelp`); advanced short help; expert none. Beginners get a short action list in groups, intermediates a longer grouped list (`ui.actionGroups`); advanced and expert get every action.");
 md.push("- Score out of 100, weighted by level (R4): beginner verdict 30, indicators 30, worksheet 20, actions 20; intermediate verdict 25, indicators 30, worksheet 20, actions 25; advanced verdict 15, indicators 30, worksheet 15, scope 20, actions 20; expert verdict 10, indicators 30, worksheet 15, scope 20, actions 25. SMS and web cases have no worksheet; its share is spread over the other parts in proportion. A right verdict that nothing proves counts as a guess and earns half the verdict points.");
 md.push("- Follow-up findings (advanced and expert): what the attacker did after the click (a reused session, a mailbox rule, a payee or card used, a token refreshed, a payload run, a second victim). The learner flags those tool rows with an Aftermath label; they count in the scope part.");
 md.push("- \"Checked: benign\" in a malicious case (for example the genuine earlier texts of a thread) earns a small bonus, at most 2 points. The scope step is skipped when the verdict is spam or legitimate.");

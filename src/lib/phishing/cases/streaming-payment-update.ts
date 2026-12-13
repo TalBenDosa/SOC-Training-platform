@@ -87,15 +87,15 @@ Received: from mail.flikwave-billing.com (mail.flikwave-billing.com [203.0.113.8
 Received: from localhost (localhost [127.0.0.1])
 	by mail.flikwave-billing.com (Postfix) with ESMTPSA id 4jk7Ym45Bjz2bTn
 	for <s.pichler@traunfeld-uni.at>; Tue,  8 Dec 2026 05:58:20 +0000 (UTC)
-From: Flikwave <billing@flikwave-billing.com>
-To: s.pichler@traunfeld-uni.at
-Subject: Your payment was declined - update your details to keep watching
 Date: Tue, 8 Dec 2026 05:58:20 +0000
+To: s.pichler@traunfeld-uni.at
+From: Flikwave <billing@flikwave-billing.com>
+Subject: Your payment was declined - update your details to keep watching
 Message-ID: <Wm2Hq7Ta9VxL0eKc5RbY3gNo8SiFd1Ju6Pz4tQkAvE@mail.flikwave-billing.com>
 X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
-	boundary="b1_Lw7pQ2zN0aR4kT9x"`,
+	boundary="b1=_Wm2Hq7Ta9VxL0eKc5RbY3gNo8SiFd1Ju6Pz4tQkAvE"`,
     gateway: {
       mxHop: "by mx1.traunfeld-uni.at (Postfix)",
       authservId: "mx1.traunfeld-uni.at",

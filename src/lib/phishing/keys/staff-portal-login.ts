@@ -41,9 +41,9 @@ export const key: PhishKey = {
       proof: "WHOIS formrelay-sync.xyz.",
     },
     {
-      spots: ["e1", "e2", "e4", "e5"], type: "freemail_sender", accept: ["brand_inconsistency"], weight: "bonus",
+      spots: ["e1", "e2", "e4", "e5", "w3"], type: "freemail_sender", accept: ["brand_inconsistency"], weight: "bonus",
       explain: "The rota link reached the staff from schema.planering@orbimail.io, a personal mailbox at a free provider, while the Scheduling Office's own rota mail comes from schema@osmarby.se on the municipality's own Exchange server (e3).",
-      proof: "Mail search: the four delivery rows of 8 Dec against the 7 Dec rota mail.",
+      proof: "Mail search: the four delivery rows of 8 Dec against the 7 Dec rota mail; Domain lookup orbimail.io: Orbimail GmbH, category Free webmail.",
     },
   ],
   decoys: [

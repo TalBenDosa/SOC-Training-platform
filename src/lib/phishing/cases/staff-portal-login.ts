@@ -6,6 +6,14 @@ const RESET = "http://203.0.113.55/osmarby/personal/reset.php";
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const PRIVACY = "http://203.0.113.55/osmarby/personal/privacy.html";
 
+const CLEAN = [
+  { engine: "Arclight", verdict: "clean" as const },
+  { engine: "Vigilo", verdict: "clean" as const },
+  { engine: "Northwatch", verdict: "clean" as const },
+  { engine: "Kestrel", verdict: "clean" as const },
+  { engine: "Bastion", verdict: "clean" as const },
+];
+
 export const case_: PhishCase = {
   id: "staff-portal-login",
   title: "Staff portal page",
@@ -165,6 +173,29 @@ export const case_: PhishCase = {
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Government"],
+      },
+      {
+        domain: "orbimail.io",
+        registered: "2011-04-19",
+        registrar: "MarkMonitor Inc.",
+        registrant: "Orbimail GmbH",
+        nameServers: ["ns1.orbimail.io", "ns2.orbimail.io"],
+        mx: ["10 mx1.orbimail.io", "10 mx2.orbimail.io"],
+        spf: "v=spf1 include:_spf.orbimail.io -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@orbimail.io",
+        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvYyHRI85mqxomQWyBSvHT8rrw73yXbQu69JlaV1cj4wbIRmKMirYCKQlzctCa6e3VorlLE70NmjaLHNOayJ6YkxZGX5RLfFUNoxDoSIqSyBBTh44qvvSL9cbPlJP8c+/J/29lNhFYqphwnzSBhwYFOXtkmBvsXwORKyw9n4+YfcCIoofGAo1YeiknoUgFW1y99OfHAmCov3iTLtznTc5SlNC1K+O1JPEUw7AGVuHyIgDB53ZznE6AYpzWn5SAAElbUR/MmwLrKJod1lK+gIwRAu/GCHgEGNTvUE28bul+CxRtqKqUmwiUCV+tkhV8ZRCrcHFRXawwQkanMz8WDOhhwIDAQAB" }],
+        a: ["198.51.100.212"],
+        asn: "AS64610 (Orbimail GmbH, DE)",
+        reputation: CLEAN,
+        categories: ["Free webmail"],
+        cert: {
+          issuer: "Sectigo RSA Domain Validation Secure Server CA",
+          subject: "CN=orbimail.io",
+          san: ["orbimail.io", "www.orbimail.io", "mail.orbimail.io"],
+          notBefore: "2026-09-15",
+          notAfter: "2027-04-02",
+          ctFirstSeen: "2026-09-15",
+        },
       },
     ],
     ips: [

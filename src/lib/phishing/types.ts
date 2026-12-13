@@ -261,6 +261,13 @@ export interface EmailArtifact {
   cc?: string;
   date: string;            // as the mail client shows it: "Tue 08/12/2026 03:14"
   dateSpot: string;
+  /**
+   * R5 playtest: where the claimed sender works, as their signature or the ticket states it, with
+   * its time zone ("CET/CEST (Europe/Amsterdam)"). The Headers tool then shows the Date header in that
+   * place's local time next to our own, so nobody converts in their head. Never a verdict: it is the
+   * claimed place, taken from what the learner can already read.
+   */
+  senderLocation?: { place: string; tz: string };
   subject: string;
   subjectSpot: string;
   /** Mail-client banners (external sender, first-time sender...). */

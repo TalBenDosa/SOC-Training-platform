@@ -127,7 +127,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 9b4d27e1-3c58-4f0a-8e72-08de17bb9f14
+ 9b4d27e1-3c58-4f0a-8e72-08df550574a3
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 7970d5cf-df83-4d72-9f08-5cfc3e1dc5c0:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -137,14 +137,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  ZR1PEPF0000A2C4.CHEP278.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 9b4d27e1-3c58-4f0a-8e72-08de17bb9f14
+X-MS-Office365-Filtering-Correlation-Id: 9b4d27e1-3c58-4f0a-8e72-08df550574a3
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:3;ARA:13230040|4022899009|69100299015|8096899003;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.206;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta206.sendrift.net;PTR:mta206.sendrift.net;CAT:NONE;SFS:(13230040)(4022899009)(69100299015)(8096899003);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 08:30:03.8650
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 9b4d27e1-3c58-4f0a-8e72-08de17bb9f14
+X-MS-Exchange-CrossTenant-Network-Message-Id: 9b4d27e1-3c58-4f0a-8e72-08df550574a3
 X-MS-Exchange-CrossTenant-Id: 7970d5cf-df83-4d72-9f08-5cfc3e1dc5c0
 X-MS-Exchange-CrossTenant-AuthSource:
  ZR1PEPF0000A2C4.CHEP278.PROD.OUTLOOK.COM
@@ -310,7 +310,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         ],
       },
     ],
-    messageTrace: { recipients: 14, delivered: 14, clicked: 2 },
+    messageTrace: { recipients: 14, delivered: 14 },
     mailboxSearch: {
       tz: "CET/CEST (Europe/Zurich)",
       rows: [

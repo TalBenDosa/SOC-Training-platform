@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "A copy of our sign-in page on a homoglyph domain, reached through an open redirect. The email link started on go.meetro.io, a platform our filter trusts, which forwards to any address in its u= parameter. " +
     "The landing host is login.xn--pakkasrnta-kj3e.com: decoded, pakkasrạnta.com with a Latin a carrying a dot below (U+1EA1), a letter the .com registry accepts under its Vietnamese IDN table, registered and certified on 2026-12-07. The username was pre-filled for t.salmi. " +
     "The kit cloaks itself: our sandbox, coming from a hosting address, was sent to the public www.pakkasranta.com and saw nothing, and a residential replay got a CAPTCHA. " +
-    "The FortiGate log for t.salmi shows what his browser really reached: the sign-in page on the homoglyph host, a POST of the form to /idp/idx/identify on that host, a push challenge and two polls for the push answer (the same calls the real sign-in widget makes), then the same page again. " +
+    "The web proxy log for t.salmi shows what his browser really reached: the sign-in page on the homoglyph host, a POST of the form to /idp/idx/identify on that host, a push challenge and two polls for the push answer (the same calls the real sign-in widget makes), then the same page again. " +
     "The Okta log shows the outcome: right after t.salmi entered his password and approved the push, a session for him was created from 203.0.113.160, the same server that hosts the page, still with his own browser's user agent because the page relayed it; " +
     "28 seconds later the same session was replayed from that server with another browser (a Windows user agent) and used to reach AWS and GitHub. The page sat between him and our real sign-in and kept the session (adversary-in-the-middle), so MFA did not stop it. " +
     "The downstream audit logs show what the session did there. In AWS, IAM Identity Center logged GetRoleCredentials for the DevOpsEngineer role in pakkasranta-prod from 203.0.113.160 with that Windows browser, and the role session t.salmi@pakkasranta.com, created at that second, then ran the AWS command line from the same address: who am I, list the buckets, list the secrets, and read two build secrets (the store publishing key and the code-signing passphrase). " +
@@ -28,7 +28,7 @@ export const key: PhishKey = {
     {
       spots: ["s1", "s5", "s9", "e1", "e12", "e13", "e14", "e2", "e15", "e16", "e3", "e17", "e18", "e19", "e20", "e4", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "w1"], type: "new_domain", weight: "required", decides: true,
       explain: "xn--pakkasrnta-kj3e.com (pakkasrạnta.com, with a dotted a) was registered the day before the email, with a certificate issued the same day. Our own domain has been ours since 2014.",
-      proof: "WHOIS xn--pakkasrnta-kj3e.com 2026-12-07; Let's Encrypt certificate notBefore 2026-12-07; CT first seen 2026-12-07; FortiGate categorised it 'Newly Registered Domain' in t.salmi's proxy log.",
+      proof: "WHOIS xn--pakkasrnta-kj3e.com 2026-12-07; Let's Encrypt certificate notBefore 2026-12-07; CT first seen 2026-12-07; the web proxy categorised it 'Newly Registered Domain' in t.salmi's proxy log.",
     },
     {
       spots: ["s6"], type: "prefilled_victim", weight: "required",

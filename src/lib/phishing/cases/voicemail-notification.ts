@@ -13,7 +13,8 @@ const REPLAY_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 const S_CZ = "7d3f9a21-c84e-4b16-95a0-e2b61f0c4d87";
 const CZ_OFFICE = { clientIp: "192.0.2.29", asn: "AS64533 (Rigiwell Fiber AG)", location: "Lucerne, CH" };
 const CZ_REPLAY = { clientIp: "203.0.113.117", asn: "AS64532 (Kaskad Hosting Ltd)", location: "Sofia, BG" };
-const CZ_DEVICE = "Device: WKS-BB-033 (Microsoft Entra joined, compliant)";
+const CZ_DEVICE_ID = "fce409d1-9c76-4794-ba3c-3b3824af1dce";
+const CZ_DEVICE = `Device: WKS-BB-033 (Microsoft Entra joined, compliant), device ID ${CZ_DEVICE_ID}`;
 
 /** A genuine voicemail notice from the organisation's cloud telephony provider (Rufvera). */
 function notice(o: { id: string; date: string; utc: string; utcDay: string; cet: string; t: number; qid: string; ca: string; caIp: string; msgId: string; subject: string; bh: string; b: string[]; caller: string; received: string; duration: string; file: string; size: string; link: string }) {
@@ -179,7 +180,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- c2e81f04-7a9b-4d61-1f3a-08de17b0a6e2
+ c2e81f04-7a9b-4d61-1f3a-08df54fa8f24
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 3f8d6e57-9544-4bea-bb32-b2227869faaa:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -189,7 +190,7 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: c2e81f04-7a9b-4d61-1f3a-08de17b0a6e2
+X-MS-Office365-Filtering-Correlation-Id: c2e81f04-7a9b-4d61-1f3a-08df54fa8f24
 X-MS-Exchange-AtpMessageProperties: SA|SL
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
@@ -197,7 +198,7 @@ X-Forefront-Antispam-Report:
  CIP:192.0.2.21;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out02.helvenmail.ch;PTR:mx-out02.helvenmail.ch;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:12:03.9921
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: c2e81f04-7a9b-4d61-1f3a-08de17b0a6e2
+X-MS-Exchange-CrossTenant-Network-Message-Id: c2e81f04-7a9b-4d61-1f3a-08df54fa8f24
 X-MS-Exchange-CrossTenant-Id: 3f8d6e57-9544-4bea-bb32-b2227869faaa
 X-MS-Exchange-CrossTenant-AuthSource:
  ZR1PEPF0000A2C1.CHEP278.PROD.OUTLOOK.COM
@@ -537,7 +538,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       ],
     },
     endpointEvents: {
-      source: "EDR device timeline",
+      source: `EDR device timeline, WKS-BB-033 (Entra device ID ${CZ_DEVICE_ID})`,
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e5", time: "2026-12-08 08:19:40", host: "WKS-BB-033", user: "c.zwyssig", kind: "file", action: "FileCreated", process: "msedge.exe", path: "C:\\Users\\c.zwyssig\\Downloads\\VM_0812.zip", sha256: "ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7" },

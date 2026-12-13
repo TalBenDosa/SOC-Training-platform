@@ -60,7 +60,7 @@ export const case_: PhishCase = {
   org: { name: "Pakkasranta Games", sector: "Games studio", country: "Finland", size: "about 140 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "pakkasranta.com" },
   brief:
     "t.salmi (DevOps) asked in the SOC channel at 11:02 whether an email about his Pakkasranta session was genuine; he had opened the link in it. " +
-    "He saved the page from his browser and attached it; that copy is shown below. The sandbox has also opened the link from the email, and the FortiGate web log is attached. " +
+    "He saved the page from his browser and attached it; that copy is shown below. The sandbox has also opened the link from the email, and the web proxy log is attached. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",

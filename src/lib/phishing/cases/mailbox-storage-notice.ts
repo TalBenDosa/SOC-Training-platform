@@ -86,15 +86,15 @@ Received: from mail.fenmarrow-itdesk.com (203.0.113.41) by
 Received: from localhost (localhost [127.0.0.1])
 	by mail.fenmarrow-itdesk.com (Postfix) with ESMTPSA id 4jk8fF56PHz9sWx
 	for <r.ashworth@fenmarrow-water.co.uk>; Tue,  8 Dec 2026 06:47:17 +0000 (UTC)
-From: "Fenmarrow IT Service Desk" <it-servicedesk@fenmarrow-itdesk.com>
-To: r.ashworth@fenmarrow-water.co.uk
-Subject: Mailbox Storage Limit Reached - Action Required within 24hrs
 Date: Tue, 8 Dec 2026 06:47:17 +0000
+To: r.ashworth@fenmarrow-water.co.uk
+From: "Fenmarrow IT Service Desk" <it-servicedesk@fenmarrow-itdesk.com>
+Subject: Mailbox Storage Limit Reached - Action Required within 24hrs
 Message-ID: <q7Xv2LmB9tRk4WzN0cHs8YpE3uJf6aDg1nKoVi5bQ@mail.fenmarrow-itdesk.com>
 X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
-	boundary="b1_Xq3vZ0aT9kLm2rN8"
+	boundary="b1=_q7Xv2LmB9tRk4WzN0cHs8YpE3uJf6aDg1nKoVi5bQ"
 Return-Path: <it-servicedesk@fenmarrow-itdesk.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 06:47:20.1184
  (UTC)
@@ -102,7 +102,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 5f0c2b7e-91d4-4a3e-6c18-08de17a4c2f1
+ 5f0c2b7e-91d4-4a3e-6c18-08df54f71a9c
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: cfb53888-97c5-4db5-948d-090231f8830c:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -112,14 +112,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 5f0c2b7e-91d4-4a3e-6c18-08de17a4c2f1
+X-MS-Office365-Filtering-Correlation-Id: 5f0c2b7e-91d4-4a3e-6c18-08df54f71a9c
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
  CIP:203.0.113.41;CTRY:NL;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.fenmarrow-itdesk.com;PTR:mail.fenmarrow-itdesk.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:47:19.8832
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 5f0c2b7e-91d4-4a3e-6c18-08de17a4c2f1
+X-MS-Exchange-CrossTenant-Network-Message-Id: 5f0c2b7e-91d4-4a3e-6c18-08df54f71a9c
 X-MS-Exchange-CrossTenant-Id: cfb53888-97c5-4db5-948d-090231f8830c
 X-MS-Exchange-CrossTenant-AuthSource:
  LO1PEPF000027B4.GBRP265.PROD.OUTLOOK.COM

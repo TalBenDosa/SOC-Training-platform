@@ -3,7 +3,7 @@
  * The analyst's technical tools. Every tool lists everything in the case (never only the
  * suspicious items), so opening a tool is investigation, not a hint.
  */
-import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database, FileClock } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ import { guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, type Guidance } from
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
-import { caseZone, fmtLocal, headerTimes, parseMailDate, showTime, zoneAbbr, zoneLabel, type CaseZone } from "@/lib/phishing/timezone";
+import { caseZone, fmtInZone, fmtLocal, headerTimes, parseMailDate, showTime, zoneAbbr, zoneLabel, type CaseZone } from "@/lib/phishing/timezone";
 
 /** Worksheet fields the header viewer can fill (click a value, "Use as ..."). */
 export type FillField = "sendingIp" | "envelopeDomain" | "fromDomain" | "dkimDomain";
@@ -186,7 +186,7 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
           <span className="font-semibold text-slate-300">Clock: {c.org.name} local time, {zoneLabel(zone)}.</span>{" "}
           Every log time is shown in it. Raw message headers keep each server&apos;s own zone, with local times listed under the source. Certificate and intel dates are UTC, as those services publish them.
         </p>
-        {tab === "headers" && a.kind === "email" && <HeadersTool zone={zone} raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
+        {tab === "headers" && a.kind === "email" && <HeadersTool zone={zone} senderLocation={a.senderLocation} raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
             <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
@@ -286,7 +286,7 @@ function fillTokens(raw: string): FillToken[] {
   return out;
 }
 
-function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran, run, zone }: { zone: CaseZone; raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
+function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran, run, zone, senderLocation }: { zone: CaseZone; senderLocation?: { place: string; tz: string }; raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
   // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
   // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
   // values that can be flagged are spots like any other (benign ones too).
@@ -404,7 +404,7 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran,
       {hiddenNote}
       {filled && <p role="status" className="rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1.5 text-[11.5px] text-cyber-200">{filled}</p>}
       {pre(false)}
-      <HopTimes raw={full} zone={zone} />
+      <HopTimes raw={full} zone={zone} senderLocation={senderLocation} />
       <VerifyPanel verify={verify} ran={ran} run={run} />
       {menu && createPortal(
         <div ref={menuRef} role="menu" aria-label="Use this value" style={{ left: menu.x, top: menu.y }}
@@ -588,7 +588,7 @@ function TxtRow({ name, value, empty = "no record" }: { name: string; value?: st
 }
 
 /** Each dated header in local time: oldest hop first, the way a message travelled. */
-function HopTimes({ raw, zone }: { raw: string; zone: CaseZone }) {
+function HopTimes({ raw, zone, senderLocation }: { raw: string; zone: CaseZone; senderLocation?: { place: string; tz: string } }) {
   const rows = useMemo(() => {
     const all = headerTimes(raw);
     const date = all.filter(r => r.header === "Date");
@@ -601,11 +601,20 @@ function HopTimes({ raw, zone }: { raw: string; zone: CaseZone }) {
       <table className="w-full text-left font-mono text-[10.5px]">
         <thead className="text-slate-500"><tr><th className="py-1 pr-2 font-medium">header</th><th className="pr-2 font-medium">local time</th><th className="font-medium">as written</th></tr></thead>
         <tbody>{rows.map((r, i) => (
-          <tr key={i} className="border-t border-border/50 align-top text-slate-200">
-            <td className="py-1 pr-2">{r.header === "Date" ? "Date (sender's clock)" : `Received by ${r.host ?? "?"}`}</td>
-            <td className="whitespace-nowrap pr-2">{fmtLocal(r.utc, zone)}{zoneAbbr(zone, r.utc) !== zone.std ? ` ${zoneAbbr(zone, r.utc)}` : ""}</td>
-            <td className="break-all text-slate-400">{r.logged}</td>
-          </tr>
+          <Fragment key={i}>
+            <tr className="border-t border-border/50 align-top text-slate-200">
+              <td className="py-1 pr-2">{r.header === "Date" ? "Date (sender's clock)" : `Received by ${r.host ?? "?"}`}</td>
+              <td className="whitespace-nowrap pr-2">{fmtLocal(r.utc, zone)}{zoneAbbr(zone, r.utc) !== zone.std ? ` ${zoneAbbr(zone, r.utc)}` : ""}</td>
+              <td className="break-all text-slate-400">{r.logged}</td>
+            </tr>
+            {r.header === "Date" && senderLocation && fmtInZone(r.utc, senderLocation.tz) && (
+              <tr className="align-top text-slate-300">
+                <td className="py-1 pr-2 pl-3">{`Same moment in ${senderLocation.place} (sender's stated location)`}</td>
+                <td className="whitespace-nowrap pr-2">{fmtInZone(r.utc, senderLocation.tz)}</td>
+                <td className="text-slate-500">-</td>
+              </tr>
+            )}
+          </Fragment>
         ))}</tbody>
       </table>
     </Section>
@@ -949,20 +958,26 @@ function VerifyPanel({ verify, ran, run }: { verify: SigVerify[]; ran: boolean; 
   return (
     <Section title="Signature check">
       <Running label="Verify signatures" done={ran} onRun={run}>
-        {verify.length === 0 ? <p className="py-1 text-[12px] text-slate-400">No DKIM-Signature or ARC set in this source.</p> : (
+        {verify.length === 0 ? <p className="py-1 text-[12px] text-slate-400">No DKIM-Signature or ARC set in this source.</p> : (<>
+          {/* R5 playtest: say it plainly when only ARC sets are present. */}
+          {!verify.some(v => /^DKIM-Signature/i.test(v.header)) && <p className="py-1 text-[12px] text-slate-400">No DKIM-Signature in this message.</p>}
           <ul className="space-y-2 py-1">
             {verify.map((v, i) => (
               <li key={i} className="font-mono text-[11px] leading-relaxed">
                 <div className="flex flex-wrap items-center gap-2 text-slate-100">
                   <span>{v.header}{v.i !== undefined ? ` i=${v.i}` : ""} d={v.d} s={v.s}</span>
                   {v.ours && <span className="rounded border border-cyber-500/40 px-1.5 py-0 text-[10px] font-semibold uppercase text-cyber-300">added by our gateway</span>}
-                  <span className={cn("rounded border px-1.5 py-0 text-[10px] font-semibold uppercase", v.result === "pass" ? "border-emerald-500/40 text-emerald-300" : v.result === "fail" ? "border-rose-500/40 text-rose-300" : "border-amber-500/40 text-amber-300")}>{v.result}</span>
+                  {/* Our own ARC set records what our gateway saw on arrival; its seal verifying is not a check of the sender. */}
+                  {v.ours
+                    ? <span className="rounded border border-slate-500/40 px-1.5 py-0 text-[10px] font-semibold uppercase text-slate-300">what we recorded</span>
+                    : <span className={cn("rounded border px-1.5 py-0 text-[10px] font-semibold uppercase", v.result === "pass" ? "border-emerald-500/40 text-emerald-300" : v.result === "fail" ? "border-rose-500/40 text-rose-300" : "border-amber-500/40 text-amber-300")}>{v.result}</span>}
                 </div>
+                {v.ours && <div className="pl-3 font-sans text-[11px] text-slate-400">Our own mail system's record of the results it saw when the message arrived. It describes the message; it does not vouch for the sender.</div>}
                 {v.lines.map((l, j) => <div key={j} className="break-all pl-3 text-slate-300">{l}</div>)}
               </li>
             ))}
           </ul>
-        )}
+        </>)}
       </Running>
     </Section>
   );

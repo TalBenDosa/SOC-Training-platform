@@ -30,6 +30,7 @@ export const case_: PhishCase = {
     fromSpot: "s1",
     to: "t.westgarth@carrowmere.org.au",
     date: "Tue 08/12/2026 10:41",
+    senderLocation: { place: "The Hague", tz: "CET/CEST (Europe/Amsterdam)" },
     dateSpot: "s3",
     subject: SUBJECT,
     subjectSpot: "s2",

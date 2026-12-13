@@ -52,7 +52,6 @@ export const key: PhishKey = {
     { spots: ["s9", "h3"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "The mail came from Inkpath's own server inside the mail.inkpath.net SPF range, and the link ends on app.inkpath.net, which asks only for the access code." },
   ],
-  scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["t.mokoena@trekvault.co.za"] } },
   skills: ["E-signature requests that are genuine", "Reply-To that is by design", "Access codes given out of band", "Correlating a request with the user's own thread history", "DKIM alignment with a sending subdomain"],
   reference:
     "E-signature requests are among the most imitated business lures, so genuine ones are reported often; the analyst skill is to verify by infrastructure and by the business context (an expected contract, an established counterpart, an out-of-band code), " +

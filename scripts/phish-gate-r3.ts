@@ -15,7 +15,7 @@
  *  G22   WHOIS: a subdomain carries no registration fields; a registry is not a registrar; a WHOIS
  *        spot in a key belongs to a domain its text names.
  *  G23   header form: Return-Path is an angle-addr; Exchange Online Network-Message-Ids are the
- *        2026 time-ordered form (last group starting 08de, as Exchange Online's time-ordered ids do); Postfix long queue ids have the "z" separator
+ *        2026 time-ordered form (last group = the .NET tick count, 08df from about August 2026; G30 checks the exact time); Postfix long queue ids have the "z" separator
  *        after ten characters, no vowels, and encode the time of their Received line; a Google Group delivery carries the Groups headers.
  *  G24   the intermediate action list holds every action an intermediate key grades.
  */
@@ -142,7 +142,7 @@ export function checkR3(c: PhishCase, k: PhishKey, report: Report) {
     const fs = fields(raw);
     for (const f of fs.filter(x => /^Return-Path$/i.test(x.name))) if (!/^\s*<[^<>]*>\s*$/.test(f.value)) report("G23", c.id, `${where}: Return-Path "${f.value}" is not in angle brackets (RFC 5322 path = angle-addr; one form everywhere)`);
     if (exo) for (const f of fs.filter(x => /^X-MS-Exchange-Organization-Network-Message-Id$/i.test(x.name) || /^X-MS-Office365-Filtering-Correlation-Id$/i.test(x.name)))
-      if (!/^\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-08de[0-9a-f]{8}\s*$/i.test(f.value)) report("G23", c.id, `${where}: ${f.name} ${f.value.trim()} is not a December 2026 Exchange Online id (last group starting 08de, as Exchange Online's time-ordered ids do)`);
+      if (!/^\s*[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-08d[ef][0-9a-f]{8}\s*$/i.test(f.value)) report("G23", c.id, `${where}: ${f.name} ${f.value.trim()} is not a December 2026 Exchange Online id (last group 08df..., the .NET tick count of late 2026)`);
     for (const f of fs.filter(x => /^Received$/i.test(x.name) && /\(Postfix\)/.test(x.value))) {
       const id = /\bid ([0-9A-Za-z]{12,})\b/.exec(f.value)?.[1];
       if (!id) continue;

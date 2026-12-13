@@ -33,7 +33,7 @@ export const key: PhishKey = {
     explain:
       "Sending IP: 'Received: from EUR03-AM7-obe.outbound.protection.outlook.com (40.107.105.92)' is the hop into our Exchange Online (our stamp sits right above it; CIP:40.107.105.92 in X-Forefront-Antispam-Report). The hops below it are the supplier's own Microsoft 365 tenant. " +
       "Envelope: Return-Path r.kamphorst@pumvara.eu; the SPF record of pumvara.eu is 'include:spf.protection.outlook.com -all', and 40.107.0.0/16 in that include authorises the IP. Same domain as From, so SPF counts for DMARC. " +
-      "DKIM: one DKIM-Signature, d=pumvara.eu s=selector1. selector1._domainkey.pumvara.eu is a CNAME to selector1-pumvara-eu._domainkey.dornveldtechnics.onmicrosoft.com, where the key is published, and the signature verifies (our stamp: dkim=pass header.d=pumvara.eu). The ARC-Message-Signature by microsoft.com is the sending tenant's ARC set, not a DKIM signature. " +
+      "DKIM: one DKIM-Signature, d=pumvara.eu s=selector1. selector1._domainkey.pumvara.eu is a CNAME to selector1-pumvara-eu._domainkey.dornveldtechnics.r-v1.dkim.mail.microsoft, where the key is published, and the signature verifies (our stamp: dkim=pass header.d=pumvara.eu). The ARC-Message-Signature by microsoft.com is the sending tenant's ARC set, not a DKIM signature. " +
       "DMARC (RFC 9989): _dmarc.pumvara.eu publishes p=none, a monitoring policy that is common on a domain set up weeks ago; both identifiers pass and align, so DMARC passes. The policy only says what a receiver should do on a failure; there is none here.",
   },
   actions: {

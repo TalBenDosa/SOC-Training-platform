@@ -12,7 +12,7 @@ export const case_: PhishCase = {
   id: "bank-device-text",
   title: "Business banking text thread",
   channel: "sms",
-  level: "advanced",
+  level: "intermediate",
   org: { name: "Hollerbusch Backstuben", sector: "Bakery chain (central bakery and 34 shops)", country: "Germany", size: "about 450 staff", mailPlatform: "Exchange Online (Germany region)", domain: "hollerbusch-backstuben.de" },
   brief:
     "f.weidinger (Head of Finance) called the service desk at 08:55; the call is ticket INC-2026-4417 with a screenshot of the Orvane Bank thread from her company iPhone. Her words: " +

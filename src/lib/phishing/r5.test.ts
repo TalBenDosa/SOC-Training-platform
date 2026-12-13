@@ -77,3 +77,14 @@ describe("address bar", () => {
     expect(addressBarText("http://198.51.100.20/login.php")).toBe("http://198.51.100.20/login.php");
   });
 });
+
+describe("sender's local time", () => {
+  it("shows the Date header in the sender's stated place", async () => {
+    const { fmtInZone, parseMailDate } = await import("./timezone");
+    const utc = parseMailDate("Mon, 7 Dec 2026 23:41:07 +0000")!;
+    expect(fmtInZone(utc, "CET/CEST (Europe/Amsterdam)")).toBe("2026-12-08 00:41:07 CET");
+    expect(fmtInZone(Date.UTC(2026, 6, 1, 9), "GMT/BST (Europe/London)")).toBe("2026-07-01 10:00:00 BST");
+    const m = PHISH_CASES.find(c => c.id === "maritime-briefing-request")!.artifact;
+    expect(m.kind === "email" && m.senderLocation?.place).toBe("The Hague");
+  });
+});

@@ -10,7 +10,7 @@ export const case_: PhishCase = {
   id: "contract-signature-request",
   title: "Document signing request",
   channel: "email",
-  level: "advanced",
+  level: "intermediate",
   org: { name: "Trekvault Telematics", sector: "Fleet telematics software", country: "South Africa", size: "about 320 staff", mailPlatform: "Google Workspace", domain: "trekvault.co.za" },
   brief:
     "t.mokoena (Legal Counsel) used the Report button in the mail client at 10:24 on a request to sign a contract. She says she did not expect a document from Inkpath this morning, " +
@@ -91,11 +91,11 @@ Reply-To: Talverra Procurement <procurement@talverra.eu>
 To: Thandi Mokoena <t.mokoena@trekvault.co.za>
 Subject: Talverra Logistics sent you a document to review and sign: MSA renewal 2027
 Date: Tue, 08 Dec 2026 08:15:30 +0000
-Message-ID: <4jkBc267Pqz8vTx@mta-03.mail.inkpath.net>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="ip_alt_5c2e81d09b"
 X-Inkpath-Envelope: 7f3c9a2e-41d8-4b6e-9c0a-2e5d81b4f7a3
-X-Inkpath-Template: envelope.sign_request.v7`,
+X-Inkpath-Template: envelope.sign_request.v7
+Message-Id: <4jkBc267Pqz8vTx@mta-03.mail.inkpath.net>`,
     gateway: {
       mxHop: "by mx.google.com with ESMTPS id 41be03b00d2f7-7f9e4b1c3a8si3302917a12",
       authservId: "mx.google.com",

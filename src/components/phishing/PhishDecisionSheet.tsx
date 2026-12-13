@@ -12,7 +12,7 @@ import { Flag, Loader2, Pencil, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type ClearReason, type IndicatorType, type ResponseAction, type Verdict } from "@/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, SCOPE_KINDS, type AuthAnswer, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
-import { AUTH_MEANING, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
+import { AUTH_MEANING, NO_LINK_HINT, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
 import { useFocusTrap } from "./a11y";
 
 export const SHEET_ID = "phish-decide-sheet";
@@ -123,6 +123,7 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                 <div key={v.v} className={cn(p.verdict === v.v && "text-slate-200")}><dt className="inline font-semibold">{v.label}: </dt><dd className="inline">{v.help}</dd></div>
               ))}
             </dl>
+            {plainHelp(p.guide) && p.showAuth && <p className="text-[11px] leading-snug text-slate-400">{NO_LINK_HINT}</p>}
           </section>
 
           <section className="space-y-2" aria-labelledby="phish-marks-h">

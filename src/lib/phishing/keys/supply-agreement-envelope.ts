@@ -59,9 +59,9 @@ export const key: PhishKey = {
       spots: ["e37", "e6"], type: "account_misused", weight: "required", followUp: true,
       explain:
         "An inbox rule she did not make: created at 08:41:37, ninety seconds after the replay, from 192.0.2.37 in Outlook on the web, in the session whose AADSessionId is the stolen 0ab69198 session. The name '..' is meant to be overlooked; the words (Dunvarra, Inkpath, invoice, bank details, remittance) pick the supplier the lure used and the mail a payment fraud would need to hide; " +
-        "moving to RSS Subscriptions and marking read keeps the real supplier's answers out of her sight. It already worked: the genuine Dunvarra reply of 08:52 went straight to that folder, read. Her own rule of March came from the office IP in desktop Outlook, which is how she makes rules.",
+        "moving to RSS Subscriptions and marking read keeps the real supplier's answers out of her sight. It already worked: the genuine Dunvarra reply of 08:52 went straight to that folder, read. Her own rule of March came from the office IP in her own session, with an ordinary name and a folder she uses.",
       proof:
-        "Records: Purview audit New-InboxRule 2026-12-08 08:41:37, user n.tiernan, client IP 192.0.2.37, One Outlook Web, AppAccessContext.AADSessionId 0ab69198-94a1-4084-b66e-5ed497a117d0, parameters -SubjectOrBodyContainsWords Dunvarra, Inkpath, invoice, bank details, remittance -MoveToFolder RSS Subscriptions -MarkAsRead. " +
+        "Audit (Purview, Exchange admin record New-InboxRule): 2026-12-08T08:41:37, UserId n.tiernan, ClientIP 192.0.2.37, AppPoolName MSExchangeOWAAppPool, ClientAppId 9199bf20-... (One Outlook Web), AppAccessContext.AADSessionId 0ab69198-94a1-4084-b66e-5ed497a117d0, parameters -SubjectOrBodyContainsWords Dunvarra, Inkpath, invoice, bank details, remittance -MoveToFolder RSS Subscriptions -MarkAsRead. " +
         "Mail search: 08:52:06 orders@dunvarra-packaging.ie to n.tiernan 'RE: Price review 2027: revised schedule', delivered to RSS Subscriptions, marked read 08:52:06.",
     },
     {
@@ -94,7 +94,7 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "e27", explain: "e.mcgrory signing in from a Milan hotel network on her own compliant laptop, with MFA completed in Authenticator. A foreign IP is not a problem in itself: the travel desk booked her into Milan from 6 to 9 December." },
-    { spot: "e38", explain: "n.tiernan's own inbox rule from March: office IP 192.0.2.26, desktop Outlook, a named rule filing supplier statements into a Statements folder. An inbox rule is not suspicious by itself; how, from where and what it does are." },
+    { spot: "e38", explain: "n.tiernan's own inbox rule from March: office IP 192.0.2.26, Outlook on the web in her own session, a named rule filing supplier statements into a Statements folder. An inbox rule is not suspicious by itself; how, from where and what it does are." },
     { spot: "s9", explain: "The Review document button goes to app.inkpath.net, Inkpath's real envelope page. The envelope is genuine Inkpath traffic; the link to the relay sits inside the document the account owner uploaded." },
     { spot: "s4", explain: "The external banner appears on every mail from outside Lettermoy Foods, including every genuine Inkpath envelope. It is not a finding." },
     { spot: "h4", explain: "Return-Path bounce-c4a81f3e@mail.inkpath.net differs from the From address sign@inkpath.net, which is how Inkpath tracks bounces per envelope. Its domain mail.inkpath.net shares the organisational domain inkpath.net, so SPF passes and aligns." },

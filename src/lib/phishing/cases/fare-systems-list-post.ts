@@ -32,6 +32,7 @@ export const case_: PhishCase = {
     fromSpot: "s1",
     to: "fare-ops@lists.lumetram.org",
     date: "Tue 08/12/2026 10:42",
+    senderLocation: { place: "the UK", tz: "GMT/BST (Europe/London)" },
     dateSpot: "s3",
     subject: SUBJECT,
     subjectSpot: "s2",
@@ -170,7 +171,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 8c903cb3-7bed-44e1-bb3c-08de3699bb48
+ 8c903cb3-7bed-44e1-bb3c-08df550f81c5
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 0c74758a-2547-47ac-82d1-18a4fe196b7d:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -180,14 +181,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  DB1PEPF000509F3.eurprd03.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 8c903cb3-7bed-44e1-bb3c-08de3699bb48
+X-MS-Office365-Filtering-Correlation-Id: 8c903cb3-7bed-44e1-bb3c-08df550f81c5
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|82310400026|376014;
 X-Forefront-Antispam-Report:
  CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;SFS:(13230040)(1800799024)(82310400026)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 09:42:00.4417
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 8c903cb3-7bed-44e1-bb3c-08de3699bb48
+X-MS-Exchange-CrossTenant-Network-Message-Id: 8c903cb3-7bed-44e1-bb3c-08df550f81c5
 X-MS-Exchange-CrossTenant-Id: 0c74758a-2547-47ac-82d1-18a4fe196b7d
 X-MS-Exchange-CrossTenant-AuthSource:
  DB1PEPF000509F3.eurprd03.prod.outlook.com

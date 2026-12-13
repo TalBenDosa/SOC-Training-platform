@@ -49,6 +49,12 @@ export const beginnerActions = (ch: Channel) => pick(BEGINNER_ACTIONS, ch);
 export const groupedActions = (level: Level, ch: Channel) =>
   level === "beginner" ? pick(BEGINNER_ACTIONS, ch) : level === "intermediate" ? pick(INTERMEDIATE_ACTIONS, ch) : null;
 
+/**
+ * R5 playtest: beginners and intermediates read "no link, no attachment" as safe. Shown under the
+ * verdict definitions at those levels for email cases. General advice, never about the case.
+ */
+export const NO_LINK_HINT = "No link or attachment does not mean safe. Check where a reply would go (Reply-To) and which server really sent it (the lowest Received lines and our gateway's stamp).";
+
 /** Proxy reading in one line (R3 playtest), shown in every proxy tool at beginner and intermediate. */
 export const PROXY_HELP = "GET = a page was opened. POST with sent bytes = data was typed and sent.";
 

@@ -162,7 +162,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- 4e9a13c7-b2d0-48f5-9a61-08de17e1c0a8
+ 4e9a13c7-b2d0-48f5-9a61-08df552c0921
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: c393fd0e-1cc6-4be5-b836-46bf0324aac3:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -172,14 +172,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  AM4PEPF00027A63.eurprd04.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: 4e9a13c7-b2d0-48f5-9a61-08de17e1c0a8
+X-MS-Office365-Filtering-Correlation-Id: 4e9a13c7-b2d0-48f5-9a61-08df552c0921
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014|82310400026;
 X-Forefront-Antispam-Report:
  CIP:40.107.20.58;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR05-DB8-obe.outbound.protection.outlook.com;PTR:mail-db8eur05on2058.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014)(82310400026);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 13:06:13.9012
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: 4e9a13c7-b2d0-48f5-9a61-08de17e1c0a8
+X-MS-Exchange-CrossTenant-Network-Message-Id: 4e9a13c7-b2d0-48f5-9a61-08df552c0921
 X-MS-Exchange-CrossTenant-Id: c393fd0e-1cc6-4be5-b836-46bf0324aac3
 X-MS-Exchange-CrossTenant-AuthSource:
  AM4PEPF00027A63.eurprd04.prod.outlook.com
@@ -275,7 +275,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
         ],
       },
     ],
-    messageTrace: { recipients: 2, delivered: 2, replied: 1 },
+    messageTrace: { recipients: 2, delivered: 2 },
     mailboxSearch: {
       tz: "CET/CEST (Europe/Copenhagen)",
       rows: [

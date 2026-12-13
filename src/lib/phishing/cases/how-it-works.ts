@@ -103,7 +103,7 @@ X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
 X-MS-Exchange-Organization-ExpirationInterval: 1:00:00:00.0000000
 X-MS-Exchange-Organization-ExpirationIntervalReason: OriginalSubmit
 X-MS-Exchange-Organization-Network-Message-Id:
- c41a7e92-3b05-4d8f-9e27-08de35b2c7f4
+ c41a7e92-3b05-4d8f-9e27-08df54f7c9d9
 X-EOPAttributedMessage: 0
 X-EOPTenantAttributedMessage: 9502b3aa-ce4e-496d-9ea9-121b38db5874:0
 X-MS-Exchange-Organization-MessageDirectionality: Incoming
@@ -113,14 +113,14 @@ X-MS-TrafficTypeDiagnostic:
 X-MS-Exchange-Organization-AuthSource:
  LO3PEPF00003A6C.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Office365-Filtering-Correlation-Id: c41a7e92-3b05-4d8f-9e27-08de35b2c7f4
+X-MS-Office365-Filtering-Correlation-Id: c41a7e92-3b05-4d8f-9e27-08df54f7c9d9
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|69100299015|376014;
 X-Forefront-Antispam-Report:
  CIP:203.0.113.188;CTRY:LV;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.tripsella-booking.com;PTR:mail.tripsella-booking.com;CAT:NONE;SFS:(13230040)(1800799024)(69100299015)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:52:13.4175
  (UTC)
-X-MS-Exchange-CrossTenant-Network-Message-Id: c41a7e92-3b05-4d8f-9e27-08de35b2c7f4
+X-MS-Exchange-CrossTenant-Network-Message-Id: c41a7e92-3b05-4d8f-9e27-08df54f7c9d9
 X-MS-Exchange-CrossTenant-Id: 9502b3aa-ce4e-496d-9ea9-121b38db5874
 X-MS-Exchange-CrossTenant-AuthSource:
  LO3PEPF00003A6C.GBRP265.PROD.OUTLOOK.COM
