@@ -603,7 +603,7 @@ function HopTimes({ raw, zone, senderLocation }: { raw: string; zone: CaseZone; 
         <tbody>{rows.map((r, i) => (
           <Fragment key={i}>
             <tr className="border-t border-border/50 align-top text-slate-200">
-              <td className="py-1 pr-2">{r.header === "Date" ? "Date (sender's clock)" : `Received by ${r.host ?? "?"}`}</td>
+              <td className="py-1 pr-2">{r.header === "Date" ? "Date header (stamped by the sending system)" : `Received by ${r.host ?? "?"}`}</td>
               <td className="whitespace-nowrap pr-2">{fmtLocal(r.utc, zone)}{zoneAbbr(zone, r.utc) !== zone.std ? ` ${zoneAbbr(zone, r.utc)}` : ""}</td>
               <td className="break-all text-slate-400">{r.logged}</td>
             </tr>
