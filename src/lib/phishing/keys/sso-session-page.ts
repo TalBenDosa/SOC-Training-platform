@@ -79,6 +79,11 @@ export const key: PhishKey = {
         "Compare 06:43:20 business.sso_response from 192.0.2.58 with his Mac user agent (Okta 08:43:19 EET in his own session). Okta: 10:58:31 EET SSO to GitHub Enterprise Cloud from 203.0.113.160.",
     },
     {
+      spots: ["e50", "e51", "e55", "e56", "e57"], type: "data_accessed", weight: "required", followUp: true,
+      explain: "What left: the values of two production secrets (the store publishing key and the code-signing passphrase) and ZIP archives of three private repositories. Treat all of it as copied: the secrets and anything stored in the repositories must be rotated, and the AWS role sessions revoked, because a password reset does not touch either.",
+      proof: "Audit (CloudTrail): 08:58:17 and 08:58:24 GetSecretValue prod/build/store-publish-key and prod/build/code-signing-passphrase from 203.0.113.160; Audit (GitHub): repo.download_zip 08:59:05, 08:59:21, 08:59:40 by tsalmi-pakkasranta from 203.0.113.160.",
+    },
+    {
       spots: ["e18"], type: "user_clicked", weight: "bonus",
       explain: "m.korhonen opened the link too, at 10:58:07, and the homoglyph page loaded for him. His next rows go to our real login.pakkasranta.com and his Okta session stays on the office address; no form POST of his reached the page.",
       proof: "Proxy: 10:58:07 m.korhonen GET go.meetro.io/r, 302; 10:58:08 GET login.xn--pakkasrnta-kj3e.com/signin/verify, 200; then 10:58:46 GET login.pakkasranta.com/app/UserHome.",
@@ -110,6 +115,8 @@ export const key: PhishKey = {
       { action: "block_ip", targets: ["203.0.113.160"] },
       "check_clicks",
       "purge_mailboxes",
+      "rotate_secrets",
+      "revoke_cloud_credentials",
     ],
     wrong: ["isolate_host"],
   },

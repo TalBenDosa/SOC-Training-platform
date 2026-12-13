@@ -65,7 +65,7 @@ export const key: PhishKey = {
         "Mail search: 08:52:06 orders@dunvarra-packaging.ie to n.tiernan 'RE: Price review 2027: revised schedule', delivered to RSS Subscriptions, marked read 08:52:06.",
     },
     {
-      spots: ["e44", "e45", "e46"], type: "account_misused", weight: "required", followUp: true,
+      spots: ["e44", "e45", "e46"], type: "account_misused", accept: ["data_accessed"], weight: "required", followUp: true,
       explain:
         "What the stolen session read. MailItemsAccessed records with MailAccessType Bind are single messages opened, listed by InternetMessageId; these three carry the replay's address 192.0.2.37, the One Outlook Web client id and, in AppAccessContext, the stolen session 0ab69198. " +
         "At 08:40:41, seconds after the replay signed in, it opened the envelope and the Dunvarra price-review mail; at 08:43:58 her two sent replies in that thread (how she writes to the supplier); at 08:58:53, right after the 08:58:47 token refresh, the Dunvarra reply of 08:52 that the new rule had moved to RSS Subscriptions and marked read. " +

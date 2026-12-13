@@ -11,12 +11,12 @@ export const key: PhishKey = {
     "Her EDR timeline shows the rest: a hidden PowerShell from the shortcut, a DLL cut out of data appended to the ZIP, rundll32, a scheduled task (HelioMediaSync) and a beacon every minute since 08:24. Mark-of-the-Web showed a warning; a warning is not a block. WKS-BB-033 is an endpoint incident now. " +
     "And an identity incident: at 08:27:06 the beacon got a larger answer, three seconds later rundll32 started BrowserCore.exe (the Windows helper that hands a browser the sign-in cookie made from the device's Primary Refresh Token), and the next beacon sent 3,418 bytes out. " +
     "At 08:29:41 Entra logged an interactive sign-in for c.zwyssig from 203.0.113.117, the C2 server's own address in Sofia, with a Chrome 131 browser, in her own session id and carrying her workstation's device claim (WKS-BB-033, compliant), so MFA and the compliant-device rule were satisfied; it then opened Outlook on the web. Her own Outlook kept working from the office at the same time. " +
-    "Isolate the host, reset her password and revoke her sessions (that also invalidates the stolen cookie), and block 203.0.113.117 in the sign-in policy as well as at the firewall.",
+    "Isolate the host, reset her password and revoke her sessions (that also invalidates the stolen cookie), and block 203.0.113.117 in the sign-in policy as well as at the firewall. The device claim was stolen with the cookie: disable WKS-BB-033 in Entra so its device token stops working, and rebuild it before it goes back to her. r.lauber opened the link on his iPhone and was sent to our homepage: he needs to be told, not reset.",
   indicators: [
     {
-      spots: ["e1"], type: "user_clicked", weight: "bonus",
-      explain: "Follow-up you can see at once: c.zwyssig's browser opened the link at 08:19:37 on WKS-BB-033, before the report. Opening alone gives nothing away; what ran next is the finding that counts.",
-      proof: "Proxy: 2026-12-08 08:19:37, c.zwyssig, WKS-BB-033, GET msg.voxpath-relay.com, 302.",
+      spots: ["e1", "e37"], type: "user_clicked", weight: "bonus",
+      explain: "Follow-up you can see at once: c.zwyssig's browser opened the link at 08:19:37 on WKS-BB-033, before the report, and r.lauber opened his copy on his company iPhone at 08:22:47. Opening alone gives nothing away; what ran next is the finding that counts.",
+      proof: "Proxy: 2026-12-08 08:19:37, c.zwyssig, WKS-BB-033, GET msg.voxpath-relay.com, 302; 08:22:47, r.lauber, IPH-BB-0310, GET msg.voxpath-relay.com (his own r= token), 302.",
     },
     {
       spots: ["h5", "h8", "h9"], type: "sending_software", accept: ["brand_inconsistency"], weight: "required", decides: true,
@@ -39,7 +39,7 @@ export const key: PhishKey = {
       proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup Arclight detected, Kestrel suspicious; EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53).",
     },
     {
-      spots: ["s16", "e1", "w6"], type: "new_domain", weight: "required",
+      spots: ["s16", "e1", "e37", "w6"], type: "new_domain", weight: "required",
       explain: "The Play button points at msg.voxpath-relay.com, registered two days ago; genuine notices link to voice.rufvera.ch. Our sandbox was sent to the genuine www.brunnmatt-broker.ch and saw nothing, but the proxy shows that c.zwyssig's browser went on to media.helioport-media.com.",
       proof: "WHOIS voxpath-relay.com registered 2026-12-06; URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET msg.voxpath-relay.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1482915 bytes).",
     },
@@ -49,8 +49,8 @@ export const key: PhishKey = {
       proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll, 08:23:55 task HelioMediaSync, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06.",
     },
     {
-      spots: ["e1", "e2"], type: "cloaking", weight: "bonus",
-      explain: "The same Play link gave our sandbox the genuine homepage and gave c.zwyssig's office browser a 1.48 MB page on another domain. A link that answers differently depending on who asks is hiding its payload from scanners.",
+      spots: ["e1", "e2", "e37"], type: "cloaking", weight: "bonus",
+      explain: "The same Play link gave our sandbox and r.lauber's iPhone our own homepage and gave c.zwyssig's Windows browser a 1.48 MB page on another domain. A link that answers differently depending on who asks is hiding its payload from scanners and from devices it cannot infect.",
       proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; Proxy 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1482915 bytes).",
     },
     {
@@ -79,13 +79,14 @@ export const key: PhishKey = {
     { spot: "s4", explain: "The external banner is correct, and the genuine notices carry it too: our voicemail comes from an outside provider." },
     { spot: "h2", explain: "AuthAs Anonymous marks every message from the internet, the genuine Rufvera notices included." },
     { spot: "s8", explain: "A London number. Clients call from anywhere; the genuine notices show outside numbers as well." },
+    { spot: "e38", explain: "r.lauber's iPhone was sent on to our own public homepage, an ordinary 86 KB page. Nothing was saved and he typed nothing: he is a recipient who clicked, not an affected account, and his phone is not an affected host." },
     { spot: "s6", explain: "Copying our name and colours is free. The genuine notices show the same header, so it is neither proof of trust nor a tell." },
   ],
   clears: [
     { spots: ["h10", "h6"], reason: "aligned_auth",
       explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for felsrain.ch: the message really left the mail system of felsrain.ch, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
     {
-      spots: ["e24", "e25", "e26", "w2"], reason: "real_infrastructure", accept: ["aligned_auth", "brand_owned_domain"],
+      spots: ["e24", "e25", "e26", "e39", "w2"], reason: "real_infrastructure", accept: ["aligned_auth", "brand_owned_domain"],
       explain: "The genuine voicemail notices from the provider: voicemail@rufvera.ch, Rufvera's notification platform and relay, DKIM aligned to rufvera.ch and passed by our stamp, a WAV recording attached. They are the twin to compare against.",
     },
     {
@@ -116,11 +117,12 @@ export const key: PhishKey = {
   },
   actions: {
     required: [
-      { action: "isolate_host", targets: ["WKS-BB-033"] },
+      { action: "isolate_host", targets: ["WKS-BB-033"], wrongTargets: ["IPH-BB-0310"] },
+      { action: "reimage_device", targets: ["WKS-BB-033"], wrongTargets: ["IPH-BB-0310"] },
       "block_hash",
       "purge_mailboxes",
       { action: "block_url", targets: ["helioport-media.com", "voxpath-relay.com"] },
-      { action: "reset_credentials", targets: ["c.zwyssig"] },
+      { action: "reset_credentials", targets: ["c.zwyssig"], wrongTargets: ["r.lauber"] },
       { action: "block_ip", targets: ["203.0.113.117"], wrongTargets: ["192.0.2.29"] },
       "check_clicks",
       { action: "block_sender", targets: ["info@felsrain.ch"], wrongTargets: ["rufvera.ch", "voicemail@rufvera.ch"] },

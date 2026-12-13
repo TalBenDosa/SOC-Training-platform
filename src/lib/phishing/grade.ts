@@ -153,6 +153,10 @@ export const GRADING_RULES: string[] = [
   "Marks cost when they are wrong: a label on a harmless part costs 3, on a part that only looks bad 5, and marking a real indicator benign costs 5.",
   "Below advanced, actions have no target: each one means doing it for what this case's evidence shows (the attack's own sender, its link, every account that gave something away), never for a real brand or an innocent user. A wrong action costs 5.",
   "At advanced and expert, actions with a target score by the targets you name, and the scope step counts who received it, which accounts and hosts are affected, and what the attacker did after the click.",
+  // R5 playtest (2026-12-13): the action and label questions every tester asked.
+  "Blocking a sender: block what the attacker controls. When a real company's exact address was forged in From, block the server or envelope domain that really sent it, not the forged address (that would stop the company's genuine mail). When a real partner's or contact's own mailbox was taken over, block only that address until they confirm it is clean, never their whole domain.",
+  "Purge removes copies that reached mailboxes. When the gateway held every copy, there is nothing to purge: leave them in quarantine. \"Tell the user the result\" goes to the person who reported it, or, when the case began with an alert, the person it is about. The search for who else clicked, replied or acted is needed even when the message has no link.",
+  "A real company's exact address in From that the company did not send is proven by authentication: mark the failing DMARC result on our stamp (our filter's spoof category in the antispam header is the same finding). \"Display name does not match\" is for a name over someone else's address; \"Claims to be a known contact\" is for a contact writing from a new address or number.",
 ];
 
 export const MAX_LABELS_PER_SPOT = 3;
@@ -163,7 +167,7 @@ export interface ScopeAnswer { recipients?: string[]; accounts?: string[]; hosts
 export type ScopeKind = keyof ScopeAnswer;
 export const SCOPE_KINDS: { key: ScopeKind; label: string; help: string }[] = [
   { key: "recipients", label: "Who received it", help: "Mailboxes the message was delivered to. Not the ones the gateway held back." },
-  { key: "accounts", label: "Accounts affected", help: "An account counts when its owner gave away a password, code or token, replied or did what the message asked, or when the rows show someone else signed in with it, changed it, or ran attack code while it was signed in. Receiving or opening the message alone does not count." },
+  { key: "accounts", label: "Accounts affected", help: "An account counts when its owner gave away a password, code or token, replied or did what the message asked, or when the rows show someone else signed in with it, changed it, or ran attack code while it was signed in. Receiving or opening the message alone does not count. The list holds the organisation's own directory accounts (the people in the sign-in log); what a stolen account reached in connected apps (a cloud role, a code-hosting account, a bank portal) is handled by the response actions." },
   { key: "hosts", label: "Hosts affected", help: "A device counts when attack code ran on it or a file that can run code was saved on it. Opening a web page, typing a password into one or downloading a plain document does not count." },
 ];
 

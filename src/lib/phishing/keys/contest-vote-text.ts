@@ -38,7 +38,7 @@ export const key: PhishKey = {
       explain: "'It takes one tap' sets up the one action the thread leads to: open the page and type the number that triggers the code.",
     },
     {
-      spots: ["s8"], type: "unusual_request", weight: "bonus",
+      spots: ["s8"], type: "unusual_request", accept: ["credential_request"], weight: "bonus",
       explain: "'Confirm you're a real person first' prepares him for the login step, so the Chirpa box on a contest site does not surprise him.",
     },
   ],

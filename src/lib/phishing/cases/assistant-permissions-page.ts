@@ -357,7 +357,7 @@ export const case_: PhishCase = {
         reputation: CLEAN,
       },
     ],
-    messageTrace: { recipients: 5, delivered: 5 },
+    messageTrace: { recipients: 6, delivered: 5 },
     mailboxSearch: {
       tz: "EST (UTC-5)",
       rows: [
@@ -366,6 +366,7 @@ export const case_: PhishCase = {
         { spot: "e3", time: "2026-12-08 09:58:13", recipient: "a.mcrae@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); unread", messageId: "<20261208145812.Vz3pHn@mail.clausewren.app>" },
         { spot: "e4", time: "2026-12-08 09:58:14", recipient: "d.ferland@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); read 10:41", messageId: "<20261208145813.Qe6wJb@mail.clausewren.app>" },
         { spot: "e5", time: "2026-12-08 09:58:15", recipient: "h.lavoie@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Delivered (Inbox); unread", messageId: "<20261208145814.Ty1kGd@mail.clausewren.app>" },
+        { spot: "e35", time: "2026-12-08 09:58:15", recipient: "litigation-all@ellerwyn-legal.ca", sender: "pilot@clausewren.app", subject: SUBJECT, status: "Failed (550 5.7.133 RESOLVER.RST.SenderNotAuthenticatedForGroup)", messageId: "<20261208145814.Hc5nWr@mail.clausewren.app>" },
       ],
     },
     proxyTz: "EST (UTC-5)",

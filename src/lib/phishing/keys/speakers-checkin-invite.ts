@@ -24,7 +24,7 @@ export const key: PhishKey = {
         "REFRESH_TOKEN (Offline) from the same IP at 09:52:51, 10:02:56, 10:13:02 and 10:23:07. IP lookup: VPS hosting range in Sweden. Records: mail-cli tokens open IMAP and SMTP.",
     },
     {
-      spots: ["e37", "e38", "e39", "e40", "e41", "e42", "e44", "e45", "e50", "e51"], type: "account_misused", weight: "required", followUp: true,
+      spots: ["e37", "e38", "e39", "e40", "e41", "e42", "e44", "e45", "e50", "e51"], type: "account_misused", accept: ["data_accessed"], weight: "required", followUp: true,
       explain:
         "What the stolen token did. Dovecot writes an imap-login line for every sign-in (user=, method=, rip= the client address, session=) and a Disconnected line with the session's counters when it ends. " +
         "Three seconds after the code-to-token exchange the VPS logged in to IMAP as h.brennvik with XOAUTH2, the mail-cli token, and in that one session fetched 1,146 message bodies, 186 MB: a full copy of her mailbox. After every refresh it logged in again and fetched only what was new. deleted=0, expunged=0 and trashed=0 in every session: nothing was removed. " +

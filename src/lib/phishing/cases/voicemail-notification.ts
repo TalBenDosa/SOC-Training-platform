@@ -2,6 +2,8 @@ import type { PhishCase } from "../types";
 
 const C2 = "https://cdn-sync.helioport-media.com/api/v2/check";
 const PLAY = "https://msg.voxpath-relay.com/l/7Qk2Z?r=Yy56d3lzc2lnQGJydW5ubWF0dC1icm9rZXIuY2g";
+const PLAY_RL = "https://msg.voxpath-relay.com/l/7Qk2Z?r=ci5sYXViZXJAYnJ1bm5tYXR0LWJyb2tlci5jaA";
+const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
 const PLAY_PAGE = "https://media.helioport-media.com/vm/0812/play.html?mb=4127";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0";
 const DLL_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko";
@@ -82,7 +84,7 @@ export const case_: PhishCase = {
   org: { name: "Brunnmatt Broker", sector: "Insurance broker", country: "Switzerland", size: "about 260 staff", mailPlatform: "Exchange Online (Switzerland region); cloud telephony from an outside provider", domain: "brunnmatt-broker.ch" },
   brief:
     "c.zwyssig (Compliance Officer) reported a voice message notification at 08:31. She says she tried to play the message and nothing played. " +
-    "Her workstation is WKS-BB-033; her web proxy log for the morning, the EDR timeline of the workstation and her Entra sign-in log are attached. Work the report and choose the response.",
+    "Her workstation is WKS-BB-033. Attached: the web proxy log for the morning (her traffic, and every request from any company device to the message's link), the EDR timeline of the workstation and her Entra sign-in log. Work the report and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
@@ -479,6 +481,8 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       { spot: "e2", time: "2026-12-08 08:19:38", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", status: 200, bytes: 1482915, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e9", time: "2026-12-08 08:19:39", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, bytes: 3120, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e10", time: "2026-12-08 08:21:12", user: "c.zwyssig", host: "WKS-BB-033", method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, action: "allowed", userAgent: EDGE_UA, category: "Web Conferencing" },
+      { spot: "e37", time: "2026-12-08 08:22:47", user: "r.lauber", host: "IPH-BB-0310", method: "GET", url: PLAY_RL, status: 302, bytes: 0, location: "https://www.brunnmatt-broker.ch/", action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
+      { spot: "e38", time: "2026-12-08 08:22:48", user: "r.lauber", host: "IPH-BB-0310", method: "GET", url: "https://www.brunnmatt-broker.ch/", status: 200, bytes: 86114, action: "allowed", userAgent: IOS_UA, category: "Business and Economy" },
       { spot: "e3", time: "2026-12-08 08:24:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 1184, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
       { spot: "e11", time: "2026-12-08 08:25:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
       { spot: "e12", time: "2026-12-08 08:26:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
@@ -487,7 +491,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       { spot: "e28", time: "2026-12-08 08:29:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
       { spot: "e29", time: "2026-12-08 08:30:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
     ],
-    messageTrace: { recipients: 9, delivered: 9, clicked: 1 },
+    messageTrace: { recipients: 9, delivered: 9, clicked: 2 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
@@ -500,6 +504,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         { spot: "e21", time: "2026-12-08 08:12:05", recipient: "a.bachmann@brunnmatt-broker.ch", sender: "info@felsrain.ch", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<08f86bebb2737f6a6f0fb23c6f5da2ce@felsrain.ch>" },
         { spot: "e22", time: "2026-12-08 08:12:06", recipient: "n.kaelin@brunnmatt-broker.ch", sender: "info@felsrain.ch", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<c255404e4fb440034d6608697a8d41be@felsrain.ch>" },
         { spot: "e23", time: "2026-12-08 08:12:06", recipient: "j.schnyder@brunnmatt-broker.ch", sender: "info@felsrain.ch", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<d440e50454f31af3176813e02ea68ef7@felsrain.ch>" },
+        { spot: "e39", time: "2026-12-08 07:46:12", recipient: "s.ammann@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from ext. 4219 (0:21)", status: "Delivered (Inbox)", messageId: "<vm.20261208064609.4388.9c1e57d2@rufvera.ch>" },
         { spot: "e24", time: "2026-12-02 16:03:30", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from +44 20 7946 0233 (1:14)", status: "Delivered (Inbox)", messageId: "<vm.20261202150326.4127.052387c6@rufvera.ch>", open: "m3" },
         { spot: "e25", time: "2026-11-24 08:15:48", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from ext. 4310 (0:32)", status: "Delivered (Inbox)", messageId: "<vm.20261124071544.4127.4ef9faa1@rufvera.ch>", open: "m2" },
         { spot: "e26", time: "2026-11-16 14:42:12", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from +44 20 7946 0512 (0:58)", status: "Delivered (Inbox)", messageId: "<vm.20261116134208.4127.5cff335b@rufvera.ch>", open: "m1" },

@@ -163,10 +163,15 @@ const uniq = (xs: (string | undefined)[]): string[] => {
 /** Service principals and machine accounts are not people to scope or reset (R2 G4). */
 const SERVICE_ACCOUNT = /^(system|local service|network service|nt authority\\.*|.*\$|anonymous|-)$/i;
 /** A user as the logs write it, as a UPN: a bare name gets the organisation's domain (R2 G4). */
+const PERSON_LOGIN = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9.-]*$/i;
 function upn(c: PhishCase, user: string): string | null {
   const v = user.trim().replace(/^[A-Za-z0-9-]+\\/, "");
   if (!v || SERVICE_ACCOUNT.test(user.trim()) || SERVICE_ACCOUNT.test(v)) return null;
   if (v.includes("@")) return v.toLowerCase();
+  // R5 playtest: only a person's directory login (first.last style) becomes "<login>@<org domain>". A cloud
+  // user id, a code-hosting handle or a CI account is not a mailbox of the organisation, and inventing one
+  // made fake choices such as "3448b4d8-...@pakkasranta.com". Those identities are handled by the actions.
+  if (!PERSON_LOGIN.test(v)) return null;
   return c.org?.domain ? `${v.toLowerCase()}@${c.org.domain.toLowerCase()}` : v.toLowerCase();
 }
 const HOST_RE = /\b[A-Z]{2,5}(?:-[A-Z0-9]{1,5})?-\d{3,4}\b/g;

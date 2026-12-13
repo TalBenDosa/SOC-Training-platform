@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "Revoke the grant and remove the app (a password reset alone does not cut off a refresh token issued to an app), block the VPS and the domain, pull the pilot mail from the five mailboxes, and treat what the app read in the matter folders as exposed.",
   indicators: [
     {
-      spots: ["e27", "e29", "e22"], type: "device_code_consent", accept: ["token_granted"], weight: "required", decides: true,
+      spots: ["e27", "e29", "e22"], type: "device_code_consent", accept: ["token_granted", "unverified_app"], weight: "required", decides: true,
       explain:
         "Consent phishing does not steal the password; it asks the user to give an app a key to the mailbox on the real sign-in page. What separates this app from a normal one is only in the app record and the audit log: publisher not verified, a home tenant and an app registration from five days ago, a single reply URL on a domain registered the day before, and permissions to read all mail and keep that access (offline_access) after the browser is closed. " +
         "The audit row is the moment it happened: k.amsel's own 'Consent to application', a user consent (IsAdminConsent False), from the office address at 10:31:46, followed by 'Add service principal' and 'Add delegated permission grant'.",
@@ -20,13 +20,13 @@ export const key: PhishKey = {
         "Audit log: Consent to application, 2026-12-08 10:31:46 (EST), Actor k.amsel@ellerwyn-legal.ca, IsAdminConsent False, Permissions openid profile email offline_access mail.read, Client IP 192.0.2.101. Sign-in log 10:31:45: consent granted by the user.",
     },
     {
-      spots: ["w3", "e1", "e2", "e3", "e4", "e5", "e7", "e10", "e11", "e12", "e15", "e16"], type: "new_domain", weight: "required", decides: true, accept: ["bad_reputation"],
+      spots: ["w3", "e1", "e2", "e3", "e4", "e5", "e35", "e7", "e10", "e11", "e12", "e15", "e16"], type: "new_domain", weight: "required", decides: true, accept: ["bad_reputation"],
       explain:
         "The app's only reply URL, the pilot mail's sender and the page the user landed on after consenting are all on clausewren.app. The domain was registered on 2 December behind privacy redaction, its first certificate is from the same evening, its name servers and its single address belong to a VPS provider, and the app registration in Denmark followed the next day. A company offering contract review to law firms with a domain six days old is not a vendor anyone vetted.",
       proof: "Domain lookup: clausewren.app registered 2026-12-02, NameSilo, REDACTED FOR PRIVACY; certificate Let's Encrypt YE1 notBefore 2026-12-02T18:22:51Z; A 203.0.113.23 AS64744 Vesterkrog Cloud ApS. Mail search: pilot@clausewren.app to 5 recipients at 09:58. Proxy: GET https://clausewren.app/pilot/ellerwyn 302 to login.nimbus365.net, then https://clausewren.app/welcome.",
     },
     {
-      spots: ["e23", "e26", "e31", "e32"], type: "account_misused", accept: ["token_granted"], weight: "required", followUp: true,
+      spots: ["e23", "e26", "e31", "e32"], type: "account_misused", accept: ["token_granted", "data_accessed"], weight: "required", followUp: true,
       explain:
         "Once consent is given the app does not need the user any more. One second after the consent the app's server exchanged the code for tokens from 203.0.113.23 (no device, client secret, python-httpx), and from that address it synchronised the mailbox: 3,559 items read under the app's ID, including two matter folders. At 11:31 it used the refresh token and read again. The user's password and MFA were never involved, so nothing in her own sign-ins looks wrong.",
       proof:
@@ -52,6 +52,8 @@ export const key: PhishKey = {
   actions: {
     required: [
       { action: "revoke_app_consent", alt: ["revoke_downstream"], targets: ["k.amsel@ellerwyn-legal.ca"], wrongTargets: ["m.dhaliwal@ellerwyn-legal.ca", "r.thibodeau@ellerwyn-legal.ca"] },
+      "disable_oauth_app",
+      "escalate_legal",
       { action: "block_ip", targets: ["203.0.113.23"], wrongTargets: ["192.0.2.101", "198.51.100.141", "192.0.2.105"] },
       { action: "block_url", targets: ["clausewren.app"], wrongTargets: ["nimbus365.net", "login.nimbus365.net", "inkpath.net"] },
       "purge_mailboxes",

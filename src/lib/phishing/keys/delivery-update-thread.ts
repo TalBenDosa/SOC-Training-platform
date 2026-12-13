@@ -72,6 +72,7 @@ export const key: PhishKey = {
       { action: "block_url", targets: ["torvanel-ceramics.com"], wrongTargets: ["vltr.post", "veltrapost.com", "www.veltrapost.com"] },
       { action: "contact_actor_user", targets: ["m.zajc@sotlavia.si"] },
       "call_bank_known_number",
+      "bank_revoke_access",
       "check_clicks",
       "report_brand",
       "notify_user",

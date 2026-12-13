@@ -39,7 +39,7 @@ export const key: PhishKey = {
       proof: "Headers: Date: Mon, 7 Dec 2026 23:41:07 +0000; Mail search: the 13 November message, Date 10:18:42 +0100.",
     },
     {
-      spots: ["s6", "s10"], type: "unusual_request", weight: "bonus", accept: ["impersonates_contact"],
+      spots: ["s6", "s10"], type: "unusual_request", weight: "bonus", accept: ["impersonates_contact", "info_elicitation"],
       explain:
         "The request is the whole attack: a written assessment of a sensitive policy question 'for a closed-door briefing', with a deadline but no meeting, no call and no document from her. The advisory describes exactly this: messages in the name of real academics and journalists that ask for opinions and analysis, sent to be answered by email.",
     },
