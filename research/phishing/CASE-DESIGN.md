@@ -1631,3 +1631,75 @@ research/phishing/domain-checks-r8a.json (kelsbour.lu by registry WHOIS, .lu has
 - spots.tsx announces every form as "Sign-in form" to screen readers, including the no-field check form in portal-check-page; a neutral label would read better (shared UI code, not changed).
 
 Totals after round 8: 44 listed cases (23 email, 10 SMS, 11 web; 26 malicious, 16 legitimate, 2 spam). Per level, malicious / not malicious: beginner 8 / 2, intermediate 7 / 6, advanced 4 / 4, expert 7 / 6.
+
+## 19. Round 8 playtest fixes, waves M and N (2026-12-13)
+
+Source: C:/dev/phish-playtest/R8-SUMMARY.md and reports-v8 (newcomer, tier1, tier2, tier3, specialist). The main goal of round 8 held (no expert attack decided before the tools). The twelve fix items, in the summary's order:
+
+### 19.1 Decisions
+
+- **Browser versions (item 1).** Chrome and Edge release every two weeks (153 on 2026-09-08, so 158 on 2026-11-17 and 159 on 2026-12-01). One person's browser has one major version per device per day, and a record that names a version (a bank audit "Chrome 158") agrees with the proxy rows within 90 seconds. Fixed: corporate-card-alert-text (her 3 and 4 Dec rows are 158; the attacker's 8 Dec replay keeps 159, which the account_misused explanation now uses), card-payment-check-text (25 Nov is 158), bank-device-text (30 Nov record 158), pump-parts-quote (13 Oct is 155). A rule "one user agent per session id and IP" was tried and dropped: it is false for Entra sign-in logs (non-interactive rows carry other clients) and for an AiTM replay that copies the victim's agent.
+- **SMS shared sender ID (item 3).** spoofed_sender_id is credited on the forged text itself (its sender prefix or any part of that bubble), on the shared sender line at the top of the thread, or on the record that proves the text did not come from the brand. The genuine texts' prefixes in the same thread are decoys. Reason: in a real thread every message under one alphanumeric ID shares the header, so the forged message is the only place the learner can point at "this one". corporate-card-alert-text gained spots s15 (genuine 3 Dec prefix, decoy) and s16 (the 10:02 text's prefix, indicator). GRADING_RULES carries the rule in plain words.
+- **First step ties (item 5).** Where two first steps happen in the same minute, the key accepts either and its explanation says so: sso-session-page (reset and revoke the Okta session, or revoke the AWS role sessions and keys; plus downstream, code host tokens, secrets), voicemail-notification (isolate the host, revoke the device token, or reset). A GRADING_RULES line states the tie rule.
+- **Glossary (item 6).** The glossary is now per case: only terms whose pattern appears in this case's tools (caseGlossary), with a deeper line at advanced and expert. Lines define a field, never what it means for a verdict (G42 pattern still applies). Every advanced and expert key names keyTerms, which must be glossary terms shown in that case (G60). Intermediate gets the plain lines it lacked (code-signing Signer and IsTrusted, SmartScreen, eSIM and port-out and SIM change lock). "Reply Y / reply STOP" is now a neutral definition.
+- **Method prose (item 7).** voicemail-notification's URL tool shows raw output (script call counts, the download, the LNK fields) instead of a paragraph that reverse-engineered the loader; portal-check-page's vendor help page no longer lists the ClickFix checks, and its script search no longer prints the 'powershell 0, mshta 0' answer. The evidence (counts, rows, files) stays.
+- **Record fixes (item 8), each checked against documentation first.**
+  - Okta user.session.start is logged after the primary factor and before the MFA push (Okta security research on session events): order kept, explained in the sso debrief and the glossary.
+  - AWS IAM Identity Center logs CredentialChallenge for an external IdP when it prepares the redirect, before the IdP's ALLOW: order kept, explained.
+  - Identity Center Authenticate: userIdentity type IdentityCenterUser with a credentialId (was a generic type).
+  - supply-agreement-envelope e4: Directory-Based Edge Blocking rejects with `550 5.4.1 Recipient address rejected: Access denied` (Microsoft Learn, DBEB).
+  - assistant-permissions-page: the real Exchange 5.7.133 text removed from the fictional Nimbus 365 platform (now a NIM.* status).
+  - recruiter-message-link m1/m2 and every other Exchange Online inbound message carry X-Microsoft-Antispam next to X-Forefront-Antispam-Report (G57).
+  - iPhone user agent: Safari on iOS 26 and later freezes the OS token; WebKit revised the frozen value to 18.6.2 after shipping 18.6 (WebKit bug 298473). All iPhone agents now read `iPhone OS 18_6_2`, Version/27.1 stays (G56 f).
+  - Defender AdditionalFields has its own column (voicemail e44 TaskContent moved out of the command line).
+  - Proxy mode: the default proxy source now states tunnel mode (the client carries the traffic and the endpoint keeps the real destination), so endpoint rows that show the site's address are correct; a case with an explicit proxy must show the proxy address (G58 e). No case uses an explicit proxy today.
+  - 3xx proxy rows have a non-zero byte count (header bytes) (G58 a).
+  - Chrome and Edge 158 and 159 for December 2026 are correct and were not changed.
+- **Shared values (item 9).**
+  - sso-session-page: the lure mail is in the mail search with full headers (Gmail stamp, aligned DKIM on the attacker's own domain, Postfix queue id that encodes its time).
+  - delivery-update-thread: carrier SMS records (sender, line, time, size; no content) show the VeltraPost text to m.zajc's phone 78 seconds before her click; the card record shows a masked PAN and "manual entry, number, expiry and security code matched". The debrief names both joins as inferred.
+  - voicemail-notification: a Purview search for New-InboxRule, Set-InboxRule, UpdateInboxRules, Send, SendAs and SendOnBehalf returns 0 results (audit logs may now carry a neutral note for an empty result).
+  - Domain entries: a CNAME field; every domain whose hosts serve pages in the case has an A or CNAME answer and an ASN (G59). staff-sign-in-address shows login.kaurivale-id.nz CNAME kaurivale.customdomains.okta.com where a responder runs dig.
+  - Okta debugContext behaviors, risk and threatSuspected on sso e5 (baseline, all NEGATIVE, risk LOW) and e10 and e7 (new geo, device, IP; risk HIGH; ThreatInsight false).
+  - Sign-in rows' details field was never rendered; it is now a column (Entra device and Conditional Access lines in four cases become visible).
+  - Keycloak device user_code: not added. Keycloak's DeviceEndpoint writes the client, the scope and device_code_user_session_id into OAUTH2_DEVICE_* events, never the user code. The speakers debrief now says which links are proven (her session id joins verify and token) and which are inferred (which code went to which colleague).
+  - "Proven or inferred" sentences added to the sso, corporate-card, voicemail, delivery and speakers debriefs.
+- **Labels and actions (item 10).**
+  - New labels: untrusted_signer (meeting-app-download e27, accepts brand_inconsistency) and malvertising (the ad redirect rows e12 and e6, bonus; e12 is no longer a decoy).
+  - New actions: quarantine_file (meeting-app-download, required), bank_secure_line (line-transfer-text, required), fix_auth_gap (shared-file-viewer, required), close_tune_detection (pump-parts-quote, required; wrong in every malicious key), reset_outside_account (recruiter-message-link required; network-message-page as the main action with reset_credentials as alt).
+  - Reworded: reset_credentials names the work account; revoke_app_consent names offline sessions and refresh tokens; report_brand names spoofed sender IDs and abused redirects; hold_payment names salary-account changes (HR and payroll freeze).
+  - Aftermath and scope rule in the Decide panel: opened only, form sent, any reply, saved but not run; a saved file puts neither account nor host in scope.
+  - Staff directory: tools.people gives a job role to every person the rows name who is not introduced in the brief (94 people in 33 case files, the practice case included), shown at the top of the Records tab; roles are job titles only (G61).
+- **SMS phone logs (item 11).** Every text case has a phoneLogs line above the tools saying plainly what the phone and IT keep, usually nothing (G62).
+- **Beginner give-away (item 12).** network-message-page no longer shows "Made with Boxlane Pages, published by a Boxlane user" on the page; the badge is in the source under display:none, and the URL tool's x-bxp headers still prove the host.
+
+### 19.2 Gates G56 to G62 (scripts/phish-gate-r9.ts)
+
+- G56 browser versions: Chrome/Edge major not above the release on that date and at most two behind; one major per user, host, day and family in the proxy; a record naming "Chrome N" matches proxy rows within 90 s; sign-in and proxy rows of one person within 90 s agree; iPhone agents from iOS 26 on carry 18_6_2.
+- G57 Exchange Online inbound messages carry both EOP antispam headers.
+- G58 record formats: 3xx bytes not 0; AdditionalFields not in the command line; no Exchange status text on a Nimbus 365 case; no 5.1.10 for an unknown recipient on Exchange Online; an explicit proxy shows as the endpoint's remote address.
+- G59 a web domain's entry has an A or CNAME answer, and an A answer its ASN.
+- G60 every advanced and expert key names keyTerms that the case's tools show, not only generic terms.
+- G61 every person in the rows has a role line (brief, record or tools.people), with no verdict word in it.
+- G62 every text case has a phoneLogs line consistent with the tools it shows.
+- W2-2 relaxed: an audit search may have no rows when it carries a note saying what it returned.
+- Tests: src/lib/phishing/r8.test.ts.
+
+### 19.3 Domain checks
+
+No new attacker or brand domain was introduced in waves M and N. bauplanviewer-pro.com (made a block target) was checked in round 7 (research/phishing/domain-checks-r7*.json). The hosting company names added as ASN labels (Thornwick Hosting, Lingvik Drift, Wesselgrat Hosting, Kuuranet, Valcerise Hosting, Merlintide Hosting, Corvallen Hosting) are data labels on private-use ASNs (AS64806 to AS64813), not domains; the gate's one-provider-one-entity check passed after Brackenfold (already used) was renamed.
+
+### 19.4 Not changed, and why
+
+- Keycloak user_code on device events: the product does not log it (see 19.1).
+- Okta and Identity Center event order: correct per the documentation (see 19.1).
+- Chrome/Edge 158-159: correct for December 2026.
+- Malicious ClickFix twin for portal-check-page and a malicious mirror of partner-files-page: Tal's decisions, not built.
+
+### 19.5 Open for Tal
+
+- The ClickFix twin (needs a paste_and_run indicator) and the partner-files-page mirror.
+- The staff directory adds a Records tab to ten cases that had none (among them the practice case and three beginner cases). If the tab count matters more than the role lines, the directory could move under the brief instead.
+- close_tune_detection is offered at intermediate in the "Close and tell" group; at beginner it is not offered.
+
+Totals after waves M and N: unchanged, 44 listed cases plus the practice case.
