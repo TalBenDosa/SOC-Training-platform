@@ -84,7 +84,7 @@ export const case_: PhishCase = {
   level: "expert",
   org: { name: "Brunnmatt Broker", sector: "Insurance broker", country: "Switzerland", size: "about 260 staff", mailPlatform: "Exchange Online (Switzerland region); cloud telephony from an outside provider", domain: "brunnmatt-broker.ch" },
   brief:
-    "c.zwyssig (Compliance Officer) reported a voice message notification at 08:31. She says she tried to play the message and nothing played. " +
+    "c.zwyssig (Compliance Officer) reported a voice message notification at 08:31. She pressed Play and asks whether the notice is real. " +
     "Her workstation is WKS-BB-033. Attached: the web proxy log for the morning (her traffic, and every request from any company device to the message's link), the EDR timeline of the workstation and her Entra sign-in log. Work the report and choose the response.",
   artifact: {
     kind: "email",

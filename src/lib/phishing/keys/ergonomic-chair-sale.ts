@@ -29,7 +29,7 @@ export const key: PhishKey = {
       proof: "Records: CRM search for Kadeo and kadeo-supply.com, 0 companies, 0 contacts, 0 sign-ups; Purchasing search, 0 suppliers, 0 orders, 0 subscriptions.",
     },
     {
-      spots: ["e2", "e3", "e9"], type: "mass_recipients", weight: "bonus",
+      spots: ["e2", "e3", "e9", "t1"], type: "mass_recipients", weight: "bonus",
       explain: "info@, karriere@ and einkauf@ are role mailboxes that sit on the company website and in business listings. A sender who writes to them alongside 184 other addresses is working from a collected list, not from people who signed up.",
       proof: "Message trace: 187 recipients; Mail search: role mailboxes among them.",
     },

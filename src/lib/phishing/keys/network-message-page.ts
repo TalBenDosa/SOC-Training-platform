@@ -43,6 +43,14 @@ export const key: PhishKey = {
       explain: "The notice that carried the link came from workvine-inbox.com, a domain built to read as the network's own (workvine.io) and registered two days before the mail. The network's notices come from its own domain.",
       proof: "Mail search: sender messages-noreply@workvine-inbox.com on every delivery row; Domain lookup workvine-inbox.com: registered 2026-12-06, privacy-redacted owner.",
     },
+    {
+      spots: ["e1"], type: "user_clicked", weight: "bonus",
+      explain: "Her own browser opened the page at 09:45:12, two minutes before the POST. Opening alone gives nothing away; the POST at 09:47:31 is what does.",
+    },
+    {
+      spots: ["t1"], type: "mass_recipients", weight: "bonus",
+      explain: "Message trace: the same 'new message from a recruiter' mail went to 8 addresses at the agency within 18 seconds, shared mailboxes included, 7 delivered. A real message notification goes to the one member it is for.",
+    },
   ],
   decoys: [
     { spot: "s11", explain: "The Privacy Policy link goes to the real workvine.io. The copy kept Workvine's own links; only the form target was changed." },

@@ -51,7 +51,7 @@ export const key: PhishKey = {
       proof: "WHOIS tripsella-booking.com: created 2026-12-05; certificate notBefore 2026-12-06.",
     },
     {
-      spots: ["e1", "e2", "e3", "e4"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
+      spots: ["e1", "e2", "e3", "e4", "t1"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
       explain: "The same message reached nine mailboxes within a minute, including a shared events mailbox. A note about one person's reservation does not go to a whole team at once.",
       proof: "Message trace: 9 recipients, 9 delivered; Mail search delivery rows seconds apart.",
     },

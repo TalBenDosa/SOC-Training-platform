@@ -59,8 +59,8 @@ export const case_: PhishCase = {
   level: "expert",
   org: { name: "Pakkasranta Games", sector: "Games studio", country: "Finland", size: "about 140 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "pakkasranta.com" },
   brief:
-    "t.salmi (DevOps) asked in the SOC channel at 11:02 whether an email about his Pakkasranta session was genuine; he had opened the link in it. " +
-    "He saved the page from his browser and attached it; that copy is shown below. The sandbox has also opened the link from the email, and the web proxy log is attached. " +
+    "t.salmi (DevOps) asked in the SOC channel at 11:02 whether an email about his Pakkasranta session was the usual IT notice, and attached the page its link opened. " +
+    "He saved it from his browser ('Save page as'); that copy is shown below. The sandbox has also opened the link from the email, and the web proxy log is attached. " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",
@@ -92,21 +92,21 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s11", text: "Protected by Pakkasranta Identity. Use of this system is limited to authorised Pakkasranta staff." }] },
       { t: "small", inl: [{ t: "spot", spot: "s12", text: "© 2026 Pakkasranta Games Oy, Oulu" }] },
     ],
-    source: `<!-- ${PAGE} (excerpt, as saved by t.salmi's browser at 11:00) -->
+    source: `<!-- Excerpt of the file t.salmi saved at 11:00 ("Webpage, Complete"); the browser rewrote resource links to the local folder -->
 <title>Pakkasranta - Sign In</title>
-<link rel="icon" href="https://${HOST}/favicon.ico">
+<link rel="icon" href="./Pakkasranta - Sign In_files/favicon.ico">
 <div class="auth-container">
-  <img class="auth-org-logo" src="https://${HOST}/fs/bco/1/fs0pk7a2LqWm8PkGa417" alt="Pakkasranta">
+  <img class="auth-org-logo" src="./Pakkasranta - Sign In_files/fs0pk7a2LqWm8PkGa417" alt="Pakkasranta">
   <h2>Sign in</h2>
-  <form id="form19" method="POST" action="${FORM_ACTION}">
+  <form id="form19" method="POST" action="/idp/idx/identify">
     <input type="text" name="identifier" value="t.salmi@pakkasranta.com" autocomplete="username">
     <input type="password" name="credentials.passcode" autocomplete="current-password">
     <input type="checkbox" name="rememberMe"> Keep me signed in
     <input type="submit" value="Sign in">
   </form>
-  <a href="${FORGOT}">Forgot password?</a> | <a href="${HELP}">Help</a>
+  <a href="/signin/forgot-password">Forgot password?</a> | <a href="${HELP}">Help</a>
 </div>
-<!-- 14 resources referenced (logo, CSS, two scripts, fonts), all on ${HOST} -->`,
+<!-- 14 resources referenced (logo, CSS, two scripts, fonts), saved to ./Pakkasranta - Sign In_files/ -->`,
   },
   tools: {
     urls: [

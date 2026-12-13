@@ -36,6 +36,9 @@ import { key as supplyAgreementEnvelope } from "./supply-agreement-envelope";
 import { key as pumpPartsQuote } from "./pump-parts-quote";
 import { key as maritimeBriefingRequest } from "./maritime-briefing-request";
 import { key as assistantPermissionsPage } from "./assistant-permissions-page";
+import { key as cardPaymentCheckText } from "./card-payment-check-text";
+import { key as partnerFilesPage } from "./partner-files-page";
+import { key as voiceMessageLink } from "./voice-message-link";
 import { key as howItWorks } from "./how-it-works";
 import { PHISH_TUTORIAL_ID } from "../tutorial";
 
@@ -75,6 +78,9 @@ export const PHISH_KEYS: PhishKey[] = [
   pumpPartsQuote,
   maritimeBriefingRequest,
   assistantPermissionsPage,
+  cardPaymentCheckText,
+  partnerFilesPage,
+  voiceMessageLink,
 ];
 
 /** The practice case's key (tutorial.ts): graded like any case, never credited with XP. */

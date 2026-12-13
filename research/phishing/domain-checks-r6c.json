@@ -1,0 +1,39 @@
+{
+  "checked": [
+    {
+      "domain": "marsaleira.pt",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": ".pt has no RDAP service in the IANA bootstrap (data.iana.org/rdap/dns.json lists none); registry WHOIS whois.dns.pt port 43 timed out from this host and the pt.pt web WHOIS renders client-side, so the registry answer is not recorded; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both, while the control publico.pt resolves; exact-string web search \"Marsaleira\": no organisation, product or site of that name (only unrelated Marsala). marsaleira.com: Verisign WHOIS 'No match', rdap.verisign.com 404, NXDOMAIN (partner-files-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "esterlim.pt",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "No .pt RDAP; whois.dns.pt port 43 timed out from this host; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN on both (control publico.pt resolves); esterlim.com NXDOMAIN; exact-string web search \"Esterlim\": no firm, product or site of that name; not in the OROC lists of statutory audit firms (SROC) returned by the search (partner-files-page, the auditor's domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "calhandra-host.pt",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "No .pt RDAP; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN; exact-string web search \"Calhandra Hosting\": no company of that name (name servers of esterlim.pt only; partner-files-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "mondegal.pt",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "No .pt RDAP; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN; exact-string web search \"Mondegal\" / \"Mondegal Fibra\": no company of that name (ASN name of the organisation's office ISP only, no domain shown; recorded so the name stays free; partner-files-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "boxlane.net",
+      "role": "brand",
+      "checkedOn": "2026-12-13",
+      "method": "Recheck: Verisign RDAP rdap.verisign.com/net/v1/domain 404 (control google.net 200); Verisign WHOIS: No match for BOXLANE.NET; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (fictional Boxlane brand; share, api, dl, mail and www hosts under it in partner-files-page)",
+      "result": "unregistered"
+    }
+  ]
+}

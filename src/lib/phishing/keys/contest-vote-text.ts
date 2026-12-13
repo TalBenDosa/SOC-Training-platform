@@ -16,7 +16,7 @@ export const key: PhishKey = {
       proof: "URLs tool (sandbox): POST /api/vote with the test number answered {\"status\":\"sent\",\"app\":\"chirpa\",\"method\":\"sms\",\"length\":6,\"next\":\"verify\"}; /verify asks 'Enter the 6-digit code Chirpa sent you' and posts to https://kidsart-vote.com/api/confirm.",
     },
     {
-      spots: ["s2", "s3", "e1"], type: "impersonates_contact", accept: ["display_name_spoof"], weight: "required",
+      spots: ["s2", "s3", "e1", "s1"], type: "impersonates_contact", accept: ["display_name_spoof"], weight: "required",
       explain: "'Hannah from the office, this is my new number': a colleague's name on a number she has never used with him. The directory lists one Hannah, h.pryce, whose trust phone is +44 7700 900128 and who is active in the staff chat. Check with her there or on the known number, never by replying to the new one.",
       proof: "Records: staff directory, h.pryce, mobile +44 7700 900128, Google Chat active.",
     },
@@ -40,6 +40,10 @@ export const key: PhishKey = {
     {
       spots: ["s8"], type: "unusual_request", accept: ["credential_request"], weight: "bonus",
       explain: "'Confirm you're a real person first' prepares him for the login step, so the Chirpa box on a contest site does not surprise him.",
+    },
+    {
+      spots: ["s13"], type: "user_replied", weight: "bonus",
+      explain: "d.okeke answered the new number ('Sure, which one is she?'). He gave nothing away, but the sender now knows the number is read by a person who trusts the name Hannah, which is why he gets the warning too.",
     },
   ],
   decoys: [

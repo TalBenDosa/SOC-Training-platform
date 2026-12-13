@@ -16,6 +16,7 @@ export function withRowSpots(c: PhishCase): PhishCase {
   t.mailboxSearch?.rows.forEach(r => note(r.spot));
   t.businessRecords?.forEach(r => note(r.spot));
   t.auditLogs?.forEach(l => l.rows.forEach(r => note(r.spot)));
+  note(t.messageTrace?.spot);
   let n = 0;
   for (const s of used) { const m = /^e(\d+)$/.exec(s); if (m) n = Math.max(n, Number(m[1])); }
   const next = () => { let id: string; do id = `e${++n}`; while (used.has(id)); used.add(id); return id; };
@@ -35,6 +36,8 @@ export function withRowSpots(c: PhishCase): PhishCase {
       ...(t.mailboxSearch && { mailboxSearch: { ...t.mailboxSearch, rows: fill(t.mailboxSearch.rows)! } }),
       ...(t.businessRecords && { businessRecords: fill(t.businessRecords) }),
       ...(t.auditLogs && { auditLogs: t.auditLogs.map(l => ({ ...l, rows: fill(l.rows)! })) }),
+      // R6 playtest: the message trace counts are a spot too (a countable fact the learner can flag).
+      ...(t.messageTrace && { messageTrace: t.messageTrace.spot ? t.messageTrace : { ...t.messageTrace, spot: "t1" } }),
     },
   };
 }

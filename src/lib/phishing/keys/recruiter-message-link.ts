@@ -31,7 +31,7 @@ export const key: PhishKey = {
       proof: "URLs tool: the sandbox run of the link from the proxy row gets a 0-byte 302 to www.workvine.io. Proxy row 10:05:12: GET of the same link from KT-LT-0112, 200, 8,163 bytes.",
     },
     {
-      spots: ["e3", "e4", "e5"], type: "lookalike_domain", weight: "required",
+      spots: ["e3", "e4", "e5", "w3"], type: "lookalike_domain", weight: "required",
       explain: "workvine-careers.com adds a word to the network's name. Workvine's domain is workvine.io (registrant Workvine Inc. since 2012); the careers host has a redacted registrant at a budget registrar and a single small VPS.",
       proof: "Domain lookup / WHOIS workvine-careers.com: NameSilo, redacted, A 203.0.113.230 (AS64596 Quarrion Hosting LLC); WHOIS workvine.io: MarkMonitor, Workvine Inc.",
     },

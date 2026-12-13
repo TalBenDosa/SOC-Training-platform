@@ -50,7 +50,7 @@ export const case_: PhishCase = {
   org: { name: "Isbrevik Polar Institute", sector: "Research institute (polar and sea-ice research)", country: "Norway", size: "about 260 staff", mailPlatform: "Self-hosted Postfix with rspamd and Dovecot; Keycloak single sign-on (realm staff)", domain: "isbrevik.no" },
   brief:
     "h.brennvik (researcher, Sea Ice group) sent this message to soc@isbrevik.no at 10:21 with a note: \"This came from the workshop organiser this morning. " +
-    "I followed the steps for the room screen in C1.05 a little before ten, but the screen never joined the meeting and the meeting page just kept waiting. " +
+    "I used the room check-in for C1.05 a little before ten. " +
     "Is the invitation all right, and should I tell the organiser?\" " +
     "Decide what it is, flag what supports your decision and choose the response.",
   artifact: {
@@ -75,23 +75,13 @@ export const case_: PhishCase = {
         " to agree the running order and test screen sharing from your rooms. ",
         { t: "spot", spot: "s7", text: "It starts at 09:50 CET and takes about 20 minutes." },
       ] },
-      { t: "p", inl: [{ t: "b", text: "Joining from your laptop" }] },
+      { t: "p", inl: ["Joining from your laptop: meetro meeting ", { t: "link", spot: "s8", text: MEETRO, href: MEETRO }, " (Meeting ID 582 049 17)"] },
       { t: "p", inl: [
-        "meetro meeting: ",
-        { t: "link", spot: "s8", text: MEETRO, href: MEETRO },
-        " (Meeting ID 582 049 17)",
-      ] },
-      { t: "p", inl: [{ t: "b", text: "Joining from a meeting room at Isbrevik" }] },
-      { t: "p", inl: [
-        { t: "spot", spot: "s9", text: "Your institute's room screens connect to outside meetings through your Isbrevik sign-in. Open the room check-in link below, check that the room code below is filled in, sign in and confirm. The room screen then joins the session by itself." },
+        "Joining from a meeting room at Isbrevik: ",
+        { t: "spot", spot: "s9", text: "open the room check-in link below on your laptop and follow the steps there. The room screen then joins the session." },
       ] },
       { t: "p", inl: ["Room check-in: ", { t: "link", spot: "s10", text: CHECKIN, href: CHECKIN }] },
-      { t: "p", inl: [
-        "Room code: ",
-        { t: "spot", spot: "s11", text: "BXQT-MZRW", bold: true },
-        " ",
-        { t: "spot", spot: "s12", text: "(valid for 10 minutes; if it has run out, reply and I will send a new one)" },
-      ] },
+      { t: "p", inl: [{ t: "spot", spot: "s11", text: "The check-in link is set up for this morning's session only." }] },
       { t: "p", inl: [{ t: "spot", spot: "s13", text: "Looking forward to seeing you there," }] },
       { t: "p", inl: [
         { t: "spot", spot: "s14", text: "Ailsa Corrigall" }, " | Programme Coordinator, Arctic Sea Ice Data Workshop 2027",

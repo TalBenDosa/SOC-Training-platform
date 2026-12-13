@@ -29,7 +29,7 @@ export const case_: PhishCase = {
   org: { name: "Kaurivale Growers", sector: "Horticultural export cooperative (kiwifruit and avocados)", country: "New Zealand", size: "about 600 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "kaurivale.nz" },
   brief:
     "j.mcalister (Packhouse Planner, Te Puke site, workstation KG-TP-WS-044) reported the page below with the Report button at 08:52 (ticket INC-55210). Her words: " +
-    "'The sign-in page this morning had a different address, kaurivale-id.nz. It looks just like the examples from the security training. I typed my password and approved the push before I noticed the address.' " +
+    "'The sign-in page this morning had a different address, kaurivale-id.nz. I typed my password and approved the push before I noticed the address.' " +
     "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "web",

@@ -13,7 +13,7 @@ export const key: PhishKey = {
     "Call the bank on the number on the card to reject the payee and lock the access, isolate her laptop, reset her online-banking password and revoke the trusted browsers, and escalate to finance leadership: a payee was added to the company's business account, so payments since 3 December need a review by people who can stop them.",
   indicators: [
     {
-      spots: ["e13", "e14", "e15", "e16", "e17"], type: "payload_ran", weight: "required", decides: true, followUp: true,
+      spots: ["e13", "e14", "e15", "e16", "e17"], type: "payload_ran", accept: ["data_accessed"], weight: "required", decides: true, followUp: true,
       explain: "A program from her Downloads folder read Chrome's Local State (the key that decrypts saved data), the saved logins and the cookie store within seven seconds, then connected out. That is how a stealer takes both the password and the trusted-browser token the bank accepted on 8 December.",
       proof: "Endpoint (IB-NB-0217, 5 Dec 17:41:56 to 17:42:09): BPViewer.exe started by explorer.exe; SensitiveFileRead on Local State, Login Data and Network\\Cookies; ConnectionSuccess to 198.51.100.57:443 (IP lookup: hosting in Moldova).",
     },
@@ -23,7 +23,7 @@ export const key: PhishKey = {
       proof: "Card portal (e19): 2026-12-08 00:00 to 10:20, no authorisation requests on card 4417. Bank audit log (e5): payee added 10:04:51, payment drafted 10:05:02. Thread: the 10:02 text at 10:02.",
     },
     {
-      spots: ["s8", "s5", "e5"], type: "unusual_request", weight: "required",
+      spots: ["s8", "s5", "e5", "s7"], type: "unusual_request", weight: "required",
       explain: "The genuine code says what it really does: approve a new payee in Business Online. A 'cancellation code' for a card payment does not exist. The attacker already holds the Business Online login and needs only this code.",
       proof: "Correlation: the 10:05 text (genuine wording, same format as the 3 Dec code) against the 10:02 'card payment' story; the bank audit log adds the payee at 10:04:51 from 203.0.113.140.",
     },

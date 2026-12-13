@@ -14,7 +14,7 @@ export const key: PhishKey = {
     "Isolate the host, reset her password and revoke her sessions (that also invalidates the stolen cookie), and block 203.0.113.117 in the sign-in policy as well as at the firewall. The device claim was stolen with the cookie: disable WKS-BB-033 in Entra so its device token stops working, and rebuild it before it goes back to her. r.lauber opened the link on his iPhone and was sent to our homepage: he needs to be told, not reset.",
   indicators: [
     {
-      spots: ["e1", "e37"], type: "user_clicked", weight: "bonus",
+      spots: ["e1", "e37", "e2"], type: "user_clicked", weight: "bonus",
       explain: "Follow-up you can see at once: c.zwyssig's browser opened the link at 08:19:37 on WKS-BB-033, before the report, and r.lauber opened his copy on his company iPhone at 08:22:47. Opening alone gives nothing away; what ran next is the finding that counts.",
       proof: "Proxy: 2026-12-08 08:19:37, c.zwyssig, WKS-BB-033, GET msg.voxpath-relay.com, 302; 08:22:47, r.lauber, IPH-BB-0310, GET msg.voxpath-relay.com (his own r= token), 302.",
     },
@@ -29,7 +29,7 @@ export const key: PhishKey = {
       proof: "Headers: Received: from [203.0.113.104] by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST). IP lookup: 203.0.113.104 AS64548, Netherlands. Mail search m1 to m3: first hop vmnotify-02.int.rufvera.ch [10.40.8.22].",
     },
     {
-      spots: ["s1", "h1", "e4"], type: "impersonates_contact", accept: ["display_name_spoof"], weight: "required",
+      spots: ["s1", "h1", "e4"], type: "impersonates_contact", accept: ["display_name_spoof", "compromised_sender"], weight: "required",
       explain: "The name is the one our voicemail always uses, Brunnmatt Voice, but the address behind it has never sent us a voicemail: every earlier notice comes from voicemail@rufvera.ch. felsrain.ch is a real-estate firm's domain, registered in 2009.",
       proof: "Mail search: the earlier Brunnmatt Voice notices to c.zwyssig (16 Nov, 24 Nov, 2 Dec) come from voicemail@rufvera.ch; Domain lookup felsrain.ch: category Real estate, registered 2009-04-14.",
     },
@@ -39,7 +39,7 @@ export const key: PhishKey = {
       proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup Arclight detected, Kestrel suspicious; EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53).",
     },
     {
-      spots: ["s16", "e1", "e37", "w6"], type: "new_domain", weight: "required",
+      spots: ["s16", "e1", "e37", "w6", "w4"], type: "new_domain", weight: "required",
       explain: "The Play button points at msg.voxpath-relay.com, registered two days ago; genuine notices link to voice.rufvera.ch. Our sandbox was sent to the genuine www.brunnmatt-broker.ch and saw nothing, but the proxy shows that c.zwyssig's browser went on to media.helioport-media.com.",
       proof: "WHOIS voxpath-relay.com registered 2026-12-06; URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET msg.voxpath-relay.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1482915 bytes).",
     },
@@ -49,7 +49,7 @@ export const key: PhishKey = {
       proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll, 08:23:55 task HelioMediaSync, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06.",
     },
     {
-      spots: ["e1", "e2", "e37"], type: "cloaking", weight: "bonus",
+      spots: ["e1", "e2", "e37", "s16"], type: "cloaking", weight: "bonus",
       explain: "The same Play link gave our sandbox and r.lauber's iPhone our own homepage and gave c.zwyssig's Windows browser a 1.48 MB page on another domain. A link that answers differently depending on who asks is hiding its payload from scanners and from devices it cannot infect.",
       proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; Proxy 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1482915 bytes).",
     },
@@ -71,6 +71,10 @@ export const key: PhishKey = {
       proof:
         "Sign-ins: 08:29:41 OfficeHome, Interactive user sign-in, 'MFA requirement satisfied by claim in the token', 203.0.113.117 (AS64532 Kaskad Hosting, Sofia, BG), Chrome/131 on Windows, session 7d3f9a21-c84e-4b16-95a0-e2b61f0c4d87, Device: WKS-BB-033 (Microsoft Entra joined, compliant), device ID fce409d1-9c76-4794-ba3c-3b3824af1dce (the ID in the EDR timeline header), Incoming token type primaryRefreshToken; 08:30:04 One Outlook Web from the same IP and session. " +
         "Endpoint: 08:27:09 BrowserCore.exe, parent rundll32.exe. Proxy: 08:27:06 POST /api/v2/check response 2604 bytes; 08:28:06 POST request 3418 bytes. IP lookup and domain lookup: 203.0.113.117 hosts cdn-sync.helioport-media.com. Compare her own rows: 192.0.2.29, Outlook 16.0.20628 and Edge, same session.",
+    },
+    {
+      spots: ["t1"], type: "mass_recipients", weight: "bonus",
+      explain: "Message trace: the same notice reached 9 mailboxes within three seconds. One voicemail is for one person; nine identical notices are a mailing.",
     },
   ],
   decoys: [

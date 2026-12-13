@@ -49,7 +49,7 @@ export const key: PhishKey = {
       proof: "Mail search: open the 9 November receipt from membership@cartwell.co.uk.",
     },
     {
-      spots: ["s8", "s10"], type: "payment_request", weight: "bonus",
+      spots: ["s8", "s10"], type: "payment_request", accept: ["credential_request"], weight: "bonus",
       explain: "The goal is the card and the account password.",
       proof: "URLs tool: login form, then card number, expiry, CVV and billing postcode.",
     },
@@ -60,6 +60,10 @@ export const key: PhishKey = {
     {
       spots: ["s6"], type: "generic_greeting", weight: "bonus",
       explain: "Cartwell's real mails use the account name (the November receipt says 'Hello Jenna'); the spoof does not know it.",
+    },
+    {
+      spots: ["t1"], type: "mass_recipients", weight: "bonus",
+      explain: "Message trace: 31 copies of the same message, all held by the gateway. A real renewal notice goes to one member, not to 31 staff at once.",
     },
   ],
   decoys: [

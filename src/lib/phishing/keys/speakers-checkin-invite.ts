@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Device code phishing (OAuth 2.0 device authorization grant, RFC 8628) run against our own Keycloak. Nothing in the message is forged: it came from the conference organiser's own mailbox through the organiser's own server (SPF, DKIM and DMARC pass and align), " +
     "it follows a genuine registration mail from the same address, and its only sign-in link is a public short link (sniplink.cc) that opens our real device page, https://sso.isbrevik.no/realms/staff/device, with the code filled in. The trap is what the code belongs to. " +
     "At 09:41:52 a script on a Swedish VPS (203.0.113.241, AS64683 Kolsvik Datacenter AB) asked our Keycloak for a device code for mail-cli, the public client that terminal mail programs use for IMAP and SMTP. " +
-    "Twelve seconds later the invitation carrying that code reached h.brennvik as a 'room code'; the same VPS asked for two more codes at 09:43:09 and 09:44:27, each followed by an invitation to j.solbakk and e.mortensby. " +
+    "Twelve seconds later the invitation carrying that code reached h.brennvik inside a 'room check-in' link; the same VPS asked for two more codes at 09:43:09 and 09:44:27, each followed by an invitation to j.solbakk and e.mortensby. " +
     "At 09:47 she signed in on our device page from her own laptop, consented to mail-cli (her first consent to that client) and verified the code. Three seconds later the VPS, which had been polling, exchanged the code for her tokens, including an offline refresh token, and has refreshed them every five to ten minutes since. " +
     "The two other codes expired unused exactly ten minutes after they were requested (the realm's device code lifespan), so only her account is in the attacker's hands. " +
     "The join is in the sign-in log alone: same client (mail-cli), the code lifetime (requested 09:41:52, verified 09:47:43, inside ten minutes), and the session id that her browser created at 09:47:31 and the VPS carried from 09:47:46. " +
@@ -34,7 +34,7 @@ export const key: PhishKey = {
         "further logins from 203.0.113.241 at 09:52:53, 10:02:58, 10:13:04 and 10:23:08, one to two seconds after the REFRESH_TOKEN rows from the same IP, each with body_count 0 or 1. Postfix submission lines: only 10:21:13 client=webmail.isbrevik.no[10.71.2.15], sasl_method=XOAUTH2, sasl_username=h.brennvik, delivered to soc@isbrevik.no.",
     },
     {
-      spots: ["e18", "e19", "e20", "e26", "e27"], type: "odd_timing", weight: "required", decides: true, accept: ["account_misused", "bad_reputation"],
+      spots: ["e18", "e19", "e20", "e26", "e27"], type: "odd_timing", weight: "required", decides: true, accept: ["account_misused", "bad_reputation", "device_code_consent"],
       explain:
         "In the device flow the 'device' asks for the code and later collects the token. Here the device is a script on a hosting network abroad (python-requests), not a room screen on 10.71.40.0/24 and not the compute cluster at 10.71.8.10. " +
         "It asked for three mail-cli codes within three minutes, each just before an invitation landed, and its two unused codes expired exactly at the 10-minute lifespan. The invitation timing and the code timing are one operation.",
@@ -43,7 +43,7 @@ export const key: PhishKey = {
         "Records: device code lifespan 10 minutes; rooms-display screens sit on 10.71.40.0/24, mail-cli runs on workstations and login1.hpc (10.71.8.10).",
     },
     {
-      spots: ["e21", "e22", "e23"], type: "credentials_submitted", weight: "required", accept: ["credential_request"],
+      spots: ["e21", "e22", "e23"], type: "credentials_submitted", weight: "required", accept: ["credential_request", "token_granted", "user_clicked"],
       explain:
         "She entered the code on our device page, signed in and granted mail-cli access to her mail. The page and the sign-in were real, which is the point of the technique: she approved an outside device. " +
         "GRANT_CONSENT shows it was her first consent to mail-cli, a terminal mail client she does not use; the room screens she used on Monday belong to rooms-display, which needs no consent.",
@@ -53,9 +53,9 @@ export const key: PhishKey = {
     {
       spots: ["s9", "s10"], type: "device_code_consent", weight: "required", accept: ["unusual_request", "call_to_action", "credential_request"],
       explain:
-        "The direction is backwards. A room screen shows its own code and the person in the room types that code on our device page. Here an outside organiser mails the code and asks the reader to sign in with it, so whoever generated the code, not a room screen, receives the sign-in. " +
+        "The direction is backwards. A room screen shows its own code and the person in the room types that code on our device page. Here an outside organiser mails a check-in link that already carries a code, and the steps behind it are our sign-in and a consent, so whoever generated the code, not a room screen, receives the sign-in. The mail never says so: only the URL tool's redirect shows where the link lands. " +
         "RFC 8628 section 5.4 describes exactly this remote phishing of the device flow. Our device page link with a user_code filled in is the same move as the device-login links in the public device code campaigns.",
-      proof: "Message body: 'Open the room check-in link below, check that the room code below is filled in, sign in and confirm' with https://sniplink.cc/Rk4mT9; URL tool: 301 to https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW, our device page; Records: rooms-display screens show the code themselves.",
+      proof: "Message body: 'open the room check-in link below on your laptop and follow the steps there' with https://sniplink.cc/Rk4mT9; URL tool: 301 to https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW, our device page; Records: rooms-display screens show the code themselves.",
     },
     {
       spots: ["s10"], type: "url_shortener", weight: "bonus",
@@ -63,7 +63,7 @@ export const key: PhishKey = {
       proof: "URL tool: https://sniplink.cc/Rk4mT9, 301 to https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW. Domain lookup sniplink.cc: category URL shortener.",
     },
     {
-      spots: ["e2", "e3"], type: "mass_recipients", weight: "bonus",
+      spots: ["e2", "e3", "t1"], type: "mass_recipients", weight: "bonus",
       explain: "Three session 3 speakers got their own copy within three minutes, each with its own code. The attacker had the speaker list, most likely from the organiser's mailbox.",
       proof: "Mail search: deliveries to h.brennvik, j.solbakk and e.mortensby at 09:42:04, 09:43:21 and 09:44:40; message trace: 3 recipients.",
     },
@@ -73,8 +73,8 @@ export const key: PhishKey = {
         "Someone else is typing in it: the mail carries device codes that a VPS requested seconds before each delivery. Tell the organiser their mailbox is compromised; the speaker list they hold is what the attacker used.",
     },
     {
-      spots: ["s7", "s12"], type: "urgency", weight: "bonus",
-      explain: "A device code lives ten minutes, so the lure needs the reader to act now: a call starting eight minutes after delivery and a code 'valid for 10 minutes', with an offer to send a new one when it runs out.",
+      spots: ["s7", "s11"], type: "urgency", weight: "bonus",
+      explain: "A device code lives ten minutes, so the lure needs the reader to act now: a call starting eight minutes after delivery and a check-in link 'set up for this morning's session only'.",
     },
   ],
   decoys: [

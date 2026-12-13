@@ -135,7 +135,7 @@ export const case_: PhishCase = {
         ],
         formAction: FORM_ACTION,
         screenshotNote:
-          "After the button press: open windows and tabs 1 (before: 1). Element shown: #sso-window (in the page source, hidden until the click), a box with a title bar, a padlock image and an address line. Hosts contacted in this session: www.alpstein-vv.ch.",
+          "After the button press: a sign-in window titled 'Sign in with Aubrelle SSO' with a padlock and an address line, over the document page. Hosts contacted in this session: www.alpstein-vv.ch.",
       },
       {
         url: WINDOW_URL,

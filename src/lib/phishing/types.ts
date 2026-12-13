@@ -85,7 +85,7 @@ export const INDICATOR_TYPES = {
   // Context
   unexpected_thread: { family: "Context", label: "Hijacked or unexpected reply in an old thread", channels: ["email", "sms"] as Channel[], help: "A reply that does not fit the conversation it joins.", example: "A reply in a month-old invoice thread that suddenly asks to open a link." },
   odd_timing: { family: "Context", label: "Sent at an odd time or from an odd location", channels: ["email", "sms", "web"] as Channel[], help: "Time or place does not fit the claimed sender.", example: "A 'colleague in Berlin' writing at 03:12 local time from a server abroad." },
-  mass_recipients: { family: "Context", label: "Sent to many recipients at once", channels: ["email", "sms"] as Channel[], help: "The same message went to many people at once (hidden copies, a long To line, the message trace).", example: "The message trace shows the same message delivered to 140 mailboxes in two minutes." },
+  mass_recipients: { family: "Context", label: "Sent to many recipients at once", channels: ["email", "sms", "web"] as Channel[], help: "The same message went to many people at once (hidden copies, a long To line, the message trace).", example: "The message trace shows the same message delivered to 140 mailboxes in two minutes." },
   bulk_marketing: { family: "Context", label: "Bulk marketing signals (bulk score, Precedence: bulk, List-Unsubscribe)", channels: ["email"] as Channel[], help: "The headers mark a mass mailing: a bulk complaint level, Precedence: bulk, an unsubscribe header.", example: "X-MS-Exchange-Organization-BCL: 7, Precedence: bulk and a List-Unsubscribe header." },
   unsolicited_marketing: { family: "Context", label: "Marketing the user never signed up for (no consent found)", channels: ["email", "sms"] as Channel[], help: "An advert from a real sender, and no record shows the user or the company ever agreed to get it.", example: "A sales offer from a real shop the company never bought from or signed up to." },
   // Aftermath (Wave 3 close-out, 2026-12-11): what the tool rows show happened after delivery.
@@ -430,7 +430,8 @@ export interface PhishTools {
    * Mailbox search, counts only: how many users got the same message. `note` is legacy (it
    * carried conclusions and non-mail evidence); Wave 3 moves that into the tools below and drops it.
    */
-  messageTrace?: { recipients: number; delivered: number; clicked?: number; replied?: number; note?: string };
+  /** R6 playtest: `spot` makes the counts flaggable (mass_recipients sits on the count); withRowSpots fills it. */
+  messageTrace?: { spot?: string; recipients: number; delivered: number; clicked?: number; replied?: number; note?: string };
   // ── W2-2: structured evidence. Raw rows only, never a conclusion; every row may carry a
   // neutral spot id (e1..eN) so it can be flagged like any part of the artifact. ──
   /** Identity provider sign-in log around the report. */

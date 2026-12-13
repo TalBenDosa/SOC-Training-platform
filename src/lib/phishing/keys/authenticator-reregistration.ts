@@ -46,7 +46,7 @@ export const key: PhishKey = {
       explain: "Real MFA registration at AZ Meerhoven is done on the security info page after signing in, never by scanning a code from an email.",
     },
     {
-      spots: ["s10", "e4", "e6"], type: "aitm_proxy", weight: "bonus",
+      spots: ["s10", "e4", "e6"], type: "aitm_proxy", accept: ["account_misused"], weight: "bonus",
       explain: "The landing page is the real AD FS page relayed through the attacker's host, so MFA alone does not stop the theft of the session.",
       proof: "URL tool: AD FS response headers and HTML that still references sts.azmeerhoven.be, served by login.azmeerhoven-it.com; the sign-in log shows two AZ Meerhoven sign-ins from 203.0.113.62, the page's own host.",
     },
@@ -55,7 +55,7 @@ export const key: PhishKey = {
       explain: "'Action required' and a deadline in the subject.",
     },
     {
-      spots: ["e1", "e10", "e11", "e2"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
+      spots: ["e1", "e10", "e11", "e2", "t1"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
       explain: "The same message went to 212 mailboxes within minutes. The mail search shows it reaching nursing staff and a ward mailbox alike: a notice about one person's own account does not go to a whole organisation at once.",
       proof: "Message trace: 212 recipients, 212 delivered; Mail search delivery rows minutes apart.",
     },

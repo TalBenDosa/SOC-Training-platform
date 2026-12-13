@@ -50,6 +50,9 @@ export function spotPlaces(c: PhishCase): Map<string, SpotPlace> {
   const t = s.tools;
   for (const r of [...(t.proxyLogs ?? []), ...(t.signInLog?.rows ?? []), ...(t.endpointEvents?.rows ?? []), ...(t.mailboxSearch?.rows ?? []), ...(t.businessRecords ?? []), ...(t.auditLogs?.flatMap(l => l.rows) ?? [])])
     if (r.spot) out.set(r.spot, "row");
+  // R6: a WHOIS / RDAP block (w-spot) is a tool result, not the artifact.
+  for (const d of t.domains) if (d.spot) out.set(d.spot, "row");
+  if (t.messageTrace?.spot) out.set(t.messageTrace.spot, "row");
   return out;
 }
 

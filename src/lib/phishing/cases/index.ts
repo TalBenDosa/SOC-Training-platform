@@ -36,6 +36,9 @@ import { case_ as supplyAgreementEnvelope } from "./supply-agreement-envelope";
 import { case_ as pumpPartsQuote } from "./pump-parts-quote";
 import { case_ as maritimeBriefingRequest } from "./maritime-briefing-request";
 import { case_ as assistantPermissionsPage } from "./assistant-permissions-page";
+import { case_ as cardPaymentCheckText } from "./card-payment-check-text";
+import { case_ as partnerFilesPage } from "./partner-files-page";
+import { case_ as voiceMessageLink } from "./voice-message-link";
 import { case_ as howItWorks } from "./how-it-works";
 import { PHISH_TUTORIAL_ID } from "../tutorial";
 
@@ -75,6 +78,9 @@ export const PHISH_CASES: PhishCase[] = [
   pumpPartsQuote,
   maritimeBriefingRequest,
   assistantPermissionsPage,
+  cardPaymentCheckText,
+  partnerFilesPage,
+  voiceMessageLink,
 ].map(withRowSpots);
 
 /**

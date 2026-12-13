@@ -10,7 +10,7 @@ export const key: PhishKey = {
     "Flickwave never asks for card details by mail link; billing is changed by signing in at flickwave.tv yourself. The same message went to 118 Traunfeld mailboxes.",
   indicators: [
     {
-      spots: ["e3"], type: "user_clicked", weight: "bonus",
+      spots: ["e3", "e4"], type: "user_clicked", weight: "bonus",
       explain: "Someone else clicked too: m.hofbauer's PC opened the same link (with his own address in it) at 07:22:18. He needs a call before he types anything.",
       proof: "Proxy: 2026-12-08 07:22:18, m.hofbauer, TU-GEO-PC114, GET flikwave-billing.com, 302.",
     },
@@ -45,7 +45,7 @@ export const key: PhishKey = {
       explain: "'Dear Member' instead of the profile name: the sender does not know who the reader is.",
     },
     {
-      spots: ["s11"], type: "payment_request", weight: "bonus",
+      spots: ["s11"], type: "payment_request", accept: ["credential_request"], weight: "bonus",
       explain: "The page wants the full card, CVV and date of birth: enough to use the card elsewhere.",
       proof: "URL tool: the form on card.php asks for card number, expiry, CVV and date of birth and posts to save.php.",
     },
@@ -60,9 +60,13 @@ export const key: PhishKey = {
       proof: "X-Mailer: PHPMailer 6.9.1.",
     },
     {
-      spots: ["e1", "e2", "e7", "e8"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
+      spots: ["e1", "e2", "e7", "e8", "t1"], type: "mass_recipients", accept: ["bulk_marketing"], weight: "bonus",
       explain: "The same message went to 118 mailboxes within minutes. The mail search shows it delivered to personal and shared mailboxes alike: a notice about one person's own account does not go to a whole organisation at once.",
       proof: "Message trace: 118 recipients, 118 delivered; Mail search delivery rows minutes apart.",
+    },
+    {
+      spots: ["w1"], type: "bad_reputation", weight: "bonus",
+      explain: "One intel engine already lists flikwave-billing.com two days after it was registered. Reputation on a fresh domain is usually thin; one hit is a bonus, never the whole case.",
     },
   ],
   decoys: [

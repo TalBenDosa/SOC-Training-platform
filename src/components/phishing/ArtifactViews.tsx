@@ -34,6 +34,11 @@ function themeVars(t: { text: string; muted?: string; link?: string; font?: Mail
   } as React.CSSProperties;
 }
 
+/** A link target as a browser's status bubble shows it: the same display rules as the address bar. */
+function statusText(href: string): string {
+  try { return /^https?:\/\//i.test(href) ? addressBarText(href) : href; } catch { return href; }
+}
+
 function StatusLine({ href }: { href: string | null }) {
   return (
     <div aria-live="polite" className="h-7 truncate border-t border-[#e5e7eb] bg-[#f8f9fb] px-3 font-mono text-[11.5px] leading-7 text-[#4b5563]">
@@ -252,7 +257,8 @@ export function WebView({ a }: { a: WebArtifact }) {
           style={a.theme ? { background: a.theme.page, ...themeVars(a.theme) } : undefined}>
           <div className="mx-auto max-w-[440px]"><Blocks blocks={a.body} /></div>
         </div>
-        <StatusLine href={href} />
+        {/* R6: the status bubble formats a link target like the address bar (an internationalised host in Unicode). */}
+        <StatusLine href={href ? statusText(href) : null} />
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-[12px] text-slate-400"><ShieldAlert className="h-3.5 w-3.5" aria-hidden />Opened in the isolated analysis browser. {a.arrivedFrom}</p>
     </SpotContext.Provider>

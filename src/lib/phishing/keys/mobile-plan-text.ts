@@ -17,7 +17,7 @@ export const key: PhishKey = {
       explain: "'Exclusive for you' and a steep introductory price are marketing language, typical of bulk promos.",
     },
     {
-      spots: ["e2"], type: "unsolicited_marketing", weight: "bonus",
+      spots: ["e2", "s3", "s8"], type: "unsolicited_marketing", weight: "bonus",
       explain: "The fleet register shows the line is a company contract with no Telvio account and no marketing consent on file. Adverts the owner of the number never agreed to are what makes this spam, not a service message.",
       proof: "IT asset register: Telvio account or contract on this line: None; the line is on the practice's own fleet contract and its number is published only on the internal staff phone list.",
     },

@@ -17,7 +17,7 @@ function fromBlocks(blocks: Block[], out: FoundUrl[], qrs: string[]) {
     else if (b.t === "form") out.push({ url: b.action, where: "Form action (where the form sends data)" });
     else if (b.t === "hero") { fromInl(b.inl, "Link", out); if (b.sub) fromInl(b.sub, "Link", out); }
     else if (b.t === "footerlinks") b.links.forEach(l => out.push({ url: l.href, where: `Footer link: "${l.text}"` }));
-    else if (b.t === "popup") { out.push({ url: b.url, where: `Window inside the page: "${b.title}"` }); fromBlocks(b.body, out, qrs); }
+    else if (b.t === "popup") { out.push({ url: b.url, where: `Window "${b.title}", its address line` }); fromBlocks(b.body, out, qrs); }
   }
 }
 
@@ -72,6 +72,7 @@ export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicate
   t.businessRecords?.forEach(r => add(r.spot, `${r.system}: ${r.title}`));
   t.auditLogs?.forEach(l => l.rows.forEach(r => add(r.spot, `audit ${r.time} ${r.user ?? ""} ${r.event}`)));
   t.domains.forEach(d => add(d.spot, `WHOIS ${d.domain}`));
+  if (t.messageTrace) add(t.messageTrace.spot, `trace recipients ${t.messageTrace.recipients} delivered ${t.messageTrace.delivered}`);
   return { spots: m, duplicates };
 }
 

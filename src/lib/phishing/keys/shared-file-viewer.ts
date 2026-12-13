@@ -20,7 +20,7 @@ export const key: PhishKey = {
     {
       spots: ["s9", "s10"], type: "fake_browser_ui", weight: "required", decides: true,
       explain: "The 'window' is part of the page. A real pop-up is a separate browser window you can drag outside the page and whose address bar you can click and edit; this one is an element of the partner's web page that only looks like a window.",
-      proof: "Page source: div#sso-window with a drawn title bar (win-titlebar), a drawn padlock and the address as text in span.win-url, hidden until the button is pressed; URLs tool: pressing the button opens no new window and no request goes to login.fondation-aubrelle.org.",
+      proof: "Page source: div#sso-window with a drawn title bar (win-titlebar), a drawn padlock and the address as text in span.win-url, hidden until the button is pressed; URLs tool: after the button press no request goes to login.fondation-aubrelle.org.",
     },
     {
       spots: ["s12", "e6"], type: "form_offsite", accept: ["credentials_submitted"], weight: "required", decides: true,
@@ -63,6 +63,10 @@ export const key: PhishKey = {
       spots: ["e20"], type: "account_misused", accept: ["payment_request"], weight: "required", followUp: true,
       explain: "Follow-up: what the password was for. In the same HR portal session (hrp-9b27e6c4a1, same IP 203.0.113.181), ninety seconds after the sign-in, her salary account was moved from her French account to an account at a Lithuanian e-money institution, effective for the December payroll. Payroll diversion: her salary goes to the attacker unless the change is reversed before the cut-off.",
       proof: "Records: HR portal audit log, 2026-12-08 10:31:20, user a.fauvel, session hrp-9b27e6c4a1, source IP 203.0.113.181, salary bank account FR...189 to LT...2207 (Kuvanta Pay UAB, Vilnius), applies from the December payroll (cut-off 2026-12-10 12:00).",
+    },
+    {
+      spots: ["e2"], type: "user_clicked", weight: "bonus",
+      explain: "Her browser opened the partner's page from Outlook at 10:22:01. Opening alone gives nothing away; her POST at 10:24:12 does.",
     },
   ],
   decoys: [

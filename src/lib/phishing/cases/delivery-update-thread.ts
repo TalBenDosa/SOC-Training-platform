@@ -1,6 +1,6 @@
 import type { PhishCase } from "../types";
 
-const OLD_LINK = "https://vltr.post/t/6RM4QZ";
+const OLD_LINK = "https://vltr.post/r?u=aHR0cHM6Ly93d3cudmVsdHJhcG9zdC5jb20vdHJhY2svVlA1NTIwNzcxNDA2&src=sms";
 const TODAY_LINK = "https://vltr.post/t/9DW2KT";
 const KIT = "https://www.torvanel-ceramics.com/wp-content/plugins/tc-gallery/cache/si";
 const LAND = `${KIT}/9DW7RX/`;

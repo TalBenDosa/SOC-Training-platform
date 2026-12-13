@@ -36,7 +36,7 @@ export const key: PhishKey = {
       proof: "Attachment tool: Zip archive with one entry, Booking_48817_docs.pdf.js, Windows Script Host JScript.",
     },
     {
-      spots: ["s2", "h3", "s10"], type: "unexpected_thread", weight: "required",
+      spots: ["s2", "h3", "s10", "s6"], type: "unexpected_thread", weight: "required",
       explain: "A thread that went quiet on 16 October gets an answer seven weeks later, after the container was collected on 21 October, and the answer only pushes an archive. Reply-chain attacks pick old threads from a stolen mailbox because a reply in a known conversation is opened without a second thought.",
       proof: "Headers: In-Reply-To and References point to the October messages; Mail search: nothing between 16 October and 8 December in this thread.",
     },
@@ -63,6 +63,10 @@ export const key: PhishKey = {
       proof:
         "Endpoint: EQ-NB-0377, j.ostendorf, parent rundll32.exe: 09:36:41 whoami.exe /all, 09:36:43 ipconfig.exe /all, 09:36:46 nltest.exe /domain_trusts /all_trusts, 09:36:50 net.exe view /all; 09:37:58 FileCreated C:\\Users\\j.ostendorf\\AppData\\Roaming\\Nvqdxe\\Nvqdxe.dll SHA-256 e8345de5... (the q8.dat hash); " +
         "09:38:02 schtasks.exe /Create /F /TN \"Nvqdxe\" ... /SC MINUTE /MO 30 and FileCreated C:\\Windows\\System32\\Tasks\\Nvqdxe; ConnectionSuccess rundll32.exe 203.0.113.87:2222 at 09:36:18, 09:37:19, 09:38:20 and still at 09:51:33.",
+    },
+    {
+      spots: ["e17"], type: "user_clicked", weight: "bonus",
+      explain: "Outlook saved the ZIP from the message into her profile at 09:33:52: she opened the attachment. The script it held ran 17 seconds later.",
     },
   ],
   decoys: [

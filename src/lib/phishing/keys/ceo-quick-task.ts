@@ -10,17 +10,17 @@ export const key: PhishKey = {
     "sent it, not that Gareth Pennock wrote it. Gift cards are never bought this way at Quillbarrow (the finance policy says so); check with the CEO on the number in the directory, and talk to the colleague who already replied.",
   indicators: [
     {
-      spots: ["s1", "e5"], type: "freemail_sender", weight: "required",
+      spots: ["s1", "e5"], type: "freemail_sender", accept: ["impersonates_contact"], weight: "required",
       explain: "Our CEO writes from gareth.pennock@quillbarrow.co.uk (the directory lists no other address). A free webmail address with his name in the display field is the oldest executive impersonation trick.",
       proof: "From domain orbimail.io: free webmail provider (WHOIS registrant Orbimail GmbH, category Free webmail).",
     },
     {
-      spots: ["s16", "h1"], type: "reply_to_mismatch", weight: "required",
+      spots: ["s16", "h1"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "required",
       explain: "Press Reply: the reply draft is addressed to gareth.pennock@quillbarrow-ceo.com, not to the sender. The Reply-To header steers every answer there. The attacker splits sending (webmail) and receiving (their own domain) so the conversation stays with them.",
       proof: "Reply draft and the Reply-To header.",
     },
     {
-      spots: ["s10"], type: "payment_request", weight: "required",
+      spots: ["s10"], type: "payment_request", accept: ["unusual_request"], weight: "required",
       explain: "Gift cards are cash that cannot be recalled once the codes are shared. No business process buys client gifts by sending photos of card codes.",
     },
     {

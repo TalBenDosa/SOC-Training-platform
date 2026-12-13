@@ -33,6 +33,14 @@ export const key: PhishKey = {
         "Sign-in log: 10:31:47 and 11:31:52 (EST) Clausewren Assistant, non-interactive, k.amsel@ellerwyn-legal.ca, 203.0.113.23 AS64744 Vesterkrog Cloud ApS, python-httpx/0.28.1, grant authorization_code then refresh_token. " +
         "Audit log (mailbox auditing): MailItemsAccessed, AppId 71459c7d-c787-4285-a40e-be29e80f29be, ClientIPAddress 203.0.113.23, MailAccessType Sync, OperationCount 3,559; then Bind, OperationCount 63.",
     },
+    {
+      spots: ["e14"], type: "token_granted", weight: "bonus",
+      explain: "Her browser posted the consent form to login.nimbus365.net/common/consent at 10:31:45: she granted the app its permissions there, without typing a password.",
+    },
+    {
+      spots: ["e12"], type: "user_clicked", weight: "bonus",
+      explain: "Her browser opened the pilot link from the mail at 10:30:58.",
+    },
   ],
   decoys: [
     { spot: "s1", explain: "The address is the real login.nimbus365.net with a valid certificate. In consent phishing the page always is: the attacker never hosts it, which is why a URL check passes. The redirect_uri inside the address is the only part that points elsewhere." },

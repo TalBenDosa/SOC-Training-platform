@@ -68,7 +68,12 @@ for (const raw of list) {
     ...(deep && Object.values(scope).some(v => v.length) ? { scopeChoices: scope } : {}),
     ...(deep ? { targetChoices: targets } : {}),
   };
-  writeFileSync(join(out, "cases", `${c.id}.json`), JSON.stringify({ ...c, ui }, null, 2));
+  // R6: a web artifact lists the address bar (what the learner sees) before the ASCII url and the saved source,
+  // so the pack never shows the punycode form first.
+  const artifact = c.artifact.kind === "web"
+    ? (() => { const { kind, url, ...rest } = c.artifact; return { kind, addressBar: addressBarText(url), url, ...rest }; })()
+    : c.artifact;
+  writeFileSync(join(out, "cases", `${c.id}.json`), JSON.stringify({ ...c, artifact, ui }, null, 2));
 }
 
 const md: string[] = [];

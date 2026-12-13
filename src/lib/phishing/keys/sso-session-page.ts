@@ -16,7 +16,7 @@ export const key: PhishKey = {
     "Two values join the rows: the client IP of the Okta rows, 203.0.113.160, is the A record of the phishing host, and the session id of the replayed rows (e7 to e9) is the one created for him at 10:56:12 (e10). Revoke his sessions, reset, block, and scope the other recipients.",
   indicators: [
     {
-      spots: ["e1"], type: "user_clicked", weight: "bonus",
+      spots: ["e1", "e13"], type: "user_clicked", weight: "bonus",
       explain: "t.salmi opened the link at 10:55:31: the meetro redirect was his own click, and every row after it follows from it.",
       proof: "Proxy: 2026-12-08 10:55:31, t.salmi, GET go.meetro.io/r, 302.",
     },
@@ -36,7 +36,7 @@ export const key: PhishKey = {
       proof: "URL tool: login_hint=t.salmi%40pakkasranta.com in the u= parameter and the first hop; proxy log: t.salmi's browser loaded /signin/verify?login_hint=t.salmi%40pakkasranta.com.",
     },
     {
-      spots: ["s5", "e2", "e15", "e16", "e3", "e6", "e10", "e7", "e8", "e9"], type: "aitm_proxy", weight: "required", decides: true,
+      spots: ["s5", "e2", "e15", "e16", "e3", "e6", "e10", "e7", "e8", "e9"], type: "aitm_proxy", accept: ["credentials_submitted"], weight: "required", decides: true,
       explain: "t.salmi's browser never talked to login.pakkasranta.com during the sign-in: it posted his password and the push verification to the homoglyph host, and Okta saw the sign-in come from that host's IP. " +
         "That is a relay page that passes the credentials and push through and keeps the session cookie. The sandbox cannot show it, because the kit sends scanners to the real homepage; the proxy log can.",
       proof: "Proxy log: 10:56:04 POST login.xn--pakkasrnta-kj3e.com/idp/idx/identify, 10:56:05 POST /idp/idx/challenge, 10:56:09 and 10:56:13 POST /idp/idx/authenticators/poll, no request to login.pakkasranta.com; Okta log: auth_via_mfa SUCCESS and user.session.start at 10:56:12 from 203.0.113.160 (the A record of that host) with his own Mac user agent, relayed by the page; from 10:56:40 the same session id 102Rk8wXe5JmN0aBbX37kaBed is used from that IP with a Windows user agent, and SSO to AWS and GitHub.",
@@ -55,7 +55,7 @@ export const key: PhishKey = {
       explain: "'Your session has ended' gives a reason to sign in at once without checking the address.",
     },
     {
-      spots: ["e7", "e8", "e9", "e10"], type: "account_misused", weight: "required", followUp: true,
+      spots: ["e7", "e8", "e9", "e10", "e6"], type: "account_misused", weight: "required", followUp: true,
       explain: "The session t.salmi's push created at 10:56:12 is then used from the phishing server with another browser: a sign-on policy check, AWS IAM Identity Center and GitHub. He did none of that; the session is in someone else's hands.",
       proof: "Okta rows 10:56:12 to 10:58:31: one session id from 203.0.113.160, a Windows user agent after 10:56:40.",
     },
@@ -84,9 +84,13 @@ export const key: PhishKey = {
       proof: "Audit (CloudTrail): 08:58:17 and 08:58:24 GetSecretValue prod/build/store-publish-key and prod/build/code-signing-passphrase from 203.0.113.160; Audit (GitHub): repo.download_zip 08:59:05, 08:59:21, 08:59:40 by tsalmi-pakkasranta from 203.0.113.160.",
     },
     {
-      spots: ["e18"], type: "user_clicked", weight: "bonus",
+      spots: ["e18", "e20"], type: "user_clicked", weight: "bonus",
       explain: "m.korhonen opened the link too, at 10:58:07, and the homoglyph page loaded for him. His next rows go to our real login.pakkasranta.com and his Okta session stays on the office address; no form POST of his reached the page.",
       proof: "Proxy: 10:58:07 m.korhonen GET go.meetro.io/r, 302; 10:58:08 GET login.xn--pakkasrnta-kj3e.com/signin/verify, 200; then 10:58:46 GET login.pakkasranta.com/app/UserHome.",
+    },
+    {
+      spots: ["t1"], type: "mass_recipients", weight: "bonus",
+      explain: "Message trace: the same message went to 10 people in the studio at 10:51, one of them bounced. A short, chosen list rather than a blast, but the same lure to every developer is a campaign.",
     },
   ],
   decoys: [

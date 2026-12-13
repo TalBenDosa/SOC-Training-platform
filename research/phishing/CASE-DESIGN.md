@@ -1112,3 +1112,300 @@ Work list: C:/dev/phish-playtest/R5-SUMMARY.md (items 1 to 8). Tal's decisions o
 - **Level fit** (item 7): bank-device-text and contract-signature-request move to intermediate. Chosen over "two linked records" because both are legitimate notices that one authoritative record settles (the bank audit at the same minute as the MDM enrolment; the user's own thread and the code given by phone), and settling a scary but genuine notice from the system of record is the habit an intermediate analyst should practise; an advanced scope step with nothing in it taught nothing. Their empty scope blocks are removed. business-wallet-review is left at its level for Tal (see open decisions).
 - **Help** (item 8): Verify signatures says "No DKIM-Signature in this message" when only ARC sets are present, and our own ARC set shows "what we recorded" with one line saying it describes the message and does not vouch for the sender, instead of a pass badge. staff-portal-login gets the orbimail.io Domain lookup entry (copied from the registry) and the WHOIS spot joins freemail_sender; new gate G33 requires a Domain lookup entry for every sender domain the learner meets. Beginner and intermediate email cases show under the verdict definitions: "No link or attachment does not mean safe. Check where a reply would go (Reply-To) and which server really sent it (the lowest Received lines and our gateway's stamp)."
 - Not done in this wave: opening the original lure email from the assistant-permissions-page mail search (it needs a full inbound message on the fictional Nimbus 365 platform; shared-file-viewer already opens its lure as m1).
+
+## 15. Round 6 playtest fixes (2026-12-13)
+
+Work list: C:/dev/phish-playtest/R6-SUMMARY.md (items 1 to 6). Tal's decisions of 2026-12-13 are taken as given: Microsoft audit operation names inside the fictional suite stay; "attack code ran while signed in" counts as an affected account; voicemail-notification and sso-session-page stay expert; business-wallet-review stays intermediate; the new expert actions are required; the no-link hint stays at intermediate; the intro flag stays per device.
+
+### 15.1 Wave H: base rate, twins, neutral tickets, spot placement
+
+Root cause (R6): at expert 8 of 11 cases were malicious and several tickets leaned to "something bad happened", so "it looks phishy" scored 8 of 9 verdicts for tier2. Two levers, as briefed: more expert legitimate twins of the same shape, and removal of the specific lines the testers quoted. Real phishing keeps its signals; we did not scrub every suspicious line.
+
+- **Three new expert legitimate twins** (designer notes below, 15.4 to 15.6): voice-message-link (email, twin of voicemail-notification: a voicemail notice from a never-seen provider domain, no audio, a tracked Play button), card-payment-check-text (SMS, twin of corporate-card-alert-text: a held card payment in the Orvane thread, reply Y or N, a call from the bank's number), partner-files-page (web, twin of network-message-page and shared-file-viewer: a Boxlane guest share with a prefilled address and an emailed one-time code). Expert now holds 14 cases, 6 of them not malicious, and every channel has at least one. Each twin is decided only by tool rows (WHOIS and certificate ownership, aligned authentication, the provider or bank or partner record, the IdP or bank audit row of the user's own session).
+- **Neutral tickets**: no brief cites the security training any more (it had become a tell of the legitimate cases: staff-sign-in-address and both new twins used it); voicemail-notification no longer says "nothing played" (she pressed Play and asks whether it is real); speakers-checkin-invite no longer says "the screen never joined"; sso-session-page no longer says "he had opened the link" (he asked whether the mail was the usual IT notice and attached the page its link opened). corporate-card-alert-text keeps "She did not make the payment in today's texts" because its twin carries the same line and it is true there too (a colleague's booking charged her card).
+- **Deciding lines removed**:
+  - speakers-checkin-invite: the body is plain text again (it is text/plain format=flowed, RFC 3676, so no bold); "Your institute's room screens connect to outside meetings through your Isbrevik sign-in", the printed room code and "(valid for 10 minutes; if it has run out, reply...)" are gone. The link already carries the code (verification_uri_complete, RFC 8628 section 3.3.1), so the mail only says "open the room check-in link below on your laptop and follow the steps there" and "The check-in link is set up for this morning's session only". The device page now appears only behind the URL tool's redirect.
+  - delivery-update-thread: the genuine 26 November proof-of-delivery text now uses Veltra Post's own redirect endpoint (vltr.post/r?u=<base64 of www.veltrapost.com/track/...>), so the /r?u= shape is no longer unique to the forged text; where u= lands decides, which the URL tool shows.
+  - sso-session-page: the saved page source is what "Save page as, Webpage complete" writes (resources rewritten to the local _files folder, relative form action), so the punycode host no longer sits in the source; the status bubble on link hover now formats the target like the address bar (Chromium formats both with the same IDN display rules), so it shows the Unicode name too. The address bar keeps the dotted a: the homoglyph is the attack and needs a deliberate look.
+  - shared-file-viewer: the URLs tool names a popup's address line "Window "<title>", its address line" instead of "Window inside the page", and the sandbox note no longer counts windows ("open windows and tabs 1 (before: 1)") or names the hidden div; the deciding fact stays in the page source and in "Hosts contacted in this session".
+  - voicemail-notification: kept the compromised third-party sender (info@felsrain.ch under the display name the genuine notices use). That is what real voicemail lures from hijacked mailboxes look like; the new twin, where a never-seen provider domain is the real one, makes the From line alone undecidable.
+- **Play pack order**: a web artifact now lists `addressBar` before `url` and `source` (scripts/phish-playpack.ts), so the pack never shows the ASCII form first.
+- **Spot placement** (item 2): findings now count on the adjacent spots that carry the same fact, from the R6 submissions (scripts/phish-regrade-detail.ts on subs-v6): contest-vote-text impersonates_contact on the sender line s1; parcel-address-text sender_number on the message prefix; mailbox-storage-notice external_origin on From; maritime-briefing-request each of the three questions; mobile-plan-text the offer texts; container-booking-reply the "Sorry for the late reply" line; corporate-card-alert-text the call line; delivery-update-thread the address request and the link (compromised_site); voicemail-notification the Play button (cloaking) and the WHOIS of the landing domain; recruiter-message-link the WHOIS of the look-alike; sso-session-page the page loads (user_clicked), the push success row (account_misused), the identify POST (credentials_submitted). Right Aftermath labels on rows that show that thing are accepted or are bonus findings (user_clicked on the opening rows in mailbox-storage-notice, network-message-page, shared-file-viewer, container-booking-reply, assistant-permissions-page; token_granted on the consent POST and on the Keycloak GRANT_CONSENT and VERIFY_USER_CODE rows; data_accessed on the stealer's SensitiveFileRead rows). The Decide panel gains one rule (GRADING_RULES, last line): which kind of spot each label family belongs on, and that either place counts when one fact shows in two places.
+- **Countable tool facts get a spot**: the message trace counts are one spot, `t1` in every case that has a trace (withRowSpots; the id is the same in every case, so it says nothing). mass_recipients now sits on t1 wherever the key has it, and is a bonus finding on t1 in sso-session-page (10), membership-renewal-hold (31), voicemail-notification (9) and network-message-page (8). mass_recipients is offered on web cases too (their lure mail has a trace).
+- **levelRule**: a WHOIS block (w-spot) and the trace spot count as tool rows, not the artifact (L3 and L5 measured them as artifact spots before).
+- **Gates** (scripts/phish-gate-r6.ts, blocking): G34 base rate (at least 40% of expert cases not malicious, one per channel) and twin shape (two clears, each with a tool spot; four decoys, two on the artifact); G34b tickets (no training citation; no failure narration at expert); G35 trace spot; G36 same fact on adjacent spots (SMS sender and prefix, Reply-To line and header, link and its proxy row); G37 no punycode host in a web page's saved source when the bar shows Unicode; G38 play pack order. G25 also fails "window inside the page", "open windows and tabs N" and "in the page source, hidden".
+
+### 15.4 Designer A notes: voice-message-link
+
+Case: `voice-message-link` (email, expert, legitimate). The twin of `voicemail-notification`: the same surface (an organisation-branded voicemail notice from a sender domain the analyst has never seen, no audio attached, one Play button), and this time it is the real notice. Only tools decide.
+
+Files: `src/lib/phishing/cases/voice-message-link.ts`, `src/lib/phishing/keys/voice-message-link.ts`, one import and one array entry in each `index.ts`, `research/phishing/domain-checks-r6a.json`. types.ts and brands.ts unchanged.
+
+#### Organisation row (CASE-DESIGN section 5)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Brackwater Homes | Housing association (social landlord, about 7,000 homes) | United Kingdom | about 520 staff | Exchange Online (UK region) with Microsoft Entra ID single sign-on; hosted telephony from Dunwray Voice | brackwater-homes.org.uk | voice-message-link |
+
+External banner (house style, names the organisation): "External email: this message came from outside Brackwater Homes. Be careful with links and attachments, even from senders you recognise."
+
+Tenant GUID 4b79d7b3-8d0c-4d26-bdd6-b81ae3f5a836 (X-MS-Exchange-CrossTenant-Id, X-EOPTenantAttributedMessage, and the tenant in the SAML redirect URL). Exchange hosts GBRP265: EOP LO3PEPF00002E1B, frontends LO2P265CA0218 / 0144 / 0061 / 0077, mailbox servers CWLP265MB6274, CWLP265MB5517, LO0P265MB3871, LO0P265MB2208 (grep: not used in any other case). Head office place: Halifax (West Yorkshire). People (initial plus surname in addresses): r.ashgrove (Rosalind Ashgrove, Income Officer, ext. 2217, reporter), e.tolliver (Ewan Tolliver, ICT Infrastructure, telephony administrator), j.thornbury, s.blackwood, the shared repairs@ mailbox. Phone numbers: Ofcom drama ranges only (+44 113 496 0xxx Leeds, +44 7700 900xxx).
+
+Third party (not a consumer brand, not in brands.ts, data only): **Dunwray Voice**, the hosted telephony service of Dunwray Communications Ltd, Manchester. Domains dunwray.co.uk (corporate, portal, first notification platform, registered 2009) and dunwray-alerts.com (second notification platform, registered 2026-11-12). Its notification template: organisation-branded logo block ("<Org> | Voicemail"), table From / Received / Length / Mailbox, teal #1f5f7a header bar and rect button, footer "<Org> | Voicemail provided by Dunwray Voice". Platform 1 (until 2026-12-07 18:00): voicemail@dunwray.co.uk, X-Mailer "Dunwray Voice Notify 4.8", Message-ID `<vm.<UTC time>.<mailbox>.<msg id>@dunwray.co.uk>`, subject "Voice message from ...", WAV attached, Play link straight to portal.dunwray.co.uk/vm/play/<id>, internal host notify-p1-02. Platform 2: voicemail@dunwray-alerts.com, X-Mailer "Dunwray Notify 5.1", Message-ID `<vm2.<UTC time>.<mailbox>.<msg id>@notify.dunwray-alerts.com>`, subject "Voicemail from ...", Play link through link.dunwray-alerts.com/c/<token>?m=<id>, internal host notify-p2-04. Both relay through mta2.dunwray.co.uk (198.51.100.51); the provider's customer communications go through mta1 (198.51.100.50). Postfix long queue ids generated with scripts/phish-qid.ts.
+
+#### Network allocation used (block A of round 6)
+
+| IP | ASN | Role |
+|---|---|---|
+| 198.51.100.50 | AS64750 Dunwray Communications Ltd, GB | mta1.dunwray.co.uk (provider notices to administrators, m3) |
+| 198.51.100.51 | AS64750 | mta2.dunwray.co.uk (every voicemail notice, old and new platform); in `_spf.dunwray.co.uk` = ip4:198.51.100.50/31 |
+| 198.51.100.52 | AS64750 | dunwray.co.uk / www |
+| 198.51.100.53 | AS64750 | portal.dunwray.co.uk (rDNS portal-lb1.dunwray.co.uk) |
+| 198.51.100.54 | AS64750 | link.dunwray-alerts.com (rDNS link-lb1.dunwray.co.uk) |
+| 192.0.2.41 | AS64751 Calvarth Fibre Ltd, GB | Brackwater Homes office egress (rDNS gw1.brackwater-homes.org.uk) |
+
+Unused from the block: 198.51.100.55-56, 192.0.2.40 and .42-.49, all of 203.0.113.30-39, AS64752-AS64754. Real Microsoft infrastructure appears only as other cases show it (EOP internal 10.167.x hop, login.microsoftonline.com and teams.microsoft.com in proxy rows, recorded as real-service).
+
+#### Authentication row (CASE-DESIGN section 6 table)
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | Aligned | DMARC policy | DMARC |
+|---|---|---|---|---|---|---|---|---|---|
+| voice-message-link | 198.51.100.51 | dunwray-alerts.com | dunwray-alerts.com | dunwray-alerts.com | pass (include:_spf.dunwray.co.uk) | pass (s=dn2611) | both yes | reject | pass |
+
+#### Case note (section 6 style)
+
+**voice-message-link** (email, expert, Brackwater Homes, United Kingdom, legitimate): the housing association's hosted telephony provider moved the tenant to its second notification platform on Monday 7 December at 18:00 (new sender domain dunwray-alerts.com, registered by the provider on 12 November, Play links through a click tracker), and at 18:12 the association's own telephony administrator set delivery to "Email with link only" after a data protection review (tenants' voicemails were being copied into mailboxes as WAV files). On Tuesday at 09:12 the income officer gets her first notice from the new sender: no recording, one Play button, "this link works for 14 days". She presses Play, the portal asks her to continue with her work account, she does, then she reports it because it "felt like the training examples" and asks whether to change her password. Decoys on the artifact: the sender domain (provider name plus a word, four weeks old), the missing attachment, the tracked Play button, the expiry line; on the tools: the "Newly registered" engine and NRD category on the WHOIS block, the tracker's 302 in the proxy, her 12 KB POST to the portal (the SAML response). Clears: our stamp and the aligned DKIM; the WHOIS of both provider domains (same registrant, registrar, name servers; the OV certificate names the provider); the same relay and Message-ID form as her earlier notices from voicemail@dunwray.co.uk; the provider's announcement to the administrator, CHG0007731 and the provider's settings audit; and the decisive correlation: the SAML redirect goes to our own Entra tenant (same GUID as X-MS-Exchange-CrossTenant-Id), Entra logged one interactive sign-in to the enterprise app "Dunwray Voice Portal" from her office IP, her Edge, her compliant laptop and her morning session (token from the PRT, no password), then the audio GET; the provider's voicemail log holds this exact call and records it played by her SSO account. Actions: notify_user (verify_out_of_band optional). Wrong: block_sender, block_url, block_ip, purge_mailboxes, reset_credentials, revoke_downstream, isolate_host, report_brand, mark_spam. Scope empty; r.ashgrove optional as recipient. No release_message: the message was never held.
+
+#### Deciding evidence (why the ticket and the artifact alone do not decide)
+
+The artifact has every tell testers used to decide `voicemail-notification` (a known display name over an unseen domain, no audio, one Play button) plus an expiry line and a combo-squat-shaped domain; the ticket repeats the user's doubts and asks about her password, and vouches for nothing. What decides it:
+- Domain lookup w1 (dunwray-alerts.com) and w2 (dunwray.co.uk): registrant Dunwray Communications Ltd on both, MarkMonitor, NS ns1/ns2.dunwray.co.uk; OV certificate O=Dunwray Communications Ltd; SPF include:_spf.dunwray.co.uk; DMARC rua to dunwray.co.uk.
+- Headers h1, h2, h3, h10: stamp spf/dkim/dmarc pass for dunwray-alerts.com; relay mta2.dunwray.co.uk (198.51.100.51) after the provider's internal notify-p2-04; compare e5/e6 (m1, m2): the same relay from notify-p1-02.
+- Mail search e7 (m3): the provider's 18 November announcement to the telephony administrator naming the new sender, the tracker host and the link-only option. Records e23 (CHG0007731), e24 (settings audit 18:00:03 platform move, 18:12:41 link only by e.tolliver), e25 (voicemail log: this call, message 7f3a91c2, played by her SSO account).
+- Proxy e8 to e15 and Entra e21, e26, header h11: tracker, portal, SAML redirect to tenant 4b79d7b3-... (equals X-MS-Exchange-CrossTenant-Id), POST of the SAML response to the reply URL registered in the enterprise application, audio GET 304,640 bytes; one interactive Entra sign-in to Dunwray Voice Portal at 09:31:51 from 192.0.2.41 in her own session, device BWH-LT-0217 compliant, incoming token primaryRefreshToken. Baseline e17 to e20, e22, including her sign-in to the same app on 24 November when she played the 24 November notice.
+
+No EDR view: the brief asked for none and nothing on the endpoint is part of the story.
+
+#### References
+
+- RingCentral support, "Managing messaging notifications in the Admin Portal" (article 9740): the "Include attachment with email" option for voicemail notifications, https://support.ringcentral.com/s/article/9740
+- Webex help, "Configure organizational settings for voicemail" (hc69wk): administrators control whether voicemail is copied to email, https://help.webex.com/hc69wk ; user side: https://help.webex.com/en-us/article/fdkhld/Configure-your-voicemail-settings
+- Zoom community answers on the company-level choice of audio file or transcription in voicemail emails, https://community.zoom.com/t5/Zoom-Phone-System/voicemail-email-delivery/m-p/7113 (community source, not used in the key)
+- Zscaler ThreatLabz, "Resurgence of Voicemail-themed Phishing Attacks Targeting Key Industry Verticals in the US" (June 2022), https://www.zscaler.com/blogs/security-research/resurgence-voicemail-themed-phishing-attacks-targeting-key-industry ; coverage: https://www.theregister.com/2022/06/21/phishing-voicemail-microsoft-zscaler/
+- Zscaler ThreatLabz, "New Voicemail-Themed Phishing Attacks Use Evasion Techniques and Steal Credentials" (July 2020), https://www.zscaler.com/blogs/security-research/new-voicemail-themed-phishing-attacks-use-evasion-techniques-and-steal-credentials
+
+The key's reference names RingCentral, Webex Calling and Zscaler ThreatLabz in neutral teaching text only; nothing on the artifact.
+
+#### Domain and name checks (research/phishing/domain-checks-r6a.json, 2026-12-13)
+
+Unregistered by registry RDAP (rdap.nominet.uk for .uk, rdap.verisign.com for .com; controls google.co.uk and google.com answered 200) and by port-43 WHOIS (whois.nic.uk "No match ... has not been registered"; whois.verisign-grs.com "No match"; controls found), plus NXDOMAIN on Google and Cloudflare DNS: brackwater-homes.org.uk and brackwater.org.uk (org), dunwray.co.uk, dunwray-alerts.com and dunwray.com (third party; dunwray.com is not used, checked so the provider name has no live .com). microsoftonline.com recorded as real-service (data only). Exact-string web searches found no organisation or page for "Brackwater Homes" / "Brackwater Housing", "Dunwray" (nearest unrelated: Dawnray Management, Dunraven Holdings), "dunwray-alerts.com" / "dunwray.co.uk", or "Calvarth" (ISP name).
+
+#### Gate output for this case
+
+`npx tsx scripts/validate-phishing.ts` and `PHISH_GATE_STRICT=1 npx tsx scripts/validate-phishing.ts`: no line for voice-message-link (and none for dunwray, brackwater, calvarth or AS6475x); both runs PASS for the whole set at the time of the run. `npx tsc --noEmit` clean; `npx vitest run src/lib/phishing` 188 of 188 passed.
+
+#### Open for the lead
+
+- Registrar MarkMonitor for a mid-size telephony provider, and Safenames for the housing association, are real registrars used as data (same class as earlier cases). Change if you prefer one registrar name across the set.
+- The SAML redirect shows the real login.microsoftonline.com host in proxy rows and the sandbox request list (as teams.microsoft.com already appears in voicemail-notification). The alternative was AD FS on the organisation's own domain; Entra keeps the "token from the device's sign-in session" evidence that mirrors the replay row of the malicious twin.
+- The Entra row writes "Authentication protocol: SAML 2.0"; the Graph field value is `saml20`. Kept the readable form.
+- The sandbox's IdP request is noted as "a sign-in page that asks for an account name. The sandbox stopped here." If the URL tool should not fetch a real Microsoft URL even in notes, drop that request; the proxy rows carry the evidence.
+- The other notices of this morning (e2 to e4) from the new sender show the platform at work for several users; scope keeps only r.ashgrove optional because they are different messages, not copies of the reported one.
+- No safety filter blocked anything.
+
+### 15.5 Designer B notes: card-payment-check-text
+
+### Round 6, designer B: card-payment-check-text (2026-12-13)
+
+Expert legitimate SMS twin of corporate-card-alert-text. Same surface (a "held" card payment in the genuine OrvaneBank thread, a call from the bank's card security number minutes later, a deadline), opposite verdict; only the bank's and the company's records decide.
+
+#### Organisation row (CASE-DESIGN section 5)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Kornhaupt Messebau | Exhibition stand builder (trade fair stands, events abroad) | Germany | about 210 staff | Exchange Online (Germany region) | kornhaupt-messebau.de | card-payment-check-text |
+
+People (initial plus surname only, used in this case only): s.oberdiek (Travel and Card Coordinator, reporter, laptop KM-NB-0112, iPhone KM-IPH-0057), t.brauckmann (Project Lead, traveller, laptop KM-NB-0148), l.kaya (second traveller), m.hollweg (Head of Projects, approver), r.lindemeyer (Head of Finance, second Business Online user).
+
+#### Network allocation used
+
+| IP | ASN | Role |
+|---|---|---|
+| 192.0.2.86 | AS64602 Ammerwald Glasfaser GmbH, DE (existing ASN and provider, from bank-device-text) | Kornhaupt Messebau office egress (NAT, Wi-Fi KM-Office, VPN full tunnel) |
+| 198.51.100.114 | AS64547 Orvane Bank AG (existing) | orvanebank.de A record, block copied byte for byte from corporate-card-alert-text |
+
+No new ASN was needed (AS64755 to AS64759 stay free). An existing German access provider was reused for the egress rather than inventing a new provider name.
+
+Phone numbers: +49 69 90009 770 only (Frankfurt drama block, the bank's card security number in the other Orvane cases). Her mobile appears only as "mobile ending 8812". The bank's reply short code 80770 is a 5-digit SMS short code, not an E.164 number (the same treatment as Telvio's 4411); an exact-string search found no service using it.
+
+#### Case note (section 6 style)
+
+**card-payment-check-text** (SMS, expert, Kornhaupt Messebau, Germany, legitimate): the OrvaneBank thread holds a genuine sign-in code of Wed 25 Nov 11:40 and a genuine card payment alert of Thu 3 Dec 19:22 (EUR 412.90, RHEINRAIL ONLINE, central travel card ending 2716), then Today 09:51 "We have held a card payment of EUR 3,486.40 at TILMARA BAY HOTEL DUBAI AE ... Was this you? Reply Y or N to 80770. Our card security team may also call you from +49 69 90009 770. We will never ask you for a code, your PIN or your password." and Today 10:04 "Following our call: ... stays on hold until you confirm it ... Unconfirmed payments are declined at 18:00 today." The ticket says she did not make the payment, a man called at 09:55 from the bank's number, read out the payment and asked whether she recognised it, and she hung up; her question is whether to answer Y, N or nothing. The payment is t.brauckmann's prepaid hotel booking (two rooms, 12 to 19 January 2027) for an approved stand build at a Dubai trade fair, made in the company travel booking tool, where the central travel card she holds is lodged. Decoys: the held-payment line, the amount and foreign merchant, the reply-Y/N line, the call line with the bank's number, the 18:00 deadline (artifact); the traveller's checkout POST on her card and her own typed visit to the bank's card security page after the call (tool rows). Clears: card portal plus booking record (approved_change), bank contact history plus card agreement (brand_owned_domain), bank audit log, user administration, MDM and network inventory (usual_pattern), the earlier texts matched to records (known_thread). Actions: notify_user; optional call_bank_known_number and user_guidance; wrong block_number_mdm, report_carrier, report_junk_phone, text_stop, bank_revoke_access, reset_credentials, isolate_host, escalate_finance, hold_payment. Empty scope. Benign twin of corporate-card-alert-text.
+
+#### Deciding evidence (why the ticket and the artifact alone do not decide)
+
+The artifact and the ticket match the malicious twin point for point (held payment, bank thread, bank number calling, user did not make the payment). What differs sits only in rows:
+- Card portal (e16): an authorisation at 09:50:38 for AED 14,700.00 (EUR 3,486.40) at TILMARA BAY HOTEL DUBAI AE, MCC 7011, customer reference BK-26-08817, held by the bank's rules R12 (first merchant country AE on the card) and R31 (above the 90-day maximum), 24 seconds before the text. In the malicious twin the portal shows no authorisation that day.
+- Booking record (e17) and proxy (e8 to e10): t.brauckmann searched Dubai hotels at 09:46:55 and checked out BK-26-08817 at 09:50:21 from KM-NB-0148, paid with the lodged central travel card ending 2716, for trip TR-2026-0412 approved on 2 December; rate held until 18:00 (the deadline in the 10:04 text).
+- Bank contact history (e18): the 09:51:02 check SMS, the outbound call from card security on +49 69 90009 770 at 09:55:41 (answered 09:55:49, ended 09:56:55, agent note "Merchant and amount read out, cardholder will check and call back") and the 10:04:12 follow-up. A forged caller ID leaves no row in the bank's own history. No code was sent today.
+- Bank audit log and user administration (e19, e20): only her own sign-in of 25 November (password + SMS code, 192.0.2.86, matching the 11:40 code text and her proxy rows e1 to e5); payees last changed 14 October, users 30 June, her trusted browsers 0. In the malicious twin: a sign-in from a hosting address with a reused trusted-browser token and a new payee.
+- EDR (e12 to e15) and Intune (e22): ordinary starts of Chrome, Teams and Excel; the iPhone is compliant with no new profile.
+
+#### Design decisions
+
+- Reply route: an iPhone cannot reply to an alphanumeric sender ID (gate G6), so the bank's check names a reply short code, 80770, which the card agreement record lists beside the app. The user never replied (contact history: 0 replies), so the thread holds no message from her.
+- Why the cardholder did not make the payment: a lodged central travel card is charged by every traveller's booking, and the issuer's card security texts the cardholder. This keeps the ticket line "She did not make the payment" true and identical to the twin, without the brief vouching for anything.
+- Record wording: the bank's records say "card security check" and "rule hits", not the word fraud (gate G2 fails it in business records). Check reference 26-118274 and agent 0417 are written without a letter prefix so the scope list does not offer them as hosts (collect.ts HOST_RE).
+- call_bank_known_number is optional: calling the number on the card is the safe way for her to confirm, and the SOC may do it with her, but notify_user already carries the advice (confirm in the Orvane Business app or on the card number before 18:00). user_guidance is optional (she already acted as trained).
+- bank_revoke_access is wrong: it would cancel the card every company booking runs on and fail t.brauckmann's booking. block_number_mdm on OrvaneBank or the card security number would silence the bank's next real check. escalate_finance and hold_payment treat a real booking as a fraud attempt.
+
+#### References
+
+- FTC Data Spotlight, "IYKYK: The top text scams of 2022" (8 June 2023): texts that ask to reply "yes or no" to verify a large transaction, then a call from a (fake) fraud department: https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2023/06/iykyk-top-text-scams-2022
+- BBB scam alert on fake bank texts asking for a YES or NO reply (do not reply to unsolicited texts; replying marks the number as active): https://www.bbb.org/article/scams/27713-bbb-scam-alert-die%20beantwortung-dieser-falschen-bank-sms-k%C3%B6nnte-sie-tausende%20kosten
+- Nationwide Building Society, "Fraud alert messages" (app alerts with 'Yes, it was me' / 'No, it wasn't me', text alerts, automated calls; "We'll never ask for your account number or PIN in a fraud alert message"): https://nationwide.co.uk/help/fraud-and-security/fraud-alert-messages
+- Sunflower Bank, free fraud text alerts (amount, last four card digits and merchant; reply YES or NO): https://www.sunflowerbank.com/about-us/resources/free-fraud-text-alerts/ (page returned 403 to the fetch; content from the search result)
+- AIB fraud text alerts (reply 1 if the transaction was yours, 9 if not): https://aib.ie/text-alerts (page returned 403 to the fetch; content from the search result)
+- State Employees' Credit Union, irregular card activity alerts ("SECU will not ask for personal information such as online credentials, account numbers, or card numbers"): https://www.ncsecu.org/Home/Irregular-Card-Activity-Alerts.html
+
+#### Domain and name checks (research/phishing/domain-checks-r6b.json, 2026-12-13)
+
+Unregistered (rdap.denic.de 404 with control denic.de 200; NXDOMAIN on Google and Cloudflare DNS over HTTPS): kornhaupt-messebau.de (org), kornhaupt.de (org alternative, not used); brand recheck orvanebank.de. Exact-string web searches: "Kornhaupt" and "Kornhaupt Messebau" (no organisation or person; nearest unrelated surnames Kornhuber, Kornhaeusel and the firm kohlhaas messebau), "Tilmara" hotel (none; nearest Hotel Tilmar in Rimini, unrelated), "Rheinrail" (no operator or company; already used in corporate-card-alert-text), short code "80770" (no service found). Rejected: "Saffra Creek" as the hotel name (too close to a real Dubai Creek hotel name). The travel tool, intranet and ERP are subdomains of the organisation domain; no other domain is new.
+
+#### Open questions for the lead
+
+- The reply short code 80770 is invented and has no fiction range (Germany publishes none for short codes). If you prefer, the 09:51 text can drop the short code and say "Was this you? Answer Y or N in the Orvane Business app", at the cost of a weaker reply-Y/N decoy.
+- CASE-DESIGN section 3 could gain a decoy row: "A card security check with a reply prompt and a call from the bank's number, about a real held authorisation (the bank's contact history records the call)", used in card-payment-check-text.
+- Section 7: Orvane Bank now also uses the reply short code 80770 for card security checks; if another case shows an Orvane check, it should use the same code and wording.
+- Ammerwald Glasfaser GmbH (AS64602) now serves two organisations (Hollerbusch Backstuben and Kornhaupt Messebau) on different addresses; that is realistic for an access provider, but say if you want each organisation on its own provider.
+- No safety filter blocked anything in this run.
+
+### 15.6 Designer C notes: partner-files-page
+
+Expert, web, verdict legitimate. This is the web twin of the "sign in to see a shared document" pattern: a real Boxlane guest share from the organisation's own statutory auditor. Its malicious twins are network-message-page (a user-published page on pages.boxlane.net whose form posts offsite) and shared-file-viewer (a browser-in-the-browser page on a compromised partner site).
+
+#### Organisation (section 5 row)
+
+| Organisation | Sector | Country | Size | Mail platform | Domain | Case |
+|---|---|---|---|---|---|---|
+| Marsaleira Conservas | Canned fish producer (sardines, mackerel and tuna) | Portugal | about 260 staff | Google Workspace | marsaleira.pt | partner-files-page |
+
+- Neither Portugal nor the sector is a victim org in section 5 or in r6-notes-a/b. Portugal appears in the platform only as the home of partner hosting (Ribalta, Serrabel).
+- Users:
+  - i.carvalhal@marsaleira.pt (Inês Carvalhal, Financial Controller, MC-WS-021, 10.31.4.21, Edge 159). She is the reporter.
+  - r.queimado@marsaleira.pt (Rui, CFO, MC-WS-004). Shown as an address only.
+- Partner: Esterlim & Associados, SROC, Lda. (statutory audit firm, Porto), esterlim.pt. The Audit Manager is Leonor Brásio, l.brasio@esterlim.pt.
+- Time zone: Portugal maps to WET in timezone.ts, so every tool is labelled "WET (UTC+0)". The org's local time equals UTC in December.
+- First draft and why it changed: the first draft used an Icelandic salmon farm (hraunvala.is, auditor vallholm.is). Iceland is not in COUNTRY_ZONE, so the page fell back to CET and showed every log time one hour off the case's own story. I moved the org to Portugal, which has a zone entry. The Icelandic names were never shipped. Their checks are listed below so they stay free.
+
+#### Network allocation used
+
+| IP | ASN | Role |
+|---|---|---|
+| 192.0.2.70 | AS64544 (Boxlane Inc.), existing | share.boxlane.net, api.boxlane.net, dl.boxlane.net; boxlane.net block copied byte for byte from network-message-page |
+| 192.0.2.183 | AS64544 (Boxlane Inc.) | mta-out-03.mail.boxlane.net, Boxlane's notification MTA (in the mail.boxlane.net SPF, with 192.0.2.182) |
+| 198.51.100.186 | AS64760 (Calhandra Hosting, Lda., PT) | mail.esterlim.pt (Postfix plus Roundcube, DKIM signer) |
+| 198.51.100.187 | AS64760 | esterlim.pt web A record |
+| 203.0.113.212 | AS64761 (Mondegal Fibra S.A.) | Marsaleira office egress, Matosinhos |
+
+Unused from my range: 192.0.2.181, 192.0.2.184-199, 198.51.100.185, 198.51.100.188-199, 203.0.113.210-211, 203.0.113.213-218, AS64762-AS64764.
+
+#### Case note
+
+Inês reported a Boxlane guest-share page. The page names Leonor Brásio at Esterlim, shows the folder "Marsaleira interim audit 2026" (2 files) and has her address already filled in. It asks her to confirm the address to get a one-time code. She did this, entered the code and downloaded two PDFs. Then she remembered the training example.
+
+What it gives the analyst:
+- Proxy rows (e1-e7):
+  - the page;
+  - its script;
+  - POST to api.boxlane.net/guest/v1/otp/request;
+  - POST to api.boxlane.net/guest/v1/otp/verify;
+  - the files list;
+  - two PDFs from dl.boxlane.net.
+- Workspace login rows (e8-e10).
+- EDR FileCreated (e11, e12).
+- Mail search:
+  - the auditor's announcement on 3 Dec to both contacts (e13, e14, m1);
+  - the Boxlane invitations to both (e15, e16, m2);
+  - the code mail (e17).
+- Records:
+  - the engagement letter, clause 7.2, Boxlane workspace (e18);
+  - two EDR file pages with pdfid counts (e19, e20).
+- URL tool entries: the page, the form target (405 on GET) and the three footer links.
+- Domain lookup:
+  - boxlane.net (w1);
+  - share.boxlane.net, api.boxlane.net and mail.boxlane.net (no WHOIS, subdomains);
+  - esterlim.pt (w5).
+
+Decoys:
+- On the artifact:
+  - s1, the token URL on a boxlane.net host;
+  - s8, the prefilled address;
+  - s6, "confirm your email, we send a code";
+  - s10, the expiry line.
+- On tool rows:
+  - e4, the code POST;
+  - e17, the code mail.
+
+#### Deciding evidence (clears in the key)
+
+1. **brand_owned_domain** (w1, s7, e1):
+   - boxlane.net WHOIS shows Boxlane Inc., MarkMonitor, 2012, and the *.boxlane.net DigiCert certificate.
+   - The share and api hosts are on Boxlane's edge in AS64544.
+   - The form posts to api.boxlane.net with no password field.
+   - The service header reads x-bx-service: share-guest. That is not a pages.boxlane.net publication (those carry x-bxp-owner/x-bxp-published and the "Made with Boxlane Pages" badge).
+   - The sandbox got the same 18,734 bytes as her browser, so there is no cloaking.
+2. **aligned_auth** (e15, e16):
+   - Boxlane's invitation passes DKIM d=mail.boxlane.net s=bx2026, aligned with From, plus SPF 192.0.2.183 and DMARC p=reject.
+   - Reply-To is the auditor.
+   - It went only to the two named contacts.
+3. **expected_by_user** (e13, e14, e18):
+   - The auditor announced this exact folder and the code step on 3 Dec from esterlim.pt, with aligned DKIM.
+   - The engagement letter, clause 7.2, names the auditor's Boxlane workspace and the same two contacts.
+4. **content_clean** (e19, e20, e11, e12, e6, e7):
+   - Two plain PDFs, pdfid all zero including /URI 0. The sizes match between proxy and EDR.
+   - No host follows the downloads. This is the check that separates it from the abused-share pattern, where a view-only document links on to an AiTM sign-in.
+5. **usual_pattern** (e8, e9, e10):
+   - The Workspace login log shows only morning office sign-ins with passkeys.
+   - The guest code belongs to Boxlane, and no password of ours was used.
+
+Actions:
+- Required: notify_user. verify_out_of_band is optional.
+- Wrong: block_url, block_ip, block_sender, purge_mailboxes, reset_credentials, revoke_downstream, report_brand, notify_partner, isolate_host.
+- Scope is optional only (both recipients).
+
+#### References
+
+- Microsoft Entra External ID, email one-time passcode authentication for B2B guests: https://learn.microsoft.com/entra/external-id/one-time-passcode
+- Google Drive, sharing with visitors who have no Google account (verification code by email): https://support.google.com/drive/answer/9195194
+- Microsoft Threat Intelligence, "File hosting services misused for identity phishing", 8 October 2024 (real share notifications from compromised vendor accounts, email OTP gate, view-only file linking to AiTM): https://www.microsoft.com/en-us/security/blog/2024/10/08/file-hosting-services-misused-for-identity-phishing/
+- SharePoint and OneDrive integration with Entra B2B (guest OTP for external sharing): https://learn.microsoft.com/sharepoint/sharepoint-azureb2b-integration-preview
+
+#### Domain checks (all 2026-12-13, recorded in domain-checks-r6c.json)
+
+| Domain | Role | Result | Method |
+|---|---|---|---|
+| marsaleira.pt | org | unregistered | No .pt RDAP in the IANA bootstrap. whois.dns.pt port 43 timed out from this host. dns.google and Cloudflare DoH: NXDOMAIN (control publico.pt resolves). Web search: no "Marsaleira". marsaleira.com: Verisign no match, RDAP 404. |
+| esterlim.pt | third-party | unregistered | DoH NXDOMAIN on both resolvers. esterlim.com NXDOMAIN. Web search "Esterlim": nothing, not in the OROC SROC lists returned. |
+| calhandra-host.pt | third-party (NS host) | unregistered | DoH NXDOMAIN. No "Calhandra Hosting" company found. |
+| mondegal.pt | third-party (ISP name) | unregistered | DoH NXDOMAIN. No "Mondegal Fibra" company found. |
+| boxlane.net | brand recheck | unregistered | Verisign WHOIS no match, RDAP 404 (control google.net 200), NXDOMAIN. |
+
+Dropped names, checked and not shipped:
+- hraunvala.is, vallholm.is, hrimnet.is, bruarnet.is: ISNIC RDAP 404 (control mbl.is 200), ISNIC WHOIS "No entries found", NXDOMAIN.
+- hraunvala.com, vallholm.com: Verisign no match.
+
+People searched, no match: "Leonor Brásio", "Inês Carvalhal", "Rui Queimado".
+
+#### Open questions
+
+1. **.pt registry answer is missing.** The .pt registry WHOIS was unreachable from this host (port 43 timeout), and .pt has no RDAP. The four .pt records rest on NXDOMAIN at two resolvers plus web search. Earlier rounds recorded whois.dns.pt "No Match" for their .pt names. A rerun from another network would close this.
+2. **mail.boxlane.net is new.** The shared boxlane.net block has no MX, SPF, DMARC or DKIM, so Boxlane's notification mail is sent from mail.boxlane.net, a subdomain entry with its own SPF, DMARC p=reject and DKIM key (selector bx2026). Any later case with Boxlane mail should reuse this exact entry and key.
+3. **Canonical guest-share page.** This case first sets the look of Boxlane's guest-share page:
+   - share.boxlane.net with an opaque token and inv=;
+   - a read-only prefilled address and a "Send code" rect button in #0369A1;
+   - footer Help, Privacy, Report abuse;
+   - x-bx-service: share-guest.
+
+   CASE-DESIGN section 7 could record it next to the Boxlane mail look.
+4. **Missing countries in timezone.ts.** COUNTRY_ZONE in timezone.ts has no entry for Iceland (and other non-CET countries). A case set there silently shows CET times. Adding entries, or a gate that flags an unmapped country, would prevent this.

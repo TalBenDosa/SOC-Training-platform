@@ -9,7 +9,7 @@ export const key: PhishKey = {
     "The small fee is the hook: the card data is the goal. 'Reply Y, then reopen' is a known trick to make the phone turn an unknown sender's link clickable.",
   indicators: [
     {
-      spots: ["s1", "e1"], type: "sender_number", weight: "required",
+      spots: ["s1", "e1", "s2"], type: "sender_number", weight: "required",
       explain: "A courier texts from its own sender ID or short code, not from a private +44 mobile number to an Irish company phone. The Veltra Post help centre says its texts come from the sender name VeltraPost and never from a mobile number.",
     },
     {

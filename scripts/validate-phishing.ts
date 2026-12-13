@@ -28,6 +28,7 @@ import { checkR4 } from "./phish-gate-r4";
 import { checkWaveA } from "./phish-gate-wave-a";
 import { checkWaveC } from "./phish-gate-wave-c";
 import { checkR5, checkR5Choices, checkR5Headers } from "./phish-gate-r5";
+import { checkR6, checkR6Pack, checkR6Set } from "./phish-gate-r6";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -882,7 +883,11 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR5(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR5Choices(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR5Headers(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR6(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
+  // Round 6: base rate of expert cases and the play pack order.
+  checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  checkR6Pack((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry
   // before use. research/phishing/domain-checks.json holds one record per registrable domain:

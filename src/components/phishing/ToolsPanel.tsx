@@ -211,11 +211,13 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "qr" && <QrTool payloads={qrs} open={decoded} setOpen={setDecoded} />}
         {tab === "trace" && c.tools.messageTrace && (
           <Section title="Message trace (same sender and subject, last 24 hours)">
-            <KV k="Recipients" v={String(c.tools.messageTrace.recipients)} />
-            <KV k="Delivered" v={String(c.tools.messageTrace.delivered)} />
-            <KV k="Safe Links clicks" v={c.tools.messageTrace.clicked !== undefined ? String(c.tools.messageTrace.clicked) : undefined} />
-            <KV k="Replied" v={c.tools.messageTrace.replied !== undefined ? String(c.tools.messageTrace.replied) : undefined} />
-            <KV k="Note" v={c.tools.messageTrace.note} mono={false} />
+            <WhoisSpot spot={c.tools.messageTrace.spot} label={`Message trace: ${c.tools.messageTrace.recipients} recipients, ${c.tools.messageTrace.delivered} delivered`}>
+              <KV k="Recipients" v={String(c.tools.messageTrace.recipients)} />
+              <KV k="Delivered" v={String(c.tools.messageTrace.delivered)} />
+              <KV k="Safe Links clicks" v={c.tools.messageTrace.clicked !== undefined ? String(c.tools.messageTrace.clicked) : undefined} />
+              <KV k="Replied" v={c.tools.messageTrace.replied !== undefined ? String(c.tools.messageTrace.replied) : undefined} />
+              <KV k="Note" v={c.tools.messageTrace.note} mono={false} />
+            </WhoisSpot>
           </Section>
         )}
         {terms.length > 0 && <Glossary terms={terms} />}
