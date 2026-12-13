@@ -21,7 +21,7 @@ const ALL: PhishCase[] = [...PHISH_CASES, PHISH_TUTORIAL];
  * need more benign spots on the message (case content, soc-phishing-lead). Each still stays under the
  * beginner cap; the test fails once a case meets the target, so the list only shrinks.
  */
-const DENSE_OPEN = new Set(["voicemail-notification", "sso-session-page", "shared-file-viewer", "corporate-card-alert-text", "delivery-update-thread"]);
+const DENSE_OPEN = new Set(["sso-session-page", "shared-file-viewer", "corporate-card-alert-text", "delivery-update-thread"]);
 
 /** Parts of the artifact that must be spots, as "where: what" for any that is not. */
 function unspotted(c: PhishCase): string[] {

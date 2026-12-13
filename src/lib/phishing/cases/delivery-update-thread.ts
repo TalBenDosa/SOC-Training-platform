@@ -64,7 +64,7 @@ export const case_: PhishCase = {
         inl: [
           { t: "spot", spot: "s10", text: "VeltraPost:" },
           " ",
-          { t: "spot", spot: "s11", text: "Your parcel VP 7350 2186 04" },
+          { t: "spot", spot: "s11", text: "Your parcel" },
           " ",
           { t: "spot", spot: "s12", text: "is on today's route but the delivery address could not be confirmed." },
           " ",

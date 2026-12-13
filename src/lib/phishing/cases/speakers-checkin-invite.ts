@@ -1,6 +1,8 @@
 import type { PhishCase } from "../types";
 
 const DEVICE = "https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW";
+// R5: the mail carries a public short link; only the redirect shows where it opens.
+const CHECKIN = "https://sniplink.cc/Rk4mT9";
 const MEETRO = "https://meetro.io/j/58204917";
 const SITE = "https://www.larnmoor-congress.co.uk/";
 const SUBJECT = "Session 3 speakers: short check-in today at 09:50 CET";
@@ -81,9 +83,9 @@ export const case_: PhishCase = {
       ] },
       { t: "p", inl: [{ t: "b", text: "Joining from a meeting room at Isbrevik" }] },
       { t: "p", inl: [
-        { t: "spot", spot: "s9", text: "Your institute's room screens connect to outside meetings through your Isbrevik sign-in. Open your institute's device page, check that the room code below is filled in, sign in and confirm. The room screen then joins the session by itself." },
+        { t: "spot", spot: "s9", text: "Your institute's room screens connect to outside meetings through your Isbrevik sign-in. Open the room check-in link below, check that the room code below is filled in, sign in and confirm. The room screen then joins the session by itself." },
       ] },
-      { t: "p", inl: [{ t: "link", spot: "s10", text: DEVICE, href: DEVICE }] },
+      { t: "p", inl: ["Room check-in: ", { t: "link", spot: "s10", text: CHECKIN, href: CHECKIN }] },
       { t: "p", inl: [
         "Room code: ",
         { t: "spot", spot: "s11", text: "BXQT-MZRW", bold: true },
@@ -158,6 +160,22 @@ Content-Transfer-Encoding: 7bit`,
   tools: {
     urls: [
       {
+        url: CHECKIN,
+        redirects: [
+          { url: CHECKIN, status: 301 },
+          { url: DEVICE, status: 200 },
+        ],
+        finalUrl: DEVICE,
+        finalTitle: "Sign in to Isbrevik Polar Institute",
+        httpRequests: [
+          { method: "GET", url: CHECKIN, status: 301, note: "text/html, 0 bytes; Location: https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW" },
+          { method: "GET", url: DEVICE, status: 200, note: "text/html, 5.9 KB; Set-Cookie: AUTH_SESSION_ID for sso.isbrevik.no" },
+        ],
+        screenshotNote:
+          "Sandbox run at 10:31. After the redirect, the Isbrevik sign-in layout with the heading 'Device Login'. A red line reads 'Invalid code, please try again.' above an empty box labelled " +
+          "'Enter the code provided by your device and click Submit' and a Submit button. No password box on this page. Requests after the redirect: sso.isbrevik.no only.",
+      },
+      {
         url: DEVICE,
         finalUrl: DEVICE,
         finalTitle: "Sign in to Isbrevik Polar Institute",
@@ -196,6 +214,31 @@ Content-Transfer-Encoding: 7bit`,
       },
     ],
     domains: [
+      {
+        domain: "sniplink.cc",
+        registered: "2019-06-21",
+        registrar: "Dynadot Inc",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.dynadot.com", "ns2.dynadot.com"],
+        a: ["198.51.100.152"],
+        asn: "AS64539 (Corvex Hosting LLC, US)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "clean", note: "Public URL shortener; destinations vary" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["URL shortener"],
+        firstSeen: "2019-07-02",
+        cert: {
+          issuer: "Let's Encrypt YR1",
+          subject: "CN=sniplink.cc",
+          san: ["sniplink.cc", "www.sniplink.cc"],
+          notBefore: "2026-10-28T03:11:52Z",
+          notAfter: "2027-01-26T03:11:51Z",
+        },
+      },
       {
         domain: "isbrevik.no",
         registered: "2002-04-16",

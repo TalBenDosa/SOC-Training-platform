@@ -233,7 +233,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         country: "Germany",
         rdns: "login.azmeerhoven-it.com",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Answers with AD FS response headers (Server: Microsoft-HTTPAPI/2.0) since 2026-12-04" },
+          { engine: "Arclight", verdict: "suspicious", note: "Hosting range; first seen 2026-12-04" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },

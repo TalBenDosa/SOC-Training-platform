@@ -258,7 +258,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64523 (Lintas Residential Broadband)",
         country: "Indonesia",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband). Seen 2026-12-01 to 2026-12-08: authenticated SMTP submissions to 37 mail servers of 29 domains" },
+          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband); in abuse reports since 2026-12-01" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },

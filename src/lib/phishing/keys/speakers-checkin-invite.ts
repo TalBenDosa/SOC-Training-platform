@@ -5,7 +5,7 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Device code phishing (OAuth 2.0 device authorization grant, RFC 8628) run against our own Keycloak. Nothing in the message is forged: it came from the conference organiser's own mailbox through the organiser's own server (SPF, DKIM and DMARC pass and align), " +
-    "it follows a genuine registration mail from the same address, and the only sign-in link is our real device page, https://sso.isbrevik.no/realms/staff/device. The trap is what the code belongs to. " +
+    "it follows a genuine registration mail from the same address, and its only sign-in link is a public short link (sniplink.cc) that opens our real device page, https://sso.isbrevik.no/realms/staff/device, with the code filled in. The trap is what the code belongs to. " +
     "At 09:41:52 a script on a Swedish VPS (203.0.113.241, AS64683 Kolsvik Datacenter AB) asked our Keycloak for a device code for mail-cli, the public client that terminal mail programs use for IMAP and SMTP. " +
     "Twelve seconds later the invitation carrying that code reached h.brennvik as a 'room code'; the same VPS asked for two more codes at 09:43:09 and 09:44:27, each followed by an invitation to j.solbakk and e.mortensby. " +
     "At 09:47 she signed in on our device page from her own laptop, consented to mail-cli (her first consent to that client) and verified the code. Three seconds later the VPS, which had been polling, exchanged the code for her tokens, including an offline refresh token, and has refreshed them every five to ten minutes since. " +
@@ -55,7 +55,12 @@ export const key: PhishKey = {
       explain:
         "The direction is backwards. A room screen shows its own code and the person in the room types that code on our device page. Here an outside organiser mails the code and asks the reader to sign in with it, so whoever generated the code, not a room screen, receives the sign-in. " +
         "RFC 8628 section 5.4 describes exactly this remote phishing of the device flow. Our device page link with a user_code filled in is the same move as the device-login links in the public device code campaigns.",
-      proof: "Message body: 'Open your institute's device page, check that the room code below is filled in, sign in and confirm' with https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW; Records: rooms-display screens show the code themselves.",
+      proof: "Message body: 'Open the room check-in link below, check that the room code below is filled in, sign in and confirm' with https://sniplink.cc/Rk4mT9; URL tool: 301 to https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW, our device page; Records: rooms-display screens show the code themselves.",
+    },
+    {
+      spots: ["s10"], type: "url_shortener", weight: "bonus",
+      explain: "The check-in link is a public short link. Only the redirect shows where it opens: our own device page with the attacker's code already filled in. A room screen never needs a link from outside; it shows its own code.",
+      proof: "URL tool: https://sniplink.cc/Rk4mT9, 301 to https://sso.isbrevik.no/realms/staff/device?user_code=BXQT-MZRW. Domain lookup sniplink.cc: category URL shortener.",
     },
     {
       spots: ["e2", "e3"], type: "mass_recipients", weight: "bonus",

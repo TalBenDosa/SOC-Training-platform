@@ -66,6 +66,23 @@ export function parseUrl(raw: string): UrlParts | null {
   } catch { return null; }
 }
 
+/**
+ * R5 playtest: what a browser's address bar shows for a URL. Browsers display an internationalised
+ * host in Unicode when it passes their spoof checks (Chromium docs/idn.md: one script, no
+ * whole-script confusable, not a top domain once diacritics are removed), so the bar shows
+ * login.pakkasr\u1ea1nta.com while the request, the proxy log and DNS carry login.xn--pakkasrnta-kj3e.com.
+ */
+export function addressBarParts(url: string): { scheme: string; host: string; rest: string } {
+  const scheme = url.startsWith("https://") ? "https://" : url.startsWith("http://") ? "http://" : "";
+  try {
+    const u = new URL(url);
+    const at = url.toLowerCase().indexOf(u.host.toLowerCase());
+    const rest = at >= 0 ? url.slice(at + u.host.length) : url.slice(scheme.length + u.host.length);
+    return { scheme, host: hostToUnicode(u.host), rest };
+  } catch { return { scheme: "", host: url, rest: "" }; }
+}
+export const addressBarText = (url: string): string => { const p = addressBarParts(url); return `${p.scheme}${p.host}${p.rest}`; };
+
 export function defang(url: string): string {
   return url.replace(/^http/i, "hxxp").replace(/\./g, "[.]");
 }

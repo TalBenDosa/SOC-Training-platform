@@ -142,7 +142,7 @@ export const case_: PhishCase = {
           { method: "GET", url: "https://www.workvine.io/legal/privacy", status: 301, note: "Location: /legal/privacy-policy" },
           { method: "GET", url: "https://www.workvine.io/legal/privacy-policy", status: 200, note: "text/html, 97 KB" },
         ],
-        screenshotNote: "The Workvine Privacy Policy. Reached from the copied page, it shows the copy kept Workvine's own links.",
+        screenshotNote: "The Workvine Privacy Policy on www.workvine.io. No forms.",
       },
       {
         url: "https://www.workvine.io/legal/cookies",
@@ -255,7 +255,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Receives POST requests with a Referer on pages.boxlane.net (12 pages) and on 2 other page-hosting services" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Hosting range; first seen 2026-12-07" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

@@ -145,8 +145,7 @@ Authentication-Results: mx.google.com;
         ],
         formAction: POST,
         screenshotNote:
-          "A white page with a green 'Paylio' wordmark and a green pill button 'Log in'. It asks for email and password, then on a second page for the full card number, expiry, CVV and date of birth, then loads www.paylio.money. " +
-          "Both forms post to brackwater-campsite.com; the pages load from paylio-alerts.com.",
+          "A white page with a green 'Paylio' wordmark and a green pill button 'Log in'. It asks for email and password, then on a second page for the full card number, expiry, CVV and date of birth, then loads www.paylio.money.",
       },
       {
         url: "https://www.paylio.money/help",
@@ -254,7 +253,7 @@ Authentication-Results: mx.google.com;
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "clean" },
           { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "suspicious", note: "Path /wp-content/uploads/2026/12/ seen in 3 submissions since 2026-12-06" },
+          { engine: "Bastion", verdict: "suspicious" },
         ],
         categories: ["Travel", "Camping and caravan sites"],
         firstSeen: "2014-05-03",

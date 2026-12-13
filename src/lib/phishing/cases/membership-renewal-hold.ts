@@ -156,7 +156,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         formAction: "https://plusrenew-uk.com/cartwell/api/login",
         screenshotNote:
           "A grey and white page with an orange and dark 'Cartwell' wordmark asks for the account email and password, then for a payment card with CVV and billing postcode. " +
-          "After the first redirect every request goes to plusrenew-uk.com.",
+          "Hosts requested after the first redirect: plusrenew-uk.com.",
       },
       {
         url: TXT,
@@ -219,7 +219,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { method: "GET", url: F3, status: 302, note: "Location: https://www.cartwell.co.uk/help; Server: pw-click" },
           { method: "GET", url: "https://www.cartwell.co.uk/help", status: 200, note: "text/html, 61 KB; x-cache: Hit from edge" },
         ],
-        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says: 'Membership payments are only managed under Your account, never through a link in an email.'",
+        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says: 'Your membership renews each year with the card saved in Your account. To change the card, go to Your account, then Cartwell Plus.'",
       },
     ],
     domains: [
@@ -363,9 +363,9 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
       tz: "UTC",
       total: 31,
       rows: [
-        { spot: "e1", time: "2026-12-08 07:36:42", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 08:02", messageId: "<4dQBz81TmLz7wPq@mta2.trivanto-mail.com>" },
-        { spot: "e2", time: "2026-12-08 07:36:44", recipient: "r.mcbride@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof); release requested 07:58", messageId: "<4dQBz83RkNz2xLm@mta2.trivanto-mail.com>" },
-        { time: "2026-12-08 07:37:05", recipient: "accounts@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined (spoof)", messageId: "<4dQBz9Fq0Wz5nTb@mta2.trivanto-mail.com>" },
+        { spot: "e1", time: "2026-12-08 07:36:42", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined; release requested 08:02", messageId: "<4dQBz81TmLz7wPq@mta2.trivanto-mail.com>" },
+        { spot: "e2", time: "2026-12-08 07:36:44", recipient: "r.mcbride@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined; release requested 07:58", messageId: "<4dQBz83RkNz2xLm@mta2.trivanto-mail.com>" },
+        { time: "2026-12-08 07:37:05", recipient: "accounts@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Action needed: your Cartwell Plus renewal didn't go through", status: "Quarantined", messageId: "<4dQBz9Fq0Wz5nTb@mta2.trivanto-mail.com>" },
         { spot: "e3", time: "2026-11-09 10:12:31", recipient: "j.pengelly@tollmere-shipping.co.uk", sender: "membership@cartwell.co.uk", subject: "Your Cartwell Plus receipt for November", status: "Delivered", messageId: "<20261109101229.cw.5f1e02a7c4@mx-out6.cartwell.co.uk>", open: "m1" },
       ],
       messages: [

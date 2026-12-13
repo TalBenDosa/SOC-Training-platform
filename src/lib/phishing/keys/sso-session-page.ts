@@ -22,8 +22,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1", "s5", "s9", "e1", "e12", "e13", "e14", "e2", "e15", "e16", "e3", "e17", "e18", "e19", "e20", "e4", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30"], type: "lookalike_domain", weight: "bonus",
-      explain: "xn-- marks a punycode (internationalised) name. Decoded it reads pakkasrạnta.com, where the a is U+1EA1, a Latin a with a dot below: at address-bar size it reads as our name, but it is a different .com domain from our real pakkasranta.com.",
-      proof: "Domain tool: Unicode form pakkasrạnta.com; our real sign-in is login.pakkasranta.com.",
+      explain: "The address bar shows login.pakkasrạnta.com, because a browser displays an internationalised name in Unicode when it passes the browser's spoof checks (one script, not a top domain). The a is U+1EA1, a Latin a with a dot below: at address-bar size it reads as our name. The proxy log, the mail search and DNS hold the same host in its ASCII (punycode) form, login.xn--pakkasrnta-kj3e.com, which is a different .com domain from our real pakkasranta.com.",
+      proof: "URL tool: host login.xn--pakkasrnta-kj3e.com, Host (Unicode) login.pakkasrạnta.com; proxy rows and the mail search: xn--pakkasrnta-kj3e.com; our real sign-in is login.pakkasranta.com.",
     },
     {
       spots: ["s1", "s5", "s9", "e1", "e12", "e13", "e14", "e2", "e15", "e16", "e3", "e17", "e18", "e19", "e20", "e4", "e22", "e23", "e24", "e25", "e26", "e27", "e28", "e29", "e30", "w1"], type: "new_domain", weight: "required", decides: true,

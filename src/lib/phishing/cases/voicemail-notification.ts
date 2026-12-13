@@ -2,6 +2,7 @@ import type { PhishCase } from "../types";
 
 const C2 = "https://cdn-sync.helioport-media.com/api/v2/check";
 const PLAY = "https://msg.voxpath-relay.com/l/7Qk2Z?r=Yy56d3lzc2lnQGJydW5ubWF0dC1icm9rZXIuY2g";
+const PLAY_PAGE = "https://media.helioport-media.com/vm/0812/play.html?mb=4127";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0";
 const DLL_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko";
 const LURE_SUBJECT = "Voice message from +44 20 7946 0807 (0:47)";
@@ -106,7 +107,6 @@ export const case_: PhishCase = {
         [["Mailbox"], [{ t: "spot", spot: "s11", text: "Corina Zwyssig (ext. 4127)" }]],
       ] },
       { t: "p", inl: [
-        "The recording is attached to this notification. ",
         { t: "spot", spot: "s12", text: "Press Play to listen to the message in your browser." },
       ] },
       { t: "button", spot: "s16", text: "Play message", href: PLAY, color: "#0e5a4f" },
@@ -114,33 +114,6 @@ export const case_: PhishCase = {
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s14", text: "Brunnmatt Broker AG | Unified Communications | Lucerne" }] },
       { t: "small", inl: [{ t: "spot", spot: "s15", text: "This notification was generated automatically. Please do not reply." }] },
-    ],
-    attachments: [
-      {
-        spot: "a1",
-        name: "VM_+442079460807_0812.svg",
-        size: "1.41 MB",
-        mime: "image/svg+xml",
-        sha256: "c7d709a98b31bd4232c95ee4722354d719d2a6c8497ce5968962ef02a17567c4",
-        analysis: {
-          magic: "SVG Scalable Vector Graphics image, UTF-8 text, with very long lines",
-          details: [
-            "The image draws a grey audio player with the text 'Loading message...'. Inside it, one <script> block in a CDATA section of 1,481,206 characters.",
-            "The script decodes a 1.38 MB base64 string with atob() into a Uint8Array and wraps it in a Blob of type application/zip.",
-            "It creates an <a download=\"VM_0812.zip\"> element in the XHTML namespace, points it at URL.createObjectURL(blob) and clicks it.",
-            "Decoded payload: ZIP archive 'VM_0812.zip', 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7. One entry, VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54); 1,029,884 bytes of data follow the end-of-central-directory record of the archive.",
-            "LNK target: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden -ep bypass -c (reads the newest VM_0812*.zip in Downloads, XOR-decodes the appended data, writes it to %APPDATA%\\Helio\\vmsvc.dll and runs rundll32 on it); show command: minimised; IconLocation: %SystemRoot%\\System32\\imageres.dll,125.",
-            "Hash lookup (SVG): Arclight detected, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
-          ],
-          sandbox: [
-            "msedge.exe opens the SVG; VM_0812.zip is written to C:\\Users\\<user>\\Downloads with a Zone.Identifier stream (Mark-of-the-Web) (network requests during this step: 0).",
-            "explorer.exe opens VM_0812.zip as a folder. Double-clicking VM_0812_play.lnk shows 'Open File - Security Warning'; the sandbox clicks Open.",
-            "The shortcut starts powershell.exe with a hidden window, which writes C:\\Users\\<user>\\AppData\\Roaming\\Helio\\vmsvc.dll (612 KB, SHA-256 da150313a35b56fd19727bac7a867f2eefb3e7f16ae3f37d267178a07e7d626a) from the data appended to the ZIP.",
-            "powershell.exe starts rundll32.exe vmsvc.dll,DllRegisterServer and creates the scheduled task 'HelioMediaSync' (at logon).",
-            "rundll32.exe connects to cdn-sync.helioport-media.com (203.0.113.117:443) and POSTs to /api/v2/check at 00:01:12, 00:02:12, 00:03:12 and 00:04:12 of the run.",
-          ],
-        },
-      },
     ],
     headerSpots: [
       { spot: "h10", header: "Authentication-Results", match: "spf=pass (sender IP is 192.0.2.21)" },
@@ -195,7 +168,7 @@ Message-ID: <a81c0f2e9d4b7e3015cf6b2a9e7d4410@felsrain.ch>
 X-Sender: info@felsrain.ch
 User-Agent: Roundcube Webmail/1.6.9
 MIME-Version: 1.0
-Content-Type: multipart/mixed;
+Content-Type: multipart/alternative;
  boundary="=_9c4e0b7a1f3d52e8c6a0b1d4f7e29a35"
 Return-Path: <info@felsrain.ch>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:12:04.2216
@@ -262,6 +235,21 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         screenshotNote: "The Brunnmatt Broker public homepage on www.brunnmatt-broker.ch. Media players: 0. Files downloaded: 0. Forms: 0. Hosts requested after the redirect: www.brunnmatt-broker.ch only.",
       },
       {
+        url: PLAY_PAGE,
+        finalUrl: PLAY_PAGE,
+        finalTitle: "Voice message",
+        httpRequests: [
+          { method: "GET", url: PLAY_PAGE, status: 200, note: "Address taken from the proxy log. From the sandbox's residential egress in Switzerland with an Edge user agent: text/html, 1,482,915 bytes" },
+          { method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, note: "text/css, 3,120 bytes" },
+        ],
+        screenshotNote:
+          "A grey audio player with the text 'Loading message...' and a play button that does nothing. Network requests after the page loaded: 0. " +
+          "Page source: one <script> block of 1,481,206 characters. It decodes a 1.38 MB base64 string with atob() into a Uint8Array, wraps it in a Blob of type application/zip, creates an <a download=\"VM_0812.zip\"> element, points it at URL.createObjectURL(blob) and clicks it. " +
+          "File the browser saved: VM_0812.zip, 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7, one entry VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54), and 1,029,884 bytes of data after the end-of-central-directory record. " +
+          "LNK target: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden -ep bypass -c (reads the newest VM_0812*.zip in Downloads, XOR-decodes the appended data, writes %APPDATA%\\Helio\\vmsvc.dll and runs rundll32 on it); show command minimised; IconLocation %SystemRoot%\\System32\\imageres.dll,125. " +
+          "Hash lookup (ZIP): Arclight detected, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
+      },
+      {
         url: C2,
         finalUrl: C2,
         finalTitle: "404 Not Found",
@@ -269,7 +257,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
           { method: "GET", url: C2, status: 404, note: "text/html, 0 bytes, Server: nginx" },
         ],
         screenshotNote:
-          "Address taken from the sandbox run of the attachment (it is not in the email body). A GET returns an empty 404 page. In the attachment run, rundll32.exe sends POST requests to it.",
+          "Address taken from the proxy log (it is not in the email body). A GET returns an empty 404 page.",
       },
     ],
     domains: [
@@ -453,7 +441,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
         asn: "AS64548 (Nordlicht Cloud B.V.)",
         country: "Netherlands",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Seen 2026-12-01 to 2026-12-08: webmail logins to 14 mailboxes on 11 domains" },
+          { engine: "Arclight", verdict: "suspicious", note: "Hosting range; in abuse reports since 2026-12-01" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },

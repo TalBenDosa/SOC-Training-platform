@@ -132,7 +132,6 @@ export const case_: PhishCase = {
           { k: "Device", v: "Android phone, practice-issued 2024-03-11" },
           { k: "Line", v: "Velmaren Tandzorg company fleet contract" },
           { k: "Telvio account or contract on this line", v: "None" },
-          { k: "Marketing consent recorded for this line", v: "None found" },
           { k: "Number published", v: "Internal staff phone list only" },
         ],
       },

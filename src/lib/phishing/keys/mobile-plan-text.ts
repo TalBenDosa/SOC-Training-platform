@@ -19,7 +19,7 @@ export const key: PhishKey = {
     {
       spots: ["e2"], type: "unsolicited_marketing", weight: "bonus",
       explain: "The fleet register shows the line is a company contract with no Telvio account and no marketing consent on file. Adverts the owner of the number never agreed to are what makes this spam, not a service message.",
-      proof: "IT asset register: Telvio account or contract on this line: None; Marketing consent recorded for this line: None found.",
+      proof: "IT asset register: Telvio account or contract on this line: None; the line is on the practice's own fleet contract and its number is published only on the internal staff phone list.",
     },
   ],
   decoys: [

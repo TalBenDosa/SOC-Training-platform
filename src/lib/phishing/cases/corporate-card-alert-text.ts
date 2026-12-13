@@ -8,8 +8,8 @@ export const case_: PhishCase = {
   org: { name: "Isarkant Bau", sector: "Construction firm", country: "Germany", size: "about 380 staff", mailPlatform: "Exchange Online (Germany region)", domain: "isarkant-bau.de" },
   brief:
     "c.lehner (Accounts Payable) brought her company iPhone to the SOC desk at 10:11. The thread is with Orvane Bank, which issues the Isarkant Bau corporate cards and runs the Business Online account she uses for supplier payments. " +
-    "At 10:07 a man called from +49 69 90009 770, said he was calling from the bank about a held payment and asked for 'the code'; she hung up and has not called anyone back. " +
-    "Asked about the 3 December texts, she says the card payment was her train ticket and the sign-in code was hers, when she signed in on her office laptop. Decide, flag what supports your decision and choose the response.",
+    "She did not make the payment in today's texts. At 10:07 a man called from +49 69 90009 770 about the held payment; she told him she was going into a meeting and would call back, and hung up. " +
+    "Decide, flag what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "OrvaneBank",
@@ -45,12 +45,6 @@ export const case_: PhishCase = {
         { t: "spot", spot: "s8", text: "approve the new payee TRADEWAVE LTD in Orvane Business Online" },
         ". ",
         { t: "spot", spot: "s9", text: "Never share this code. Orvane Bank staff will never ask you for it." },
-      ] },
-      { from: "them", time: "Today 10:06", inl: [
-        "OrvaneBank Fraud Team: Our fraud officer is calling you now from ",
-        { t: "spot", spot: "s10", text: "+49 69 90009 770" },
-        ". ",
-        { t: "spot", spot: "s11", text: "Read him the 6-digit cancellation code you just received to stop the payment." },
       ] },
     ],
   },
@@ -161,6 +155,17 @@ export const case_: PhishCase = {
           { k: "2026-12-08 09:58:40", v: "Sign-in; password + trusted browser tb-5c21e8; 203.0.113.140; Chrome 159 on Windows" },
           { k: "2026-12-08 10:04:51", v: "Payee added: TRADEWAVE LTD; 203.0.113.140; approval code sent by SMS" },
           { k: "2026-12-08 10:05:02", v: "Payment drafted: EUR 2,480.00 to TRADEWAVE LTD; status waiting for payee approval" },
+        ],
+      },
+      {
+        spot: "e19",
+        system: "Orvane commercial card portal (card administration, CET)",
+        title: "Corporate card ending 4417 (c.lehner): authorisations since 2026-12-01",
+        fields: [
+          { k: "2026-12-03 14:11:47", v: "Authorisation RHEINRAIL FRANKFURT, EUR 318.40, approved; posted 2026-12-04; matched to expense claim EC-2026-1142 (c.lehner, train Munich to Frankfurt and back, 3 Dec)" },
+          { k: "2026-12-04 to 2026-12-07", v: "No authorisation requests" },
+          { k: "2026-12-08 00:00 to 10:20", v: "No authorisation requests" },
+          { k: "Card status", v: "Active" },
         ],
       },
       {

@@ -4,10 +4,10 @@ export const key: PhishKey = {
   id: "voicemail-notification",
   verdict: "malicious",
   summary:
-    "Malware delivery dressed as our own voicemail notice. Brunnmatt's real notices come from the cloud telephony provider: 'Brunnmatt Voice <voicemail@rufvera.ch>', sent by Rufvera's notification platform through mta1.rufvera.ch, with a WAV recording attached (three of them are in the mail search). " +
+    "Malware delivery dressed as our own voicemail notice. Brunnmatt's real notices come from the cloud telephony provider: 'Brunnmatt Voice <voicemail@rufvera.ch>', sent by Rufvera's notification platform through mta1.rufvera.ch, with a WAV recording attached and a Play link to voice.rufvera.ch (three of them are in the mail search). " +
     "This one copies the display name, the layout and the wording, but it was typed into the hijacked webmail account of felsrain.ch, an old Swiss real-estate firm, from a cloud server in the Netherlands. SPF, DKIM and DMARC all pass, for felsrain.ch, and our stamp shows exactly that; nothing on the reading pane says which domain our voicemail really uses. " +
-    "Put the message next to its genuine twins and it falls apart: another sender domain, a Roundcube webmail hop instead of Rufvera's relay, a Roundcube Message-ID instead of Rufvera's vm.<time>.<mailbox> form, an SVG instead of a WAV. " +
-    "The .svg carries a base64 ZIP that its script rebuilds in the browser and saves to Downloads (SVG smuggling). The Play link cloaks itself: msg.voxpath-relay.com sends our sandbox to the genuine www.brunnmatt-broker.ch, while the reporter's browser was sent to media.helioport-media.com and received a 1.48 MB page that dropped the same VM_0812.zip. " +
+    "Put the message next to its genuine twins and it falls apart: another sender domain, a Roundcube webmail hop instead of Rufvera's relay, a Roundcube Message-ID instead of Rufvera's vm.<time>.<mailbox> form, no recording attached, a Play link to a domain registered two days ago instead of voice.rufvera.ch. " +
+    "The Play link cloaks itself: msg.voxpath-relay.com sends our sandbox to the genuine www.brunnmatt-broker.ch, while the reporter's browser was sent to media.helioport-media.com and received a 1.48 MB page whose script rebuilds a base64 ZIP in the browser and saves it to Downloads (HTML smuggling: the file never crosses the proxy or the mail filter as a file). Opened directly from the proxy row, that page shows the whole chain: VM_0812.zip with one shortcut and data appended after the archive. " +
     "Her EDR timeline shows the rest: a hidden PowerShell from the shortcut, a DLL cut out of data appended to the ZIP, rundll32, a scheduled task (HelioMediaSync) and a beacon every minute since 08:24. Mark-of-the-Web showed a warning; a warning is not a block. WKS-BB-033 is an endpoint incident now. " +
     "And an identity incident: at 08:27:06 the beacon got a larger answer, three seconds later rundll32 started BrowserCore.exe (the Windows helper that hands a browser the sign-in cookie made from the device's Primary Refresh Token), and the next beacon sent 3,418 bytes out. " +
     "At 08:29:41 Entra logged an interactive sign-in for c.zwyssig from 203.0.113.117, the C2 server's own address in Sofia, with a Chrome 131 browser, in her own session id and carrying her workstation's device claim (WKS-BB-033, compliant), so MFA and the compliant-device rule were satisfied; it then opened Outlook on the web. Her own Outlook kept working from the office at the same time. " +
@@ -25,7 +25,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["h7"], type: "odd_timing", accept: ["sending_software", "account_misused"], weight: "required", decides: true,
-      explain: "Odd location: the webmail session that wrote this notice came from 203.0.113.104, a cloud server in the Netherlands that intel saw logging in to 14 mailboxes on 11 different domains in the last week. Genuine notices start inside the provider's own network. A stolen webmail password in use, not a phone system.",
+      explain: "Odd location: the webmail session that wrote this notice came from 203.0.113.104, a cloud server in the Netherlands with abuse reports against it since 1 December. Genuine notices start inside the provider's own network. A stolen webmail password in use, not a phone system.",
       proof: "Headers: Received: from [203.0.113.104] by webmail.helvenmail.ch with HTTP (HTTP/1.1 POST). IP lookup: 203.0.113.104 AS64548, Netherlands. Mail search m1 to m3: first hop vmnotify-02.int.rufvera.ch [10.40.8.22].",
     },
     {
@@ -34,14 +34,9 @@ export const key: PhishKey = {
       proof: "Mail search: the earlier Brunnmatt Voice notices to c.zwyssig (16 Nov, 24 Nov, 2 Dec) come from voicemail@rufvera.ch; Domain lookup felsrain.ch: category Real estate, registered 2009-04-14.",
     },
     {
-      spots: ["a1"], type: "risky_attachment", weight: "required",
-      explain: "Genuine notices attach the recording as a .wav file. An .svg is XML that can carry JavaScript: opened in the browser it can run script and build any file locally.",
-      proof: "Attachment tool: SVG with a 1.4 MB script; a base64 blob decoded to VM_0812.zip and saved through a scripted <a download> click. Mail search m1 to m3: attachments VM_..._.wav.",
-    },
-    {
-      spots: ["a1", "e5", "e7"], type: "malicious_hash", weight: "required",
-      explain: "The SVG is already known as a smuggler, and the ZIP and the DLL it leads to are the hashes to block on every endpoint.",
-      proof: "Attachment tool: hash lookup Arclight detected, Kestrel suspicious; EDR timeline: the same ZIP hash (ee232de5...) in Downloads and vmsvc.dll (da150313...) written by PowerShell.",
+      spots: ["e5", "e7"], type: "malicious_hash", weight: "required",
+      explain: "The ZIP the page built in her browser and the DLL cut out of it are the hashes to block on every endpoint; the ZIP is already detected by intel.",
+      proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup Arclight detected, Kestrel suspicious; EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53).",
     },
     {
       spots: ["s16", "e1", "w6"], type: "new_domain", weight: "required",
@@ -65,7 +60,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s12", "s16"], type: "call_to_action", weight: "bonus",
-      explain: "Everything in the mail leads to one action: play the message, from the attachment or the button. The genuine notices say the same words; what changed is where the button and the file lead.",
+      explain: "Everything in the mail leads to one action: press Play. The genuine notices say the same words; what changed is where the button leads, and that no recording is attached.",
     },
     {
       spots: ["e34", "e35"], type: "account_misused", weight: "required", followUp: true, accept: ["odd_timing"],
@@ -138,9 +133,9 @@ export const key: PhishKey = {
     accounts: ["c.zwyssig"],
     hosts: ["WKS-BB-033"],
   },
-  skills: ["Comparing a notice with its genuine twins", "Sending-software fingerprints (User-Agent, Message-ID, relay)", "Authentication passes on a compromised sender", "SVG and HTML smuggling", "ZIP and LNK delivery chains", "Links that show the sandbox a different page", "Scoping after a file was opened", "Primary Refresh Token cookie theft: BrowserCore.exe started by malware, then a sign-in with the device claim from elsewhere"],
+  skills: ["Comparing a notice with its genuine twins", "Sending-software fingerprints (User-Agent, Message-ID, relay)", "Authentication passes on a compromised sender", "HTML smuggling (a page that builds the file in the browser)", "ZIP and LNK delivery chains", "Links that show the sandbox a different page", "Scoping after a file was opened", "Primary Refresh Token cookie theft: BrowserCore.exe started by malware, then a sign-in with the device claim from elsewhere"],
   reference:
-    "SVG smuggling with voicemail lures: INKY / Kaseya 'Fake voicemails, real malware: inside a 26,000-email SVG smuggling campaign' (2026); SVG attachments that write a ZIP: IBM X-Force 'Weaponized SVGs' (2025) and ESET on SVG-to-AsyncRAT (2025); " +
+    "Voicemail lures with HTML and SVG smuggling: INKY / Kaseya 'Fake voicemails, real malware: inside a 26,000-email SVG smuggling campaign' (2026); pages that write a ZIP in the browser: MITRE ATT&CK T1027.006 HTML Smuggling, IBM X-Force 'Weaponized SVGs' (2025) and ESET on SVG-to-AsyncRAT (2025); " +
     "ZIP archives with LNK shortcuts that start PowerShell and rundll32: Check Point Research 'ZipLine' (Aug 2025), Blackpoint 'Paperwork to Payload' (2025); lures sent from compromised small-business mailboxes so that SPF, DKIM and DMARC pass (Microsoft Threat Intelligence and Proofpoint reporting on compromised-account phishing, 2023 to 2025); " +
     "Primary Refresh Token cookie theft through BrowserCore.exe (Dirk-jan Mollema, 'Abusing Azure AD SSO with the Primary Refresh Token', 2020, and the ROADtoken tool; MITRE ATT&CK T1550.004 Web Session Cookie and T1528), with Microsoft's Entra sign-in log fields Session ID and incomingTokenType.",
 };

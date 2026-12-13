@@ -13,6 +13,7 @@ import {
 import type { EmailArtifact, MailTheme, SmsArtifact, WebArtifact } from "@/lib/phishing/types";
 import { Blocks, Inlines, Spot, SpotContext } from "./spots";
 import { BrandIcon } from "./Brandmark";
+import { addressBarParts, addressBarText } from "@/lib/phishing/urlTools";
 
 const FONTS: Record<NonNullable<MailTheme["font"]>, string> = {
   sans: "'Helvetica Neue', Helvetica, Arial, sans-serif",
@@ -215,9 +216,9 @@ export function SmsView({ a }: { a: SmsArtifact }) {
 export function WebView({ a }: { a: WebArtifact }) {
   const [href, setHref] = useState<string | null>(null);
   const ctx = useContext(SpotContext);
-  let host = a.url, rest = "";
-  try { const u = new URL(a.url); host = u.host; rest = a.url.slice(a.url.indexOf(u.host) + u.host.length); } catch { /* keep raw */ }
-  const scheme = a.url.startsWith("https://") ? "https://" : a.url.startsWith("http://") ? "http://" : "";
+  // R5: the bar shows the host the way a browser displays it (an internationalised name in Unicode,
+  // addressBarText); the URL tool, the logs and DNS keep the ASCII (punycode) form.
+  const { host, rest, scheme } = addressBarParts(a.url);
   return (
     <SpotContext.Provider value={{ ...ctx, hover: setHref }}>
       <div className="overflow-hidden rounded-xl border border-black/10 bg-[#dfe3ea] shadow-[0_18px_50px_-20px_rgba(0,0,0,0.6)]">
@@ -237,7 +238,7 @@ export function WebView({ a }: { a: WebArtifact }) {
         {/* address bar */}
         <div className="flex items-center gap-2 bg-white px-3 py-2">
           <span className="flex items-center gap-2 text-[#9ca3af]" aria-hidden><ArrowLeft className="h-4 w-4" /><ArrowRight className="h-4 w-4" /><RotateCw className="h-3.5 w-3.5" /></span>
-          <Spot id={a.urlSpot} label={`Address bar: ${a.url}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#f1f3f6] px-3 py-1.5">
+          <Spot id={a.urlSpot} label={`Address bar: ${addressBarText(a.url)}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-full bg-[#f1f3f6] px-3 py-1.5">
             {a.secure
               ? <Lock className="h-3.5 w-3.5 shrink-0 text-[#4b5563]" aria-label="Connection is secure" />
               : <span className="flex shrink-0 items-center gap-1 text-[12px] font-medium text-[#b42318]"><TriangleAlert className="h-3.5 w-3.5" aria-hidden />Not secure</span>}

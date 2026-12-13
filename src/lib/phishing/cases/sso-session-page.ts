@@ -201,7 +201,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "IDN; Unicode form pakkasrạnta.com (U+1EA1 LATIN SMALL LETTER A WITH DOT BELOW)" },
+          { engine: "Kestrel", verdict: "suspicious" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Newly registered domain"],

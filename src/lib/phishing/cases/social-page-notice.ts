@@ -283,7 +283,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
         country: "United States",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Seen since 2026-12-03: SMTP AUTH logins to 9 mail hosts of 9 different domains" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Hosting range; in abuse reports since 2026-12-03" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },

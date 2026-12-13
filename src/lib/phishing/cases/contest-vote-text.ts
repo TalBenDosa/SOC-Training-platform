@@ -153,7 +153,7 @@ export const case_: PhishCase = {
         fields: [
           { k: "Apps", v: "Chirpa (personal account, allowed under the acceptable use policy)" },
           { k: "Screen lock", v: "PIN" },
-          { k: "Chirpa registration lock (app PIN)", v: "Not set" },
+          { k: "Managed app configuration for Chirpa", v: "None (personal app)" },
         ],
       },
       {
