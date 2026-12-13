@@ -333,7 +333,7 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
     proxyLogs: [
       { spot: "e8", time: "2026-10-13 14:05:58", user: USER, host: NB, clientIp: NB_IP, method: "POST", url: "https://shop.dornveld-technics.nl/checkout/payment", status: 302, bytes: 412, requestBytes: 1176, location: "https://shop.dornveld-technics.nl/checkout/3ds?o=2026-0877", referer: "https://shop.dornveld-technics.nl/cart", action: "allowed", userAgent: UA_OCT, category: "Business" },
       { spot: "e9", time: "2026-12-07 15:31:12", user: "m.desmet@kortbeke.be", host: "KFF-WS-0218", clientIp: "10.84.20.31", method: "GET", url: "https://www.pumvara.eu/catalogue/valves", status: 200, bytes: 48530, action: "allowed", userAgent: UA, category: "Newly Registered Domains" },
-      { spot: "e10", time: "2026-12-08 09:52:08", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: OLD_SITE, status: 301, bytes: 0, location: SITE, action: "allowed", userAgent: UA, category: "Business" },
+      { spot: "e10", time: "2026-12-08 09:52:08", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: OLD_SITE, status: 301, bytes: 303, location: SITE, action: "allowed", userAgent: UA, category: "Business" },
       { spot: "e11", time: "2026-12-08 09:52:08", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: SITE, status: 200, bytes: 61204, action: "allowed", userAgent: UA, category: "Newly Registered Domains" },
       { spot: "e12", time: "2026-12-08 10:13:51", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: QUOTE, status: 200, bytes: 38912, action: "allowed", userAgent: UA, category: "Newly Registered Domains" },
       { spot: "e13", time: "2026-12-08 10:14:36", user: USER, host: NB, clientIp: NB_IP, method: "POST", url: "https://shop.pumvara.eu/checkout/payment", status: 302, bytes: 418, requestBytes: 1203, location: "https://shop.pumvara.eu/checkout/3ds?o=SO-26-11873", referer: QUOTE, action: "allowed (DLP rule PCI-PAN-WEB matched, alert ALR-0412871)", userAgent: UA, category: "Newly Registered Domains" },
@@ -441,6 +441,7 @@ X-OriginatorOrg: dornveld-technics.nl
 X-MS-Exchange-Organization-Network-Message-Id:
  dfc157c5-f4b0-470b-b38f-08df4940e515
 X-MS-Exchange-Organization-AuthAs: Anonymous
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014;
 X-Forefront-Antispam-Report:
  CIP:40.107.105.92;CTRY:NL;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR03-AM7-obe.outbound.protection.outlook.com;PTR:mail-am7eur03on2092.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ${TENANT}`,

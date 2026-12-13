@@ -415,8 +415,9 @@ Precedence: bulk
 X-Mailman-Version: 3.3.10
 Return-Path: <fare-ops-bounces@lists.lumetram.org>
 X-MS-Exchange-Organization-AuthAs: Anonymous
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|82310400026|376014;
 X-Forefront-Antispam-Report:
- CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;DIR:INB;`,
+ CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;SFS:(13230040)(1800799024)(82310400026)(376014);DIR:INB;`,
           body:
             "Welcome to the \"Fare systems operations\" mailing list!\n\n" +
             "To post to this list, send your message to:\n\n  fare-ops@lists.lumetram.org\n\n" +
@@ -550,8 +551,9 @@ List-Id: Fare systems operations <fare-ops.lists.lumetram.org>
 List-Unsubscribe: <mailto:fare-ops-leave@lists.lumetram.org>
 Return-Path: <fare-ops-bounces@lists.lumetram.org>
 X-MS-Exchange-Organization-AuthAs: Anonymous
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|82310400026|376014;
 X-Forefront-Antispam-Report:
- CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;DIR:INB;`,
+ CIP:192.0.2.245;CTRY:BE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.lists.lumetram.org;PTR:mail.lists.lumetram.org;CAT:NONE;SFS:(13230040)(1800799024)(82310400026)(376014);DIR:INB;`,
           body:
             "Hi all,\n\nNotes from the 24 November call, as promised. Nine operators joined.\n\n" +
             "1. Payment acquirer key rotation on 1 December: every operator who spoke has the new keys loaded. Watch decline rates in the first week.\n" +

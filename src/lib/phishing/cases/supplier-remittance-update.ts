@@ -375,6 +375,7 @@ MIME-Version: 1.0
 Return-Path: <anna.berg@lindqvistmedical.se>
 X-OriginatorOrg: lindqvistmedical.se
 X-MS-Exchange-Organization-AuthAs: Anonymous
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014;
 X-Forefront-Antispam-Report:
  CIP:40.107.20.58;CTRY:IE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:EUR05-DB8-obe.outbound.protection.outlook.com;PTR:mail-db8eur05on2058.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: c393fd0e-1cc6-4be5-b836-46bf0324aac3`,

@@ -612,7 +612,10 @@ function HopTimes({ raw, zone, senderLocation }: { raw: string; zone: CaseZone; 
 }
 
 /** R6 playtest: say which proxy wrote the rows and which devices it sees. */
-const PROXY_SOURCE = "Web proxy: cloud secure web gateway, every managed laptop, desktop and phone, on site and remote";
+// R8 playtest: the mode is stated, because it decides what the endpoint log shows as the remote address. In tunnel
+// mode the gateway client carries every application's web traffic and the endpoint keeps the real destination;
+// a case with an explicit proxy says so in its own proxySource (gate G58).
+export const PROXY_SOURCE = "Web proxy: cloud secure web gateway, client in tunnel mode on every managed laptop, desktop and phone, on site and remote (every application's web traffic; endpoint events show the real destination address)";
 
 function ProxyTool({ rows, tz, source, zone, guide }: { rows: NonNullable<PhishCase["tools"]["proxyLogs"]>; tz?: string; source?: string; zone: CaseZone; guide: Guidance }) {
   const [open, setOpen] = useState<Record<number, boolean>>({});
@@ -823,6 +826,7 @@ function EndpointTool({ log, zone }: { log: NonNullable<Tools["endpointEvents"]>
       { k: "local time", get: r => localTime(r.time, log.tz, zone) }, { k: "host", get: r => r.host }, { k: "user", get: r => r.user }, { k: "action", get: r => r.action },
       { k: "process", get: r => r.process }, { k: "parent", get: r => r.parent }, { k: "command line", get: r => r.commandLine, wide: true },
       { k: "path", get: r => r.path, wide: true }, { k: "SHA-256", get: r => r.sha256, wide: true }, { k: "remote", get: r => r.remote },
+      { k: "additional fields", get: r => r.additionalFields, wide: true },
     ]} />;
 }
 function MailboxTool({ search, zone, ran, run }: { search: NonNullable<Tools["mailboxSearch"]>; zone: CaseZone; ran: ReadonlySet<string>; run: (key: string) => void }) {

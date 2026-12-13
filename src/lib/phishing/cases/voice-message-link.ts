@@ -82,6 +82,7 @@ Content-Type: multipart/mixed; boundary="dvn-${o.msgId.slice(-23, -15)}-mixed"
 Return-Path: <bounce-vm@dunwray.co.uk>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-AtpMessageProperties: SA|SL
+X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.51;CTRY:GB;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta2.dunwray.co.uk;PTR:mta2.dunwray.co.uk;CAT:NONE;SFS:(13230040)(376014)(82310400026);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ${TENANT}`,
@@ -379,12 +380,12 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
     proxyTz: "GMT (UTC+0)",
     proxyLogs: [
       { spot: "e16", time: "2026-12-08 08:40:12", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, action: "allowed", userAgent: EDGE, category: "Web Conferencing" },
-      { spot: "e8", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PLAY, status: 302, bytes: 0, location: PORTAL_PLAY, action: "allowed", userAgent: EDGE, category: "Newly Registered Domains" },
-      { spot: "e9", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PORTAL_PLAY, status: 302, bytes: 0, location: SSO_START, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
+      { spot: "e8", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PLAY, status: 302, bytes: 277, location: PORTAL_PLAY, action: "allowed", userAgent: EDGE, category: "Newly Registered Domains" },
+      { spot: "e9", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PORTAL_PLAY, status: 302, bytes: 277, location: SSO_START, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e10", time: "2026-12-08 09:31:41", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SSO_START, status: 200, bytes: 14208, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
-      { spot: "e11", time: "2026-12-08 09:31:50", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SSO_LOGIN, status: 302, bytes: 0, location: IDP, referer: SSO_START, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
+      { spot: "e11", time: "2026-12-08 09:31:50", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SSO_LOGIN, status: 302, bytes: 347, location: IDP, referer: SSO_START, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e12", time: "2026-12-08 09:31:50", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: IDP, status: 200, bytes: 9812, referer: "https://portal.dunwray.co.uk/", action: "allowed", userAgent: EDGE, category: "Information Technology" },
-      { spot: "e13", time: "2026-12-08 09:31:52", user: USER, host: LT, clientIp: LT_IP, method: "POST", url: ACS, status: 302, bytes: 0, requestBytes: 12406, location: PORTAL_PLAY, referer: "https://login.microsoftonline.com/", action: "allowed", userAgent: EDGE, category: "Business and Economy" },
+      { spot: "e13", time: "2026-12-08 09:31:52", user: USER, host: LT, clientIp: LT_IP, method: "POST", url: ACS, status: 302, bytes: 338, requestBytes: 12406, location: PORTAL_PLAY, referer: "https://login.microsoftonline.com/", action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e14", time: "2026-12-08 09:31:52", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PORTAL_PLAY, status: 200, bytes: 22931, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e15", time: "2026-12-08 09:31:55", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: AUDIO, status: 200, bytes: 304640, referer: PORTAL_PLAY, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
     ],
@@ -480,6 +481,7 @@ Content-Type: multipart/alternative; boundary="dcc-a20e94c1-alt"
 Return-Path: <bounce-cc@dunwray.co.uk>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-AtpMessageProperties: SA|SL
+X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.50;CTRY:GB;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta1.dunwray.co.uk;PTR:mta1.dunwray.co.uk;CAT:NONE;SFS:(13230040)(376014)(82310400026);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ${TENANT}`,

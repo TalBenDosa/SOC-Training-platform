@@ -7,7 +7,11 @@
  *        b) one person on one device on one day runs one major version per browser in the proxy log;
  *        c) a record that names a browser in words ("Chrome 158 on Windows") names the version the
  *           proxy saw from the organisation within 90 seconds (the same sign-in seen twice);
- *        e) a sign-in row and a proxy row of the same person within 90 seconds name the same version.
+ *        e) a sign-in row and a proxy row of the same person within 90 seconds name the same version;
+ *        f) an iPhone user agent from iOS 26 or later carries the frozen OS token 18_6_2 (WebKit bug 298473).
+ *  G57  an Exchange Online inbound message carries both EOP antispam headers.
+ *  G58  record formats (redirect bytes, AdditionalFields column, no Exchange text on a fictional platform,
+ *       DBEB rejection, explicit proxy as the endpoint's remote address).
  *  G60  every advanced and expert key names the glossary terms the case turns on (keyTerms); each is a
  *       PHISH_GLOSSARY term that this case's tools or thread show (so the learner sees its definition),
  *       and at least one is not one of the terms every case shows.
@@ -58,6 +62,12 @@ export function checkR9Browsers(c: PhishCase, report: Report): void {
     if (o.seen.major > cur) report("G56", c.id, `${o.where}: ${o.seen.family} ${o.seen.major} on ${o.time.slice(0, 10)}, but the stable release that day is ${cur}`);
     else if (o.seen.major < cur - 2) report("G56", c.id, `${o.where}: ${o.seen.family} ${o.seen.major} on ${o.time.slice(0, 10)} is more than two releases behind ${cur}`);
   }
+  // f) Safari on iOS 26 and later freezes the OS token; WebKit revised the frozen value to 18.6.2 (bug 298473)
+  for (const r of [...(t.proxyLogs ?? []).map(x => ({ w: `proxy ${x.spot ?? x.time}`, ua: x.userAgent ?? "" })), ...(t.signInLog?.rows ?? []).map(x => ({ w: `sign-in ${x.spot ?? x.time}`, ua: x.userAgent ?? "" }))]) {
+    const m = /iPhone OS (\d+(?:_\d+)*) like Mac OS X/.exec(r.ua);
+    const v = /Version\/(\d+)/.exec(r.ua);
+    if (m && m[1].startsWith("18_") && (!v || +v[1] >= 26) && m[1] !== "18_6_2") report("G56", c.id, `${r.w}: iPhone user agent with the frozen OS token ${m[1]}; Safari on iOS 26 and later sends 18_6_2`);
+  }
   // b) one major per person, device and day in the proxy log
   const byDay = new Map<string, Set<number>>();
   for (const o of obs.filter(x => x.where.startsWith("proxy") && x.host)) {
@@ -98,5 +108,50 @@ export function checkR9Terms(c: PhishCase, k: PhishKey, report: Report): void {
   for (const t of terms) {
     if (!PHISH_GLOSSARY.some(g => g.term === t)) report("G60", c.id, `keyTerms "${t}" is not a glossary term`);
     else if (!shown.has(t)) report("G60", c.id, `keyTerms "${t}" does not appear in any tool or in the thread of this case, so its definition is never shown`);
+  }
+}
+
+// ── G57 ──────────────────────────────────────────────────────────────────────
+/**
+ * An inbound message that Exchange Online delivered (its own X-MS-Exchange-Organization-AuthAs header is there)
+ * (an outlook.com hop in the chain, so not an on-premises Exchange server) carries the EOP antispam stamps, X-Forefront-Antispam-Report and X-Microsoft-Antispam. Sent items and
+ * internal mail are not checked (no AuthAs Anonymous).
+ */
+export function checkR9Eop(c: PhishCase, report: Report): void {
+  const msgs: { where: string; raw: string }[] = [];
+  const a = c.artifact;
+  if (a.kind === "email") msgs.push({ where: "the message", raw: `${a.rawHeaders}\n${a.gateway?.stamp ?? ""}` });
+  for (const m of c.tools.mailboxSearch?.messages ?? []) msgs.push({ where: `mail search ${m.id}`, raw: m.rawHeaders });
+  for (const m of msgs) {
+    if (!/^X-MS-Exchange-Organization-AuthAs:\s*Anonymous/im.test(m.raw) || !/\.(?:prod|protection)\.outlook\.com/i.test(m.raw)) continue;
+    for (const h of ["X-Forefront-Antispam-Report", "X-Microsoft-Antispam"])
+      if (!new RegExp(`^${h}:`, "im").test(m.raw)) report("G57", c.id, `${m.where}: delivered by Exchange Online from outside but has no ${h} header`);
+  }
+}
+
+// ── G58 ──────────────────────────────────────────────────────────────────────
+/**
+ * Record formats the products really write:
+ *  a) a proxy row for a redirect (3xx) logs the bytes of its headers, never 0;
+ *  b) Defender's AdditionalFields sit in their own column, not inside the command line;
+ *  c) a fictional mail platform (Nimbus 365) prints no Exchange Online status text (RESOLVER.*, 5.7.133...);
+ *  d) a cloud-only Exchange Online tenant rejects an unknown recipient at the edge (Directory-Based Edge
+ *     Blocking, 550 5.4.1), not with 550 5.1.10 RESOLVER.ADR.RecipientNotFound;
+ *  e) a case whose proxy is explicit (proxySource says so) shows the proxy, not the site, as the remote
+ *     address of web connections in the endpoint log.
+ */
+export function checkR9Formats(c: PhishCase, report: Report): void {
+  const t = c.tools;
+  for (const r of t.proxyLogs ?? []) if (r.status >= 300 && r.status < 400 && r.bytes === 0) report("G58", c.id, `proxy ${r.spot ?? r.time}: a ${r.status} with 0 bytes; a redirect response has headers, so its byte count is not 0`);
+  for (const r of t.endpointEvents?.rows ?? []) if (/AdditionalFields/i.test(r.commandLine ?? "")) report("G58", c.id, `endpoint ${r.spot ?? r.time}: AdditionalFields inside the command line; use the additionalFields column`);
+  const all = JSON.stringify([t.messageTrace, t.mailboxSearch?.rows, t.businessRecords]);
+  if (/nimbus/i.test(c.org.mailPlatform) && /RESOLVER\.|5\.7\.133|5\.1\.10/.test(all)) report("G58", c.id, "a fictional mail platform shows an Exchange Online status text");
+  if (/exchange online/i.test(c.org.mailPlatform) && /550 5\.1\.10/.test(all)) report("G58", c.id, "an unknown recipient in a cloud-only Exchange Online tenant is rejected at the edge with 550 5.4.1 (Directory-Based Edge Blocking), not 5.1.10");
+  if (/explicit/i.test(t.proxySource ?? "")) {
+    const siteIps = new Set(t.domains.flatMap(d => d.a ?? []));
+    for (const r of t.endpointEvents?.rows ?? []) {
+      const m = /^(\d+\.\d+\.\d+\.\d+):(80|443)\b/.exec(r.remote ?? "");
+      if (r.kind === "network" && m && siteIps.has(m[1])) report("G58", c.id, `endpoint ${r.spot ?? r.time}: the proxy is explicit, so the remote address of a web connection is the proxy, not ${m[1]}`);
+    }
   }
 }

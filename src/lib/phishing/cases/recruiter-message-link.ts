@@ -308,7 +308,7 @@ export const case_: PhishCase = {
       { spot: "e2", time: "2026-12-08 09:40:52", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://www.workvine.io/messaging/thread/2-MTQ4MjEzX2RtX3Nvbmc/", status: 200, bytes: 118402, action: "allowed", userAgent: WIN_UA, category: "Professional Networking" },
       { spot: "e3", time: "2026-12-08 10:05:12", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: LINK, status: 200, bytes: 8163, referer: "https://www.workvine.io/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
       { spot: "e4", time: "2026-12-08 10:05:13", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://jobs.workvine-careers.com/static/wv.css", status: 200, bytes: 5120, referer: "https://jobs.workvine-careers.com/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
-      { spot: "e5", time: "2026-12-08 10:05:58", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "POST", url: POST, status: 302, bytes: 0, requestBytes: 118, location: FEED, referer: "https://jobs.workvine-careers.com/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
+      { spot: "e5", time: "2026-12-08 10:05:58", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "POST", url: POST, status: 302, bytes: 297, requestBytes: 118, location: FEED, referer: "https://jobs.workvine-careers.com/", action: "allowed", userAgent: WIN_UA, category: "Newly Registered Domains" },
       { spot: "e6", time: "2026-12-08 10:05:59", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: FEED, status: 200, bytes: 231904, action: "allowed", userAgent: WIN_UA, category: "Professional Networking" },
       { spot: "e7", time: "2026-12-08 10:14:36", user: "s.ong@kelvara.sg", host: "KT-LT-0112", method: "GET", url: "https://erp.kelvara.sg/fin/fx-exposure", status: 200, bytes: 48217, action: "allowed", userAgent: WIN_UA, category: "Business" },
     ],
@@ -375,7 +375,11 @@ MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="----=_Part_8840_1196254410.1796695663317"
 Return-Path: <s-7hq2mz4kd1xc@mail.workvine.io>
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Exchange-Organization-Network-Message-Id: 3f9c6d21-8a4e-4b07-d2f5-08df54d00bee`,
+X-MS-Exchange-Organization-Network-Message-Id: 3f9c6d21-8a4e-4b07-d2f5-08df54d00bee
+X-MS-Exchange-Organization-SCL: 1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014|82310400026;
+X-Forefront-Antispam-Report:
+ CIP:198.51.100.101;CTRY:US;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta-07.mail.workvine.io;PTR:mta-07.mail.workvine.io;CAT:NONE;SFS:(13230040)(1800799024)(376014)(82310400026);DIR:INB;`,
           body:
             "Hi Serena,\n\nWe noticed a new sign-in to your Workvine account.\n\n" +
             "When: Tuesday, 8 December 2026, 10:07 (UTC+8)\nDevice: Chrome on Linux\nApproximate location: Frankfurt am Main, Germany\nIP address: 203.0.113.232\n\n" +
@@ -424,7 +428,11 @@ MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="----=_Part_5591_1022684317.1796693898124"
 Return-Path: <s-2kq7xw3v9mtd@mail.workvine.io>
 X-MS-Exchange-Organization-AuthAs: Anonymous
-X-MS-Exchange-Organization-Network-Message-Id: 9b41e7c0-2d5f-4a13-71c8-08df54cbefe8`,
+X-MS-Exchange-Organization-Network-Message-Id: 9b41e7c0-2d5f-4a13-71c8-08df54cbefe8
+X-MS-Exchange-Organization-SCL: 1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014|82310400026;
+X-Forefront-Antispam-Report:
+ CIP:198.51.100.101;CTRY:US;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mta-07.mail.workvine.io;PTR:mta-07.mail.workvine.io;CAT:NONE;SFS:(13230040)(1800799024)(376014)(82310400026);DIR:INB;`,
           body:
             "Marcus Wee, Partner at Straitsgate Search, sent you a message:\n\n" +
             "\"Hi Serena, I am leading a confidential search for a Group Treasurer at a listed agri-commodities group. Your background looks like a close fit. I have put the full role brief on our portal...\"\n\n" +

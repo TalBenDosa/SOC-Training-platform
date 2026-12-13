@@ -361,6 +361,7 @@ Content-Language: da
 Return-Path: <m.lindholm@nordhavn-shipping.dk>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-AtpMessageProperties: SA|SL
+X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.222;CTRY:DK;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.nordhavn-shipping.dk;PTR:mail.nordhavn-shipping.dk;CAT:NONE;SFS:(13230040)(82310400026)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a`,
@@ -427,6 +428,7 @@ Content-Language: da
 Return-Path: <m.lindholm@nordhavn-shipping.dk>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-AtpMessageProperties: SA|SL
+X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014;
 X-Forefront-Antispam-Report:
  CIP:198.51.100.222;CTRY:DK;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.nordhavn-shipping.dk;PTR:mail.nordhavn-shipping.dk;CAT:NONE;SFS:(13230040)(82310400026)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a`,

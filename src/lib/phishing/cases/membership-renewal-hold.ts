@@ -412,6 +412,7 @@ Message-ID: <20261109101229.cw.5f1e02a7c4@mx-out6.cartwell.co.uk>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="cw_b_5f1e02"
 Return-Path: <bounces+cw-uk@cartwell.co.uk>
+X-Microsoft-Antispam: BCL:0;ARA:13230040|376014;
 X-Forefront-Antispam-Report:
  CIP:192.0.2.166;CTRY:GB;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mx-out6.cartwell.co.uk;PTR:mx-out6.cartwell.co.uk;CAT:NONE;SFS:(13230040)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ff8677bf-8a61-4578-a7dc-a223bdae5e52`,

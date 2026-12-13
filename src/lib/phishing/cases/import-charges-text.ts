@@ -12,7 +12,7 @@ const CHECKOUT = "https://checkout.paylio.money/s/plc_7Hq2Rk9WmT4xNb3Z";
 const CHECKOUT_JS = "https://static.paylio.money/checkout/checkout.4f9a1c.js";
 const CHECKOUT_CONFIRM = "https://checkout.paylio.money/api/s/plc_7Hq2Rk9WmT4xNb3Z/confirm";
 const HELP_IMPORT = "https://www.veltrapost.com/help/import-charges";
-const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1";
+const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1";
 const NA = "n.alberola@olvarenca.es";
 const PHONE = "HVO-IPH-031";
 
@@ -266,14 +266,14 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-11-19 11:09:40", user: NA, host: PHONE, method: "GET", url: OLD_LINK, status: 301, bytes: 0, location: OLD_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e1", time: "2026-11-19 11:09:40", user: NA, host: PHONE, method: "GET", url: OLD_LINK, status: 301, bytes: 334, location: OLD_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e2", time: "2026-11-19 11:09:41", user: NA, host: PHONE, method: "GET", url: OLD_TRACK, status: 200, bytes: 60114, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e3", time: "2026-12-04 17:31:02", user: NA, host: PHONE, method: "GET", url: SHIP_LINK, status: 301, bytes: 0, location: SHIP_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e3", time: "2026-12-04 17:31:02", user: NA, host: PHONE, method: "GET", url: SHIP_LINK, status: 301, bytes: 325, location: SHIP_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e4", time: "2026-12-04 17:31:03", user: NA, host: PHONE, method: "GET", url: SHIP_TRACK, status: 200, bytes: 57846, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e5", time: "2026-12-08 08:52:14", user: NA, host: PHONE, method: "GET", url: PAY_LINK, status: 301, bytes: 0, location: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e5", time: "2026-12-08 08:52:14", user: NA, host: PHONE, method: "GET", url: PAY_LINK, status: 301, bytes: 344, location: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e6", time: "2026-12-08 08:52:15", user: NA, host: PHONE, method: "GET", url: CHARGES, status: 200, bytes: 47306, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e7", time: "2026-12-08 08:52:16", user: NA, host: PHONE, method: "GET", url: CHARGES_API, status: 200, bytes: 1912, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e8", time: "2026-12-08 08:54:31", user: NA, host: PHONE, method: "POST", url: PAY_POST, status: 303, bytes: 0, requestBytes: 58, location: CHECKOUT, referer: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e8", time: "2026-12-08 08:54:31", user: NA, host: PHONE, method: "POST", url: PAY_POST, status: 303, bytes: 612, requestBytes: 58, location: CHECKOUT, referer: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e9", time: "2026-12-08 08:54:32", user: NA, host: PHONE, method: "GET", url: CHECKOUT, status: 200, bytes: 63804, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
       { spot: "e10", time: "2026-12-08 08:54:33", user: NA, host: PHONE, method: "GET", url: CHECKOUT_JS, status: 200, bytes: 211442, referer: "https://checkout.paylio.money/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
     ],

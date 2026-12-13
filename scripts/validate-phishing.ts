@@ -32,7 +32,7 @@ import { checkR6, checkR6Glossary, checkR6Pack, checkR6Set, checkR6Sources } fro
 import { checkR7, checkR7Set } from "./phish-gate-r7";
 import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 import { checkR8Sources } from "./phish-gate-r8";
-import { checkR9Browsers, checkR9Terms } from "./phish-gate-r9";
+import { checkR9Browsers, checkR9Eop, checkR9Formats, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -895,6 +895,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     // Round 8 playtest, waves M and N.
     checkR9Browsers(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR9Terms(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR9Eop(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR9Formats(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));

@@ -186,7 +186,7 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-02 10:21:07", user: AF, host: AF_PHONE, method: "GET", url: DATA_LINK, status: 302, bytes: 0, location: DATA_PAGE, action: "allowed", userAgent: ANDROID_UA, category: "Telecommunications" },
+      { spot: "e1", time: "2026-12-02 10:21:07", user: AF, host: AF_PHONE, method: "GET", url: DATA_LINK, status: 302, bytes: 315, location: DATA_PAGE, action: "allowed", userAgent: ANDROID_UA, category: "Telecommunications" },
       { spot: "e2", time: "2026-12-02 10:21:08", user: AF, host: AF_PHONE, method: "GET", url: DATA_PAGE, status: 200, bytes: 61833, action: "allowed", userAgent: ANDROID_UA, category: "Telecommunications" },
       { spot: "e3", time: "2026-12-08 07:58:14", user: AF, host: AF_PHONE, method: "GET", url: LINK, status: 200, bytes: 11874, action: "allowed", userAgent: ANDROID_UA, category: "Uncategorized" },
       { spot: "e4", time: "2026-12-08 07:58:15", user: AF, host: AF_PHONE, method: "GET", url: ASSET, status: 200, bytes: 47312, referer: LINK, action: "allowed", userAgent: ANDROID_UA, category: "Uncategorized" },

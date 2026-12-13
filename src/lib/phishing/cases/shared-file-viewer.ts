@@ -336,6 +336,7 @@ X-MS-Exchange-Organization-AuthSource:
  DU2PEPF0001E9C3.eurprd03.prod.outlook.com
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-Organization-SCL: 1
+X-Microsoft-Antispam: BCL:0;ARA:13230040|1800799024|376014;
 X-Forefront-Antispam-Report:
  CIP:40.107.167.110;CTRY:CH;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:ZRAP278CU002.outbound.protection.outlook.com;PTR:mail-switzerlandnorthazon11021110.outbound.protection.outlook.com;CAT:NONE;SFS:(13230040)(1800799024)(376014);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: 5e81c2a4-0f37-4b9d-a6c8-2d94e17b30f5
@@ -356,7 +357,7 @@ X-MS-Exchange-CrossTenant-FromEntityHeader: Internet`,
       { spot: "e3", time: "2026-12-08 10:22:02", user: U, host: WKS, method: "GET", url: `${BASE}/viewer.js`, status: 200, bytes: 14336, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
       { spot: "e4", time: "2026-12-08 10:22:02", user: U, host: WKS, method: "GET", url: `${BASE}/img/preview-blur.jpg`, status: 200, bytes: 90112, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
       { spot: "e5", time: "2026-12-08 10:23:40", user: U, host: WKS, method: "GET", url: SSO_BTN, status: 200, bytes: 412, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
-      { spot: "e6", time: "2026-12-08 10:24:12", user: U, host: WKS, method: "POST", url: FORM_ACTION, status: 302, bytes: 0, requestBytes: 71, location: HOME, referer: PAGE, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e6", time: "2026-12-08 10:24:12", user: U, host: WKS, method: "POST", url: FORM_ACTION, status: 302, bytes: 335, requestBytes: 71, location: HOME, referer: PAGE, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
       { spot: "e7", time: "2026-12-08 10:24:13", user: U, host: WKS, method: "GET", url: HOME, status: 200, bytes: 65530, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
     ],
     signInLog: {

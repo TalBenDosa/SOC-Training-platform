@@ -12,7 +12,7 @@ const NEW_FEE = `${KIT}/4HX8PN/fee`;
 const NEW_DONE = `${KIT}/4HX8PN/done`;
 const CSS = `${KIT}/assets/vp.css`;
 const HELP = "https://www.veltrapost.com/help/texts";
-const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1";
+const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1";
 const NH = "n.hribar@sotlavia.si";
 const MZ = "m.zajc@sotlavia.si";
 
@@ -272,18 +272,18 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 08:14:31", user: NH, host: "SLS-IPH-014", method: "GET", url: TODAY_LINK, status: 301, bytes: 0, location: "https://www.veltrapost.com/track/VP6031448219?src=sms", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e1", time: "2026-12-08 08:14:31", user: NH, host: "SLS-IPH-014", method: "GET", url: TODAY_LINK, status: 301, bytes: 363, location: "https://www.veltrapost.com/track/VP6031448219?src=sms", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e2", time: "2026-12-08 08:14:32", user: NH, host: "SLS-IPH-014", method: "GET", url: "https://www.veltrapost.com/track/VP6031448219?src=sms", status: 200, bytes: 59812, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e3", time: "2026-12-08 09:38:55", user: NH, host: "SLS-IPH-014", method: "GET", url: NEW_LINK, status: 302, bytes: 0, location: LAND, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e3", time: "2026-12-08 09:38:55", user: NH, host: "SLS-IPH-014", method: "GET", url: NEW_LINK, status: 302, bytes: 357, location: LAND, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e4", time: "2026-12-08 09:38:55", user: NH, host: "SLS-IPH-014", method: "GET", url: LAND, status: 200, bytes: 7342, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
       { spot: "e5", time: "2026-12-08 09:38:56", user: NH, host: "SLS-IPH-014", method: "GET", url: CSS, status: 200, bytes: 4410, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
-      { spot: "e6", time: "2026-12-08 09:51:16", user: MZ, host: "SLS-IPH-022", method: "GET", url: MZ_LINK, status: 302, bytes: 0, location: MZ_LAND, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e6", time: "2026-12-08 09:51:16", user: MZ, host: "SLS-IPH-022", method: "GET", url: MZ_LINK, status: 302, bytes: 282, location: MZ_LAND, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e7", time: "2026-12-08 09:51:17", user: MZ, host: "SLS-IPH-022", method: "GET", url: MZ_LAND, status: 200, bytes: 7342, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
-      { spot: "e8", time: "2026-12-08 09:52:40", user: MZ, host: "SLS-IPH-022", method: "POST", url: MZ_ADDRESS, status: 302, bytes: 0, requestBytes: 247, location: NEW_FEE, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e8", time: "2026-12-08 09:52:40", user: MZ, host: "SLS-IPH-022", method: "POST", url: MZ_ADDRESS, status: 302, bytes: 283, requestBytes: 247, location: NEW_FEE, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
       { spot: "e9", time: "2026-12-08 09:52:41", user: MZ, host: "SLS-IPH-022", method: "GET", url: NEW_FEE, status: 200, bytes: 9120, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
-      { spot: "e10", time: "2026-12-08 09:54:06", user: MZ, host: "SLS-IPH-022", method: "POST", url: NEW_FEE, status: 302, bytes: 0, requestBytes: 389, location: NEW_DONE, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
+      { spot: "e10", time: "2026-12-08 09:54:06", user: MZ, host: "SLS-IPH-022", method: "POST", url: NEW_FEE, status: 302, bytes: 302, requestBytes: 389, location: NEW_DONE, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
       { spot: "e11", time: "2026-12-08 09:54:07", user: MZ, host: "SLS-IPH-022", method: "GET", url: NEW_DONE, status: 200, bytes: 2210, action: "allowed", userAgent: IOS_UA, category: "Shopping" },
-      { spot: "e12", time: "2026-12-08 10:03:12", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://vltr.post/t/2QF8MB", status: 301, bytes: 0, location: "https://www.veltrapost.com/track/VP6031771904?src=sms", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e12", time: "2026-12-08 10:03:12", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://vltr.post/t/2QF8MB", status: 301, bytes: 346, location: "https://www.veltrapost.com/track/VP6031771904?src=sms", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e13", time: "2026-12-08 10:03:13", user: "p.kos@sotlavia.si", host: "SLS-IPH-009", method: "GET", url: "https://www.veltrapost.com/track/VP6031771904?src=sms", status: 200, bytes: 58210, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
     ],
     businessRecords: [

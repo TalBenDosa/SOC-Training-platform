@@ -541,6 +541,8 @@ export interface EndpointRow {
   path?: string;
   sha256?: string;
   remote?: string;
+  /** R8 playtest: Defender's AdditionalFields JSON in its own column (TaskContent of ScheduledTaskCreated, for example). */
+  additionalFields?: string;
 }
 export interface MailboxRow {
   spot?: string;

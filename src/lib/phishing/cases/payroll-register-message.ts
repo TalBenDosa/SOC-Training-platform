@@ -80,6 +80,7 @@ Content-Type: multipart/mixed; boundary="csm3-${o.envId.slice(4, 8).toLowerCase(
 Return-Path: <bounce+${o.envId.replace(/^CSM-/, "").replace(/-/g, "").toLowerCase()}@cloisend.net>
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Exchange-AtpMessageProperties: SA|SL
+X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026;
 X-Forefront-Antispam-Report:
  CIP:${o.relayIp};CTRY:NL;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:${o.relay};PTR:${o.relay};CAT:NONE;SFS:(13230040)(376014)(82310400026);DIR:INB;
 X-MS-Exchange-CrossTenant-Id: ${TENANT}`,
