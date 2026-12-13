@@ -9,7 +9,7 @@ export const key: PhishKey = {
     "The text names no parcel and no sender, unlike every genuine Veltra Post text in the thread; the kit page then shows a tracking number, VP 7350 2186 04, that is not the parcel in the order log (VP 6031 4482 19): a mass sender writes any number in the brand's format. The page asks for name, address and phone, then for a card to pay EUR 0.89, then for the one-time code the bank sends. " +
     "n.hribar opened it and sent nothing (two GETs, no POST). The join that proves the loss is elsewhere: m.zajc, a warehouse colleague who did not report, reached the same kit through her own vltr.post/r link with the session token 4HX8PN, posted the address form at 09:52:40 and the card form at 09:54:06; " +
     "eight seconds later, at 09:54:14, the card platform shows someone asking to add her company card ending 2290 to a mobile wallet on a phone that is not hers, and the bank texting her the one-time code for it: the 'code to approve EUR 0.89' the kit's third page asks for. She did not type it, so the wallet token was never activated; from 10:06 two EUR 1,186.00 card-not-present attempts at another merchant followed, stopped only by 3-D Secure. " +
-    "Block the compromised site, not Veltra Post's own domains; contact m.zajc and have finance call the card issuer on the number on the card to block card ending 2290; check who else opened the redirect; report the open redirect to Veltra Post and the kit to the site's host. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
+    "Block the compromised site, not Veltra Post's own domains; contact m.zajc and have finance call the card issuer on the number on the card to cancel card ending 2290 (the card data left her phone; no bank session was taken); check who else opened the redirect and warn the staff with company phones, because a text cannot be purged like an email; report the open redirect to Veltra Post and the kit to the site's host. Blocking the sender ID on the phones would only silence Veltra Post's genuine texts: anyone can type 'VeltraPost' as a sender name.",
   indicators: [
     {
       spots: ["e3", "e4", "e7"], type: "user_clicked", weight: "bonus",
@@ -72,14 +72,15 @@ export const key: PhishKey = {
       { action: "block_url", targets: ["torvanel-ceramics.com"], wrongTargets: ["vltr.post", "veltrapost.com", "www.veltrapost.com"] },
       { action: "contact_actor_user", targets: ["m.zajc@sotlavia.si"] },
       "call_bank_known_number",
-      "bank_revoke_access",
+      "bank_cancel_card",
       "check_clicks",
+      "warn_recipients",
       "report_brand",
       "notify_user",
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["block_number_mdm", "reset_credentials", "isolate_host", "report_junk_phone"],
+    wrong: ["block_number_mdm", "reset_credentials", "isolate_host", "report_junk_phone", "bank_revoke_access"],
   },
   scope: { recipients: [], accounts: ["m.zajc@sotlavia.si"], hosts: [] },
   skills: [

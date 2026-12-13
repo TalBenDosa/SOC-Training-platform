@@ -23,7 +23,7 @@ export const key: PhishKey = {
       { action: "verify_out_of_band", optional: true },
       { action: "confirm_with_user", optional: true },
     ],
-    wrong: ["block_number_mdm", "report_carrier", "report_junk_phone", "text_stop", "block_url", "block_ip", "report_brand", "reset_credentials", "bank_revoke_access", "hold_payment", "escalate_finance", "isolate_host"],
+    wrong: ["block_number_mdm", "report_carrier", "report_junk_phone", "text_stop", "block_url", "block_ip", "report_brand", "reset_credentials", "bank_revoke_access", "bank_cancel_card", "hold_payment", "escalate_finance", "isolate_host"],
   },
   clears: [
     {

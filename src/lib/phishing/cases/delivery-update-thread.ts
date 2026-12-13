@@ -20,7 +20,7 @@ export const case_: PhishCase = {
   id: "delivery-update-thread",
   title: "Courier text thread",
   channel: "sms",
-  level: "expert",
+  level: "advanced",
   org: { name: "Sotlavia Lab Supply", sector: "Laboratory equipment distributor", country: "Slovenia", size: "about 45 staff", mailPlatform: "Google Workspace", domain: "sotlavia.si" },
   brief:
     "n.hribar (Customer Service Lead) mailed the SOC at 09:46 with a screenshot of the courier thread on her company iPhone (SLS-IPH-014). Her words: " +

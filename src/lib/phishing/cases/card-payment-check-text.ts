@@ -1,7 +1,8 @@
 import type { PhishCase } from "../types";
 
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
-const UA_NOV = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+const UA_TRAVEL = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+const UA_NOV = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36";
 const NB = "KM-NB-0112";
 const NB_TRAVEL = "KM-NB-0148";
 
@@ -106,9 +107,9 @@ export const case_: PhishCase = {
       { spot: "e5", time: "2026-11-25 11:47:02", user: "s.oberdiek", host: NB, method: "GET", url: "https://business.orvanebank.de/logout", status: 302, bytes: 388, location: "/login", action: "allowed", userAgent: UA_NOV, category: "Financial Services" },
       { spot: "e6", time: "2026-12-08 07:58:10", user: "s.oberdiek", host: NB, method: "GET", url: "https://intranet.kornhaupt-messebau.de/", status: 200, bytes: 27406, action: "allowed", userAgent: UA, category: "Business" },
       { spot: "e7", time: "2026-12-08 09:37:44", user: "s.oberdiek", host: NB, method: "GET", url: "https://erp.kornhaupt-messebau.de/travel/expenses?status=submitted", status: 200, bytes: 96218, action: "allowed", userAgent: UA, category: "Business" },
-      { spot: "e8", time: "2026-12-08 09:46:55", user: "t.brauckmann", host: NB_TRAVEL, method: "GET", url: "https://travel.kornhaupt-messebau.de/hotels/search?city=DXB&in=2027-01-12&out=2027-01-19&rooms=2&trip=TR-2026-0412", status: 200, bytes: 211740, action: "allowed", userAgent: UA, category: "Business" },
-      { spot: "e9", time: "2026-12-08 09:50:21", user: "t.brauckmann", host: NB_TRAVEL, method: "POST", url: "https://travel.kornhaupt-messebau.de/bookings/BK-26-08817/checkout", status: 302, bytes: 471, requestBytes: 1264, location: "/bookings/BK-26-08817/status", action: "allowed", userAgent: UA, category: "Business" },
-      { spot: "e10", time: "2026-12-08 09:50:42", user: "t.brauckmann", host: NB_TRAVEL, method: "GET", url: "https://travel.kornhaupt-messebau.de/bookings/BK-26-08817/status", status: 200, bytes: 38115, action: "allowed", userAgent: UA, category: "Business" },
+      { spot: "e8", time: "2026-12-08 09:46:55", user: "t.brauckmann", host: NB_TRAVEL, method: "GET", url: "https://travel.kornhaupt-messebau.de/hotels/search?city=DXB&in=2027-01-12&out=2027-01-19&rooms=2&trip=TR-2026-0412", status: 200, bytes: 211740, action: "allowed", userAgent: UA_TRAVEL, category: "Business" },
+      { spot: "e9", time: "2026-12-08 09:50:21", user: "t.brauckmann", host: NB_TRAVEL, method: "POST", url: "https://travel.kornhaupt-messebau.de/bookings/BK-26-08817/checkout", status: 302, bytes: 471, requestBytes: 1264, location: "/bookings/BK-26-08817/status", action: "allowed", userAgent: UA_TRAVEL, category: "Business" },
+      { spot: "e10", time: "2026-12-08 09:50:42", user: "t.brauckmann", host: NB_TRAVEL, method: "GET", url: "https://travel.kornhaupt-messebau.de/bookings/BK-26-08817/status", status: 200, bytes: 38115, action: "allowed", userAgent: UA_TRAVEL, category: "Business" },
       { spot: "e11", time: "2026-12-08 09:58:26", user: "s.oberdiek", host: NB, method: "GET", url: "https://www.orvanebank.de/business/card-security", status: 200, bytes: 52690, action: "allowed", userAgent: UA, category: "Financial Services" },
     ],
     endpointEvents: {
@@ -149,14 +150,13 @@ export const case_: PhishCase = {
       },
       {
         spot: "e18",
-        system: "Orvane Business Online (alerts, messages and calls to s.oberdiek, CET)",
-        title: "Contact history since 2026-11-16",
+        system: "Orvane Business Online (Messages: texts and app requests the bank sent to s.oberdiek, CET)",
+        title: "Messages since 2026-11-16",
         fields: [
           { k: "2026-11-25 11:40:05", v: "SMS, sender OrvaneBank, to mobile ending 8812: sign-in code for Orvane Business Online; delivered 11:40:07" },
           { k: "2026-12-03 19:22:14", v: "SMS, sender OrvaneBank, to mobile ending 8812: card payment alert, card ending 2716, EUR 412.90, RHEINRAIL ONLINE; delivered 19:22:16" },
           { k: "2026-12-08 09:51:02", v: "SMS, sender OrvaneBank, to mobile ending 8812: card security check 26-118274, card ending 2716, EUR 3,486.40, TILMARA BAY HOTEL DUBAI AE; reply channel short code 80770; delivered 09:51:04" },
-          { k: "2026-12-08 09:55:41", v: "Outbound call, card security team (agent 0417), from +49 69 90009 770 to mobile ending 8812; answered 09:55:49; ended 09:56:55; agent note 'Merchant and amount read out, cardholder will check and call back'" },
-          { k: "2026-12-08 10:04:12", v: "SMS, sender OrvaneBank, to mobile ending 8812: card security check 26-118274, follow-up after call; delivered 10:04:14" },
+          { k: "2026-12-08 10:04:12", v: "SMS, sender OrvaneBank, to mobile ending 8812: card security check 26-118274, follow-up ('Following our call: ... stays on hold until you confirm it'); delivered 10:04:14" },
           { k: "Replies received on 80770", v: "0 (as of 2026-12-08 10:20)" },
         ],
       },
