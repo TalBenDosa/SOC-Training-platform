@@ -56,7 +56,7 @@ export const case_: PhishCase = {
   id: "sso-session-page",
   title: "Sign-in page from a webinar link",
   channel: "web",
-  level: "advanced",
+  level: "expert",
   org: { name: "Pakkasranta Games", sector: "Games studio", country: "Finland", size: "about 140 staff", mailPlatform: "Google Workspace with Okta single sign-on", domain: "pakkasranta.com" },
   brief:
     "t.salmi (DevOps) asked in the SOC channel at 11:02 whether an email about his Pakkasranta session was genuine; he had opened the link in it. " +

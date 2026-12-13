@@ -77,7 +77,7 @@ export const case_: PhishCase = {
   id: "voicemail-notification",
   title: "Voice message notification",
   channel: "email",
-  level: "advanced",
+  level: "expert",
   org: { name: "Brunnmatt Broker", sector: "Insurance broker", country: "Switzerland", size: "about 260 staff", mailPlatform: "Exchange Online (Switzerland region); cloud telephony from an outside provider", domain: "brunnmatt-broker.ch" },
   brief:
     "c.zwyssig (Compliance Officer) reported a voice message notification at 08:31. She says she tried to play the message and nothing played. " +
