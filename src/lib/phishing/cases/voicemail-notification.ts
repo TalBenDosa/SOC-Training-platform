@@ -523,7 +523,7 @@ Received-SPF: Pass (protection.outlook.com: domain of felsrain.ch
       { spot: "e28", time: "2026-12-08 08:29:06", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
       { spot: "e29", time: "2026-12-08 08:30:07", user: "c.zwyssig", host: "WKS-BB-033", method: "POST", url: C2, status: 200, bytes: 388, requestBytes: 236, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },
     ],
-    messageTrace: { recipients: 9, delivered: 9, clicked: 2 },
+    messageTrace: { recipients: 9, delivered: 9 },
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [

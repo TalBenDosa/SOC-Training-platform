@@ -283,7 +283,7 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
         ],
       },
     ],
-    messageTrace: { recipients: 187, delivered: 187, clicked: 4 },
+    messageTrace: { recipients: 187, delivered: 187 },
     mailboxSearch: {
       tz: "UTC",
       total: 187,

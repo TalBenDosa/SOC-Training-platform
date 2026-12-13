@@ -248,7 +248,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         ],
       },
     ],
-    messageTrace: { recipients: 46, delivered: 46, clicked: 3 },
+    messageTrace: { recipients: 46, delivered: 46 },
     mailboxSearch: {
       tz: "UTC",
       total: 46,
