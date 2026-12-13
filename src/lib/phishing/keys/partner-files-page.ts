@@ -46,6 +46,7 @@ export const key: PhishKey = {
     },
   ],
   scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["i.carvalhal@marsaleira.pt", "r.queimado@marsaleira.pt"] } },
+  keyTerms: ["Vendor response headers (x-...)"],
   skills: [
     "Guest access by email one-time passcode in file-sharing services",
     "Telling a service's own pages from user-published pages on the same domain (service headers, form target)",

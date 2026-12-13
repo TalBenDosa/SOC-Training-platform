@@ -71,6 +71,7 @@ export const key: PhishKey = {
     recipients: [], accounts: [], hosts: [],
     optional: { recipients: ["r.ashgrove@brackwater-homes.org.uk"] },
   },
+  keyTerms: ["SAML ACS", "primaryRefreshToken"],
   skills: [
     "Telling a provider's new notification domain from a combo-squat (WHOIS registrant, name servers, SPF include, certificate organisation)",
     "Comparing a notice with the provider's earlier notices (relay, Message-ID form, DKIM domain)",

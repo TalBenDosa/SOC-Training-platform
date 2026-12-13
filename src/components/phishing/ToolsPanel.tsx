@@ -8,7 +8,7 @@ import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server,
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
-import { ARC_LINE, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, type Guidance } from "@/lib/phishing/guidance";
+import { ARC_LINE, caseGlossary, guidanceAt, plainHelp, PROXY_HELP, type GlossaryTab, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
@@ -149,26 +149,12 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
   const guide = guidanceAt(c.level);
   // R3 G9 and R3 playtest: beginner and intermediate get a glossary of the terms that appear in the
   // open tool's own data, and only there.
+  // R6 playtest: advanced and expert get the same raw-term glossary, with the neutral definition
+  // (what the field is, never what it means for this case's verdict). R8: one shared matcher (caseGlossary), URLs tool included.
   const terms = useMemo(() => {
-    // R6 playtest: advanced and expert get the same raw-term glossary, with the neutral definition
-    // (what the field is, never what it means for this case's verdict).
-    const deep = !plainHelp(guide);
-    const t = c.tools;
-    const hay: Partial<Record<Tab, string>> = {
-      headers: a.kind === "email" ? a.rawHeaders : "",
-      proxy: JSON.stringify(t.proxyLogs ?? []),
-      signin: JSON.stringify(t.signInLog ?? {}),
-      mailbox: JSON.stringify(t.mailboxSearch ?? {}),
-      records: JSON.stringify(t.businessRecords ?? []),
-      endpoint: JSON.stringify(t.endpointEvents ?? {}),
-      trace: JSON.stringify(t.messageTrace ?? {}),
-      domains: JSON.stringify(t.domains),
-      audit: JSON.stringify(t.auditLogs ?? []),
-    };
-    const text = hay[tab];
-    if (!text) return [];
-    return PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes(tab) && g.match.test(text)).map(g => ({ term: g.term, def: deep ? (g.deep ?? g.def) : g.def }));
-  }, [guide, a, c.tools, tab]);
+    const gt = (tab === "dns" ? "domains" : tab) as GlossaryTab;
+    return ["headers", "proxy", "signin", "mailbox", "records", "endpoint", "trace", "domains", "audit", "urls"].includes(gt) ? caseGlossary(c, gt) : [];
+  }, [c, tab]);
 
   return (
     <div ref={rootRef} className="flex min-h-0 flex-col">

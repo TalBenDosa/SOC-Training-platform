@@ -302,9 +302,9 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
         ],
         screenshotNote:
           "A grey audio player with the text 'Loading message...' and a play button that does nothing. Network requests after the page loaded: 0. " +
-          "Page source: one <script> block of 1,481,206 characters. It decodes a 1.38 MB base64 string with atob() into a Uint8Array, wraps it in a Blob of type application/zip, creates an <a download=\"VM_0812.zip\"> element, points it at URL.createObjectURL(blob) and clicks it. " +
-          "File the browser saved: VM_0812.zip, 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7, one entry VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54), and 1,029,884 bytes of data after the end-of-central-directory record. " +
-          "LNK target: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -w hidden -ep bypass -c (reads the newest VM_0812*.zip in Downloads, XOR-decodes the appended data, writes %APPDATA%\\Helio\\vmsvc.dll and runs rundll32 on it); show command minimised; IconLocation %SystemRoot%\\System32\\imageres.dll,125. " +
+          "Page source: one <script> block, 1,481,206 characters. Calls: atob() x1, new Blob(type application/zip) x1, URL.createObjectURL x1, a[download=VM_0812.zip].click() x1. " +
+          "Downloads by the sandbox browser: VM_0812.zip, 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7. Archive listing: VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54); 1,029,884 bytes after the end-of-central-directory record. " +
+          "LNK fields: TargetPath C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; Arguments -w hidden -ep bypass -c \"$z=gci $env:USERPROFILE\\Downloads\\VM_0812*.zip|sort LastWriteTime|select -l 1;...\" (truncated in this view); ShowCommand SW_SHOWMINNOACTIVE; IconLocation %SystemRoot%\\System32\\imageres.dll,125. " +
           "Hash lookup (ZIP): Arclight detected, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
       },
       {

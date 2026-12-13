@@ -9,7 +9,7 @@ import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReas
 import { MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer } from "@/lib/phishing/grade";
 import { scopeOptionsAt, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
-import { autoSweep, groupedActions, guidanceAt, PHISH_GLOSSARY, plainHelp, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
+import { autoSweep, caseGlossary, groupedActions, guidanceAt, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
 import { DEMO_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
 import { placeNear } from "@/lib/phishing/placeNear";
 import { SpotContext } from "./spots";
@@ -309,10 +309,10 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
           <div ref={artifactRef} tabIndex={-1} data-tour="artifact" aria-label={`The ${thing}`} className="outline-none">
             {a.kind === "email" && <EmailView a={a} company={caseOrgName(c)} />}
             {a.kind === "sms" && <SmsView a={a} />}
-            {a.kind === "sms" && !result && plainHelp(guide) && (() => {
-              // R4 playtest wave B: the SMS words a beginner meets, shown under the thread when they appear in it.
-              const hay = JSON.stringify({ sender: a.sender, messages: a.messages });
-              const terms = PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes("message") && g.match.test(hay));
+            {a.kind === "sms" && !result && (() => {
+              // R4 playtest wave B: the SMS words, shown under the thread when they appear in it. R8 playtest: at every
+              // level, as in the tools (the neutral definition at advanced and expert), so the play pack and the page agree.
+              const terms = caseGlossary(c, "message");
               return terms.length ? <div className="mt-3"><Glossary terms={terms} /></div> : null;
             })()}
             {a.kind === "web" && <WebView a={a} />}

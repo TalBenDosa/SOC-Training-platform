@@ -743,6 +743,13 @@ export interface PhishKey {
    * the user's own normal sign-ins); a right one earns a bonus point, at most 2 with decoys.
    */
   clears?: KeyClear[];
+  /**
+   * R8 playtest (Tal 2026-12-13, gate G60): the glossary terms (PHISH_GLOSSARY.term) this case turns on.
+   * Required at advanced and expert, optional below. Each must be defined in a tool or thread where it
+   * appears in this case, so the learner can read the field the decision rests on. Server data, never shipped
+   * (the glossary itself is shown for every term that appears, so the list reveals nothing extra).
+   */
+  keyTerms?: string[];
   /** Learning topics this case practises (returned with the grade, never shipped before it). */
   skills: string[];
   /** The real-world pattern this case is modelled on (campaign family, public report). */

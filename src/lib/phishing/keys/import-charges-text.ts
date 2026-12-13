@@ -44,6 +44,7 @@ export const key: PhishKey = {
     },
   ],
   scope: { recipients: [], accounts: [], hosts: [] },
+  keyTerms: ["Import VAT and DAP"],
   skills: [
     "Following a payment link hop by hop and proving who owns each host (WHOIS, certificate, merchant on a hosted checkout)",
     "Recomputing import charges: VAT base under DAP, import VAT, the carrier's published fee",

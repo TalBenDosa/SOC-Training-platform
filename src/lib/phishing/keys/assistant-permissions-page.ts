@@ -89,6 +89,7 @@ export const key: PhishKey = {
     accounts: ["k.amsel@ellerwyn-legal.ca"],
     hosts: [],
   },
+  keyTerms: ["OAuth consent and scopes"],
   skills: [
     "Illicit consent grants (OAuth consent phishing) on the real identity provider",
     "Reading an enterprise app record: publisher verification, home tenant, reply URLs, permissions",

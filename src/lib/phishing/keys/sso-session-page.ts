@@ -131,14 +131,15 @@ export const key: PhishKey = {
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {
-    actions: ["reset_credentials", "revoke_cloud_credentials", "rotate_secrets"],
-    explain: "The attacker holds a live identity provider session, a production role session and the code-signing passphrase. Containment comes first: end the sessions (identity provider and cloud role) or start the rotation of the signing material. A purge or a block of the look-alike leaves the attacker inside.",
+    actions: ["reset_credentials", "revoke_cloud_credentials", "revoke_downstream", "revoke_code_host_tokens", "rotate_secrets"],
+    explain: "The attacker holds a live identity provider session, a production role session, a code-hosting session and the code-signing passphrase. Containment comes first, and these steps run in the same minute, so any of them counts as first: end the identity provider session, deny the cloud role sessions already issued (they outlive a password reset), end the code-hosting sessions, or start the rotation of the signing material. A purge or a block of the look-alike leaves the attacker inside.",
   },
   scope: {
     recipients: ["t.salmi@pakkasranta.com", "m.korhonen@pakkasranta.com", "j.nieminen@pakkasranta.com", "s.lahtinen@pakkasranta.com", "o.vuorela@pakkasranta.com", "k.hamalainen@pakkasranta.com", "p.anttila@pakkasranta.com", "sre-oncall@pakkasranta.com", "l.ruotsalainen@pakkasranta.com"],
     accounts: ["t.salmi@pakkasranta.com"],
     hosts: [],
   },
+  keyTerms: ["user.session.start (Okta)", "GetRoleCredentials"],
   skills: ["Look-alike domains with an added word (company-sso): WHOIS, name servers and the IdP log decide, not the name", "Open redirects on allowed sites", "Certificate transparency dates", "Sandbox cloaking and the proxy log", "Reading the IdP sign-in log after a reported click", "Following a stolen SSO session into CloudTrail (GetRoleCredentials, the role session) and the GitHub audit log", "Deciding from the logs whether a second recipient signed in"],
   reference:
     "Server-side cloaking that sends scanners to the impersonated brand's real site or a CAPTCHA, as described in Sekoia's Tycoon 2FA analysis (2024) and Proofpoint reporting on traffic distribution systems; " +

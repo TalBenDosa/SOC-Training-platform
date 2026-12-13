@@ -72,6 +72,7 @@ export const key: PhishKey = {
   },
   // R7 light intermediate scope (accounts only): nothing ran and nothing was typed, so none.
   scope: { recipients: [], accounts: [], hosts: [] },
+  keyTerms: ["Code-signing Signer / IsTrusted", "SmartScreen"],
   skills: [
     "Search-ad malvertising of software downloads",
     "Following an ad click and a download button to where they really end",

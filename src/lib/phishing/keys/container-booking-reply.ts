@@ -131,6 +131,7 @@ export const key: PhishKey = {
     accounts: ["j.ostendorf@elbquai-spedition.de"],
     hosts: ["EQ-NB-0377"],
   },
+  keyTerms: ["Windows Script Host", "X-Mailer / User-Agent"],
   skills: ["Thread hijacking from a compromised partner mailbox", "Reading the Received chain against the sender's earlier mail", "Sending-software fingerprints (boundary, Message-ID, Thread-Index)", "Script files inside archives", "Checking the user's claim on the endpoint", "Finding the second recipient who ran the payload (joining mail search, EDR and sandbox hashes)", "Reading what a loader did after it started (discovery, a scheduled task, the beacon) and whether it is still running", "Scoping the account of a user whose host ran the loader"],
   reference:
     "Qakbot and Pikabot reply-chain (thread hijacking) campaigns that answer stolen threads from compromised mailboxes with archive and script loaders (Proofpoint TA577 reporting 2022 to 2024; Sophos Qakbot research; CISA and FBI on the Qakbot infrastructure takedown, August 2023); " +

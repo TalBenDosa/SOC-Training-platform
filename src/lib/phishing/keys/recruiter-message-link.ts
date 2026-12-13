@@ -82,6 +82,7 @@ export const key: PhishKey = {
     accounts: ["s.ong@kelvara.sg"],
     hosts: [],
   },
+  keyTerms: ["Number matching", "Client IP (sign-in log)"],
   skills: [
     "Finding the link in the user's proxy rows when the ticket has none",
     "Joining two sources on one IP (a service's sign-in notice and the IdP log)",

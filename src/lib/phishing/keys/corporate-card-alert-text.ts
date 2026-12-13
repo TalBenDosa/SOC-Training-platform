@@ -16,18 +16,18 @@ export const key: PhishKey = {
       proof: "Endpoint (IB-NB-0217, 5 Dec 17:41:39 to 17:42:09): explorer.exe extracts BPViewer.exe from the downloaded zip; BPViewer.exe started by explorer.exe; SensitiveFileRead on Local State, Login Data and Network\\Cookies; ConnectionSuccess to 198.51.100.57:443. Proxy (e25): POST https://198.51.100.57/upload, 1,284,906 bytes sent, one second later. Defender XDR raised 'Possible theft of passwords and other sensitive web browser information' on IB-NB-0217 at 17:43 that Saturday; it is still New and unassigned.",
     },
     {
-      spots: ["e24", "e26", "e28"], type: "user_clicked", weight: "bonus",
+      spots: ["e24", "e23", "e26", "e28"], type: "user_clicked", weight: "bonus",
       explain: "Where the stealer came from: on Saturday afternoon she looked for a plan viewer and downloaded Bauplan-Viewer-2.4.zip from bauplanviewer-pro.com, a domain registered on 30 November. Fake software download sites are a common way infostealers reach a laptop.",
       proof: "Proxy (e22 to e24): the download page and the zip from dl.bauplanviewer-pro.com; Endpoint (e26) chrome.exe creates the zip; DeviceFileEvents (e28) FileOriginUrl and FileOriginReferrerUrl name the same site; Domain lookup: registered 2026-11-30, privacy-masked.",
     },
     {
-      spots: ["s1", "s14", "e19", "e21"], type: "spoofed_sender_id", weight: "required",
+      spots: ["s16", "s14", "s5", "s6", "s7", "s1", "e19", "e21"], type: "spoofed_sender_id", weight: "required",
       explain: "An alphanumeric sender ID like 'OrvaneBank' is just a text label the sending service accepts; the phone threads every message with that label together. The 10:02 text describes a card payment that never reached the card: the card portal has no authorisation on card 4417 today, the bank's Messages history has no text at 10:02, and the bank audit log drafts the TRADEWAVE payment only at 10:05:02, three minutes after the text called it 'on hold'. The call that followed showed the bank's real number: caller ID can be forged. In Germany, carriers must suppress a German number on calls that arrive from foreign networks (Bundesnetzagentur, since 1 December 2022; German mobile numbers roaming abroad excepted), so a German landline number on screen points to a domestic route that did not screen it. It still proves nothing about who called.",
       proof: "Card portal (e19): 2026-12-08 00:00 to 10:20, no authorisation requests on card 4417. Bank Messages history (e21): the two 3 December texts and the 10:04:52 app request, no 10:02 text. Bank audit log (e5): payee added 10:04:51, payment drafted 10:05:02.",
     },
     {
       spots: ["e5", "e4"], type: "account_misused", accept: ["odd_timing"], weight: "required", decides: true, followUp: true,
-      explain: "Today's sign-in comes from 203.0.113.140, a hosting address in Bulgaria, while every office and VPN client leaves through 192.0.2.96 and her laptop's proxy rows show no request to the bank at 09:58. It reused the trusted-browser token issued to her laptop on 3 December, so no sign-in code was sent. That session added the payee TRADEWAVE LTD and sent the approval request the caller wanted her to accept.",
+      explain: "Today's sign-in comes from 203.0.113.140, a hosting address in Bulgaria, in Chrome 159 where her own laptop runs Chrome 158. Every office and VPN client leaves through 192.0.2.96, and her laptop's proxy rows show no request to the bank at 09:58. It reused the trusted-browser token issued to her laptop on 3 December, so no sign-in code was sent. That session added the payee TRADEWAVE LTD and sent the approval request the caller wanted her to accept.",
       proof: "Bank audit log (e5) against the network inventory (e6) and the proxy rows (e7, e11); the user administration (e4) shows the pending payee and the expired approval request.",
     },
     {
@@ -48,13 +48,14 @@ export const key: PhishKey = {
     { spot: "s3", explain: "+49 69 90009 770 is the bank's real number, printed on the card. Calling it yourself is the right move; only an incoming call showing it cannot be trusted." },
     { spot: "s4", explain: "The 3 December sign-in code is genuine and was used by c.lehner herself: the proxy shows her laptop posting the code at 14:15:31 and the bank audit log has the sign-in with password and SMS code from the office address a second later. A code message alone is not a lure." },
     { spot: "e1", explain: "Her own sign-in to the real bank portal on 3 December from IB-NB-0217, matching the bank audit log. It is the genuine use of the 14:15 code, not the attacker." },
+    { spot: "s15", explain: "The sender name of the genuine 3 December alert: the same label the bank always uses, on a text the card portal and the bank's message log both confirm." },
     { spot: "s13", explain: "The warning never to share the code is the bank's genuine wording in the genuine 3 December text." },
     { spot: "e22", explain: "Opening a download site is not yet harm; what matters is the zip she took from it and what ran afterwards (e24 to e17)." },
     { spot: "e18", explain: "Chrome starting on her laptop on the morning of 8 December is her normal start of day; the stolen token was already gone on 5 December." },
     { spot: "e7", explain: "Her own ERP work at 09:46 from IB-NB-0217. It is the alibi, not the attack: at 09:58 the bank sign-in came from another address while her laptop sent nothing to the bank." },
   ],
   actions: {
-    required: ["call_bank_known_number", "bank_revoke_access", { action: "reset_credentials", targets: ["c.lehner"] }, "rotate_browser_secrets", { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance", "block_hash", { action: "preserve_evidence", targets: ["IB-NB-0217"] }, "fix_alert_gap", { action: "block_url", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
+    required: ["call_bank_known_number", "bank_revoke_access", { action: "reset_credentials", targets: ["c.lehner"] }, "rotate_browser_secrets", { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance", "block_hash", { action: "preserve_evidence", targets: ["IB-NB-0217"] }, "fix_alert_gap", { action: "block_url", targets: ["bauplanviewer-pro.com"], wrongTargets: ["orvanebank.de"] }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["report_junk_phone", "block_number_mdm", "bank_cancel_card", "approve_bank_check", "confirm_payment_bank"],
   },
   // R7 playtest (tier3): what comes first at expert.
@@ -63,6 +64,7 @@ export const key: PhishKey = {
     explain: "Money is at risk right now: the attacker holds a trusted-browser session at the bank and a payee waits in her profile. Call the bank on its known number to remove the trusted browsers and stop the payee first; the laptop, the browser passwords and the alert gap come next, in that order.",
   },
   scope: { recipients: [], accounts: ["c.lehner"], hosts: ["IB-NB-0217"] },
+  keyTerms: ["Sender ID (a name instead of a number)", "Chrome profile files"],
   skills: ["Sender ID and caller ID spoofing", "Reading what a one-time code is really for", "Using the genuine thread as evidence", "Out-of-band verification with a bank", "Tracing an infostealer to its download and its upload", "Closing the gap behind an unhandled alert"],
   reference:
     "Bank impersonation and one-time-code theft through spoofed sender IDs and caller IDs, as described in UK Finance Annual Fraud Reports (impersonation scams) and in the UK SMS SenderID Protection Registry run by the Mobile Ecosystem Forum; FBI IC3 reporting on account-takeover fraud by callers posing as bank fraud departments.",

@@ -92,6 +92,7 @@ export const key: PhishKey = {
   },
   // R7 playtest: the light intermediate scope step (accounts only). She posted the form; y.brosius only opened it.
   scope: { recipients: [], accounts: ["a.feltgen@kelsbour.lu"], hosts: [] },
+  keyTerms: ["eSIM, port-out and SIM change lock"],
   skills: [
     "SIM swap and port-out preparation by text",
     "Sender number versus the carrier's short code",

@@ -57,6 +57,7 @@ export const key: PhishKey = {
     recipients: [], accounts: [], hosts: [],
     optional: { recipients: ["t.vesela@dpkorvany.cz", "m.hrubes@dpkorvany.cz", "l.kratochvil@dpkorvany.cz"] },
   },
+  keyTerms: ["ARC"],
   skills: [
     "Mailing lists and DMARC (indirect mail flow)",
     "Reading an ARC chain (ARC-Seal, ARC-Message-Signature, ARC-Authentication-Results)",

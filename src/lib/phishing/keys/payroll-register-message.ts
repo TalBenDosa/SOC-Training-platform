@@ -73,6 +73,7 @@ export const key: PhishKey = {
     recipients: [], accounts: [], hosts: [],
     optional: { recipients: ["f.karavela@kranoria.gr"] },
   },
+  keyTerms: ["Return-Path", "CNAME"],
   skills: [
     "Static analysis of an HTML attachment: where its forms post, what fields it asks for, what its script calls",
     "Reading a sandbox run of a local HTML file (hosts contacted, files written, processes)",

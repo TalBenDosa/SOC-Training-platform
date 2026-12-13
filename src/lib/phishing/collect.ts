@@ -271,7 +271,8 @@ export function knownDomains(c: PhishCase, found: Found = "all"): string[] {
   const text = visibleText(c, found);
   const known = new Set<string>();
   for (const u of urlToolEntries(c, decodedIn(found), found)) { const p = parseUrl(u.url); if (p && !p.isIp) known.add(p.host.toLowerCase()); }
-  const named = (d: string) => new RegExp(`(^|[^a-z0-9.-])${d.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z0-9])`).test(text);
+  // R8 playtest: a host under the domain (dl.example.com in a proxy row) names it too, so a preceding dot counts.
+  const named = (d: string) => new RegExp(`(^|[^a-z0-9-])${d.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z0-9])`).test(text);
   let grew = true;
   while (grew) {
     grew = false;

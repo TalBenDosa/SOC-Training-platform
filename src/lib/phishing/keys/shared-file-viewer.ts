@@ -111,6 +111,7 @@ export const key: PhishKey = {
     accounts: [U],
     hosts: [],
   },
+  keyTerms: ["LDAP bind", "FIDO2 / WebAuthn"],
   skills: [
     "Browser-in-the-browser windows in the page source",
     "Compromised legitimate websites as phishing hosts (old domain, valid certificate, clean reputation)",

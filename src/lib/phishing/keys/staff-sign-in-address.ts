@@ -36,6 +36,7 @@ export const key: PhishKey = {
     },
   ],
   scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["j.mcalister@kaurivale.nz", "t.harland@kaurivale.nz", "r.devlin@kaurivale.nz"] } },
+  keyTerms: ["CNAME"],
   skills: [
     "Telling an organisation's own new domain from a look-alike (WHOIS registrant, name servers, CNAME)",
     "Custom sign-in domains on an identity provider",

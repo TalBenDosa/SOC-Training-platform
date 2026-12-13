@@ -8,7 +8,7 @@
  *  - expert: no help (field names only).
  * The verdict definitions are shown at every level: they define the answer, they do not help find it.
  */
-import type { Channel, Level, ResponseAction, Verdict } from "./types";
+import type { Channel, Level, PhishCase, ResponseAction, Verdict } from "./types";
 import { actionOffered } from "./types";
 
 export type Guidance = "full" | "medium" | "short" | "none";
@@ -70,7 +70,8 @@ export const AUTH_MEANING: string[] = [
   "Passing checks prove only which domain sent it. An attacker's own new domain passes too, and so does a real company's or partner's mailbox that someone took over: after a pass, check who owns the domain and whether the message fits that sender.",
 ];
 
-type Tab = "headers" | "proxy" | "signin" | "mailbox" | "trace" | "records" | "endpoint" | "message" | "domains" | "audit";
+export type GlossaryTab = "headers" | "proxy" | "signin" | "mailbox" | "trace" | "records" | "endpoint" | "message" | "domains" | "audit" | "urls";
+type Tab = GlossaryTab;
 /**
  * Glossary of tokens learners meet in headers and logs. Shown at beginner and intermediate, in the
  * tool where the term appears and only when it appears there. Definitions are general and plain,
@@ -89,7 +90,7 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "Received-SPF", tabs: ["headers"], match: /^Received-SPF:/m, def: "Our server's check: is the sending server allowed to send mail for the envelope domain?" },
   { term: "compauth", tabs: ["headers"], match: /compauth=/, def: "Microsoft's overall check of the From domain: pass or fail, with a reason number. Pass means it trusts that the From domain sent it." },
   { term: "dmarc=bestguesspass", tabs: ["headers"], match: /bestguesspass/, def: "The From domain has no DMARC record. Microsoft guesses it would have passed if it had one. Treat it as no DMARC." },
-  { term: "ARC", tabs: ["headers"], match: /^ARC-(Seal|Message-Signature|Authentication-Results):/m, def: "A set of three headers in which a mail system writes down the authentication results it saw (ARC-Authentication-Results) and seals them. Mailing lists and forwarders add one so later servers can trust results their change broke; large receivers such as Google and Microsoft also add one when mail arrives. i= numbers the sets: 1 is the first system that sealed." },
+  { term: "ARC", tabs: ["headers"], match: /^ARC-(Seal|Message-Signature|Authentication-Results):/m, def: "A set of three headers in which a mail system writes down the authentication results it saw (ARC-Authentication-Results) and seals them. Mailing lists and forwarders add one so later servers can trust results their change broke; large receivers such as Google and Microsoft also add one when mail arrives. i= numbers the sets: 1 is the first system that sealed. cv= in ARC-Seal is the chain check that sealer made: none on the first set, pass or fail on each later one." },
   { term: "BCL", tabs: ["headers"], match: /BCL:\d/, def: "Bulk complaint level, 0 to 9 (Microsoft). 0 means not bulk mail; 1 to 3 a bulk sender with few complaints; 4 to 7 a mixed bulk sender; 8 and 9 a sender that draws many complaints." },
   { term: "SCL", tabs: ["headers"], match: /SCL:-?\d/, def: "Spam confidence level (Microsoft): -1 skipped filtering, 0 and 1 not spam, 5 and 6 spam, 9 high-confidence spam." },
   { term: "SFV", tabs: ["headers"], match: /SFV:[A-Z]+/, def: "Spam filter verdict (Microsoft): NSPM not spam, SPM spam, BLK a blocked sender, SFE a safe sender, SKN or SKA filtering skipped by a rule or policy, SKQ released from quarantine." },
@@ -109,7 +110,8 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "Short code", tabs: ["message"], match: /"sender":"\d{4,6}"/, def: "A 4 to 6 digit number a company rents to send bulk texts in one country. Each one is registered to a single company, so a real brand's own short code is a good sign; scams usually come from an ordinary mobile number or a new sender name.", deep: "A 4 to 6 digit number a company rents to send bulk texts in one country. Each one is registered to a single company." },
   { term: "Sender ID (a name instead of a number)", tabs: ["message"], match: /"sender":"[A-Za-z][A-Za-z0-9 ]{2,10}"/, def: "A name shown in place of a number. The sending service lets the sender type any name, so the name alone proves nothing: a forged one can even land in the real company's thread.", deep: "A name shown in place of a number. The sending service lets the sender type the name." },
   { term: "Shortened link", tabs: ["message"], match: /https?:\/\/[a-z0-9-]{2,12}\.(?:cc|ly|gl|to|link|post|me)\/(?:[a-z]\/)?[A-Za-z0-9]{4,8}\b/, def: "A short address that forwards to a longer one, so you cannot see where it ends. Brands use their own short domains too; open it in the URLs tool to see the whole chain before you judge it.", deep: "A short address that forwards to a longer one; the URLs tool shows the whole chain." },
-  { term: "Reply Y / reply STOP", tabs: ["message"], match: /\breply\s+["'\u2018\u201c]?(?:Y|YES|STOP)\b/i, def: "A request to text a word back. STOP to a real company's short code ends its marketing. A reply to an unknown sender tells it the number is live, and on many phones a reply also switches on links the phone had kept inactive." },
+  // R8 playtest: neutral wording; the old line ("a reply to an unknown sender tells it the number is live") leaned against a genuine bank check.
+  { term: "Reply Y / reply STOP", tabs: ["message"], match: /\breply\s+["'\u2018\u201c]?(?:Y|YES|STOP)\b/i, def: "A request to answer with one word. Banks use it to confirm (Y) or refuse (N) a payment they are checking, and companies use STOP to end marketing texts. The reply goes to whoever sent that text, under the sender name or number shown." },
   { term: "User agent", tabs: ["proxy", "signin"], match: /userAgent/, def: "The browser and system that made the request, as the browser names itself (for example Chrome on Windows). A different one suddenly appearing in the same session can mean someone else is using it.", deep: "The browser and system that made the request, as the browser names itself (for example Chrome on Windows)." },
   { term: "Registrant (owner)", tabs: ["domains"], match: /"registrant"/, def: "Who registered the domain. Many owners hide it behind a privacy service; that is common and proves nothing. A named company that matches the claimed sender is a good sign; a stranger's name is not.", deep: "Who registered the domain. Many owners hide it behind a privacy service." },
   // R4 playtest wave C: audit and server log terms.
@@ -123,7 +125,63 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "BrowserCore.exe", tabs: ["endpoint"], match: /BrowserCore\.exe/i, def: "A Windows helper that gives the browser a sign-in cookie made from the device's Primary Refresh Token, so the user reaches Microsoft sites without a prompt. A browser normally starts it; anything else starting it is asking for that cookie.", deep: "A Windows helper that gives the browser a sign-in cookie made from the device's Primary Refresh Token, so the user reaches Microsoft sites without a prompt." },
   { term: "primaryRefreshToken", tabs: ["signin"], match: /primaryRefreshToken/, def: "The sign-in came from a Primary Refresh Token, the long-lived token a Windows or Entra-joined device gets at logon. It carries the device's identity and the MFA the user did, so such sign-ins usually pass device and MFA rules." },
   { term: "wsignin1.0", tabs: ["proxy", "signin"], match: /wsignin1\.0/, def: "The address a company sign-in page (AD FS) uses when it signs you in to another app." },
+  // R8 playtest (wave M): the terms the advanced and expert cases turn on, and plain lines for record fields at intermediate.
+  // Each says what the field or term is; none says what it means for a case (gate G42 on deep ?? def, G60 on the key's terms).
+  { term: "Reply-To", tabs: ["headers"], match: /^Reply-To:/im, def: "The address a reply goes to. Mail programs answer to it instead of the From address when it is set." },
+  { term: "CNAME", tabs: ["domains", "records", "urls"], match: /\bCNAME\b|"cname"/, def: "A DNS record that makes a name an alias of another name. The lookup continues at the target, so whoever runs the target name runs the service behind the alias." },
+  { term: "RunMRU", tabs: ["endpoint", "records", "audit"], match: /RunMRU/, def: "A registry key in the user's profile (Explorer\\RunMRU) that keeps what the user typed into the Windows Run box (Win+R), one value per command, newest first; each value ends in \\1." },
+  { term: "Redirect parameter (u=, url=, next=)", tabs: ["proxy", "urls", "message"], match: /[?&](?:u|url|next|redirect|target|dest)=/, def: "A link to a site's redirect endpoint carries the next address as a parameter, often encoded (percent-encoding or base64). The site answers with a 302 whose Location is that address." },
+  { term: "LDAP bind", tabs: ["signin", "records", "audit"], match: /LDAP bind|ldap_bind|LDAP simple bind/i, def: "An application checks a user's directory password by signing in to the directory over LDAP with it. The application receives the password itself, and the identity provider's sign-in policy (MFA, device rules) is not part of that check." },
+  { term: "FIDO2 / WebAuthn", tabs: ["records", "urls", "signin"], match: /FIDO2|WebAuthn/i, def: "Sign-in with a security key or a device's built-in authenticator instead of a password. The browser signs a challenge that is bound to the site's own address.", deep: "Sign-in with a security key or a device's built-in authenticator. The browser signs a challenge bound to the site's address; no password is typed." },
+  { term: "Code-signing Signer / IsTrusted", tabs: ["records", "endpoint"], match: /"Signer"|Signer:|IsTrusted/, def: "Signer: the company named in the file's code-signing certificate. IsTrusted: the certificate chain is valid and not revoked. A valid signature tells you who signed the file; whether that is the software's maker is a separate check.", deep: "Signer: the subject named in the file's code-signing certificate. IsTrusted: whether its certificate chain validates and is not revoked." },
+  { term: "SmartScreen", tabs: ["endpoint", "records"], match: /SmartScreen/, def: "Microsoft Defender SmartScreen checks downloaded programs and sites against reputation. SmartScreenAppWarning: it warned when a downloaded program was started; the program runs only if the user then chooses to run it anyway, which leaves a process row." },
+  { term: "eSIM, port-out and SIM change lock", tabs: ["records", "message", "urls"], match: /port-out|\beSIM\b|SIM change/i, def: "eSIM: a SIM profile downloaded to the phone instead of a plastic card; moving a number to a new eSIM is done from the carrier account. Port-out: moving the number to another carrier. Port-out and SIM change locks are account settings that refuse both until the account holder turns them off. Whoever holds the number receives its calls and texts, sign-in codes included.", deep: "eSIM: a downloadable SIM profile. Port-out: moving a number to another carrier. Port-out and SIM change locks: carrier account settings that refuse those moves until they are turned off." },
+  { term: "OAuth consent and scopes", tabs: ["audit", "records", "signin", "urls"], match: /Consent to application|offline_access|consentType|\bscopes?\b.*(?:Mail\.|Files\.|offline)/i, def: "An app asks a user (or an admin) for permissions called scopes, such as Mail.Read or offline_access. Once they are granted the app receives tokens and works with the user's data without the password; offline_access lets it keep renewing them." },
+  { term: "Client IP (sign-in log)", tabs: ["signin"], match: /"clientIp"/, def: "The address the identity provider saw making the sign-in request. When another server makes the request on the user's behalf, the row shows that server's address, not the user's." },
+  { term: "Number matching", tabs: ["signin", "records"], match: /number matching/i, def: "An authenticator push in which the user types into the app the number shown on the sign-in screen. Approving it needs that screen in front of you." },
+  { term: "MFA satisfied by a token claim", tabs: ["signin"], match: /satisfied by claim in the token/i, def: "Entra did not ask for MFA again because the token presented already carried a completed MFA claim from earlier in the same session." },
+  { term: "SAML ACS", tabs: ["proxy", "urls", "records"], match: /\/acs\b|AssertionConsumerService|Reply URL/i, def: "Assertion Consumer Service: the address at the application where the browser posts the identity provider's signed SAML response. The identity provider sends responses only to the ACS addresses registered for that application (its Reply URLs)." },
+  { term: "Acquirer merchant ID", tabs: ["records"], match: /merchant ID/i, def: "The number a merchant's acquiring bank gives the merchant account that receives card payments. The trading name on the statement can be changed; the merchant ID belongs to the account." },
+  { term: "Card authorisation", tabs: ["records"], match: /authorisation/i, def: "The card issuer's approval of a payment, which reserves the amount on the card. The record carries the merchant, amount, time and often the merchant's own reference; the payment posts as a transaction later." },
+  { term: "Chrome profile files", tabs: ["endpoint", "records"], match: /Login Data|Local State|Network\\\\Cookies/, def: "Files in a Chrome profile folder: Login Data holds saved passwords, Cookies the site cookies (sign-in sessions among them) and Local State the key that decrypts both. Chrome itself reads them all the time." },
+  { term: "Windows Script Host", tabs: ["endpoint", "records"], match: /wscript\.exe|cscript\.exe|Windows Script Host/i, def: "wscript.exe and cscript.exe run .js and .vbs script files on Windows, outside the browser, with the user's rights." },
+  { term: "AdditionalFields", tabs: ["endpoint"], match: /"additionalFields"/, def: "A Defender for Endpoint column with event details as JSON. For ScheduledTaskCreated it holds the task's definition (TaskContent): its trigger and the command it runs." },
+  { term: "user.session.start (Okta)", tabs: ["signin", "audit"], match: /user\.session\.start/, def: "Okta writes it when it issues a session, right after the first authentication method (usually the password) is verified. The MFA events of the same sign-in follow it." },
+  { term: "Okta behaviors, risk and threatSuspected", tabs: ["signin", "audit"], match: /behaviors=|threatSuspected/, def: "Fields Okta adds to an event (debugContext.debugData). behaviors marks what is new for this user (New Geo-Location, New Device, New IP, Velocity: POSITIVE or NEGATIVE); risk is Okta's risk level with its reasons; threatSuspected says whether ThreatInsight matched the request to activity it tracks." },
+  { term: "Offline token (Keycloak)", tabs: ["signin", "audit"], match: /refresh_token_type=Offline|offline_access/, def: "A refresh token issued for the offline_access scope. It keeps working after the user signs out of the browser and until the offline session is revoked or expires." },
+  { term: "Vendor response headers (x-...)", tabs: ["proxy", "urls", "records"], match: /x-(?:bx|bxp|vq)-[a-z-]+/i, def: "Headers a service adds to its own responses, named x-<vendor>-...: a request id for support, or which of its services answered. Whoever runs the server sets them." },
+  { term: "Import VAT and DAP", tabs: ["records", "urls"], match: /\bDAP\b|import VAT/, def: "DAP (Delivered At Place): the buyer pays import duty and VAT. For a parcel entering the EU the courier usually pays them at customs as the buyer's representative and collects them before delivery." },
 ];
+
+/**
+ * R8 playtest: the text each glossary tab is matched against, in one place (the page, the play pack and
+ * the gate use it). "urls" is what the URLs tool shows: sandbox requests, redirects, form actions, notes.
+ */
+export function glossaryHay(c: PhishCase): Record<GlossaryTab, string> {
+  const t = c.tools;
+  const a = c.artifact;
+  return {
+    headers: a.kind === "email" ? a.rawHeaders : "",
+    proxy: JSON.stringify(t.proxyLogs ?? []),
+    signin: JSON.stringify(t.signInLog ?? {}),
+    mailbox: JSON.stringify(t.mailboxSearch ?? {}),
+    records: JSON.stringify(t.businessRecords ?? []),
+    endpoint: JSON.stringify(t.endpointEvents ?? {}),
+    trace: JSON.stringify(t.messageTrace ?? {}),
+    domains: JSON.stringify(t.domains),
+    audit: JSON.stringify(t.auditLogs ?? []),
+    message: a.kind === "sms" ? JSON.stringify({ sender: a.sender, messages: a.messages }) : "",
+    urls: JSON.stringify(t.urls),
+  };
+}
+/** The glossary terms of a case (or of one tab), with the definition for its level (deep at advanced and expert). */
+export function caseGlossary(c: PhishCase, tab?: GlossaryTab): { term: string; def: string; tabs: GlossaryTab[] }[] {
+  const hay = glossaryHay(c);
+  const deep = !plainHelp(guidanceAt(c.level));
+  return PHISH_GLOSSARY
+    .filter(g => (tab ? (g.tabs as GlossaryTab[]).includes(tab) && !!hay[tab] && g.match.test(hay[tab]) : g.tabs.some(x => hay[x] && g.match.test(hay[x]))))
+    .map(g => ({ term: g.term, def: deep ? (g.deep ?? g.def) : g.def, tabs: g.tabs }));
+}
 
 /**
  * Onboarding by level (ONBOARDING-SPEC C1 and B6, Tal 2026-12-12). Interface cues (the flow bar, the

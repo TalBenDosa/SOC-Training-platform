@@ -17,7 +17,8 @@ export const case_: PhishCase = {
     device: "ios",
     messages: [
       { from: "them", time: "Thu 3 Dec 14:12", inl: [
-        "OrvaneBank: Card payment of ",
+        { t: "spot", spot: "s15", text: "OrvaneBank:" },
+        " Card payment of ",
         { t: "spot", spot: "s2", text: "EUR 318.40 at RHEINRAIL FRANKFURT" },
         " with your ",
         { t: "spot", spot: "s12", text: "corporate card ending 4417" },
@@ -31,7 +32,8 @@ export const case_: PhishCase = {
         { t: "spot", spot: "s13", text: "Never share this code. Orvane Bank staff will never ask you for it." },
       ] },
       { from: "them", time: "Today 10:02", inl: [
-        "OrvaneBank: A payment of ",
+        { t: "spot", spot: "s16", text: "OrvaneBank:" },
+        " A payment of ",
         { t: "spot", spot: "s14", text: "EUR 2,480.00 to TRADEWAVE LTD" },
         " from your ",
         { t: "spot", spot: "s5", text: "corporate card ending 4417" },
@@ -207,8 +209,8 @@ export const case_: PhishCase = {
         system: "Orvane Business Online (bank portal, audit log export, user c.lehner, CET)",
         title: "Sign-ins and changes since 2026-12-01",
         fields: [
-          { k: "2026-12-03 14:15:32", v: "Sign-in; password + SMS code; 192.0.2.96; Chrome 159 on Windows; 'Trust this browser' set (token tb-5c21e8)" },
-          { k: "2026-12-04 09:41:05", v: "Sign-in; password + trusted browser tb-5c21e8; 192.0.2.96; Chrome 159 on Windows; payees viewed" },
+          { k: "2026-12-03 14:15:32", v: "Sign-in; password + SMS code; 192.0.2.96; Chrome 158 on Windows; 'Trust this browser' set (token tb-5c21e8)" },
+          { k: "2026-12-04 09:41:05", v: "Sign-in; password + trusted browser tb-5c21e8; 192.0.2.96; Chrome 158 on Windows; payees viewed" },
           { k: "2026-12-08 09:58:40", v: "Sign-in; password + trusted browser tb-5c21e8; 203.0.113.140; Chrome 159 on Windows" },
           { k: "2026-12-08 10:04:51", v: "Payee added: TRADEWAVE LTD; 203.0.113.140; approval request sent to the Orvane Business app (registered iPhone)" },
           { k: "2026-12-08 10:05:02", v: "Payment drafted: EUR 2,480.00 to TRADEWAVE LTD; status waiting for payee approval" },

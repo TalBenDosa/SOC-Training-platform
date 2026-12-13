@@ -176,6 +176,10 @@ export const GRADING_RULES: string[] = [
   "What proves spam: a real sender sending in bulk that the user never agreed to, and nothing that tries to steal or harm. Mark either the bulk signs in the headers (\"Bulk marketing signals\") or the record that shows no consent (\"Marketing the user never signed up for\"), or a part marked \"Checked: benign\" that shows the sender is real. One of them is enough.",
   // R7 playtest (tier3): the expert first step.
   "At expert, when you call it malicious, you also say which of your actions comes first: the step that stops what is still happening (a live session, a beacon, a payee waiting at the bank). In an attack case it carries a fifth of the action points.",
+  // R8 playtest (waves M and N): rules appended at the end, so the index-based filter in the Decide panel keeps working.
+  "When two steps stop what is still happening in the same minute (ending a live session and denying the cloud keys it already handed out, isolating a beaconing device and revoking the token stolen from it), either one counts as the first step.",
+  "In a text thread, genuine and forged texts can share one sender name. \"Forged sender ID\" goes on the forged text itself (its sender name or any part of it), on the thread's sender line, or on the record that proves the brand never sent it: any of them counts.",
+  "Aftermath labels: a page opened and nothing sent is \"opened the link or the file\"; a form sent is \"sent a password, code or card data\"; any reply, even one that gives nothing away, is \"replied or did what it asked\" (it tells the sender the number or address is live); a runnable file downloaded but not started is \"opened the link or the file\", and \"the payload ran\" needs a process it started, a file it wrote or a connection it made.",
 ];
 
 export const MAX_LABELS_PER_SPOT = 3;

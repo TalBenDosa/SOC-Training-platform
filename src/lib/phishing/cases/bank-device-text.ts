@@ -116,7 +116,7 @@ export const case_: PhishCase = {
         system: "Orvane Business Online (bank portal, audit log export, user F. WEIDINGER, CET)",
         title: "Sign-ins and changes since 2026-11-30",
         fields: [
-          { k: "2026-11-30 11:20:31", v: "Sign-in Business Online; password + SMS code; 192.0.2.63; Chrome 159 on Windows" },
+          { k: "2026-11-30 11:20:31", v: "Sign-in Business Online; password + SMS code; 192.0.2.63; Chrome 158 on Windows" },
           { k: "2026-12-08 08:41:06", v: "Orvane Business app on a new device: activation by user F. WEIDINGER with user ID and PIN; iPhone, iOS 27.1, app 7.4; 192.0.2.63; registration code sent by SMS" },
           { k: "2026-12-08 08:42:01", v: "Device registered for approvals: iPhone, iOS 27.1; previous device (iPhone, iOS 27.1, registered 2024-03-11) removed from approvals; 192.0.2.63" },
           { k: "2026-12-08 08:44:12", v: "App sign-in with PIN; 192.0.2.63; account overview viewed" },

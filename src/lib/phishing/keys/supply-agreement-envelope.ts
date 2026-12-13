@@ -169,6 +169,7 @@ export const key: PhishKey = {
       "DKIM: d=inkpath.net s=ip2026, key published at ip2026._domainkey.inkpath.net, the signature verifies and d= is the From domain, so it aligns. DMARC: p=reject at _dmarc.inkpath.net; both aligned passes give dmarc=pass. " +
       "Everything passes because Inkpath sent it; authentication cannot tell you who owns the Inkpath account.",
   },
+  keyTerms: ["MailItemsAccessed (Bind / Sync)", "MFA satisfied by a token claim"],
   skills: [
     "Adversary-in-the-middle session theft (MFA relayed through a proxy)",
     "Opening a case from an identity alert and searching back to the message",

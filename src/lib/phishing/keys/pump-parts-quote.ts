@@ -58,6 +58,7 @@ export const key: PhishKey = {
     recipients: [], accounts: [], hosts: [],
     optional: { recipients: ["s.dewaele@kortbeke.be", "j.vanacker@kortbeke.be"] },
   },
+  keyTerms: ["Acquirer merchant ID", "CNAME"],
   skills: [
     "Working a DLP alert to the business record that explains it",
     "Supplier name and domain change: proving ownership without a WHOIS registrant (name servers, DKIM tenant, redirect from the old domain)",

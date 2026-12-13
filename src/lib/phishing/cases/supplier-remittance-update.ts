@@ -45,7 +45,7 @@ export const case_: PhishCase = {
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s19", text: "From: Anna Berg <anna.berg@lindqvistmedical.se> | Sent: Monday, 7 December 2026 11:12 | To: Rasmus Holmgaard <r.holmgaard@farmagros.dk> | Subject: Invoices INV-2026-1184 and INV-2026-1201 - payment status" }] },
       { t: "p", inl: [{ t: "spot", spot: "s20", text: "Dear Rasmus, could you let us know when INV-2026-1184 (EUR 41,870.00) and INV-2026-1201 (EUR 44,550.00) will be paid? Thank you in advance." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s21", text: "Anna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 70 | Sveavägen 41, 111 34 Stockholm" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s21", text: "Anna Berg | Accounts Receivable | Lindqvist Medical Supplies AB | Tel. +46 8 465 004 90 | Sveavägen 41, 111 34 Stockholm" }] },
     ],
     attachments: [
       {

@@ -17,7 +17,7 @@ import { addressBarText } from "../src/lib/phishing/urlTools";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
 import { caseZone, fmtInZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
-import { ARC_LINE, AUTH_MEANING, groupedActions, NO_LINK_HINT, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
+import { ARC_LINE, AUTH_MEANING, caseGlossary, groupedActions, NO_LINK_HINT, guidanceAt, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
 const out = process.argv[2];
 if (!out) throw new Error("out dir required");
@@ -34,11 +34,7 @@ for (const raw of list) {
     : (Object.keys(RESPONSE_ACTIONS) as ResponseAction[]).filter(a => actionOffered(a, c.channel));
   const guide = guidanceAt(c.level);
   const t = c.tools;
-  const hayByTab: Record<string, string> = {
-    headers: c.artifact.kind === "email" ? c.artifact.rawHeaders : "", proxy: JSON.stringify(t.proxyLogs ?? []), signin: JSON.stringify(t.signInLog ?? {}),
-    mailbox: JSON.stringify(t.mailboxSearch ?? {}), records: JSON.stringify(t.businessRecords ?? []), endpoint: JSON.stringify(t.endpointEvents ?? {}), trace: JSON.stringify(t.messageTrace ?? {}),
-    audit: JSON.stringify(t.auditLogs ?? []), domains: JSON.stringify(t.domains), message: c.artifact.kind === "sms" ? JSON.stringify({ sender: c.artifact.sender, messages: c.artifact.messages }) : "",
-  };
+
   // The URLs tool lists a URL that is not on the artifact or in the ticket only once the learner opened where it sits.
   const closed = new Set(urlToolEntries(c, () => false, { tabs: new Set(), ran: new Set() }).map(u => u.url));
   const zone = caseZone(c.org);
@@ -57,7 +53,7 @@ for (const raw of list) {
     },
     guidance: guide,
     // R7 playtest: the page shows the glossary at every level (deep neutral definitions at advanced and expert), so the pack does too.
-    glossary: PHISH_GLOSSARY.filter(g => g.tabs.some(tab => hayByTab[tab] && g.match.test(hayByTab[tab]))).map(g => ({ term: g.term, tabs: g.tabs, def: plainHelp(guide) ? g.def : (g.deep ?? g.def) })),
+    glossary: caseGlossary(c).map(g => ({ term: g.term, tabs: g.tabs, def: g.def })),
     ...(c.artifact.kind === "email" && guide !== "none" ? { worksheetHelp: Object.fromEntries(AUTH_FIELDS.map(f => [f.key, authFieldHelp(f, guide, c.org.mailPlatform)])) } : {}),
     ...(c.artifact.kind === "email" && plainHelp(guide) ? { worksheetMeaning: AUTH_MEANING, noLinkHint: NO_LINK_HINT } : {}),
     ...(t.proxyLogs?.length && plainHelp(guide) ? { proxyHelp: PROXY_HELP } : {}),

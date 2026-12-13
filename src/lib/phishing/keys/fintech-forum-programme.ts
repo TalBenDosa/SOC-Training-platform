@@ -52,6 +52,7 @@ export const key: PhishKey = {
       explain: "The reporter and 13 colleagues attended the 2026 forum (Procurement register, PO-2026-0311), and the same sender has written roughly once a month since: a newsletter from a registration, not a cold lure. The 14 recipients today are exactly the 14 attendees." },
   ],
   scope: { recipients: [], accounts: [], hosts: [], optional: { recipients: ["l.marbach@ek-lindenau.ch", "m.gisler@ek-lindenau.ch", "r.ammann@ek-lindenau.ch", "t.kaufmann@ek-lindenau.ch", "b.zurfluh@ek-lindenau.ch", "l.odermatt@ek-lindenau.ch", "s.inderbitzin@ek-lindenau.ch", "c.rohrer@ek-lindenau.ch", "f.betschart@ek-lindenau.ch", "n.waser@ek-lindenau.ch", "d.amstutz@ek-lindenau.ch", "k.bucher@ek-lindenau.ch", "j.fassbind@ek-lindenau.ch", "a.mettler@ek-lindenau.ch"] } },
+  keyTerms: ["List-Unsubscribe"],
   skills: ["Click-tracking redirectors", "DKIM alignment with an email service provider", "SPF fail on a legitimate sender", "Bulk complaint level", "Closing a reported legitimate mail"],
   reference:
     "Legitimate marketing mail sent through an email service provider (click tracking, VERP bounce domain, double DKIM signature, List-Unsubscribe one-click per RFC 8058). Over-reporting of such mail is a large share of every reported-phish queue.",

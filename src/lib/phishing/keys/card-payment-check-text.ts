@@ -42,6 +42,7 @@ export const key: PhishKey = {
     },
   ],
   scope: { recipients: [], accounts: [], hosts: [] },
+  keyTerms: ["Card authorisation", "Reply Y / reply STOP"],
   skills: [
     "Matching a bank's card security check to the card authorisation it describes (time, amount, merchant, reference)",
     "Using the bank's own message history to tell a real text from a forged sender ID",

@@ -150,6 +150,7 @@ export const key: PhishKey = {
       "DKIM: d=larnmoor-congress.co.uk s=mail2026, key published at mail2026._domainkey.larnmoor-congress.co.uk, signature verifies, d= is the From domain, so DKIM passes aligned. " +
       "DMARC: p=quarantine at _dmarc.larnmoor-congress.co.uk; both aligned passes give dmarc=pass. Authentication proves the organiser's server sent it; it says nothing about who was typing in the organiser's webmail (Roundcube, submitted over localhost, no client IP in the headers).",
   },
+  keyTerms: ["Device code sign-in", "Offline token (Keycloak)"],
   skills: [
     "Device code phishing (OAuth 2.0 device authorization grant)",
     "Reading Keycloak sign-in events",

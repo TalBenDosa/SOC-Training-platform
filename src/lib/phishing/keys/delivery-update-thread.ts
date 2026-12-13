@@ -32,7 +32,7 @@ export const key: PhishKey = {
       proof: "Records, card platform (e16): 09:54:14 mobile wallet token request from a phone not registered to the holder, one-time code sent, not entered, joined to the proxy POST at 09:54:06 on /si/4HX8PN/fee by time and card; URLs tool: the next kit page asks for 'a one-time code by SMS'; 10:06:48 and 10:07:31 EUR 1,186.00 declined (3-D Secure not completed).",
     },
     {
-      spots: ["s1", "s10"], type: "spoofed_sender_id", weight: "required",
+      spots: ["s10", "s11", "s13", "s1"], type: "spoofed_sender_id", weight: "required",
       explain: "An alphanumeric sender ID is a free-text label set by whoever submits the text to an SMS gateway; the phone threads every message with that label together. Being in the genuine thread proves nothing. What shows the 09:37 text is not Veltra Post's is where its link lands and what it asks: the brand's redirect sends this one to a ceramics shop's WordPress folder instead of www.veltrapost.com, and the page asks for an address and a fee.",
       proof: "URLs tool: the 26 Nov and 08:12 links end on www.veltrapost.com, the 09:37 link on www.torvanel-ceramics.com; the carrier account record (e15) and the Veltra Post help page say texts never ask for address confirmation or card details, and point to a charge only for import charges on a parcel from outside the EU, which this text does not claim.",
     },
@@ -83,6 +83,7 @@ export const key: PhishKey = {
     wrong: ["block_number_mdm", "reset_credentials", "isolate_host", "report_junk_phone", "bank_revoke_access"],
   },
   scope: { recipients: [], accounts: ["m.zajc@sotlavia.si"], hosts: [] },
+  keyTerms: ["Redirect parameter (u=, url=, next=)", "Sender ID (a name instead of a number)"],
   skills: [
     "Open redirects on a brand's own domain with an encoded target",
     "Compromised legitimate websites as phishing hosts (no new domain anywhere)",

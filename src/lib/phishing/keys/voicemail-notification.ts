@@ -146,14 +146,15 @@ export const key: PhishKey = {
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {
-    actions: ["isolate_host", "revoke_device_token"],
-    explain: "The workstation is beaconing to the attacker every minute and has already handed over a sign-in cookie made from its Primary Refresh Token. Isolate it (or disable the device and revoke its tokens) first; evidence collection, the password reset and the rebuild follow.",
+    actions: ["isolate_host", "revoke_device_token", "reset_credentials"],
+    explain: "The workstation is beaconing to the attacker every minute and has already handed over a sign-in cookie made from its Primary Refresh Token, which the attacker is using to read the mailbox. Isolating the workstation stops the beacon; disabling the device and revoking its tokens, or revoking her sessions with the reset, ends the stolen sign-in. Both happen in the same minute, so either counts as first; evidence collection, the password reset and the rebuild follow.",
   },
   scope: {
     recipients: ["c.zwyssig@brunnmatt-broker.ch", "compliance@brunnmatt-broker.ch", "r.lauber@brunnmatt-broker.ch", "p.egli@brunnmatt-broker.ch", "d.frei@brunnmatt-broker.ch", "risk@brunnmatt-broker.ch", "a.bachmann@brunnmatt-broker.ch", "n.kaelin@brunnmatt-broker.ch", "j.schnyder@brunnmatt-broker.ch"],
     accounts: ["c.zwyssig"],
     hosts: ["WKS-BB-033"],
   },
+  keyTerms: ["BrowserCore.exe", "primaryRefreshToken"],
   skills: ["Comparing a notice with its genuine twins", "Who owns a look-alike provider domain (WHOIS, name servers, hosting)", "Sending-software fingerprints (Message-ID, relay, pickup)", "Authentication passes on an attacker's own domain", "HTML smuggling (a page that builds the file in the browser)", "ZIP and LNK delivery chains", "Links that show the sandbox and Safe Links a different page", "Scoping after a file was opened", "Primary Refresh Token cookie theft: BrowserCore.exe started by malware, then a sign-in with the device claim from elsewhere", "Mailbox audit: what a stolen session read (MailItemsAccessed Bind against Sync)"],
   reference:
     "Voicemail lures with HTML and SVG smuggling: INKY / Kaseya 'Fake voicemails, real malware: inside a 26,000-email SVG smuggling campaign' (2026); pages that write a ZIP in the browser: MITRE ATT&CK T1027.006 HTML Smuggling, IBM X-Force 'Weaponized SVGs' (2025) and ESET on SVG-to-AsyncRAT (2025); " +

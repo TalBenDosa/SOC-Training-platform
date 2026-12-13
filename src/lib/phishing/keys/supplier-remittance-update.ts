@@ -42,9 +42,9 @@ export const key: PhishKey = {
       proof: "Records: ERP vendor master change log, CR-2026-0912: created 2026-12-08 14:31:07, requested by s.abildgaard, new value LV31 DGML 0000 4417 2093 8 (Lindqvist Medical Supplies SIA), source document the email of 14:06, call-back '-', on hold by control FIN-VM-07 at 15:02:44.",
     },
     {
-      spots: ["s16"], type: "brand_inconsistency", weight: "bonus",
-      explain: "Expert-grade detail: the new signature gives +46 8 465 004 90. The quoted signature from yesterday, the genuine 7 December message and the ERP call-back number all say +46 8 465 004 70. A call to the new number would reach the attacker, which is why a call-back always uses the number on file.",
-      proof: "Signature Tel. +46 8 465 004 90 against +46 8 465 004 70 in the quoted thread (s21), in m1 and as the ERP call-back number.",
+      spots: ["s16", "s21"], type: "brand_inconsistency", accept: ["unexpected_thread"], weight: "bonus",
+      explain: "Expert-grade detail: the signature gives +46 8 465 004 90, and so does the quoted signature below it, because whoever wrote this reply edited the quoted thread too. The genuine 7 December message in the mail search (m1) and the ERP call-back number both say +46 8 465 004 70. A call to the new number would reach the attacker, which is why a call-back always uses the number on file, never one from the message or its quoted history.",
+      proof: "Signature and quoted signature Tel. +46 8 465 004 90 against +46 8 465 004 70 in the genuine message m1 and as the ERP call-back number (vendor master, vendor 40217).",
     },
     {
       spots: ["h2"], type: "lookalike_domain", weight: "bonus",
@@ -64,7 +64,6 @@ export const key: PhishKey = {
     { spot: "h4", explain: "40.107.20.58 is an Exchange Online outbound server, inside spf.protection.outlook.com, which the supplier's SPF record includes. Every message from this supplier arrives this way, m1 included." },
     { spot: "h5", explain: "Return-Path is the supplier's own address, the same domain as From. Only the Reply-To was changed." },
     { spot: "s4", explain: "The external banner is on every supplier mail and says nothing here." },
-    { spot: "s21", explain: "The quoted signature of the genuine 7 December message, with the number on file. It is the yardstick for the new signature, not evidence against the thread." },
   ],
   clears: [
     {
@@ -111,6 +110,7 @@ export const key: PhishKey = {
     wrong: ["release_message", "mark_spam", "isolate_host", "block_hash", "reset_credentials"],
   },
   scope: { recipients: ["r.holmgaard@farmagros.dk", "ap@farmagros.dk"], accounts: ["s.abildgaard@farmagros.dk"], hosts: [] },
+  keyTerms: ["Reply-To", "Authentication-Results-Original"],
   skills: ["Vendor email compromise", "Reply-To on a look-alike domain", "Authentication pass from a real but hijacked account", "Comparing a message with its own thread history", "Following a finance control alert back to the email and forward to the change", "Out-of-band verification of payment changes"],
   reference:
     "Vendor email compromise with bank-detail change; FBI IC3 2025 Internet Crime Report (BEC about USD 3.04 billion in reported losses). Account takeover feeding BEC: Microsoft Threat Intelligence 'From cookie theft to BEC' (Jul 2022).",
