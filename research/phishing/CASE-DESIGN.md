@@ -1574,3 +1574,60 @@ pakkasranta-sso.com (domain-checks-r7k-sso.json), rufvera-notify.com (domain-che
 - BrowserCore path (17.2): kept; change only with a Microsoft source.
 
 Totals after round 7 waves K and L: 41 listed cases (23 email, 9 SMS, 9 web; 24 malicious, 15 legitimate, 2 spam). Per level, malicious / not malicious: beginner 8 / 2, intermediate 5 / 6, advanced 4 / 3, expert 7 / 6.
+
+## 18. Round 8 (2026-12-13): level gaps after the K/L moves
+
+Tal's decision 3 of the K/L report (approved by default): fill the gaps the level moves left. Intermediate had no malicious SMS case; intermediate and advanced had one web case each. Lead: soc-phishing-lead. Designers A, B and C built one case each; their notes are kept as input in `research/phishing/r8-notes-a.md`, `r8-notes-b.md` and `r8-notes-c.md`. Nothing was blocked by a safety filter. Tal's other K/L decisions stand: first-step weight a fifth of the actions part, fix_alert_gap required in corporate-card-alert-text, report_mule_account optional in supplier-remittance-update, BrowserCore path unchanged.
+
+### 18.1 New cases (section 6 rows)
+
+| # | id | Channel | Level | Organisation | Brand on the artifact | Verdict | Required indicators (type) | Tool that proves |
+|---|---|---|---|---|---|---|---|---|
+| 43 | line-transfer-text | sms | intermediate | Kelsbour Fund Services (Luxembourg) | Telvio (copied "Telvio:" prefix from an ordinary +33 number) | malicious | sender_number, lookalike_domain, new_domain (decides), unusual_request (decides, on the carrier record) | WHOIS/CT (telvio-esim.com registered 2026-12-07), Telvio Business line record (no transfer, no SIM change, no order), proxy (her form POST at 07:59) |
+| 44 | meeting-app-download | web | intermediate | Hrímberg Drilling (Iceland) | meetro download page copy on meetro-desktop.com | malicious | lookalike_domain, new_domain (decides), brand_inconsistency (decides, on the Defender certificate and file records) | WHOIS/CT of both hosts, URL tool and proxy (/get/win64 302 to swiftpkg-cdn.com), Defender DeviceFileCertificateInfo (signer Penlowe Systems Ltd vs Meetro Inc. in the Intune package) |
+| 45 | portal-check-page | web | advanced | Brnistra Yachting (Croatia) | none (supplier portal behind a bot-check page) | legitimate | none | Page source and sandbox (form posts to the same host, no clipboard call), resolver log (CNAME into the protection provider), WHOIS, mail search (aligned DKIM, DMARC p=reject), ERP RFQ, earlier identical checks, EDR (no shell started by explorer.exe, RunMRU unchanged) |
+
+Case notes:
+- **line-transfer-text**: carrier-account smishing that prepares a SIM swap or port-out. The page asks for the Telvio account number and the line's account PIN; this line receives the bank's SMS codes for treasury payment approvals. a.feltgen posted the form (light scope names her); y.brosius opened his own copy and posted nothing. Pattern: FBI IC3 PSA I-020822-PSA (8 Feb 2022); FCC 23-95 (15 Nov 2023, SIM change and port-out notice and lock); ENISA "Countering SIM-Swapping" (Dec 2021); Unit 42 "The Smishing Deluge" (23 Oct 2025, kit domain shape and registrar). The sender +33 6 39 98 41 27 is in the ARCEP fiction block 06 39 98.
+- **meeting-app-download**: search-ad malvertising. Her meetro 6.3.9 stopped joining calls (6.3 retired on 7 December; managed laptops get 6.4.2 through Intune, her deadline not reached), she clicked the sponsored result and saved a 6.5 MB MSI signed by another publisher from a second fresh host. SmartScreen warned and nothing ran, so scope is empty. k.brynjarsson reached the same page the day before and installed from the Company Portal. Pattern: FBI IC3 PSA I-122122-PSA (21 Dec 2022); Malwarebytes ThreatDown on meeting-app malvertising (Sep and Dec 2023); Microsoft Threat Intelligence on Storm-1113 (Dec 2023) and GitHub-hosted info stealers (Mar 2025).
+- **portal-check-page**: a genuine bot-management check in front of the supplier's trade portal. Its first screen is the first screen of a ClickFix page, so the artifact cannot decide; what the button does (POST back to the same host, 302 to the quote, no clipboard call) and what ran afterwards decide. Pattern: Microsoft Threat Intelligence "Think before you Click(Fix)" (21 Aug 2025); Proofpoint ClickFix brief (Nov 2024); HHS HC3 sector alert (29 Oct 2024); NCSC New Zealand "Compromised Websites Serving ClickFix Pages" (2 Sep 2026, checked by the lead); a CDN vendor's challenge-page documentation in the debrief only.
+
+Organisation rows (section 5): Kelsbour Fund Services (fund administration, Luxembourg, about 210 staff, Exchange Online EU, kelsbour.lu); Hrímberg Drilling (geothermal drilling contractor, Iceland, about 170 staff, Exchange Online EU with Entra ID, Intune and Defender for Endpoint, hrimberg.is); Brnistra Yachting (yacht charter operator, Croatia, about 95 staff, Google Workspace, brnistra-yachting.com). Iceland added to COUNTRY_ZONE (GMT, UTC+0); Luxembourg and Croatia were already in CET_COUNTRIES.
+
+Authentication row (section 6 table; the quote mail sits in the mail search of a web case):
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | Aligned | DMARC policy | DMARC |
+|---|---|---|---|---|---|---|---|---|---|
+| portal-check-page (mail search m1) | 198.51.100.189 (mx-out.brontemar.com) | brontemar.com | brontemar.com | brontemar.com (s=bm2026) | pass | pass | both | reject | pass |
+
+Network allocations used: 203.0.113.34 on AS64790 Tormaline Cloud Inc. (US); 198.51.100.83 on AS64794 Halmstone Hosting LLC (US) and 198.51.100.84 on AS64795 Ostrevia Networks s.r.o. (CZ); 203.0.113.190-192 on AS64796 Velquard B.V. (NL) and 198.51.100.188-190 on AS64797 Carsolink Hosting S.r.l. (IT). Free from the round-8 blocks: 192.0.2.10-20, 192.0.2.30-36, 203.0.113.30-33 and 35-39, 198.51.100.85-91 and 191-199, 203.0.113.189 and 193-211, AS64791-64793 (AS64793 named Skerjanet ehf. by designer B, not shown), AS64798.
+
+Brand and data names (section 7):
+- Telvio: genuine texts from 4411 starting "Telvio:", links to telvio.eu only (unchanged from mobile-plan-text). New facts: fleet portal Telvio Business on business.telvio.eu, customer service 1244, a per-line account PIN and a per-line port-out and SIM change lock. Telvio is registered as Telvio Nederland B.V. and serves the Benelux in this set.
+- meetro: meetro.io (Meetro Inc., 2015) unchanged; Windows installers only on dl.meetro.io, signed by Meetro Inc.; release 6.4.2 of 1 December 2026, 6.3 and earlier retired 7 December 2026.
+- Data-only names (not brands.ts): Lookwyse (search provider, lookwyse.com, ads.lookwyse.com), Penlowe Systems Ltd (code-signing subject), Brontemar S.p.A. (marine wholesaler, brontemar.com), Velquard B.V. (bot-protection and CDN provider, velquard.net, headers x-vq-mitigated and x-vq-rid, path /.vq/challenge/v3/; reuse with these values), Carsolink, Halmstone, Ostrevia, Tormaline (hosting).
+
+### 18.2 Lead review fixes
+
+- New action `carrier_lock_line` ("Have the carrier lock the line (new account PIN, port-out and SIM change lock)", SMS only, in the intermediate Contain group). line-transfer-text required reset_credentials for the PIN change and lock, but that label says password and sessions; the new action replaces it there. reset_credentials stays neutral in that case.
+- line-transfer-text: missing space between two reference sentences.
+- meeting-app-download: smartscreen.exe is started by svchost.exe (DCOM), not explorer.exe; the constants GENUINE_* in the shipped case file renamed VENDOR_* and the file comment reworded.
+- Same defect class in older cases, found by the new gate: identifiers LURE (social-page-notice, supply-agreement-envelope), LURE_SUBJECT and LURE_NMID (voicemail-notification), and "genuine" in two file comments (voicemail-notification, how-it-works). Renamed or reworded. Production builds minify these away, but the dev bundle and any source map would show them.
+- Reviewed with no change: Received chain, DKIM t= and Postfix queue id of the portal-check-page quote mail (08:05:15 UTC); Referer values per strict-origin-when-cross-origin in all three cases; WHOIS = certificate notBefore = CT first-seen for the three attacker hosts; victim user agents Chrome/Edge 158-159; no attacker desktop browser in any of the three (G53 not engaged).
+
+### 18.3 Gate added (scripts/phish-gate-r8.ts)
+
+G55: a shipped case file (src/lib/phishing/cases/*.ts) has no verdict word (genuine, fake, phish, malicious, legit, scam, lure, decoy, attacker, spoof) in a comment or in a const, let or function name.
+
+### 18.4 Domain checks (2026-12-13, all unregistered)
+
+research/phishing/domain-checks-r8a.json (kelsbour.lu by registry WHOIS, .lu has no RDAP; telvio-esim.com), domain-checks-r8b.json (hrimberg.is, meetro-desktop.com, swiftpkg-cdn.com, lookwyse.com, plus the rejected names), domain-checks-r8c.json (brnistra-yachting.com, brontemar.com, velquard.net, carsolink.net). Method: RDAP 404 with a control 200, NXDOMAIN on dns.google and cloudflare-dns.com, exact-string web search empty.
+
+### 18.5 Open for Tal
+
+- Twin gap: no malicious case shows the same bot-check page leading to a ClickFix step, so a learner who has seen the whole set could clear portal-check-page by its look (the same kind of gap as the partner-files-page mirror). A ClickFix case would also need a new indicator type (designer C proposes `paste_and_run`).
+- No indicator type for "installer signed by another publisher or served from a host the vendor does not use"; meeting-app-download uses brand_inconsistency. A dedicated type (for example `untrusted_signer`) is optional.
+- line-transfer-text is preventive (nothing happened at the carrier yet). An advanced follow-up could show the port-out arriving after her post.
+- spots.tsx announces every form as "Sign-in form" to screen readers, including the no-field check form in portal-check-page; a neutral label would read better (shared UI code, not changed).
+
+Totals after round 8: 44 listed cases (23 email, 10 SMS, 11 web; 26 malicious, 16 legitimate, 2 spam). Per level, malicious / not malicious: beginner 8 / 2, intermediate 7 / 6, advanced 4 / 4, expert 7 / 6.

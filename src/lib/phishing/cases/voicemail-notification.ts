@@ -7,11 +7,11 @@ const IOS_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebK
 const PLAY_PAGE = "https://media.helioport-media.com/vm/0812/play.html?mb=4127";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0";
 const DLL_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Trident/7.0; rv:11.0) like Gecko";
-const LURE_SUBJECT = "Voice message from +44 20 7946 0807 (0:47)";
+const NOTICE_SUBJECT = "Voice message from +44 20 7946 0807 (0:47)";
 const OUTLOOK_UA = "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.20712; Pro)";
 const REPLAY_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
-const LURE_NMID = "c2e81f04-7a9b-4d61-1f3a-08df54fa8f24";
-const LURE_NMID_RL = "4b07e2d9-3c15-4f8a-2b96-08df54fa8fbd";
+const NOTICE_NMID = "c2e81f04-7a9b-4d61-1f3a-08df54fa8f24";
+const NOTICE_NMID_RL = "4b07e2d9-3c15-4f8a-2b96-08df54fa8fbd";
 const TENANT = "3f8d6e57-9544-4bea-bb32-b2227869faaa";
 const CZ_SID = "S-1-5-21-3318620745-2209184356-1947720381-30418";
 const CZ_MBX = "74c027c4-825c-485d-9e13-dbe9910eb127";
@@ -45,7 +45,7 @@ const CZ_REPLAY = { clientIp: "203.0.113.117", asn: "AS64532 (Kaskad Hosting Ltd
 const CZ_DEVICE_ID = "fce409d1-9c76-4794-ba3c-3b3824af1dce";
 const CZ_DEVICE = `Device: WKS-BB-033 (Microsoft Entra joined, compliant), device ID ${CZ_DEVICE_ID}`;
 
-/** A genuine voicemail notice from the organisation's cloud telephony provider (Rufvera). */
+/** A voicemail notice from the organisation's cloud telephony provider (Rufvera). */
 /** "Mon, 16 Nov 2026" -> "16 Nov 2026" as Exchange writes it in the X-MS-Exchange time headers. */
 const exo = (day: string) => day.replace(/^\w+, (\d) /, "0$1 ").replace(/^\w+, /, "");
 function notice(o: { mbx: string; fe: string; id: string; nmid: string; date: string; utc: string; utcDay: string; cet: string; t: number; qid: string; ca: string; caIp: string; msgId: string; subject: string; bh: string; b: string[]; caller: string; received: string; duration: string; file: string; size: string; link: string }) {
@@ -155,7 +155,7 @@ export const case_: PhishCase = {
     to: "c.zwyssig@brunnmatt-broker.ch",
     date: "Tue 08/12/2026 08:12",
     dateSpot: "s3",
-    subject: LURE_SUBJECT,
+    subject: NOTICE_SUBJECT,
     subjectSpot: "s2",
     clientBanners: [
       { spot: "s4", text: "EXTERNAL: This message comes from outside Brunnmatt Broker. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
@@ -222,7 +222,7 @@ Received: by mail.rufvera-notify.com (Postfix, from userid 1001)
 	id 836BE3BEF3A; Tue,  8 Dec 2026 07:11:58 +0000 (UTC)
 From: Brunnmatt Voice <voicemail@rufvera-notify.com>
 To: c.zwyssig@brunnmatt-broker.ch
-Subject: ${LURE_SUBJECT}
+Subject: ${NOTICE_SUBJECT}
 MIME-Version: 1.0
 Content-Type: multipart/alternative;
  boundary="=_vm7f2c0e91b4d8a3561e"
@@ -503,15 +503,15 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e4", time: "2026-12-08 08:12:03", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071158.836BE3BEF3A@mail.rufvera-notify.com>" },
-        { spot: "e16", time: "2026-12-08 08:12:03", recipient: "compliance@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071158.D24CAEE904B@mail.rufvera-notify.com>" },
-        { spot: "e17", time: "2026-12-08 08:12:04", recipient: "r.lauber@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071159.928D5E4A02C@mail.rufvera-notify.com>" },
-        { spot: "e18", time: "2026-12-08 08:12:04", recipient: "p.egli@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071159.F0DEB07B0C1@mail.rufvera-notify.com>" },
-        { spot: "e19", time: "2026-12-08 08:12:04", recipient: "d.frei@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071159.FF81F46D11E@mail.rufvera-notify.com>" },
-        { spot: "e20", time: "2026-12-08 08:12:05", recipient: "risk@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071200.FC28EEFFE27@mail.rufvera-notify.com>" },
-        { spot: "e21", time: "2026-12-08 08:12:05", recipient: "a.bachmann@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071200.A8A4DE79614@mail.rufvera-notify.com>" },
-        { spot: "e22", time: "2026-12-08 08:12:06", recipient: "n.kaelin@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071201.D310A7BA0B5@mail.rufvera-notify.com>" },
-        { spot: "e23", time: "2026-12-08 08:12:06", recipient: "j.schnyder@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: LURE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071201.11A6CDC7EA8@mail.rufvera-notify.com>" },
+        { spot: "e4", time: "2026-12-08 08:12:03", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071158.836BE3BEF3A@mail.rufvera-notify.com>" },
+        { spot: "e16", time: "2026-12-08 08:12:03", recipient: "compliance@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071158.D24CAEE904B@mail.rufvera-notify.com>" },
+        { spot: "e17", time: "2026-12-08 08:12:04", recipient: "r.lauber@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071159.928D5E4A02C@mail.rufvera-notify.com>" },
+        { spot: "e18", time: "2026-12-08 08:12:04", recipient: "p.egli@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071159.F0DEB07B0C1@mail.rufvera-notify.com>" },
+        { spot: "e19", time: "2026-12-08 08:12:04", recipient: "d.frei@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071159.FF81F46D11E@mail.rufvera-notify.com>" },
+        { spot: "e20", time: "2026-12-08 08:12:05", recipient: "risk@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071200.FC28EEFFE27@mail.rufvera-notify.com>" },
+        { spot: "e21", time: "2026-12-08 08:12:05", recipient: "a.bachmann@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071200.A8A4DE79614@mail.rufvera-notify.com>" },
+        { spot: "e22", time: "2026-12-08 08:12:06", recipient: "n.kaelin@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071201.D310A7BA0B5@mail.rufvera-notify.com>" },
+        { spot: "e23", time: "2026-12-08 08:12:06", recipient: "j.schnyder@brunnmatt-broker.ch", sender: "voicemail@rufvera-notify.com", subject: NOTICE_SUBJECT, status: "Delivered (Inbox)", messageId: "<20261208071201.11A6CDC7EA8@mail.rufvera-notify.com>" },
         { spot: "e39", time: "2026-12-08 07:46:12", recipient: "s.ammann@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from ext. 4219 (0:21)", status: "Delivered (Inbox)", messageId: "<vm.20261208064609.4388.9c1e57d2@rufvera.ch>" },
         { spot: "e24", time: "2026-12-02 16:03:30", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from +44 20 7946 0233 (1:14)", status: "Delivered (Inbox)", messageId: "<vm.20261202150326.4127.052387c6@rufvera.ch>", open: "m3" },
         { spot: "e25", time: "2026-11-24 08:15:48", recipient: "c.zwyssig@brunnmatt-broker.ch", sender: "voicemail@rufvera.ch", subject: "Voice message from ext. 4310 (0:32)", status: "Delivered (Inbox)", messageId: "<vm.20261124071544.4127.4ef9faa1@rufvera.ch>", open: "m2" },
@@ -617,9 +617,9 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
         format: "json",
         rows: [
           { spot: "e45", time: "2026-12-08 08:19:37", user: "c.zwyssig@brunnmatt-broker.ch", ip: "192.0.2.29", event: "ClickAllowed",
-            raw: click({ ts: "2026-12-08T07:19:36.8410000Z", url: PLAY, upn: "c.zwyssig@brunnmatt-broker.ch", nmid: LURE_NMID, ip: "192.0.2.29", chain: [PLAY, "https://www.brunnmatt-broker.ch/"], report: "8156c484-5e28-49cb-974e-f34d2f9914bd" }) },
+            raw: click({ ts: "2026-12-08T07:19:36.8410000Z", url: PLAY, upn: "c.zwyssig@brunnmatt-broker.ch", nmid: NOTICE_NMID, ip: "192.0.2.29", chain: [PLAY, "https://www.brunnmatt-broker.ch/"], report: "8156c484-5e28-49cb-974e-f34d2f9914bd" }) },
           { spot: "e46", time: "2026-12-08 08:22:47", user: "r.lauber@brunnmatt-broker.ch", ip: "192.0.2.29", event: "ClickAllowed",
-            raw: click({ ts: "2026-12-08T07:22:46.5230000Z", url: PLAY_RL, upn: "r.lauber@brunnmatt-broker.ch", nmid: LURE_NMID_RL, ip: "192.0.2.29", chain: [PLAY_RL, "https://www.brunnmatt-broker.ch/"], report: "553af86d-7d52-438e-adc9-8c773bc293a7" }) },
+            raw: click({ ts: "2026-12-08T07:22:46.5230000Z", url: PLAY_RL, upn: "r.lauber@brunnmatt-broker.ch", nmid: NOTICE_NMID_RL, ip: "192.0.2.29", chain: [PLAY_RL, "https://www.brunnmatt-broker.ch/"], report: "553af86d-7d52-438e-adc9-8c773bc293a7" }) },
         ],
       },
       {

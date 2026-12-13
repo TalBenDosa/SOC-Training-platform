@@ -9,11 +9,11 @@ const HELP = "https://help.inkpath.net/signing/access-codes";
 const PRIVACY = "https://www.inkpath.net/legal/privacy";
 const REPORT = `https://www.inkpath.net/report?env=${ENVID}`;
 const HOME = "https://www.inkpath.net/";
-const LURE = "https://view.inkpathdocs.com/d/DV2027-4471";
+const VIEW_LINK = "https://view.inkpathdocs.com/d/DV2027-4471";
 const LOGIN =
   "https://login.inkpathdocs.com/common/oauth2/v2.0/authorize?client_id=4765445b-32c6-49b0-83e6-1d93765276ca&response_type=code%20id_token&scope=openid%20profile&response_mode=form_post&sso_reload=true";
 const KIT = "https://login.inkpathdocs.com";
-const PDF = `${LURE}/agreement.pdf`;
+const PDF = `${VIEW_LINK}/agreement.pdf`;
 const SP_PROC = "https://lettermoyfoods.sharepoint.com/sites/Procurement/SitePages/Home.aspx";
 const SP_PROC_DOCS = "https://lettermoyfoods.sharepoint.com/sites/Procurement/Shared%20Documents/Forms/AllItems.aspx";
 const SP_FIN = "https://lettermoyfoods.sharepoint.com/sites/Finance/SitePages/Home.aspx";
@@ -258,7 +258,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
           { method: "GET", url: ENV, status: 302, note: `Token accepted for envelope c4a81f3e; Location: /sign/e/${ENVID}/view` },
           { method: "GET", url: VIEW, status: 200, note: "text/html, 24 KB; Strict-Transport-Security: max-age=63072000" },
           { method: "GET", url: "https://static.inkpath.net/sign/app.91c4e2.js", status: 200, note: "application/javascript, 244 KB" },
-          { method: "GET", url: DOC, status: 200, note: `application/pdf, 41 KB, 1 page; PDF producer 'Microsoft Word 2021'; 1 link annotation, URI ${LURE}` },
+          { method: "GET", url: DOC, status: 200, note: `application/pdf, 41 KB, 1 page; PDF producer 'Microsoft Word 2021'; 1 link annotation, URI ${VIEW_LINK}` },
         ],
         screenshotNote:
           "Sandbox run at 09:20. An Inkpath page with the magenta header: 'Dunvarra Packaging sent you Dunvarra_Lettermoy_Supply_Agreement_2027.pdf'. The document viewer shows one page: a letterhead 'Dunvarra Packaging Ltd, Little Island, Cork', " +
@@ -266,17 +266,17 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
           "No signature field is placed on the page; the 'Finish' button stays greyed out. The sandbox did not click the box.",
       },
       {
-        url: LURE,
+        url: VIEW_LINK,
         redirects: [
-          { url: LURE, status: 302 },
+          { url: VIEW_LINK, status: 302 },
           { url: HOME, status: 200 },
         ],
         finalUrl: HOME,
         finalTitle: "Inkpath | Sign documents online",
         httpRequests: [
-          { method: "GET", url: LURE, status: 302, note: "From the sandbox egress (hosting provider ASN): 0 bytes, no Set-Cookie; Location: https://www.inkpath.net/" },
+          { method: "GET", url: VIEW_LINK, status: 302, note: "From the sandbox egress (hosting provider ASN): 0 bytes, no Set-Cookie; Location: https://www.inkpath.net/" },
           { method: "GET", url: HOME, status: 200, note: "text/html, 88 KB" },
-          { method: "GET", url: LURE, status: 302, note: `Repeated from a residential exit in Ireland: Location: ${LOGIN}` },
+          { method: "GET", url: VIEW_LINK, status: 302, note: `Repeated from a residential exit in Ireland: Location: ${LOGIN}` },
           { method: "GET", url: LOGIN, status: 200, note: "Residential exit, next request: text/html, 3.4 KB, title 'Checking your browser', one CAPTCHA widget; the sandbox did not get past it" },
         ],
         screenshotNote: "From the hosting egress: the Inkpath public homepage on www.inkpath.net. From the residential exit: a page 'Checking your browser' with a CAPTCHA box and no other content.",
@@ -521,7 +521,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
       { spot: "e7", time: "2026-12-08 08:09:44", ...NT, method: "GET", url: SP_PROC, status: 200, bytes: 48210, action: "allowed", category: "Business and Economy" },
       { spot: "e8", time: "2026-12-08 08:21:37", ...NT, method: "GET", url: ENV, status: 302, bytes: 0, location: `/sign/e/${ENVID}/view`, action: "allowed", category: "Business and Economy" },
       { spot: "e9", time: "2026-12-08 08:21:38", ...NT, method: "GET", url: VIEW, status: 200, bytes: 24577, action: "allowed", category: "Business and Economy" },
-      { spot: "e10", time: "2026-12-08 08:22:09", ...NT, method: "GET", url: LURE, status: 302, bytes: 0, location: LOGIN, referer: "https://app.inkpath.net/", action: "allowed", category: NRD },
+      { spot: "e10", time: "2026-12-08 08:22:09", ...NT, method: "GET", url: VIEW_LINK, status: 302, bytes: 0, location: LOGIN, referer: "https://app.inkpath.net/", action: "allowed", category: NRD },
       { spot: "e11", time: "2026-12-08 08:22:10", ...NT, method: "GET", url: LOGIN, status: 200, bytes: 61402, action: "allowed", category: NRD },
       { spot: "e12", time: "2026-12-08 08:22:27", ...NT, method: "POST", url: `${KIT}/common/GetCredentialType?mkt=en-GB`, status: 200, bytes: 1906, requestBytes: 1184, action: "allowed", category: NRD },
       { spot: "e13", time: "2026-12-08 08:22:41", ...NT, method: "POST", url: `${KIT}/common/login`, status: 200, bytes: 10744, requestBytes: 2317, action: "allowed", category: NRD },
@@ -533,7 +533,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
       { spot: "e19", time: "2026-12-08 08:31:20", ...NT, method: "GET", url: SP_PROC_DOCS, status: 200, bytes: 73655, action: "allowed", category: "Business and Economy" },
       { spot: "e20", time: "2026-12-08 08:57:02", ...CD, method: "GET", url: ENV_CD, status: 302, bytes: 0, location: `/sign/e/${ENVID}/view`, action: "allowed", category: "Business and Economy" },
       { spot: "e21", time: "2026-12-08 08:57:03", ...CD, method: "GET", url: VIEW, status: 200, bytes: 24594, action: "allowed", category: "Business and Economy" },
-      { spot: "e22", time: "2026-12-08 08:57:31", ...CD, method: "GET", url: LURE, status: 302, bytes: 0, location: LOGIN, referer: "https://app.inkpath.net/", action: "allowed", category: NRD },
+      { spot: "e22", time: "2026-12-08 08:57:31", ...CD, method: "GET", url: VIEW_LINK, status: 302, bytes: 0, location: LOGIN, referer: "https://app.inkpath.net/", action: "allowed", category: NRD },
       { spot: "e23", time: "2026-12-08 08:57:32", ...CD, method: "GET", url: LOGIN, status: 200, bytes: 61396, action: "allowed", category: NRD },
       { spot: "e24", time: "2026-12-08 09:01:15", ...CD, method: "GET", url: SP_FIN, status: 200, bytes: 51377, action: "allowed", category: "Business and Economy" },
     ],

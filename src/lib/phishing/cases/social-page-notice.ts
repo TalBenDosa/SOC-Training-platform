@@ -1,7 +1,7 @@
 import type { PhishCase } from "../types";
 
 /** A redirector uploaded into the WordPress plugins folder of a small hotel supplier's old website. */
-const LURE = "https://www.brindora-hotelsupply.com/wp-content/plugins/wp-gallery-lite/inc/go.php?pid=6158843021";
+const POST_LINK = "https://www.brindora-hotelsupply.com/wp-content/plugins/wp-gallery-lite/inc/go.php?pid=6158843021";
 /** The page itself, published on a free site builder. */
 const PAGE = "https://pagesupport-appeals.pagerellesites.com/appeal?pid=6158843021";
 const FORM = "https://pagesupport-appeals.pagerellesites.com/_api/forms/submit";
@@ -49,9 +49,9 @@ export const case_: PhishCase = {
         " unless you submit an appeal. ",
         { t: "spot", spot: "s11", text: "To confirm you are the owner, you will need to verify your login details and the security code we send you." },
       ] },
-      { t: "button", spot: "s12", text: "Submit appeal", href: LURE, color: "#0E9F9A", shape: "pill" },
+      { t: "button", spot: "s12", text: "Submit appeal", href: POST_LINK, color: "#0E9F9A", shape: "pill" },
       { t: "p", inl: [
-        "Or open ", { t: "link", spot: "s13", text: "circlo.network/help/appeals", href: LURE }, ".",
+        "Or open ", { t: "link", spot: "s13", text: "circlo.network/help/appeals", href: POST_LINK }, ".",
       ] },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "Thanks, The cirlo Page Support Team" }] },
       { t: "hr" },
@@ -148,15 +148,15 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
   tools: {
     urls: [
       {
-        url: LURE,
+        url: POST_LINK,
         redirects: [
-          { url: LURE, status: 302 },
+          { url: POST_LINK, status: 302 },
           { url: PAGE, status: 200 },
         ],
         finalUrl: PAGE,
         finalTitle: "Appeal center | cirlo",
         httpRequests: [
-          { method: "GET", url: LURE, status: 302, note: "Server: Apache; Location: https://pagesupport-appeals.pagerellesites.com/appeal?pid=6158843021" },
+          { method: "GET", url: POST_LINK, status: 302, note: "Server: Apache; Location: https://pagesupport-appeals.pagerellesites.com/appeal?pid=6158843021" },
           { method: "GET", url: PAGE, status: 200, note: "text/html, 38 KB, Server: pagerelle-edge" },
           { method: "GET", url: "https://static.pagerellesites.com/sites/7f41c2/theme.css", status: 200, note: "text/css, 12 KB" },
           { method: "POST", url: FORM, status: 302, note: "Sandbox test values email=test@example.org, pass=Test1234; Location: /appeal-verify" },

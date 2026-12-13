@@ -2,7 +2,7 @@ import type { PhishCase } from "../types";
 
 /**
  * The practice case (tutorial.ts): used by the guided tour, the "How it works" menu and the demo
- * film. Never listed, never scored. It also sets how a genuine Tripsela mail looks (teal header bar
+ * film. Never listed, never scored. It also sets how a Tripsela mail looks (teal header bar
  * and hero, orange pill button, two muted footer links): the kit below copies that look.
  */
 const LINK = "https://tripsella-booking.com/r/TS44710938?e=h.kestley%40quaystead-events.co.uk";
