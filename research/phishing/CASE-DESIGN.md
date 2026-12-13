@@ -1434,3 +1434,77 @@ People searched, no match: "Leonor Brásio", "Inês Carvalhal", "Rui Queimado".
 
    CASE-DESIGN section 7 could record it next to the Boxlane mail look.
 4. **Missing countries in timezone.ts.** COUNTRY_ZONE in timezone.ts has no entry for Iceland (and other non-CET countries). A case set there silently shows CET times. Adding entries, or a gate that flags an unmapped country, would prevent this.
+
+## 16. Round 7 preparation (2026-12-13): level gaps, twin review, small UI items
+
+Tal approved four decisions on 2026-12-13 before blind round 7. Lead: soc-phishing-lead. Designers A, B and C built one case each (notes kept as input in `research/phishing/r7-notes-a.md`, `r7-notes-b.md`, `r7-notes-c.md`); designer D was stopped by a safety classifier while reading and was not retried (16.5).
+
+### 16.1 New cases (section 6 rows)
+
+| # | id | Channel | Level | Organisation | Brand on the artifact | Verdict | Required indicators (type) | Tool that proves |
+|---|---|---|---|---|---|---|---|---|
+| 40 | booking-card-page | web | intermediate | Wirbonia (Poland) | Tripsela partner page copy on tripsela.reserve-guestdesk.com | malicious | subdomain_trick, new_domain (decides), form_offsite (decides), compromised_sender | WHOIS/CT (registered 2026-12-04), page source (form posts to holdcheck-api.top), mail search (genuine Tripsela notices carrying the link) |
+| 41 | import-charges-text | sms | advanced | Hospital Veterinario Olvarenca (Spain) | Veltra Post (genuine import-charges text) | legitimate | none | URL chain (vltr.post 301 to veltrapost.com, 303 to checkout.paylio.money), WHOIS, purchase order DAP, import declaration, card statement |
+| 42 | payroll-register-message | email | advanced | Kranoria Dairy (Greece) | Misthoria Payroll Services via Cloisend Secure Mail (genuine HTML envelope) | legitimate | none | Attachment tool and sandbox, worksheet (SPF unaligned, DKIM d=misthoria.gr aligned, DMARC pass under p=quarantine), WHOIS, mail search history, processor register, HR request |
+
+Case notes:
+- **booking-card-page**: a hotel's Tripsela partner account is taken over and the genuine Tripsela messaging relays a "confirm the guarantee card" link to the guest; the page copies the Tripsela look on a fresh look-alike subdomain host and posts card data to a second fresh domain. The reporter opened it and posted nothing (proxy rows). Pattern: hotel partner-account takeover on booking platforms (Secureworks, Akamai and Perception Point write-ups, see r7-notes-a.md). The intermediate fill: the decisive evidence (domain age, form target) sits in the WHOIS and page-source tools, the one loud cue on the artifact is the host name.
+- **import-charges-text**: word for word the parcel-fee lure (fee before delivery, link, return deadline), but a genuine import VAT plus clearance fee on a DAP order from the United Kingdom; the amount recomputes to the cent from the import declaration and the carrier's published fee. Pairs with parcel-address-text and delivery-update-thread (same brand, same thread look).
+- **payroll-register-message**: a genuine envelope-encrypted message (HTML attachment that posts to the encryption service with a one-time code). The surface is the HTML-attachment credential lure; the Attachment tool (encrypted blob, no password field, forms post only to the service's long-registered host), the partner's DNS delegation and the history decide.
+
+Organisation rows (section 5): Wirbonia (acoustic panels, Poland, about 230 staff, Google Workspace, wirbonia.pl); Hospital Veterinario Olvarenca (veterinary hospital, Spain, about 140 staff, Google Workspace, olvarenca.es); Kranoria Dairy (dairy producer, Greece, about 380 staff, Exchange Online EU, kranoria.gr). Time zones: Poland and Spain in CET_COUNTRIES, Greece in COUNTRY_ZONE (EET), no timezone edit needed.
+
+Authentication row (section 6 table):
+
+| Case | Sending IP | Envelope | From | DKIM d= | SPF | DKIM | Aligned | DMARC policy | DMARC |
+|---|---|---|---|---|---|---|---|---|---|
+| payroll-register-message | 198.51.100.72 (Cloisend relay) | cloisend.net | misthoria.gr | misthoria.gr (s=csm1, CNAME into cloisend.net) | pass (unaligned) | pass | DKIM yes | quarantine | pass (on DKIM) |
+
+Coverage rows: hotel partner-account takeover relayed through the genuine booking platform (booking-card-page); fee-before-delivery text that is genuine (import-charges-text); genuine envelope-encrypted message with an HTML attachment (payroll-register-message). Decoys new to the set: a large exact fee that recomputes (s13 import-charges-text), a POST that only creates a checkout session (e8 import-charges-text), a 201 KB POST that is the encrypted payload going back to its own service (e8 payroll-register-message), an unaligned Return-Path with aligned DKIM by CNAME delegation (h4 payroll-register-message).
+
+Brand notes (section 7):
+- Tripsela: genuine notification mail from mail.tripsela.com (SPF ip4:192.0.2.118 ip4:192.0.2.119 -all, DKIM s=ts2026), MTA mta-out-02.mail.tripsela.com on AS64723. The partner-page copy in booking-card-page is the attacker's, not a Tripsela look.
+- Veltra Post: texts carry vltr.post/t/<code> (tracking) and, only for import charges on a parcel from outside the EU, vltr.post/i/<code>; the fee is 2.5 percent of VAT and duty, at least EUR 12.95, plus VAT on the fee; unpaid parcels go back 14 days after clearance. The help-page wording in delivery-update-thread and parcel-address-text was aligned with this rule (16.3), so the three Veltra Post cases never contradict each other.
+- Paylio: hosted checkout on checkout.paylio.money (same address and certificate as paylio.money, *.paylio.money), merchant line "Payment to <merchant>, processed by Paylio"; statement descriptor "PAYLIO *<MERCHANT>".
+- Cloisend Secure Mail (fictional encryption service, data only, not in brands.ts): cloisend.net (2013) and cloisend.com (2011), Cloisend B.V., Utrecht, AS64780 198.51.100.71-74; envelope file CSM_Envelope_<time>.html, Message-ID csm3.<time>.<id>@env.cloisend.net. Misthoria Payroll Services (misthoria.gr, 2016) uses it. Draxenet Telecom S.A. (AS64781, 192.0.2.146) is a new one-off provider.
+
+Domain checks: research/phishing/domain-checks-r7a.json (tripsela.com host names, reserve-guestdesk.com, holdcheck-api.top, wirbonia.pl), domain-checks-r7b.json (olvarenca.es and the Veltra Post and Paylio host names), domain-checks-r7c.json (kranoria.gr, misthoria.gr, cloisend.net, cloisend.com). Gate G12 passes on all three.
+
+Lead review fixes on the new cases:
+- booking-card-page: the stored guarantee card was "Visa ending 4417", the same digits as the card in corporate-card-alert-text; changed to 6093 so no two cases share a card. The key's reference no longer prints an example host on a real-looking second-level domain.
+- import-charges-text: the MRN check digit is now computed (ISO 7064 MOD 11,2 as in the Union Customs Code MRN format: 26ES00461KX71938B3); "Sucursal en España" spelled with the tilde; cross-origin Referer values cut to the origin (G43).
+- payroll-register-message: reviewed, no change. The envelope is a local file, so its first requests carry no Referer (correct); the same-origin download carries the full open URL (correct).
+
+### 16.2 Twin review of the R6 expert legitimate cases
+
+- **voice-message-link** (email): the IdP GET carried the full portal path as Referer on a cross-origin redirect; under the default strict-origin-when-cross-origin policy only "https://portal.dunwray.co.uk/" is sent. Fixed. The voicemail log said the message was "played" while her note says she stopped; the row now records playback started 09:31:55 and stopped at 0:06, and the key's clear says so.
+- **card-payment-check-text** (SMS): sound. The asymmetry was in its malicious twin: corporate-card-alert-text had no bank contact-history record, so the mere presence of that record pointed at "legitimate". Added e21 (Orvane Business Online contact history: the two 3 December texts, the 10:04:58 payee code, no 10:02 text, no outbound call) to corporate-card-alert-text and to its spoofed_sender_id proof. Open realism remark: a customer portal that lists outbound calls from card security is unusual but defensible (16.6).
+- **partner-files-page** (web): tool data consistent; the Boxlane share look matches network-message-page's x-bxp headers. Cross-origin Referer values on the OTP and download requests cut to the origin (G43). Open defect: no malicious case shows the same genuine share.boxlane.net guest page, so a learner who has seen the set can decide it from the artifact. The malicious mirror (a real Boxlane share from a compromised partner whose PDF links to an AiTM host) was dispatched and stopped by the safety classifier; not retried (16.5).
+- staff-portal-login (beginner, found by the G43 sweep): an HTTPS webmail page sends no Referer to a plain-HTTP page, and the HTTP page sends only its origin to the HTTPS IdP. Fixed.
+
+### 16.3 Small UI items
+
+- Sidebar: "Guest: progress saved on this device" (no em dash).
+- Verb: the page marks spots ("Click any part ... to mark it", "Mark as: Indicator / Checked: benign"). Every ticket now says "mark what supports your decision"; ResultBanner, ToolsPanel and spot aria labels say "mark"; the play pack says "Indicator marks". Engine wording ("one engine flags it") and code identifiers stay.
+- RFC citation checked against rfc-editor.org on 2026-12-13: RFC 9989, "Domain-based Message Authentication, Reporting, and Conformance (DMARC)", May 2026, Proposed Standard, obsoletes RFC 7489 and RFC 9091. types.ts and grade.ts cite it with section 4.10.1 (no record: DMARC not applied).
+
+### 16.4 Gates added (scripts/phish-gate-r7.ts)
+
+- G43: proxy Referer follows strict-origin-when-cross-origin (origin only across origins, none from HTTPS to HTTP).
+- G44: no ticket says "flag".
+- G45: every level has every channel and a non-malicious case; advanced and expert at least 40 percent non-malicious.
+
+### 16.5 Dropped
+
+- Malicious mirror of partner-files-page (designer D): stopped by the safety classifier during reading. Per the rule it was not retried or worked around. The twin gap in 16.2 stays open.
+
+### 16.6 Open for Tal
+
+- Build the partner-files-page malicious mirror later (another pattern or wording), or accept the gap.
+- bank_revoke_access offered at intermediate (designer A question 1) and whether the notify_partner label should read "Notify the partner organisation or account" (question 2).
+- Keep the delivery-update-thread and parcel-address-text help-page edits (kept by the lead for brand consistency).
+- Browser versions: user agents say Chrome and Edge 159 (158 for November); a December 2026 stable would be lower. A set-wide change is cosmetic and touches many cases.
+- The outbound-call list in the Orvane contact history (realism).
+- release_message as a wrong action in payroll-register-message (it was never quarantined), and Draxenet as a new provider name.
+
+Totals after round 7 preparation: 41 listed cases (23 email, 9 SMS, 9 web; 24 malicious, 15 legitimate, 2 spam). Per level, malicious / not malicious: beginner 7 / 2, intermediate 6 / 6, advanced 3 / 3, expert 8 / 6.

@@ -29,6 +29,7 @@ import { checkWaveA } from "./phish-gate-wave-a";
 import { checkWaveC } from "./phish-gate-wave-c";
 import { checkR5, checkR5Choices, checkR5Headers } from "./phish-gate-r5";
 import { checkR6, checkR6Glossary, checkR6Pack, checkR6Set, checkR6Sources } from "./phish-gate-r6";
+import { checkR7, checkR7Set } from "./phish-gate-r7";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
 const keyDir = join(__dirname, "../src/lib/phishing/keys");
@@ -884,10 +885,13 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR5Choices(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR5Headers(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR6(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR7(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Pack((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  // Round 7: every level offers every channel and a non-malicious case; advanced and expert at least 40% non-malicious.
+  checkR7Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Sources((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Glossary((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
 
