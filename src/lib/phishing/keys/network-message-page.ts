@@ -20,9 +20,9 @@ export const key: PhishKey = {
       proof: "Proxy row 09:47:31: POST https://inmail-relay.top/api/v2/collect, 302, request body 84 bytes, Location https://www.workvine.io/feed/.",
     },
     {
-      spots: ["s1", "s13"], type: "trusted_host_abuse", weight: "required",
+      spots: ["s1"], type: "trusted_host_abuse", weight: "required",
       explain: "A Workvine sign-in served from pages.boxlane.net, a page-hosting service anyone can publish on. Workvine signs you in on workvine.io; the clean reputation belongs to Boxlane, not to this page.",
-      proof: "URLs tool: HTTP headers x-bxp-owner u_93be41c7 and x-bxp-published 2026-12-07T21:14:08Z (a Boxlane user page); the Workvine sign-in lives on www.workvine.io.",
+      proof: "URLs tool: HTTP headers x-bxp-owner u_93be41c7 and x-bxp-published 2026-12-07T21:14:08Z (a Boxlane user page); page source: Boxlane's 'Made with Boxlane Pages' badge is there but hidden with a style rule; the Workvine sign-in lives on www.workvine.io.",
     },
     {
       spots: ["s5", "e3", "w2"], type: "new_domain", weight: "bonus",
@@ -56,7 +56,6 @@ export const key: PhishKey = {
     { spot: "s11", explain: "The Privacy Policy link goes to the real workvine.io. The copy kept Workvine's own links; only the form target was changed." },
     { spot: "s2", explain: "The wordmark is correct. The page is a faithful copy; the form target is what matters." },
     { spot: "s8", explain: "'Forgot password?' goes to the real www.workvine.io. Real links in a copied page prove nothing." },
-    { spot: "s14", explain: "The 'Report abuse' link is Boxlane's own, and it is how to get the page removed." },
     { spot: "e5", explain: "The Workvine sign-in her browser reached after the POST is the real www.workvine.io. It is where the collector sent her, not a second collection point." },
   ],
   actions: {

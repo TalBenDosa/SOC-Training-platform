@@ -47,10 +47,6 @@ export const case_: PhishCase = {
         { spot: "s11", text: "Privacy Policy", href: "https://www.workvine.io/legal/privacy" },
         { spot: "s12", text: "Cookie Policy", href: "https://www.workvine.io/legal/cookies" },
       ] },
-      { t: "small", inl: [
-        { t: "spot", spot: "s13", text: "Made with Boxlane Pages. This page was published by a Boxlane user." }, " ",
-        { t: "link", spot: "s14", text: "Report abuse", href: ABUSE },
-      ] },
     ],
     source: `<!-- ${PAGE} (as saved by the sandbox browser) -->
 <!DOCTYPE html>
@@ -78,6 +74,7 @@ export const case_: PhishCase = {
   var p = new URLSearchParams(location.search); document.getElementById('u').value = p.get('u') || '';
 </script>
 <!-- injected by Boxlane Pages -->
+<style>.bxp-badge{display:none!important}</style>
 <div class="bxp-badge">Made with Boxlane Pages. This page was published by a Boxlane user. <a href="${ABUSE}">Report abuse</a></div>
 </body>
 </html>`,
@@ -103,7 +100,7 @@ export const case_: PhishCase = {
         formAction: FORM,
         screenshotNote:
           "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds i.haugen@fjordrekrutt.no, taken from the u= parameter by a script. " +
-          "A small badge at the bottom reads 'Made with Boxlane Pages'. Hosts requested: pages.boxlane.net (3 requests).",
+          "No footer badge is visible (the page source holds Boxlane's badge under a display:none style rule). Hosts requested: pages.boxlane.net (3 requests).",
       },
       {
         url: FORM,
