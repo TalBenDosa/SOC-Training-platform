@@ -216,7 +216,7 @@ function BlockView({ b }: { b: Block }) {
       </Spot>
     );
     case "form": return (
-      <Spot id={b.spot} label="Sign-in form">
+      <Spot id={b.spot} label={`Form: ${b.submit}`}>
         <form onSubmit={e => e.preventDefault()} className="space-y-3 rounded-lg border border-[#e5e7eb] bg-white p-5 shadow-sm">
           {b.fields.map((f, i) => {
             const input = (
