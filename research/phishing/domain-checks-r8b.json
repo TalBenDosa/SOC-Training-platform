@@ -1,0 +1,44 @@
+{
+  "checked": [
+    {
+      "domain": "hrimberg.is",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.isnic.is/rdap/domain: HTTP 404 (control isnic.is 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"hrimberg.is\" / \"Hrimberg Drilling\" / \"Hrímberg Drilling\": no page, company or person (nearest unrelated: a drill rig named Hrímnir of an Icelandic driller) (meeting-app-download, organisation Hrímberg Drilling)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "meetro-desktop.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"meetro-desktop.com\": no page or site (meeting-app-download, the download page host)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "swiftpkg-cdn.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"swiftpkg-cdn.com\": no page or site (meeting-app-download, the installer host behind /get/win64)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lookwyse.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"Lookwyse\": no search engine, company or site (nearest unrelated: app names Lookwise and LooksWise) (meeting-app-download, fictional search provider shown only as data: www. and ads. hosts in proxy rows and the URL tool)",
+      "result": "unregistered"
+    }
+  ],
+  "rejected": [
+    { "name": "seekvane.com", "reason": "registered (RDAP 200, resolves); not used as the search provider" },
+    { "name": "Sudravik / sudravik.is", "reason": "domain free, but the name reads as Súðavík, a real Icelandic village; not used" },
+    { "name": "Tarnwick (signer name)", "reason": "already used in the set as Tarnwick Hosting Ltd. (wallet-activity-review); signer renamed Penlowe Systems Ltd" },
+    { "name": "Corvanta (hosting name)", "reason": "too close to corvana.io in the set; hosting renamed Halmstone Hosting LLC" }
+  ],
+  "names": [
+    { "name": "Penlowe Systems Ltd", "use": "code-signing subject of the downloaded MSI", "search": "exact-string \"Penlowe Systems\" / \"Penlowe Software\" / \"Penlowe Ltd\": none (nearest Penwood Systems Ltd, Penlow Investments, unrelated)" },
+    { "name": "Halmstone Hosting LLC (AS64794, US)", "use": "hosting of meetro-desktop.com", "search": "exact-string \"Halmstone\" hosting / LLC: none (nearest Halstone Consulting, unrelated)" },
+    { "name": "Ostrevia Networks s.r.o. (AS64795, CZ)", "use": "hosting of swiftpkg-cdn.com", "search": "exact-string \"Ostrevia\" networks / hosting: none" },
+    { "name": "Skerjanet ehf. (AS64793, IS)", "use": "reserved for the Hrímberg Drilling office egress; not shown in the case", "search": "exact-string \"Skerjanet\": none" }
+  ]
+}

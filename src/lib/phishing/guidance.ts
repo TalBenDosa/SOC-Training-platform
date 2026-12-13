@@ -37,7 +37,7 @@ export const BEGINNER_ACTIONS: { group: ActionGroup; actions: ResponseAction[] }
  * an intermediate key requires is in it (G24).
  */
 export const INTERMEDIATE_ACTIONS: { group: ActionGroup; actions: ResponseAction[] }[] = [
-  { group: "Contain", actions: ["block_sender", "block_url", "block_ip", "block_number_mdm", "block_hash", "isolate_host", "reset_credentials", "review_mfa_methods", "hold_payment"] },
+  { group: "Contain", actions: ["block_sender", "block_url", "block_ip", "block_number_mdm", "carrier_lock_line", "block_hash", "isolate_host", "reset_credentials", "review_mfa_methods", "hold_payment"] },
   { group: "Check", actions: ["check_clicks", "verify_out_of_band", "call_bank_known_number", "confirm_with_user"] },
   { group: "Clean up", actions: ["purge_mailboxes", "mark_spam", "report_junk_phone", "text_stop"] },
   { group: "Close and tell", actions: ["release_message", "deny_release_all", "notify_user", "contact_actor_user", "warn_impersonated", "warn_recipients", "notify_partner", "report_brand", "report_carrier", "user_guidance", "escalate_tier2"] },

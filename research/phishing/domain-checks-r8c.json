@@ -1,0 +1,32 @@
+{
+  "checked": [
+    {
+      "domain": "brnistra-yachting.com",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; brnistra.com and brnistrayachting.com also RDAP 404; exact-string web search \"Brnistra Yachting\" / \"brnistra-yachting\": no page or company (only other Croatian charter operators) (portal-check-page, the analyst's organisation)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brontemar.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"Brontemar\" and \"brontemar.com\": no page or company (only unrelated taxon names) (portal-check-page, the supplier Brontemar S.p.A. and its portal host)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "velquard.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/net/v1/domain: HTTP 404 (control google.net 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; velquard.com also RDAP 404 and NXDOMAIN; exact-string web search \"Velquard\" and \"velquard.net\": no page or company (only unrelated game character names) (portal-check-page, the fictional bot-protection provider Velquard B.V., data only)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "carsolink.net",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/net/v1/domain: HTTP 404 (control google.net 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"Carsolink\" hosting and \"carsolink.net\": no hosting company (only an unrelated car-search site with another spelling) (portal-check-page, name servers of brontemar.com, Carsolink Hosting S.r.l.)",
+      "result": "unregistered"
+    }
+  ]
+}

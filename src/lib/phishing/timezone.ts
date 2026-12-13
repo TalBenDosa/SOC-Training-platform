@@ -108,6 +108,8 @@ const COUNTRY_ZONE: Record<string, CaseZone> = {
   Singapore: { std: "SGT", base: 480 },
   "Hong Kong": { std: "HKT", base: 480 },
   "South Africa": { std: "SAST", base: 120 },
+  // Round 8: Iceland keeps UTC+0 all year (no summer time), written GMT as the local clocks show it.
+  Iceland: { std: "GMT", base: 0 },
 };
 const CENTRAL: CaseZone = { std: "CET", dst: "CEST", base: 60, rule: euSummer };
 export const caseZone = (org?: { country?: string }): CaseZone => COUNTRY_ZONE[org?.country ?? ""] ?? CENTRAL;
