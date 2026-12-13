@@ -72,6 +72,11 @@ export const key: PhishKey = {
     ],
     wrong: ["isolate_host", "block_sender"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["reset_credentials"],
+    explain: "Her reused password signs in to our identity provider, and the attacker already tried it: only number matching stopped the sign-in. Reset it and revoke her sessions first; the blocks and the report to the platform do not stop someone who holds a working password.",
+  },
   scope: {
     recipients: ["s.ong@kelvara.sg", "d.nair@kelvara.sg", "w.chua@kelvara.sg"],
     accounts: ["s.ong@kelvara.sg"],

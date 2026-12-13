@@ -46,12 +46,12 @@ for (const tester of readdirSync(dir)) {
   for (const f of readdirSync(td).filter(f => f.endsWith(".json"))) {
     // Current form (W1-10): flags with up to three labels per spot, clears with reasons, actions as
     // ids or { action, targets }, scope, auth with dmarcResult. Older packs (dmarcPass) are upgraded.
-    let sub: { case: string; verdict: never; flags?: { spot: string; type: never }[]; clears?: { spot: string; reason: never }[]; actions?: (never | { action: never; targets?: string[] })[]; scope?: ScopeAnswer; auth?: OldAuth };
+    let sub: { case: string; verdict: never; flags?: { spot: string; type: never }[]; clears?: { spot: string; reason: never }[]; actions?: (never | { action: never; targets?: string[] })[]; scope?: ScopeAnswer; auth?: OldAuth; first?: never };
     try { sub = JSON.parse(readFileSync(join(td, f), "utf8")); } catch { console.log(`BAD JSON ${tester}/${f}`); continue; }
     const key = keys.get(sub.case);
     if (!key) { console.log(`NO KEY ${tester}/${f} (${sub.case})`); continue; }
     const r = gradePhish(key, { verdict: sub.verdict, flags: (sub.flags ?? []).map(x => ({ spot: x.spot, type: x.type })), clears: (sub.clears ?? []).map(x => ({ spot: x.spot, reason: x.reason })),
-      actions: sub.actions ?? [], scope: sub.scope, auth: upgradeAuth(sub.auth) }, getPhishCase(sub.case)!.level);
+      actions: sub.actions ?? [], scope: sub.scope, first: sub.first, auth: upgradeAuth(sub.auth) }, getPhishCase(sub.case)!.level);
     rows.push({ tester, case: sub.case, score: r.score, verdictOk: r.verdictCorrect, guessed: r.guessed, truth: r.truth, given: sub.verdict,
       found: r.indicators.filter(i => i.weight === "required" && i.found).length, required: r.indicators.filter(i => i.weight === "required").length,
       decoys: r.flags.filter(x => x.outcome === "decoy").length, benign: r.flags.filter(x => x.outcome === "benign").length,

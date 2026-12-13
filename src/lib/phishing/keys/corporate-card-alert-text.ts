@@ -57,6 +57,11 @@ export const key: PhishKey = {
     required: ["call_bank_known_number", "bank_revoke_access", { action: "reset_credentials", targets: ["c.lehner"] }, "rotate_browser_secrets", { action: "isolate_host", targets: ["IB-NB-0217"] }, "escalate_finance", "block_hash", { action: "preserve_evidence", targets: ["IB-NB-0217"] }, "fix_alert_gap", { action: "block_url", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["report_junk_phone", "block_number_mdm", "bank_cancel_card", "approve_bank_check", "confirm_payment_bank"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["bank_revoke_access", "call_bank_known_number"],
+    explain: "Money is at risk right now: the attacker holds a trusted-browser session at the bank and a payee waits in her profile. Call the bank on its known number to remove the trusted browsers and stop the payee first; the laptop, the browser passwords and the alert gap come next, in that order.",
+  },
   scope: { recipients: [], accounts: ["c.lehner"], hosts: ["IB-NB-0217"] },
   skills: ["Sender ID and caller ID spoofing", "Reading what a one-time code is really for", "Using the genuine thread as evidence", "Out-of-band verification with a bank", "Tracing an infostealer to its download and its upload", "Closing the gap behind an unhandled alert"],
   reference:

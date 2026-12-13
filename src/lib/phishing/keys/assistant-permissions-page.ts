@@ -79,6 +79,11 @@ export const key: PhishKey = {
     ],
     wrong: ["isolate_host"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["revoke_app_consent", "disable_oauth_app"],
+    explain: "The app is still reading the mailbox with its refresh token, and a password reset does not end a consented app's token. Cut the app off first (revoke the grant, or disable the app for everyone); the purge, the blocks and the legal review can follow.",
+  },
   scope: {
     recipients: ["k.amsel@ellerwyn-legal.ca", "r.thibodeau@ellerwyn-legal.ca", "a.mcrae@ellerwyn-legal.ca", "d.ferland@ellerwyn-legal.ca", "h.lavoie@ellerwyn-legal.ca"],
     accounts: ["k.amsel@ellerwyn-legal.ca"],

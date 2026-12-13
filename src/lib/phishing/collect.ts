@@ -214,6 +214,17 @@ export function scopeCandidates(c: PhishCase): { recipients: string[]; accounts:
   };
 }
 
+/**
+ * R7 playtest (tier1): the scope step per level. Advanced and expert: every group. Intermediate: a light
+ * step, the accounts group only, offered whenever the case's rows name accounts (so its presence says
+ * nothing about the answer). Beginner: none.
+ */
+export function scopeOptionsAt(c: PhishCase): { recipients: string[]; accounts: string[]; hosts: string[] } {
+  if (c.level === "beginner") return { recipients: [], accounts: [], hosts: [] };
+  const sc = scopeCandidates(c);
+  return c.level === "intermediate" ? { recipients: [], accounts: sc.accounts, hosts: [] } : sc;
+}
+
 /** An address list as written in a header: the addr-spec of each mailbox, never the display name or a VERP fragment (R2 G4). */
 export function addresses(value: string): string[] {
   const out: string[] = [];

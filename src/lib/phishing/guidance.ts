@@ -55,6 +55,9 @@ export const groupedActions = (level: Level, ch: Channel) =>
  */
 export const NO_LINK_HINT = "No link or attachment does not mean safe. Check where a reply would go (Reply-To) and which server really sent it (the lowest Received lines and our gateway's stamp).";
 
+/** R7 playtest (newcomer): which results block to read when ARC and Authentication-Results both appear (every level but expert). */
+export const ARC_LINE = "ARC-Authentication-Results lines are copies: each mail system the message passed through, our own included, writes down the results it saw and seals them. To judge the message, read and mark our gateway's Authentication-Results line, not an ARC copy.";
+
 /** Proxy reading in one line (R3 playtest), shown in every proxy tool at beginner and intermediate. */
 export const PROXY_HELP = "GET = a page was opened. POST with sent bytes = data was typed and sent.";
 

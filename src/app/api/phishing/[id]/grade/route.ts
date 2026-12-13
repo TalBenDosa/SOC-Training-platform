@@ -67,6 +67,8 @@ const Body = z.object({
   scope: z.object({
     recipients: z.array(Target).max(60), accounts: z.array(Target).max(60), hosts: z.array(Target).max(60),
   }).partial().optional(),
+  // R7: at expert, which chosen action comes first.
+  first: ActionId.optional(),
 });
 
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {

@@ -142,6 +142,11 @@ export const key: PhishKey = {
     ],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["reset_credentials"],
+    explain: "The stolen session cookie is still valid and the hidden inbox rule keeps working while it is. Reset the password and revoke her sessions first, then remove the rule and warn the supplier's contacts.",
+  },
   scope: {
     recipients: ["n.tiernan@lettermoy-foods.ie", "c.dunleavy@lettermoy-foods.ie", "r.ruane@lettermoy-foods.ie"],
     accounts: ["n.tiernan@lettermoy-foods.ie"],

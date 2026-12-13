@@ -144,6 +144,11 @@ export const key: PhishKey = {
     ],
     wrong: ["release_message", "mark_spam"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["isolate_host", "revoke_device_token"],
+    explain: "The workstation is beaconing to the attacker every minute and has already handed over a sign-in cookie made from its Primary Refresh Token. Isolate it (or disable the device and revoke its tokens) first; evidence collection, the password reset and the rebuild follow.",
+  },
   scope: {
     recipients: ["c.zwyssig@brunnmatt-broker.ch", "compliance@brunnmatt-broker.ch", "r.lauber@brunnmatt-broker.ch", "p.egli@brunnmatt-broker.ch", "d.frei@brunnmatt-broker.ch", "risk@brunnmatt-broker.ch", "a.bachmann@brunnmatt-broker.ch", "n.kaelin@brunnmatt-broker.ch", "j.schnyder@brunnmatt-broker.ch"],
     accounts: ["c.zwyssig"],

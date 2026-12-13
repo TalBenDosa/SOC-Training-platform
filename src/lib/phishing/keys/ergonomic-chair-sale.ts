@@ -70,6 +70,8 @@ export const key: PhishKey = {
     { spots: ["s11", "s13", "s16"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "Every link goes through the shop's own click-tracking host and ends on www.kadeo-supply.com, a shop domain registered in 2017. Nothing asks for a password, a card or a download: no attempt to steal or harm, so spam rather than an attack." },
   ],
+  // R7 playtest: the light intermediate scope step (accounts only).
+  scope: { recipients: [], accounts: [], hosts: [] },
   skills: ["Spam versus phishing", "Spam versus a wanted newsletter: checking consent in the records", "Bulk complaint level (BCL)", "Email service provider tracking links", "List-Unsubscribe", "Proportionate response"],
   reference:
     "Unsolicited B2B bulk mail sent through email service providers to addresses collected from websites; Microsoft 'Bulk complaint level (BCL) in EOP' documentation; German UWG section 7 and the EU ePrivacy rules on unsolicited advertising (consent needed for email advertising).",

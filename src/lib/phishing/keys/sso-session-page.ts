@@ -129,6 +129,11 @@ export const key: PhishKey = {
     ],
     wrong: ["isolate_host"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["reset_credentials", "revoke_cloud_credentials", "rotate_secrets"],
+    explain: "The attacker holds a live identity provider session, a production role session and the code-signing passphrase. Containment comes first: end the sessions (identity provider and cloud role) or start the rotation of the signing material. A purge or a block of the look-alike leaves the attacker inside.",
+  },
   scope: {
     recipients: ["t.salmi@pakkasranta.com", "m.korhonen@pakkasranta.com", "j.nieminen@pakkasranta.com", "s.lahtinen@pakkasranta.com", "o.vuorela@pakkasranta.com", "k.hamalainen@pakkasranta.com", "p.anttila@pakkasranta.com", "sre-oncall@pakkasranta.com", "l.ruotsalainen@pakkasranta.com"],
     accounts: ["t.salmi@pakkasranta.com"],

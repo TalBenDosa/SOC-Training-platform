@@ -48,6 +48,8 @@ export const key: PhishKey = {
     { spots: ["s9", "s7", "e2", "e3"], reason: "expected_by_user",
       explain: "The login it reports is the user's own: the replacement phone enrolled that morning (device record MV-MOB-0447), got the Paylio app from the managed store, and its tunnel to api.paylio.money through our proxy opens at 08:04, the minute in the alert. The app pins its certificate, so the proxy sees only the host and the byte counts, not the request." },
   ],
+  // R7 playtest: the light intermediate scope step (accounts only).
+  scope: { recipients: [], accounts: [], hosts: [] },
   skills: ["Recognising a brand's real mail", "Aligned DKIM and SPF on a mail subdomain", "Correlating an alert with device records", "Click-tracking hosts on the brand's own domain"],
   reference:
     "Genuine new-device login alerts are among the most reported legitimate mails in a reported-phish queue; validating them by sending infrastructure and by correlation with device and proxy records follows NIST SP 800-61r3 triage guidance. Brand is fictional.",

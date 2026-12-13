@@ -123,6 +123,11 @@ export const key: PhishKey = {
     ],
     wrong: ["release_message", "mark_spam", "isolate_host"],
   },
+  // R7 playtest (tier3): what comes first at expert.
+  firstStep: {
+    actions: ["revoke_app_consent", "revoke_downstream", "reset_credentials"],
+    explain: "The device code sign-in handed the attacker a live token, and it is still being refreshed. End that token first (revoke the client's offline token or the account's sessions); turning off the device code grant stops the next attempt, not this one.",
+  },
   scope: {
     recipients: ["h.brennvik@isbrevik.no", "j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"],
     accounts: ["h.brennvik@isbrevik.no"],

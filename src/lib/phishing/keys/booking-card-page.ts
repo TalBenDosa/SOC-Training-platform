@@ -82,6 +82,8 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["block_sender", "isolate_host"],
   },
+  // R7 playtest: the light intermediate scope step (accounts only).
+  scope: { recipients: [], accounts: [], hosts: [] },
   skills: ["Messages through a booking platform from a taken-over partner account", "Reading the registrable domain behind a brand label", "Domain age and ownership with WHOIS and the certificate", "Where a card form posts"],
   reference:
     "Hotel partner-account takeover on a booking platform, then card phishing of the hotel's guests through the platform's genuine messaging: " +

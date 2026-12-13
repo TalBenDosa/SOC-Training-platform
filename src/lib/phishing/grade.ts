@@ -5,12 +5,14 @@
  * Score out of 100, weighted by LEVEL (R4, Tal 2026-12-12, path A: the verdict weight falls with
  * level; scope, follow-up findings and targeted actions rise). See LEVEL_WEIGHTS:
  *   beginner      verdict 30, indicators 30, worksheet 20, scope  0, actions 20;
- *   intermediate  verdict 25, indicators 30, worksheet 20, scope  0, actions 25;
+ *   intermediate  verdict 25, indicators 30, worksheet 20, scope 10, actions 25 (sum 110: a case without
+ *                 the light scope step drops it and keeps 25/30/20/25);
  *   advanced      verdict 15, indicators 30, worksheet 15, scope 20, actions 20;
  *   expert        verdict 10, indicators 30, worksheet 15, scope 20, actions 25.
  * A part the case does not have (no worksheet on SMS and web, no scope below advanced) is spread over
  * the others in proportion, rounded to whole points that add up to 100 (partMax).
- * The scope step exists when the key has `scope` (advanced and expert only, the gate checks).
+ * The scope step exists when the key has `scope`: advanced and expert, and (R7 playtest) a light one at
+ * intermediate, accounts only, whenever the case's rows name accounts (the gate checks both ways).
  *  - Follow-up findings (R4): key indicators with `followUp` (what the attacker did after the click)
  *    are scored in the scope part at advanced and expert, one item each next to the scope picks:
  *    the right label earns the item, another label half; the indicator part's precision scale applies.
@@ -55,7 +57,8 @@ type Part = "verdict" | "indicators" | "auth" | "scope" | "actions";
 /** R4 (Tal 2026-12-12, path A): base weights per level, out of 100. */
 export const LEVEL_WEIGHTS: Record<Level, Record<Part, number>> = {
   beginner:     { verdict: 30, indicators: 30, auth: 20, scope: 0,  actions: 20 },
-  intermediate: { verdict: 25, indicators: 30, auth: 20, scope: 0,  actions: 25 },
+  // R7 playtest: a light scope step (accounts only). A case without it rescales to the old 25/30/20/25.
+  intermediate: { verdict: 25, indicators: 30, auth: 20, scope: 10, actions: 25 },
   advanced:     { verdict: 15, indicators: 30, auth: 15, scope: 20, actions: 20 },
   expert:       { verdict: 10, indicators: 30, auth: 15, scope: 20, actions: 25 },
 };
@@ -168,10 +171,16 @@ export const GRADING_RULES: string[] = [
   "Purge removes copies that reached mailboxes. When the gateway held every copy, there is nothing to purge: leave them in quarantine. \"Tell the user the result\" goes to the person who reported it, or, when the case began with an alert, the person it is about. The search for who else clicked, replied or acted is needed even when the message has no link.",
   "A real company's exact address in From that the company did not send is proven by authentication: mark the failing DMARC result on our stamp (our filter's spoof category in the antispam header is the same finding). \"Display name does not match\" is for a name over someone else's address; \"Claims to be a known contact\" is for a contact writing from a new address or number.",
   // R6 playtest (2026-12-13): which kind of spot each family of labels belongs on.
-  "Where a label goes: Sender labels on the sender line, the header that shows the address, or its WHOIS block; Authentication labels on the result in our stamp; Content labels on the sentence that says it; Links and Web page labels on the link, the address bar, or the URL, proxy or WHOIS row that proves it; Aftermath labels on the tool row that shows what happened; \"Sent to many recipients\" on the message trace count or the delivery rows. When one fact shows in two places (the thread sender and a text's sender name, the Reply-To in the draft and in the headers, a link and the proxy row of that link), either place counts.",
+  "Where a label goes: Sender labels on the sender line, the header that shows the address, or its WHOIS block; Authentication labels on the result in our stamp; Content labels on the sentence that says it; Links and Web page labels on the link, the address bar, or the URL, proxy or WHOIS row that proves it; Aftermath labels on the tool row that shows what happened; \"Sent to many recipients\" on the message trace count or the delivery rows. Context labels on what shows the context: a reply or a text the user sent, the record that shows no consent, the line that sounds out of place. In a web case, a real partner or platform account that carried the lure (\"Sent from a real account that someone else now controls\") goes on the mail search row or message that delivered the link, or on the record that proves the takeover. When one fact shows in two places (the thread sender and a text's sender name, the Reply-To in the draft and in the headers, a link and the proxy row of that link), either place counts.",
+  // R7 playtest (newcomer): what proves a spam verdict.
+  "What proves spam: a real sender sending in bulk that the user never agreed to, and nothing that tries to steal or harm. Mark either the bulk signs in the headers (\"Bulk marketing signals\") or the record that shows no consent (\"Marketing the user never signed up for\"), or a part marked \"Checked: benign\" that shows the sender is real. One of them is enough.",
+  // R7 playtest (tier3): the expert first step.
+  "At expert, when you call it malicious, you also say which of your actions comes first: the step that stops what is still happening (a live session, a beacon, a payee waiting at the bank). In an attack case it carries a fifth of the action points.",
 ];
 
 export const MAX_LABELS_PER_SPOT = 3;
+/** R7: share of the actions part that the first step carries at expert (when the key names one). */
+export const FIRST_SHARE = 0.2;
 export const MAX_CLEAR_REASONS_PER_SPOT = 2;
 
 export interface ActionChoice { action: ResponseAction; targets?: string[] }
@@ -195,8 +204,10 @@ export interface PhishSubmission {
   /** Plain ids, or an action with the targets it is aimed at (advanced and expert). */
   actions: (ResponseAction | ActionChoice)[];
   auth?: AuthAnswer;
-  /** Scope step (advanced and expert). */
+  /** Scope step (advanced and expert; accounts only at intermediate). */
   scope?: ScopeAnswer;
+  /** R7: at expert, which of the chosen actions comes first. */
+  first?: ResponseAction;
 }
 
 const normDomain = (v: string) => v.trim().toLowerCase().replace(/^.*@/, "").replace(/^<|>$/g, "").replace(/\.$/, "");
@@ -263,6 +274,8 @@ export interface PhishGradeResult {
   }[];
   /** Scope step: every expected or selected entry, and how it was judged. */
   scope?: { kind: ScopeKind; value: string; chosen: boolean; expected: boolean; optional?: boolean }[];
+  /** R7: the first step at expert (when the key names one): what was chosen, what is accepted and why. */
+  firstStep?: { chosen: ResponseAction | null; right: boolean; accepted: ResponseAction[]; explain: string };
   /** Learning topics (from the key; never shipped before grading). */
   skills: string[];
   /** Our gateway's verification stamp, shown in the debrief at every level (set by the grade route). */
@@ -318,7 +331,7 @@ const CLEAR_BONUS_EACH = 1, CLEAR_BONUS_MAX = 2;
 export function gradePhish(key: PhishKey, sub: PhishSubmission, level: Level): PhishGradeResult {
   const hasAuth = !!key.auth;
   const deep = level === "advanced" || level === "expert";
-  const hasScope = !!key.scope && deep;
+  const hasScope = !!key.scope && (deep || level === "intermediate");
   const MAX = partMax(level, hasAuth, hasScope);
   /** R4: follow-up findings move to the scope part where the scope step exists. */
   const isFollowUp = (i: number) => hasScope && !!key.indicators[i].followUp;
@@ -505,8 +518,11 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission, level: Level): P
   }
   const specs = key.actions.required.map(toSpec), wrong = new Set(key.actions.wrong);
   const req = specs.filter(r => !r.optional);
-  const share = req.length ? MAX.actions / req.length : 0;
-  let actPts = req.length ? 0 : MAX.actions;
+  // R7 (tier3): at expert a fifth of the actions part is the first step, when the key names one.
+  const firstOn = level === "expert" && key.verdict === "malicious" && !!key.firstStep;
+  const actMax = firstOn ? MAX.actions * (1 - FIRST_SHARE) : MAX.actions;
+  const share = req.length ? actMax / req.length : 0;
+  let actPts = req.length ? 0 : actMax;
   let wrongTargets = 0;
   const targetRows = new Map<ResponseAction, NonNullable<PhishGradeResult["actions"][number]["targets"]>>();
   const via = new Map<ResponseAction, ResponseAction>();
@@ -530,6 +546,8 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission, level: Level): P
       targetRows.set(r.action, rows);
     }
   }
+  const firstRight = firstOn && sub.verdict === "malicious" && !!sub.first && choices.has(sub.first) && key.firstStep!.actions.includes(sub.first);
+  if (firstRight) actPts += MAX.actions * FIRST_SHARE;
   actPts = Math.max(0, actPts - 5 * [...choices.keys()].filter(a => wrong.has(a)).length - 5 * wrongTargets);
   const reqIds = req.map(r => r.action), optIds = specs.filter(r => r.optional).map(r => r.action);
   const viaUsed = new Set(via.values());
@@ -569,6 +587,7 @@ export function gradePhish(key: PhishKey, sub: PhishSubmission, level: Level): P
     clearBonus,
     actions,
     ...(scopeRows ? { scope: scopeRows } : {}),
+    ...(firstOn ? { firstStep: { chosen: sub.first && choices.has(sub.first) ? sub.first : null, right: firstRight, accepted: key.firstStep!.actions, explain: key.firstStep!.explain } } : {}),
     skills: key.skills,
   };
 }

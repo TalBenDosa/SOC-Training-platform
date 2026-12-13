@@ -33,6 +33,8 @@ export const key: PhishKey = {
       explain: "Today's texts sit after the bank's genuine sign-in code of 30 November (her own sign-in from the office in the audit log) and the card text of 3 December, with the same wording and format. The thread counts here because the audit log agrees with it.",
     },
   ],
+  // R7 playtest: the light intermediate scope step (accounts only).
+  scope: { recipients: [], accounts: [], hosts: [] },
   skills: [
     "Correlating a frightening alert with ITSM, MDM and bank audit rows",
     "Why a sender ID alone proves nothing either way",

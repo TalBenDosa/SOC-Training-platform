@@ -42,8 +42,13 @@ describe("W2-5 scope step, R4 level weights", () => {
     expect(gradePhish(k2, hit, "advanced").parts.scope).toBe(24);
     expect(gradePhish(k2, { ...hit, scope: { accounts: ["a"] } }, "advanced").parts.scope).toBe(12);
   });
-  it("below advanced there is no scope step, even when the key has one", () => {
-    expect(gradePhish(key, hit, "intermediate").max.scope).toBeUndefined();
+  it("beginner has no scope step, even when the key has one", () => {
+    expect(gradePhish(key, hit, "beginner").max.scope).toBeUndefined();
+  });
+  it("R7: intermediate has a light scope step worth about a tenth, and none without key.scope", () => {
+    expect(gradePhish(key, hit, "intermediate").max.scope).toBe(11);
+    expect(gradePhish({ ...key, scope: undefined }, hit, "intermediate").max.scope).toBeUndefined();
+    expect(partMax("intermediate", true, false)).toEqual({ verdict: 25, indicators: 30, auth: 20, actions: 25 });
   });
 });
 

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { caseOrgName } from "@/lib/phishing/company";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReason, RESPONSE_ACTIONS, type Channel, type ClearReason, type IndicatorType, type PhishCase, type ResponseAction, type Verdict } from "@/lib/phishing/types";
 import { MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer } from "@/lib/phishing/grade";
-import { scopeCandidates, targetCandidates } from "@/lib/phishing/collect";
+import { scopeOptionsAt, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
 import { autoSweep, groupedActions, guidanceAt, PHISH_GLOSSARY, plainHelp, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
 import { DEMO_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
@@ -50,6 +50,8 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
   const [actions, setActions] = useState<ResponseAction[]>([]);
   const [targets, setTargets] = useState<Partial<Record<ResponseAction, string[]>>>({});
   const [scope, setScope] = useState<ScopeAnswer>({});
+  // R7 playtest (tier3): at expert, which chosen action comes first.
+  const [first, setFirst] = useState<ResponseAction | null>(null);
   const [auth, setAuth] = useState<AuthAnswer>({});
   const [flash, setFlash] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -126,15 +128,18 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
   const deep = c.level === "advanced" || c.level === "expert";
   const guide = guidanceAt(c.level);
   const grouped = groupedActions(c.level, c.channel);
-  const scopeOpts = useMemo(() => scopeCandidates(c), [c]);
+  const scopeOpts = useMemo(() => scopeOptionsAt(c), [c]);
   const targetOpts = useMemo(() => targetCandidates(c, foundOf(toolsFound)), [c, toolsFound]);
-  const hasScope = deep && SCOPE_KINDS.some(k => scopeOpts[k.key].length > 0);
+  // R7 playtest: intermediate gets a light scope step (accounts only) when the rows name accounts.
+  const hasScope = (deep || c.level === "intermediate") && SCOPE_KINDS.some(k => scopeOpts[k.key].length > 0);
   const offered = useMemo(() => (Object.keys(RESPONSE_ACTIONS) as ResponseAction[]).filter(k => actionOffered(k, c.channel)), [c.channel]);
 
   // R2 G2: a ticked action that can be aimed needs a target before the case can close.
   const needsTarget = deep ? actions.filter(k => actionTargets(k).some(kind => targetOpts[kind].length > 0) && !(targets[k]?.length)) : [];
+  const askFirst = c.level === "expert";
   const toggleAction = (k: ResponseAction, on: boolean) => {
     setActions(x => (on ? [...x, k] : x.filter(y => y !== k)));
+    if (!on && first === k) setFirst(null);
     if (!on || !deep || targets[k]?.length) return;
     // Start from the learner's own scope picks: the accounts and hosts they already named.
     const kinds = actionTargets(k);
@@ -152,6 +157,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
         body: JSON.stringify({ verdict, ...(c.artifact.kind === "email" ? { auth } : {}), flags,
           actions: actions.map((a): ActionChoice | ResponseAction => (deep && actionTargets(a).length ? { action: a, targets: targets[a] ?? [] } : a)),
           ...(hasScope && verdict === "malicious" ? { scope } : {}),
+          ...(askFirst && verdict === "malicious" && first && actions.includes(first) ? { first } : {}),
           clears: Object.entries(clears).flatMap(([spot, rs]) => rs.map(reason => ({ spot, reason }))) }),
       });
       if (!res.ok) throw new Error(res.status === 401 ? "Sign in to submit your investigation." : "The grader did not answer. Try again.");
@@ -341,6 +347,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
         showAuth={a.kind === "email"} auth={auth} onAuth={setAuth} flash={flash} guide={guide} platform={c.org.mailPlatform}
         verdict={verdict} onVerdict={setVerdict} hasScope={hasScope} scopeOpts={scopeOpts} scope={scope} onScope={setScope}
         deep={deep} grouped={grouped} offered={offered} actions={actions} onToggleAction={toggleAction}
+        askFirst={askFirst} first={first} onFirst={setFirst}
         targets={targets} targetOpts={targetOpts} onTargets={(k, v) => setTargets(t => ({ ...t, [k]: v }))} needsTarget={needsTarget}
         busy={busy} error={error} onSubmit={submit} tutorial={tutorial} />
 
@@ -821,6 +828,17 @@ function Debrief({ r, spotLabels }: { r: PhishGradeResult; spotLabels: Record<st
           ))}
         </ul>
       </section>
+      {r.firstStep && (
+        <section className="space-y-1.5">
+          <H3>First step</H3>
+          <p className="flex items-start gap-2 text-slate-300">
+            {r.firstStep.right ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" aria-label="Right first step" /> : <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-label="Not the first step" />}
+            <span className="min-w-0">{r.firstStep.chosen ? <>You chose: {RESPONSE_ACTIONS[r.firstStep.chosen].label}.</> : <>No first step chosen.</>}{" "}
+              <span className="text-slate-400">First here: {r.firstStep.accepted.map(a => RESPONSE_ACTIONS[a].label).join(" or ")}.</span></span>
+          </p>
+          <p className="text-[12px] leading-relaxed text-slate-400">{r.firstStep.explain}</p>
+        </section>
+      )}
       {r.skills.length > 0 && (
         <section className="space-y-1.5">
           <H3>Skills practised</H3>

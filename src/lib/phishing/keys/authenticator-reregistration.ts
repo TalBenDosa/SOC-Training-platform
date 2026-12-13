@@ -94,6 +94,8 @@ export const key: PhishKey = {
     required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "review_mfa_methods", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
+  // R7 playtest: the light intermediate scope step (accounts only).
+  scope: { recipients: [], accounts: ["n.peeters@azmeerhoven.be", "s.wouters@azmeerhoven.be"], hosts: [] },
   skills: ["QR codes in email (quishing)", "Look-alike domains that pass SPF, DKIM and DMARC", "WHOIS and certificate age", "Scoping when the click happens on a phone"],
   reference:
     "QR-code MFA re-registration lures (APWG Phishing Activity Trends Report Q1 2025 on QR-code waves; FTC consumer alert on QR codes, Dec 2023) landing on adversary-in-the-middle kits such as Tycoon 2FA (Sekoia 2024).",

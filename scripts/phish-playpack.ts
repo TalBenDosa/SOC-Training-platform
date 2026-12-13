@@ -11,13 +11,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PHISH_CASES } from "../src/lib/phishing/cases";
 import { clientCase } from "../src/lib/phishing/clientCase";
-import { scopeCandidates, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
+import { scopeOptionsAt, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
 import { orderedPhishCases } from "../src/lib/phishing/order";
 import { addressBarText } from "../src/lib/phishing/urlTools";
 import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
 import { caseZone, fmtInZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
-import { AUTH_MEANING, groupedActions, NO_LINK_HINT, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
+import { ARC_LINE, AUTH_MEANING, groupedActions, NO_LINK_HINT, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
 const out = process.argv[2];
 if (!out) throw new Error("out dir required");
@@ -26,7 +26,7 @@ const list = orderedPhishCases(PHISH_CASES);
 for (const raw of list) {
   const c = clientCase(raw);
   const deep = c.level === "advanced" || c.level === "expert";
-  const scope = scopeCandidates(c);
+  const scope = scopeOptionsAt(c);
   const targets = targetCandidates(c);
   const grouped = groupedActions(c.level, c.channel);
   const actions = grouped
@@ -67,7 +67,8 @@ for (const raw of list) {
     labelsOffered: Object.keys(INDICATOR_TYPES).filter(t => (INDICATOR_TYPES[t as keyof typeof INDICATOR_TYPES].channels as readonly string[]).includes(c.channel)),
     actionsOffered: actions.map(a => ({ action: a, label: RESPONSE_ACTIONS[a].label, does: RESPONSE_ACTIONS[a].does, ...(deep && actionTargets(a).length ? { targetKinds: actionTargets(a) } : {}) })),
     ...(c.artifact.kind === "email" ? { gatewayStamp: "shown in rawHeaders", verifySignatures: "artifact.verify holds what the Verify signatures button prints" } : {}),
-    ...(deep && Object.values(scope).some(v => v.length) ? { scopeChoices: scope } : {}),
+    ...(c.level !== "beginner" && Object.values(scope).some(v => v.length) ? { scopeChoices: scope } : {}),
+    ...(c.level === "expert" ? { askFirstStep: true } : {}),
     ...(deep ? { targetChoices: targets } : {}),
   };
   // R6: a web artifact lists the address bar (what the learner sees) before the ASCII url and the saved source,
@@ -89,15 +90,16 @@ md.push(`  - **Indicator**: up to ${MAX_LABELS_PER_SPOT} labels per spot, from t
 md.push("  - **Checked: benign**: the learner checked the spot and it shows the message is NOT an attack, with one reason (below). A right legitimate or spam verdict needs at least one right \"Checked: benign\" mark, otherwise it counts as a guess.");
 md.push("- Tools: Headers (raw message source), URLs (`ui.urlsTool`, with sandbox detonation), Domain lookup (WHOIS/RDAP, certificate, reputation), DNS query (TXT/MX/A), IP lookup, Attachments, QR decoder, Message trace, Proxy logs, Mail search, Sign-ins, Endpoint, Records (when the case has them).");
 md.push("- Our gateway's verification stamp (Authentication-Results and Received-SPF, plus an ARC set where our own mail system adds one: Gmail on inbound mail, Exchange Online only in some flows, for example a message that arrives with an ARC chain from a list; the Verify signatures output marks our own set) is in the headers at every level, as in a real mailbox. A passing stamp says the sending domain is who it claims to be, not that the message is safe. The Headers tool also has a Verify signatures button: its output is `artifact.verify` (and `verify` on each earlier message in Mail search). It sits next to our MX's Received line: above it on Exchange Online and Postfix, below it on Google. Exchange Online writes no authserv-id (its Authentication-Results starts with spf=) and its Received-SPF names receiver=protection.outlook.com; a gateway that writes one (Postfix with OpenDMARC, Google) starts the line with its own host name. A result line anywhere else, or with another authserv-id, was written by someone else and proves nothing (RFC 8601).");
+md.push(`- Where an ARC-Authentication-Results line and an Authentication-Results line both appear, the Headers tool says (every level but expert): "${ARC_LINE}"`);
 md.push("- Web cases: the page's address bar shows `ui.addressBar`, the address the way a browser displays it (an internationalised host in Unicode). `artifact.url` is the same address in the ASCII form that the URL tool, the proxy and DNS hold.");
 md.push("- Email cases have an authentication worksheet (below).");
-md.push("- Guidance fades by level (`ui.guidance`): every level gets the "Terms in this case" glossary (`ui.glossary`, each term shown in the tools named in `tabs`; plain definitions at beginner and intermediate, neutral field definitions at advanced and expert); beginner and intermediate also get plain-language worksheet help with what each DMARC result means for the verdict (`ui.worksheetMeaning`) and the hint that no link does not mean safe (`ui.noLinkHint`) and a one-line proxy reading guide (`ui.proxyHelp`); advanced short help; expert none. Beginners get a short action list in groups, intermediates a longer grouped list (`ui.actionGroups`); advanced and expert get every action.");
-md.push("- Score out of 100, weighted by level (R4): beginner verdict 30, indicators 30, worksheet 20, actions 20; intermediate verdict 25, indicators 30, worksheet 20, actions 25; advanced verdict 15, indicators 30, worksheet 15, scope 20, actions 20; expert verdict 10, indicators 30, worksheet 15, scope 20, actions 25. SMS and web cases have no worksheet; its share is spread over the other parts in proportion. A right verdict that nothing proves counts as a guess and earns half the verdict points.");
+md.push("- Guidance fades by level (`ui.guidance`): every level gets the \"Terms in this case\" glossary (`ui.glossary`, each term shown in the tools named in `tabs`; plain definitions at beginner and intermediate, neutral field definitions at advanced and expert); beginner and intermediate also get plain-language worksheet help with what each DMARC result means for the verdict (`ui.worksheetMeaning`) and the hint that no link does not mean safe (`ui.noLinkHint`) and a one-line proxy reading guide (`ui.proxyHelp`); advanced short help; expert none. Beginners get a short action list in groups, intermediates a longer grouped list (`ui.actionGroups`); advanced and expert get every action.");
+md.push("- Score out of 100, weighted by level (R4): beginner verdict 30, indicators 30, worksheet 20, actions 20; intermediate verdict 25, indicators 30, worksheet 20, actions 25, plus a light scope step of 10 (accounts only) when the case's rows name accounts; advanced verdict 15, indicators 30, worksheet 15, scope 20, actions 20; expert verdict 10, indicators 30, worksheet 15, scope 20, actions 25. SMS and web cases have no worksheet; its share is spread over the other parts in proportion. A right verdict that nothing proves counts as a guess and earns half the verdict points.");
 md.push("- Follow-up findings (advanced and expert): what the attacker did after the click (a reused session, a mailbox rule, a payee or card used, a token refreshed, a payload run, a second victim). The learner marks those tool rows with an Aftermath label; they count in the scope part.");
 md.push("- \"Checked: benign\" in a malicious case (for example the genuine earlier texts of a thread) earns a small bonus, at most 2 points. The scope step is skipped when the verdict is spam or legitimate.");
 md.push("", "Verdict definitions (shown next to the buttons):", ...(["malicious", "spam", "legitimate"] as const).map(v => `- **${VERDICT_DEFS[v].label}**: ${VERDICT_DEFS[v].def}`), "");
-md.push("- Then the learner picks a verdict (malicious / spam / legitimate) and response actions (`ui.actionsOffered`). At advanced and expert the learner also fills a **scope** step (`ui.scopeChoices`) and aims each action that takes a target (`targetKinds`, choices in `ui.targetChoices`).", "");
-md.push("## How marks and actions are scored (shown in the Decide panel)", "", ...GRADING_RULES.map(r => `- ${r}`), "", "Scope rules (advanced and expert):", ...SCOPE_KINDS.map(k => `- **${k.label}**: ${k.help}`), "");
+md.push("- Then the learner picks a verdict (malicious / spam / legitimate) and response actions (`ui.actionsOffered`). At advanced and expert the learner also fills a **scope** step (`ui.scopeChoices`) and aims each action that takes a target (`targetKinds`, choices in `ui.targetChoices`). At intermediate a light scope step asks only for the accounts affected, when `ui.scopeChoices` is present. At expert (`ui.askFirstStep`), after choosing a malicious verdict, the learner names which chosen action comes first (`first`).", "");
+md.push("## How marks and actions are scored (shown in the Decide panel)", "", ...GRADING_RULES.map(r => `- ${r}`), "", "Scope rules (advanced and expert; accounts only at intermediate):", ...SCOPE_KINDS.map(k => `- **${k.label}**: ${k.help}`), "");
 md.push("## Cases in page order", "", "| # | id | level | channel | title |", "|---|---|---|---|---|");
 list.forEach((c, i) => md.push(`| ${i + 1} | ${c.id} | ${c.level} | ${c.artifact.kind} | ${c.title} |`));
 md.push("", "## Indicator labels (the label menu; each case lists the ones offered for its channel)", "");
@@ -120,6 +122,7 @@ md.push("```json", JSON.stringify({
   clears: [{ spot: "<spot id>", reason: "<clear reason>", evidence: "<which tool result proves it is fine>" }],
   actions: ["<action>", { action: "<action with a target>", targets: ["<value from ui.targetChoices>"] }],
   scope: { recipients: ["<value>"], accounts: [], hosts: [] },
+  first: "<expert only: the chosen action you take first>",
   auth: { sendingIp: "", envelopeDomain: "", fromDomain: "", dkimDomain: "", spfAuthorizes: true, dkimValid: true, spfAligned: true, dkimAligned: true, dmarcPolicy: "reject|quarantine|none|no record", dmarcResult: "pass|fail|none" },
   preToolVerdict: { verdict: "malicious|spam|legitimate", confidence: "low|medium|high", note: "decided after the ticket and the artifact, before opening any tool" },
   confidence: "low|medium|high",

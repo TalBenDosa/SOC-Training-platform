@@ -708,6 +708,13 @@ export interface PhishKey {
   decoys?: { spot: string; explain: string }[];
   actions: { required: ActionSpec[]; wrong: ResponseAction[] };
   /**
+   * R7 playtest (tier3, expert aftermath): the action that must come first, the containment step that
+   * stops what is still happening (a live session, a beacon, a pending payee, stolen signing material).
+   * Expert malicious keys only. `actions` are the accepted first steps, each a required action. Scored
+   * as a fifth of the actions part when the learner picks one of their chosen actions as first.
+   */
+  firstStep?: { actions: ResponseAction[]; explain: string };
+  /**
    * Scope step (W2-5, advanced and expert): what the learner must select from the tool rows.
    * recipients: who received the message (delivered, not quarantined); accounts: accounts that
    * gave something away or signed in for the attacker; hosts: endpoints that ran or saved the payload.

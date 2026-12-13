@@ -8,7 +8,7 @@ import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server,
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
-import { guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, type Guidance } from "@/lib/phishing/guidance";
+import { ARC_LINE, guidanceAt, PHISH_GLOSSARY, plainHelp, PROXY_HELP, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
@@ -404,6 +404,8 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran,
         </div>
       </div>
       {hiddenNote}
+      {/* R7 playtest (newcomer): ARC copies of the results looked like "ours". One plain line where both appear. */}
+      {guide !== "none" && ARC_AND_AR.test(full) && /^Authentication-Results:/mi.test(full) && <p className="text-[11px] leading-relaxed text-slate-400">{ARC_LINE}</p>}
       {filled && <p role="status" className="rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1.5 text-[11.5px] text-cyber-200">{filled}</p>}
       {pre(false)}
       <HopTimes raw={full} zone={zone} senderLocation={senderLocation} />
@@ -955,6 +957,8 @@ function RecordsTool({ records }: { records: NonNullable<Tools["businessRecords"
   );
 }
 
+const ARC_AND_AR = /^ARC-Authentication-Results:/mi;
+
 /**
  * R3: "Verify signatures". What a DKIM / ARC verifier prints per signature, raw output only (verify.ts).
  * A tool, not help: shown at every level.
@@ -977,7 +981,7 @@ function VerifyPanel({ verify, ran, run }: { verify: SigVerify[]; ran: boolean; 
                     ? <span className="rounded border border-slate-500/40 px-1.5 py-0 text-[10px] font-semibold uppercase text-slate-300">what we recorded</span>
                     : <span className={cn("rounded border px-1.5 py-0 text-[10px] font-semibold uppercase", v.result === "pass" ? "border-emerald-500/40 text-emerald-300" : v.result === "fail" ? "border-rose-500/40 text-rose-300" : "border-amber-500/40 text-amber-300")}>{v.result}</span>}
                 </div>
-                {v.ours && <div className="pl-3 font-sans text-[11px] text-slate-400">Our own mail system's record of the results it saw when the message arrived. It describes the message; it does not vouch for the sender.</div>}
+                {v.ours && <div className="pl-3 font-sans text-[11px] text-slate-400">Our own mail system's record of the results it saw when the message arrived. It describes the message; it does not vouch for the sender. To mark a result, use our gateway's Authentication-Results line in the source.</div>}
                 {v.lines.map((l, j) => <div key={j} className="break-all pl-3 text-slate-300">{l}</div>)}
               </li>
             ))}

@@ -56,6 +56,10 @@ export interface DecisionSheetProps {
   targetOpts: Record<keyof typeof TARGET_KIND_LABEL, string[]>;
   onTargets: (k: ResponseAction, v: string[]) => void;
   needsTarget: ResponseAction[];
+  /** R7: at expert, the learner says which chosen action comes first. */
+  askFirst: boolean;
+  first: ResponseAction | null;
+  onFirst: (k: ResponseAction | null) => void;
   // submit
   busy: boolean;
   error: string | null;
@@ -169,7 +173,7 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
 
           {p.hasScope && (p.verdict === "spam" || p.verdict === "legitimate"
             ? <section className="space-y-1"><H3>Scope</H3><p className="text-[11.5px] text-slate-400">Nothing to scope for a message that is not an attack.</p></section>
-            : <ScopeStep opts={p.scopeOpts} value={p.scope} onChange={p.onScope} guide={p.guide} />)}
+            : <ScopeStep opts={p.scopeOpts} value={p.scope} onChange={p.onScope} guide={p.guide} light={!p.deep} />)}
 
           <section className="space-y-2">
             <H3>Response actions</H3>
@@ -206,6 +210,21 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
               })}
             </div>
           </section>
+
+          {p.askFirst && p.verdict === "malicious" && p.actions.length > 1 && (
+            <section className="space-y-2" aria-labelledby="phish-first-h">
+              <h3 id="phish-first-h" className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">First step</h3>
+              <p className="text-[11.5px] leading-relaxed text-slate-400">Which of your actions do you take first?</p>
+              <div role="radiogroup" aria-labelledby="phish-first-h" className="space-y-0.5">
+                {p.actions.map(k => (
+                  <label key={k} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
+                    <input type="radio" name="phish-first" className="mt-0.5 accent-cyan-500" checked={p.first === k} onChange={() => p.onFirst(k)} />
+                    <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}</span>
+                  </label>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
         <div className="space-y-1.5 border-t border-border bg-bg-panel px-4 py-3">
           {p.error && <p role="alert" className="text-[12.5px] text-rose-300">{p.error}</p>}
@@ -315,12 +334,13 @@ function Chips({ items, value, onChange, label }: { items: string[]; value: stri
 }
 
 /** W2-5: after the verdict, who and what the incident touched (advanced and expert). */
-export function ScopeStep({ opts, value, onChange, guide }: { opts: Record<ScopeKind, string[]>; value: ScopeAnswer; onChange: (v: ScopeAnswer) => void; guide: Guidance }) {
+export function ScopeStep({ opts, value, onChange, guide, light = false }: { opts: Record<ScopeKind, string[]>; value: ScopeAnswer; onChange: (v: ScopeAnswer) => void; guide: Guidance; light?: boolean }) {
   return (
     <section className="space-y-2">
       <H3>Scope</H3>
       <p className="text-[11.5px] leading-relaxed text-slate-400">Select only what the tool rows show. Leave a group empty when nothing in it is affected.</p>
-      <p className="text-[11.5px] leading-relaxed text-slate-400">What the attacker did after the click also counts here: mark those tool rows (a reused session, a new mailbox rule, a payee change, a payload that ran, a second victim) with an Aftermath label. Hide this panel to reach the tools.</p>
+      {light ? <p className="text-[11.5px] leading-relaxed text-slate-400">Which of the organisation&apos;s accounts gave something away or were used by someone else? Leave it empty when none was.</p>
+      : <p className="text-[11.5px] leading-relaxed text-slate-400">What the attacker did after the click also counts here: mark those tool rows (a reused session, a new mailbox rule, a payee change, a payload that ran, a second victim) with an Aftermath label. Hide this panel to reach the tools.</p>}
       <div className="space-y-2.5 rounded-lg border border-border bg-bg/60 p-3">
         {SCOPE_KINDS.filter(k => opts[k.key].length > 0).map(k => (
           <div key={k.key} className="space-y-1">
