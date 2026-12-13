@@ -60,7 +60,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["e21", "e25", "e26", "e12", "e15", "h11"], reason: "real_infrastructure", accept: ["usual_pattern", "approved_change"],
-      explain: "The sign-in went to our own identity provider and only to the provider's app. The SAML redirect at 09:31:50 goes to login.microsoftonline.com for tenant 4b79d7b3-..., the same tenant id as X-MS-Exchange-CrossTenant-Id in our own mail; Entra logged one interactive sign-in to 'Dunwray Voice Portal' at 09:31:51 from 192.0.2.41, her Edge, BWH-LT-0217 and her own session; the enterprise application lists the portal's reply URL; the audio file followed at 09:31:55, and the provider's voicemail log records the same message 7f3a91c2 as played by her single sign-on account.",
+      explain: "The sign-in went to our own identity provider and only to the provider's app. The SAML redirect at 09:31:50 goes to login.microsoftonline.com for tenant 4b79d7b3-..., the same tenant id as X-MS-Exchange-CrossTenant-Id in our own mail; Entra logged one interactive sign-in to 'Dunwray Voice Portal' at 09:31:51 from 192.0.2.41, her Edge, BWH-LT-0217 and her own session; the enterprise application lists the portal's reply URL; the audio file followed at 09:31:55, and the provider's voicemail log records the same message 7f3a91c2 as started in the portal player by her single sign-on account (stopped after six seconds, as she says she stopped).",
     },
     {
       spots: ["e17", "e18", "e19", "e20", "e22"], reason: "usual_pattern",

@@ -18,9 +18,9 @@ export const key: PhishKey = {
       proof: "Endpoint (IB-NB-0217, 5 Dec 17:41:56 to 17:42:09): BPViewer.exe started by explorer.exe; SensitiveFileRead on Local State, Login Data and Network\\Cookies; ConnectionSuccess to 198.51.100.57:443 (IP lookup: hosting in Moldova). Defender XDR raised 'Possible theft of passwords and other sensitive web browser information' on IB-NB-0217 at 17:43 that Saturday; it is still New and unassigned, so nobody has acted on it.",
     },
     {
-      spots: ["s1", "s14", "e19"], type: "spoofed_sender_id", weight: "required",
+      spots: ["s1", "s14", "e19", "e21"], type: "spoofed_sender_id", weight: "required",
       explain: "An alphanumeric sender ID like 'OrvaneBank' is just a text label the sending service accepts; the phone threads every message with that label together. The 10:02 text describes a card payment that never reached the card: the card portal has no authorisation on card 4417 today, and the bank audit log drafts the TRADEWAVE payment only at 10:05:02, three minutes after the text called it 'on hold'. The call that followed showed the bank's real number: caller ID can be forged. In Germany, carriers must suppress a German number on calls that arrive from foreign networks (Bundesnetzagentur, since 1 December 2022; German mobile numbers roaming abroad excepted), so a German landline number on screen points to a domestic route that did not screen it. It still proves nothing about who called.",
-      proof: "Card portal (e19): 2026-12-08 00:00 to 10:20, no authorisation requests on card 4417. Bank audit log (e5): payee added 10:04:51, payment drafted 10:05:02. Thread: the 10:02 text at 10:02.",
+      proof: "Card portal (e19): 2026-12-08 00:00 to 10:20, no authorisation requests on card 4417. Bank audit log (e5): payee added 10:04:51, payment drafted 10:05:02. The bank's contact history (e21) holds the two 3 December texts and the 10:04:58 payee code, but no 10:02 text and no outbound call: the 10:02 text and the 10:07 call did not come from the bank.",
     },
     {
       spots: ["s8", "s5", "e5", "s7"], type: "unusual_request", weight: "required",

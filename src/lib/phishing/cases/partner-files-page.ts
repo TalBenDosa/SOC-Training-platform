@@ -54,7 +54,7 @@ export const case_: PhishCase = {
     "i.carvalhal (Financial Controller, workstation MC-WS-021) reported the page below with the Report button in her browser at 09:47 (ticket INC-30418). Her words: " +
     "'A Boxlane mail this morning said Leonor from Esterlim had shared a folder with me. The page already had my email address in it and asked me to get a code, so I asked for the code, typed it in and downloaded the two PDFs. " +
     "Afterwards I was not sure the page was what it said. Is it real, and do I need to do anything?' " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,
@@ -249,11 +249,11 @@ export const case_: PhishCase = {
     proxyLogs: [
       { spot: "e1", time: "2026-12-08 09:31:02", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PAGE, status: 200, bytes: 18734, referer: "https://mail.google.com/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
       { spot: "e2", time: "2026-12-08 09:31:03", user: U, host: WS, clientIp: WS_IP, method: "GET", url: JS, status: 200, bytes: 61852, referer: PAGE, action: "allowed", userAgent: EDGE, category: "File Sharing" },
-      { spot: "e3", time: "2026-12-08 09:31:38", user: U, host: WS, clientIp: WS_IP, method: "POST", url: OTP_REQ, status: 200, bytes: 212, requestBytes: 96, referer: PAGE, action: "allowed", userAgent: EDGE, category: "File Sharing" },
-      { spot: "e4", time: "2026-12-08 09:32:19", user: U, host: WS, clientIp: WS_IP, method: "POST", url: OTP_VERIFY, status: 200, bytes: 486, requestBytes: 71, referer: PAGE, action: "allowed", userAgent: EDGE, category: "File Sharing" },
+      { spot: "e3", time: "2026-12-08 09:31:38", user: U, host: WS, clientIp: WS_IP, method: "POST", url: OTP_REQ, status: 200, bytes: 212, requestBytes: 96, referer: "https://share.boxlane.net/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
+      { spot: "e4", time: "2026-12-08 09:32:19", user: U, host: WS, clientIp: WS_IP, method: "POST", url: OTP_VERIFY, status: 200, bytes: 486, requestBytes: 71, referer: "https://share.boxlane.net/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
       { spot: "e5", time: "2026-12-08 09:32:20", user: U, host: WS, clientIp: WS_IP, method: "GET", url: FILES, status: 200, bytes: 24118, referer: PAGE, action: "allowed", userAgent: EDGE, category: "File Sharing" },
-      { spot: "e6", time: "2026-12-08 09:33:04", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PDF1, status: 200, bytes: 486212, referer: FILES, action: "allowed", userAgent: EDGE, category: "File Sharing" },
-      { spot: "e7", time: "2026-12-08 09:33:41", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PDF2, status: 200, bytes: 211309, referer: FILES, action: "allowed", userAgent: EDGE, category: "File Sharing" },
+      { spot: "e6", time: "2026-12-08 09:33:04", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PDF1, status: 200, bytes: 486212, referer: "https://share.boxlane.net/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
+      { spot: "e7", time: "2026-12-08 09:33:41", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PDF2, status: 200, bytes: 211309, referer: "https://share.boxlane.net/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
     ],
     signInLog: {
       source: "Google Workspace audit and investigation, user log events (login), marsaleira.pt, 2026-12-07 to 2026-12-08 10:00",

@@ -383,7 +383,7 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
       { spot: "e9", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PORTAL_PLAY, status: 302, bytes: 0, location: SSO_START, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e10", time: "2026-12-08 09:31:41", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SSO_START, status: 200, bytes: 14208, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e11", time: "2026-12-08 09:31:50", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SSO_LOGIN, status: 302, bytes: 0, location: IDP, referer: SSO_START, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
-      { spot: "e12", time: "2026-12-08 09:31:50", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: IDP, status: 200, bytes: 9812, referer: SSO_START, action: "allowed", userAgent: EDGE, category: "Information Technology" },
+      { spot: "e12", time: "2026-12-08 09:31:50", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: IDP, status: 200, bytes: 9812, referer: "https://portal.dunwray.co.uk/", action: "allowed", userAgent: EDGE, category: "Information Technology" },
       { spot: "e13", time: "2026-12-08 09:31:52", user: USER, host: LT, clientIp: LT_IP, method: "POST", url: ACS, status: 302, bytes: 0, requestBytes: 12406, location: PORTAL_PLAY, referer: "https://login.microsoftonline.com/", action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e14", time: "2026-12-08 09:31:52", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PORTAL_PLAY, status: 200, bytes: 22931, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
       { spot: "e15", time: "2026-12-08 09:31:55", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: AUDIO, status: 200, bytes: 304640, referer: PORTAL_PLAY, action: "allowed", userAgent: EDGE, category: "Business and Economy" },
@@ -527,7 +527,7 @@ X-MS-Exchange-CrossTenant-Id: ${TENANT}`,
         title: "Ext. 2217 (Rosalind Ashgrove), 2026-12-07 and 2026-12-08",
         fields: [
           { k: "2026-12-07 16:19:58 GMT", v: "Caller +44 113 496 0154; length 0:44; message 3b81e0d4; notification 16:20:09 from voicemail@dunwray.co.uk with VM_441134960154_1619.wav; heard 16:31:12 on the desk phone" },
-          { k: "2026-12-08 09:11:22 GMT", v: "Caller +44 113 496 0388; length 0:38; message 7f3a91c2; notification 09:12:04 from voicemail@dunwray-alerts.com, link only; link opened 09:31:40; played 09:31:55 in the portal, single sign-on user r.ashgrove@brackwater-homes.org.uk" },
+          { k: "2026-12-08 09:11:22 GMT", v: "Caller +44 113 496 0388; length 0:38; message 7f3a91c2; notification 09:12:04 from voicemail@dunwray-alerts.com, link only; link opened 09:31:40; playback started 09:31:55 in the portal player and stopped at 0:06, single sign-on user r.ashgrove@brackwater-homes.org.uk" },
         ],
       },
       {

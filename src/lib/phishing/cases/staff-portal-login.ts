@@ -22,7 +22,7 @@ export const case_: PhishCase = {
   org: { name: "Ösmarby kommun", sector: "Municipality", country: "Sweden", size: "about 5,500 staff", mailPlatform: "Exchange Server 2019 on premises behind a Postfix and rspamd gateway", domain: "osmarby.se" },
   brief:
     "e.sjoberg (Home Care Nurse) asked the ICT service desk at 09:22 whether the staff portal page linked in this morning's rota email is ours. The page she opened on WS-HC-033 was captured in the analysis browser. " +
-    "Review it, decide what happened, flag what supports your decision and choose the response.",
+    "Review it, decide what happened, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,
@@ -227,10 +227,10 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e6", time: "2026-12-08 09:14:22", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: PAGE, status: 200, bytes: 2458, referer: "https://webmail.osmarby.se/owa/", action: "allowed", userAgent: UA, category: "Uncategorized" },
+      { spot: "e6", time: "2026-12-08 09:14:22", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: PAGE, status: 200, bytes: 2458, action: "allowed", userAgent: UA, category: "Uncategorized" },
       { spot: "e7", time: "2026-12-08 09:14:22", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: "http://203.0.113.55/osmarby/personal/assets/portal.css", status: 200, bytes: 4096, referer: PAGE, action: "allowed", userAgent: UA, category: "Uncategorized" },
-      { spot: "e8", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", method: "POST", url: ACTION, status: 302, bytes: 312, requestBytes: 61, location: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", referer: PAGE, action: "allowed", userAgent: UA, category: "Uncategorized" },
-      { spot: "e9", time: "2026-12-08 09:15:08", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", status: 200, bytes: 19412, referer: PAGE, action: "allowed", userAgent: UA, category: "Business" },
+      { spot: "e8", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", method: "POST", url: ACTION, status: 302, bytes: 312, requestBytes: 61, location: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", referer: "http://203.0.113.55/", action: "allowed", userAgent: UA, category: "Uncategorized" },
+      { spot: "e9", time: "2026-12-08 09:15:08", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: "https://sts.osmarby.se/adfs/ls/?wa=wsignin1.0", status: 200, bytes: 19412, referer: "http://203.0.113.55/", action: "allowed", userAgent: UA, category: "Business" },
     ],
     mailboxSearch: {
       tz: "CET (UTC+1)",

@@ -9,7 +9,7 @@ export const case_: PhishCase = {
   brief:
     "c.lehner (Accounts Payable) brought her company iPhone to the SOC desk at 10:11. The thread is with Orvane Bank, which issues the Isarkant Bau corporate cards and runs the Business Online account she uses for supplier payments. " +
     "She did not make the payment in today's texts. At 10:07 a man called from +49 69 90009 770 about the held payment; she told him she was going into a meeting and would call back, and hung up. " +
-    "Decide, flag what supports your decision and choose the response.",
+    "Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
     sender: "OrvaneBank",
@@ -185,6 +185,17 @@ export const case_: PhishCase = {
           { k: "2026-12-04 to 2026-12-07", v: "No authorisation requests" },
           { k: "2026-12-08 00:00 to 10:20", v: "No authorisation requests" },
           { k: "Card status", v: "Active" },
+        ],
+      },
+      {
+        spot: "e21",
+        system: "Orvane Business Online (alerts, messages and calls to c.lehner, CET)",
+        title: "Contact history since 2026-12-01",
+        fields: [
+          { k: "2026-12-03 14:12:21", v: "SMS, sender OrvaneBank, to mobile ending 3390: card payment alert, card ending 4417, EUR 318.40, RHEINRAIL FRANKFURT; delivered 14:12:23" },
+          { k: "2026-12-03 14:15:09", v: "SMS, sender OrvaneBank, to mobile ending 3390: sign-in code for Orvane Business Online; delivered 14:15:11" },
+          { k: "2026-12-08 10:04:58", v: "SMS, sender OrvaneBank, to mobile ending 3390: approval code for new payee TRADEWAVE LTD; delivered 10:05:00" },
+          { k: "Outbound calls from card security to mobile ending 3390", v: "0 since 2026-12-01" },
         ],
       },
       {
