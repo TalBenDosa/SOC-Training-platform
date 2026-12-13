@@ -9,7 +9,7 @@ export const key: PhishKey = {
     "Two tool facts decide it. Our gateway's stamp: SPF passes only for trivanto-mail.com, which is not aligned with cartwell.co.uk, there is no DKIM signature, so DMARC fails and Cartwell's p=quarantine held it. " +
     "And the comparison with Cartwell's own receipt of 9 November in Mail search: that one came from mx-out6.cartwell.co.uk, signed d=cartwell.co.uk, with our stamp showing dmarc=pass; the held copy came from a bulk server in Moldova with that server's own Message-ID. " +
     "The URLs tool then shows where the tracker leads: the button and the text link go to plusrenew-uk.com (two days old), which asks for the Cartwell password and the card, while the footer links go to the real cartwell.co.uk. " +
-    "Do not release it; keep all 31 copies in quarantine (none reached a mailbox), block the sender and the payment site, and tell the two requesters why.",
+    "Do not release it; keep all 31 copies in quarantine (none reached a mailbox), block the sender and the payment site, deny the release request of both requesters (j.pengelly and r.mcbride), and tell them why.",
   indicators: [
     {
       spots: ["h1", "s1", "h4", "h8"], type: "dmarc_fail", accept: ["dkim_fail"], weight: "required", decides: true,
@@ -97,7 +97,7 @@ export const key: PhishKey = {
       "DMARC (RFC 9989): _dmarc.cartwell.co.uk 'p=quarantine'; no aligned pass: fail, so the message went to quarantine as the policy asks. Releasing it would override the brand's own instruction.",
   },
   actions: {
-    required: ["block_url", "block_sender", "notify_user", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
+    required: ["block_url", "block_sender", "notify_user", "deny_release_all", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["release_message", "mark_spam"],
   },
   authDecisive: true,

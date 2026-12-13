@@ -8,7 +8,7 @@ export const key: PhishKey = {
     "That is why the message reached m.kurowiecka as a genuine Tripsela notice (SPF, DKIM and DMARC aligned for tripsela.com) and why the page knows her name, her dates, her room and the price: the person behind it can read the hotel's reservations. Real details prove access to the booking, not who is asking. " +
     "The page itself is a faithful copy of the Tripsela look, but it is not on tripsela.com. The host is tripsela.reserve-guestdesk.com: 'tripsela' is only a label on reserve-guestdesk.com, a domain created on 4 December at a retail registrar with the owner hidden, with a Let's Encrypt certificate from the same evening. Tripsela's own domain is from 2011, registered by Tripsela Travel AB at CSC, with an organisation-validated certificate. " +
     "The card form posts to holdcheck-api.top, a third domain created on 3 December. The proxy shows that her browser opened the page and its three resources and sent nothing to holdcheck-api.top. A colleague, b.wilczarski, has a booking at the same hotel and got a notice of a message from it six seconds later. " +
-    "Block both attacker hosts at the proxy (never tripsela.com, which carries every real booking mail), check who else opened the link, tell her and her colleague not to enter card data, call the hotel on the number in the booking confirmation so it can secure its account, and report the page and the abused hotel account to Tripsela. Nothing was downloaded and nothing ran, so isolating the laptop does nothing.",
+    "Block both attacker hosts at the proxy (never tripsela.com, which carries every real booking mail), check who else opened the link, tell her not to enter card data and warn her colleague, whose copy came through the same genuine platform notice, call the hotel on the number in the booking confirmation so it can secure its account, and report the page and the abused hotel account to Tripsela. Nothing was downloaded and nothing ran, so isolating the laptop does nothing.",
   indicators: [
     {
       spots: ["s1", "e2"], type: "subdomain_trick", accept: ["lookalike_domain"], weight: "required",
@@ -77,7 +77,7 @@ export const key: PhishKey = {
       explain: "tripsela.com belongs to Tripsela Travel AB since 2011 (CSC, own name servers, OV certificate). It is the yardstick the page host fails, and the reason tripsela.com itself must stay unblocked." },
   ],
   actions: {
-    required: ["block_url", "check_clicks", "notify_user", "notify_partner", "report_brand",
+    required: ["block_url", "check_clicks", "notify_user", "notify_partner", "report_brand", "warn_recipients",
       { action: "verify_out_of_band", optional: true }, { action: "block_ip", optional: true }, { action: "purge_mailboxes", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["block_sender", "isolate_host"],
