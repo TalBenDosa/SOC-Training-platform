@@ -1508,3 +1508,69 @@ Lead review fixes on the new cases:
 - release_message as a wrong action in payroll-register-message (it was never quarantined), and Draxenet as a new provider name.
 
 Totals after round 7 preparation: 41 listed cases (23 email, 9 SMS, 9 web; 24 malicious, 15 legitimate, 2 spam). Per level, malicious / not malicious: beginner 7 / 2, intermediate 6 / 6, advanced 3 / 3, expert 8 / 6.
+
+## 17. Round 7 playtest fixes, waves K and L (2026-12-13)
+
+Input: C:/dev/phish-playtest/R7-SUMMARY.md and the five reports in reports-v7. Commits 525a24b3 to 9b02c7c4 on feat/phishing-investigation (local, not pushed).
+
+### 17.1 Wave K: expert attacks need a tool
+
+- sso-session-page: the Unicode look-alike host (a dot read off the address bar) is gone. The page now sits on login.pakkasranta-sso.com, an ASCII look-alike shaped like the genuine twin's host, so only WHOIS age, certificate and hosting decide it. New records: AWS IAM Identity Center sign-in through the external IdP (CredentialChallenge, CredentialVerification with EXTERNAL_IDP, UserAuthentication), an Identity Store DescribeUser record that links the federated user to the role session, attacker Windows Chrome 158, victim Mac Chrome 158, audit rows in EET. Okta user.session.start for staff-sign-in-address moved to 08:47:22 (after the password, before MFA). Key text cites the 0ktapus pattern.
+- voicemail-notification: the unrelated sender mailbox is gone. The message now comes from voicemail@rufvera-notify.com, a look-alike of the voice provider (Postfix pickup on 203.0.113.104, OpenDKIM d=rufvera-notify.com, aligned SPF and DKIM pass, so authentication proves nothing). Nine personalised copies keep nine Message-IDs (one per copy is how a mass mailer with personalisation sends; one shared Message-ID was not adopted). New records: Defender UrlClickEvents (Safe Links source of the click), DeviceImageLoadEvents, DeviceEvents ScheduledTaskCreated, MailItemsAccessed Bind for the attacker and Sync for her own desktop client, Defender alert id with ticks that decode to the alert time, PRT-derived sign-in from attacker Windows Chrome 159. Key: new_domain, sending_software and odd_timing decide; lookalike_domain is a bonus; data_accessed is a follow-up; revoke_device_token required. The twin (dunwray-alerts.com) stays symmetric.
+- corporate-card-alert-text: the 10:05 payee-code text is gone from the thread; the payee approval request now lives only in the bank's records (in-app request, notifications off, expired 10:19:58). New records: bank Messages history (no call log), the infostealer download from bauplanviewer-pro.com and its upload (1,284,906 bytes), Defender alert id with matching ticks. Keys: rotate_browser_secrets and fix_alert_gap required, bank_cancel_card wrong (the card was never used; the bank session was).
+- card-payment-check-text: messages history record; approve_bank_check required (alt confirm_payment_bank); call_bank_known_number optional.
+- delivery-update-thread: moved expert to advanced. The base64 redirect parameter cannot be hidden in a real SMS link, and decoding it decides the case, which is advanced work. bank_cancel_card and warn_recipients required.
+- shared-file-viewer (advanced): the wp-content path in the address bar is gone (now /portal/dokumente/), sandbox window title "Sign in - Fondation Aubrelle", new partner-side proof record e22 (the partner's ITSM call log: mailbox used 09:05 to 10:50, locked 10:51), compromised_sender spots s4 and e22. Attacker browser changed to Mac Chrome 159 so it no longer repeats sso-session-page's string.
+- recruiter-message-link: the comparison capture is labelled as the genuine site, not the page she saw; its spot moved from decoys to clears (brand_owned_domain).
+- authenticator-reregistration: the s.wouters loose clue now has its row (08:16:55, success from 192.0.2.84, Edge 158).
+- contest-vote-text: moved intermediate to beginner (review agreed: the loud signals are beginner signals).
+
+### 17.2 Schema and consistency
+
+- MailItemsAccessed Sync is audited per folder (no single Item); Bind lists items. Mail search and message trace show delivery only: no read state, no clicks, no replies (the messageTrace type lost clicked and replied).
+- Every tool shows local time (no plain UTC zone label): GMT (UTC+0) for UK and Irish tenants, CET for ergonomic-chair-sale with times shifted, mailbox-storage-notice proxy GMT.
+- Exchange Online builds vary per tenant (15.20.104xx); browser builds follow the date: Chrome and Edge 158/159 in December 2026, Firefox two-weekly from 155 on 2026-09-01 (Mozilla SUMO blog 2026-08-19) so 161 in December; gate wave-a updated.
+- BrowserCore.exe path left at C:\Windows\BrowserCore\BrowserCore.exe. No Microsoft document confirms a Program Files path; Elastic's detection rule uses the C:\Windows path; only a community Q&A answer says otherwise.
+
+### 17.3 Actions and labels
+
+- bank_revoke_access split: "Have the bank remove trusted browsers and devices and stop new payees"; new bank_cancel_card.
+- New: revoke_device_token, rotate_browser_secrets, fix_alert_gap, report_mule_account, approve_bank_check, confirm_payment_bank, warn_recipients, deny_release_all. reimage_device reads "Rebuild the device (wipe and reinstall)".
+- Use-when lines on verify_out_of_band, warn_impersonated, report_brand and notify_partner; notify_partner reads "Notify the partner organisation or account". compromised_sender help names a platform account carrying the lure in a web case.
+- Wired: booking-card-page warn_recipients, membership-renewal-hold deny_release_all (both requesters), supplier-remittance-update report_mule_account optional.
+- Decide panel: "What proves spam" line; "Where a label goes" covers context labels and web-case compromised_sender. Headers tool (all levels but expert): a plain line that ARC-Authentication-Results lines are copies and our gateway's Authentication-Results line is the one to mark.
+- Light scope step at intermediate: when the case's rows name accounts, the learner names the accounts that gave something away (10 points, rescaled; no recipients or hosts). Six intermediate keys carry scope (two of them name n.peeters and s.wouters in authenticator-reregistration; the rest are empty, so "none" is the right answer).
+
+### 17.4 Expert first step (tier3 recommendation 1), built
+
+Follow-up findings were already scored in the scope part, so the missing piece was order. Every expert malicious key has `firstStep { actions, explain }`: the containment step that stops what is still happening. At expert, after a malicious verdict with more than one action, the Decide sheet asks "Which of your actions do you take first?" (a radio list of the learner's own chosen actions, so it gives nothing away). A right pick adds a fifth of the actions part (the rest of the part shrinks to four fifths, so the total is unchanged); the debrief shows the choice, the accepted first steps and why. The route accepts `first` (zod), the grader ignores a first step that is not among the chosen actions. Accepted first steps:
+- assistant-permissions-page: revoke the app grant or disable the app.
+- corporate-card-alert-text: bank removes trusted browsers and stops the payee, or the call to the bank's known number.
+- recruiter-message-link: password reset and session revoke.
+- speakers-checkin-invite: revoke the client's consent or token (alt revoke_downstream), or reset.
+- sso-session-page: reset, revoke cloud credentials, or rotate the signing secrets.
+- supply-agreement-envelope: reset and session revoke.
+- voicemail-notification: isolate the host or revoke the device token.
+
+### 17.5 Gates added (scripts/phish-gate-wave-k.ts, G46 in validate-phishing.ts)
+
+G46 intermediate scope accounts only (and pending when an intermediate case names accounts without key.scope); G47 expert first step present, required and explained; G48 no read or click state in mail search; G49 Defender alert id ticks decode into the report week; G50 no plain UTC tool zone; G51 Sync per folder; G52 Okta session start before MFA; G53 no attacker desktop browser string shared between cases; G54 no Unicode host in an expert address bar, no base64 link parameter decoding to another site at expert, no wp-content path at advanced and expert. Running them found and fixed: read state in assistant-permissions-page mail search, the shared attacker browser in shared-file-viewer, the UTC proxy zone in mailbox-storage-notice.
+
+### 17.6 Domain checks (2026-12-13, all unregistered: RDAP 404 and NXDOMAIN on two resolvers, exact-string search empty)
+
+pakkasranta-sso.com (domain-checks-r7k-sso.json), rufvera-notify.com (domain-checks-r7k-vm.json), bauplanviewer-pro.com (domain-checks-r7k-bank.json). Draxenet Telecom and Cloisend Secure Mail are approved fictional data names.
+
+### 17.7 Dropped
+
+- partner-files-page malicious mirror: stays dropped (safety filter), not rebuilt.
+- One shared Message-ID across the voicemail copies: not adopted, copies are personalised.
+- ExternalIds in the Identity Store DescribeUser record: left out (not needed for the link the analyst makes).
+
+### 17.8 Open for Tal
+
+- First-step scoring is built (17.4); confirm the weight (a fifth of the actions part) or turn it off.
+- Required or optional for the new steps: fix_alert_gap (required in corporate-card-alert-text) and report_mule_account (optional in supplier-remittance-update).
+- Coverage gap after the level moves: intermediate has no malicious SMS case now (contest-vote-text went to beginner, delivery-update-thread to advanced), and intermediate and advanced each have a single web case. A designer brief is ready to write if Tal wants it filled.
+- BrowserCore path (17.2): kept; change only with a Microsoft source.
+
+Totals after round 7 waves K and L: 41 listed cases (23 email, 9 SMS, 9 web; 24 malicious, 15 legitimate, 2 spam). Per level, malicious / not malicious: beginner 8 / 2, intermediate 5 / 6, advanced 4 / 3, expert 7 / 6.
