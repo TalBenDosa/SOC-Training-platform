@@ -12,7 +12,7 @@ export const key: PhishKey = {
     "The only thing the account owner controls is the content: the page in the envelope says the full agreement is in a 'secure document portal' and links to view.inkpathdocs.com, registered on 2026-12-06. " +
     "At 08:22 n.tiernan's browser followed it to login.inkpathdocs.com, which relayed our real Entra sign-in: the proxy shows her username, password and the Authenticator approval going to that host (GetCredentialType, /common/login, SAS/BeginAuth, EndAuth, ProcessAuth, kmsi), never to the identity provider itself, and then a PDF so she saw a document and noticed nothing. " +
     "Entra logged her sign-in at 08:23:00 from 198.51.100.124, the A record of login.inkpathdocs.com, with her own Edge user agent and a new session 0ab69198-94a1-4084-b66e-5ed497a117d0. " +
-    "Seventeen minutes later that same session was used from 192.0.2.37 (a London VPS) with a Linux Chrome 131 browser and no MFA prompt (claim in the token): that replay is what ID Protection rated as unfamiliar sign-in properties. " +
+    "Seventeen minutes later that same session was used from 192.0.2.37 (a London VPS) with a Linux Chrome 159 browser and no MFA prompt (claim in the token): that replay is what ID Protection rated as unfamiliar sign-in properties. " +
     "In the replayed session (audit AADSessionId 0ab69198-...) an inbox rule '..' was created at 08:41:37 that moves anything mentioning Dunvarra, Inkpath, invoices, bank details or remittances to RSS Subscriptions and marks it read; at 08:52 the real Dunvarra price-review reply was already moved there. That is the set-up for invoice or bank-detail fraud from her mailbox. " +
     "The Purview audit for her mailbox shows what the replayed session did with it: from 192.0.2.37, in Outlook on the web and in the stolen session, it opened the envelope and the Dunvarra price-review mail in the Inbox at 08:40, her own sent replies to Dunvarra at 08:43, and at 08:58 the Dunvarra reply that the rule had just hidden in RSS Subscriptions. The same search returns one Send for the morning, at 08:33 from her own Outlook in the office, and none from the replayed session: so far the attacker reads the supplier thread and keeps the answers from her, the step before writing to the supplier or to finance as her. " +
     "c.dunleavy opened the same envelope and loaded the relayed sign-in page at 08:57 but sent nothing, and no relayed sign-in exists for him; r.ruane has not opened it; the copy for m.gilsenan was not delivered. " +
@@ -49,10 +49,10 @@ export const key: PhishKey = {
     {
       spots: ["e31", "e32", "e33", "e36"], type: "account_misused", weight: "required", followUp: true, accept: ["odd_timing"],
       explain:
-        "The session created by the relayed sign-in is replayed from another place: same session id 0ab69198-94a1-4084-b66e-5ed497a117d0, but client IP 192.0.2.37 (a London VPS leased on 2026-12-04), a Linux Chrome 131 user agent she does not use, no registered device, and no MFA prompt because the stolen cookie already holds the MFA claim. " +
+        "The session created by the relayed sign-in is replayed from another place: same session id 0ab69198-94a1-4084-b66e-5ed497a117d0, but client IP 192.0.2.37 (a London VPS leased on 2026-12-04), a Linux Chrome 159 user agent she does not use, no registered device, and no MFA prompt because the stolen cookie already holds the MFA claim. " +
         "It opens her mailbox in Outlook on the web at 08:40 and is still refreshing at 08:58, while her own laptop keeps working from the office on its own session. This replay, not her click, is what ID Protection rated: the alert's correlation ID is the 08:40:12 row.",
       proof:
-        "Sign-ins: 08:40:12 One Outlook Web interactive, 'MFA requirement satisfied by claim in the token', 192.0.2.37 (AS64702 Pellbrook Cloud, London), Linux Chrome 131, session 0ab69198-94a1-4084-b66e-5ed497a117d0, correlation eda49e16-a8a0-4ba8-baa5-c31b00f63c2c; non-interactive at 08:40:15 and 08:58:47 from the same IP and session. " +
+        "Sign-ins: 08:40:12 One Outlook Web interactive, 'MFA requirement satisfied by claim in the token', 192.0.2.37 (AS64702 Pellbrook Cloud, London), Linux Chrome 159, session 0ab69198-94a1-4084-b66e-5ed497a117d0, correlation eda49e16-a8a0-4ba8-baa5-c31b00f63c2c; non-interactive at 08:40:15 and 08:58:47 from the same IP and session. " +
         "Records: ID Protection risk detection, unfamiliarFeatures, medium, same correlation ID. Compare the relay sign-in at 08:23:00 (same session id, 198.51.100.124, her Edge).",
     },
     {
@@ -62,7 +62,7 @@ export const key: PhishKey = {
         "moving to RSS Subscriptions and marking read keeps the real supplier's answers out of her sight. It already worked: the genuine Dunvarra reply of 08:52 went straight to that folder, read. Her own rule of March came from the office IP in her own session, with an ordinary name and a folder she uses.",
       proof:
         "Audit (Purview, Exchange admin record New-InboxRule): 2026-12-08T08:41:37, UserId n.tiernan, ClientIP 192.0.2.37, AppPoolName MSExchangeOWAAppPool, ClientAppId 9199bf20-... (One Outlook Web), AppAccessContext.AADSessionId 0ab69198-94a1-4084-b66e-5ed497a117d0, parameters -SubjectOrBodyContainsWords Dunvarra, Inkpath, invoice, bank details, remittance -MoveToFolder RSS Subscriptions -MarkAsRead. " +
-        "Mail search: 08:52:06 orders@dunvarra-packaging.ie to n.tiernan 'RE: Price review 2027: revised schedule', delivered to RSS Subscriptions, marked read 08:52:06.",
+        "Mail search: 08:52:06 orders@dunvarra-packaging.ie to n.tiernan 'RE: Price review 2027: revised schedule', delivered to the RSS Subscriptions folder, not the Inbox.",
     },
     {
       spots: ["e44", "e45", "e46"], type: "account_misused", accept: ["data_accessed"], weight: "required", followUp: true,

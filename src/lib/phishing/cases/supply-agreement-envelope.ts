@@ -21,8 +21,8 @@ const SUBJECT = "Dunvarra Packaging sent you a document to review and sign: Supp
 
 const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
-const LINUX = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
-const OUTLOOK = "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.20628; Pro)";
+const LINUX = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+const OUTLOOK = "Microsoft Office/16.0 (Windows NT 10.0; Microsoft Outlook 16.0.20517; Pro)";
 const TEAMS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0 Teams/25290.205.4069.4894";
 
 const NT = { user: "n.tiernan", host: "LM-NB-0412", clientIp: "10.20.14.63", userAgent: EDGE };
@@ -66,13 +66,14 @@ function purview(o: PurviewIn): string {
   };
   if (o.op === "MailItemsAccessed") rec.OperationProperties = [{ Name: "MailAccessType", Value: o.access }, { Name: "IsThrottled", Value: "False" }];
   rec.OrganizationName = "lettermoyfoods.onmicrosoft.com";
-  rec.OriginatingServer = "AS8PR03MB6950 (15.20.10412.012)";
+  rec.OriginatingServer = "AS8PR03MB6950 (15.20.10433.009)";
   rec.SessionId = o.session;
   if (o.folders) {
     rec.Folders = o.folders.map(f => ({ FolderItems: f.items.map(m => ({ InternetMessageId: m })), Id: f.id, Path: f.path }));
     rec.OperationCount = o.folders.reduce((n, f) => n + f.items.length, 0);
   }
-  if (o.syncFolder) { rec.Item = { Id: o.syncFolder.id, ParentFolder: { Id: o.syncFolder.id, Path: o.syncFolder.path } }; rec.OperationCount = 1; }
+  // Sync is audited per folder (Microsoft Learn, "Use MailItemsAccessed to investigate compromised accounts"): the record names the synced folder, never single items.
+  if (o.syncFolder) { rec.Folders = [{ Id: o.syncFolder.id, Path: o.syncFolder.path }]; rec.OperationCount = 1; }
   if (o.item) rec.Item = { Id: o.item.id, InternetMessageId: o.item.msgId, IsRecord: false, ParentFolder: { Id: F_SENT, Path: "\\Sent Items" }, SizeInBytes: o.item.size, Subject: o.item.subject };
   return JSON.stringify(rec);
 }
@@ -84,7 +85,7 @@ function exoAdmin(o: { time: string; id: string; ip: string; port: number; app: 
     UserKey: "10032004A8C3F1D2", UserType: 0, Version: 1, Workload: "Exchange", ClientIP: `${o.ip}:${o.port}`,
     ObjectId: `EURPR03A007.prod.outlook.com/Microsoft Exchange Hosted Organizations/lettermoyfoods.onmicrosoft.com/n.tiernan\\${o.rule}`,
     UserId: "n.tiernan@lettermoy-foods.ie", AppId: EXO_APP, AppPoolName: o.pool, ClientAppId: o.app, CorrelationID: "", ExternalAccess: false,
-    OrganizationName: "lettermoyfoods.onmicrosoft.com", OriginatingServer: `${o.server} (15.20.10412.012)`,
+    OrganizationName: "lettermoyfoods.onmicrosoft.com", OriginatingServer: `${o.server} (15.20.10433.009)`,
     Parameters: o.params.map(([Name, Value]) => ({ Name, Value })),
     SessionId: o.session,
     ...(o.aad ? { AppAccessContext: { AADSessionId: o.aad, IssuedAtTime: o.issued, UniqueTokenId: o.token } } : {}),
@@ -165,7 +166,7 @@ export const case_: PhishCase = {
 Received: from DU2PR04CA0118.eurprd04.prod.outlook.com (2603:10a6:10:230::13)
  by PA4PR03MB7134.eurprd03.prod.outlook.com (2603:10a6:102:f2::9) with
  Microsoft SMTP Server (version=TLS1_2,
- cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10412.12; Tue, 8 Dec
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.10433.9; Tue, 8 Dec
  2026 08:14:53 +0000
 Received: from DB1PEPF000509F4.eurprd03.prod.outlook.com
  (2603:10a6:10:230:cafe::2e) by DU2PR04CA0118.outlook.office365.com
@@ -229,7 +230,7 @@ X-MS-Exchange-CrossTenant-AuthAs: Anonymous
 X-MS-Exchange-CrossTenant-FromEntityHeader: Internet
 X-MS-Exchange-Transport-CrossTenantHeadersStamped: PA4PR03MB7134
 X-MS-Exchange-Transport-EndToEndLatency: 00:00:01.4386215
-X-MS-Exchange-Processed-By-BccFoldering: 15.20.10412.012
+X-MS-Exchange-Processed-By-BccFoldering: 15.20.10433.009
 X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
@@ -540,12 +541,12 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
     mailboxSearch: {
       tz: "Europe/Dublin (GMT, UTC+0)",
       rows: [
-        { spot: "e1", time: "2026-12-08 08:14:53", recipient: "n.tiernan@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Delivered (Inbox); read 08:21", messageId: "<4jkBbG2FltzPTRk@mta-03.mail.inkpath.net>" },
-        { spot: "e2", time: "2026-12-08 08:14:55", recipient: "c.dunleavy@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Delivered (Inbox); read 08:56", messageId: "<4jkBbH4zf9zPTRp@mta-03.mail.inkpath.net>" },
-        { spot: "e3", time: "2026-12-08 08:14:56", recipient: "r.ruane@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Delivered (Inbox); unread", messageId: "<4jkBbJ0gGlzPTRv@mta-03.mail.inkpath.net>" },
+        { spot: "e1", time: "2026-12-08 08:14:53", recipient: "n.tiernan@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<4jkBbG2FltzPTRk@mta-03.mail.inkpath.net>" },
+        { spot: "e2", time: "2026-12-08 08:14:55", recipient: "c.dunleavy@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<4jkBbH4zf9zPTRp@mta-03.mail.inkpath.net>" },
+        { spot: "e3", time: "2026-12-08 08:14:56", recipient: "r.ruane@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Delivered (Inbox)", messageId: "<4jkBbJ0gGlzPTRv@mta-03.mail.inkpath.net>" },
         { spot: "e4", time: "2026-12-08 08:14:57", recipient: "m.gilsenan@lettermoy-foods.ie", sender: "sign@inkpath.net", subject: SUBJECT, status: "Failed (550 5.1.10 RESOLVER.ADR.RecipientNotFound)", messageId: "<4jkBbK3w4wzPTS0@mta-03.mail.inkpath.net>" },
-        { spot: "e5", time: "2026-11-26 10:32:18", recipient: "n.tiernan@lettermoy-foods.ie", sender: "orders@dunvarra-packaging.ie", subject: "Price review 2027: revised schedule", status: "Delivered (Inbox); read", messageId: "<a3f1c9e2-5b7d-4e08-9c61-2d4e8f0b7a13@dunvarra-packaging.ie>" },
-        { spot: "e6", time: "2026-12-08 08:52:06", recipient: "n.tiernan@lettermoy-foods.ie", sender: "orders@dunvarra-packaging.ie", subject: "RE: Price review 2027: revised schedule", status: "Delivered (Inbox/folder: RSS Subscriptions); marked read 08:52:06", messageId: "<6e02b8d4-91c5-4a7f-b3e0-58d1f2c94a6b@dunvarra-packaging.ie>" },
+        { spot: "e5", time: "2026-11-26 10:32:18", recipient: "n.tiernan@lettermoy-foods.ie", sender: "orders@dunvarra-packaging.ie", subject: "Price review 2027: revised schedule", status: "Delivered (Inbox)", messageId: "<a3f1c9e2-5b7d-4e08-9c61-2d4e8f0b7a13@dunvarra-packaging.ie>" },
+        { spot: "e6", time: "2026-12-08 08:52:06", recipient: "n.tiernan@lettermoy-foods.ie", sender: "orders@dunvarra-packaging.ie", subject: "RE: Price review 2027: revised schedule", status: "Delivered (Inbox/folder: RSS Subscriptions)", messageId: "<6e02b8d4-91c5-4a7f-b3e0-58d1f2c94a6b@dunvarra-packaging.ie>" },
       ],
     },
     signInLog: {
@@ -621,7 +622,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
     auditLogs: [
       {
         source: "Microsoft Purview audit (unified audit log), Exchange admin: Search-UnifiedAuditLog -UserIds n.tiernan@lettermoy-foods.ie -Operations New-InboxRule,Set-InboxRule,UpdateInboxRules, 2026-01-01 to 2026-12-08 09:12 UTC",
-        tz: "UTC",
+        tz: "Europe/Dublin (GMT, UTC+0)",
         format: "json",
         rows: [
           {
@@ -638,7 +639,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
       },
       {
         source: "Microsoft Purview audit (unified audit log), Exchange: Search-UnifiedAuditLog -UserIds n.tiernan@lettermoy-foods.ie -Operations MailItemsAccessed,Send, 2026-12-08 07:00 to 09:12 UTC",
-        tz: "UTC",
+        tz: "Europe/Dublin (GMT, UTC+0)",
         format: "json",
         rows: [
           {
