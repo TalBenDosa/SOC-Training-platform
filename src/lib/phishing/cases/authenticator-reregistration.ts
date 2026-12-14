@@ -31,7 +31,7 @@ export const case_: PhishCase = {
     body: [
       { t: "logo", spot: "s6", brand: "AZ Meerhoven", color: "#0f766e", sub: "ICT Security Office" },
       { t: "h", inl: [{ t: "spot", spot: "s7", text: "Multi-factor authentication re-registration" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s8", text: "Dear colleague," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s8", text: "Dear L. Declercq," }] },
       { t: "p", inl: [
         "As part of the ",
         { t: "spot", spot: "s9", text: "NIS2 information security audit" },
@@ -40,7 +40,7 @@ export const case_: PhishCase = {
       { t: "p", inl: ["Scan the code below with your phone camera and follow the steps on screen."] },
       { t: "qr", spot: "s10", payload: QR, caption: "Scan with your phone camera" },
       { t: "p", inl: [{ t: "spot", spot: "s11", text: "Accounts that are not re-registered by Thursday 10 December 17:00 will be locked and will need a visit to the Service Desk to be unlocked.", bold: true }] },
-      { t: "p", inl: [{ t: "spot", spot: "s12", text: "This process cannot be completed on a hospital workstation." }] },
+      { t: "p", inl: [{ t: "spot", spot: "s12", text: "Have your phone with the authenticator app at hand when you start." }] },
       { t: "p", inl: ["Reference: ", { t: "spot", spot: "s13", text: "ICT-SEC-2026-1182" }] },
       { t: "p", inl: ["With kind regards,"] },
       { t: "p", inl: [{ t: "spot", spot: "s14", text: "ICT Security Office", bold: true }, ", AZ Meerhoven"] },
@@ -248,6 +248,19 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
       },
     ],
     messageTrace: { recipients: 212, delivered: 212 },
+    // Wave P (Tal 2026-12-14): what the hospital's ICT really does, so the comparison is made in a tool.
+    businessRecords: [
+      {
+        system: "ICT knowledge base (intranet, page saved 2026-12-08)",
+        title: "KB-0412: Registering or changing your authenticator app",
+        fields: [
+          { k: "Where", v: "Sign in to mysignins.microsoft.com with your hospital account on a hospital workstation, open Security info and choose Add sign-in method; the page shows a QR code that you scan in the authenticator app" },
+          { k: "Mail from ICT", v: "Sent from ict@azmeerhoven.be or servicedesk@azmeerhoven.be; ICT sends no mail from any other domain" },
+          { k: "Changes for all staff", v: "Announced on the intranet and by the ward managers first; the Service Desk (ext. 3300) helps on the ward" },
+          { k: "Last update", v: "2026-09-22" },
+        ],
+      },
+    ],
     mailboxSearch: {
       tz: "CET (UTC+1)",
       total: 212,

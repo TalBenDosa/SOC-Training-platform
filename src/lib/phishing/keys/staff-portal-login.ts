@@ -2,61 +2,45 @@ import type { PhishKey } from "../types";
 
 export const key: PhishKey = {
   id: "staff-portal-login",
-  verdict: "malicious",
+  verdict: "legitimate",
   summary:
-    "A credential harvesting page that copies the Ösmarby staff sign-in: the dark blue logo, 'Staff Portal' and the ICT Service Desk extension. It is served over plain HTTP from a bare IP address on a rented Romanian VPS, the home-care nurse's address is already " +
-    "filled in from the tracked link, and the form posts the password to formrelay-sync.xyz, a domain registered five days ago, which then bounces the victim to the real " +
-    "staff sign-in on sts.osmarby.se so the attempt looks like a typo. The gateway log shows a POST from WS-HC-033 to that domain at 09:15:07, a minute after she opened the page: her password must be treated as stolen.",
-  indicators: [
-    {
-      spots: ["s1"], type: "ip_literal_url", weight: "required",
-      explain: "Ösmarby staff sign in on sts.osmarby.se, the municipality's own name. A login page on a bare IP address has no name to trust and no certificate to check.",
-      proof: "IP tool: 203.0.113.55 is a Romanian VPS with phishing reputation.",
-    },
-    {
-      spots: ["s1"], type: "no_https", weight: "required",
-      explain: "http:// with 'Not secure': anything typed travels in clear text. The real staff sign-in is never served without TLS.",
-    },
-    {
-      spots: ["s7", "e8"], type: "form_offsite", weight: "required",
-      explain: "The form sends the password to formrelay-sync.xyz, a different host from the page and nothing to do with Ösmarby, and the gateway log shows her browser did send it: a POST from WS-HC-033 to that host at 09:15:07.",
-      proof: "View source: form action http://formrelay-sync.xyz/collect.php; gateway log 09:15:07 POST collect.php, 61-byte body, 302 to sts.osmarby.se.",
-    },
-    {
-      spots: ["s8"], type: "prefilled_victim", weight: "required",
-      explain: "Her address is already in the box because the link carried it (u= in the URL). The attacker knew who would open it, and the pre-fill makes the page feel familiar.",
-    },
-    {
-      spots: ["s9"], type: "credential_request", weight: "bonus",
-      explain: "The page exists to collect the password.",
-    },
-    {
-      spots: ["s1"], type: "bad_reputation", weight: "bonus",
-      explain: "Two engines already list the hosting address as serving fake staff portals.",
-      proof: "IP tool: Arclight and Kestrel malicious.",
-    },
-    {
-      spots: ["s7", "e8", "w1"], type: "new_domain", weight: "bonus",
-      explain: "The collection domain was registered on 2026-12-03.",
-      proof: "WHOIS formrelay-sync.xyz.",
-    },
-    {
-      spots: ["e1", "e2", "e4", "e5", "w3"], type: "freemail_sender", accept: ["brand_inconsistency"], weight: "bonus",
-      explain: "The rota link reached the staff from schema.planering@orbimail.io, a personal mailbox at a free provider, while the Scheduling Office's own rota mail comes from schema@osmarby.se on the municipality's own Exchange server (e3).",
-      proof: "Mail search: the four delivery rows of 8 Dec against the 7 Dec rota mail; Domain lookup orbimail.io: Orbimail GmbH, category Free webmail.",
-    },
-  ],
+    "The municipality's own staff sign-in, met for the first time on the rota. On 7 December ICT moved the rota app (rota.osmarby.se) behind the staff sign-in on sts.osmarby.se and gave that page a new 'Staff Portal' look (change CHG0041127), " +
+    "so the rota link of this morning's mail now opens a sign-in page e.sjoberg had never seen for the rota, with her address already in the box and a request for her password. That is what a copied sign-in page looks like too, which is why she asked. " +
+    "The look decides nothing; three checks do. The address bar shows sts.osmarby.se on TLS, and the domain lookup shows osmarby.se registered by Ösmarby kommun since 1998 with an organisation-validated certificate for sts.osmarby.se in the municipality's name. " +
+    "The page source and the URLs tool show the form posts back to the same address on sts.osmarby.se, the AD FS sign-in, and the address is filled in from login_hint, which single sign-on puts in the link on purpose. " +
+    "The proxy shows her POST at 09:15:07 went to our own sts.osmarby.se, followed by the hand-over to rota.osmarby.se and the rota itself, and AD FS logged a token for the Rota application to her usual workstation address and browser at the same second, as it did for her colleague at 07:51. " +
+    "The rota mail came from the Scheduling Office's own mailbox on our Exchange server, and ICT announced the move on 3 December. Tell her it was the real sign-in and that typing her password there was right; no reset, no block.",
+  indicators: [],
   decoys: [
-    { spot: "s12", explain: "A copyright year that is a year old is common on genuine sign-in pages too, and the real staff portal still shows 2025. It proves nothing either way; where the page lives and where it posts do." },
-    { spot: "s11", explain: "ext. 4100 is the real ICT Service Desk number. Attackers copy real details; they prove nothing either way." },
-    { spot: "s14", explain: "The real staff sign-in uses the same wording. Kits copy the municipality's own page from a real capture; the wording proves nothing either way." },
-    { spot: "s3", explain: "The real sign-in also shows a 'session expired' notice. The notice is not the tell; where the page lives and where it posts are." },
+    { spot: "s8", explain: "Her address is already in the box because the rota link carries it as login_hint, which single sign-on does on purpose. A copied page can do the same; on its own it decides nothing. Where the form posts decides." },
+    { spot: "s2", explain: "The 'Staff Portal' logo is the theme ICT applied to the staff sign-in on 7 December (CHG0041127). A kit can copy a logo, so the look is not the check either way." },
+    { spot: "s3", explain: "A notice that asks for the password is what a lure says too. Here it is the change ICT made: the rota now signs in with the staff account, and the change record says so." },
+    { spot: "s14", explain: "'Sign in with your Ösmarby account' is the wording of the real staff sign-in. Wording can be copied; it decides nothing until the host and the form target are checked." },
+    { spot: "s12", explain: "A copyright year from 2025 is common on real sign-in pages and is not a finding." },
   ],
   actions: {
-    required: ["block_url", "reset_credentials", "purge_mailboxes", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "isolate_host", "notify_partner"],
+    required: ["notify_user", { action: "confirm_with_user", optional: true }],
+    wrong: ["block_url", "reset_credentials", "purge_mailboxes", "isolate_host", "report_brand", "block_sender"],
   },
-  skills: ["Reading the address bar", "Plain HTTP and raw IP addresses", "Where a form really posts", "Pre-filled victim addresses", "When to reset credentials"],
+  clears: [
+    {
+      spots: ["s1", "w1", "s7"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
+      explain: "The page is on sts.osmarby.se: osmarby.se has belonged to Ösmarby kommun since 1998 (Loopia, own name servers), and the certificate for sts.osmarby.se is an organisation-validated DigiCert certificate in the municipality's name. The form posts back to the same AD FS address on that host.",
+    },
+    {
+      spots: ["e7", "e13", "e11"], reason: "usual_pattern", accept: ["real_infrastructure"],
+      explain: "Her POST at 09:15:07 went to our own sts.osmarby.se, and AD FS issued a token for the Rota application to 10.42.16.33, her workstation WS-HC-033, with the same browser as her intranet sign-in of 4 December. The proxy then shows the hand-over to rota.osmarby.se and the rota page. The password went to our sign-in and nowhere else.",
+    },
+    {
+      spots: ["e4", "e14", "e3"], reason: "approved_change", accept: ["expected_by_user"],
+      explain: "Change CHG0041127, implemented on 7 December, put the rota behind the staff sign-in, applied the 'Staff Portal' theme and says the rota link fills in the address; the AD FS application group for Rota has exactly this client id and redirect address, and ICT announced the move to all staff on 3 December.",
+    },
+    {
+      spots: ["e1", "e2"], reason: "known_thread",
+      explain: "The rota mail came from schema@osmarby.se through our own Exchange server, like every rota mail before it (7 December, week 50 changes).",
+    },
+  ],
+  skills: ["Reading the address bar and the certificate", "Where a form really posts", "Why a pre-filled address is not a verdict (login_hint)", "Matching a sign-in to the change record and the sign-in log"],
   reference:
-    "Credential harvesting kits on rented VPS addresses imitating council, hospital and staff portals; CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One' (Oct 2023).",
+    "Genuine single sign-on page used as the contrast case to staff-portal credential harvesting (CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One', Oct 2023); AD FS OpenID Connect sign-in with login_hint and response_mode=form_post (Microsoft Learn, AD FS OpenID Connect/OAuth flows).",
 };

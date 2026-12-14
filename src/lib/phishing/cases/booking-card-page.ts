@@ -5,10 +5,10 @@ import type { PhishCase } from "../types";
  * the tripsela.com DNS / WHOIS block and the help-centre URL are the ones set by how-it-works.
  */
 const REF = "TS-6182-3407";
-const PAGE = `https://tripsela.reserve-guestdesk.com/r/${REF}/confirm?k=Hq7Zp2LwX9`;
-const CSS = "https://tripsela.reserve-guestdesk.com/assets/ts-pay.css";
-const MARK = "https://tripsela.reserve-guestdesk.com/assets/ts-mark.svg";
-const ICON = "https://tripsela.reserve-guestdesk.com/assets/ts-favicon.png";
+const PAGE = `https://tripsela-guestpay.com/r/${REF}/confirm?k=Hq7Zp2LwX9`;
+const CSS = "https://tripsela-guestpay.com/assets/ts-pay.css";
+const MARK = "https://tripsela-guestpay.com/assets/ts-mark.svg";
+const ICON = "https://tripsela-guestpay.com/assets/ts-favicon.png";
 const FORM = "https://holdcheck-api.top/v2/card/hold";
 const HELP = "https://help.tripsela.com/";
 const PRIVACY = "https://www.tripsela.com/legal/privacy";
@@ -160,7 +160,7 @@ export const case_: PhishCase = {
         formAction: FORM,
         screenshotNote:
           "A light teal page with the word 'Tripsela' at the top and a teal band 'Confirm your card to keep your reservation'. A table: Marta Kurowiecka, 1 adult; Mon 14 Dec 2026 to Thu 17 Dec 2026; 1 x Superior Single Room; SEK 5,370. " +
-          "A card form with 'Name on card' filled in (Marta Kurowiecka) and empty boxes for card number, expiry date and security code; an orange 'Confirm card' button. Hosts requested: tripsela.reserve-guestdesk.com (4 requests). Files downloaded: 0.",
+          "A card form with 'Name on card' filled in (Marta Kurowiecka) and empty boxes for card number, expiry date and security code; an orange 'Confirm card' button. Hosts requested: tripsela-guestpay.com (4 requests). Files downloaded: 0.",
       },
       {
         url: FORM,
@@ -210,7 +210,7 @@ export const case_: PhishCase = {
     ],
     domains: [
       {
-        domain: "reserve-guestdesk.com",
+        domain: "tripsela-guestpay.com",
         registered: "2026-12-04",
         registrar: "NameSilo, LLC",
         registrant: "REDACTED FOR PRIVACY",
@@ -228,8 +228,8 @@ export const case_: PhishCase = {
         firstSeen: "2026-12-05",
         cert: {
           issuer: "Let's Encrypt YR1",
-          subject: "CN=reserve-guestdesk.com",
-          san: ["reserve-guestdesk.com", "tripsela.reserve-guestdesk.com"],
+          subject: "CN=tripsela-guestpay.com",
+          san: ["tripsela-guestpay.com", "www.tripsela-guestpay.com"],
           notBefore: "2026-12-04T19:41:07Z",
           notAfter: "2027-03-04T19:41:06Z",
           ctFirstSeen: "2026-12-04",

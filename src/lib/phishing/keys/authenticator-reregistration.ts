@@ -5,27 +5,29 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "QR-code phishing (quishing) aimed at hospital staff. The only call to action is a QR code, so the mail gateway has no link to scan and the victim moves to a phone, outside the hospital proxy. " +
-    "The sender domain azmeerhoven-it.com was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
+    "The mail reads like an ICT notice and the sender domain azmeerhoven-it.com looks like a name the hospital could use, but it was registered on 2026-12-04 and passes SPF, DKIM and DMARC for itself, which proves only that the attacker set up their own domain properly. " +
     "The QR payload opens an adversary-in-the-middle copy of the AZ Meerhoven AD FS sign-in that relays the password and the MFA approval and keeps the session cookie. " +
     "Two accounts already signed in through the proxy address: those sessions are the attacker's. Within two minutes of each relayed sign-in, the same account registered a new authenticator app from the same proxy address, once from another browser (an iPhone with Safari, right after an Android phone signed in): that is the stolen session being used from the attacker's own browser. AD FS and Entra ID each log their own id (ActivityId, correlationId), so the rows join on user, address and minute, not on an id.",
   indicators: [
     {
-      spots: ["s10", "s12"], type: "qr_code", weight: "required",
-      explain: "A QR code instead of a link hides the destination from the mail filter and from the reader, and 'cannot be completed on a workstation' pushes the victim onto a phone with no proxy and no EDR.",
+      // Wave P (Tal 2026-12-14): the visible cues are weak signals. The QR, the sender name and the deadline are all
+      // things a real ICT notice can carry; the domain lookup, the relayed page and the knowledge base decide.
+      spots: ["s10"], type: "qr_code", weight: "bonus",
+      explain: "A QR code instead of a link hides the destination from the mail filter and from the reader and moves the victim onto a phone with no proxy and no EDR. Genuine authenticator registration also uses a QR code, but on the security info page after signing in, never one printed in a mail, so decode it before judging.",
       proof: "QR tool: payload https://login.azmeerhoven-it.com/mfa/register?id=bGRlY2xlcmNx",
     },
     {
-      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "lookalike_domain", weight: "required",
-      explain: "AZ Meerhoven mail comes from @azmeerhoven.be. azmeerhoven-it.com only adds '-it' to the real name. SPF, DKIM and DMARC all pass and align, but they align to azmeerhoven-it.com: the authentication is perfect for the wrong brand.",
+      spots: ["s1", "s10", "e1", "e10", "e11", "e2"], type: "lookalike_domain", weight: "bonus",
+      explain: "AZ Meerhoven mail comes from @azmeerhoven.be; azmeerhoven-it.com adds '-it' to the real name. A hospital could use a separate domain for an IT service, so the name alone is a reason to look it up, not the proof. SPF, DKIM and DMARC all pass and align, but they align to azmeerhoven-it.com: the authentication is perfect for a domain the hospital does not own.",
     },
     {
-      spots: ["s11"], type: "threat_consequence", weight: "required",
-      explain: "A lock-out deadline two days away turns a request into a threat.",
+      spots: ["s11"], type: "threat_consequence", weight: "bonus",
+      explain: "A lock-out deadline two days away turns a request into a threat. Real ICT notices set deadlines too, which is why it is only a weak signal.",
     },
     {
       spots: ["s1", "s10", "e1", "e10", "e11", "e2", "w1"], type: "new_domain", weight: "required", decides: true,
-      explain: "The domain behind both the sender and the QR code, azmeerhoven-it.com, is four days old. ICT does not set up a new domain for an audit.",
-      proof: "WHOIS registered 2026-12-04; certificate notBefore and CT first seen 2026-12-04.",
+      explain: "The domain behind both the sender and the QR code, azmeerhoven-it.com, is four days old, registered with the owner hidden, while the hospital's own domain azmeerhoven.be was registered in 2003. ICT's knowledge base says ICT mails only from azmeerhoven.be and registers authenticators on the security info page after sign-in. ICT does not set up a new domain for an audit.",
+      proof: "WHOIS azmeerhoven-it.com registered 2026-12-04; certificate notBefore and CT first seen 2026-12-04. Records: ICT knowledge base KB-0412, mail from ICT only from azmeerhoven.be.",
     },
     {
       spots: ["s4", "h2"], type: "external_origin", weight: "bonus",
@@ -38,15 +40,12 @@ export const key: PhishKey = {
       proof: "Sign-in log: 'User registered security info' at 07:54 (n.peeters) and 08:11 (s.wouters) from 203.0.113.62, one and two minutes after their AD FS token rows from the same address.",
     },
     {
-      spots: ["s8"], type: "generic_greeting", weight: "bonus",
-      explain: "Sent to 212 people with no name: a bulk lure, not a ticket for you.",
+      spots: ["e12"], type: "unusual_request", weight: "bonus",
+      explain: "Real MFA registration at AZ Meerhoven is done on the security info page after signing in, never by scanning a code from an email, and ICT mails only from azmeerhoven.be (knowledge base KB-0412).",
+      proof: "Records: ICT knowledge base KB-0412.",
     },
     {
-      spots: ["s12"], type: "unusual_request", weight: "bonus",
-      explain: "Real MFA registration at AZ Meerhoven is done on the security info page after signing in, never by scanning a code from an email.",
-    },
-    {
-      spots: ["s10", "e4", "e6"], type: "aitm_proxy", accept: ["account_misused"], weight: "bonus",
+      spots: ["s10", "e4", "e6"], type: "aitm_proxy", accept: ["account_misused"], weight: "required", decides: true,
       explain: "The landing page is the real AD FS page relayed through the attacker's host, so MFA alone does not stop the theft of the session.",
       proof: "URL tool: AD FS response headers and HTML that still references sts.azmeerhoven.be, served by login.azmeerhoven-it.com; the sign-in log shows two AZ Meerhoven sign-ins from 203.0.113.62, the page's own host.",
     },
@@ -61,6 +60,8 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s8", explain: "The greeting uses her name, built from her address (l.declercq). Mail-merge tools do that for every recipient; a named greeting proves nothing either way." },
+    { spot: "s12", explain: "Asking for the phone and the authenticator app is what any registration notice says. It is not a finding on its own; where the QR code leads is." },
     { spot: "e3", explain: "The reporter's own sign-in this morning, from the hospital's egress address on her workstation. She did not scan the code; her account is not in scope." },
     { spot: "h1", explain: "Return-Path is on azmeerhoven-it.com, the same domain as From, so SPF is aligned and DMARC passes. It passes for the attacker's own domain: pass tells you who sent it, not that it is safe." },
     { spot: "h4", explain: "The DKIM signature is valid: the key at mail._domainkey.azmeerhoven-it.com verifies it. It was made with the attacker's key for their own domain." },

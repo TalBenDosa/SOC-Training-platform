@@ -97,7 +97,7 @@ export const case_: PhishCase = {
       },
       { t: "p", inl: [{ t: "spot", spot: "s5", text: "Join meetings in one click, share your screen and chat with your team from your desktop." }] },
       { t: "button", spot: "s6", text: "Download for Windows (64-bit)", href: GET, color: "#0891B2", textColor: "#FFFFFF", shape: "pill" },
-      { t: "small", inl: [{ t: "spot", spot: "s7", text: "100% safe download. Verified installer, no viruses, no adware." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s7", text: "Free with every meetro account. The app keeps itself up to date after you install it." }] },
       { t: "p", inl: [{ t: "spot", spot: "s8", text: "meetro 6.3 and earlier can no longer join meetings. Install 6.4.2 to keep joining." }] },
       { t: "h", inl: ["System requirements"] },
       { t: "list", items: [
@@ -137,7 +137,7 @@ export const case_: PhishCase = {
 <main>
   <p>Join meetings in one click, share your screen and chat with your team from your desktop.</p>
   <a class="btn pill" href="/get/win64">Download for Windows (64-bit)</a>
-  <small>100% safe download. Verified installer, no viruses, no adware.</small>
+  <small>Free with every meetro account. The app keeps itself up to date after you install it.</small>
   <p>meetro 6.3 and earlier can no longer join meetings. Install 6.4.2 to keep joining.</p>
   <h2>System requirements</h2>
   <ul>

@@ -18,7 +18,8 @@ export const key: PhishKey = {
       proof: "Headers: our stamp (Authentication-Results: mx.google.com) spf=softfail ... smtp.mailfrom=m.oudekerk@velmont-institute.org; dmarc=fail (p=NONE sp=NONE dis=NONE); no DKIM-Signature in the source. DNS query: velmont-institute.org SPF 'v=spf1 ip4:198.51.100.162 ~all', _dmarc 'p=none'.",
     },
     {
-      spots: ["h2"], type: "reply_to_mismatch", accept: ["freemail_sender"], weight: "required",
+      // Wave P (Tal 2026-12-14): a supporting finding; the authentication results and the comparison decide.
+      spots: ["h2"], type: "reply_to_mismatch", accept: ["freemail_sender"], weight: "bonus",
       explain:
         "The message view shows only the From line, but the raw headers carry Reply-To maren.oudekerk.vi@orbimail.io. Pressing Reply sends the answer to that free webmail box, not to Maren. A forger can put any address in From and never see replies, so the Reply-To is where the answers are meant to go. Her genuine mail has no Reply-To.",
       proof: "Headers: Reply-To: Maren Oudekerk <maren.oudekerk.vi@orbimail.io>; Domain lookup: orbimail.io is a free webmail service (Orbimail GmbH). Mail search: the 13 November message from her has no Reply-To header.",

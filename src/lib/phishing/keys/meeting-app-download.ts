@@ -11,9 +11,10 @@ export const key: PhishKey = {
     "Block both attacker hosts at the proxy (never meetro.io or the search provider), block the installer's hash on every endpoint and hunt for other copies, check who else reached the page, tell her to delete the file and install meetro from the Company Portal, and report the ad and both hosts to the search provider, to the hosting providers and to Meetro. Isolating her laptop and resetting her password answer something that did not happen.",
   indicators: [
     {
-      spots: ["s1", "s6", "e13", "e14", "e15", "e16", "e17", "e7", "e8", "e9"], type: "lookalike_domain", accept: ["malvertising"], weight: "required",
+      spots: ["s1", "s6", "e13", "e14", "e15", "e16", "e17", "e7", "e8", "e9"], type: "lookalike_domain", accept: ["malvertising"], weight: "bonus",
+      // Wave P (Tal 2026-12-14): a brand-plus-word host is a reason to look it up, not the proof.
       explain:
-        "The address bar says meetro-desktop.com. meetro's own pages live on meetro.io, which is also where every footer link on this very page points. A brand name plus a plausible word on a .com is the commonest shape of a download look-alike, and an ad can put such a host at the top of the results.",
+        "The address bar says meetro-desktop.com. meetro's own pages live on meetro.io, which is also where every footer link on this very page points. A brand name plus a plausible word on a .com is the commonest shape of a download look-alike, but software companies do register such names too, so on its own it is a reason to check the domain, not the verdict: the registration and the installer's signer decide.",
       proof: "Address bar: meetro-desktop.com; Domain lookup: meetro.io (Meetro Inc., 2015) is the brand's domain, meetro-desktop.com is a separate registration.",
     },
     {
@@ -41,11 +42,6 @@ export const key: PhishKey = {
       proof: "Proxy: 08:58:14 GET ads.lookwyse.com/aclk ... 302, Location on meetro-desktop.com; 2026-12-07 15:41:09 the same for k.brynjarsson; 2026-12-02 10:14:12 a.sveinsdottir's ad click 302 to meetro.io/download.",
     },
     {
-      spots: ["s7"], type: "language_errors", accept: ["brand_inconsistency"], weight: "bonus",
-      explain:
-        "'100% safe download, no viruses, no adware' is the wording of download portals and copied pages. A software company's own download page tells you the version and the system requirements; it does not reassure you that its own product is not a virus.",
-    },
-    {
       spots: ["e25", "w1"], type: "bad_reputation", weight: "bonus",
       explain:
         "Windows SmartScreen warned when she opened the installer: the file has little or no reputation, which a widely installed vendor package does not. One engine also lists meetro-desktop.com as newly registered. Reputation supports the finding; the domain age and the signer decide it.",
@@ -57,6 +53,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s7", explain: "'Free with every meetro account' and the self-update line are what meetro's own download page says. Copied pages copy the wording too; the domain and the installer's signer decide." },
     { spot: "s4", explain: "6.4.2 is meetro's current release (release notes of 1 December, the Intune package). Copied pages copy the version number too; a right number proves nothing." },
     { spot: "s8", explain: "True: meetro retired 6.3 and earlier on 7 December, and that is why her app stopped joining calls. The page reuses a real announcement to make the download feel necessary." },
     { spot: "s12", explain: "The release notes link goes to the real meetro.io. Copied pages keep the brand's own links; where the download button leads decides." },
