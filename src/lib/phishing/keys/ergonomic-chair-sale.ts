@@ -38,7 +38,7 @@ export const key: PhishKey = {
     { spot: "e4", explain: "The same shop mailed the same user a month ago through the same provider: a regular marketing series, not a one-off campaign on a fresh domain. A repeat sender is not the same as a wanted sender; the records show nobody signed up." },
     { spot: "s4", explain: "Our banner marks every outside message. It says 'outside', not 'bad'." },
     { spot: "s11", explain: "The long click.kadeo-supply.com link is the shop's own click tracking through its email provider; the chain ends on www.kadeo-supply.com, an ordinary shop page." },
-    { spot: "s16", explain: "The unsubscribe link goes to the sender's own domain and works with one click. For a real, identifiable sender like this, unsubscribing is safe." },
+    { spot: "s16", explain: "The unsubscribe link goes to unsub.sendrift.net, the unsubscribe service of Sendrift, the email provider that sends for the shop (its privacy policy names Sendrift, and the mail left Sendrift's servers). Shops that mail through a provider often have the provider handle unsubscribes. It works with one click and asks for nothing; for a real, identifiable sender like this, unsubscribing is safe." },
     { spot: "h1", explain: "mta202.sendrift.net (198.51.100.202) is the shop's email service provider. A shop sending through a provider is normal, and the provider's range is in the shop's SPF record." },
     { spot: "h5", explain: "The Return-Path is the shop's bounce subdomain, bounce.kadeo-supply.com; it shares the organisational domain kadeo-supply.com with the From address, so SPF is aligned." },
     { spot: "s5", explain: "The first-contact tip only says nobody here has mailed with this sender before; it is not a verdict." },
@@ -68,7 +68,7 @@ export const key: PhishKey = {
     { spots: ["h5", "h1", "h6"], reason: "aligned_auth", accept: ["real_infrastructure"],
       explain: "The Return-Path is on bounce.kadeo-supply.com, the shop's own subdomain, and the shop's SPF includes its email provider's range, so SPF passes aligned; the shop's DKIM signature verifies too. It is the shop's own mail, not someone posing as it." },
     { spots: ["s11", "s13", "s16"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
-      explain: "Every link goes through the shop's own click-tracking host and ends on www.kadeo-supply.com, a shop domain registered in 2017. Nothing asks for a password, a card or a download: no attempt to steal or harm, so spam rather than an attack." },
+      explain: "The offer links go through the shop's own click-tracking host and end on www.kadeo-supply.com, a shop domain registered in 2017; the unsubscribe link is on its email provider's domain sendrift.net, registered to Sendrift Ltd. since 2013. Nothing asks for a password, a card or a download: no attempt to steal or harm, so spam rather than an attack." },
   ],
   // R7 playtest: the light intermediate scope step (accounts only).
   scope: { recipients: [], accounts: [], hosts: [] },

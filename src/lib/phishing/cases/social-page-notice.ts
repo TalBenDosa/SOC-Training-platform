@@ -22,7 +22,7 @@ export const case_: PhishCase = {
     kind: "email",
     folder: "Reported",
     fromName: "circlo",
-    fromAddress: "notification@circlo.network",
+    fromAddress: "notification@circlomail.net",
     fromSpot: "s1",
     avatar: "circlo",
     to: "g.ferraris@vescartahotels.it",
@@ -64,9 +64,9 @@ export const case_: PhishCase = {
     ],
     headerSpots: [
       { spot: "h8", header: "Authentication-Results", match: "edge1.vescartahotels.it" },
-      { spot: "h1", header: "Return-Path", match: "bounce-pv7k2m9@mail.circlo.network" },
-      { spot: "h2", header: "DKIM-Signature", match: "d=circlo.network" },
-      { spot: "h3", header: "Received", match: "out-21.mail.circlo.network (out-21.mail.circlo.network [192.0.2.121])" },
+      { spot: "h1", header: "Return-Path", match: "bounce-pv7k2m9@circlomail.net" },
+      { spot: "h2", header: "DKIM-Signature", match: "d=circlomail.net" },
+      { spot: "h3", header: "Received", match: "out-21.circlomail.net (out-21.circlomail.net [192.0.2.121])" },
       { spot: "h6", header: "X-Spamd-Bar", match: "-" },
       { spot: "h7", header: "To", match: "g.ferraris@vescartahotels.it" },
     ],
@@ -82,13 +82,13 @@ Received: from edge1.vescartahotels.it (10.30.0.21) by EXCH02.vescarta.local
 X-Rspamd-Queue-Id: 4jkDB33QV0z1Kp9
 X-Rspamd-Server: edge1
 X-Spamd-Bar: -
-Received: from out-21.mail.circlo.network (out-21.mail.circlo.network [192.0.2.121])
+Received: from out-21.circlomail.net (out-21.circlomail.net [192.0.2.121])
 	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
 	 key-exchange X25519 server-signature RSA-PSS (2048 bits) server-digest SHA256)
 	(No client certificate requested)
 	by edge1.vescartahotels.it (Postfix) with ESMTPS id 4jkDB33QV0z1Kp9
 	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 10:26:35 +0100 (CET)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=circlo.network;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=circlomail.net;
 	s=cl2026; t=1796721989; h=from:to:subject:date:message-id:mime-version:
 	content-type:list-unsubscribe:feedback-id;
 	bh=N+e4QKZp9QqN0GJMI78iiYHYIQ2BmX1R0MnwVE9InkY=;
@@ -99,18 +99,18 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=circlo.network;
 	 S8kCQxeENPhCLfMMFJf1ROMaiuoA1/B+hhs+3zLBG50tmYmTrrPhSpD4pd4Iw/S0aa+BfBqt
 	 v3Ig==
 Received: from cl-notify-07.int.circlo.network (cl-notify-07.int.circlo.network [10.44.7.7])
-	by out-21.mail.circlo.network (Postfix) with ESMTP id 4jkDB17mWqz3Lh2
+	by out-21.circlomail.net (Postfix) with ESMTP id 4jkDB17mWqz3Lh2
 	for <g.ferraris@vescartahotels.it>; Tue,  8 Dec 2026 09:26:30 +0000 (UTC)
-From: circlo <notification@circlo.network>
+From: circlo <notification@circlomail.net>
 To: g.ferraris@vescartahotels.it
 Subject: ${SUBJECT}
 Date: Tue, 08 Dec 2026 09:26:29 +0000
-Message-ID: <pv_req.6158843021.92BJ9ev66wwLyxLpXFVyCA@mail.circlo.network>
+Message-ID: <pv_req.6158843021.92BJ9ev66wwLyxLpXFVyCA@circlomail.net>
 MIME-Version: 1.0
 Content-Type: multipart/alternative; boundary="--=_cl_7f2d40a91e"
 List-Unsubscribe: <${UNSUB}>
 Feedback-ID: page_verification:pages:circlo
-Return-Path: <bounce-pv7k2m9@mail.circlo.network>
+Return-Path: <bounce-pv7k2m9@circlomail.net>
 X-MS-Exchange-Organization-Network-Message-Id:
  7d1e5a02-c4b8-4f39-91a6-08df550d58a4
 X-MS-Exchange-Organization-AuthSource: EXCH02.vescarta.local
@@ -124,9 +124,9 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
       mxHop: "by edge1.vescartahotels.it (Postfix)",
       authservId: "edge1.vescartahotels.it",
       stamp: `Authentication-Results: edge1.vescartahotels.it;
-	dkim=pass header.d=circlo.network header.s=cl2026 header.b=w3L9kUtA;
-	spf=pass (edge1.vescartahotels.it: domain of bounce-pv7k2m9@mail.circlo.network designates 192.0.2.121 as permitted sender) smtp.mailfrom=bounce-pv7k2m9@mail.circlo.network;
-	dmarc=pass (policy=reject) header.from=circlo.network`,
+	dkim=pass header.d=circlomail.net header.s=cl2026 header.b=w3L9kUtA;
+	spf=pass (edge1.vescartahotels.it: domain of bounce-pv7k2m9@circlomail.net designates 192.0.2.121 as permitted sender) smtp.mailfrom=bounce-pv7k2m9@circlomail.net;
+	dmarc=pass (policy=reject) header.from=circlomail.net`,
     },
   },
   tools: {
@@ -198,7 +198,6 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
         mx: ["10 mx.circlo.network"],
         spf: "v=spf1 include:_spf.circlo.network -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@circlo.network",
-        dkim: [{ selector: "cl2026", record: `v=DKIM1; k=rsa; p=${KEY}` }],
         a: ["192.0.2.120"],
         asn: "AS64624 (circlo Inc., US)",
         firstSeen: "2016-07-14", lastSeen: "2026-12-08", reputation: [
@@ -219,12 +218,18 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
         },
       },
       {
-        domain: "mail.circlo.network",
-        mx: ["10 bounces.mail.circlo.network"],
+        domain: "circlomail.net",
+        registered: "2016-09-02",
+        registrar: "MarkMonitor Inc.",
+        registrant: "circlo Inc.",
+        nameServers: ["ns1.circlo.network", "ns2.circlo.network"],
+        mx: ["10 bounces.circlomail.net"],
         spf: "v=spf1 ip4:192.0.2.121 ip4:192.0.2.122 -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@circlomail.net",
+        dkim: [{ selector: "cl2026", record: `v=DKIM1; k=rsa; p=${KEY}` }],
         a: ["192.0.2.121"],
         asn: "AS64624 (circlo Inc., US)",
-        firstSeen: "2016-07-14", lastSeen: "2026-12-08", reputation: [
+        firstSeen: "2016-09-05", lastSeen: "2026-12-08", reputation: [
           { engine: "Arclight" },
           { engine: "Vigilo" },
           { engine: "Northwatch" },
@@ -239,7 +244,7 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
         ip: "192.0.2.121",
         asn: "AS64624 (circlo Inc.)",
         country: "United States",
-        rdns: "out-21.mail.circlo.network",
+        rdns: "out-21.circlomail.net",
         category: "Email (transactional)", sharedDomains: 1, reputation: [
           { engine: "Arclight" },
           { engine: "Vigilo" },
@@ -253,9 +258,9 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
     mailboxSearch: {
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e1", time: "2026-12-08 10:26:35", recipient: "g.ferraris@vescartahotels.it", sender: "notification@circlo.network", subject: SUBJECT, status: "Delivered", messageId: "<pv_req.6158843021.92BJ9ev66wwLyxLpXFVyCA@mail.circlo.network>" },
-        { spot: "e2", time: "2026-12-08 10:26:41", recipient: "a.conti@vescartahotels.it", sender: "notification@circlo.network", subject: "Action required: confirm the business behind Vescarta Hotels by 7 January", status: "Delivered", messageId: "<pv_req.6158843021.zxtbAiapxyBoLTDMhVaDgQ@mail.circlo.network>" },
-        { spot: "e3", time: "2026-11-16 15:02:11", recipient: "g.ferraris@vescartahotels.it", sender: "notification@circlo.network", subject: "Your weekly Page summary for Vescarta Hotels", status: "Delivered", messageId: "<pg_week.6158843021.jHRh6UzAl1T8HFEgXeWBAQ@mail.circlo.network>" },
+        { spot: "e1", time: "2026-12-08 10:26:35", recipient: "g.ferraris@vescartahotels.it", sender: "notification@circlomail.net", subject: SUBJECT, status: "Delivered", messageId: "<pv_req.6158843021.92BJ9ev66wwLyxLpXFVyCA@circlomail.net>" },
+        { spot: "e2", time: "2026-12-08 10:26:41", recipient: "a.conti@vescartahotels.it", sender: "notification@circlomail.net", subject: "Action required: confirm the business behind Vescarta Hotels by 7 January", status: "Delivered", messageId: "<pv_req.6158843021.zxtbAiapxyBoLTDMhVaDgQ@circlomail.net>" },
+        { spot: "e3", time: "2026-11-16 15:02:11", recipient: "g.ferraris@vescartahotels.it", sender: "notification@circlomail.net", subject: "Your weekly Page summary for Vescarta Hotels", status: "Delivered", messageId: "<pg_week.6158843021.jHRh6UzAl1T8HFEgXeWBAQ@circlomail.net>" },
       ],
     },
     proxyTz: "CET (UTC+1)",

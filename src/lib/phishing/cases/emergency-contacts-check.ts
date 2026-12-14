@@ -4,6 +4,7 @@ const PORTAL_EC = "https://people.ardveigh-housing.org.uk/me/emergency-contacts"
 const PORTAL_EC_LOGIN = "https://people.ardveigh-housing.org.uk/login?next=%2Fme%2Femergency-contacts";
 const PORTAL_HOME = "https://people.ardveigh-housing.org.uk/";
 const PORTAL_LOGIN = "https://people.ardveigh-housing.org.uk/login?next=%2F";
+const STAFF_PRIVACY = "https://www.ardveigh.org.uk/privacy/staff";
 const KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkZ5OYRuThQUPdiKvduHuikeYiCeIMXz3oMeL+9xew2NVqYurd0ITmO4vnJHX3CmbEe2WwocSkEKFZUoxj5IoT2DvsrB2aABX6OG7l5DEdMSVcYTgpd3rliA0VrfjjZtsqqbvFF98wlqg5Fxa0z7NZ1MHCnjczL3RNzz4SoX5L+3MQuA8lgVAMuNxrl9xHb2ygkw+75ff/XPMVC2gc6igrcCqY1A9r6OuTcEZIj9YUbWdev+6IzkMloS6isthZSlz7n3vPlKn5qt7iUfxsHrOTctfl4p4A4hzva4ZKsk4dvNI4SU+w2RKDnon6Bn8ZDnMUtwFrCQ2n8U6Yi6E5rBTDwIDAQAB";
 const CLEAN = [
   { engine: "Arclight" },
@@ -60,7 +61,7 @@ export const case_: PhishCase = {
       { t: "p", inl: ["Thank you,"] },
       { t: "p", inl: [{ t: "spot", spot: "s11", text: "Ardveigh People Team", bold: true }] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s12", text: "Ardveigh Housing Association, People Team. Sent to every member of staff." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s12", text: "Ardveigh Housing Association, People Team. Sent to every member of staff." }, " How we use staff data: ", { t: "link", spot: "s13", text: "staff privacy notice", href: STAFF_PRIVACY }] },
     ],
     headerSpots: [
       { spot: "h5", header: "Authentication-Results", match: "mx.google.com" },
@@ -181,6 +182,13 @@ Authentication-Results: mx.google.com;
         ],
         screenshotNote: "The same 'Ardveigh People' page with the 'Sign in with your Ardveigh account' button.",
       },
+      {
+        url: STAFF_PRIVACY,
+        finalUrl: STAFF_PRIVACY,
+        finalTitle: "Staff privacy notice | Ardveigh Housing",
+        httpRequests: [{ method: "GET", url: STAFF_PRIVACY, status: 200, note: "text/html, 41 KB" }],
+        screenshotNote: "A page of the association's public website: the staff privacy notice, last reviewed April 2026, listing emergency contacts among the data the People Team holds. No form, no sign-in.",
+      },
     ],
     domains: [
       {
@@ -225,6 +233,24 @@ Authentication-Results: mx.google.com;
         spf: "v=spf1 ip4:74.125.0.0/16 ip4:192.178.47.0/24 ip4:192.179.92.0/22 ip4:209.85.128.0/17 ip6:2001:4860:4864::/56 ip6:2404:6800:4864::/56 ip6:2607:f8b0:4864::/56 ip6:2800:3f0:4864::/56 ip6:2a00:1450:4864::/56 ip6:2c0f:fb50:4864::/56 ~all",
         lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Email service provider"],
+      },
+      {
+        domain: "ardveigh.org.uk",
+        registered: "2021-02-24",
+        registrar: "Tucows Domains Inc.",
+        registrant: "Ardveigh Housing Association",
+        nameServers: ["ns1.calderbank-dns.co.uk", "ns2.calderbank-dns.co.uk"],
+        a: ["192.0.2.203"],
+        asn: "AS64650 (Calderbank Cloud Ltd, GB)",
+        firstSeen: "2021-02-27", lastSeen: "2026-12-08", reputation: CLEAN,
+        categories: ["Non-profit organisations", "Real estate"],
+        cert: {
+          issuer: "Let's Encrypt YR2",
+          subject: "CN=ardveigh.org.uk",
+          san: ["ardveigh.org.uk", "www.ardveigh.org.uk"],
+          notBefore: "2026-10-30T04:51:09Z",
+          notAfter: "2027-01-28T04:51:08Z",
+        },
       },
     ],
     ips: [

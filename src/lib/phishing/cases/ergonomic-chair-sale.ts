@@ -4,7 +4,7 @@ const SHOP = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IS?u=8f2k
 const QUOTE = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-l6U5bSqH0IT?u=8f2kq7";
 /** The same button in t.wagenknecht's copy: every recipient gets an own click token. */
 const SHOP_TW = "https://click.kadeo-supply.com/c/eJxNjrEOgjAQhl-p4Q7dNqUwRMf?u=3vr6wd";
-const UNSUB = "https://kadeo-supply.com/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de";
+const UNSUB = "https://unsub.sendrift.net/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de";
 const PRIVACY = "https://kadeo-supply.com/privacy";
 
 export const case_: PhishCase = {
@@ -70,7 +70,7 @@ export const case_: PhishCase = {
       { spot: "h6", header: "Authentication-Results", match: "spf=pass (sender IP is 198.51.100.202)" },
       { spot: "h1", header: "Received", match: "mta202.sendrift.net (198.51.100.202)" },
       { spot: "h2", header: "X-Microsoft-Antispam", match: "BCL:6" },
-      { spot: "h3", header: "List-Unsubscribe", match: "<https://kadeo-supply.com/u/8f2kq7" },
+      { spot: "h3", header: "List-Unsubscribe", match: "<https://unsub.sendrift.net/u/8f2kq7" },
       { spot: "h4", header: "Precedence", match: "bulk" },
       { spot: "h5", header: "Return-Path", match: "bounce-8f2kq7@bounce.kadeo-supply.com" },
     ],
@@ -108,7 +108,7 @@ To: f.brenner@kessring-ingenieure.de
 Subject: Winter Office Sale: up to 60% off ergonomic chairs, this week only
 Date: Tue, 08 Dec 2026 09:02:09 +0000
 Message-ID: <7Kq2Hx0001Zb.winter-sale-2026.a8f3@sendrift.net>
-List-Unsubscribe: <https://kadeo-supply.com/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de>,
+List-Unsubscribe: <https://unsub.sendrift.net/u/8f2kq7?e=f.brenner%40kessring-ingenieure.de>,
  <mailto:unsub-8f2kq7@bounce.kadeo-supply.com>
 List-Unsubscribe-Post: List-Unsubscribe=One-Click
 Precedence: bulk
@@ -205,7 +205,7 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
         finalUrl: UNSUB,
         finalTitle: "You have been unsubscribed | Kadeo",
         httpRequests: [{ method: "GET", url: UNSUB, status: 200, note: "text/html, 4 KB" }],
-        screenshotNote: "A confirmation page on kadeo-supply.com: 'f.brenner@kessring-ingenieure.de will no longer receive Kadeo offers.'",
+        screenshotNote: "A plain confirmation page on unsub.sendrift.net with the Kadeo logo: 'f.brenner@kessring-ingenieure.de will no longer receive Kadeo offers.' Small print: 'Unsubscribe handled by Sendrift for Kadeo Supply GmbH.'",
       },
       {
         url: PRIVACY,
@@ -258,6 +258,46 @@ Received-SPF: Pass (protection.outlook.com: domain of bounce.kadeo-supply.com
           { engine: "Bastion" },
         ],
         categories: ["Email service provider bounce domain"],
+      },
+      {
+        domain: "sendrift.net",
+        registered: "2013-07-22",
+        registrar: "Gandi SAS",
+        registrant: "Sendrift Ltd.",
+        nameServers: ["ns1.sendrift.net", "ns2.sendrift.net"],
+        mx: ["10 mx.bounce.sendrift.net"],
+        spf: "v=spf1 include:_spf.sendrift.net -all",
+        dkim: [{ selector: "esp1", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsGk0dRfXdCuFXwNuRd9WL25fCMaek+UCUWogGI/LNfuvGbaOSirm0xfWrviP6Cf8Ty4DbP12LmjQhtwF8ZakStbUikMDr1Xv+t6VjcZ6g+v6YCcqgingwDPdL1dxzWWBu9OeAkXbhysN2CMNHa5jz55oNomoXQAC3lA+QfpzZEEil3zVUH6sfMeltkQpomYYakHfexWwj5kUxaLaSHbcJ+2/ls/lU426Fb2fSuNEDmbRCoVLn6T0JRou5ScjXjaJDX5b+H/bkeulQEB8ds02JAhUx3BW2C7R3p81nNkzYqoRjt71dkmZ/kffZFuf9JxtthpRyYXrZVCTLVtf4kc5OQIDAQAB" }],
+        asn: "AS64600 (Sendrift Ltd., IE)",
+        firstSeen: "2013-07-25", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
+        ],
+        categories: ["Email marketing service"],
+      },
+      {
+        domain: "unsub.sendrift.net",
+        a: ["198.51.100.196"],
+        asn: "AS64600 (Sendrift Ltd., IE)",
+        firstSeen: "2013-07-25", lastSeen: "2026-12-08",
+        categories: ["Email marketing service"],
+        cert: {
+          issuer: "Sectigo RSA Domain Validation Secure Server CA",
+          subject: "CN=unsub.sendrift.net",
+          san: ["unsub.sendrift.net"],
+          notBefore: "2026-09-14T00:00:00Z",
+          notAfter: "2027-03-28T23:59:59Z",
+        },
+        reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
+        ],
       },
       {
         domain: "_spf.sendrift.net",

@@ -15,6 +15,7 @@ export const key: PhishKey = {
     { spot: "s5", explain: "'Action required' is how HR and IT notices are written. A banner like this is a reason to check, not a verdict: the sender, the stamp and the link decide." },
     { spot: "s7", explain: "A deadline is normal for a yearly HR task. A lure uses a deadline to rush you; here the date matches the 1 December announcement, which gave the same week." },
     { spot: "s8", explain: "The button looks like every 'click here' you are warned about, but hovering it shows people.ardveigh-housing.org.uk/me/emergency-contacts, our own portal." },
+    { spot: "s13", explain: "The privacy-notice link goes to www.ardveigh.org.uk, not to the staff mail domain. Domain lookup shows ardveigh.org.uk registered to Ardveigh Housing Association since 2021, on the same name servers and hosting as ardveigh-housing.org.uk, and the URLs tool shows a plain notice page. Many organisations run their public website on one name and staff mail on another; a footer domain that differs from the sender proves nothing on its own." },
     { spot: "s10", explain: "A reminder from your line manager is not a threat of loss or penalty. The announcement of 1 December said the same thing in advance." },
   ],
   auth: {
@@ -44,8 +45,8 @@ export const key: PhishKey = {
       explain: "The sender is our own people@ mailbox. Our gateway's stamp (Authentication-Results from mx.google.com) shows spf=pass, dkim=pass and dmarc=pass for ardveigh-housing.org.uk, and the mail came from Google's server for our own Workspace users. No outside-sender banner, because it never came from outside.",
     },
     {
-      spots: ["s9", "s8", "w1"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
-      explain: "Both links go to people.ardveigh-housing.org.uk. Domain lookup: ardveigh-housing.org.uk belongs to Ardveigh Housing Association since 2009. The URLs tool lands on our own portal's sign-in page, which only offers 'Sign in with your Ardveigh account' and has no password box of its own.",
+      spots: ["s9", "s8", "w1", "w4"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
+      explain: "Both links go to people.ardveigh-housing.org.uk. Domain lookup: ardveigh-housing.org.uk belongs to Ardveigh Housing Association since 2009. The footer's privacy notice is on ardveigh.org.uk, the association's public website, registered to it since 2021 on the same name servers. The URLs tool lands on our own portal's sign-in page, which only offers 'Sign in with your Ardveigh account' and has no password box of its own.",
     },
     {
       spots: ["e4", "e5"], reason: "expected_by_user", accept: ["known_thread"],
