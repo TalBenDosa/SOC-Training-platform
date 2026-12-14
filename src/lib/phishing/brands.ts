@@ -39,6 +39,8 @@ export const BRANDS = {
   telvio: { name: "Telvio", category: "mobile carrier", color: "#D61F4E", style: "word-badge", icon: { bg: "#D61F4E", fg: "#fff", glyph: "T", shape: "circle" } },
   chirpa: { name: "Chirpa", category: "messaging app", color: "#CA8A04", accent: "#1C1917", style: "lower-round", icon: { bg: "#FACC15", fg: "#1C1917", glyph: "c", shape: "circle" } },
   nimbus: { name: "Nimbus 365", category: "work suite (mail, files, sign-in)", color: "#1D4ED8", accent: "#93C5FD", style: "icon-word", icon: { bg: "#1D4ED8", fg: "#fff", glyph: "N", shape: "square" } },
+  // Wave Q (2026-12-14): the two-step sign-in (MFA) service AZ Meerhoven runs behind its AD FS.
+  loqvane: { name: "Loqvane", category: "two-step sign-in (MFA) service", color: "#3730A3", accent: "#A5B4FC", style: "icon-word", icon: { bg: "#3730A3", fg: "#fff", glyph: "L", shape: "squircle" } },
   tripsela: { name: "Tripsela", category: "travel booking", color: "#0E7490", accent: "#FB923C", style: "two-tone", icon: { bg: "#0E7490", fg: "#fff", glyph: "t", shape: "squircle" } },
   generic: { name: "", category: "no brand", color: "#475569", style: "icon-word", icon: { bg: "#E8ECF3", fg: "#475569", glyph: "?", shape: "circle" } },
 } satisfies Record<string, BrandSpec>;

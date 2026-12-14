@@ -6,54 +6,55 @@ const LANDING =
 
 export const case_: PhishCase = {
   id: "authenticator-reregistration",
-  title: "Authenticator registration notice",
+  title: "Two-step sign-in activation notice",
   channel: "email",
   level: "intermediate",
   org: { name: "AZ Meerhoven", sector: "Regional hospital", country: "Belgium", size: "about 4,200 staff", mailPlatform: "Exchange Online (EU region) with AD FS", domain: "azmeerhoven.be" },
   brief:
-    "l.declercq (Ward Nurse) used the Report button in the mail client at 08:05 on a message about her authenticator app, saying several colleagues on her ward received it too. " +
+    "l.declercq (Ward Nurse) used the Report button in the mail client at 08:05 on a message about her two-step sign-in app, saying several colleagues on her ward received it too. " +
     "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
     folder: "Reported",
-    fromName: "AZ Meerhoven ICT Security",
-    fromAddress: "security@azmeerhoven-it.com",
+    fromName: "Loqvane",
+    fromAddress: "no-reply@loqvane-enroll.com",
     fromSpot: "s1",
     to: "l.declercq@azmeerhoven.be",
     date: "Tue 08/12/2026 07:31",
     dateSpot: "s3",
-    subject: "Action required: re-register your authenticator before 10 December",
+    subject: "Re-activate Loqvane on your phone by 10 December",
     subjectSpot: "s2",
     clientBanners: [
       { spot: "s4", text: "[EXTERNAL] This message came from outside AZ Meerhoven. Do not click links or open attachments unless you recognise the sender." },
-      { spot: "s5", text: "You don't often get email from security@azmeerhoven-it.com. Learn why this is important" },
+      { spot: "s5", text: "You don't often get email from no-reply@loqvane-enroll.com. Learn why this is important" },
     ],
+    avatar: "loqvane",
+    theme: { page: "#eef0f8", card: "#ffffff", text: "#1f2340", muted: "#6b7094", link: "#3730A3", font: "sans", width: 560, headerBar: "#3730A3" },
     body: [
-      { t: "logo", spot: "s6", brand: "AZ Meerhoven", color: "#0f766e", sub: "ICT Security Office" },
-      { t: "h", inl: [{ t: "spot", spot: "s7", text: "Multi-factor authentication re-registration" }] },
-      { t: "p", inl: [{ t: "spot", spot: "s8", text: "Dear L. Declercq," }] },
+      { t: "brandmark", spot: "s6", brand: "loqvane", size: 24 },
+      { t: "h", inl: [{ t: "spot", spot: "s7", text: "Re-activate two-step sign-in" }] },
+      { t: "p", inl: [{ t: "spot", spot: "s8", text: "Hello L. Declercq," }] },
       { t: "p", inl: [
-        "As part of the ",
+        "AZ Meerhoven is moving to a new Loqvane configuration as part of its ",
         { t: "spot", spot: "s9", text: "NIS2 information security audit" },
-        ", ICT is moving all staff accounts to a new authenticator configuration. Every employee must re-register the authenticator app on their phone.",
+        ". Every account needs to be activated again on the phone you use to sign in.",
       ] },
-      { t: "p", inl: ["Scan the code below with your phone camera and follow the steps on screen."] },
-      { t: "qr", spot: "s10", payload: QR, caption: "Scan with your phone camera" },
-      { t: "p", inl: [{ t: "spot", spot: "s11", text: "Accounts that are not re-registered by Thursday 10 December 17:00 will be locked and will need a visit to the Service Desk to be unlocked.", bold: true }] },
-      { t: "p", inl: [{ t: "spot", spot: "s12", text: "Have your phone with the authenticator app at hand when you start." }] },
+      { t: "p", inl: ["Scan the code below with your phone to start."] },
+      { t: "qr", spot: "s10", payload: QR, caption: "Activation code for l.declercq@azmeerhoven.be" },
+      { t: "p", inl: [{ t: "spot", spot: "s11", text: "Accounts that are not re-activated by Thursday 10 December 17:00 will be locked by your organisation's administrator.", bold: true }] },
+      { t: "p", inl: [{ t: "spot", spot: "s12", text: "Keep your phone with the Loqvane app at hand when you start." }] },
       { t: "p", inl: ["Reference: ", { t: "spot", spot: "s13", text: "ICT-SEC-2026-1182" }] },
-      { t: "p", inl: ["With kind regards,"] },
-      { t: "p", inl: [{ t: "spot", spot: "s14", text: "ICT Security Office", bold: true }, ", AZ Meerhoven"] },
       { t: "hr" },
-      { t: "small", inl: [{ t: "spot", spot: "s15", text: "AZ Meerhoven, Hasselt. This is an automated message; replies to this address are not monitored." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Call the ICT Service Desk on ext. 3300." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s14", text: "Sent by Loqvane on behalf of AZ Meerhoven." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s15", text: "Loqvane B.V., Utrecht. You receive this message because your organisation uses Loqvane for two-step sign-in." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Contact your organisation's ICT Service Desk (ext. 3300)." }] },
     ],
     headerSpots: [
       { spot: "h5", header: "Authentication-Results", match: "spf=pass (sender IP is 203.0.113.60)" },
-      { spot: "h1", header: "Return-Path", match: "security@azmeerhoven-it.com" },
+      { spot: "h1", header: "Return-Path", match: "no-reply@loqvane-enroll.com" },
       { spot: "h2", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h3", header: "Received", match: "mail.azmeerhoven-it.com (203.0.113.60)" },
-      { spot: "h4", header: "DKIM-Signature", match: "d=azmeerhoven-it.com" },
+      { spot: "h3", header: "Received", match: "mail.loqvane-enroll.com (203.0.113.60)" },
+      { spot: "h4", header: "DKIM-Signature", match: "d=loqvane-enroll.com" },
     ],
     reportedBy: "l.declercq@azmeerhoven.be via the Report button in the mail client, Tue 08/12/2026 08:05",
     rawHeaders: `Received: from AM8PR04MB7745.eurprd04.prod.outlook.com (::1) by
@@ -69,14 +70,14 @@ Received: from AM4PEPF00027A6C.eurprd04.prod.outlook.com
  (2603:10a6:20b:461::10) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.10418.9 via Frontend Transport; Tue,
  8 Dec 2026 06:31:05 +0000
-Received: from mail.azmeerhoven-it.com (203.0.113.60) by
+Received: from mail.loqvane-enroll.com (203.0.113.60) by
  AM4PEPF00027A6C.mail.protection.outlook.com (10.167.16.90) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.10418.9 via Frontend Transport; Tue, 8 Dec 2026 06:31:04 +0000
 Received: from [10.0.0.4] (unknown [203.0.113.61])
-	by mail.azmeerhoven-it.com (Postfix) with ESMTPSA id 4jk8HV54f7z1xKq
+	by mail.loqvane-enroll.com (Postfix) with ESMTPSA id 4jk8HV54f7z1xKq
 	for <l.declercq@azmeerhoven.be>; Tue,  8 Dec 2026 07:31:02 +0100 (CET)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=azmeerhoven-it.com;
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=loqvane-enroll.com;
 	s=mail; t=1796711462;
 	bh=6xBnOLhf3BNVBsPTgKKw79pk+7NAS1i9ro1pTNOsfgE=;
 	h=From:To:Subject:Date:From;
@@ -85,15 +86,15 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=azmeerhoven-it.com;
 	 InPh6mB++B21j+4+D7SRgUjgL+Yzfbb72d3uHrcu6KMv1mey4BQTHesVVzdv0xp40/cO8XhU
 	 LpwbTM0ORFkCoaWYn1cq1RtilHUf5D9awInZgmtw8BBpBMXSKdz/bnvQ6HukXNCwChO1NNPJ
 	 nH0Cx1aVaKNlxru+828GXoQYnezMrMzAi7i8QsPwiiIPatNVw9c5/OdSoTccadDUXA==
-From: AZ Meerhoven ICT Security <security@azmeerhoven-it.com>
+From: Loqvane <no-reply@loqvane-enroll.com>
 To: l.declercq@azmeerhoven.be
-Subject: Action required: re-register your authenticator before 10 December
+Subject: Re-activate Loqvane on your phone by 10 December
 Date: Tue, 8 Dec 2026 07:31:02 +0100
-Message-ID: <9c41e7b20d5a4f86b3e1f07a2c58d913@azmeerhoven-it.com>
+Message-ID: <9c41e7b20d5a4f86b3e1f07a2c58d913@loqvane-enroll.com>
 MIME-Version: 1.0
 Content-Type: multipart/related;
 	boundary="------------mc8Vq2Lr0Xa7Tz3Nk5Pw"
-Return-Path: <security@azmeerhoven-it.com>
+Return-Path: <no-reply@loqvane-enroll.com>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 06:31:05.2716
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -114,7 +115,7 @@ X-MS-Office365-Filtering-Correlation-Id: 9c41e7a2-3b5d-4f06-2a77-08df54f4d577
 X-MS-Exchange-Organization-SCL: 1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|82310400026|376014|61400799027;
 X-Forefront-Antispam-Report:
- CIP:203.0.113.60;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.azmeerhoven-it.com;PTR:mail.azmeerhoven-it.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
+ CIP:203.0.113.60;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:mail.loqvane-enroll.com;PTR:mail.loqvane-enroll.com;CAT:NONE;SFS:(13230040)(82310400026)(376014)(61400799027);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 06:31:04.8803
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: 9c41e7a2-3b5d-4f06-2a77-08df54f4d577
@@ -131,12 +132,12 @@ X-Microsoft-Antispam-Mailbox-Delivery:
     gateway: {
       mxHop: "AM4PEPF00027A6C.mail.protection.outlook.com",
       stamp: `Authentication-Results: spf=pass (sender IP is 203.0.113.60)
- smtp.mailfrom=azmeerhoven-it.com; dkim=pass (signature was verified)
- header.d=azmeerhoven-it.com;dmarc=pass action=none
- header.from=azmeerhoven-it.com;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
+ smtp.mailfrom=loqvane-enroll.com; dkim=pass (signature was verified)
+ header.d=loqvane-enroll.com;dmarc=pass action=none
+ header.from=loqvane-enroll.com;compauth=pass reason=100
+Received-SPF: Pass (protection.outlook.com: domain of loqvane-enroll.com
  designates 203.0.113.60 as permitted sender) receiver=protection.outlook.com;
- client-ip=203.0.113.60; helo=mail.azmeerhoven-it.com; pr=C`,
+ client-ip=203.0.113.60; helo=mail.loqvane-enroll.com; pr=C`,
     },
   },
   tools: {
@@ -176,11 +177,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         registrar: "PDR Ltd. d/b/a PublicDomainRegistry.com",
         registrant: "REDACTED FOR PRIVACY",
         nameServers: ["ns1.hostvex-dns.net", "ns2.hostvex-dns.net"],
-        mx: ["10 mail.azmeerhoven-it.com"],
-        spf: "v=spf1 ip4:203.0.113.60 -all",
-        dmarc: "v=DMARC1; p=none",
-        dkim: [{ selector: "mail", record: "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnVjT7YY2U4vu7K85DOkHIjmJ0kZgsynTPLH6ZFnc221CbjvP6MKfqCfcpUDS88zUJ1ynQoshw4XVuVf/3RtpJBDUzqMdILZTF5/9Ims08It/Hwvp5VO4ov/lh6/zi2TR17KRPND55g1s12lF3xns8MEzY48sZ6hy1q1g8unSPJOgBsPr4Sgyn3fuyQYPvnDtAHLkL8FmxUzB/Mc33eaxKQBQRnbawki1CmBz0701ZH9ArP5XYIKf+Yc3QhHgrZ0qRzs5cFZla+4XuKLz371gCA11LuESQn2vZYotOc5rs4/g3AE16ZrL/Gr/Ba/K42P7784GxfbGjwVtHzQ6pgfBSQIDAQAB" }],
-        a: ["203.0.113.60"],
+        a: ["203.0.113.62"],
         asn: "AS64516 (Hostvex GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
@@ -218,13 +215,55 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         ],
         categories: ["Health"],
       },
+      {
+        domain: "loqvane-enroll.com",
+        registered: "2026-12-04",
+        registrar: "PDR Ltd. d/b/a PublicDomainRegistry.com",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.hostvex-dns.net", "ns2.hostvex-dns.net"],
+        mx: ["10 mail.loqvane-enroll.com"],
+        spf: "v=spf1 ip4:203.0.113.60 -all",
+        dmarc: "v=DMARC1; p=none",
+        dkim: [{ selector: "mail", record: "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnVjT7YY2U4vu7K85DOkHIjmJ0kZgsynTPLH6ZFnc221CbjvP6MKfqCfcpUDS88zUJ1ynQoshw4XVuVf/3RtpJBDUzqMdILZTF5/9Ims08It/Hwvp5VO4ov/lh6/zi2TR17KRPND55g1s12lF3xns8MEzY48sZ6hy1q1g8unSPJOgBsPr4Sgyn3fuyQYPvnDtAHLkL8FmxUzB/Mc33eaxKQBQRnbawki1CmBz0701ZH9ArP5XYIKf+Yc3QhHgrZ0qRzs5cFZla+4XuKLz371gCA11LuESQn2vZYotOc5rs4/g3AE16ZrL/Gr/Ba/K42P7784GxfbGjwVtHzQ6pgfBSQIDAQAB" }],
+        a: ["203.0.113.60"],
+        asn: "AS64516 (Hostvex GmbH, DE)",
+        reputation: [
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "unrated" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+        categories: ["Business software"],
+        firstSeen: "2026-12-05",
+      },
+      {
+        domain: "loqvane.io",
+        registered: "2015-02-10",
+        registrar: "Gandi SAS",
+        registrant: "Loqvane B.V.",
+        nameServers: ["ns1.loqvane.io", "ns2.loqvane.io", "ns3.loqvane.io"],
+        mx: ["10 mx1.loqvane.io", "20 mx2.loqvane.io"],
+        spf: "v=spf1 ip4:192.0.2.160/28 -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@loqvane.io",
+        a: ["192.0.2.162"],
+        asn: "AS64639 (Loqvane B.V., NL)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "unrated" },
+        ],
+        categories: ["Business software", "Information security"],
+      },
     ],
     ips: [
       {
         ip: "203.0.113.60",
         asn: "AS64516 (Hostvex GmbH)",
         country: "Germany",
-        rdns: "mail.azmeerhoven-it.com",
+        rdns: "mail.loqvane-enroll.com",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
@@ -251,12 +290,15 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
     // Wave P (Tal 2026-12-14): what the hospital's ICT really does, so the comparison is made in a tool.
     businessRecords: [
       {
+        spot: "e12",
         system: "ICT knowledge base (intranet, page saved 2026-12-08)",
-        title: "KB-0412: Registering or changing your authenticator app",
+        title: "KB-0412: Setting up Loqvane (two-step sign-in) on a new phone",
         fields: [
-          { k: "Where", v: "Sign in to mysignins.microsoft.com with your hospital account on a hospital workstation, open Security info and choose Add sign-in method; the page shows a QR code that you scan in the authenticator app" },
-          { k: "Mail from ICT", v: "Sent from ict@azmeerhoven.be or servicedesk@azmeerhoven.be; ICT sends no mail from any other domain" },
-          { k: "Changes for all staff", v: "Announced on the intranet and by the ward managers first; the Service Desk (ext. 3300) helps on the ward" },
+          { k: "When", v: "Only after the Service Desk (ext. 3300) resets your Loqvane device, for a new or lost phone" },
+          { k: "Activation mail", v: "From Loqvane, no-reply@notify.loqvane.io, with an [EXTERNAL] banner like all mail from outside" },
+          { k: "How", v: "Open the Loqvane app and scan the code in the mail from inside the app. The code holds a loqvane:// activation link, not a web address; activation needs no web sign-in" },
+          { k: "Mail from ICT", v: "Sent from ict@azmeerhoven.be or servicedesk@azmeerhoven.be" },
+          { k: "Changes for all staff", v: "Announced on the intranet and by the ward managers first; the Service Desk helps on the ward" },
           { k: "Last update", v: "2026-09-22" },
         ],
       },
@@ -265,23 +307,24 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
       tz: "CET (UTC+1)",
       total: 212,
       rows: [
-        { spot: "e1", time: "2026-12-08 07:31:05", recipient: "l.declercq@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<9c41e7b20d5a4f86b3e1f07a2c58d913@azmeerhoven-it.com>" },
-        { time: "2026-12-08 07:31:09", recipient: "n.peeters@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<3e0a5c71f29b4d18a6c4e2b90d7f1a35@azmeerhoven-it.com>" },
-        { time: "2026-12-08 07:31:12", recipient: "s.wouters@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<b7d2914e0c6a4f53819e5d0a3c2b7f86@azmeerhoven-it.com>" },
-        { spot: "e2", time: "2026-12-08 07:44:20", recipient: "verpleging-c3@azmeerhoven.be", sender: "security@azmeerhoven-it.com", subject: "Action required: re-register your authenticator before 10 December", status: "Delivered", messageId: "<5f8c03ad71e24b9c96a0d4e1b2f7c839@azmeerhoven-it.com>" },
+        { spot: "e1", time: "2026-12-08 07:31:05", recipient: "l.declercq@azmeerhoven.be", sender: "no-reply@loqvane-enroll.com", subject: "Re-activate Loqvane on your phone by 10 December", status: "Delivered", messageId: "<9c41e7b20d5a4f86b3e1f07a2c58d913@loqvane-enroll.com>" },
+        { spot: "e10", time: "2026-12-08 07:31:09", recipient: "n.peeters@azmeerhoven.be", sender: "no-reply@loqvane-enroll.com", subject: "Re-activate Loqvane on your phone by 10 December", status: "Delivered", messageId: "<3e0a5c71f29b4d18a6c4e2b90d7f1a35@loqvane-enroll.com>" },
+        { spot: "e11", time: "2026-12-08 07:31:12", recipient: "s.wouters@azmeerhoven.be", sender: "no-reply@loqvane-enroll.com", subject: "Re-activate Loqvane on your phone by 10 December", status: "Delivered", messageId: "<b7d2914e0c6a4f53819e5d0a3c2b7f86@loqvane-enroll.com>" },
+        { spot: "e2", time: "2026-12-08 07:44:20", recipient: "verpleging-c3@azmeerhoven.be", sender: "no-reply@loqvane-enroll.com", subject: "Re-activate Loqvane on your phone by 10 December", status: "Delivered", messageId: "<5f8c03ad71e24b9c96a0d4e1b2f7c839@loqvane-enroll.com>" },
+        { spot: "e13", time: "2026-11-26 10:12:44", recipient: "j.claes@azmeerhoven.be", sender: "no-reply@notify.loqvane.io", subject: "Activate Loqvane on your new phone", status: "Delivered", messageId: "<act-7f3c90d2e1b84a65@notify.loqvane.io>" },
       ],
     },
     signInLog: {
-      source: "AD FS (events 1200 and 1203, session = the event's ActivityId) and Microsoft Entra ID audit log (session = correlationId)",
+      source: "AD FS (events 1200 and 1203, session = the event's ActivityId; the MFA step is the Loqvane adapter) and the Loqvane admin console device log (session = Loqvane request ID)",
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e3", time: "2026-12-08 07:46:31", user: "l.declercq@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "5e8b2c71-0d94-4f3a-a6e1-9c27b40f8d13", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
-        { spot: "e4", time: "2026-12-08 07:52:14", user: "n.peeters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "c83e07b9-4a1d-4e62-9f05-7b3d18a2c6e4", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { spot: "e5", time: "2026-12-08 07:54:02", user: "n.peeters@azmeerhoven.be", app: "Microsoft Entra ID (My Sign-Ins, security info)", eventType: "User registered security info: Authenticator app (device name 'iPhone')", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "2a9f4d16-e3c8-47b1-8d52-06e9f17b3c20", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { time: "2026-12-08 07:58:47", user: "j.claes@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "0b5d9e3f-27c8-4a91-b6d4-e15f803a7c29", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
-        { spot: "e6", time: "2026-12-08 08:10:09", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", sessionId: "f41a7c58-0e93-4d2b-a8c6-5b17e920d43f", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { spot: "e7", time: "2026-12-08 08:11:36", user: "s.wouters@azmeerhoven.be", app: "Microsoft Entra ID (My Sign-Ins, security info)", eventType: "User registered security info: Authenticator app (device name 'iPhone')", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "9d36e0a4-7b1f-4c85-92e7-3fa8c614b05d", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA authenticator push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", sessionId: "e41a7c09-5b3d-4f82-9a16-d07c2e95b4f1", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e3", time: "2026-12-08 07:46:31", user: "l.declercq@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "5e8b2c71-0d94-4f3a-a6e1-9c27b40f8d13", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e4", time: "2026-12-08 07:52:14", user: "n.peeters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "c83e07b9-4a1d-4e62-9f05-7b3d18a2c6e4", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e5", time: "2026-12-08 07:54:02", user: "n.peeters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Device activated: iPhone, Loqvane app 6.2 (activation started from a signed-in web session)", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "2a9f4d16-e3c8-47b1-8d52-06e9f17b3c20", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e8", time: "2026-12-08 07:58:47", user: "j.claes@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "0b5d9e3f-27c8-4a91-b6d4-e15f803a7c29", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e6", time: "2026-12-08 08:10:09", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", sessionId: "f41a7c58-0e93-4d2b-a8c6-5b17e920d43f", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e7", time: "2026-12-08 08:11:36", user: "s.wouters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Device activated: iPhone, Loqvane app 6.2 (activation started from a signed-in web session)", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "9d36e0a4-7b1f-4c85-92e7-3fa8c614b05d", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e9", time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", sessionId: "e41a7c09-5b3d-4f82-9a16-d07c2e95b4f1", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
       ],
     },
   },
