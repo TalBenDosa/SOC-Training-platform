@@ -11,9 +11,12 @@
  *  G66  one proxy mode per company: a CONNECT row with no user agent needs a proxySource that says TLS is
  *       passed through (a tunnel-mode gateway that did not decrypt it); a CONNECT row with a user agent needs a
  *       proxySource that names an explicit proxy (the client itself sent CONNECT with its headers).
+ *  G67  one scope rule (R9 tier1): a host is in scope only when attack code ran on it, so every scope host has a
+ *       payload_ran indicator with an endpoint row on that host; a host is never in scope in a case whose key
+ *       has no payload_ran indicator (a file saved and never started is quarantined, not scoped).
  */
 import { scopeCandidates } from "../src/lib/phishing/collect";
-import type { PhishCase } from "../src/lib/phishing/types";
+import type { PhishCase, PhishKey } from "../src/lib/phishing/types";
 
 type Report = (code: string, id: string, msg: string) => void;
 
@@ -62,5 +65,18 @@ export function checkR11ProxyMode(c: PhishCase, report: Report): void {
       report("G66", c.id, `proxy ${r.spot ?? r.time}: a CONNECT row without a user agent needs a proxySource that says the TLS connection was passed through`);
     if (r.userAgent && !/explicit/i.test(src))
       report("G66", c.id, `proxy ${r.spot ?? r.time}: a CONNECT row with the client's user agent means the client sent CONNECT itself; the proxySource must name an explicit proxy`);
+  }
+}
+
+// ── G67 ──────────────────────────────────────────────────────────────────────
+export function checkR11Scope(c: PhishCase, k: PhishKey, report: Report): void {
+  const hosts = k.scope?.hosts ?? [];
+  if (!hosts.length) return;
+  const ran = k.indicators.filter(i => i.type === "payload_ran");
+  if (!ran.length) { report("G67", c.id, `hosts ${hosts.join(", ")} are in scope but no payload_ran indicator shows attack code running`); return; }
+  const rows = c.tools.endpointEvents?.rows ?? [];
+  for (const h of hosts) {
+    const on = ran.some(i => i.spots.some(sp => rows.some(r => r.spot === sp && r.host.toUpperCase() === h.toUpperCase())));
+    if (!on) report("G67", c.id, `host ${h} is in scope but no payload_ran spot is an endpoint row on it`);
   }
 }

@@ -755,7 +755,8 @@ export interface PhishKey {
   /**
    * Scope step (W2-5, advanced and expert): what the learner must select from the tool rows.
    * recipients: who received the message (delivered, not quarantined); accounts: accounts that
-   * gave something away or signed in for the attacker; hosts: endpoints that ran or saved the payload.
+   * gave something away or signed in for the attacker; hosts: endpoints where attack code ran (wave O:
+   * a file saved and never started does not count, gate G67).
    * An empty list means "none", and selecting anything there costs.
    */
   scope?: {

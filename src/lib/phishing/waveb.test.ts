@@ -60,7 +60,8 @@ describe("GRADING_RULES say what the grader does", () => {
     const acc = SCOPE_KINDS.find(s => s.key === "accounts")!.help, host = SCOPE_KINDS.find(s => s.key === "hosts")!.help;
     expect(acc).toMatch(/password, code or token/);
     expect(acc).toMatch(/alone does not count/);
-    expect(host).toMatch(/downloading a plain document does not count/);
+    // Wave O: one scope rule; a saved file that never started is not in scope (any file, not only a document).
+    expect(host).toMatch(/saved and never started does not put the device in scope/);
   });
 });
 
