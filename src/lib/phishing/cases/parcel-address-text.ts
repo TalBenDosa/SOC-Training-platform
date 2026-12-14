@@ -172,18 +172,19 @@ export const case_: PhishCase = {
         title: "Texts and calls from Veltra Post",
         fields: [
           { k: "Text sender", v: "VeltraPost (sender name)" },
-          { k: "Links in texts", v: "vltr.post and veltrapost.com only" },
-          { k: "Missed delivery", v: "We text a link to choose a new day or a pickup point. Redelivery is free of charge; book it in the app or at veltrapost.com/redelivery" },
-          { k: "Customs or duty", v: "'Import charges on a parcel from outside the EU are shown in your account at veltrapost.com before delivery, and we text a link to them (vltr.post/i/); pay on veltrapost.com or in the Veltra Post app.'" },
+          { k: "Links in texts", v: "You may get texts with a short link on vltr.post to follow a parcel or to choose a new delivery day. The link opens the parcel's page on veltrapost.com." },
+          { k: "Missed delivery", v: "We text a link to choose a new day or a pickup point. You can also rebook in the Veltra Post app or at veltrapost.com/redelivery." },
+          { k: "Prices", v: "Redelivery to a new day or to a pickup point: no charge (price list, December 2026)" },
         ],
       },
       {
         spot: "e2",
         system: "Purchasing (Google Sheets order log)",
-        title: "Inbound parcels this week",
+        title: "Inbound parcels and deliveries",
         fields: [
           { k: "Expected", v: "2 cartons of sample bottles from a supplier in Porto, carrier Veltra Post, tracking VP 8830 1726 04, due Wed 09 Dec" },
           { k: "Other open orders", v: "None (last Cartwell order: office supplies, delivered 14 Oct)" },
+          { k: "Courier texts on closed orders (noted by Purchasing)", v: "Cartwell office supplies, VP 5502 8813 47: 'out for delivery' text on 14 Oct with the link vltr.post/t/7RN4KD; Porto samples, VP 8817 3305 12: 'could not be delivered' text on 22 Oct with the link vltr.post/r/4FD8WQ, rebooked for 23 Oct" },
           { k: "Delivery address on file", v: "Corrabeg Wines, Unit 4, Ballymount Trade Park, Dublin 12" },
         ],
       },

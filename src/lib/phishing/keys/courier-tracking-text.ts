@@ -27,8 +27,6 @@ export const key: PhishKey = {
     { spots: ["s1", "s3", "s4", "e2"], reason: "known_thread",
       explain: "The text joins the thread of the genuine November delivery (same sender ID, same tracking number format, same short domain). A sender ID alone can be forged; it counts here because the link agrees with it." },
   ],
-  // R7 playtest: the light intermediate scope step (accounts only).
-  scope: { recipients: [], accounts: [], hosts: [] },
   skills: ["Brand-owned short links", "Reading a text thread's history", "Expanding a short link safely", "Telling a delivery notice from a redelivery lure"],
   reference:
     "Genuine courier notification used as the contrast case to parcel-redelivery smishing (FBI IC3 PSA I-041224-PSA on toll and delivery texts; APWG Q4 2025 on rising smishing).",

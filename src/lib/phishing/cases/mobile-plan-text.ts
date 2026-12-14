@@ -125,7 +125,7 @@ export const case_: PhishCase = {
         title: "Texts from Telvio",
         fields: [
           { k: "Service and offer texts", v: "Sent from short code 4411" },
-          { k: "Links in texts", v: "telvio.eu only" },
+          { k: "Links in texts", v: "Links in our texts open pages on www.telvio.eu: offers, your account, and number or SIM changes." },
           { k: "Stop offer texts", v: "Send STOP to 4411 (free of charge)" },
         ],
       },

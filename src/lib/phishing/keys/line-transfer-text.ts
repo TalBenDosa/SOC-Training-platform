@@ -5,7 +5,7 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Carrier-account smishing that prepares a SIM swap or a number transfer (port-out). The text uses Telvio's own 'Telvio:' prefix and the right last digits of a.feltgen's work line, and it arrives under the sender name 'Telvio', which anyone can type into a bulk-text service. Nothing on the screen gives it away: only the carrier's records show that Telvio texts this line from short code 4411 and never under a name. " +
-    "It claims an eSIM transfer is under way and gives a link to cancel it. The link goes to telvio-esim.com, a domain registered on 7 December at Dominet (HK) Limited with the owner hidden, on a free certificate issued and logged the same morning, hosted on a cloud address where most neighbours are also December registrations. Telvio has held telvio.eu since 2006 and texts links to telvio.eu only. " +
+    "It claims an eSIM transfer is under way and gives a link to cancel it. The link goes to telvio-esim.com, a domain registered on 7 December at Dominet (HK) Limited with the owner hidden, on a free certificate issued and logged the same morning, hosted on a cloud address where most neighbours are also December registrations. Telvio has held telvio.eu since 2006, and its help page describes texts whose links open pages on www.telvio.eu. " +
     "The carrier's own records settle the story: the Telvio Business line record shows no transfer request, no SIM or eSIM change and no open order on the line, and Telvio's help page says a real transfer request is texted from 4411. The page asks for the Telvio account number and the line's account PIN, which are exactly what a new operator or a Telvio shop needs to move the number. With the number, whoever holds it receives the line's SMS codes, and this line receives the bank's codes for treasury payment approvals. " +
     "The proxy shows that she opened the page at 07:58 and posted 164 bytes to its form at 07:59, then got a 'keep your phone switched on' page, the stall that keeps a victim from noticing the line go dead. A second line holder, y.brosius, opened his own copy of the link (number ending 12) at 08:11 and posted nothing. " +
     "Response: block telvio-esim.com at the proxy (never telvio.eu), call a.feltgen and have the fleet administrator change her line's account PIN and turn on the port-out and SIM change lock in Telvio Business now, search the proxy for everyone else who opened the domain and warn the other line holders (a text cannot be purged), and report the page and the sender number to Telvio. Nothing ran on the phone, so isolating or rebuilding it does nothing.",
@@ -19,7 +19,7 @@ export const key: PhishKey = {
     {
       spots: ["s7", "e3", "e4", "e5", "e6", "e7", "e8"], type: "lookalike_domain", weight: "bonus",
       explain:
-        "telvio-esim.com puts the carrier's name in front of a word that fits the story. On the screen that is a weak signal, because carriers do register topic domains; the help page (texts link only to telvio.eu) and the ownership record are what show this one is not Telvio's.",
+        "telvio-esim.com puts the carrier's name in front of a word that fits the story. On the screen that is a weak signal, because carriers do register topic domains; the ownership record (a hidden owner, registered the day before, against Telvio's own telvio.eu since 2006) is what shows this one is not Telvio's.",
       proof: "URLs tool and Domain lookup: telvio-esim.com is its own registered domain, not a name under telvio.eu.",
     },
     {

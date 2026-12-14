@@ -160,7 +160,7 @@ export const case_: PhishCase = {
         screenshotNote:
           "Veltra Post help page 'Import charges on parcels from outside the EU'. Text: 'When a parcel comes from outside the EU, customs charge import VAT and, where it applies, import duty. We clear the parcel as your customs representative, pay these charges for you and collect them from you before delivery, together with our clearance fee: 2.5 percent of the VAT and duty, at least EUR 12.95, plus VAT on the fee. " +
           "In Spain import VAT (IVA) is 21 percent of the customs value plus the transport to the delivery address. Once the parcel has cleared customs we text and email the receiver a link of the form https://vltr.post/i/ followed by a short code. It opens the charges for your parcel on veltrapost.com, where you pay by card through our payment provider Paylio or in the Veltra Post app. " +
-          "This is the only charge a text from us can point to. We do not ask for card details or address confirmation in a text. Business receivers with a Veltra Post account can have the charges invoiced monthly instead. Parcels with unpaid charges are returned to the sender 14 days after customs clearance.'",
+          "Our other texts about a parcel carry a vltr.post link to its tracking page or to a new delivery day. Business receivers with a Veltra Post account can have the charges invoiced monthly instead. Parcels with unpaid charges are returned to the sender 14 days after customs clearance.'",
       },
     ],
     domains: [
@@ -272,16 +272,16 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-11-19 11:09:40", user: NA, host: PHONE, method: "GET", url: OLD_LINK, status: 301, bytes: 334, location: OLD_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e2", time: "2026-11-19 11:09:41", user: NA, host: PHONE, method: "GET", url: OLD_TRACK, status: 200, bytes: 60114, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e3", time: "2026-12-04 17:31:02", user: NA, host: PHONE, method: "GET", url: SHIP_LINK, status: 301, bytes: 325, location: SHIP_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e4", time: "2026-12-04 17:31:03", user: NA, host: PHONE, method: "GET", url: SHIP_TRACK, status: 200, bytes: 57846, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e5", time: "2026-12-08 08:52:14", user: NA, host: PHONE, method: "GET", url: PAY_LINK, status: 301, bytes: 344, location: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e6", time: "2026-12-08 08:52:15", user: NA, host: PHONE, method: "GET", url: CHARGES, status: 200, bytes: 47306, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e7", time: "2026-12-08 08:52:16", user: NA, host: PHONE, method: "GET", url: CHARGES_API, status: 200, bytes: 1912, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e8", time: "2026-12-08 08:54:31", user: NA, host: PHONE, method: "POST", url: PAY_POST, status: 303, bytes: 612, requestBytes: 58, location: CHECKOUT, referer: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e9", time: "2026-12-08 08:54:32", user: NA, host: PHONE, method: "GET", url: CHECKOUT, status: 200, bytes: 63804, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
-      { spot: "e10", time: "2026-12-08 08:54:33", user: NA, host: PHONE, method: "GET", url: CHECKOUT_JS, status: 200, bytes: 211442, referer: "https://checkout.paylio.money/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
+      { spot: "e1", time: "2026-11-19 11:09:40", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: OLD_LINK, status: 301, bytes: 334, location: OLD_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e2", time: "2026-11-19 11:09:41", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: OLD_TRACK, status: 200, bytes: 60114, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e3", time: "2026-12-04 17:31:02", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: SHIP_LINK, status: 301, bytes: 325, location: SHIP_TRACK, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e4", time: "2026-12-04 17:31:03", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: SHIP_TRACK, status: 200, bytes: 57846, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e5", time: "2026-12-08 08:52:14", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: PAY_LINK, status: 301, bytes: 344, location: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e6", time: "2026-12-08 08:52:15", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHARGES, status: 200, bytes: 47306, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e7", time: "2026-12-08 08:52:16", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHARGES_API, status: 200, bytes: 1912, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e8", time: "2026-12-08 08:54:31", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "POST", url: PAY_POST, status: 303, bytes: 612, requestBytes: 58, location: CHECKOUT, referer: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
+      { spot: "e9", time: "2026-12-08 08:54:32", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHECKOUT, status: 200, bytes: 63804, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
+      { spot: "e10", time: "2026-12-08 08:54:33", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHECKOUT_JS, status: 200, bytes: 211442, referer: "https://checkout.paylio.money/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
     ],
     businessRecords: [
       {

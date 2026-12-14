@@ -7,7 +7,7 @@ export const case_: PhishCase = {
   id: "courier-tracking-text",
   title: "Courier tracking text",
   channel: "sms",
-  level: "intermediate",
+  level: "beginner",
   org: { name: "Museum Hallebrook", sector: "Museum (applied arts and design)", country: "Netherlands", size: "about 180 staff", mailPlatform: "Google Workspace", domain: "museumhallebrook.nl" },
   brief:
     "l.vermeulen (Collections Technician) sent the SOC a screenshot of a text on her company iPhone at 08:40 and asks whether she can open the link. She says she ordered spare display lighting from Northbeam Electronics last week for the museum workshop. " +

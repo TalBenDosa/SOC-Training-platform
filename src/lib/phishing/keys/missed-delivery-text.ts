@@ -5,7 +5,7 @@ export const key: PhishKey = {
   verdict: "legitimate",
   summary:
     "A genuine Veltra Post missed-delivery text. It looks exactly like the parcel redelivery lures people are warned about (a courier, a failed delivery, a link to rebook), and its look twin is one of them: the same sender name, the same template, the same question from the user. " +
-    "One tool check settles it. The link is on vltr.post, which the domain lookup shows Veltra Post N.V. has held since 2021, on Veltra's own name servers with an organisation-validated certificate; the Veltra help centre names vltr.post as one of its two link domains. " +
+    "One tool check settles it. The link is on vltr.post, which the domain lookup shows Veltra Post N.V. has held since 2021, on Veltra's own name servers with an organisation-validated certificate; the Veltra help centre describes texts with vltr.post links, and the courier texts Purchasing noted on earlier orders carried vltr.post links too, a redelivery text in November among them. " +
     "Expanded, it ends on Veltra's redelivery page on veltrapost.com, which shows the parcel's history (attempted at 17:40, premises closed) and offers a new day or a pickup point, with no sign-in, no fee and no card fields. " +
     "The order log agrees: c.moran ordered from Cartwell on 3 December with exactly this tracking number, and the workshop closes at 17:00. Tell her the text is genuine and she can rebook through it or in the Veltra Post app. One engine rates vltr.post suspicious with the note 'Category: URL shortener': some engines mark every short-link domain that way. The WHOIS block shows who owns it, and that is what counts.",
   indicators: [],
@@ -19,7 +19,7 @@ export const key: PhishKey = {
   clears: [
     {
       spots: ["s6", "w1", "e1"], reason: "brand_owned_domain", accept: ["real_infrastructure"],
-      explain: "vltr.post is registered to Veltra Post N.V. since 2021 (CSC, Veltra's own name servers, a DigiCert OV certificate naming Veltra Post), and the help centre lists it as a link domain of its texts. The URLs tool shows it ends on Veltra's redelivery page on veltrapost.com, which asks for nothing but a day.",
+      explain: "vltr.post is registered to Veltra Post N.V. since 2021 (CSC, Veltra's own name servers, a DigiCert OV certificate naming Veltra Post), and the help centre describes texts with vltr.post links, as the earlier texts noted in the order log show. The URLs tool shows it ends on Veltra's redelivery page on veltrapost.com, which asks for nothing but a day.",
     },
     {
       spots: ["e2", "s3"], reason: "expected_by_user",
