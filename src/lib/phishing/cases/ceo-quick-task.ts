@@ -15,7 +15,6 @@ export const case_: PhishCase = {
     fromName: "Gareth Pennock",
     fromAddress: "gareth.pennock@quillbarrow.co.uk",
     fromSpot: "s1",
-    replyTo: "gareth.pennock@quillbarrow-ceo.com",
     replyToSpot: "s16",
     to: "b.farrant@quillbarrow.co.uk",
     date: "Tue 08/12/2026 07:58",
@@ -202,10 +201,11 @@ Received-SPF: Fail (protection.outlook.com: domain of quillbarrow.co.uk does
       rows: [
         { spot: "e1", time: "2026-12-08 07:58:33", recipient: "b.farrant@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm7K2xVbz9sWT@mail.quillbarrow-ceo.com>" },
         { spot: "e2", time: "2026-12-08 07:59:47", recipient: "n.oduya@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm8Z0bRtz9sWV@mail.quillbarrow-ceo.com>" },
-        { time: "2026-12-08 08:01:12", recipient: "f.lindsay@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm9Q5kLcz9sWX@mail.quillbarrow-ceo.com>" },
-        { time: "2026-12-08 08:03:05", recipient: "c.marwood@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQmCg1yHwz9sWZ@mail.quillbarrow-ceo.com>" },
+        { spot: "e6", time: "2026-12-08 08:01:12", recipient: "f.lindsay@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm9Q5kLcz9sWX@mail.quillbarrow-ceo.com>" },
+        { spot: "e7", time: "2026-12-08 08:03:05", recipient: "c.marwood@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQmCg1yHwz9sWZ@mail.quillbarrow-ceo.com>" },
         { spot: "e3", time: "2026-12-08 08:11:26", recipient: "gareth.pennock@quillbarrow-ceo.com", sender: "n.oduya@quillbarrow.co.uk", subject: "RE: Client thank-you cards", status: "Sent (outbound)", messageId: "<LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>" },
         { spot: "e4", time: "2026-12-07 17:42:09", recipient: "sales@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Q4 pipeline review moved to Thursday", status: "Delivered", messageId: "<CWLP265MB5370E8D14A2B9F06C3E1CWLP265MB5370@CWLP265MB5370.GBRP265.PROD.OUTLOOK.COM>" },
+        { spot: "e10", time: "2025-12-09 07:46:18", recipient: "n.oduya@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Thank-you cards for the Marlowfield team", status: "Delivered", messageId: "<CWLP265MB53704B2E91C7D05A8F36CWLP265MB5370@CWLP265MB5370.GBRP265.PROD.OUTLOOK.COM>" },
       ],
     },
     businessRecords: [
@@ -222,15 +222,27 @@ Received-SPF: Fail (protection.outlook.com: domain of quillbarrow.co.uk does
         ],
       },
       {
+        spot: "e8",
         system: "Finance policy (intranet)",
         title: "Client gifts and hospitality",
         fields: [
-          { k: "Who buys", v: "Office Manager, by company card" },
-          { k: "Approval", v: "Purchase order in the finance system, approved by the budget holder" },
-          { k: "Gift cards", v: "Not used for client gifts" },
+          { k: "Who buys", v: "Office Manager by company card, or any staff member on expenses" },
+          { k: "Approval", v: "Budget holder approves the purchase order or the expense claim" },
+          { k: "Gift cards", v: "Allowed for small thank-you gifts, up to £50 per person, with the receipt attached" },
         ],
       },
       {
+        spot: "e11",
+        system: "Expenses (finance system)",
+        title: "Claims for gift cards, last 24 months",
+        fields: [
+          { k: "EXP-2025-1187", v: "Claimant n.oduya, 10 Dec 2025: 8 x £25 Cartwell gift cards, 'thank-you cards for the Marlowfield team, requested by G. Pennock by email 9 Dec, codes emailed to him'. Approver G. Pennock. Paid 12 Dec 2025" },
+          { k: "EXP-2024-0941", v: "Claimant n.oduya, 11 Dec 2024: 6 x £25 Cartwell gift cards, 'client thank-yous, codes sent to G. Pennock for the cards'. Approver G. Pennock. Paid 13 Dec 2024" },
+          { k: "Other claims", v: "None" },
+        ],
+      },
+      {
+        spot: "e9",
         system: "Exchange admin centre (mail flow, exported 2026-12-08 08:30)",
         title: "Mail flow rules and external tagging",
         fields: [

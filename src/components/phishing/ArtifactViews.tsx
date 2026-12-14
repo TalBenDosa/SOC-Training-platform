@@ -6,6 +6,7 @@
  * in the status line, the way a mail client or browser does.
  */
 import { smsTimeLabel } from "@/lib/phishing/smsTime";
+import { replyAddressOf } from "@/lib/phishing/headers";
 import { useContext, useState } from "react";
 import {
   Archive, ChevronLeft, Forward, Lock, MoreHorizontal, Paperclip, Reply, RotateCw, Signal, Star, Trash2,
@@ -61,7 +62,8 @@ export function EmailView({ a, company }: { a: EmailArtifact; company: string })
   // Tal 7 (2026-12-11): like a real mail client, the reading pane does not show Reply-To. It
   // shows when the learner presses Reply: the draft is addressed to where an answer would go.
   const [replying, setReplying] = useState(false);
-  const replyAddr = a.replyTo ?? a.fromAddress;
+  const replyAddr = replyAddressOf(a);
+  const replyDiffers = replyAddr.toLowerCase() !== a.fromAddress.toLowerCase();
   // After grading, a marked Reply-To spot is shown without pressing Reply.
   const ctx = useContext(SpotContext);
   const draftOpen = replying || (!!a.replyToSpot && !!ctx.marks?.[a.replyToSpot]);
@@ -115,7 +117,7 @@ export function EmailView({ a, company }: { a: EmailArtifact; company: string })
               </div>
               <div><span className="text-[#6b7280]">To: </span>
                 {/* Always a spot, so the draft looks the same with or without a Reply-To header. */}
-                <Spot id={a.replyTo && a.replyToSpot ? a.replyToSpot : a.fromSpot} label={`Reply goes to: ${replyAddr}`} inline className="px-0.5">{replyAddr}</Spot>
+                <Spot id={replyDiffers && a.replyToSpot ? a.replyToSpot : a.fromSpot} label={`Reply goes to: ${replyAddr}`} inline className="px-0.5">{replyAddr}</Spot>
               </div>
               <div className="truncate"><span className="text-[#6b7280]">Subject: </span>{/^re:/i.test(a.subject) ? a.subject : `RE: ${a.subject}`}</div>
             </div>

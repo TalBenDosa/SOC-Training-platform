@@ -42,7 +42,7 @@ export const key: PhishKey = {
       proof: "Proxy: 08:58:14 GET ads.lookwyse.com/aclk ... 302, Location on meetro-desktop.com; 2026-12-07 15:41:09 the same for k.brynjarsson; 2026-12-02 10:14:12 a.sveinsdottir's ad click 302 to meetro.io/download.",
     },
     {
-      spots: ["e25", "w1"], type: "bad_reputation", weight: "bonus",
+      spots: ["e25"], type: "bad_reputation", weight: "bonus",
       explain:
         "Windows SmartScreen warned when she opened the installer: the file has little or no reputation, which a widely installed vendor package does not. One engine also rates the download host's address suspicious (it serves installers on host names first seen in December). An engine label supports the finding at most; the domain age and the signer decide it.",
     },

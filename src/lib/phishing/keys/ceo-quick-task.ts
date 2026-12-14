@@ -4,11 +4,11 @@ export const key: PhishKey = {
   id: "ceo-quick-task",
   verdict: "malicious",
   summary:
-    "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away: the From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and a CEO asking for thank-you gifts before a client meeting is believable. " +
+    "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away: the From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and the request is one he really makes: the expense records show he asked the Office Manager for Cartwell gift cards for client thank-you cards in December 2024 and December 2025 and had the codes mailed to him, which the gift policy allows. " +
     "Our gateway's stamp decides it. SPF fails (203.0.113.75, a rented server in Romania, is not in quillbarrow.co.uk's SPF record, which allows only Exchange Online), there is no DKIM signature, and DMARC fails for header.from=quillbarrow.co.uk. Mail the CEO really writes leaves our own tenant, signed and aligned. " +
     "It was delivered anyway for two reasons the records explain: quillbarrow.co.uk publishes DMARC p=none (monitoring only, so receivers take no action, action=none), and an old mail flow rule from 2021 sets SCL -1 for any sender claiming our domain, so the spam filter skipped it (SFV:SKN). " +
-    "Replies go elsewhere: the hidden Reply-To is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Gift cards are never bought for clients at Quillbarrow, and codes sent by reply are cash the attacker spends at once. " +
-    "Call the CEO on the directory number, call n.oduya before she sends codes, purge the four copies, and tell b.farrant not to buy anything. The DMARC policy and the SCL -1 rule are the gaps to raise with IT afterwards.",
+    "Replies go elsewhere: the Reply-To header (it shows only in the raw source, or in the draft when you press Reply) is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Attackers copy requests that are normal in the company; codes sent by reply are cash the attacker spends at once. " +
+    "Call the CEO on the directory number, call n.oduya before she sends codes, purge the four copies, and tell b.farrant not to buy anything. Then raise the DMARC policy and the SCL -1 rule with the mail administrators (the mail-filtering action), so the next forged From of our own domain is filtered.",
   indicators: [
     {
       spots: ["h7", "h2"], type: "dmarc_fail", accept: ["spf_fail", "external_origin"], weight: "required", decides: true,
@@ -36,9 +36,9 @@ export const key: PhishKey = {
       proof: "Mail search: 08:11:26, RE: Client thank-you cards, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound).",
     },
     {
-      spots: ["s10", "s11", "e8"], type: "payment_request", accept: ["unusual_request"], weight: "bonus",
-      explain: "Gift card codes sent by reply are cash that cannot be recalled. The finance policy says client gifts are bought by the Office Manager on a purchase order and gift cards are not used for them. A CEO can ask for odd things, which is why this is a reason to check, not the proof.",
-      proof: "Records: Finance policy, client gifts and hospitality: gift cards not used for client gifts.",
+      spots: ["s10", "s11"], type: "payment_request", accept: ["unusual_request"], weight: "bonus",
+      explain: "Gift card codes sent by reply are cash that cannot be recalled, which is why such a request is always worth a call. Here it is not unusual: the policy allows small gift cards on expenses, and the expense records show the CEO asked for Cartwell cards with the codes mailed to him in each of the last two Decembers. That is exactly why attackers send it; the content cannot decide this case, the stamp does.",
+      proof: "Records: Finance policy (gift cards allowed up to £50 per person on expenses); Expenses EXP-2025-1187 and EXP-2024-0941 (Cartwell cards requested by G. Pennock, codes emailed to him).",
     },
     {
       spots: ["e9", "h9"], type: "unusual_request", accept: ["external_origin"], weight: "bonus",
@@ -53,6 +53,9 @@ export const key: PhishKey = {
     { spot: "e4", explain: "A genuine mail from the CEO yesterday, written in our own tenant. It shows what his real mail looks like; it is not a tell." },
     { spot: "s9", explain: "Being on a train before a client meeting is an ordinary reason to write instead of call. It proves nothing either way; the call to his known number is the check." },
     { spot: "s8", explain: "A deadline before a meeting is how busy people write. It is pressure, but real requests carry it too, so it cannot decide the case." },
+    { spot: "e10", explain: "Last December the CEO really did ask the Office Manager by email for thank-you gift cards. It shows the request is normal for him, which is why it fooled people; it says nothing about who sent this one. The stamp does." },
+    { spot: "e11", explain: "The expense claims show genuine gift-card purchases the CEO requested and approved, with the codes mailed to him. A normal request is no proof the message is his; only our own mail system can send his address with a passing stamp." },
+    { spot: "e8", explain: "The policy allows small gift cards on expenses, so the request breaks no rule. The check is who sent it, not what it asks." },
     { spot: "h4", explain: "Return-Path quillbarrow.co.uk matches From, so SPF was checked against our own domain, and failed. The match itself proves nothing; the SPF result does." },
   ],
   clears: [
@@ -79,10 +82,10 @@ export const key: PhishKey = {
   },
   authDecisive: true,
   actions: {
-    required: ["verify_out_of_band", "contact_actor_user", "purge_mailboxes", "notify_user", { action: "block_sender", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
+    required: ["verify_out_of_band", "contact_actor_user", "purge_mailboxes", "notify_user", { action: "fix_mail_filter_gap", optional: true }, { action: "block_sender", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["close_tune_detection", "release_message", "isolate_host", "block_hash"],
   },
-  skills: ["Reading our gateway's SPF, DKIM and DMARC results", "A forged From of our own domain", "Reply-To versus From", "Gift card requests", "What DMARC p=none lets through"],
+  skills: ["Reading our gateway's SPF, DKIM and DMARC results", "A forged From of our own domain", "Reply-To versus From", "Gift card requests", "What DMARC p=none lets through", "Why a normal-looking request is not proof"],
   reference:
     "Executive gift-card BEC; FBI IC3 2025 Internet Crime Report (published April 2026) ranks BEC second by reported loss, about USD 3.04 billion.",
 };
