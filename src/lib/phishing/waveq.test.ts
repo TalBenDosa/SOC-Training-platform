@@ -81,3 +81,77 @@ describe("D3: the Tools panel draws engine labels in one neutral style", () => {
     expect(rep).not.toMatch(/rose-|amber-|emerald-/);
   });
 });
+
+// ── Wave Q items A and B: the visible artifact does not decide; the tools do. ──
+import { caseGlossary } from "./guidance";
+import { CLEAR_REASONS } from "./types";
+const caseQ = (id: string): PhishCase => PHISH_CASES.find(c => c.id === id)!;
+const recordsText = (c: PhishCase) => JSON.stringify(c.tools.businessRecords ?? []);
+
+describe("wave Q, item A: no give-away on the artifact", () => {
+  it("ceo-quick-task keeps the Reply-To out of the visible message (raw headers only) and shows earlier purchases", () => {
+    const a = caseQ("ceo-quick-task").artifact;
+    if (a.kind !== "email") throw new Error("email");
+    expect(a.replyTo).toBeUndefined();
+    expect(a.rawHeaders).toMatch(/^Reply-To:/m);
+    expect(recordsText(caseQ("ceo-quick-task"))).toMatch(/EXP-2025-1187/);
+    const k = keys.get("ceo-quick-task")!;
+    expect(k.actions.required.some(x => typeof x === "object" && x.action === "fix_mail_filter_gap" && x.optional)).toBe(true);
+  });
+  it("network-message-page sits on a host only the tools can place, and settles which password was reused", () => {
+    const c = caseQ("network-message-page");
+    if (c.artifact.kind !== "web") throw new Error("web");
+    expect(c.artifact.url).toMatch(/^https:\/\/view\.wvmessages\.com\//);
+    expect(recordsText(c)).toMatch(/wvmsg\.net/);
+    expect(recordsText(c)).toMatch(/not her work \(Google Workspace\) password/);
+    const req = keys.get("network-message-page")!.actions.required;
+    expect(req).toContain("reset_outside_account");
+    expect(req.some(x => typeof x === "object" && x.action === "reset_credentials" && x.optional)).toBe(true);
+  });
+  it("authenticator-reregistration comes as the MFA vendor's own kind of mail; the KB says genuine ones are external too", () => {
+    const c = caseQ("authenticator-reregistration");
+    if (c.artifact.kind !== "email") throw new Error("email");
+    expect(c.artifact.fromName).toBe("Loqvane");
+    expect(recordsText(c)).toMatch(/no-reply@notify\.loqvane\.io, with an \[EXTERNAL\] banner/);
+    expect(c.tools.mailboxSearch!.rows.some(r => r.sender === "no-reply@notify.loqvane.io")).toBe(true);
+  });
+  it("mailbox-storage-notice: the outsourced desk mails from outside, so the banner is not an indicator", () => {
+    const c = caseQ("mailbox-storage-notice");
+    expect(recordsText(c)).toMatch(/fenmarrow-servicedesk\.co\.uk/);
+    const k = keys.get("mailbox-storage-notice")!;
+    expect(k.indicators.some(i => i.spots.includes("s4"))).toBe(false);
+    expect((k.decoys ?? []).some(d => d.spot === "s4")).toBe(true);
+  });
+  it("streaming-payment-update uses Flickwave's greeting and no billing-word sender; no reputation indicator remains", () => {
+    const c = caseQ("streaming-payment-update");
+    if (c.artifact.kind !== "email") throw new Error("email");
+    expect(c.artifact.fromAddress).not.toMatch(/billing/);
+    expect(JSON.stringify(c.artifact.body)).toMatch(/Hi Sabine,/);
+    expect(keys.get("streaming-payment-update")!.indicators.some(i => i.type === "bad_reputation")).toBe(false);
+  });
+});
+
+describe("wave Q, item B: fairness", () => {
+  it("contest-vote-text has Hannah's own account of what happened", () => {
+    expect(recordsText(caseQ("contest-vote-text"))).toMatch(/registered on another phone/);
+  });
+  it("the sender's own app or portal is a clear reason, used on social-page-notice", () => {
+    expect(CLEAR_REASONS.sender_portal_confirms.label).toBe("The sender's own app or portal shows the same request");
+    expect(keys.get("social-page-notice")!.clears!.some(c => c.reason === "sender_portal_confirms" && c.spots.includes("e6"))).toBe(true);
+  });
+  it("the glossary covers the terms the beginner and intermediate cases show", () => {
+    const terms = (id: string) => caseGlossary(caseQ(id)).map(t => t.term);
+    expect(terms("parcel-address-text")).toContain("User agent");
+    expect(terms("social-page-notice")).toContain("X-Spamd-Bar / X-Spam-Level");
+    expect(terms("streaming-payment-update")).toContain("X-Spamd-Bar / X-Spam-Level");
+    expect(terms("staff-portal-login")).toEqual(expect.arrayContaining(["login_hint", "client_id", "Relying party"]));
+    expect(terms("mailbox-storage-notice")).toContain("AuthAs");
+    expect(caseGlossary(caseQ("staff-portal-login")).find(t => t.term === "login_hint")!.def).toMatch(/the owner of the host decides; login_hint only fills in your address/);
+  });
+  it("booking-card-page: the second recipient's message opens", () => {
+    const mb = caseQ("booking-card-page").tools.mailboxSearch!;
+    const row = mb.rows.find(r => r.recipient === "b.wilczarski@wirbonia.pl" && r.open);
+    expect(row).toBeTruthy();
+    expect(mb.messages!.some(m => m.id === row!.open && m.to === "b.wilczarski@wirbonia.pl")).toBe(true);
+  });
+});

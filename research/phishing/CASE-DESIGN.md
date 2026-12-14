@@ -1905,3 +1905,65 @@ research/phishing/domain-checks-p.json (vltr-post.com, attacker, and glenvarra.i
 - Beginner is 6 / 5. Converting one more case (streaming-payment-update into a genuine Flickwave notice) would make it 5 / 6 but removes the last brand-billing lure at beginner.
 - authenticator-reregistration still shows an outside IT domain and the hospital's external banner; both are bonus signals now. Making the sender look like the MFA vendor's own platform would hide them further.
 
+
+## 23. Wave Q (2026-12-14): tool verdict words, and the last give-aways
+
+Tal: "the moment a tool says suspicious, you already know the scenario's verdict for sure." Round 10 playtest (C:/dev/phish-playtest/reports-v10/newcomer.md, tier1.md) also found five beginner and intermediate cases a careful reader could still decide from the visible artifact, and several fairness gaps.
+
+### 23.1 Item D: engine labels and verdict words in tools
+
+- D1, labels. Before: a suspicious or malicious engine label sat on every malicious case (25/25) and on 5/21 non-malicious ones. Now fresh attacker domains are mostly unrated or clean, as they are in real intel in their first days, and real shared infrastructure on genuine cases carries a label: the courier's own short-link domain vltr.post (Kestrel "suspicious, Category: URL shortener"), a shared Google outbound relay with spam reports about other senders, an ESP pool with spam-trap hits, a vendor's address that hosts other customers. No "malicious" engine label is left anywhere.
+
+| Level | Malicious before | Not malicious before | Malicious now | Not malicious now |
+|---|---|---|---|---|
+| Beginner | 6/6 (100%) | 0/5 (0%) | 3/6 (50%) | 2/5 (40%) |
+| Intermediate | 7/7 (100%) | 2/6 (33%) | 3/7 (43%) | 3/6 (50%) |
+| Advanced | 5/5 (100%) | 0/4 (0%) | 2/5 (40%) | 2/4 (50%) |
+| Expert | 7/7 (100%) | 3/6 (50%) | 3/7 (43%) | 3/6 (50%) |
+| All | 25/25 | 5/21 (24%) | 11/25 (44%) | 10/21 (48%) |
+
+- D2, words. Tool data (domain and IP notes, categories, proxy categories, records, sandbox and attachment notes, hash lookups, alert titles) carries facts only. "Newly registered domain" as a category became the site's content category ("Information Technology", "Entertainment", "Photography", "Miscellaneous or Unknown"); expert keeps the real proxy category "Newly Registered Domains" because legitimate expert cases show it too. Hash lookups show labels only (no malware family names). Notes such as "in abuse reports" or "after user reports" became dated facts.
+- Defender alerts. A real product alert title is allowed only when a non-malicious case at the same level shows the same title. "Suspicious process executed PowerShell command" stays on guest-photos-page (advanced) because portal-check-page (advanced, legitimate) now raises it on IT's Intune remediation script (AgentExecutor.exe as SYSTEM, IMECache HealthScripts, change record e31). The RunMRU alert (guest-photos-page) and the voicemail "Suspicious PowerShell command line" alert have no genuine counterpart at their level and were removed; the keys now rest on the RunMRU registry rows and the process rows themselves.
+- D3. ToolsPanel draws every engine label in one neutral slate style; no per-verdict colour.
+- Gates (scripts/phish-gate-q.ts): G73, the share of cases showing a suspicious or malicious label differs by at most 15 points between malicious and non-malicious cases, overall and per level, and the "malicious" label alone too; G74, no verdict word (suspicious, malicious, malware, phish, fraud, scam, credential harvest, fake, spoof, look-alike, typosquat, impersonat, newly registered, in abuse reports, after reports, trojan, stealer, ransomware, attacker) in tool data, except a product term on the allow-list (Newly Registered Domains, Suspicious process executed PowerShell command) that a non-malicious case at the same level also shows; a hash-lookup line counts as labels.
+
+### 23.2 Items A and B: per case, what was visible before, what decides it now
+
+| Case | Level, verdict | Visible before | Visible now | What decides it now |
+|---|---|---|---|---|
+| ceo-quick-task | beginner, malicious | The reply-to address on a lookalike domain under the From line; a gift-card request with nothing to say it was normal | No Reply-To in the message view or the reply draft: it is in the raw headers only. A real client would address the draft to the Reply-To; by Tal's rule (no-hints wins over realism) the draft here addresses the From. Records show the CEO really asked for Cartwell cards before (EXP-2025-1187, EXP-2024-0941) and the policy allows cards up to GBP 50 per person; mail search holds his genuine thank-you-card mail of 2025 | Headers: our gateway's stamp spf=fail, dkim=none, dmarc=fail action=none, compauth=fail; AuthAs Anonymous; first hop 203.0.113.75. New optional action fix_mail_filter_gap (the 2021 SCL -1 own-domain rule and DMARC p=none) |
+| network-message-page | beginner, malicious | pages.boxlane.net with Boxlane's hidden badge in the source; a reader could judge "file-sharing host, not Workvine" by eye | view.wvmessages.com, a name that could be Workvine's (Workvine really sends message links through a second domain, wvmsg.net) | Records: Workvine help centre (sign-in only on www.workvine.io, message links on wvmsg.net); WHOIS wvmessages.com 2026-12-07, privacy, on 203.0.113.131 with the collector, against wvmsg.net (Workvine Inc., 2014); form_offsite and credentials_submitted (proxy POST 09:47:31) as before. Password reuse settled: Google Admin shows the work password changed on 1 December under the 90-day policy and no new-device sign-in; the ticket says the Workvine password is reused on the candidate portal only. reset_outside_account required, reset_credentials optional |
+| authenticator-reregistration | intermediate, malicious | "AZ Meerhoven ICT Security" from an outside -it domain with the [EXTERNAL] banner, which the KB said ICT never uses | "Loqvane" (the hospital's MFA service, new fictional brand) from no-reply@loqvane-enroll.com; the KB says Loqvane's real activation mail is external and bannered too, and carries a QR code | WHOIS: loqvane-enroll.com and azmeerhoven-it.com both 2026-12-04, PDR, privacy, same name servers, against loqvane.io (Loqvane B.V., 2015); mail search: j.claes's genuine activation mail of 26 November from no-reply@notify.loqvane.io; KB-0412 (activation only after a Service Desk reset, code scanned inside the app, a loqvane:// link); aitm_proxy (URLs tool and AD FS rows from 203.0.113.62) and the Loqvane device log (new iPhone devices from the proxy) |
+| mailbox-storage-notice | beginner, malicious | An outside "IT Service Desk" domain and the CAUTION banner, while the genuine desk mail was internal | The genuine desk is outsourced (Brackenmoor IT Services) and mails from fenmarrow-servicedesk.co.uk, outside and bannered; yesterday's genuine desk mail comes from there | Records: supplier register SUP-0217 names the desk's one domain; KB-1024 (storage mail carries no link). WHOIS fenmarrow-itdesk.com 2026-12-05, privacy, against fenmarrow-servicedesk.co.uk (Brackenmoor, 2021). The banner and AuthAs Anonymous are now decoys; external_origin is no longer an indicator |
+| streaming-payment-update | beginner, malicious | From billing@flickwave-billing.com and a bare "Hi," | From info@flickwave-members.com, "Hi Sabine," (Flickwave's own account-mail greeting) | Records: Flickwave help centre (account and payment mail from info@account.flickwave.tv); mail search: her genuine receipt of 8 November from that sender; WHOIS flickwave-members.com 2026-12-06, NameSilo, privacy, against flickwave.tv (2013). The bad_reputation indicator was removed (its "one engine lists it" was no longer true after D1) |
+| contest-vote-text | beginner, malicious | Nothing from Hannah's side: takeover or a spoofed number could not be told apart | Unchanged thread | New record INC-7714: Hannah called the desk, she sent the texts herself, typed the Chirpa code and was logged out at 13:20 because her number was registered on another phone. Stays beginner (G71) |
+| social-page-notice | beginner, legitimate | The Page-settings clear could only be marked as "signed up for this sender" | Unchanged | New clear reason sender_portal_confirms ("The sender's own app or portal shows the same request") on e6, the Page settings opened in the circlo app; also accepted on card-payment-check-text (the bank's Messages history) |
+| booking-card-page | intermediate, malicious | Mail search row e8 (the second guest's Tripsela message) did not open | e8 opens: the same Tripsela notification to b.wilczarski, its own booking TS-6182-5519, Message-ID, bounce address and Gmail hops | Unchanged deciders; the second message shows the campaign used both bookings at the property |
+
+Glossary (B8, B9), shown at beginner and intermediate where the term appears: "User agent" now also in the URLs tool (parcel-address-text); "X-Spamd-Bar / X-Spam-Level"; "login_hint" (with the line "On a sign-in page, the owner of the host decides; login_hint only fills in your address."), "client_id" and "Relying party" (staff-portal-login); "AuthAs"; "compauth" now says the reason number is Microsoft's own code and need not be read. "Device management record (Intune)" is now "Device management record (MDM)" (contest-vote-text runs Google Workspace).
+
+The practice case how-it-works is unchanged (item C).
+
+### 23.3 Brand and domain checks
+
+- New fictional brand Loqvane (two-step sign-in service) in brands.ts, icon-word style, indigo; its look is set by this case. Web search for "Loqvane" found no company or product.
+- New fictional supplier Brackenmoor IT Services Ltd (UK); web search found no company of that name.
+- research/phishing/domain-checks-q.json: wvmsg.net (brand), wvmessages.com (attacker), loqvane.io (brand), loqvane-enroll.com (attacker), fenmarrow-servicedesk.co.uk and brackenmoor-it.co.uk (supplier), flickwave-members.com (attacker). All: RDAP 404 with a google.com control of 200, and NXDOMAIN from dns.google. Also checked and unused: wvmsgs.net, wvinbox.net, wv-messages.com, wvmsg-view.com (all unregistered); keyvane.com and tokenvale.com are registered and were rejected.
+
+### 23.4 Tests
+
+src/lib/phishing/waveq.test.ts: G73 and G74 on the set and on drifted copies, the neutral label style, and one assertion per item A and B above. r8.test (the Boxlane badge test now checks that the page carries no hosting badge and that the Workvine domains are in the domain tool) and waveo.test (the MDM label) follow the changes.
+
+### 23.5 Dropped, by Tal's rule
+
+Tal (2026-12-14): "the goal is educational, so it is important that they reach the conclusion on their own." Where realism and no-hints conflict, no-hints wins: a product alert stays only when the same title also appears on a genuine case at that level, and any visible line or tool line that would decide a case alone is neutralised or paired.
+
+- Dropped: Defender "Suspicious command in RunMRU registry" (guest-photos-page) and "Suspicious PowerShell command line" (voicemail-notification). No genuine case at those levels raises the same title, so they stay out; the keys rest on the RunMRU registry rows and the process rows.
+- Kept, paired: "Suspicious process executed PowerShell command" on guest-photos-page, paired with portal-check-page at advanced.
+- Items A and B checked against the same rule: no new tool line names a verdict (G74 clean); the new records (Workvine help centre, Loqvane KB, supplier register, Flickwave help centre, Hannah's ticket) state what the sender or the user really does, and each needs a WHOIS block, a mail-search row or a proxy row next to it to settle the case.
+- Nothing was blocked by a safety filter.
+
+### 23.6 Open for Tal
+
+- Expert keeps the real proxy category "Newly Registered Domains" because legitimate expert cases show it; remove it everywhere if even a balanced category feels like a hint.
+- Loqvane is a new brand in brands.ts; it needs the same trademark register check as the others before production.

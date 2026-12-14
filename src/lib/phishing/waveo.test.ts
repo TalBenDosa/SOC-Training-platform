@@ -155,7 +155,7 @@ describe("item 6: the staff directory is complete", () => {
 describe("item 7: glossary and labels", () => {
   it("the wallet case defines okhttp and the device-management record at intermediate", () => {
     const terms = caseGlossary(caseOf("wallet-sign-in-notice")).map(t => t.term);
-    expect(terms).toEqual(expect.arrayContaining(["okhttp", "Device management record (Intune)"]));
+    expect(terms).toEqual(expect.arrayContaining(["okhttp", "Device management record (MDM)"]));
   });
   it("reply_to_mismatch says to check who owns the Reply-To domain", () => {
     expect(INDICATOR_TYPES.reply_to_mismatch.help).toMatch(/Check who owns the Reply-To domain/);
