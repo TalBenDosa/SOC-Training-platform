@@ -294,9 +294,9 @@ Received-SPF: Pass (protection.outlook.com: domain of loqvane-enroll.com
         system: "ICT knowledge base (intranet, page saved 2026-12-08)",
         title: "KB-0412: Setting up Loqvane (two-step sign-in) on a new phone",
         fields: [
-          { k: "When", v: "Only after the Service Desk (ext. 3300) resets your Loqvane device, for a new or lost phone" },
+          { k: "When", v: "You have a new phone or lost your old one: call the Service Desk (ext. 3300), which resets your Loqvane device; Loqvane then mails you an activation code" },
           { k: "Activation mail", v: "From Loqvane, no-reply@notify.loqvane.io, with an [EXTERNAL] banner like all mail from outside" },
-          { k: "How", v: "Open the Loqvane app and scan the code in the mail from inside the app. The code holds a loqvane:// activation link, not a web address; activation needs no web sign-in" },
+          { k: "How", v: "Open the Loqvane app and scan the code in the mail from inside the app. The code holds a loqvane:// activation link, which the app opens" },
           { k: "Mail from ICT", v: "Sent from ict@azmeerhoven.be or servicedesk@azmeerhoven.be" },
           { k: "Changes for all staff", v: "Announced on the intranet and by the ward managers first; the Service Desk helps on the ward" },
           { k: "Last update", v: "2026-09-22" },

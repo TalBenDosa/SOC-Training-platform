@@ -228,7 +228,7 @@ export const case_: PhishCase = {
         httpRequests: [{ method: "GET", url: NOTES, status: 200, note: "text/html, 31 KB, Server: CloudFront" }],
         screenshotNote:
           "meetro 6.4.2, released 1 December 2026, for Windows, macOS and Linux. 'From Monday 7 December 2026, meetro 6.3 and earlier can no longer join meetings. Update from the app, from meetro.io/download or through your IT department.' " +
-          "'Windows installers are published only on dl.meetro.io and are signed by Meetro Inc.' No form.",
+          "'Windows: download meetro-6.4.2-x64.msi from the download page; administrators can deploy the same MSI with their device management tool.' A list of fixes for audio devices and screen sharing. No form.",
       },
       {
         url: HELP,
@@ -391,7 +391,7 @@ export const case_: PhishCase = {
       { spot: "e19", time: "2026-12-08 09:06:12", user: U, host: WS, clientIp: WS_IP, method: "GET", url: DESK, status: 200, bytes: 23518, action: "allowed", userAgent: EDGE, category: "Business" },
     ],
     endpointEvents: {
-      source: "Microsoft Defender for Endpoint (device timeline, HRB-NB-0213, 08:55 to 09:20)",
+      source: "Microsoft Defender for Endpoint (device timeline, HRB-NB-0213, 08:55 to 09:20; repeat connections of one process to one address are folded into their first row)",
       tz: "GMT (UTC+0)",
       rows: [
         { spot: "e20", time: "2026-12-08 08:56:41", host: WS, user: U, kind: "process", action: "ProcessCreated", process: "meetro.exe", parent: "explorer.exe", commandLine: "\"C:\\Program Files\\meetro\\meetro.exe\"", path: "C:\\Program Files\\meetro\\meetro.exe" },

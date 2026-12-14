@@ -1,0 +1,18 @@
+{
+  "checked": [
+    {
+      "domain": "pakkasranta-games.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search: no site or company (sso-session-page, the sign-in page host; replaces pakkasranta-sso.com)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pakkasrantagames.com",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search: no site or company; 'Pakkasranta Games' finds no company (sso-session-page, the studio's genuine second domain for player accounts)",
+      "result": "unregistered"
+    }
+  ]
+}
