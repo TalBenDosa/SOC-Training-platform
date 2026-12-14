@@ -36,7 +36,7 @@ export function footerHrefs(blocks: Block[]): string[] {
   const out: string[] = [];
   for (const b of blocks) {
     if (b.t === "footerlinks") b.links.forEach(l => out.push(l.href));
-    else if (b.t === "small") for (const i of b.inl) if (typeof i !== "string" && i.t === "link") out.push(i.href);
+    else if (b.t === "small") { for (const i of b.inl) if (typeof i !== "string" && i.t === "link") out.push(i.href); }
     else if (b.t === "popup") out.push(...footerHrefs(b.body));
   }
   return out;
