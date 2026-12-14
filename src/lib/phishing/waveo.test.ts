@@ -106,3 +106,28 @@ describe("item 4: actions that sound alike say when to pick each", () => {
     expect(net).toEqual(expect.arrayContaining(["contact_actor_user", "notify_user"]));
   });
 });
+
+describe("item 5: layered containment", () => {
+  const req = (id: string) => keys.get(id)!.actions.required.filter(s => typeof s === "string" || !s.optional).map(specAction);
+  const opt = (id: string) => keys.get(id)!.actions.required.filter(s => typeof s !== "string" && s.optional).map(specAction);
+  it("after token or consent theft, revoking the grant is required and a password reset is accepted, not required", () => {
+    for (const id of ["speakers-checkin-invite", "assistant-permissions-page"]) {
+      expect(req(id), id).toContain("revoke_app_consent");
+      expect(req(id), id).not.toContain("reset_credentials");
+      expect(opt(id), id).toContain("reset_credentials");
+    }
+    expect(GRADING_RULES.join(" ")).toMatch(/a password reset is accepted but not required/);
+  });
+  it("after attack code ran under a user, the reset is required and changing the browser-saved secrets is accepted", () => {
+    for (const id of ["voicemail-notification", "guest-photos-page"]) {
+      expect(req(id), id).toContain("reset_credentials");
+      expect(opt(id), id).toContain("rotate_browser_secrets");
+    }
+  });
+  it("device code and app consent are two labels, and each case uses its own", () => {
+    expect(INDICATOR_TYPES.device_code_consent.label).not.toMatch(/app/);
+    expect(INDICATOR_TYPES.app_consent.label).toMatch(/consent screen/);
+    expect(keys.get("assistant-permissions-page")!.indicators.some(i => i.type === "app_consent" && i.weight === "required")).toBe(true);
+    expect(keys.get("speakers-checkin-invite")!.indicators.some(i => i.type === "device_code_consent")).toBe(true);
+  });
+});

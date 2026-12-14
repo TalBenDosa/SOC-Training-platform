@@ -12,7 +12,7 @@ export const key: PhishKey = {
     "The two other codes expired unused exactly ten minutes after they were requested (the realm's device code lifespan), so only her account is in the attacker's hands. " +
     "The join is in the sign-in log alone: same client (mail-cli), the code lifetime (requested 09:41:52, verified 09:47:43, inside ten minutes), and the session id that her browser created at 09:47:31 and the VPS carried from 09:47:46. " +
     "The mail server log shows what the token was for: three seconds after the exchange the VPS logged in to Dovecot IMAP as h.brennvik with XOAUTH2 and in one session fetched 1,146 messages (186 MB), the whole mailbox; after each refresh it logged in again and picked up only the new mail. It deleted and moved nothing, and Postfix shows no submission as h.brennvik from the VPS: her only submission is her own report through webmail at 10:21. Her research mail has been copied; nothing was sent in her name through our server. " +
-    "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent, then block the VPS, clean up the two unused invitations and tell the organiser that the mailbox is in someone else's hands. " +
+    "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent (a password reset on top is accepted, not required), then block the VPS, clean up the two unused invitations and tell the organiser that the mailbox is in someone else's hands. " +
     "Proven or inferred: Keycloak writes no user code into its device events (OAUTH2_DEVICE_AUTH and OAUTH2_DEVICE_VERIFY_USER_CODE carry the client, the scope and the session, not the code), so which of the three codes went to which colleague rests on the order of the mails and the ten-minute code lifespan, an inference to state as one. Her own chain is proven: her verify event and the offline token share session 46621846, and the token was redeemed from the address that asked for the codes.",
   indicators: [
     {
@@ -111,7 +111,8 @@ export const key: PhishKey = {
   actions: {
     required: [
       { action: "revoke_app_consent", alt: ["revoke_downstream"], targets: ["h.brennvik@isbrevik.no"], wrongTargets: ["j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"] },
-      { action: "reset_credentials", targets: ["h.brennvik@isbrevik.no"], wrongTargets: ["j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"] },
+      // Wave O (R9 tier3): layered containment. No password left her, so the reset is accepted, not required.
+      { action: "reset_credentials", targets: ["h.brennvik@isbrevik.no"], wrongTargets: ["j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"], optional: true },
       { action: "block_ip", targets: ["203.0.113.241"], wrongTargets: ["10.71.40.22", "10.71.8.10", "10.71.14.37"] },
       { action: "block_sender", targets: ["a.corrigall@larnmoor-congress.co.uk"], wrongTargets: ["meetro.io", "isbrevik.no", "larnmoor-congress.co.uk"], optional: true },
       "notify_partner",
@@ -126,8 +127,8 @@ export const key: PhishKey = {
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {
-    actions: ["revoke_app_consent", "revoke_downstream", "reset_credentials"],
-    explain: "The device code sign-in handed the attacker a live token, and it is still being refreshed. End that token first (revoke the client's offline token or the account's sessions); turning off the device code grant stops the next attempt, not this one.",
+    actions: ["revoke_app_consent", "revoke_downstream"],
+    explain: "The device code sign-in handed the attacker a live token, and it is still being refreshed. End that token first: revoke the mail-cli consent and its offline token (in Keycloak an offline session outlives a sign-out of the user's normal sessions, so a password reset alone leaves it running). Turning off the device code grant stops the next attempt, not this one.",
   },
   scope: {
     recipients: ["h.brennvik@isbrevik.no", "j.solbakk@isbrevik.no", "e.mortensby@isbrevik.no"],
