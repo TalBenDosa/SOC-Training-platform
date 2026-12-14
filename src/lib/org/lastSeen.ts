@@ -70,13 +70,23 @@ export async function loadExtraActivity(admin: Admin, orgId: string, userId?: st
     for (const o of order) q = q.order(o);
     return q.range(f, t);
   });
-  const [time, reads, films] = await Promise.all([
+  // Team Training rows carry no org_id of their own: the session they belong to does.
+  // A member who clicked "I'm ready" took part; XP is awarded when the shift is scored.
+  const team = (table: string, col: string, order: string[]) => pages<Row>(table, (f, t) => {
+    let q = admin.from(table).select(`user_id, at:${col}, team_sessions!inner(org_id)`).eq("team_sessions.org_id", orgId).not(col, "is", null);
+    if (userId) q = q.eq("user_id", userId);
+    for (const o of order) q = q.order(o);
+    return q.range(f, t);
+  });
+  const [time, reads, films, teamJoined, teamXp] = await Promise.all([
     read("content_time", "updated_at", false, ["user_id", "kind", "item_id"]),
     read("library_reads", "read_at", false, ["id"]),
     read("film_playback_events", "created_at", true, ["id"]),
+    team("team_session_members", "ready_at", ["session_id", "user_id"]),
+    team("team_session_xp", "computed_at", ["session_id", "user_id"]),
   ]);
   const by = new Map<string, string[]>();
-  for (const r of [...time, ...reads, ...films]) {
+  for (const r of [...time, ...reads, ...films, ...teamJoined, ...teamXp]) {
     if (!r.at) continue;
     const l = by.get(r.user_id);
     if (l) l.push(r.at); else by.set(r.user_id, [r.at]);
