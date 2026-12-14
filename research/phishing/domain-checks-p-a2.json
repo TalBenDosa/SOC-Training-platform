@@ -1,0 +1,11 @@
+{
+  "checked": [
+    {
+      "domain": "flickwave-billing.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP rdap.org/domain (following the redirect to the .com registry): HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"flickwave-billing.com\": no page or site (only unrelated billing products). flickwave-account.com and flickwave-members.com also RDAP 404 and NXDOMAIN, not used (streaming-payment-update, the sender and link host; replaces the typo flikwave-billing.com)",
+      "result": "unregistered"
+    }
+  ]
+}

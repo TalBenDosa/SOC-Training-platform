@@ -2,7 +2,7 @@ import type { PhishCase } from "../types";
 
 export const case_: PhishCase = {
   id: "ceo-quick-task",
-  title: "A quick task from the CEO",
+  title: "A request from the CEO",
   channel: "email",
   level: "beginner",
   org: { name: "Quillbarrow Software", sector: "Software start-up (field-service scheduling)", country: "United Kingdom", size: "about 60 staff", mailPlatform: "Exchange Online (UK region)", domain: "quillbarrow.co.uk" },
@@ -13,53 +13,49 @@ export const case_: PhishCase = {
     kind: "email",
     folder: "Reported",
     fromName: "Gareth Pennock",
-    fromAddress: "exec.garethpennock@orbimail.io",
+    fromAddress: "gareth.pennock@quillbarrow.co.uk",
     fromSpot: "s1",
     replyTo: "gareth.pennock@quillbarrow-ceo.com",
     replyToSpot: "s16",
     to: "b.farrant@quillbarrow.co.uk",
     date: "Tue 08/12/2026 07:58",
     dateSpot: "s3",
-    subject: "Are you at your desk?",
+    subject: "Client thank-you cards",
     subjectSpot: "s2",
-    clientBanners: [
-      { spot: "s4", text: "External sender: this message came from outside Quillbarrow Software. Check the address before you reply, click or open anything." },
-      { spot: "s5", text: "You don't often get email from exec.garethpennock@orbimail.io. Learn why this is important" },
-    ],
     body: [
-      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Ben," }] },
+      { t: "p", inl: [{ t: "spot", spot: "s6", text: "Hi Ben," }] },
       { t: "p", inl: [
-        { t: "spot", spot: "s7", text: "Are you at your desk? I need you to handle a quick task for me" },
+        { t: "spot", spot: "s7", text: "Are you in the office this morning?" },
         " ",
-        { t: "spot", spot: "s8", text: "and keep it between us for now, it is a surprise." },
+        { t: "spot", spot: "s9", text: "I'm on the train to Manchester until about 10 and then straight into the Tarnwick review." },
       ] },
       { t: "p", inl: [
-        { t: "spot", spot: "s9", text: "I'm in back-to-back client meetings at the Manchester client site until late and can't take calls." },
+        { t: "spot", spot: "s19", text: "I'd like to give the Tarnwick and Marlowfield teams a small thank-you for this year" },
+        ", so could you pick up ",
+        { t: "spot", spot: "s10", text: "eight £50 Cartwell gift cards", bold: true },
+        " on your way in and put them on your expenses? ",
+        { t: "spot", spot: "s12", text: "I'll approve the claim today." },
+      ] },
+      { t: "p", inl: [
+        { t: "spot", spot: "s11", text: "Reply with the card codes once you have them" },
         " ",
-        { t: "spot", spot: "s17", text: "Reply here when you see this." },
+        { t: "spot", spot: "s8", text: "so I can write them into the thank-you cards on the train, before the 11:30 meeting." },
       ] },
-      { t: "p", inl: [
-        { t: "spot", spot: "s19", text: "I want to thank a few of our top clients before the holidays." },
-        " Please buy ",
-        { t: "spot", spot: "s10", text: "8 Cartwell gift cards of £200 each", bold: true },
-        " from any store near the office, scratch the back of each card and send me clear photos of the codes ",
-        { t: "spot", spot: "s11", text: "within the next hour" },
-        ".",
-      ] },
-      { t: "p", inl: [{ t: "spot", spot: "s12", text: "I will reimburse you personally today, just keep the receipts." }] },
       { t: "p", inl: [{ t: "spot", spot: "s18", text: "Thanks," }] },
       { t: "p", inl: [{ t: "spot", spot: "s13", text: "Gareth" }] },
       { t: "small", inl: [{ t: "spot", spot: "s14", text: "Gareth Pennock | Chief Executive Officer | Quillbarrow Software Ltd." }] },
       { t: "small", inl: [{ t: "spot", spot: "s15", text: "Sent from my mobile" }] },
     ],
     headerSpots: [
-      { spot: "h7", header: "Authentication-Results", match: "spf=pass (sender IP is 198.51.100.211)" },
+      { spot: "h7", header: "Authentication-Results", match: "dmarc=fail action=none" },
+      { spot: "h2", header: "Authentication-Results", match: "spf=fail (sender IP is 203.0.113.75)" },
       { spot: "h1", header: "Reply-To", match: "gareth.pennock@quillbarrow-ceo.com" },
-      { spot: "h2", header: "DKIM-Signature", match: "d=orbimail.io" },
-      { spot: "h3", header: "X-Originating-IP", match: "203.0.113.74" },
-      { spot: "h4", header: "Return-Path", match: "exec.garethpennock@orbimail.io" },
+      { spot: "h3", header: "Message-ID", match: "@mail.quillbarrow-ceo.com" },
+      { spot: "h4", header: "Return-Path", match: "gareth.pennock@quillbarrow.co.uk" },
       { spot: "h5", header: "X-MS-Exchange-Organization-AuthAs", match: "Anonymous" },
-      { spot: "h6", header: "Received", match: "out-04.smtp.orbimail.io (198.51.100.211)" },
+      { spot: "h6", header: "Received", match: "mail.quillbarrow-ceo.com (203.0.113.75)" },
+      { spot: "h8", header: "Received", match: "by mail.quillbarrow-ceo.com (Postfix" },
+      { spot: "h9", header: "X-Forefront-Antispam-Report", match: "SFV:SKN" },
     ],
     reportedBy: "b.farrant@quillbarrow.co.uk, forwarded as an attachment to soc@quillbarrow.co.uk, Tue 08/12/2026 08:20",
     rawHeaders: `Received: from LO4P265MB6331.GBRP265.PROD.OUTLOOK.COM (::1) by
@@ -75,33 +71,22 @@ Received: from LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
  (2603:10a6:600:13b::19) with Microsoft SMTP Server (version=TLS1_3,
  cipher=TLS_AES_256_GCM_SHA384) id 15.20.10427.6 via Frontend Transport; Tue,
  8 Dec 2026 07:58:34 +0000
-Received: from out-04.smtp.orbimail.io (198.51.100.211) by
+Received: from mail.quillbarrow-ceo.com (203.0.113.75) by
  LO1PEPF00002A51.mail.protection.outlook.com (10.167.242.71) with Microsoft
  SMTP Server (version=TLS1_2, cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id
  15.20.10427.6 via Frontend Transport; Tue, 8 Dec 2026 07:58:33 +0000
-Received: from webmail-07.int.orbimail.io (unknown [10.44.3.17])
-	by out-04.smtp.orbimail.io (Orbimail SMTP) with ESMTPSA id 7Hq2Lp0Xz4nR
-	for <b.farrant@quillbarrow.co.uk>; Tue, 08 Dec 2026 08:58:31 +0100 (CET)
-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=orbimail.io;
-	s=pm2024; t=1796716711;
-	h=From:Reply-To:To:Subject:Date:Message-ID:MIME-Version:Content-Type;
-	bh=8qf7NwB77KKM+AoasTcuqdOKi8LHrJN3KPXs8KpYHTA=;
-	b=7ulZVP2Hi7nmmTNiMy53s1sCrc/hsI6VyAjc4ZLpyPTxMy9MP1zbQCf98Cqg
-	 b+hfzdzx1+8mm1ycW0OYRVdy40fknGWHw73Gp78oiQgOskrnPYMFj2bUpyu5FuZ2nLIZG3Jd
-	 Da4du3A2W1FN2rAJs6mtfMqTASuRB2WXAL7NQSMiSG6dYGYn/6H1s/wTQ37uwcicpxOrG83C
-	 DeiBt7MuGJoIneJINICwsz/Z0ELaqu1DJtWxTPORcltrmsCv61wrxKOJ79shoEi8Q7eRUJz1
-	 qcOyMBREeXo1bBvbJX+GG7vaj/dsI/3zNggdQp111+IoO+8GcDsngvHblRYlfjyomw==
-From: Gareth Pennock <exec.garethpennock@orbimail.io>
+Received: by mail.quillbarrow-ceo.com (Postfix, from userid 1001)
+	id 4dQm7K2xVbz9sWT; Tue,  8 Dec 2026 07:58:31 +0000 (UTC)
+From: Gareth Pennock <gareth.pennock@quillbarrow.co.uk>
 Reply-To: Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>
 To: b.farrant@quillbarrow.co.uk
-Subject: Are you at your desk?
-Date: Tue, 08 Dec 2026 08:58:31 +0100
-Message-ID: <pm.1796716711.Qd4xN8cW2fLb@orbimail.io>
-X-Mailer: Orbimail Webmail 4.2
-X-Originating-IP: [203.0.113.74]
+Subject: Client thank-you cards
+Date: Tue, 08 Dec 2026 07:58:31 +0000
+Message-ID: <4dQm7K2xVbz9sWT@mail.quillbarrow-ceo.com>
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
-Return-Path: <exec.garethpennock@orbimail.io>
+Content-Transfer-Encoding: 8bit
+Return-Path: <gareth.pennock@quillbarrow.co.uk>
 X-MS-Exchange-Organization-ExpirationStartTime: 08 Dec 2026 07:58:34.2210
  (UTC)
 X-MS-Exchange-Organization-ExpirationStartTimeReason: OriginalSubmit
@@ -119,10 +104,10 @@ X-MS-Exchange-Organization-AuthSource:
  LO1PEPF00002A51.GBRP265.PROD.OUTLOOK.COM
 X-MS-Exchange-Organization-AuthAs: Anonymous
 X-MS-Office365-Filtering-Correlation-Id: b7e14d09-2c3a-4f81-0d55-08df55010e1c
-X-MS-Exchange-Organization-SCL: 1
+X-MS-Exchange-Organization-SCL: -1
 X-Microsoft-Antispam: BCL:0;ARA:13230040|376014|82310400026|1800799024;
 X-Forefront-Antispam-Report:
- CIP:198.51.100.211;CTRY:DE;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:out-04.smtp.orbimail.io;PTR:out-04.smtp.orbimail.io;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
+ CIP:203.0.113.75;CTRY:RO;LANG:en;SCL:-1;SRV:;IPV:NLI;SFV:SKN;H:mail.quillbarrow-ceo.com;PTR:mail.quillbarrow-ceo.com;CAT:NONE;SFS:(13230040)(376014)(82310400026)(1800799024);DIR:INB;
 X-MS-Exchange-CrossTenant-OriginalArrivalTime: 08 Dec 2026 07:58:33.9871
  (UTC)
 X-MS-Exchange-CrossTenant-Network-Message-Id: b7e14d09-2c3a-4f81-0d55-08df55010e1c
@@ -138,13 +123,14 @@ X-Microsoft-Antispam-Mailbox-Delivery:
  ucf:0;jmr:0;auth:0;dest:I;ENG:(910001)(944506478)(944626604)(920097)(930097)(3100021)(140003);`,
     gateway: {
       mxHop: "LO1PEPF00002A51.mail.protection.outlook.com",
-      stamp: `Authentication-Results: spf=pass (sender IP is 198.51.100.211)
- smtp.mailfrom=orbimail.io; dkim=pass (signature was verified)
- header.d=orbimail.io;dmarc=pass action=none
- header.from=orbimail.io;compauth=pass reason=100
-Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
- 198.51.100.211 as permitted sender) receiver=protection.outlook.com;
- client-ip=198.51.100.211; helo=out-04.smtp.orbimail.io; pr=C`,
+      stamp: `Authentication-Results: spf=fail (sender IP is 203.0.113.75)
+ smtp.mailfrom=quillbarrow.co.uk; dkim=none (message not signed)
+ header.d=none;dmarc=fail action=none header.from=quillbarrow.co.uk;compauth=fail
+ reason=000
+Received-SPF: Fail (protection.outlook.com: domain of quillbarrow.co.uk does
+ not designate 203.0.113.75 as permitted sender)
+ receiver=protection.outlook.com; client-ip=203.0.113.75;
+ helo=mail.quillbarrow-ceo.com;`,
     },
   },
   tools: {
@@ -157,17 +143,14 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
     urls: [],
     domains: [
       {
-        domain: "orbimail.io",
-        registered: "2011-04-19",
-        registrar: "MarkMonitor Inc.",
-        registrant: "Orbimail GmbH",
-        nameServers: ["ns1.orbimail.io", "ns2.orbimail.io"],
-        mx: ["10 mx1.orbimail.io", "10 mx2.orbimail.io"],
-        spf: "v=spf1 include:_spf.orbimail.io -all",
-        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@orbimail.io",
-        dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvYyHRI85mqxomQWyBSvHT8rrw73yXbQu69JlaV1cj4wbIRmKMirYCKQlzctCa6e3VorlLE70NmjaLHNOayJ6YkxZGX5RLfFUNoxDoSIqSyBBTh44qvvSL9cbPlJP8c+/J/29lNhFYqphwnzSBhwYFOXtkmBvsXwORKyw9n4+YfcCIoofGAo1YeiknoUgFW1y99OfHAmCov3iTLtznTc5SlNC1K+O1JPEUw7AGVuHyIgDB53ZznE6AYpzWn5SAAElbUR/MmwLrKJod1lK+gIwRAu/GCHgEGNTvUE28bul+CxRtqKqUmwiUCV+tkhV8ZRCrcHFRXawwQkanMz8WDOhhwIDAQAB" }],
-        a: ["198.51.100.212"],
-        asn: "AS64610 (Orbimail GmbH, DE)",
+        domain: "quillbarrow.co.uk",
+        registered: "2019-02-14",
+        registrar: "Nominet UK registrar member",
+        registrant: "Quillbarrow Software Ltd.",
+        nameServers: ["ns-cloud-c1.googledomains.com", "ns-cloud-c2.googledomains.com"],
+        mx: ["0 quillbarrow-co-uk.mail.protection.outlook.com"],
+        spf: "v=spf1 include:spf.protection.outlook.com -all",
+        dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@quillbarrow.co.uk",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
@@ -175,27 +158,7 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Free webmail"],
-        cert: {
-          issuer: "Sectigo RSA Domain Validation Secure Server CA",
-          subject: "CN=orbimail.io",
-          san: ["orbimail.io", "www.orbimail.io", "mail.orbimail.io"],
-          notBefore: "2026-09-15",
-          notAfter: "2027-04-02",
-          ctFirstSeen: "2026-09-15",
-        },
-      },
-      {
-        domain: "_spf.orbimail.io",
-        spf: "v=spf1 ip4:198.51.100.208/29 ip4:198.51.100.216/30 -all",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["Free webmail"],
+        categories: ["Software"],
       },
       {
         domain: "quillbarrow-ceo.com",
@@ -217,46 +180,16 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-06",
       },
-      {
-        domain: "quillbarrow.co.uk",
-        registered: "2019-02-14",
-        registrar: "Nominet UK registrar member",
-        registrant: "Quillbarrow Software Ltd.",
-        nameServers: ["ns-cloud-c1.googledomains.com", "ns-cloud-c2.googledomains.com"],
-        mx: ["0 quillbarrow-co-uk.mail.protection.outlook.com"],
-        spf: "v=spf1 include:spf.protection.outlook.com -all",
-        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@quillbarrow.co.uk",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["Software"],
-      },
     ],
     ips: [
       {
-        ip: "198.51.100.211",
-        asn: "AS64610 (Orbimail GmbH)",
-        country: "Germany",
-        rdns: "out-04.smtp.orbimail.io",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-      },
-      {
-        ip: "203.0.113.74",
+        ip: "203.0.113.75",
         asn: "AS64520 (Kaleido Cloud SRL)",
         country: "Romania",
+        rdns: "mail.quillbarrow-ceo.com",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Address in the published server list of 1 commercial VPN service" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
@@ -267,11 +200,11 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
     mailboxSearch: {
       tz: "GMT (UTC+0)",
       rows: [
-        { spot: "e1", time: "2026-12-08 07:58:33", recipient: "b.farrant@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716711.Qd4xN8cW2fLb@orbimail.io>" },
-        { spot: "e2", time: "2026-12-08 07:59:47", recipient: "n.oduya@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716785.Rt5Wc8Ns1Kq3@orbimail.io>" },
-        { time: "2026-12-08 08:01:12", recipient: "f.lindsay@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716870.Bv2Hx6Lm9Pd4@orbimail.io>" },
-        { time: "2026-12-08 08:03:05", recipient: "c.marwood@quillbarrow.co.uk", sender: "exec.garethpennock@orbimail.io", subject: "Are you at your desk?", status: "Delivered", messageId: "<pm.1796716983.Kj7Ty3Qa0Ze8@orbimail.io>" },
-        { spot: "e3", time: "2026-12-08 08:11:26", recipient: "gareth.pennock@quillbarrow-ceo.com", sender: "n.oduya@quillbarrow.co.uk", subject: "RE: Are you at your desk?", status: "Sent (outbound)", messageId: "<LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>" },
+        { spot: "e1", time: "2026-12-08 07:58:33", recipient: "b.farrant@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm7K2xVbz9sWT@mail.quillbarrow-ceo.com>" },
+        { spot: "e2", time: "2026-12-08 07:59:47", recipient: "n.oduya@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm8Z0bRtz9sWV@mail.quillbarrow-ceo.com>" },
+        { time: "2026-12-08 08:01:12", recipient: "f.lindsay@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm9Q5kLcz9sWX@mail.quillbarrow-ceo.com>" },
+        { time: "2026-12-08 08:03:05", recipient: "c.marwood@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQmCg1yHwz9sWZ@mail.quillbarrow-ceo.com>" },
+        { spot: "e3", time: "2026-12-08 08:11:26", recipient: "gareth.pennock@quillbarrow-ceo.com", sender: "n.oduya@quillbarrow.co.uk", subject: "RE: Client thank-you cards", status: "Sent (outbound)", messageId: "<LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>" },
         { spot: "e4", time: "2026-12-07 17:42:09", recipient: "sales@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Q4 pipeline review moved to Thursday", status: "Delivered", messageId: "<CWLP265MB5370E8D14A2B9F06C3E1CWLP265MB5370@CWLP265MB5370.GBRP265.PROD.OUTLOOK.COM>" },
       ],
     },
@@ -295,6 +228,15 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
           { k: "Who buys", v: "Office Manager, by company card" },
           { k: "Approval", v: "Purchase order in the finance system, approved by the budget holder" },
           { k: "Gift cards", v: "Not used for client gifts" },
+        ],
+      },
+      {
+        system: "Exchange admin centre (mail flow, exported 2026-12-08 08:30)",
+        title: "Mail flow rules and external tagging",
+        fields: [
+          { k: "Rule 'Phone system alerts'", v: "Created 2021-03-04. If the sender's domain is quillbarrow.co.uk: set the spam confidence level (SCL) to -1. Enabled" },
+          { k: "External sender tag in Outlook", v: "Off" },
+          { k: "First contact safety tip", v: "Off" },
         ],
       },
     ],

@@ -4,90 +4,85 @@ export const key: PhishKey = {
   id: "ceo-quick-task",
   verdict: "malicious",
   summary:
-    "Business email compromise of the gift-card kind. The display name is our CEO, but the address is a free Orbimail webmail account, and every reply is steered by " +
-    "Reply-To to quillbarrow-ceo.com, a domain registered three days ago that the attacker reads. The text is classic pretexting: unreachable by phone, a secret, " +
-    "gift-card codes as photos within the hour, 'I will reimburse you personally'. SPF, DKIM and DMARC all pass, but for orbimail.io: they prove the webmail provider " +
-    "sent it, not that Gareth Pennock wrote it. Gift cards are never bought this way at Quillbarrow (the finance policy says so); check with the CEO on the number in the directory, and talk to the colleague who already replied.",
+    "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away: the From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and a CEO asking for thank-you gifts before a client meeting is believable. " +
+    "Our gateway's stamp decides it. SPF fails (203.0.113.75, a rented server in Romania, is not in quillbarrow.co.uk's SPF record, which allows only Exchange Online), there is no DKIM signature, and DMARC fails for header.from=quillbarrow.co.uk. Mail the CEO really writes leaves our own tenant, signed and aligned. " +
+    "It was delivered anyway for two reasons the records explain: quillbarrow.co.uk publishes DMARC p=none (monitoring only, so receivers take no action, action=none), and an old mail flow rule from 2021 sets SCL -1 for any sender claiming our domain, so the spam filter skipped it (SFV:SKN). " +
+    "Replies go elsewhere: the hidden Reply-To is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Gift cards are never bought for clients at Quillbarrow, and codes sent by reply are cash the attacker spends at once. " +
+    "Call the CEO on the directory number, call n.oduya before she sends codes, purge the four copies, and tell b.farrant not to buy anything. The DMARC policy and the SCL -1 rule are the gaps to raise with IT afterwards.",
   indicators: [
     {
-      spots: ["s1", "e5"], type: "freemail_sender", accept: ["impersonates_contact"], weight: "required",
-      explain: "Our CEO writes from gareth.pennock@quillbarrow.co.uk (the directory lists no other address). A free webmail address with his name in the display field is the oldest executive impersonation trick.",
-      proof: "From domain orbimail.io: free webmail provider (WHOIS registrant Orbimail GmbH, category Free webmail).",
+      spots: ["h7", "h2"], type: "dmarc_fail", accept: ["spf_fail", "external_origin"], weight: "required", decides: true,
+      explain: "Our gateway's Authentication-Results line is the one check that settles it: spf=fail for quillbarrow.co.uk from 203.0.113.75, dkim=none and dmarc=fail header.from=quillbarrow.co.uk. Anyone can type our CEO's address into From; only our own mail system can make it pass. A message he really sent leaves Exchange Online inside our tenant and passes.",
+      proof: "Headers (our gateway's stamp): spf=fail (sender IP is 203.0.113.75) smtp.mailfrom=quillbarrow.co.uk; dkim=none; dmarc=fail action=none header.from=quillbarrow.co.uk; compauth=fail reason=000. DNS: quillbarrow.co.uk SPF 'include:spf.protection.outlook.com -all'.",
     },
     {
-      spots: ["s16", "h1"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "required",
-      explain: "Press Reply: the reply draft is addressed to gareth.pennock@quillbarrow-ceo.com, not to the sender. The Reply-To header steers every answer there. The attacker splits sending (webmail) and receiving (their own domain) so the conversation stays with them.",
+      spots: ["h5", "h6", "h8"], type: "external_origin", accept: ["sending_software"], weight: "required", decides: true,
+      explain: "The message claims to be from inside the company, but our gateway logged it as coming from the internet as an anonymous sender, handed over by mail.quillbarrow-ceo.com (203.0.113.75), where a Postfix script created it. The CEO's real mail (e4, yesterday) was written in our own Exchange Online.",
+      proof: "Headers: lowest Received 'by mail.quillbarrow-ceo.com (Postfix, from userid 1001)'; 'Received: from mail.quillbarrow-ceo.com (203.0.113.75)' into our MX; X-MS-Exchange-Organization-AuthAs: Anonymous; CrossTenant-FromEntityHeader: Internet.",
+    },
+    {
+      spots: ["s16", "h1"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "bonus",
+      explain: "Press Reply: the draft goes to gareth.pennock@quillbarrow-ceo.com, not to the From address. The Reply-To header steers every answer to a domain the sender controls. On its own it is a reason to look; a real assistant or ticketing tool can set a Reply-To too. Here the domain is three days old.",
       proof: "Reply draft and the Reply-To header.",
     },
     {
-      spots: ["s10"], type: "payment_request", accept: ["unusual_request"], weight: "required",
-      explain: "Gift cards are cash that cannot be recalled once the codes are shared. No business process buys client gifts by sending photos of card codes.",
+      spots: ["s16", "h1", "h3", "h6", "h8", "w2"], type: "new_domain", weight: "bonus",
+      explain: "The reply domain and the server that wrote the Message-ID belong to quillbarrow-ceo.com, registered on 5 December with the owner hidden. A real executive office does not live on a fresh domain that only wears the company name.",
+      proof: "WHOIS quillbarrow-ceo.com: registered 2026-12-05, Hostinger, privacy-masked, parking name servers; first seen 2026-12-06.",
     },
     {
       spots: ["e3"], type: "user_replied", accept: ["unexpected_thread", "reply_to_mismatch"], weight: "bonus",
-      explain: "Someone already answered: n.oduya's reply left at 08:11 for gareth.pennock@quillbarrow-ceo.com. The attacker now has a willing contact, so call her before the gift-card codes follow.",
-      proof: "Mail search: 08:11:26, RE: Are you at your desk?, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound).",
+      explain: "Someone already answered: n.oduya's reply left at 08:11 for gareth.pennock@quillbarrow-ceo.com. The attacker now has a willing contact, so call her before any codes follow.",
+      proof: "Mail search: 08:11:26, RE: Client thank-you cards, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound).",
     },
     {
-      spots: ["s16", "h1", "w3"], type: "new_domain", weight: "bonus",
-      explain: "The reply domain is three days old and only wears the company name. A real executive office does not live on a fresh look-alike domain.",
-      proof: "WHOIS quillbarrow-ceo.com: registered 2026-12-05, privacy-masked, parking name servers; first seen 2026-12-06.",
+      spots: ["s10", "s11", "e8"], type: "payment_request", accept: ["unusual_request"], weight: "bonus",
+      explain: "Gift card codes sent by reply are cash that cannot be recalled. The finance policy says client gifts are bought by the Office Manager on a purchase order and gift cards are not used for them. A CEO can ask for odd things, which is why this is a reason to check, not the proof.",
+      proof: "Records: Finance policy, client gifts and hospitality: gift cards not used for client gifts.",
     },
     {
-      spots: ["s11", "s2"], type: "urgency", weight: "required",
-      explain: "'Within the next hour' and 'Are you at your desk?' push the reader to act before checking.",
-    },
-    {
-      spots: ["s8", "s12", "s9"], type: "unusual_request", weight: "bonus",
-      explain: "Secrecy plus personal reimbursement takes the purchase outside every approval and expense process, and 'can't take calls' closes the one check that would end it: a call to the real person on a known number.",
-    },
-    {
-      spots: ["s4", "h5"], type: "external_origin", weight: "bonus",
-      explain: "A message from our CEO would come from inside the tenant; the banner and AuthAs Anonymous show it came from the internet.",
-    },
-    {
-      spots: ["s1", "s5"], type: "display_name_spoof", weight: "bonus",
-      explain: "The mail client's first-contact tip: you have never received mail from this address, although the name is someone you hear from every week.",
-    },
-    {
-      spots: ["h3"], type: "odd_timing", weight: "bonus",
-      explain: "The webmail session came from a commercial VPN exit in Romania while the 'CEO' claims to be at a client site in Manchester.",
-      proof: "X-Originating-IP 203.0.113.74: AS64520 Kaleido Cloud, VPN exit.",
+      spots: ["e9", "h9"], type: "unusual_request", accept: ["external_origin"], weight: "bonus",
+      explain: "Why our filter let it through: the 2021 mail flow rule sets SCL -1 for any sender that claims quillbarrow.co.uk, so a forged From of our own domain skips spam filtering (SFV:SKN). With DMARC at p=none nothing else stopped it. This is a gap to close, not a sign the message is ours.",
+      proof: "Records: Exchange admin centre, rule 'Phone system alerts', SCL -1 for sender domain quillbarrow.co.uk. Headers: SCL:-1, SFV:SKN.",
     },
   ],
   decoys: [
-    { spot: "h2", explain: "The DKIM signature is Orbimail's own (d=orbimail.io, key at pm2024._domainkey.orbimail.io) and it verifies. Orbimail signs every user's mail; it says nothing about who typed the message." },
-    { spot: "h6", explain: "198.51.100.211 is an Orbimail outbound server inside _spf.orbimail.io. SPF passes for the provider, as it does for every Orbimail user." },
+    { spot: "s1", explain: "The From address is the CEO's real one, which is exactly why it fools people. The From line is typed by the sender; the stamp shows our mail system did not send it." },
+    { spot: "e5", explain: "The directory confirms gareth.pennock@quillbarrow.co.uk is his real address and gives his mobile, the number to call. It shows the address is right, not that he sent this." },
     { spot: "s14", explain: "Name and title are correct; they are on the public website. A correct signature is not evidence either way." },
-    { spot: "e4", explain: "A genuine mail from the CEO yesterday, from gareth.pennock@quillbarrow.co.uk inside our tenant. It shows his real address; it is not a tell." },
-    { spot: "h4", explain: "Return-Path matches From. That is normal for webmail; the mismatch that matters is Reply-To." },
+    { spot: "e4", explain: "A genuine mail from the CEO yesterday, written in our own tenant. It shows what his real mail looks like; it is not a tell." },
+    { spot: "s9", explain: "Being on a train before a client meeting is an ordinary reason to write instead of call. It proves nothing either way; the call to his known number is the check." },
+    { spot: "s8", explain: "A deadline before a meeting is how busy people write. It is pressure, but real requests carry it too, so it cannot decide the case." },
+    { spot: "h4", explain: "Return-Path quillbarrow.co.uk matches From, so SPF was checked against our own domain, and failed. The match itself proves nothing; the SPF result does." },
   ],
   clears: [
-    { spots: ["h7", "h2"], reason: "aligned_auth",
-      explain: "Our gateway's stamp shows SPF, DKIM and DMARC passing for orbimail.io: the message really left the mail system of orbimail.io, so the sender is not forged. That is worth checking and worth knowing, but it proves who sent it, not that it is safe: the question moves to who controls that account or domain." },
+    { spots: ["e4"], reason: "known_thread",
+      explain: "Yesterday's mail from the CEO to sales@ is genuine: written in our own Exchange Online, Message-ID from our tenant. It is the yardstick the reported message fails." },
   ],
   auth: {
-    sendingIp: "198.51.100.211",
-    envelopeDomain: "orbimail.io",
-    fromDomain: "orbimail.io",
-    dkimDomain: "orbimail.io",
-    spfAuthorizes: true,
-    dkimValid: true,
-    spfAligned: true,
-    dkimAligned: true,
-    dmarcPolicy: "reject",
-    dmarcResult: "pass",
+    sendingIp: "203.0.113.75",
+    envelopeDomain: "quillbarrow.co.uk",
+    fromDomain: "quillbarrow.co.uk",
+    dkimDomain: "none",
+    spfAuthorizes: false,
+    dkimValid: false,
+    spfAligned: false,
+    dkimAligned: false,
+    dmarcPolicy: "none",
+    dmarcResult: "fail",
     explain:
-      "Sending IP: 'Received: from out-04.smtp.orbimail.io (198.51.100.211)' is the hop into Microsoft; the hop below it is Orbimail's own webmail front-end handing the message to its outbound server; the address the user connected from, 203.0.113.74, is only recorded in X-Originating-IP. " +
-      "SPF: Return-Path exec.garethpennock@orbimail.io; TXT orbimail.io is 'include:_spf.orbimail.io', and _spf.orbimail.io lists 198.51.100.208/29, which holds .211: pass, aligned with From. " +
-      "DKIM: d=orbimail.io s=pm2024, key published, signature verifies, aligned. DMARC (RFC 9989): _dmarc.orbimail.io p=reject, and both mechanisms pass aligned: pass. " +
-      "Everything authenticates the free webmail provider. Nothing in it ties the message to quillbarrow.co.uk, and the Reply-To domain is not part of any of these checks.",
+      "Sending IP: 'Received: from mail.quillbarrow-ceo.com (203.0.113.75)' is the hop into Microsoft (CIP 203.0.113.75); the Postfix line below it is the sender's own server. " +
+      "SPF: Return-Path gareth.pennock@quillbarrow.co.uk; TXT quillbarrow.co.uk is 'v=spf1 include:spf.protection.outlook.com -all', which lists only Exchange Online, so 203.0.113.75 is not authorised: fail. A failing SPF cannot count for DMARC, even though the domain matches From. " +
+      "DKIM: there is no DKIM-Signature header: none. " +
+      "DMARC (RFC 9989): _dmarc.quillbarrow.co.uk is 'p=none'; neither SPF nor DKIM passes aligned, so the result is fail, and p=none asks receivers to take no action (action=none). " +
+      "Our own domain failed its own checks: the message did not come from our mail system.",
   },
+  authDecisive: true,
   actions: {
-    required: ["verify_out_of_band", "contact_actor_user", "block_sender", "purge_mailboxes", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
+    required: ["verify_out_of_band", "contact_actor_user", "purge_mailboxes", "notify_user", { action: "block_sender", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["close_tune_detection", "release_message", "isolate_host", "block_hash"],
   },
-  skills: ["Reply-To versus From", "Free webmail posing as an executive", "Gift card requests", "WHOIS age of a reply domain", "Authentication pass on a webmail provider"],
+  skills: ["Reading our gateway's SPF, DKIM and DMARC results", "A forged From of our own domain", "Reply-To versus From", "Gift card requests", "What DMARC p=none lets through"],
   reference:
     "Executive gift-card BEC; FBI IC3 2025 Internet Crime Report (published April 2026) ranks BEC second by reported loss, about USD 3.04 billion.",
 };

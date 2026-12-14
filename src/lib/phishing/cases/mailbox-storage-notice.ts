@@ -1,7 +1,8 @@
 import type { PhishCase } from "../types";
 
-const LINK = "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/upgrade.php?u=r.ashworth%40fenmarrow-water.co.uk";
-const SIGNIN = "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/signin.php?u=r.ashworth%40fenmarrow-water.co.uk";
+const HOST = "https://portal.fenmarrow-itdesk.com";
+const LINK = `${HOST}/mailbox/storage?u=r.ashworth%40fenmarrow-water.co.uk`;
+const SIGNIN = `${HOST}/mailbox/signin?u=r.ashworth%40fenmarrow-water.co.uk`;
 
 export const case_: PhishCase = {
   id: "mailbox-storage-notice",
@@ -21,7 +22,7 @@ export const case_: PhishCase = {
     to: "r.ashworth@fenmarrow-water.co.uk",
     date: "Tue 08/12/2026 06:47",
     dateSpot: "s3",
-    subject: "Mailbox Storage Limit Reached - Action Required within 24hrs",
+    subject: "Your mailbox is almost full",
     subjectSpot: "s2",
     clientBanners: [
       { spot: "s4", text: "CAUTION: This email came from outside Fenmarrow Water. Do not click links or open attachments unless you recognise the sender and know the content is safe." },
@@ -30,32 +31,31 @@ export const case_: PhishCase = {
     theme: { page: "#f3f5f8", card: "#ffffff", text: "#1f2937", muted: "#6b7280", link: "#1e40af", font: "system", width: 600, border: true },
     body: [
       { t: "logo", spot: "s6", brand: "Fenmarrow Water", color: "#1e40af", sub: "IT Service Desk" },
-      { t: "hero", spot: "s18", bg: "#1e40af", color: "#ffffff", inl: ["Mailbox Storage Alert"], sub: ["Email | Storage"] },
-      { t: "p", inl: [{ t: "spot", spot: "s7", text: "Dear User," }] },
+      { t: "hero", spot: "s18", bg: "#1e40af", color: "#ffffff", inl: ["Mailbox storage"], sub: ["IT Service Desk notification"] },
+      { t: "p", inl: [{ t: "spot", spot: "s7", text: "Hello Rachel," }] },
       { t: "p", inl: [
-        "Your mailbox ", { t: "b", text: "r.ashworth@fenmarrow-water.co.uk" }, " has reached ",
-        { t: "spot", spot: "s8", text: "49.8 GB of its 50 GB storage limit" },
-        ". New incoming emails are now being held and will be rejected.",
+        "Your mailbox ", { t: "b", text: "r.ashworth@fenmarrow-water.co.uk" }, " is using ",
+        { t: "spot", spot: "s8", text: "49.8 GB of its 50 GB limit" },
+        ". ",
+        { t: "spot", spot: "s10", text: "When it is full, new messages to you will be returned to their senders." },
       ] },
       { t: "p", inl: [
-        "Kindly upgrade your storage ",
-        { t: "spot", spot: "s9", text: "within 24 hours", bold: true },
-        " or ",
-        { t: "spot", spot: "s10", text: "you will loose access to all your emails and your account will be suspended" },
-        ".",
+        "You can move older mail to your online archive and raise the limit yourself on the storage page. ",
+        { t: "spot", spot: "s9", text: "Please do this by Thursday 10 December", bold: true },
+        " so that the change is in place before the holiday change freeze.",
       ] },
       { t: "p", inl: [
-        "To increase your mailbox quota for free, use the storage page: ",
-        { t: "link", spot: "s11", text: "https://portal.fenmarrow-water.co.uk/mailbox/storage", href: LINK },
+        "Storage page: ",
+        { t: "link", spot: "s11", text: `${HOST}/mailbox/storage`, href: LINK },
       ] },
-      { t: "button", spot: "s12", text: "Increase Storage Now", href: LINK, color: "#1e40af", shape: "rect" },
-      { t: "p", inl: [{ t: "spot", spot: "s13", text: "If you have already upgraded your mailbox, please ignore this message." }] },
+      { t: "button", spot: "s12", text: "Manage mailbox storage", href: LINK, color: "#1e40af", shape: "rect" },
+      { t: "p", inl: [{ t: "spot", spot: "s13", text: "If you have already archived older mail this week, you can ignore this message." }] },
       { t: "p", inl: [{ t: "spot", spot: "s19", text: "Thank you," }, " ", { t: "spot", spot: "s14", text: "Fenmarrow IT Service Desk", bold: true }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s15", text: "IT Service Desk | ext. 2250 | Monday to Friday 07:00 to 19:00" }] },
-      { t: "small", inl: [{ t: "spot", spot: "s20", text: "Ticket reference: MBX-48213" }] },
+      { t: "small", inl: [{ t: "spot", spot: "s20", text: "Ticket reference: INC0048213" }] },
       { t: "small", inl: [{ t: "spot", spot: "s16", text: "Fenmarrow Water Ltd. | Information Technology | Peterborough" }] },
-      { t: "small", inl: [{ t: "spot", spot: "s17", text: "This is an automated message. Please do not reply to this email." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s17", text: "This is an automated message. Replies to this address are not monitored." }] },
     ],
     headerSpots: [
       { spot: "h6", header: "Authentication-Results", match: "spf=pass (sender IP is 203.0.113.41)" },
@@ -89,7 +89,7 @@ Received: from localhost (localhost [127.0.0.1])
 Date: Tue, 8 Dec 2026 06:47:17 +0000
 To: r.ashworth@fenmarrow-water.co.uk
 From: "Fenmarrow IT Service Desk" <it-servicedesk@fenmarrow-itdesk.com>
-Subject: Mailbox Storage Limit Reached - Action Required within 24hrs
+Subject: Your mailbox is almost full
 Message-ID: <q7Xv2LmB9tRk4WzN0cHs8YpE3uJf6aDg1nKoVi5bQ@mail.fenmarrow-itdesk.com>
 X-Mailer: PHPMailer 6.9.1 (https://github.com/PHPMailer/PHPMailer)
 MIME-Version: 1.0
@@ -158,15 +158,15 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         finalUrl: SIGNIN,
         finalTitle: "Sign in | Fenmarrow Water",
         httpRequests: [
-          { method: "GET", url: LINK, status: 302, note: "Location: /mail/signin.php?u=r.ashworth%40fenmarrow-water.co.uk" },
+          { method: "GET", url: LINK, status: 302, note: "Location: /mailbox/signin?u=r.ashworth%40fenmarrow-water.co.uk" },
           { method: "GET", url: SIGNIN, status: 200, note: "text/html, 6.1 KB, Server: Apache/2.4.58 (Ubuntu), X-Powered-By: PHP/8.1.2" },
-          { method: "GET", url: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/assets/fw-logo.png", status: 200, note: "image/png, 9.4 KB" },
-          { method: "GET", url: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/assets/style.css", status: 200, note: "text/css, 3.2 KB" },
+          { method: "GET", url: `${HOST}/mailbox/assets/fw-logo.png`, status: 200, note: "image/png, 9.4 KB" },
+          { method: "GET", url: `${HOST}/mailbox/assets/style.css`, status: 200, note: "text/css, 3.2 KB" },
         ],
-        formAction: "http://portal.fenmarrow-water.co.uk.mailquota-upgrade.top/mail/post.php",
+        formAction: `${HOST}/mailbox/auth.php`,
         screenshotNote:
           "A white sign-in card with a blue Fenmarrow logo image and the heading 'Sign in to Fenmarrow Water'. The email box holds r.ashworth@fenmarrow-water.co.uk (taken from the u= parameter); " +
-          "the password box is empty. The address bar shows 'Not secure' (plain HTTP). Requests: 4, all to portal.fenmarrow-water.co.uk.mailquota-upgrade.top. Downloads: none.",
+          "the password box is empty; the form posts to portal.fenmarrow-itdesk.com/mailbox/auth.php. Requests: 4, all to portal.fenmarrow-itdesk.com. Downloads: none.",
       },
     ],
     domains: [
@@ -189,18 +189,22 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         ],
         categories: ["Newly registered domain"],
         firstSeen: "2026-12-06",
+        cert: {
+          issuer: "Let's Encrypt YR1",
+          subject: "CN=fenmarrow-itdesk.com",
+          san: ["fenmarrow-itdesk.com", "portal.fenmarrow-itdesk.com", "mail.fenmarrow-itdesk.com"],
+          notBefore: "2026-12-06T10:22:41Z",
+          notAfter: "2027-03-06T10:22:40Z",
+          ctFirstSeen: "2026-12-06",
+        },
       },
       {
-        domain: "mailquota-upgrade.top",
-        registered: "2026-12-06",
-        registrar: "Gname.com Pte. Ltd.",
-        registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.gname-dns.com", "ns2.gname-dns.com"],
+        domain: "portal.fenmarrow-itdesk.com",
         a: ["203.0.113.42"],
         asn: "AS64512 (Veloxa Hosting B.V., NL)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Listed 2026-12-07 after URL submissions for the path /mail/signin.php" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered parent domain" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -248,10 +252,10 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         asn: "AS64512 (Veloxa Hosting B.V.)",
         country: "Netherlands",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Hosts mailquota-upgrade.top and four other domains registered in December 2026" },
+          { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Hosts five domains registered in December 2026" },
           { engine: "Bastion", verdict: "unrated" },
         ],
       },
@@ -261,21 +265,21 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
       tz: "GMT (UTC+0)",
       total: 46,
       rows: [
-        { spot: "e1", time: "2026-12-08 06:47:19", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<q7Xv2LmB9tRk4WzN0cHs8YpE3uJf6aDg1nKoVi5bQ@mail.fenmarrow-itdesk.com>" },
-        { spot: "e2", time: "2026-12-08 06:47:21", recipient: "d.mensah@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<Zr4kWb8NnT1qXe6Lc0VyH3sDm9GpJu2fAo7iRt5EkY@mail.fenmarrow-itdesk.com>" },
-        { spot: "e3", time: "2026-12-08 06:47:24", recipient: "k.oyelaran@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<Hc6Qv1aYt9KxP3oWm7JdS0bLz5Ue2nFg8RkNi4TrBw@mail.fenmarrow-itdesk.com>" },
-        { time: "2026-12-08 06:48:02", recipient: "p.whitcombe@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<Ty3Mf8LwQ0jVs5Xb2KoHe9RnD6cPa1Gu4ZiEk7NqCm@mail.fenmarrow-itdesk.com>" },
-        { time: "2026-12-08 06:49:37", recipient: "servicedesk@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Mailbox Storage Limit Reached - Action Required within 24hrs", status: "Delivered", messageId: "<Bn5Rd0XkE7wJq2YtL9cFa4HsV1mUo6Pg3ZiTe8KyWj@mail.fenmarrow-itdesk.com>" },
+        { spot: "e1", time: "2026-12-08 06:47:19", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<q7Xv2LmB9tRk4WzN0cHs8YpE3uJf6aDg1nKoVi5bQ@mail.fenmarrow-itdesk.com>" },
+        { spot: "e2", time: "2026-12-08 06:47:21", recipient: "d.mensah@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Zr4kWb8NnT1qXe6Lc0VyH3sDm9GpJu2fAo7iRt5EkY@mail.fenmarrow-itdesk.com>" },
+        { spot: "e3", time: "2026-12-08 06:47:24", recipient: "k.oyelaran@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Hc6Qv1aYt9KxP3oWm7JdS0bLz5Ue2nFg8RkNi4TrBw@mail.fenmarrow-itdesk.com>" },
+        { time: "2026-12-08 06:48:02", recipient: "p.whitcombe@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Ty3Mf8LwQ0jVs5Xb2KoHe9RnD6cPa1Gu4ZiEk7NqCm@mail.fenmarrow-itdesk.com>" },
+        { time: "2026-12-08 06:49:37", recipient: "servicedesk@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Bn5Rd0XkE7wJq2YtL9cFa4HsV1mUo6Pg3ZiTe8KyWj@mail.fenmarrow-itdesk.com>" },
         { spot: "e4", time: "2026-12-07 16:02:11", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "servicedesk@fenmarrow-water.co.uk", subject: "INC0048126 resolved: printer on floor 2", status: "Delivered", messageId: "<CWLP265MB4418A2C7E05D91F3B64E8D0C2A7F19B5@CWLP265MB4418.GBRP265.PROD.OUTLOOK.COM>" },
       ],
     },
     proxyTz: "GMT (UTC+0)",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, location: "/mail/signin.php?u=d.mensah%40fenmarrow-water.co.uk", bytes: 408, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e5", time: "2026-12-08 06:58:40", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: LINK.replace("r.ashworth", "d.mensah"), status: 302, location: "/mailbox/signin?u=d.mensah%40fenmarrow-water.co.uk", bytes: 408, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 06:58:41", user: "d.mensah", host: "FW-LT-0412", method: "GET", url: SIGNIN.replace("r.ashworth", "d.mensah"), status: 200, bytes: 6239, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
-      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, location: "/mail/signin.php?u=k.oyelaran%40fenmarrow-water.co.uk", bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e6", time: "2026-12-08 07:03:15", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: LINK.replace("r.ashworth", "k.oyelaran"), status: 302, location: "/mailbox/signin?u=k.oyelaran%40fenmarrow-water.co.uk", bytes: 412, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:03:16", user: "k.oyelaran", host: "FW-LT-0388", method: "GET", url: SIGNIN.replace("r.ashworth", "k.oyelaran"), status: 200, bytes: 6251, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
-      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, location: "/mail/signin.php?u=r.ashworth%40fenmarrow-water.co.uk", bytes: 413, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
+      { spot: "e7", time: "2026-12-08 07:09:52", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: LINK, status: 302, location: "/mailbox/signin?u=r.ashworth%40fenmarrow-water.co.uk", bytes: 413, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:09:53", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: SIGNIN, status: 200, bytes: 6246, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Newly Registered Domain" },
       { time: "2026-12-08 07:10:30", user: "r.ashworth", host: "FW-LT-0517", method: "GET", url: "https://intranet.fenmarrow-water.co.uk/it/service-desk", status: 200, bytes: 48113, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", category: "Business" },
     ],
