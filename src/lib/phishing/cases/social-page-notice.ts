@@ -260,8 +260,8 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e4", time: "2026-12-08 10:33:12", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/vescartahotels", status: 200, bytes: 214733, action: "allowed", userAgent: UA_MAC, category: "Social Networking" },
-      { spot: "e5", time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", method: "GET", url: "https://www.circlo.network/settings/page/verification?page_id=6158843021", status: 200, bytes: 88120, action: "allowed", userAgent: UA_MAC, category: "Social Networking" },
+      { spot: "e4", time: "2026-12-08 10:33:12", user: "g.ferraris", host: "VH-MKT-MAC07", clientIp: "10.30.6.107", method: "GET", url: "https://www.circlo.network/vescartahotels", status: 200, bytes: 214733, action: "allowed", userAgent: UA_MAC, category: "Social Networking" },
+      { spot: "e5", time: "2026-12-08 10:33:40", user: "g.ferraris", host: "VH-MKT-MAC07", clientIp: "10.30.6.107", method: "GET", url: "https://www.circlo.network/settings/page/verification?page_id=6158843021", status: 200, bytes: 88120, action: "allowed", userAgent: UA_MAC, category: "Social Networking" },
     ],
     businessRecords: [
       {

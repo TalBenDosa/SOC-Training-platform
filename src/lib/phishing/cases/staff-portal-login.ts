@@ -177,12 +177,12 @@ export const case_: PhishCase = {
     proxySource: "Check Point GW-OSM-01 between the district offices and the data centre (URL Filtering and HTTPS Inspection), every staff workstation",
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 09:14:19", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: ROTA, status: 302, bytes: 1184, location: PAGE, referer: OWA, action: "allowed", userAgent: UA, category: "Government" },
-      { spot: "e6", time: "2026-12-08 09:14:20", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: PAGE, status: 200, bytes: 15873, referer: OWA, action: "allowed", userAgent: UA, category: "Government" },
-      { spot: "e7", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", method: "POST", url: ACTION, status: 302, bytes: 1406, requestBytes: 118, location: AFTER, referer: PAGE, action: "allowed", userAgent: UA, category: "Government" },
-      { spot: "e8", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: AFTER, status: 200, bytes: 3712, referer: PAGE, action: "allowed", userAgent: UA, category: "Government" },
-      { spot: "e9", time: "2026-12-08 09:15:08", user: "e.sjoberg", host: "WS-HC-033", method: "POST", url: SIGNIN_OIDC, status: 302, bytes: 1352, requestBytes: 2216, location: "/schema/norra/2026-12", referer: "https://sts.osmarby.se/", action: "allowed", userAgent: UA, category: "Government" },
-      { spot: "e10", time: "2026-12-08 09:15:09", user: "e.sjoberg", host: "WS-HC-033", method: "GET", url: ROTA, status: 200, bytes: 48215, referer: "https://sts.osmarby.se/", action: "allowed", userAgent: UA, category: "Government" },
+      { spot: "e5", time: "2026-12-08 09:14:19", user: "e.sjoberg", host: "WS-HC-033", clientIp: "10.42.16.33", method: "GET", url: ROTA, status: 302, bytes: 1184, location: PAGE, referer: OWA, action: "allowed", userAgent: UA, category: "Government" },
+      { spot: "e6", time: "2026-12-08 09:14:20", user: "e.sjoberg", host: "WS-HC-033", clientIp: "10.42.16.33", method: "GET", url: PAGE, status: 200, bytes: 15873, referer: OWA, action: "allowed", userAgent: UA, category: "Government" },
+      { spot: "e7", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", clientIp: "10.42.16.33", method: "POST", url: ACTION, status: 302, bytes: 1406, requestBytes: 118, location: AFTER, referer: PAGE, action: "allowed", userAgent: UA, category: "Government" },
+      { spot: "e8", time: "2026-12-08 09:15:07", user: "e.sjoberg", host: "WS-HC-033", clientIp: "10.42.16.33", method: "GET", url: AFTER, status: 200, bytes: 3712, referer: PAGE, action: "allowed", userAgent: UA, category: "Government" },
+      { spot: "e9", time: "2026-12-08 09:15:08", user: "e.sjoberg", host: "WS-HC-033", clientIp: "10.42.16.33", method: "POST", url: SIGNIN_OIDC, status: 302, bytes: 1352, requestBytes: 2216, location: "/schema/norra/2026-12", referer: "https://sts.osmarby.se/", action: "allowed", userAgent: UA, category: "Government" },
+      { spot: "e10", time: "2026-12-08 09:15:09", user: "e.sjoberg", host: "WS-HC-033", clientIp: "10.42.16.33", method: "GET", url: ROTA, status: 200, bytes: 48215, referer: "https://sts.osmarby.se/", action: "allowed", userAgent: UA, category: "Government" },
     ],
     signInLog: {
       source: "AD FS on sts.osmarby.se (event 1200, session = the event's ActivityId)",

@@ -456,7 +456,7 @@ X-MS-Exchange-CrossTenant-Id: 683ddea5-e6b8-46d7-8a79-0261b69d996a`,
       ],
     },
     endpointEvents: {
-      source: "EDR device timelines (EQ-NB-0418, EQ-NB-0377)",
+      source: "EDR device timelines (EQ-NB-0418, EQ-NB-0377); repeat connections of one process to one address are folded into their first row",
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e16", time: "2026-12-08 07:45:58", host: "EQ-NB-0377", user: "j.ostendorf", kind: "process", action: "ProcessCreated", process: "OUTLOOK.EXE", parent: "explorer.exe", commandLine: "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"" },

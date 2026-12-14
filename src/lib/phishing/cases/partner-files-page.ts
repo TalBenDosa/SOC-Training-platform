@@ -271,7 +271,7 @@ export const case_: PhishCase = {
       ],
     },
     endpointEvents: {
-      source: "EDR device timeline, MC-WS-021",
+      source: "EDR device timeline, MC-WS-021 (repeat connections of one process to one address are folded into their first row)",
       tz: "WET (UTC+0)",
       rows: [
         { spot: "e11", time: "2026-12-08 09:33:05", host: WS, user: "i.carvalhal", kind: "file", action: "FileCreated", process: "msedge.exe", path: "C:\\Users\\i.carvalhal\\Downloads\\Interim_audit_findings_2026.pdf", sha256: SHA_1 },

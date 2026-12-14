@@ -1967,3 +1967,90 @@ Tal (2026-12-14): "the goal is educational, so it is important that they reach t
 
 - Expert keeps the real proxy category "Newly Registered Domains" because legitimate expert cases show it; remove it everywhere if even a balanced category feels like a hint.
 - Loqvane is a new brand in brands.ts; it needs the same trademark register check as the others before production.
+
+## 24. Wave R (2026-12-14): one-line shortcuts in help pages, Records, page source and visible hosts
+
+Tal's rule: the goal is educational, so learners must reach the verdict on their own. No single visible line, tool line, word or label may decide a case; where realism and no-hints conflict, no-hints wins. Round 11 (C:/dev/phish-playtest/R11-SUMMARY.md; reports-v11/newcomer.md, tier1.md, tier2.md) confirmed that wave Q's engine labels no longer decide anything, and found the remaining one-line shortcuts below.
+
+### 24.1 Item 1: help pages and Records describe, they do not rule
+
+A brand help page, a KB article or an announcement stated the rule outright ("only on X", "never asks for", "always sign in at", "carries no link"), so one comparison decided. Each such line now describes what the sender does, and the case carries the evidence the learner assembles instead: the brand's genuine earlier messages (mail search, the thread, the order log), the WHOIS owner and age of both domains, the sign-in or device records. The same records clear the genuine twins, so reading them is not a malicious-only move.
+
+| Case | Rule line before | Now |
+|---|---|---|
+| parcel-address-text, missed-delivery-text | "Links in texts: vltr.post and veltrapost.com only" | "You may get texts with a short link on vltr.post to follow a parcel or to choose a new delivery day." The order log (e2) lists the courier texts Purchasing noted on earlier orders, with their vltr.post links; the copied "Customs or duty" field is gone |
+| import-charges-text, delivery-update-thread | "This is the only charge a text from us can point to"; "We never ask for card details or address confirmation by text" | The help page describes tracking links, delivery changes on the tracking page or in the app, and the vltr.post/i/ import-charges text |
+| mobile-plan-text, line-transfer-text | "Links in texts: telvio.eu only" | "Links in our texts open pages on www.telvio.eu: offers, your account, and number or SIM changes" |
+| meeting-app-download | "Windows installers are published only on dl.meetro.io and are signed by Meetro Inc." | The release notes say where to download the MSI and that administrators deploy the same MSI; the Intune package source (e29) and the two signers (e27, e28) carry it |
+| sso-session-page | "Always sign in at login.pakkasranta.com" | Describes the Okta dashboard, Okta Verify, the 12-hour session and the player-account site; Okta custom-domain record e69 and the earlier genuine sign-ins carry it |
+| authenticator-reregistration | KB-0412 "When: Only after the Service Desk resets" | "You have a new phone or lost your old one: call the Service Desk, which resets your Loqvane device; Loqvane then mails you an activation code"; j.claes's genuine activation mail carries it |
+| streaming-payment-update | "Account, payment and receipt mail comes from info@account.flickwave.tv"; "Flickwave will never ask for your card details" | The help record describes the failed-payment flow; her November receipt in mail search (e9) and WHOIS carry the sender |
+| network-message-page | "Sign-in: Only on www.workvine.io" | Describes the View message link; new genuine evidence: her 2 December Workvine message (mail search e19) and her click through wvmsg.net to www.workvine.io (proxy e17, e18) |
+| mailbox-storage-notice | KB-1024 "Desk mail about storage carries no link" | KB-1024 describes the online archive and the "Mailbox size" ticket; the supplier register and yesterday's genuine desk mail carry it |
+| contest-vote-text | Chirpa help "The site never sees your phone number or a code", "only when someone registers" | Describes login.chirpa.net with approval in the app, and the registration code texted when Chirpa is set up on a phone |
+| emergency-contacts-check | m1 "We will never ask you to send your password" | "...and you make any changes to your contacts in the portal itself" |
+| wallet-sign-in-notice, wallet-activity-review, business-wallet-review | Paylio banner "We will never ask for your password by email" | "Got a message about your account? Open the Paylio app or type paylio.money yourself and look under Activity." (one page, the same in all three) |
+| contract-signature-request, supply-agreement-envelope | Inkpath "never sends the code", "Signers never need an Inkpath password" | Describes signing: the sender gives the code by phone or another channel; an Inkpath account is optional |
+| payroll-register-message | "... to open.cloisend.net only" | "the envelope sends the code you type and the encrypted message to open.cloisend.net, which unlocks it" |
+
+Gate G75 (scripts/phish-gate-r.ts): no Records field, URL tool note (help pages, release notes, request notes) or earlier message in Mail search states an absolute rule: "never asks / sends / texts / sees", "always sign in / comes", "only on / at / from / after / when / if", "<domain> only", "the only charge / way / address", "carries no link". A sandbox measurement ("Requests after the 302: www.example.com only") is a fact and passes.
+
+### 24.2 Item 2: the page source is a tool step, and not decisive alone
+
+- The page source was the first tool tab and opened by default, and a form's post target was listed in the URLs tool as an artifact URL, so both were read before any tool. Now: the tab is "View source", after URLs, and shows nothing until "Fetch the page source" (a run, like the sandbox); URLs found only in the source, including same-host paths such as /.vq/challenge/v3/widget.js, are listed in the URLs tool after that fetch; a form's action is no longer an artifact URL (collect.ts). The play pack keeps the source under tools.viewSource and drops the form action from the artifact.
+- guest-photos-page and portal-check-page (look twins, G63): both pages are now the same loader once host, reference ID and save time are masked: a settings object, /.vq/challenge/v3/orchestrate.js and /.vq/challenge/v3/widget.js on the page's own host, a disabled button, no form handler, no clipboard call. Both scripts open in the URLs tool as minified code with a string table; a text search finds 'clipboard' 0 in each, with comparable counts. The clipboard write shows only in the sandbox run (navigator.clipboard 1 and the mshta line against 0 and empty) and on the endpoint (RunMRU, mshta from explorer). The attack's scripts are served by nginx, the genuine ones by Velquard's edge (a bonus, not a decider).
+- booking-card-page: the host is now pay.roomhold-checkout.com (a payment-provider style host under Tripsela branding) instead of tripsela-guestpay.com. The post target holdcheck-api.top appears only in the fetched source or the sandbox run. New record e12, the booking's payment page in the company's Tripsela account (the property's card check passed on 24 November, no payment request from the property). WHOIS (roomhold-checkout.com, 2026-12-04, privacy) and e12 judge it.
+- Gate G78: when a form posts to another host than the page's, that host is not in the ticket, the arrival line, the title or the page text.
+
+### 24.3 Item 3: sso-session-page (expert)
+
+The address bar login.pakkasranta-sso.com, the arrival line "The link starts with go.meetro.io, a webinar platform the marketing team uses" and the title decided it before the tools. Now the host is login.pakkasranta-games.com: the company is Pakkasranta Games Oy, its GitHub organisation is pakkasranta-games, and it really owns a second domain, pakkasrantagames.com (player accounts; WHOIS Pakkasranta Games Oy, 2016). The title is "Sign-in page from a session email" and the open redirect is found only in mail search m1 and proxy e1. WHOIS (pakkasranta-games.com, 2026-12-07, privacy, Dravon name servers), the Okta custom-domain record e69 and the Okta rows from the page host's own address settle it.
+
+### 24.4 Item 4: contest-vote-text
+
+- The texts read like a colleague: "Hannah here (central office). Random one, sorry! ... Would you mind voting for her if you get a sec?", "You tap vote and it checks it's you, one vote each", "Did yours go through? Mine did".
+- The Vigilo note is now "Shared hosting address; 11 domains point to it".
+- The story is in two records: Google Chat 13:27 (e6, Hannah to the IT desk: she sent the vote text from her work phone at lunch, voted first, and it texted her a code) and INC-7714 at 13:31 (e5: Chirpa logged her out at 13:20 and shows her number on another phone; it no longer says she typed the code). The learner joins them, plus the sandbox and the Chirpa help page.
+
+### 24.5 Item 5: labels and Decide-panel guidance
+
+- New Sender label forwarded_by_contact: "A real contact passed on a lure without knowing it (their own number or account, sent by them)". In contest-vote-text it is a bonus on e6; the sender line s1 and the directory e1 are a "Checked: benign" (the number is hers); David's reply to the real Hannah (s13) stays a decoy.
+- "Where a label goes" (shown in the Decide panel) now says: a real contact who passed the lure on gets that label on the record that shows they sent it themselves, and their own number or address can be marked Checked: benign; a fact seen only on the page behind a link (a fee, a card form, a password box) goes on the link or button that leads to that page, or on that page's proxy row. The Aftermath line now says a reply to a real contact who only passed the lure on is not "replied". parcel-address-text accepts the fee (payment_request, credential_request) on the link s6.
+
+### 24.6 Item 6: glossary and beginner help
+
+- New glossary terms "Google mail servers (gmail.com, google.com)" and "Microsoft mail servers (outlook.com)": a company on Google Workspace or Exchange Online sends its own staff mail through them, so these hops and IDs are normal for that company; personal accounts use the same servers, so they do not tell who sent it: read the From domain and our stamp.
+- Return-Path (plain): the return address on the envelope against the letterhead. Worksheet plain help for the envelope domain, SPF aligned and DKIM aligned now says what aligned means, why SPF can pass and not count (it checked the Return-Path domain), and gives one worked Yes and one worked No.
+- ARC at beginner: the Headers tool hides the ARC set (and the verifier's ARC lines) and says "ARC lines are hidden at this level..."; the play pack does the same. Gate G76: no beginner header spot sits on an ARC header.
+
+### 24.7 Item 7: Records gaps and record shape
+
+- ceo-quick-task: n.oduya's reply (mail search e3) opens as m1: she will buy the eight GBP 50 Cartwell cards when the shop opens at 9 and email the codes afterwards. Reported at 08:20, so no codes have left; contact_actor_user stays required, hold_payment is not needed, report_mule_account is wrong.
+- network-message-page: one plain line in the ticket record e14, "Which password she typed: her Workvine password (checked against her password manager), reused on the candidate portal; her work password is a different one". The date lines are gone. reset_outside_account required, reset_credentials optional.
+- wallet-sign-in-notice: Paylio's own login history (e4, opened by typing www.paylio.money): 08:04:09, Samsung SM-A566B, device ID and-5f2c91e0b7d4, IP 198.51.100.214 (the company exit address named in the proxy source), new device; earlier logins from his old phone and browser on the same IP. The Intune record carries the model and the Wi-Fi address 10.84.30.47, which is the proxy rows' clientIp. Clear sender_portal_confirms (usual_pattern, expected_by_user accepted).
+- guest-photos-page: the Partner Hub record says the guest is "On Tripsela since 5 December 2026; bookings 1; reviews 0", one day after the album domain was registered; attacker_account is now the label that counts (compromised_sender no longer accepted).
+- sso-session-page: no field is shared between Okta's System Log and AWS IAM Identity Center's sign-in events (AWS logs its own AuthWorkflowID, IdentityProviderId, credentialId and the UserName; Okta does not log the SAML assertion ID). The strongest real join is a value: the Okta app (record e70) sends user.email as the SAML NameID, and for an external identity provider AWS writes that NameID as UserName in UserAuthentication (e67) (docs.aws.amazon.com/singlesignon/latest/userguide/username-sign-in-cloudtrail-events.html, sign-in-events-examples.html, understanding-sign-in-events.html); the identity store maps it to userId 3448b4d8-... (e68). The key says the link is inferred.
+- portal-check-page: Records e35, three advanced-hunting queries on BY-NB-022 from 09:11 to 09:45: every process under t.vuletin (Chrome helpers, Teams web view, Excel), script hosts and installers under any account (0 rows), files written to Downloads (0 rows).
+- Record shape, gate G77: every proxy row now carries clientIp (fourteen cases filled, each host on its own office address; voicemail-notification by fork B), and every endpoint timeline says repeat connections of one process to one address are folded into their first row (six cases added).
+
+### 24.8 Item 8: courier-tracking-text
+
+Moved to beginner (scope step dropped; notify_user is a beginner action). G71: beginner 6 of 11 not malicious, intermediate 5 of 12 (42%).
+
+### 24.9 Item 9 (optional, designed, not built): an expert "short timeline"
+
+Tier2 asked to grade the chain, not only the marks. Design for Tal: at expert, after the scope step, the Decide panel asks for three to five timeline lines; each line is two marked rows plus the value they share (picked from the values in those rows: an IP, a session id, a hash, a message id). The key holds the chain as pairs of row spots with the accepted shared values (for example sso-session-page: e2 to e10 by 203.0.113.160 and time; e10 to e8 by session 102Rk8...; e67 to e68 by the NameID; e46 to e47 by role session name). Credit: a share of the scope part per right link, nothing for a link not in the key, a small cost for a pair whose value is not in both rows. Effort: a key field on every expert key (ten cases), a picker in the Decide panel, grader and gate (each link's value must appear in both rows). Not small, so it waits for Tal's decision.
+
+### 24.10 Domains, brands and names
+
+- research/phishing/domain-checks-r-b.json: pakkasranta-games.com (attacker) and pakkasrantagames.com (the studio's genuine second domain); also checked and unused: pakkasranta-id.com. research/phishing/domain-checks-r-c.json: roomhold-checkout.com (attacker); rejected staylinq.com (registered) and guestvaultpay.com (free, but close to real guest-payment product names). Method as before: RDAP via rdap.org 404 with a google.com control of 200, NXDOMAIN from dns.google, exact-string web search empty.
+- No new brand. New fictional recruiter name in network-message-page: Skarvbukt Rekruttering (web search found no company; "Nordkyst Bemanning" rejected because a similar name is registered in Norway).
+
+### 24.11 Tests
+
+src/lib/phishing/waver.test.ts: G75 to G78 on the set and on drifted copies, the ARC strip, the source fetch listing, the twins' masked sources, and one assertion per item above. r9.test, waveo.test and waveq.test follow the changes (the twin test now checks the loaders and the sandbox counts; the aligned example is a worked Yes and No; the network-message test reads the new records).
+
+### 24.12 Dropped and open
+
+- Dropped: the copied "Customs or duty" field on the two missed-delivery help records. Nothing was blocked by a safety filter.
+- Open for Tal: (1) sso-session-page's attacker host is the company's own full name with a hyphen (pakkasranta-games.com) next to a real second domain; some learners will still call any host other than pakkasranta.com malicious by habit. (2) Expert keeps the proxy category "Newly Registered Domain(s)" (wave Q decision). (3) booking-card-page now rests on a brandless payment-style host under Tripsela branding. (4) ceo-quick-task: the reply says no codes have left yet; the harder branch (codes sent, freeze the cards with Cartwell) is a different action set. (5) The Paylio banner and the Flickwave and Workvine help lines still advise opening the brand's app or site (advice, not a rule); they pass G75. (6) The parcel help record keeps a price line ("Redelivery: no charge"), a fact that pairs with the fee page. (7) Item 9, the expert timeline item, is designed above and not built.
