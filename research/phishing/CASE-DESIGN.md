@@ -2054,3 +2054,82 @@ src/lib/phishing/waver.test.ts: G75 to G78 on the set and on drifted copies, the
 
 - Dropped: the copied "Customs or duty" field on the two missed-delivery help records. Nothing was blocked by a safety filter.
 - Open for Tal: (1) sso-session-page's attacker host is the company's own full name with a hyphen (pakkasranta-games.com) next to a real second domain; some learners will still call any host other than pakkasranta.com malicious by habit. (2) Expert keeps the proxy category "Newly Registered Domain(s)" (wave Q decision). (3) booking-card-page now rests on a brandless payment-style host under Tripsela branding. (4) ceo-quick-task: the reply says no codes have left yet; the harder branch (codes sent, freeze the cards with Cartwell) is a different action set. (5) The Paylio banner and the Flickwave and Workvine help lines still advise opening the brand's app or site (advice, not a rule); they pass G75. (6) The parcel help record keeps a price line ("Redelivery: no charge"), a fact that pairs with the fee page. (7) Item 9, the expert timeline item, is designed above and not built.
+
+## 25. Wave S (2026-12-14): the message decides nothing, engines carry facts, records agree
+
+Tal's rule: the goal is educational, so learners must reach the verdict on their own. No single visible line, tool line, word or label may decide a case; where realism and no-hints conflict, no-hints wins. Input: round 12 (C:/dev/phish-playtest/R12-SUMMARY.md and reports-v12/newcomer.md, tier1.md, tier3.md).
+
+### 25.1 Item 1: the three cases the message decided
+
+- ceo-quick-task (beginner) gets a genuine look twin, thank-you-cards-request: Tollmere Surveyors Ltd (UK, Google Workspace, tollmere.co.uk). The real chief executive's December request for Cartwell thank-you cards, the same blocks and words (G63 f, with name and place swaps), internal Google path with dkim, spf and dmarc passing aligned, no Reply-To, his usual phone in the sign-in log, last year's identical request in mail search, expense claims EXP-2025-0872 and EXP-2024-0617, the gift-card policy and his calendar. Required: genuine_go_ahead (notify_user accepted). Both briefs quote "Should I go ahead and buy the cards?". In ceo-quick-task the wording is now a decoy (s7, s10, s11, s12, s19, s15); the decision sits on the Reply-To (h1 with the directory record e5, "Other mail addresses: none"), the failing DMARC and SPF, the anonymous origin and the Reply-To domain's WHOIS.
+- authenticator-reregistration (intermediate), option A: j.claes's genuine Loqvane activation mail (record e19) carries the same "Scan the code below" line, QR caption and lock wording; a change-calendar and intranet search (e20) returns 0 rows for this campaign. New genuine twin sign-in-app-activation: Waterschap Lindemaas (water authority, Netherlands, lindemaas.nl), Loqvane's real campaign RC-2026-12 from notify.loqvane.io, aligned under p=reject, change ICT-SEC-2026-0937, intranet notice, admin console campaign record; footer links to www.loqvane.io and www.lindemaas.nl. The 08:16 push record (e18): sent to two devices (her Samsung, registered 2025-02-17, and the iPhone activated at 08:11:36) and approved on her Samsung; her session is her own, but the attacker's iPhone now receives her pushes, so removing the device and harden_sign_in are required. Every AD FS 1200 row now has its Loqvane push row seconds before it. Body spots are decoys; the decision is on the QR decode, WHOIS, AD FS and push rows.
+- booking-card-page (intermediate) gets a genuine web twin, booking-payment-page: Kalvio Optics (Finland, kalvio.fi), Tripsela's own payment host secure.tripsela-pay.com (Tripsela Travel AB since 2019, CSC, own name servers, OV certificate), footer links to tripsela.com, the account's payment record showing the property's failed card check, a colleague's earlier card update on the same host. Both pages now read the same ("Update the card for your reservation"); booking-card-page's indicators moved to tool spots (WHOIS of roomhold-checkout.com and holdcheck-api.top, the hotel's compromised account, the account record). Both briefs quote "Before I type the company card in: is this page in order?".
+- mailbox-storage-notice: the first-contact tip ("You don't often get email from ...") is removed. Gate G83: the tip appears on a malicious case only where a non-malicious case at the same level shows it too (both Loqvane mails at intermediate show it).
+- Gate G63 f (scripts/phish-gate-r10.ts): mail twins have the same subject, display name, theme, avatar, banner count, block sequence and block text after the declared swaps and digit masking; shared body spots of three words or more are decoys in one key and never indicators of the malicious one.
+
+### 25.2 Item 2: the domain-versus-footer pattern
+
+A mail or page "shows the pattern" when it sits on one registrable domain and its footer links (footer row, small print, drawn pop-ups) go to another. Real brands do this. Genuine cases now show it at beginner and intermediate:
+
+| Case | Verdict | Sits on | Footer goes to |
+|---|---|---|---|
+| social-page-notice | legitimate | circlomail.net (circlo's own notification mail domain, circlo Inc. since 2016; From, Return-Path, DKIM d= and DMARC all on it) | circlo.network |
+| emergency-contacts-check | legitimate | ardveigh-housing.org.uk (staff mail) | www.ardveigh.org.uk (the association's public site since 2021, same name servers) |
+| ergonomic-chair-sale | spam | kadeo-supply.com | unsub.sendrift.net (the shop's email provider handles unsubscribes; List-Unsubscribe header too) |
+| business-wallet-review, sign-in-app-activation, booking-payment-page | legitimate | paylio-notices.com, loqvane.io, tripsela-pay.com | paylio.money, lindemaas.nl, tripsela.com |
+
+Gate G79 (scripts/phish-gate-s.ts): beginner 2/4 malicious against 2/4 non-malicious, intermediate 4/6 against 4/6 (at most 15 points apart, and a level where a malicious case shows it has a non-malicious one too). Advanced (1/4 against 2/3) and expert (1/6 against 4/5) lean the other way: there the gate only stops a malicious lean. G71 unchanged.
+
+### 25.3 Item 3: engines carry facts, not verdicts
+
+- Every engine row is now { engine, note? }: no Clean, Malicious, Suspicious or Unrated label anywhere. A note states a fact ("Registered 2026-12-01", "Bulk sender; recipient complaints since 2025", "Shared email service provider outbound pool"); an engine without a note is listed as "No note from ...".
+- Domains show categories, first seen and last seen; IPs show category, first and last seen and how many registered domains resolve to the address (passive DNS). Hash lookups state submissions and file names, not detections.
+- The Tools panel section is "Intel sources" (was "Threat intel"); the bad_reputation label is "Intel notes tie the domain, URL or IP to other abuse".
+- G73 retired; G80 (scripts/phish-gate-q.ts) fails any engine row with a key other than engine and note, any verdict word in a note or a hash line, a domain without categories, firstSeen or lastSeen, firstSeen before registration, and an IP without category and sharedDomains. G74 (product terms such as "Newly Registered Domain" only where a non-malicious case at that level shows them) stays.
+
+### 25.4 Item 4: glossary, examples, beginner help
+
+- New glossary term "Code sent by text": "A code a service texts you is a key to your account..." (contest-vote-text, bank-device-text, corporate-card-alert-text, card-payment-check-text).
+- The eSIM, port-out and SIM change lock term now matches only those uses; mobile-plan-text no longer shows it ("number or SIM changes" in a help line matched before). Gate G85 guards it.
+- forwarded_by_contact example no longer tells the vote case ("a colleague forwards a 'claim your parking refund' email he got himself"); bad_reputation, compromised_site and credential_request examples rewritten the same way. Gate G84: no indicator example or help line, action text or pick-line shares a five-word run with exactly one case (Authentication header-syntax examples and an action's own label excepted).
+- Beginner Headers open with two lines: "Read our gateway's dmarc= line first..." and "dmarc=fail can sit next to p=none (or policy=none): the domain's owner asked receivers only to report failures, not to block them, so the message was delivered anyway. The failure is still a failure." (RFC 7489 section 6.3, p=none is a monitoring policy.)
+- A copied sign-in box of a real app on someone else's domain: Decide-panel rule (25.5).
+
+### 25.5 Item 5: Decide-panel rules (appended at the end of GRADING_RULES, so the index filter keeps working)
+
+1. A copy of a real service's sign-in box on a domain it does not own: "Asks for credentials, MFA code or personal data" on the box, "Newly registered domain" on the WHOIS when new; "Page relays the real sign-in through the attacker" is the finer label when the tools show the relay, and the plainer label on the box counts too.
+2. Scope counts a person who gave away a password, code, PIN or token of any system (our directory, an outside platform, a carrier account), listed by their directory account; the reset or lock is chosen in the actions. SCOPE_KINDS accounts help says the same (line-transfer-text keeps a.feltgen for the carrier PIN).
+3. Purge or warn: a lure inside a genuine platform notification also waits in the platform's own inbox, so warning everyone who got it is required and purging our copies accepted (booking-card-page); when the email is the only way to the lure, purge.
+4. Texts: another number or sender name than the brand texts from is "Unexpected sender number or ID"; the brand's own sender name in the thread with its genuine texts, proven by a record, is "Forged sender ID"; a brand name alone proves nothing.
+
+### 25.6 Item 6: actions
+
+- New harden_sign_in ("Require phishing-resistant sign-in, a compliant device or token protection for the affected users"), in the intermediate Contain group. Required in sso-session-page, supply-agreement-envelope and authenticator-reregistration (MFA phishing through a relay); optional in voicemail-notification (a token taken from a managed device, where hardening helps less than revoking and reimaging).
+- New genuine_go_ahead ("Tell the user it is genuine and to go ahead through the normal process"), beginner and intermediate. Required (notify_user accepted) in thank-you-cards-request, booking-payment-page and import-charges-text; required with notify_user as the alternative in sign-in-app-activation; wrong in every malicious and spam key.
+- close_tune_detection: "Close a benign alert in our queue and tune the rule that raised it"; its text says it applies to an alert met in the case or in the records, and that with no alert there is nothing to close.
+
+### 25.7 Item 7: records agree with each other
+
+- wallet-sign-in-notice: the Intune record lists Authenticator on the new phone (installed 07:45, accounts restored from the company backup 07:48), and Paylio's console says two-step sign-in uses authenticator codes with a key unchanged since 2025-03-04, so the 08:04 code on a phone set up that morning is explained.
+- sso-session-page: actor_is_agent on every GitHub audit row; record e71 (GitHub audit search: public_key.create for SSH and deploy keys, oauth_access.create, personal_access_token: 0 rows each) and e72 (CloudTrail Lake: access key, user, login profile, policy and role changes, and Identity Center write events: 0 rows; DevOpsEngineer permission set session duration PT1H).
+- Certificates sit on the name they were issued for (G82): sts.osmarby.se, play.rufvera-notify.com, cdn-sync.helioport-media.com, login.pakkasranta-games.com, login.pakkasranta.com, login.kaurivale-id.nz and link.dunwray-alerts.com now have their own lookup entries; G59 accepts an apex without an A answer when every host served on it has its own entry.
+- Safe Links (G86): where the message's X-MS-Exchange-AtpMessageProperties lists SL, each proxy row that opens a link of the message follows the user's request to the wrapper (eur02 or gbr01.safelinks.protection.outlook.com, 302 to the link): voicemail-notification (both clicks), voice-message-link, guest-photos-page (both clicks). New rows are mapped in the keys (user_clicked, opened_no_data).
+- Categories (G81): every proxy row's category is one of the categories the domain lookup gives that host; twenty cases aligned (wvmessages.com, roomhold-checkout.com and others).
+
+### 25.8 Level mix (not shown to learners)
+
+Beginner 13 (7 not malicious), intermediate 14 (7), advanced 9 (4), expert 13 (6); 49 cases plus the practice case.
+
+### 25.9 Domains, brands and names
+
+- research/phishing/domain-checks-s.json: circlomail.net (circlo's notification domain) and ardveigh.org.uk (association website), both unregistered (RDAP 404 with a 200 control, NXDOMAIN on dns.google and cloudflare-dns.com, no exact-string web result). Forks: domain-checks-s-a.json (tollmere.co.uk), -s-b.json (lindemaas.nl; waterschaplindemaas.nl and wslindemaas.nl checked, unused), -s-c.json (tripsela-pay.com, kalvio.fi; kalvio-optics.fi unused; tripselapay.com not used after an RDAP timeout; tripsela-checkout.com rejected as too close to roomhold-checkout.com).
+- No new brand. Safe Links hosts and sendrift.net (checked in an earlier round) are reused.
+
+### 25.10 Tests
+
+src/lib/phishing/waves.test.ts: one block per item, the gates G79, G81 to G86 on the set and on drifted copies. waveq.test.ts: G80 replaces the G73 tests. r5.test.ts follows the scope help.
+
+### 25.11 Dropped and open
+
+- Nothing was blocked by a safety filter; nothing dropped.
+- Open for Tal: (1) In the Loqvane twins the genuine mail's "Privacy statement" and "Service Desk page" are links and the attack's are plain text; linking them on the attack would either need them as indicator spots (G14 against G63) or widen the G79 gap. (2) At advanced and expert the footer pattern leans to genuine cases (1/4 against 2/3, 1/6 against 4/5). (3) The booking twins keep different list titles ("Hotel booking page", "Hotel card update page"). (4) harden_sign_in is optional, not required, in voicemail-notification.
