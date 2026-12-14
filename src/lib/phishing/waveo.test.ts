@@ -37,10 +37,11 @@ describe("wave O gates hold on every shipped case", () => {
 describe("item 1: the copied command is not in the page source", () => {
   const c = caseOf("guest-photos-page");
   const src = c.artifact.kind === "web" ? c.artifact.source ?? "" : "";
-  it("the page fetches it from its own server at click time, with no encoding recipe", () => {
-    expect(src).toMatch(/fetch\("\/a\/7Rk2Pq\/check/);
-    expect(src).toMatch(/navigator\.clipboard\.writeText\(d\.ref\)/);
-    expect(src).not.toMatch(/mshta|powershell|fromCharCode|atob|base64|\\x[0-9a-f]{2}/i);
+  it("the page is a loader with no command and no encoding recipe (wave R: the click handler sits in widget.js)", () => {
+    expect(src).toMatch(/\/\.vq\/challenge\/v3\/widget\.js/);
+    expect(src).not.toMatch(/mshta|powershell|clipboard|fromCharCode|atob|base64|\\x[0-9a-f]{2}/i);
+    const widget = c.tools.urls.find(u => u.url.endsWith("/widget.js"))?.screenshotNote ?? "";
+    expect(widget).not.toMatch(/mshta|powershell/i);
   });
   it("the sandbox still shows the clipboard text and the one request the click sent", () => {
     const notes = c.tools.urls.map(u => u.screenshotNote ?? "").join(" ");
@@ -67,7 +68,8 @@ describe("item 2: an account the attacker opened on a real platform has its own 
     const g = (type: string) => gradePhish(k, { verdict: "malicious", flags: [{ spot, type: type as never }], actions: [] }, lvl);
     const ok = g("attacker_account").indicators.find(i => i.spots.includes(spot) && i.found);
     expect(ok?.typeCorrect, `${id} attacker_account`).toBe(true);
-    if (id !== "assistant-permissions-page") expect(g("compromised_sender").indicators.find(i => i.spots.includes(spot) && i.found)?.typeCorrect, `${id} compromised_sender`).toBe(true);
+    // Wave R: guest-photos-page now shows the guest account's age, so only the label the record supports counts.
+    if (id !== "assistant-permissions-page" && id !== "guest-photos-page") expect(g("compromised_sender").indicators.find(i => i.spots.includes(spot) && i.found)?.typeCorrect, `${id} compromised_sender`).toBe(true);
   });
 });
 
@@ -161,8 +163,9 @@ describe("item 7: glossary and labels", () => {
     expect(INDICATOR_TYPES.reply_to_mismatch.help).toMatch(/Check who owns the Reply-To domain/);
   });
   it("the beginner worksheet has an aligned example and says pass and not spam are not safe; ARC is hidden at beginner", () => {
-    expect(AUTH_FIELDS.find(f => f.key === "spfAligned")!.plain).toMatch(/is aligned; .* is not/);
-    expect(AUTH_FIELDS.find(f => f.key === "dkimAligned")!.plain).toMatch(/is aligned; .* is not/);
+    // Wave R: the aligned example is a worked Yes and a worked No.
+    expect(AUTH_FIELDS.find(f => f.key === "spfAligned")!.plain).toMatch(/Example: .*: Yes .*: No/);
+    expect(AUTH_FIELDS.find(f => f.key === "dkimAligned")!.plain).toMatch(/Example: .*: Yes\. .*: No/);
     expect(AUTH_MEANING.join(" ")).toMatch(/do not mean the message is safe/);
     for (const c of PHISH_CASES.filter(x => x.level === "beginner")) expect(caseGlossary(c).map(t => t.term), c.id).not.toContain("ARC");
     expect(AUTH_FIELDS.map(f => f.plain).join(" ")).not.toMatch(/RFC/);

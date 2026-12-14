@@ -5,7 +5,10 @@ const PAGE = `https://${HOST}/q/Q-26-04417?k=3fQv8LmZ2hTx7Rp1`;
 const OLD_PAGE = `https://${HOST}/q/Q-26-03981?k=Hx2pN7vQ4cLw9Zr5`;
 const SO_PAGE = `https://${HOST}/o/SO-26-11872?k=Wm5tB8xR3qKd6Yh2`;
 const VERIFY = `https://${HOST}/.vq/challenge/v3/verify`;
-const ORCH = "https://challenge.velquard.net/v3/orchestrate.js";
+// Wave R (R11 playtest): the check scripts are served on the protected host itself, by the provider's edge (the portal is a CNAME into it).
+const ORCH = `https://${HOST}/.vq/challenge/v3/orchestrate.js`;
+const WIDGET = `https://${HOST}/.vq/challenge/v3/widget.js`;
+const WIDGET_BYTES = 9812;
 const SESSION = "https://challenge.velquard.net/v3/session";
 const RID = "8e2b61d0c4f97a35";
 const INFO = `https://www.velquard.net/check-info?rid=${RID}`;
@@ -69,7 +72,8 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s6", text: `Reference ID: ${RID}` }] },
       { t: "small", inl: [{ t: "spot", spot: "s7", text: "Performance and security by" }, " ", { t: "link", spot: "s8", text: "Velquard", href: INFO }] },
     ],
-    source: `<!-- ${PAGE} (as saved by the analysis browser at 09:41; HTTP status 403) -->
+    // Wave R (R11 playtest): a loader only, the same as guest-photos-page once the host and the reference ID are masked.
+    source: `<!-- saved by the analysis browser at 09:41 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -79,19 +83,15 @@ export const case_: PhishCase = {
 <title>Security check</title>
 <style>.vq-page{background:#f5f6f8;font-family:system-ui,sans-serif}.vq-card{max-width:520px;margin:12vh auto;padding:0 16px}.vq-small{font-size:12px;color:#6b7280}</style>
 <script>window.__vq = { rid: "${RID}", host: "${HOST}", mode: "interactive", v: "3.41.2" };</script>
-<script src="${ORCH}" async></script>
+<script src="/.vq/challenge/v3/orchestrate.js" async></script>
+<script src="/.vq/challenge/v3/widget.js" defer></script>
 </head>
 <body class="vq-page">
-<main class="vq-card">
+<main class="vq-card" id="vq-card">
   <h1>${HOST}</h1>
   <p>Before the page opens, we check that this visit comes from a person.</p>
   <div id="vq-status" role="status">Checking your browser before you continue</div>
-  <form id="vq-form" method="post" action="/.vq/challenge/v3/verify">
-    <input type="hidden" name="vq_rid" value="${RID}">
-    <input type="hidden" name="vq_ctx" value="eyJ2IjozLCJoIjoicG9ydGFsLmJyb250ZW1hci5jb20iLCJwIjoiL3EvUS0yNi0wNDQxNyJ9.lfafn1iZcEg3GJ35Yz31dtHEUq30g7bz">
-    <input type="hidden" name="vq_answer" value="">
-    <button type="submit" id="vq-box" disabled>I am human</button>
-  </form>
+  <div id="vq-widget" data-rid="${RID}"><button type="button" id="vq-box" disabled>I am human</button></div>
   <noscript><p>Enable JavaScript and cookies to continue.</p></noscript>
   <p class="vq-small">Reference ID: ${RID}</p>
   <p class="vq-small">Performance and security by <a href="${INFO}" rel="noopener">Velquard</a></p>
@@ -118,14 +118,15 @@ export const case_: PhishCase = {
         httpRequests: [
           { method: "GET", url: PAGE, status: 403, note: `text/html, 6,798 bytes; Server: velquard; x-vq-mitigated: challenge; x-vq-rid: ${RID}; cache-control: no-store` },
           { method: "GET", url: ORCH, status: 200, note: "application/javascript, 87.0 KB; Server: velquard; cache-control: public, max-age=14400" },
+          { method: "GET", url: WIDGET, status: 200, note: `application/javascript, ${WIDGET_BYTES.toLocaleString("en-US")} bytes; Server: velquard; cache-control: public, max-age=14400` },
           { method: "POST", url: SESSION, status: 200, note: "sent by orchestrate.js; request text/plain, 0.7 KB; response application/json, 1.3 KB" },
-          { method: "POST", url: VERIFY, status: 302, note: `sent when the sandbox pressed 'I am human'; request application/x-www-form-urlencoded, 2.2 KB (fields vq_rid, vq_ctx, vq_answer); Location: ${PAGE}; set-cookie: vq_clearance=(value); Secure; HttpOnly; SameSite=None; Path=/; Max-Age=1800` },
+          { method: "POST", url: VERIFY, status: 302, note: `sent by widget.js when the sandbox pressed 'I am human'; request application/x-www-form-urlencoded, 2.2 KB (fields vq_rid, vq_ctx, vq_answer); Location: ${PAGE}; set-cookie: vq_clearance=(value); Secure; HttpOnly; SameSite=None; Path=/; Max-Age=1800` },
           { method: "GET", url: PAGE, status: 200, note: "text/html, 41,655 bytes; Server: velquard; x-vq-cache: BYPASS; x-portal-node: tp-app02" },
           { method: "GET", url: PORTAL_JS, status: 200, note: "application/javascript, 118 KB" },
         ],
         formAction: VERIFY,
         screenshotNote:
-          `First screen (HTTP 403): the host name ${HOST}, 'Before the page opens, we check that this visit comes from a person.', 'Checking your browser before you continue', a dark 'I am human' button (greyed until orchestrate.js had loaded and answered), 'Reference ID: ${RID}' and 'Performance and security by Velquard'. ` +
+          `First screen (HTTP 403): the host name ${HOST}, 'Before the page opens, we check that this visit comes from a person.', 'Checking your browser before you continue', a dark 'I am human' button (greyed until widget.js had loaded and orchestrate.js had answered), 'Reference ID: ${RID}' and 'Performance and security by Velquard'. ` +
           "The sandbox pressed 'I am human'. The form went to /.vq/challenge/v3/verify on the same host, the answer was 302 back to the quote address, and the second load showed 'Quote Q-26-04417, Brnistra Yachting d.o.o.': 23 lines (antifouling paint, zinc anodes, pump impellers, seacocks), total EUR 18,406.20 excluding VAT (intra-EU supply, reverse charge), valid until 22 December 2026, buttons 'Download PDF' and 'Accept quote' (not pressed). " +
           "Browser API calls recorded in the session: fetch 2, crypto.subtle.digest 512, canvas toDataURL 1, form submit 1, navigator.clipboard 0, document.execCommand 0. Clipboard at the end of the session: empty. Downloads: none. Processes started on the sandbox host outside the browser: none. Hosts contacted: portal.brontemar.com, challenge.velquard.net.",
       },
@@ -142,7 +143,17 @@ export const case_: PhishCase = {
         finalTitle: "orchestrate.js",
         httpRequests: [{ method: "GET", url: ORCH, status: 200, note: "application/javascript, 87.0 KB; Server: velquard; etag: \"v3.41.2-5d0c\"" }],
         screenshotNote:
-          "The browser shows minified JavaScript. First line: '/*! Velquard challenge v3.41.2 */'. Text search of the file: 'challenge.velquard.net/v3/session' 1, 'vq_answer' 3, 'requestSubmit' 1, 'crypto.subtle.digest' 2, 'toDataURL' 1, 'clipboard' 0, 'execCommand' 0.",
+          "The browser shows minified JavaScript. First line: '/*! Velquard challenge v3.41.2 */'. Names are one or two letters; most strings are read from a table of 212 entries through one decoder function. " +
+          "Text search of the file: 'clipboard' 0, 'execCommand' 0, 'fetch' 2, 'crypto.subtle.digest' 2, 'toDataURL' 1, 'atob' 3.",
+      },
+      {
+        url: WIDGET,
+        finalUrl: WIDGET,
+        finalTitle: "widget.js",
+        httpRequests: [{ method: "GET", url: WIDGET, status: 200, note: `application/javascript, ${WIDGET_BYTES.toLocaleString("en-US")} bytes; Server: velquard; etag: "v3.41.2-1f07"` }],
+        screenshotNote:
+          "The browser shows minified JavaScript. First line: '/*! Velquard widget v3.41.2 */'. Names are one or two letters; most strings are read from a table of 58 entries through one decoder function. " +
+          "Text search of the file: 'clipboard' 0, 'execCommand' 0, 'fetch' 0, 'requestSubmit' 1, 'innerHTML' 1, 'atob' 1, 'vq-box' 1.",
       },
       {
         url: INFO,
@@ -219,17 +230,20 @@ export const case_: PhishCase = {
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
       { spot: "e1", time: "2026-11-24 14:31:07", user: U, host: NB, clientIp: NB_IP, method: "GET", url: OLD_PAGE, status: 403, bytes: 6791, referer: "https://mail.google.com/", action: "allowed", userAgent: CHROME_158, category: "Business" },
-      { spot: "e2", time: "2026-11-24 14:31:08", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ORCH, status: 200, bytes: 86977, referer: "https://portal.brontemar.com/", action: "allowed", userAgent: CHROME_158, category: "Content Delivery Networks" },
+      { spot: "e2", time: "2026-11-24 14:31:08", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ORCH, status: 200, bytes: 86977, referer: OLD_PAGE, action: "allowed", userAgent: CHROME_158, category: "Business" },
+      { spot: "e32", time: "2026-11-24 14:31:08", user: U, host: NB, clientIp: NB_IP, method: "GET", url: WIDGET, status: 200, bytes: WIDGET_BYTES + 268, referer: OLD_PAGE, action: "allowed", userAgent: CHROME_158, category: "Business" },
       { spot: "e3", time: "2026-11-24 14:31:08", user: U, host: NB, clientIp: NB_IP, method: "POST", url: SESSION, status: 200, bytes: 1301, requestBytes: 731, referer: "https://portal.brontemar.com/", action: "allowed", userAgent: CHROME_158, category: "Content Delivery Networks" },
       { spot: "e4", time: "2026-11-24 14:31:15", user: U, host: NB, clientIp: NB_IP, method: "POST", url: VERIFY, status: 302, bytes: 164, requestBytes: 2204, location: OLD_PAGE, referer: OLD_PAGE, action: "allowed", userAgent: CHROME_158, category: "Business" },
       { spot: "e5", time: "2026-11-24 14:31:15", user: U, host: NB, clientIp: NB_IP, method: "GET", url: OLD_PAGE, status: 200, bytes: 39118, referer: OLD_PAGE, action: "allowed", userAgent: CHROME_158, category: "Business" },
       { spot: "e6", time: "2026-12-03 10:06:42", user: BUYER, host: NB2, clientIp: NB2_IP, method: "GET", url: SO_PAGE, status: 403, bytes: 6802, referer: "https://mail.google.com/", action: "allowed", userAgent: EDGE_159, category: "Business" },
-      { spot: "e7", time: "2026-12-03 10:06:43", user: BUYER, host: NB2, clientIp: NB2_IP, method: "GET", url: ORCH, status: 200, bytes: 87006, referer: "https://portal.brontemar.com/", action: "allowed", userAgent: EDGE_159, category: "Content Delivery Networks" },
+      { spot: "e7", time: "2026-12-03 10:06:43", user: BUYER, host: NB2, clientIp: NB2_IP, method: "GET", url: ORCH, status: 200, bytes: 87006, referer: SO_PAGE, action: "allowed", userAgent: EDGE_159, category: "Business" },
+      { spot: "e33", time: "2026-12-03 10:06:43", user: BUYER, host: NB2, clientIp: NB2_IP, method: "GET", url: WIDGET, status: 200, bytes: WIDGET_BYTES + 271, referer: SO_PAGE, action: "allowed", userAgent: EDGE_159, category: "Business" },
       { spot: "e8", time: "2026-12-03 10:06:43", user: BUYER, host: NB2, clientIp: NB2_IP, method: "POST", url: SESSION, status: 200, bytes: 1288, requestBytes: 728, referer: "https://portal.brontemar.com/", action: "allowed", userAgent: EDGE_159, category: "Content Delivery Networks" },
       { spot: "e9", time: "2026-12-03 10:06:51", user: BUYER, host: NB2, clientIp: NB2_IP, method: "POST", url: VERIFY, status: 302, bytes: 164, requestBytes: 2209, location: SO_PAGE, referer: SO_PAGE, action: "allowed", userAgent: EDGE_159, category: "Business" },
       { spot: "e10", time: "2026-12-03 10:06:51", user: BUYER, host: NB2, clientIp: NB2_IP, method: "GET", url: SO_PAGE, status: 200, bytes: 36540, referer: SO_PAGE, action: "allowed", userAgent: EDGE_159, category: "Business" },
       { spot: "e11", time: "2026-12-08 09:12:03", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PAGE, status: 403, bytes: 6806, referer: "https://mail.google.com/", action: "allowed", userAgent: CHROME_159, category: "Business" },
-      { spot: "e12", time: "2026-12-08 09:12:04", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ORCH, status: 200, bytes: 87019, referer: "https://portal.brontemar.com/", action: "allowed", userAgent: CHROME_159, category: "Content Delivery Networks" },
+      { spot: "e12", time: "2026-12-08 09:12:04", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ORCH, status: 200, bytes: 87019, referer: PAGE, action: "allowed", userAgent: CHROME_159, category: "Business" },
+      { spot: "e34", time: "2026-12-08 09:12:04", user: U, host: NB, clientIp: NB_IP, method: "GET", url: WIDGET, status: 200, bytes: WIDGET_BYTES + 266, referer: PAGE, action: "allowed", userAgent: CHROME_159, category: "Business" },
       { spot: "e13", time: "2026-12-08 09:12:04", user: U, host: NB, clientIp: NB_IP, method: "POST", url: SESSION, status: 200, bytes: 1296, requestBytes: 729, referer: "https://portal.brontemar.com/", action: "allowed", userAgent: CHROME_159, category: "Content Delivery Networks" },
       { spot: "e14", time: "2026-12-08 09:12:19", user: U, host: NB, clientIp: NB_IP, method: "POST", url: VERIFY, status: 302, bytes: 164, requestBytes: 2212, location: PAGE, referer: PAGE, action: "allowed", userAgent: CHROME_159, category: "Business" },
       { spot: "e15", time: "2026-12-08 09:12:19", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PAGE, status: 200, bytes: 41872, referer: PAGE, action: "allowed", userAgent: CHROME_159, category: "Business" },
@@ -237,7 +251,7 @@ export const case_: PhishCase = {
       { spot: "e17", time: "2026-12-08 09:14:52", user: U, host: NB, clientIp: NB_IP, method: "GET", url: LINES, status: 200, bytes: 22940, referer: PAGE, action: "allowed", userAgent: CHROME_159, category: "Business" },
     ],
     endpointEvents: {
-      source: "EDR device timeline, BY-NB-022, 2026-12-08 08:50 to 09:45: processes started by explorer.exe in t.vuletin's session, and connections to 203.0.113.190, 203.0.113.191 and 203.0.113.192",
+      source: "EDR device timeline, BY-NB-022, 2026-12-08 08:50 to 09:45: processes started by explorer.exe in t.vuletin's session, and connections to 203.0.113.190, 203.0.113.191 and 203.0.113.192 (repeat connections of one process to one address are folded into their first row)",
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e18", time: "2026-12-08 08:52:14", host: NB, user: "t.vuletin", kind: "process", action: "ProcessCreated", process: "chrome.exe", parent: "explorer.exe", commandLine: "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\"" },
@@ -401,6 +415,17 @@ Content-Type: multipart/alternative; boundary="tp-9b1e44c07a2f"`,
           { k: "Script activity", v: "Invoke-WebRequest https://deploy.brnistra-yachting.com/pkg/printdrv-2611.zip; Expand-Archive; pnputil.exe /add-driver *.inf /install" },
           { k: "MITRE ATT&CK", v: "T1059.001 PowerShell; T1105 Ingress Tool Transfer" },
           { k: "Automated investigation", v: "Pending approval (device group: semi-automated)" },
+        ],
+      },
+      // Wave R (R11 playtest, tier2): every process in her session after the click, not only what explorer.exe started.
+      {
+        spot: "e35",
+        system: "Microsoft Defender XDR (advanced hunting)",
+        title: "Three queries on BY-NB-022 (DeviceName \"by-nb-022\"), 2026-12-08 09:11 to 09:45 (CET)",
+        fields: [
+          { k: "DeviceProcessEvents | where AccountName =~ \"t.vuletin\" | summarize Count = count() by FileName, InitiatingProcessFileName", v: "3 rows: chrome.exe started by chrome.exe, Count 9; msedgewebview2.exe started by ms-teams.exe, Count 2; EXCEL.EXE started by explorer.exe, Count 1" },
+          { k: "DeviceProcessEvents | where FileName in~ (\"powershell.exe\", \"pwsh.exe\", \"cmd.exe\", \"mshta.exe\", \"wscript.exe\", \"cscript.exe\", \"rundll32.exe\", \"msiexec.exe\") (any account)", v: "0 rows" },
+          { k: "DeviceFileEvents | where InitiatingProcessAccountName =~ \"t.vuletin\" and FolderPath has \"\\\\Downloads\\\\\"", v: "0 rows" },
         ],
       },
       {

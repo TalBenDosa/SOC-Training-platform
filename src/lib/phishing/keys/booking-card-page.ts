@@ -6,31 +6,32 @@ export const key: PhishKey = {
   summary:
     "Card theft through a taken-over hotel account on a booking platform. Someone has the login of Hotel Lindtorp's partner account on Tripsela and uses it the way the hotel would: through Tripsela's own guest messaging. " +
     "That is why the message reached m.kurowiecka as a genuine Tripsela notice (SPF, DKIM and DMARC aligned for tripsela.com) and why the page knows her name, her dates, her room and the price: the person behind it can read the hotel's reservations. Real details prove access to the booking, not who is asking. " +
-    "The page itself is a faithful copy of the Tripsela look on tripsela-guestpay.com, a name Tripsela could own: brands do register separate domains for payments and notices, so the address bar alone does not decide. The domain lookup does. tripsela-guestpay.com was created on 4 December at a retail registrar with the owner hidden and the registrar's name servers, with a Let's Encrypt certificate from the same evening. Tripsela's own domain is from 2011, registered by Tripsela Travel AB at CSC on its own name servers, with an organisation-validated certificate, and none of those fingerprints is on the new domain. " +
+    "The page itself is a faithful copy of the Tripsela look on pay.roomhold-checkout.com, a name that reads like a hosted payment page: platforms and hotels do take card details on a payment provider's own domain under their branding, so the address bar alone does not decide. The domain lookup does. roomhold-checkout.com was created on 4 December at a retail registrar with the owner hidden and the registrar's name servers, with a Let's Encrypt certificate from the same evening; no payment provider runs card pages on a four-day-old, ownerless domain. Tripsela's own domain is from 2011, registered by Tripsela Travel AB at CSC on its own name servers, with an organisation-validated certificate. " +
+    "The travel account says the same from the other side: opened directly, the booking's Payment page shows the guarantee card checked by the property on 24 November and no payment request from the property, so the message's 'could not verify the card' matches nothing on record. " +
     "The card form posts to holdcheck-api.top, a third domain created on 3 December. The proxy shows that her browser opened the page and its three resources and sent nothing to holdcheck-api.top. A colleague, b.wilczarski, has a booking at the same hotel and got a notice of a message from it six seconds later. " +
     "Block both attacker hosts at the proxy (never tripsela.com, which carries every real booking mail), check who else opened the link, tell her not to enter card data and warn her colleague, whose copy came through the same genuine platform notice, call the hotel on the number in the booking confirmation so it can secure its account, and report the page and the abused hotel account to Tripsela. Nothing was downloaded and nothing ran, so isolating the laptop does nothing.",
   indicators: [
     {
-      // Wave P (Tal 2026-12-14): the host is a brand-plus-word name, a weak signal on its own; the domain lookup decides.
-      spots: ["s1", "e2", "e3", "e4", "e5"], type: "lookalike_domain", accept: ["subdomain_trick", "new_domain"], weight: "bonus",
+      // Wave R (R11 playtest): the host reads like a payment provider's, not like the brand; only the lookup shows whose it is.
+      spots: ["s1", "w1"], type: "brand_inconsistency", accept: ["lookalike_domain"], weight: "bonus",
       explain:
-        "tripsela-guestpay.com puts the brand's name in front of a word that fits the story. Brands do register such names for payments, so this alone is a reason to look the domain up, not a verdict. The lookup shows it is not Tripsela's: a four-day-old registration with the owner hidden, while the Help Centre and Privacy links at the bottom of this same page go to tripsela.com.",
-      proof: "Address bar: tripsela-guestpay.com; Domain lookup: tripsela-guestpay.com is its own registered domain, not a Tripsela name.",
+        "A Tripsela page on a host that belongs to neither Tripsela nor any payment provider. A hosted payment page under a platform's branding is normal; what is not normal is that the host's domain was registered four days ago with the owner hidden, while the Help Centre and Privacy links at the bottom of this same page go to tripsela.com.",
+      proof: "Address bar: pay.roomhold-checkout.com; Domain lookup: roomhold-checkout.com registered 2026-12-04, REDACTED FOR PRIVACY, against tripsela.com (Tripsela Travel AB, 2011).",
     },
     {
       spots: ["w1", "w2", "s1", "s12", "e2", "e3", "e4", "e5"], type: "new_domain", weight: "required", decides: true,
       explain:
-        "The ownership record settles who runs the page. tripsela-guestpay.com was created on 4 December, four days before the message, at NameSilo with the owner redacted and the registrar's default name servers; its certificate was issued by Let's Encrypt the same evening and first logged that day. " +
-        "Tripsela's domain was created in 2011 by Tripsela Travel AB at CSC, runs its own name servers and has an organisation-validated wildcard certificate. A brand does not take card details on a four-day-old domain with none of its own fingerprints. The form target holdcheck-api.top is a day older still.",
+        "The ownership record settles who runs the page. roomhold-checkout.com was created on 4 December, four days before the message, at NameSilo with the owner redacted and the registrar's default name servers; the certificate for pay.roomhold-checkout.com was issued by Let's Encrypt the same evening and first logged that day. " +
+        "Tripsela's domain was created in 2011 by Tripsela Travel AB at CSC, runs its own name servers and has an organisation-validated wildcard certificate. Neither a brand nor its payment provider takes card details on a four-day-old domain with no owner on record. The form target holdcheck-api.top is a day older still.",
       proof:
-        "Domain lookup / WHOIS: tripsela-guestpay.com registered 2026-12-04, NameSilo, REDACTED FOR PRIVACY, ns1 to ns3.dnsowl.com; certificate Let's Encrypt YR1, notBefore 2026-12-04 19:41, CT first seen 2026-12-04. holdcheck-api.top registered 2026-12-03, Gname. " +
+        "Domain lookup / WHOIS: roomhold-checkout.com registered 2026-12-04, NameSilo, REDACTED FOR PRIVACY, ns1 to ns3.dnsowl.com; certificate for pay.roomhold-checkout.com Let's Encrypt YR1, notBefore 2026-12-04 19:41, CT first seen 2026-12-04. holdcheck-api.top registered 2026-12-03, Gname. " +
         "tripsela.com: 2011-04-12, CSC Corporate Domains, Tripsela Travel AB, ns-a1/ns-a2.tripsela.com, Sectigo OV certificate.",
     },
     {
       spots: ["s12"], type: "form_offsite", weight: "required", decides: true,
       explain:
-        "The card form does not post to the page's own host, and not to Tripsela either: it sends name, card number, expiry and security code to holdcheck-api.top. Nothing on the page shows this; only the page source and the URLs tool do. A real payment step posts to the platform or its payment provider.",
-      proof: "Page source: <form method=\"POST\" action=\"https://holdcheck-api.top/v2/card/hold\">; URLs tool: form action of the replayed page; GET on it answers 405 Allow: POST.",
+        "The card form does not post to the page's own host, and not to Tripsela either: it sends name, card number, expiry and security code to holdcheck-api.top. Nothing on the page shows this; only the fetched page source and the sandbox run do. A real payment step posts to the platform or its payment provider.",
+      proof: "View source (fetched): <form method=\"POST\" action=\"https://holdcheck-api.top/v2/card/hold\">; URLs tool, sandbox run of the page: Form posts to holdcheck-api.top; GET on it answers 405 Allow: POST.",
     },
     {
       spots: ["e7", "e8"], type: "compromised_sender", weight: "required",
@@ -38,12 +39,18 @@ export const key: PhishKey = {
         "The link did not come from a look-alike mail. It came through Tripsela's own messaging, written in the hotel's name: the notice is real Tripsela mail and quotes the hotel's message, link included, and a notice of a message from the same hotel reached the second Wirbonia guest there six seconds later. " +
         "The channel is genuine; the hotel's partner account behind it is in someone else's hands. This is why 'it came from Tripsela' does not clear the link.",
       proof:
-        "Mail search: notice from messages@tripsela.com at 07:52:41, open it: DKIM d=mail.tripsela.com pass, SPF pass for 192.0.2.118, DMARC pass for tripsela.com; body 'Message from Hotel Lindtorp' with the tripsela-guestpay.com link. Next row: a notice of a message from Hotel Lindtorp about booking TS-6182-5519 (b.wilczarski) at 07:52:47.",
+        "Mail search: notice from messages@tripsela.com at 07:52:41, open it: DKIM d=mail.tripsela.com pass, SPF pass for 192.0.2.118, DMARC pass for tripsela.com; body 'Message from Hotel Lindtorp' with the pay.roomhold-checkout.com link. Next row: a notice of a message from Hotel Lindtorp about booking TS-6182-5519 (b.wilczarski) at 07:52:47.",
     },
     {
       spots: ["s14", "s15", "s16"], type: "credential_request", accept: ["payment_request"], weight: "bonus",
       explain:
         "Full card number, expiry and security code. A card form alone is not the tell: real booking sites ask for a card on their own pages. Where the form lives and where it posts decide.",
+    },
+    {
+      // Wave R (R11 playtest): the guest's own account, opened directly, contradicts the message.
+      spots: ["e12"], type: "claim_contradicted", accept: ["unusual_request"], weight: "bonus",
+      explain: "The message says the property could not verify the card. The booking's Payment page in the company's Tripsela account, opened directly, shows the guarantee card checked by the property on 24 November and no payment request from it. The record that would hold such a problem holds none.",
+      proof: "Records: Tripsela for Business, booking TS-6182-3407: Payment: card check by the property Passed 2026-11-24 14:09; payment requests from the property: None.",
     },
     {
       spots: ["s10"], type: "urgency", weight: "bonus",
@@ -85,7 +92,7 @@ export const key: PhishKey = {
   },
   // R7 playtest: the light intermediate scope step (accounts only).
   scope: { recipients: [], accounts: [], hosts: [] },
-  skills: ["Messages through a booking platform from a taken-over partner account", "Brand-plus-word domains and who really owns them", "Domain age and ownership with WHOIS and the certificate", "Where a card form posts"],
+  skills: ["Messages through a booking platform from a taken-over partner account", "A branded page on a payment-like host: who really owns it", "Domain age and ownership with WHOIS and the certificate", "Where a card form posts"],
   reference:
     "Hotel partner-account takeover on a booking platform, then card phishing of the hotel's guests through the platform's genuine messaging: " +
     "Secureworks Counter Threat Unit, 'Vidar Infostealer Steals Booking.com Credentials in Fraud Scam' (November 2023; stolen admin.booking.com logins used to message guests and ask them to confirm card details); " +

@@ -1,14 +1,15 @@
 import type { PhishCase } from "../types";
 
 /**
- * Round 7, designer A. A page opened from a message in a Tripsela booking thread. The Tripsela look,
+ * Round 7, designer A. A page opened from a message in a Tripsela booking thread. Wave R (R11 playtest): the page sits on a
+ * host named like a hosted payment page (pay.roomhold-checkout.com), so only WHOIS and the travel account settle it. The Tripsela look,
  * the tripsela.com DNS / WHOIS block and the help-centre URL are the ones set by how-it-works.
  */
 const REF = "TS-6182-3407";
-const PAGE = `https://tripsela-guestpay.com/r/${REF}/confirm?k=Hq7Zp2LwX9`;
-const CSS = "https://tripsela-guestpay.com/assets/ts-pay.css";
-const MARK = "https://tripsela-guestpay.com/assets/ts-mark.svg";
-const ICON = "https://tripsela-guestpay.com/assets/ts-favicon.png";
+const PAGE = `https://pay.roomhold-checkout.com/r/${REF}/confirm?k=Hq7Zp2LwX9`;
+const CSS = "https://pay.roomhold-checkout.com/assets/ts-pay.css";
+const MARK = "https://pay.roomhold-checkout.com/assets/ts-mark.svg";
+const ICON = "https://pay.roomhold-checkout.com/assets/ts-favicon.png";
 const FORM = "https://holdcheck-api.top/v2/card/hold";
 const HELP = "https://help.tripsela.com/";
 const PRIVACY = "https://www.tripsela.com/legal/privacy";
@@ -160,7 +161,7 @@ export const case_: PhishCase = {
         formAction: FORM,
         screenshotNote:
           "A light teal page with the word 'Tripsela' at the top and a teal band 'Confirm your card to keep your reservation'. A table: Marta Kurowiecka, 1 adult; Mon 14 Dec 2026 to Thu 17 Dec 2026; 1 x Superior Single Room; SEK 5,370. " +
-          "A card form with 'Name on card' filled in (Marta Kurowiecka) and empty boxes for card number, expiry date and security code; an orange 'Confirm card' button. Hosts requested: tripsela-guestpay.com (4 requests). Files downloaded: 0.",
+          "A card form with 'Name on card' filled in (Marta Kurowiecka) and empty boxes for card number, expiry date and security code; an orange 'Confirm card' button. Hosts requested: pay.roomhold-checkout.com (4 requests). Files downloaded: 0.",
       },
       {
         url: FORM,
@@ -210,7 +211,7 @@ export const case_: PhishCase = {
     ],
     domains: [
       {
-        domain: "tripsela-guestpay.com",
+        domain: "roomhold-checkout.com",
         registered: "2026-12-04",
         registrar: "NameSilo, LLC",
         registrant: "REDACTED FOR PRIVACY",
@@ -228,8 +229,8 @@ export const case_: PhishCase = {
         firstSeen: "2026-12-05",
         cert: {
           issuer: "Let's Encrypt YR1",
-          subject: "CN=tripsela-guestpay.com",
-          san: ["tripsela-guestpay.com", "www.tripsela-guestpay.com"],
+          subject: "CN=pay.roomhold-checkout.com",
+          san: ["pay.roomhold-checkout.com", "roomhold-checkout.com"],
           notBefore: "2026-12-04T19:41:07Z",
           notAfter: "2027-03-04T19:41:06Z",
           ctFirstSeen: "2026-12-04",
@@ -496,7 +497,7 @@ Content-Type: multipart/alternative; boundary="ts-5b81d0e3a7c4f912"`,
             "Hotel Lindtorp sent you a message about your booking TS-6182-5519 (Stockholm, Mon 14 Dec to Thu 17 Dec).\n\n" +
             "Message from Hotel Lindtorp:\n" +
             "\"Dear Bartosz Wilczarski, thank you for choosing Hotel Lindtorp. Our payment system could not verify the card that guarantees your reservation. " +
-            "To keep your room, please confirm your card within 24 hours here: https://tripsela-guestpay.com/r/TS-6182-5519/confirm?k=Vw3Kd8NpL5 " +
+            "To keep your room, please confirm your card within 24 hours here: https://pay.roomhold-checkout.com/r/TS-6182-5519/confirm?k=Vw3Kd8NpL5 " +
             "Without confirmation the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
             "Read and reply: https://www.tripsela.com/messages/TS-6182-5519\n" +
             "You can also reply to this email; your answer goes to the property through Tripsela.\n\n" +
@@ -519,6 +520,19 @@ Content-Type: multipart/alternative; boundary="ts-5b81d0e3a7c4f912"`,
           { k: "Status", v: "Confirmed (last change 2026-11-24 14:07 by m.kurowiecka)" },
           { k: "Property phone (from the booking confirmation)", v: "+46 8 465 004 37" },
           { k: "Other bookings at this property", v: "TS-6182-5519, Bartosz Wilczarski (b.wilczarski@wirbonia.pl), same dates" },
+        ],
+      },
+      // Wave R (R11 playtest): the guest's own side of the booking, opened in the travel account, not through the message.
+      {
+        spot: "e12",
+        system: "Tripsela for Business, company account Wirbonia (travel desk view)",
+        title: `Booking ${REF}: Payment`,
+        fields: [
+          { k: "Guarantee card", v: "Visa ending 6093 (company travel card), added 2026-11-24 14:07" },
+          { k: "Card check by the property", v: "Passed, 2026-11-24 14:09" },
+          { k: "Payment requests from the property", v: "None" },
+          { k: "Messages from the property", v: "1 (2026-12-08 07:52, 'Dear Marta Kurowiecka, thank you for choosing Hotel Lindtorp...')" },
+          { k: "Viewed", v: "2026-12-08 09:03 by m.kurowiecka" },
         ],
       },
     ],

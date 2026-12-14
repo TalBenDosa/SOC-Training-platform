@@ -66,10 +66,18 @@ describe("the tools decide", () => {
     const rows = caseOf(TWIN).tools.proxyLogs!;
     expect(rows.some(r => /MSIE 7\.0/.test(r.userAgent ?? "") && r.method === "GET")).toBe(true);
   });
-  it("the source writes the clipboard on the twin only", () => {
-    const src = (id: string) => { const a = caseOf(id).artifact; return a.kind === "web" ? a.source : ""; };
-    expect(src(TWIN)).toMatch(/navigator\.clipboard\.writeText/);
-    expect(src(GENUINE)).not.toMatch(/navigator\.clipboard/);
+  it("wave R: the two sources are the same loader; the sandbox, not the source, shows the clipboard write", () => {
+    const src = (id: string) => { const c = caseOf(id); const a = c.artifact; if (a.kind !== "web") return ""; const host = new URL(a.url).host; return a.source.split(host).join("<HOST>").replace(/\b[0-9a-f]{16}\b/g, "<RID>").replace(/at \d\d:\d\d/, "at <T>"); };
+    expect(src(TWIN)).toBe(src(GENUINE));
+    expect(src(TWIN)).not.toMatch(/clipboard|onclick|addEventListener|<form/i);
+    const note = (id: string) => caseOf(id).tools.urls.map(u => u.screenshotNote ?? "").join(" ");
+    expect(note(TWIN)).toMatch(/navigator\.clipboard 1/);
+    expect(note(GENUINE)).toMatch(/navigator\.clipboard 0/);
+    // Both pages load their check scripts from their own host, and the scripts are readable in the URLs tool.
+    for (const id of [TWIN, GENUINE]) for (const f of ["orchestrate.js", "widget.js"]) {
+      const u = caseOf(id).tools.urls.find(x => x.url.endsWith(`/.vq/challenge/v3/${f}`));
+      expect(u?.screenshotNote, `${id} ${f}`).toMatch(/'clipboard' 0/);
+    }
   });
   it("the copied command is short and display-only (no encoding, no download cradle in it)", () => {
     // Wave O: the page fetches the text at click time, so the command is read from the sandbox's clipboard line.

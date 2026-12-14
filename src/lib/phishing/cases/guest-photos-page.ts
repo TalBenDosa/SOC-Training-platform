@@ -15,6 +15,11 @@ const PHOTO2 = `https://${HOST}/a/7Rk2Pq/p/02.jpg`;
 const RID = "07e285c080561cda";
 /** Wave O: the button fetches the copied text and the steps from the page's own server at click time, as kits do, so the source holds neither. */
 const CHECK = `https://${HOST}/a/7Rk2Pq/check?rid=${RID}`;
+/** Wave R (R11 playtest): the page is a loader only; the check scripts are separate files on the page's own host, as on portal-check-page. */
+const ORCH = `https://${HOST}/.vq/challenge/v3/orchestrate.js`;
+const WIDGET = `https://${HOST}/.vq/challenge/v3/widget.js`;
+const ORCH_BYTES = 32186;
+const WIDGET_BYTES = 6348;
 const INFO = `https://www.velquard.net/check-info?rid=${RID}`;
 const NEXT = "pelmora-cdn.com";
 const HTA = `https://${NEXT}/v/482913`;
@@ -108,7 +113,9 @@ export const case_: PhishCase = {
       { t: "small", inl: [{ t: "spot", spot: "s6", text: `Reference ID: ${RID}` }] },
       { t: "small", inl: [{ t: "spot", spot: "s7", text: "Performance and security by" }, " ", { t: "link", spot: "s8", text: "Velquard", href: INFO }] },
     ],
-    source: `<!-- ${PAGE} (as saved by the analysis browser at 09:52; HTTP status 200) -->
+    // Wave R (R11 playtest): a loader only, the same as portal-check-page once the host and the reference ID are masked.
+    // What the button does lives in widget.js; the learner reads it in the URLs tool and sees what it did in the sandbox run.
+    source: `<!-- saved by the analysis browser at 09:52 -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,29 +124,20 @@ export const case_: PhishCase = {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security check</title>
 <style>.vq-page{background:#f5f6f8;font-family:system-ui,sans-serif}.vq-card{max-width:520px;margin:12vh auto;padding:0 16px}.vq-small{font-size:12px;color:#6b7280}</style>
+<script>window.__vq = { rid: "${RID}", host: "${HOST}", mode: "interactive", v: "3.41.2" };</script>
+<script src="/.vq/challenge/v3/orchestrate.js" async></script>
+<script src="/.vq/challenge/v3/widget.js" defer></script>
 </head>
 <body class="vq-page">
 <main class="vq-card" id="vq-card">
   <h1>${HOST}</h1>
   <p>Before the page opens, we check that this visit comes from a person.</p>
   <div id="vq-status" role="status">Checking your browser before you continue</div>
-  <form id="vq-form" onsubmit="return false">
-    <button type="button" id="vq-box">I am human</button>
-  </form>
+  <div id="vq-widget" data-rid="${RID}"><button type="button" id="vq-box" disabled>I am human</button></div>
+  <noscript><p>Enable JavaScript and cookies to continue.</p></noscript>
   <p class="vq-small">Reference ID: ${RID}</p>
   <p class="vq-small">Performance and security by <a href="${INFO}" rel="noopener">Velquard</a></p>
 </main>
-<script>
-document.getElementById("vq-box").addEventListener("click", function () {
-  fetch("/a/7Rk2Pq/check?rid=${RID}", { cache: "no-store" })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      navigator.clipboard.writeText(d.ref);
-      document.getElementById("vq-card").innerHTML = d.html;
-      setTimeout(function () { location.href = d.next; }, 30000);
-    });
-});
-</script>
 </body>
 </html>`,
   },
@@ -155,6 +153,8 @@ document.getElementById("vq-box").addEventListener("click", function () {
         finalTitle: "Photos",
         httpRequests: [
           { method: "GET", url: PAGE, status: 200, note: "text/html, 5,906 bytes; Server: nginx/1.24.0; cache-control: no-store" },
+          { method: "GET", url: ORCH, status: 200, note: `application/javascript, ${ORCH_BYTES.toLocaleString("en-US")} bytes; Server: nginx/1.24.0` },
+          { method: "GET", url: WIDGET, status: 200, note: `application/javascript, ${WIDGET_BYTES.toLocaleString("en-US")} bytes; Server: nginx/1.24.0` },
           { method: "GET", url: ICON, status: 200, note: "image/x-icon, 894 bytes; Server: nginx/1.24.0" },
           { method: "GET", url: CHECK, status: 200, note: "application/json, 318 bytes; Server: nginx/1.24.0; cache-control: no-store; sent when the sandbox pressed 'I am human'" },
           { method: "GET", url: ALBUM, status: 200, note: "text/html, 7,388 bytes; Server: nginx/1.24.0; sent 30 s after the sandbox pressed 'I am human'" },
@@ -162,11 +162,29 @@ document.getElementById("vq-box").addEventListener("click", function () {
           { method: "GET", url: PHOTO2, status: 200, note: "image/jpeg, 163,781 bytes" },
         ],
         screenshotNote:
-          `First screen (HTTP 200): the host name ${HOST}, 'Before the page opens, we check that this visit comes from a person.', 'Checking your browser before you continue', a dark 'I am human' button, 'Reference ID: ${RID}' and 'Performance and security by Velquard'. ` +
+          `First screen (HTTP 200): the host name ${HOST}, 'Before the page opens, we check that this visit comes from a person.', 'Checking your browser before you continue', a dark 'I am human' button (greyed until widget.js had loaded), 'Reference ID: ${RID}' and 'Performance and security by Velquard'. ` +
           `The sandbox pressed 'I am human'. Requests sent on the click: 1 (GET /a/7Rk2Pq/check?rid=${RID}, answered with JSON fields ref, html and next). The card was then replaced by the html field: a panel 'Verification steps', '1. Press the Windows key and R together. 2. Press Ctrl and V. 3. Press Enter.', with the same reference ID. ` +
           "Thirty seconds later the page loaded /a/7Rk2Pq/album: two photos without text, a white folding shower seat on a tiled wall and an aluminium ramp over three steps at a front door. " +
           `Browser API calls recorded in the session: fetch 1, crypto.subtle.digest 0, canvas toDataURL 0, form submit 0, navigator.clipboard 1 (writeText, the ref field of the JSON reply), document.execCommand 0. Clipboard at the end of the session: '${RUN_TEXT}'. ` +
           `Downloads: none. Processes started on the sandbox host outside the browser: none. Hosts contacted: ${HOST}.`,
+      },
+      {
+        url: ORCH,
+        finalUrl: ORCH,
+        finalTitle: "orchestrate.js",
+        httpRequests: [{ method: "GET", url: ORCH, status: 200, note: `application/javascript, ${ORCH_BYTES.toLocaleString("en-US")} bytes; Server: nginx/1.24.0; etag: "6751c3a2-7dba"` }],
+        screenshotNote:
+          "The browser shows minified JavaScript. First line: '/*! Velquard challenge v3.41.2 */'. Names are one or two letters; most strings are read from a table of 96 entries through one decoder function. " +
+          "Text search of the file: 'clipboard' 0, 'execCommand' 0, 'fetch' 0, 'crypto.subtle.digest' 1, 'toDataURL' 1, 'atob' 2.",
+      },
+      {
+        url: WIDGET,
+        finalUrl: WIDGET,
+        finalTitle: "widget.js",
+        httpRequests: [{ method: "GET", url: WIDGET, status: 200, note: `application/javascript, ${WIDGET_BYTES.toLocaleString("en-US")} bytes; Server: nginx/1.24.0; etag: "6751c3a2-18cc"` }],
+        screenshotNote:
+          "The browser shows minified JavaScript. First line: '/*! Velquard widget v3.41.2 */'. Names are one or two letters; most strings are read from a table of 61 entries through one decoder function. " +
+          "Text search of the file: 'clipboard' 0, 'execCommand' 0, 'fetch' 1, 'requestSubmit' 0, 'innerHTML' 1, 'atob' 2, 'vq-box' 1.",
       },
       {
         url: HTA,
@@ -339,8 +357,12 @@ document.getElementById("vq-box").addEventListener("click", function () {
     proxyLogs: [
       { spot: "e1", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: PAGE, status: 200, bytes: 6148, action: "allowed", userAgent: EDGE_159, category: "Photography" },
       { spot: "e2", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: ICON, status: 200, bytes: 1108, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e47", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: ORCH, status: 200, bytes: ORCH_BYTES + 271, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e48", time: "2026-12-08 08:47:22", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: WIDGET, status: 200, bytes: WIDGET_BYTES + 266, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
       { spot: "e3", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PAGE, status: 200, bytes: 6141, action: "allowed", userAgent: EDGE_159, category: "Photography" },
       { spot: "e4", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ICON, status: 200, bytes: 1104, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e45", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ORCH, status: 200, bytes: ORCH_BYTES + 262, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e46", time: "2026-12-08 08:53:19", user: U, host: NB, clientIp: NB_IP, method: "GET", url: WIDGET, status: 200, bytes: WIDGET_BYTES + 259, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
       { spot: "e39", time: "2026-12-08 08:53:31", user: U, host: NB, clientIp: NB_IP, method: "GET", url: CHECK, status: 200, bytes: 539, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
       { spot: "e5", time: "2026-12-08 08:53:53", user: U, host: NB, clientIp: NB_IP, method: "GET", url: HTA, status: 200, bytes: 3064, action: "allowed", userAgent: MSHTA_UA, category: "Miscellaneous or Unknown" },
       { spot: "e6", time: "2026-12-08 08:53:56", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ZIP, status: 200, bytes: ZIP_BYTES + 257, action: "allowed", userAgent: PS_UA, category: "Miscellaneous or Unknown" },
@@ -502,6 +524,8 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           { k: "Guest contact", v: "Through Tripsela messages (relay address msg-7305228114@reply.tripsela.com)" },
           { k: "Messages", v: "1 from the guest (Tue 8 Dec 2026 08:41), 0 replies" },
           { k: "Earlier stays of this guest at Folhara hotels", v: "0" },
+          // Wave R (R11 playtest, tier2): the guest account's age, so a new account and a taken-over one can be told apart.
+          { k: "Guest profile", v: "On Tripsela since 5 December 2026; bookings on Tripsela: 1 (this one); reviews written: 0" },
         ],
       },
       {

@@ -1,0 +1,15 @@
+{
+  "checked": [
+    {
+      "domain": "roomhold-checkout.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search for 'roomhold-checkout' and 'roomhold checkout': no site, company or product (booking-card-page, the page host pay.roomhold-checkout.com, replaces tripsela-guestpay.com)",
+      "result": "unregistered"
+    }
+  ],
+  "rejected": [
+    { "domain": "staylinq.com", "checkedOn": "2026-12-14", "reason": "registered (RDAP 200)" },
+    { "domain": "guestvaultpay.com", "checkedOn": "2026-12-14", "reason": "unregistered, but close to real guest-payment product names (GuestPay, GuestyPay); not used" }
+  ]
+}
