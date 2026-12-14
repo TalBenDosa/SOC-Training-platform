@@ -9,7 +9,7 @@ import { checkR11Bytes, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "
 import { PHISH_CASES } from "./cases";
 import { scopeCandidates } from "./collect";
 import { gradePhish, GRADING_RULES, SCOPE_KINDS } from "./grade";
-import { INDICATOR_TYPES, type PhishKey } from "./types";
+import { ACTION_WHEN, INDICATOR_TYPES, specAction, type PhishKey } from "./types";
 
 const keys = new Map<string, PhishKey>();
 beforeAll(async () => {
@@ -84,5 +84,25 @@ describe("item 3: one scope rule", () => {
     const k = keys.get("meeting-app-download")!;
     expect(k.scope?.hosts).toEqual([]);
     expect(k.scope?.accounts).toEqual([]);
+  });
+});
+
+describe("item 4: actions that sound alike say when to pick each", () => {
+  it("each pair has a line, and the lines name each other's case", () => {
+    for (const a of ["reset_credentials", "reset_outside_account", "carrier_lock_line", "contact_actor_user", "notify_user"] as const)
+      expect(ACTION_WHEN[a], a).toMatch(/^Pick this /);
+    expect(ACTION_WHEN.reset_outside_account).toMatch(/carrier lock/);
+    expect(ACTION_WHEN.notify_user).toMatch(/does not replace the call to someone who acted/);
+  });
+  it("the keys follow the lines: a carrier lock never also requires the outside reset, and a reporter who acted may get both calls", () => {
+    for (const [id, k] of keys) {
+      const req = k.actions.required.filter(s => typeof s === "string" || !s.optional).map(specAction);
+      if (req.includes("carrier_lock_line")) expect(req, id).not.toContain("reset_outside_account");
+      const wrong = k.actions.wrong ?? [];
+      if (req.includes("contact_actor_user")) expect(wrong, id).not.toContain("notify_user");
+      if (req.includes("notify_user")) expect(wrong, id).not.toContain("contact_actor_user");
+    }
+    const net = keys.get("network-message-page")!.actions.required.map(specAction);
+    expect(net).toEqual(expect.arrayContaining(["contact_actor_user", "notify_user"]));
   });
 });

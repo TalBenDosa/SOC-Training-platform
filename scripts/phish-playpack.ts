@@ -14,7 +14,7 @@ import { clientCase } from "../src/lib/phishing/clientCase";
 import { scopeOptionsAt, targetCandidates, urlSources, urlToolEntries } from "../src/lib/phishing/collect";
 import { orderedPhishCases } from "../src/lib/phishing/order";
 import { addressBarText } from "../src/lib/phishing/urlTools";
-import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
+import { ACTION_WHEN, actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
 import { caseZone, fmtInZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
 import { ARC_LINE, AUTH_MEANING, caseGlossary, groupedActions, NO_LINK_HINT, guidanceAt, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
@@ -61,7 +61,7 @@ for (const raw of list) {
     // The URLs tool rows. QR payloads appear once decoded; a URL found only in a tool appears once that tool is opened.
     urlsTool: urlToolEntries(c).map(u => ({ url: u.url, where: u.where, ...(closed.has(u.url) ? {} : { listedOnlyAfterOpening: urlSources(c, u.url).filter(x => x !== "ticket") }) })),
     labelsOffered: Object.keys(INDICATOR_TYPES).filter(t => (INDICATOR_TYPES[t as keyof typeof INDICATOR_TYPES].channels as readonly string[]).includes(c.channel)),
-    actionsOffered: actions.map(a => ({ action: a, label: RESPONSE_ACTIONS[a].label, does: RESPONSE_ACTIONS[a].does, ...(deep && actionTargets(a).length ? { targetKinds: actionTargets(a) } : {}) })),
+    actionsOffered: actions.map(a => ({ action: a, label: RESPONSE_ACTIONS[a].label, does: RESPONSE_ACTIONS[a].does, ...(ACTION_WHEN[a] ? { when: ACTION_WHEN[a] } : {}), ...(deep && actionTargets(a).length ? { targetKinds: actionTargets(a) } : {}) })),
     ...(c.artifact.kind === "email" ? { gatewayStamp: "shown in rawHeaders", verifySignatures: "artifact.verify holds what the Verify signatures button prints" } : {}),
     ...(c.level !== "beginner" && Object.values(scope).some(v => v.length) ? { scopeChoices: scope } : {}),
     ...(c.level === "expert" ? { askFirstStep: true } : {}),

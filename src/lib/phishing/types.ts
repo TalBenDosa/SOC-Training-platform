@@ -206,6 +206,19 @@ export const RESPONSE_ACTIONS = {
   reset_outside_account:  { label: "Have the user change an outside account's password or PIN", channels: ALL, does: "For a secret that is not the work directory password (a personal platform account, a phone account PIN): the user changes it on the provider's own site or app and signs out its other sessions, and the SOC checks whether it was reused at work." },
 } as const satisfies Record<string, { label: string; channels: Channel[]; targets?: TargetKind[]; does: string }>;
 export type ResponseAction = keyof typeof RESPONSE_ACTIONS;
+
+/**
+ * Wave O (R9 playtest, newcomer's blocker): a "Pick this when" line for actions that sound alike. Shown under the
+ * action's "does" line (as a tooltip at expert). Each line names the evidence that decides between the pair, so a
+ * learner can choose from what the tools show; none names a case. Gate: both members of each pair have a line.
+ */
+export const ACTION_WHEN: Partial<Record<ResponseAction, string>> = {
+  reset_credentials: "Pick this when the secret that left signs in to our own directory (the account in the sign-in log), or the user also uses it there. A password for an outside service that is also the work password needs both resets.",
+  reset_outside_account: "Pick this when the secret belongs to a service our directory does not run: a personal platform account, a portal without single sign-on. For a phone line's PIN, the carrier lock below sets the new PIN and locks the line, so it replaces this one.",
+  carrier_lock_line: "Pick this when the target is a phone number: its account PIN left, or someone asked to move it (a port-out, an eSIM or SIM change). It sets the new PIN as well as the lock, so the outside-account reset is not needed for that PIN.",
+  contact_actor_user: "Pick this when someone already acted (typed a password or PIN, replied, paid, approved) and you must stop them or learn exactly what they did, even when that person is the one who reported it.",
+  notify_user: "Pick this to give the person who reported it the result and what to do next. It does not replace the call to someone who acted; when the reporter acted, the two can go together.",
+};
 export const actionTargets = (a: ResponseAction): readonly TargetKind[] => (RESPONSE_ACTIONS[a] as { targets?: readonly TargetKind[] }).targets ?? [];
 export const actionOffered = (a: ResponseAction, ch: Channel): boolean => (RESPONSE_ACTIONS[a].channels as readonly Channel[]).includes(ch);
 

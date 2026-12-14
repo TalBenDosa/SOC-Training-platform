@@ -10,10 +10,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Flag, Loader2, Pencil, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type ClearReason, type IndicatorType, type ResponseAction, type Verdict } from "@/lib/phishing/types";
+import { ACTION_WHEN, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type ClearReason, type IndicatorType, type ResponseAction, type Verdict } from "@/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, SCOPE_KINDS, type AuthAnswer, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
 import { AUTH_MEANING, NO_LINK_HINT, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
 import { useFocusTrap } from "./a11y";
+
+/** The "does" line, plus the "Pick this when" line where one exists (wave O), for a tooltip. */
+const actionHelp = (k: ResponseAction) => ACTION_WHEN[k] ? `${RESPONSE_ACTIONS[k].does} ${ACTION_WHEN[k]}` : RESPONSE_ACTIONS[k].does;
 
 export const SHEET_ID = "phish-decide-sheet";
 /** The label picker: a dialog of its own that may open on top of the sheet. */
@@ -186,8 +189,9 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                   {g.actions.map(k => (
                     <label key={k} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                       <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={p.actions.includes(k)} onChange={e => p.onToggleAction(k, e.target.checked)} />
-                      <span className="min-w-0 flex-1">{RESPONSE_ACTIONS[k].label}
+                      <span className="min-w-0 flex-1" title={p.guide === "none" ? actionHelp(k) : undefined}>{RESPONSE_ACTIONS[k].label}
                         {p.guide !== "none" && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
+                        {p.guide !== "none" && ACTION_WHEN[k] && <span className="block text-[11px] leading-snug text-cyan-200/70">{ACTION_WHEN[k]}</span>}
                       </span>
                     </label>
                   ))}
@@ -199,8 +203,9 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                   <div key={k}>
                     <label className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                       <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={on} onChange={e => p.onToggleAction(k, e.target.checked)} />
-                      <span className="min-w-0 flex-1" title={RESPONSE_ACTIONS[k].does}>{RESPONSE_ACTIONS[k].label}
+                      <span className="min-w-0 flex-1" title={actionHelp(k)}>{RESPONSE_ACTIONS[k].label}
                         {p.guide === "short" && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
+                        {p.guide === "short" && ACTION_WHEN[k] && <span className="block text-[11px] leading-snug text-cyan-200/70">{ACTION_WHEN[k]}</span>}
                       </span>
                       {p.needsTarget.includes(k) && <span className="shrink-0 text-[11px] font-medium text-amber-300">Choose a target</span>}
                     </label>
