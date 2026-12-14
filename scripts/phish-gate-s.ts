@@ -17,8 +17,14 @@
  *       or a SAN, a wildcard counting for one label).
  *  G83  the mail client's first-contact tip ("You don't often get email from ...") never decides: it appears on a
  *       malicious case only where a non-malicious case at the same level shows it too.
+ *  G84  label and action examples tell no case's story: no indicator example or help line (header-syntax examples of
+ *       the Authentication family aside), action text or pick-line shares a run of five words (four of them not stop
+ *       words, and not the action's own label) with the visible content of exactly one case.
+ *  G85  the glossary shows only what a case uses: no term is shown on a case where its only match is a phrase the
+ *       term does not define (checked for the terms listed in GLOSSARY_FALSE_FRIENDS).
  */
-import type { Block, PhishCase, PhishKey } from "../src/lib/phishing/types";
+import { ACTION_WHEN, INDICATOR_TYPES, RESPONSE_ACTIONS, type Block, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
+import { caseGlossary, glossaryHay } from "../src/lib/phishing/guidance";
 import { registrableDomain } from "../src/lib/phishing/urlTools";
 
 type Report = (code: string, id: string, msg: string) => void;
@@ -111,4 +117,62 @@ export function checkSFirstContact(cases: PhishCase[], keys: PhishKey[], report:
   const okAt = new Set(cases.filter(c => verdict.has(c.id) && verdict.get(c.id) !== "malicious" && shows(c)).map(c => c.level));
   for (const c of cases) if (verdict.get(c.id) === "malicious" && shows(c) && !okAt.has(c.level))
     report("G83", c.id, `the first-contact tip shows on a malicious ${c.level} case and on no non-malicious ${c.level} case, so it decides`);
+}
+
+// ── G84 ──────────────────────────────────────────────────────────────────────
+const STOP = new Set("the a an of to and or in on for is it at by with from that this as be are was its their his her you your".split(" "));
+const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9@. ]+/g, " ").split(/\s+/).filter(Boolean);
+export function exampleEchoes(cases: PhishCase[], n = 5): { source: string; run: string; caseId: string }[] {
+  const grams = new Map<string, Set<string>>();
+  for (const c of cases) {
+    const w = words(JSON.stringify({ b: c.brief, a: c.artifact, t: c.tools }));
+    for (let i = 0; i + n <= w.length; i++) {
+      const g = w.slice(i, i + n);
+      if (g.filter(x => !STOP.has(x)).length < n - 1) continue;
+      const k = g.join(" ");
+      if (!grams.has(k)) grams.set(k, new Set());
+      grams.get(k)!.add(c.id);
+    }
+  }
+  const texts: [string, string][] = [];
+  for (const [k, v] of Object.entries(INDICATOR_TYPES)) {
+    if (v.family !== "Authentication") texts.push([`indicator ${k} example`, v.example ?? ""]);
+    texts.push([`indicator ${k} help`, v.help]);
+  }
+  // An action's label names the control (a carrier's "port-out and SIM change lock"); the cases may name it too.
+  // The label itself is not checked, and its own words are not counted in the action's text and pick-line.
+  const own = new Map<string, string>();
+  for (const [k, v] of Object.entries(RESPONSE_ACTIONS)) { texts.push([`action ${k} text`, v.does ?? ""]); own.set(`action ${k} text`, v.label); }
+  for (const [k, v] of Object.entries(ACTION_WHEN)) { texts.push([`action ${k} pick-line`, String(v ?? "")]); own.set(`action ${k} pick-line`, RESPONSE_ACTIONS[k as keyof typeof RESPONSE_ACTIONS]?.label ?? ""); }
+  const out: { source: string; run: string; caseId: string }[] = [];
+  for (const [source, t] of texts) {
+    const w = words(t);
+    const label = ` ${words(own.get(source) ?? "").join(" ")} `;
+    for (let i = 0; i + n <= w.length; i++) {
+      const k = w.slice(i, i + n).join(" ");
+      if (label.includes(` ${k} `)) continue;
+      const ids = grams.get(k);
+      if (ids?.size === 1) { out.push({ source, run: k, caseId: [...ids][0] }); break; }
+    }
+  }
+  return out;
+}
+export function checkSExamples(cases: PhishCase[], report: Report): void {
+  for (const e of exampleEchoes(cases.filter(c => c.id !== "how-it-works")))
+    report("G84", e.caseId, `${e.source} repeats "${e.run}" from this case only; write an example no case tells`);
+}
+
+// ── G85 ──────────────────────────────────────────────────────────────────────
+/** Terms whose words also turn up in ordinary text; the phrase on the right is the use the term defines. */
+export const GLOSSARY_FALSE_FRIENDS: { term: string; uses: RegExp }[] = [
+  { term: "eSIM, port-out and SIM change lock", uses: /\bport-out\b|\beSIM\b|SIM (?:change|swap) (?:lock|request)|SIM swap/i },
+];
+export function checkSGlossary(cases: PhishCase[], report: Report): void {
+  for (const c of cases) {
+    const hay = Object.values(glossaryHay(c)).join("\n");
+    for (const g of caseGlossary(c)) {
+      const f = GLOSSARY_FALSE_FRIENDS.find(x => x.term === g.term);
+      if (f && !f.uses.test(hay)) report("G85", c.id, `the glossary shows "${g.term}" but the case never uses it`);
+    }
+  }
 }

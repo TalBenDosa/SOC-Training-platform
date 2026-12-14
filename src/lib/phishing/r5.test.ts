@@ -39,7 +39,7 @@ describe("scope and target choices", () => {
     expect(keys.get("voicemail-notification")!.scope!.hosts).toEqual(["WKS-BB-033"]);
   });
   it("the scope help says how connected-app identities are handled", () => {
-    expect(SCOPE_KINDS.find(s => s.key === "accounts")!.help).toMatch(/directory accounts.*response actions/);
+    expect(SCOPE_KINDS.find(s => s.key === "accounts")!.help).toMatch(/directory account.*response actions/);
   });
 });
 

@@ -17,7 +17,7 @@ import { addressBarText } from "../src/lib/phishing/urlTools";
 import { ACTION_WHEN, actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
 import { caseZone, fmtInZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
-import { ARC_LINE, AUTH_MEANING, BEGINNER_ARC_NOTE, stripArcHeaders, caseGlossary, groupedActions, NO_LINK_HINT, guidanceAt, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
+import { ARC_LINE, AUTH_MEANING, BEGINNER_ARC_NOTE, BEGINNER_HEADERS_LINES, stripArcHeaders, caseGlossary, groupedActions, NO_LINK_HINT, guidanceAt, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
 const out = process.argv[2];
 if (!out) throw new Error("out dir required");
@@ -94,6 +94,7 @@ md.push("  - **Checked: benign**: the learner checked the spot and it shows the 
 md.push("- Web cases: the page source is not part of the artifact. It is a tool step (`tools.viewSource`): the learner opens View source and presses Fetch the page source; files the page loads then appear in the URLs tool. A form on the page never shows where it posts; the source and the sandbox run do.");
 md.push("- Tools: Headers (raw message source), URLs (`ui.urlsTool`, with sandbox detonation), Domain lookup (WHOIS/RDAP, certificate, reputation), DNS query (TXT/MX/A), IP lookup, Attachments, QR decoder, Message trace, Proxy logs, Mail search, Sign-ins, Endpoint, Records (when the case has them).");
 md.push("- Our gateway's verification stamp (Authentication-Results and Received-SPF, plus an ARC set where our own mail system adds one: Gmail on inbound mail, Exchange Online only in some flows, for example a message that arrives with an ARC chain from a list; the Verify signatures output marks our own set) is in the headers at every level, as in a real mailbox. A passing stamp says the sending domain is who it claims to be, not that the message is safe. The Headers tool also has a Verify signatures button: its output is `artifact.verify` (and `verify` on each earlier message in Mail search). It sits next to our MX's Received line: above it on Exchange Online and Postfix, below it on Google. Exchange Online writes no authserv-id (its Authentication-Results starts with spf=) and its Received-SPF names receiver=protection.outlook.com; a gateway that writes one (Postfix with OpenDMARC, Google) starts the line with its own host name. A result line anywhere else, or with another authserv-id, was written by someone else and proves nothing (RFC 8601).");
+md.push(`- At beginner the Headers tool opens with: "${BEGINNER_HEADERS_LINES.join(" ")}"`);
 md.push(`- Where an ARC-Authentication-Results line and an Authentication-Results line both appear, the Headers tool says (every level but expert): "${ARC_LINE}"`);
 md.push("- Web cases: the page's address bar shows `ui.addressBar`, the address the way a browser displays it (an internationalised host in Unicode). `artifact.url` is the same address in the ASCII form that the URL tool, the proxy and DNS hold.");
 md.push("- Email cases have an authentication worksheet (below).");

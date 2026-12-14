@@ -8,7 +8,7 @@ import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server,
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, IntelNote, PhishCase, SigVerify } from "@/lib/phishing/types";
-import { ARC_LINE, BEGINNER_ARC_NOTE, caseGlossary, stripArcHeaders, guidanceAt, plainHelp, PROXY_HELP, type GlossaryTab, type Guidance } from "@/lib/phishing/guidance";
+import { ARC_LINE, BEGINNER_ARC_NOTE, BEGINNER_HEADERS_LINES, caseGlossary, stripArcHeaders, guidanceAt, plainHelp, PROXY_HELP, type GlossaryTab, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
@@ -385,6 +385,11 @@ function HeadersTool({ raw: source, spots = [], onFill, stamp, guide, verify, ra
   );
   return (
     <>
+      {guide === "full" && stamp && (
+        <div className="space-y-1 rounded-md border border-cyber-500/25 bg-cyber-500/5 px-2.5 py-2 text-[11.5px] leading-relaxed text-slate-200" data-testid="beginner-headers-first">
+          {BEGINNER_HEADERS_LINES.map(l => <p key={l}>{l}</p>)}
+        </div>
+      )}
       <div className="flex items-start justify-between gap-3">
         <p className="text-[11.5px] leading-relaxed text-slate-400">
           The message source as our mailbox holds it ({lines} lines).{" "}
