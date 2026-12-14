@@ -34,6 +34,7 @@ import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 import { checkR8Sources } from "./phish-gate-r8";
 import { checkR10Twins } from "./phish-gate-r10";
 import { checkR11Bytes, checkR11Directory, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "./phish-gate-r11";
+import { checkPArtifact, checkPLevelMix, checkPTicket, checkPToolDecides } from "./phish-gate-p";
 import { checkR9Browsers, checkR9Dns, checkR9Eop, checkR9Formats, checkR9People, checkR9PhoneLogs, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
@@ -882,7 +883,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
       if (row && !k.scope.accounts.some(a => sameAccount(a, row.sender))) err(c.id, `[D10] ${row.sender} replied (user_replied on ${sp}) but is not in scope.accounts`);
     }
     // R3 level rule (levelRule.ts): the deciding indicator needs a tool at intermediate and above.
-    for (const p of levelRuleProblems(c, k)) pend(p.code, c.id, p.msg);
+    if (c.id !== PHISH_TUTORIAL_ID) for (const p of levelRuleProblems(c, k)) pend(p.code, c.id, p.msg);
     // R3 signature check output agrees with the raw headers.
     checkVerify(c, k);
     // Playtest round 3 (G7b, G16b, G20 to G24).
@@ -910,6 +911,13 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR11Bytes(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR11ProxyMode(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR11Directory(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    // Wave P (Tal 2026-12-14): every case needs a tool to decide, at every level.
+    // The practice case (how-it-works, hidden and unscored) teaches the page's mechanics and is filmed as it is;
+    // it is exempt until its film is re-recorded (an open decision for Tal, CASE-DESIGN 22).
+    if (c.id !== PHISH_TUTORIAL_ID) {
+      checkPToolDecides(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+      checkPArtifact(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    }
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
@@ -924,6 +932,9 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   checkR6Glossary((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   // Round 9: declared look twins stay indistinguishable on the first screen (G63).
   checkR10Twins(LISTED_CASES, keyById, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  // Wave P: level mix and a neutral ticket (G71, G72).
+  checkPLevelMix(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  checkPTicket(PHISH_CASES, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   for (const c of LISTED_CASES) { const k = keyById.get(c.id); if (k) checkR11Scope(c, k, (code, id, m) => errors.push(`${id}: [${code}] ${m}`)); }
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry

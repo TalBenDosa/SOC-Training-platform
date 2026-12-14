@@ -21,8 +21,8 @@ import { PhishDemoModal } from "./PhishDemoModal";
 import { DEMO_FILM, type PhishFilm } from "@/lib/phishing/tour";
 
 const LEVEL_TEXT: Record<string, { title: string; blurb: string; cls: string }> = {
-  beginner: { title: "Beginner", blurb: "Clear warning signs on the message itself. Learn to spot them and prove them with the tools.", cls: "text-cyber-300" },
-  intermediate: { title: "Intermediate", blurb: "Fewer visible signs. At least one finding needs a tool: headers, WHOIS, a redirect or a QR code.", cls: "text-severity-medium" },
+  beginner: { title: "Beginner", blurb: "Messages that look like the real sender's. Plain help, a glossary and a worksheet guide you to the one tool check that settles each case.", cls: "text-cyber-300" },
+  intermediate: { title: "Intermediate", blurb: "Messages that look like the real sender's, with lighter help. The verdict rests on a tool: headers, WHOIS, a redirect, a QR code or a company record.", cls: "text-severity-medium" },
   advanced: { title: "Advanced", blurb: "Polished messages. Prove authentication yourself with DNS and Verify signatures, and read what the gateway's stamp does and does not prove. Then scope who else is affected, find what the attacker did after the click, and aim each action. These weigh more than the verdict here.", cls: "text-severity-high" },
   expert: { title: "Expert", blurb: "Almost clean on the surface, and some cases start from a system alert instead of a user. The proof is in raw tool rows. Most of the score is in the scope, the follow-up findings and the aimed actions; do not call a real message malicious.", cls: "text-severity-critical" },
 };

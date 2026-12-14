@@ -3,14 +3,17 @@
  * above, the indicator that decides a malicious case must sit where only a tool shows it, and the
  * ticket must not hand it over. Pure; the gate and the tests call it with the key (never shipped).
  *
- *  L1  intermediate+ malicious keys mark at least one `decides` indicator.
+ * Wave P (Tal 2026-12-14): the rule now holds at EVERY level, beginner included. Beginner differs from expert by
+ * guidance and the number of tool steps, never by loud cues on the artifact.
+ *
+ *  L1  every malicious key marks at least one `decides` indicator.
  *  L2  a deciding indicator is required and its `proof` names the tool that proves it.
  *  L3  a deciding indicator needs a tool: its type cannot be read off the artifact (TOOL_PROVEN), or
  *      every one of its spots is a header line or a tool row.
  *  L4  the ticket does not hand it over: no URL, and no domain the key blocks unless the artifact shows
  *      it anyway; at expert, no outcome words (POST, submitted, password field, logged...).
- *  L5  loud artifact cues (a look-alike on screen, a link-text mismatch, a free-mail sender...) among
- *      the required indicators: at most one at intermediate, none at advanced and expert.
+ *  L5  loud artifact cues (a look-alike on screen, a link-text mismatch, a free-mail sender...) are never
+ *      required, at any level: they may stay as bonus findings or decoys (weak signals), never as what is needed.
  */
 import { clientCase } from "./clientCase";
 import { caseSpots } from "./collect";
@@ -82,7 +85,7 @@ function artifactText(c: PhishCase): string {
 export interface LevelProblem { code: "L1" | "L2" | "L3" | "L4" | "L5"; msg: string }
 
 export function levelRuleProblems(c: PhishCase, k: PhishKey): LevelProblem[] {
-  if (k.verdict !== "malicious" || c.level === "beginner") return [];
+  if (k.verdict !== "malicious") return [];
   const out: LevelProblem[] = [];
   const places = spotPlaces(c);
   const deciding = k.indicators.filter(i => i.decides);
@@ -106,7 +109,6 @@ export function levelRuleProblems(c: PhishCase, k: PhishKey): LevelProblem[] {
   if (c.level === "expert") { const m = OUTCOME_WORDS.exec(ticket) ?? HTTP_POST.exec(ticket); if (m) out.push({ code: "L4", msg: `the expert ticket narrates the outcome ("${m[0]}")` }); }
   // L5: loud cues among the required indicators.
   const loud = k.indicators.filter(i => i.weight === "required" && LOUD_ON_ARTIFACT.includes(i.type) && i.spots.some(sp => places.get(sp) === "artifact"));
-  const cap = c.level === "intermediate" ? 1 : 0;
-  if (loud.length > cap) out.push({ code: "L5", msg: `${loud.length} loud artifact cues are required (${loud.map(i => i.type).join(", ")}); at ${c.level} the most is ${cap}. Make them bonus or move the evidence into a tool` });
+  if (loud.length) out.push({ code: "L5", msg: `${loud.length} loud artifact cue(s) are required (${loud.map(i => i.type).join(", ")}); none may be required at any level. Make them bonus or move the evidence into a tool` });
   return out;
 }

@@ -11,6 +11,9 @@
  *           key (a look the genuine twin shares cannot be what proves the attack), and each such spot is a
  *           decoy in at least one of the two keys;
  *        d) the two tickets quote the user's action in the same words, so the ticket does not decide.
+ *        e) wave P (Tal 2026-12-14): text pairs: the same sender and device, the same number of texts, and the
+ *           same wording in every text once digits and links are masked; c) then applies to the text spots and the
+ *           sender spot, with digits and link paths masked (a link keeps its host, the one fact a tool must explain).
  */
 import type { Block, Inline, PhishCase, PhishKey } from "../src/lib/phishing/types";
 
@@ -19,7 +22,39 @@ type Report = (code: string, id: string, msg: string) => void;
 /** [not malicious, malicious] look twins, plus the ticket sentence both must carry. */
 export const LOOK_TWINS: { pair: [string, string]; ticketLine: string }[] = [
   { pair: ["portal-check-page", "guest-photos-page"], ticketLine: "I did what the check asked" },
+  // Wave P (Tal 2026-12-14): "looks like a courier text" is not a verdict at beginner either.
+  { pair: ["missed-delivery-text", "parcel-address-text"], ticketLine: "Is this real? Can I use the link to rebook the delivery?" },
 ];
+
+/** e) Text pairs: digits and link paths masked, link hosts kept. */
+const maskSms = (s: string) => s.replace(/https?:\/\/([^/\s]+)\/\S*/g, "https://$1/<PATH>").replace(/\d/g, "#");
+function smsSpotTexts(c: PhishCase): Map<string, string> {
+  const out = new Map<string, string>();
+  if (c.artifact.kind !== "sms") return out;
+  out.set(c.artifact.senderSpot, c.artifact.sender);
+  for (const m of c.artifact.messages) for (const i of m.inl) if (typeof i !== "string" && (i.t === "spot" || i.t === "link")) out.set(i.spot, i.text);
+  return out;
+}
+function checkSmsTwins(a: PhishCase, b: PhishCase, ka: PhishKey, kb: PhishKey, report: Report): void {
+  if (a.artifact.kind !== "sms" || b.artifact.kind !== "sms") return;
+  const A = a.artifact, B = b.artifact;
+  if (A.sender !== B.sender || A.device !== B.device) report("G63", b.id, `text twin of ${a.id} must show the same sender and device`);
+  const ta = A.messages.filter(m => m.from === "them"), tb = B.messages.filter(m => m.from === "them");
+  if (ta.length !== tb.length) report("G63", b.id, `text twin of ${a.id} must hold the same number of texts`);
+  else ta.forEach((m, i) => {
+    const whole = (t: string) => t.replace(/https?:\/\/\S+/g, "<LINK>").replace(/\d/g, "#");
+    const x = whole(inlineText(m.inl)), y = whole(inlineText(tb[i].inl));
+    if (x !== y) report("G63", b.id, `text ${i + 1} reads "${y.slice(0, 80)}", its look twin "${x.slice(0, 80)}"`);
+  });
+  const sa = smsSpotTexts(a), sb = smsSpotTexts(b);
+  const indicatorSpots = new Set(kb.indicators.flatMap(i => i.spots));
+  const decoySpots = new Set([...(ka.decoys ?? []), ...(kb.decoys ?? [])].map(d => d.spot));
+  for (const [spot, t] of sb) {
+    if (!sa.has(spot) || maskSms(sa.get(spot)!) !== maskSms(t)) continue;
+    if (indicatorSpots.has(spot)) report("G63", b.id, `${spot} looks the same on ${a.id}, so it cannot be an indicator spot here`);
+    if (!decoySpots.has(spot) && !/^[A-Za-z]+:$/.test(t)) report("G63", b.id, `${spot} looks the same on ${a.id}; make it a decoy in one of the two keys`);
+  }
+}
 
 const inlineText = (inl: Inline[] = []): string => inl.map(i => (typeof i === "string" ? i : i.text)).join("");
 function blockText(b: Block): string {
@@ -65,6 +100,8 @@ export function checkR10Twins(cases: PhishCase[], keys: Map<string, PhishKey>, r
     if (ka.verdict === "malicious" || kb.verdict !== "malicious") report("G63", bId, `look twin pair ${aId} / ${bId} must be [not malicious, malicious]`);
     // d)
     for (const c of [a, b]) if (!c.brief.includes(ticketLine)) report("G63", c.id, `the ticket must quote the user's action as "${ticketLine}" like its look twin`);
+    // e)
+    checkSmsTwins(a, b, ka, kb, report);
     // b)
     if (a.artifact.kind !== "web" || b.artifact.kind !== "web") continue;
     const A = a.artifact, B = b.artifact;
