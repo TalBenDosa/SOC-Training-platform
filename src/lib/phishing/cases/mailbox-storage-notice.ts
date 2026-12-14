@@ -213,6 +213,26 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         firstSeen: "2026-12-07",
       },
       {
+        domain: "fenmarrow-servicedesk.co.uk",
+        registered: "2021-03-29",
+        registrar: "Brackenmoor IT Services Ltd [Tag = BRACKENMOOR]",
+        registrant: "Brackenmoor IT Services Ltd",
+        nameServers: ["ns1.brackenmoor-it.co.uk", "ns2.brackenmoor-it.co.uk"],
+        mx: ["10 mx.brackenmoor-it.co.uk"],
+        spf: "v=spf1 ip4:198.51.100.224/28 -all",
+        dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@brackenmoor-it.co.uk",
+        a: ["198.51.100.227"],
+        asn: "AS64826 (Brackenmoor IT Services Ltd, GB)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Information technology"],
+      },
+      {
         domain: "fenmarrow-water.co.uk",
         registered: "2001-06-19",
         a: ["198.51.100.251"],
@@ -261,6 +281,29 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
       },
     ],
     messageTrace: { recipients: 46, delivered: 46 },
+    // Wave Q (Tal 2026-12-14): the real desk is outsourced and mails from outside, so the banner and an outside domain are normal here.
+    businessRecords: [
+      {
+        system: "Supplier register (Procurement)",
+        title: "SUP-0217: Brackenmoor IT Services Ltd",
+        fields: [
+          { k: "Service", v: "IT Service Desk and end-user support for all Fenmarrow Water staff, since April 2021" },
+          { k: "Mail to staff", v: "Sent from servicedesk@fenmarrow-servicedesk.co.uk, a domain Brackenmoor registered and runs for us; it arrives from outside, so it carries the CAUTION banner" },
+          { k: "Self-service portal", v: "https://portal.fenmarrow-servicedesk.co.uk (staff sign in with their Fenmarrow Water account)" },
+          { k: "Ticket numbers", v: "INC followed by seven digits" },
+          { k: "Contract end", v: "2027-03-31" },
+        ],
+      },
+      {
+        system: "IT Service Desk knowledge article (intranet)",
+        title: "KB-1024: Mailbox full",
+        fields: [
+          { k: "What you see", v: "Outlook shows a 'mailbox almost full' notice at 49 GB; Exchange sends its own quota warning from the Microsoft Outlook system sender inside our tenant" },
+          { k: "What to do", v: "Turn on the online archive in Outlook (File, Tools, Mailbox Cleanup) or raise a ticket in the portal. Desk mail about storage carries no link; open Outlook or the portal yourself" },
+          { k: "Last update", v: "2026-06-15" },
+        ],
+      },
+    ],
     mailboxSearch: {
       tz: "GMT (UTC+0)",
       total: 46,
@@ -270,7 +313,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
         { spot: "e3", time: "2026-12-08 06:47:24", recipient: "k.oyelaran@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Hc6Qv1aYt9KxP3oWm7JdS0bLz5Ue2nFg8RkNi4TrBw@mail.fenmarrow-itdesk.com>" },
         { time: "2026-12-08 06:48:02", recipient: "p.whitcombe@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Ty3Mf8LwQ0jVs5Xb2KoHe9RnD6cPa1Gu4ZiEk7NqCm@mail.fenmarrow-itdesk.com>" },
         { time: "2026-12-08 06:49:37", recipient: "servicedesk@fenmarrow-water.co.uk", sender: "it-servicedesk@fenmarrow-itdesk.com", subject: "Your mailbox is almost full", status: "Delivered", messageId: "<Bn5Rd0XkE7wJq2YtL9cFa4HsV1mUo6Pg3ZiTe8KyWj@mail.fenmarrow-itdesk.com>" },
-        { spot: "e4", time: "2026-12-07 16:02:11", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "servicedesk@fenmarrow-water.co.uk", subject: "INC0048126 resolved: printer on floor 2", status: "Delivered", messageId: "<CWLP265MB4418A2C7E05D91F3B64E8D0C2A7F19B5@CWLP265MB4418.GBRP265.PROD.OUTLOOK.COM>" },
+        { spot: "e4", time: "2026-12-07 16:02:11", recipient: "r.ashworth@fenmarrow-water.co.uk", sender: "servicedesk@fenmarrow-servicedesk.co.uk", subject: "INC0048126 resolved: printer on floor 2", status: "Delivered", messageId: "<INC0048126.4f2a91c07e@notify.fenmarrow-servicedesk.co.uk>" },
       ],
     },
     proxyTz: "GMT (UTC+0)",

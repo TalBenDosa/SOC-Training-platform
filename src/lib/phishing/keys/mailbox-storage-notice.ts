@@ -4,29 +4,24 @@ export const key: PhishKey = {
   id: "mailbox-storage-notice",
   verdict: "malicious",
   summary:
-    "Credential phishing dressed as a Fenmarrow IT Service Desk storage notice. On the screen it is a believable notice: our blue IT look, a named greeting, the real extension 2250, a ticket number in our own INC format, a sensible request (archive older mail before the holiday change freeze) and a link that shows its own https address. " +
-    "The one check that decides it is the domain lookup. The sender and the storage page live on fenmarrow-itdesk.com, registered on 5 December through a retail registrar with the owner hidden, on rented hosting in the Netherlands. Fenmarrow Water Ltd. has owned fenmarrow-water.co.uk since 2001; a service desk we run or pay for would not send from a three-day-old domain registered by nobody we know. " +
-    "The rest agrees: our gateway logged it as anonymous mail from the internet, sent by a PHP mailing script; the same notice reached 46 of our mailboxes within two minutes, the service desk's own mailbox among them; and the storage page is a sign-in form, pre-filled with the reader's address, that posts the password to fenmarrow-itdesk.com. " +
+    "Credential phishing dressed as a Fenmarrow IT Service Desk storage notice. On the screen it is a believable notice: our blue IT look, a named greeting, the real extension 2250, a ticket number in our INC format and a sensible request. The outside origin and the CAUTION banner decide nothing here: our service desk is outsourced to Brackenmoor IT Services and its real mail comes from outside too, from fenmarrow-servicedesk.co.uk. " +
+    "The tools decide. The supplier register names the desk's one sending domain and portal, fenmarrow-servicedesk.co.uk, registered to Brackenmoor in 2021, and the genuine desk mail of the day before came from it. This notice came from fenmarrow-itdesk.com, registered on 5 December through a retail registrar with the owner hidden, on rented hosting in the Netherlands, and its storage page is a sign-in form, pre-filled with the reader's address, that posts the password to that domain. The desk's own article says its storage mail carries no link. " +
+    "The rest agrees: a PHP mailing script sent it; the same notice reached 46 of our mailboxes within two minutes, the service desk's own shared mailbox among them. " +
     "Three people opened it and nobody posted the form. Purge the copies, block the domain at the gateway and the proxy, and tell the three who opened it.",
   indicators: [
     {
-      spots: ["w1", "s1", "s11", "s12", "e1", "e2", "e3", "e12", "e13", "e5", "e6", "e7", "e8", "e9", "e10"], type: "new_domain", weight: "required", decides: true,
-      explain: "The domain lookup decides who sent it. fenmarrow-itdesk.com was registered on 5 December, privacy-masked, through a retail registrar, with a free certificate from the next day. Our own domain, fenmarrow-water.co.uk, is registered to Fenmarrow Water Ltd. since 2001. A brand-plus-word name could belong to an outsourced desk; a three-day-old one with a hidden owner does not.",
-      proof: "Domain lookup / WHOIS fenmarrow-itdesk.com: registered 2026-12-05, NameSilo, REDACTED FOR PRIVACY; certificate Let's Encrypt from 2026-12-06. fenmarrow-water.co.uk: 2001-06-19, Fenmarrow Water Ltd.",
+      spots: ["w1", "s1", "s11", "s12", "e1", "e2", "e3", "e12", "e13", "e5", "e6", "e7", "e8", "e9", "e10", "e14"], type: "new_domain", accept: ["lookalike_domain"], weight: "required", decides: true,
+      explain: "Our service desk is outsourced and mails from outside, so the question is whether this is its domain. The supplier register says the desk sends only from fenmarrow-servicedesk.co.uk, which Brackenmoor IT Services registered in 2021. fenmarrow-itdesk.com is a different domain: registered on 5 December, privacy-masked, through a retail registrar, with a free certificate from the next day. A brand-plus-word name is normal for an outsourced desk; this one belongs to nobody we contract with.",
+      proof: "Records: supplier register SUP-0217 (desk mail from servicedesk@fenmarrow-servicedesk.co.uk). Domain lookup / WHOIS fenmarrow-itdesk.com: registered 2026-12-05, NameSilo, REDACTED FOR PRIVACY; certificate Let's Encrypt from 2026-12-06. fenmarrow-servicedesk.co.uk: 2021-03-29, Brackenmoor IT Services Ltd.",
     },
     {
       spots: ["s11", "s12"], type: "credential_request", weight: "required",
-      explain: "The 'storage page' is a sign-in form with the reader's address already filled in. Archiving mail never needs your password on another site; our own mailbox settings are reached through the normal sign-in.",
-      proof: "URLs tool: the storage link redirects to /mailbox/signin, a 'Sign in to Fenmarrow Water' form with the address pre-filled that posts to https://portal.fenmarrow-itdesk.com/mailbox/auth.php.",
-    },
-    {
-      spots: ["s4", "h2", "s1"], type: "external_origin", weight: "bonus",
-      explain: "The notice claims to be from our IT Service Desk, but it came from the internet as an anonymous sender, and Outlook says so in the banner. Mail from outside services is common (suppliers, SaaS tools), so the banner alone is a weak signal; the owner of the domain is what decides.",
-      proof: "Headers: AuthAs Anonymous, CrossTenant-FromEntityHeader Internet, first hop mail.fenmarrow-itdesk.com (203.0.113.41).",
+      explain: "The 'storage page' is a sign-in form with the reader's address already filled in, posting to fenmarrow-itdesk.com. The desk's own article says storage is handled in Outlook or by a ticket in the desk portal, not by a link in a mail.",
+      proof: "URLs tool: the storage link redirects to /mailbox/signin, a 'Sign in to Fenmarrow Water' form with the address pre-filled that posts to https://portal.fenmarrow-itdesk.com/mailbox/auth.php. Records: KB-1024 'Mailbox full'.",
     },
     {
       spots: ["s1", "s11", "s12", "e1", "e2", "e3", "e12", "e13", "e5", "e6", "e7", "e8", "e9", "e10"], type: "lookalike_domain", weight: "bonus",
-      explain: "fenmarrow-itdesk.com puts our name in front of a word that fits the story. Companies do register names like this for outside services, which is why the name alone is only a reason to look it up.",
+      explain: "fenmarrow-itdesk.com puts our name in front of a word that fits the story, just as our real desk domain fenmarrow-servicedesk.co.uk does. That is why the name alone is only a reason to look it up.",
     },
     {
       spots: ["e1", "e2", "e3", "e13", "t1"], type: "mass_recipients", weight: "bonus",
@@ -39,7 +34,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["h3"], type: "sending_software", accept: ["brand_inconsistency"], weight: "bonus",
-      explain: "Our IT notices are sent by our own systems inside the tenant, not by a PHP mailing script on a rented server.",
+      explain: "Brackenmoor's desk mail comes from its ticketing system on its own network (198.51.100.224/28 in its SPF), not from a PHP mailing script on a rented server.",
       proof: "X-Mailer: PHPMailer 6.9.1.",
     },
     {
@@ -48,8 +43,11 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
+    { spot: "s4", explain: "The CAUTION banner is on every mail from our outsourced service desk, because Brackenmoor sends from its own domain outside our tenant. It says the mail came from outside, which is normal here, not who sent it." },
+    { spot: "h2", explain: "AuthAs Anonymous is Exchange's note that the sender did not sign in to our tenant: the mail came in from the internet. Our desk's real mail is anonymous too." },
+    { spot: "e15", explain: "The desk's own article on full mailboxes: the yardstick for what a real storage notice asks, not a finding on its own." },
     { spot: "h6", explain: "Our gateway's stamp says spf=pass and dmarc=bestguesspass for fenmarrow-itdesk.com. Nothing here fails: the sender's own domain publishes SPF and no DMARC record, and the mail came from its server. A pass proves only which domain sent it; who owns that domain is the next question, and the domain lookup answers it." },
-    { spot: "e4", explain: "A genuine service-desk mail from inside our tenant the day before: the From domain is our own, the Message-ID was written by our own Exchange Online. It shows what a real Fenmarrow IT notice looks like, not a tell against this one." },
+    { spot: "e4", explain: "A genuine service-desk mail the day before, from servicedesk@fenmarrow-servicedesk.co.uk, the domain the supplier register names. It shows what a real desk mail looks like, from outside too, not a tell against this one." },
     { spot: "s15", explain: "ext. 2250 and the opening hours are the real IT Service Desk details. They are on the intranet for anyone to copy; they prove nothing either way. Calling that number yourself is the right check." },
     { spot: "s20", explain: "INC0048213 follows our real ticket format (yesterday's genuine desk mail was INC0048126). The format is in every mail the desk sends, so anyone who has seen one can copy it. It neither proves nor disproves anything." },
     { spot: "s7", explain: "A greeting by first name looks personal, but names and addresses come together in any staff list or old mail. It proves nothing either way." },
@@ -83,7 +81,7 @@ export const key: PhishKey = {
     required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
     wrong: ["close_tune_detection", "release_message", "mark_spam"],
   },
-  skills: ["Checking who owns a sender domain (WHOIS)", "Internal IT notices that come from outside", "Brand-plus-word domains", "SPF pass on a domain that is not ours"],
+  skills: ["Checking who owns a sender domain (WHOIS)", "Outsourced services that mail from outside", "Brand-plus-word domains", "SPF pass on a domain that is not ours"],
   reference:
     "Mailbox-quota credential harvest that impersonates the victim's own IT department, one of the most reported internal-notice lures; " +
     "pattern described in CISA, NSA, FBI and MS-ISAC 'Phishing Guidance: Stopping the Attack Cycle at Phase One' (Oct 2023).",
