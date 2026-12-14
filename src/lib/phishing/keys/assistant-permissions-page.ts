@@ -11,7 +11,7 @@ export const key: PhishKey = {
     "Revoke the grant and remove the app (a password reset alone does not cut off a refresh token issued to an app), block the VPS and the domain, pull the pilot mail from the five mailboxes, and treat what the app read in the matter folders as exposed.",
   indicators: [
     {
-      spots: ["e27", "e29", "e22"], type: "device_code_consent", accept: ["token_granted", "unverified_app"], weight: "required", decides: true,
+      spots: ["e27", "e29", "e22"], type: "device_code_consent", accept: ["token_granted", "unverified_app", "attacker_account"], weight: "required", decides: true,
       explain:
         "Consent phishing does not steal the password; it asks the user to give an app a key to the mailbox on the real sign-in page. What separates this app from a normal one is only in the app record and the audit log: publisher not verified, a home tenant and an app registration from five days ago, a single reply URL on a domain registered the day before, and permissions to read all mail and keep that access (offline_access) after the browser is closed. " +
         "The audit row is the moment it happened: k.amsel's own 'Consent to application', a user consent (IsAdminConsent False), from the office address at 10:31:46, followed by 'Add service principal' and 'Add delegated permission grant'.",
@@ -42,7 +42,7 @@ export const key: PhishKey = {
       explain: "Her browser opened the pilot link from the mail at 10:30:58.",
     },
     {
-      spots: ["s16"], type: "unverified_app", weight: "bonus",
+      spots: ["s16"], type: "unverified_app", accept: ["attacker_account"], weight: "bonus",
       explain: "The consent screen marks the app 'unverified': its publisher has not proven who it is through the partner programme. On its own that is common for small vendors; next to a brand-new multi-tenant app asking for mail.read and offline access, it is a reason to check the app record before anyone consents.",
     },
   ],

@@ -11,6 +11,13 @@ export const key: PhishKey = {
     "No one else at Kelvara reached the page. Reset s.ong's Microsoft 365 password and revoke her sessions, have her change the Workvine password and sign out of other sessions, block the careers domain and the sign-in source, and report the profile and the domain. Do not block workvine.io or its notification sender.",
   indicators: [
     {
+      // Wave O (R9 playtest, tier2): the recruiter account on the real platform, with its own label.
+      spots: ["e14", "e15", "e16"], type: "attacker_account", accept: ["compromised_sender"], weight: "bonus",
+      explain:
+        "The lure came through Workvine's real messaging: Workvine's own notifications (aligned DKIM for workvine.io) tell three treasury staff within six minutes that 'Marcus Wee' wrote to them, and the link sat in his message inside Workvine. Workvine did nothing wrong; the account behind the messages is the attacker's. No record here shows whether 'Marcus Wee' is a profile the attacker opened or a real recruiter's account he took over, so either label counts. What the rows do show is the pattern: one 'recruiter' writing to several people in the same team the same morning.",
+      proof: "Mail search: 09:38:19, 09:41:02 and 09:44:37, messages-noreply@workvine.io to s.ong, d.nair and w.chua, 'Marcus Wee sent you a new message'; open the first: genuine Workvine mail, DKIM d=mail.workvine.io pass. Proxy 09:40:52: s.ong reads the thread on www.workvine.io, then at 10:05:12 opens jobs.workvine-careers.com with referer https://www.workvine.io/.",
+    },
+    {
       spots: ["e3"], type: "user_clicked", weight: "bonus",
       explain: "s.ong opened the job link at 10:05:12 from the Workvine site, so the page reached her own browser, not only the scanner.",
       proof: "Proxy: 2026-12-08 10:05:12, s.ong@kelvara.sg, KT-LT-0112, GET jobs.workvine-careers.com, 200.",
@@ -43,7 +50,6 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "s2", explain: "The genuine Workvine wordmark on the genuine Workvine page." },
-    { spot: "e14", explain: "Workvine's own notification that a message was waiting, sent from workvine.io's mail servers with aligned DKIM. It carries no link to the careers host; the message itself sits inside Workvine." },
     { spot: "e6", explain: "The feed that opened after the POST is the real www.workvine.io with her existing session. It is how the kit hides, not a second collection point." },
     { spot: "e2", explain: "Reading the recruiter's message on www.workvine.io. The thread is where the link was, but the row is Workvine's own messaging page." },
     { spot: "s8", explain: "'Forgot password?' on the real page goes to the real reset page. Every link on this page is Workvine's own." },

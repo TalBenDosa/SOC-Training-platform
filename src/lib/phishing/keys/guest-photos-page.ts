@@ -40,6 +40,14 @@ export const key: PhishKey = {
         "Records, company DNS resolver: albumviewer-hub.com A 198.51.100.86, no CNAME. URLs tool: GET of the page 200, Server: nginx/1.24.0, no x-vq header, hosts contacted albumviewer-hub.com only. Page source: no script from Velquard. Domain lookup: 198.51.100.86 in AS64791 (Brisavale Hosting LLC), not Velquard's AS64796.",
     },
     {
+      // Wave O (R9 playtest): the guest account the attacker opened on the real platform, its own label.
+      spots: ["e34", "e33", "e35"], type: "attacker_account", accept: ["compromised_sender"], weight: "bonus",
+      explain:
+        "The link reached the hotel through Tripsela's real guest messaging, from a guest account the attacker set up for the purpose: the booking was made on Saturday 5 December at 21:14, a day after the photo host was registered, by a guest with no earlier stays, five nights over New Year with free cancellation, and the only message on it is the one with the link. Tripsela's mail is genuine and passes every check; what is not genuine is who opened the account. Nothing here suggests a real guest's account was taken over, but where the records cannot tell, the taken-over label counts too.",
+      proof:
+        "Mail search: 08:41:09 messages@tripsela.com, 'New message from H. Varnek about reservation TS-7305-2281', open it: DKIM d=mail.tripsela.com pass, the body quotes the guest's text with the albumviewer-hub.com link; 2026-12-05 21:14:52 'New booking TS-7305-2281'. Records: Tripsela Partner Hub, reservation TS-7305-2281: booked 2026-12-05 21:14, free cancellation, earlier stays 0, 1 message from the guest. Domain lookup: albumviewer-hub.com registered 2026-12-04.",
+    },
+    {
       spots: ["e44"], type: "untrusted_signer", weight: "bonus",
       explain:
         "qvhost.exe carries no code signature at all: sigcheck reports Verified: Unsigned and no publisher, and the static read of the archive finds an empty certificate table. The version information names 'Qorvelt Software', which anyone can type into a file. A program that installs itself in a user's AppData and starts at every sign-in, with no signature, is not software IT deployed.",
@@ -63,9 +71,9 @@ export const key: PhishKey = {
   ],
   clears: [
     {
-      spots: ["e34", "w4"], reason: "aligned_auth", accept: ["brand_owned_domain", "real_infrastructure"],
+      spots: ["w4", "e32"], reason: "brand_owned_domain", accept: ["aligned_auth", "real_infrastructure", "usual_pattern"],
       explain:
-        "The 08:41 notification is Tripsela's own mail: DKIM d=mail.tripsela.com s=ts2026 verifies against the published key and aligns with From tripsela.com, SPF passes for 192.0.2.118 (mta-out-02.mail.tripsela.com, in the mail.tripsela.com record), DMARC p=reject passes; tripsela.com belongs to Tripsela Travel AB since 2011. Tripsela did nothing wrong: it relayed a guest's text as it relays every guest message. The question is who wrote that text, not who carried it.",
+        "Tripsela is the hotel's real booking platform (tripsela.com belongs to Tripsela Travel AB since 2011; its commission invoice of 4 December is ordinary business mail), and the 08:41 notification is Tripsela's own mail: DKIM d=mail.tripsela.com s=ts2026 verifies against the published key and aligns with From tripsela.com, SPF passes for 192.0.2.118 (mta-out-02.mail.tripsela.com, in the mail.tripsela.com record), DMARC p=reject passes; tripsela.com belongs to Tripsela Travel AB since 2011. Tripsela did nothing wrong: it relayed a guest's text as it relays every guest message. The question is who wrote that text, not who carried it.",
     },
     {
       spots: ["e38", "e17", "e14", "e18", "e1", "e2"], reason: "opened_no_data", accept: ["usual_pattern", "content_clean"],

@@ -80,6 +80,13 @@ export const key: PhishKey = {
       proof: "Domain lookup: inkpathdocs.com registered 2026-12-06 by a privacy-redacted owner; inkpath.net registered 2010 by Inkpath Systems Ltd.",
     },
     {
+      // Wave O (R9 playtest, tier3): the attacker's own account on the real e-signature platform.
+      spots: ["s1", "s6"], type: "attacker_account", accept: ["compromised_sender", "trusted_host_abuse", "impersonates_contact"], weight: "bonus",
+      explain:
+        "The envelope is genuine Inkpath mail, sent by an Inkpath account in Dunvarra's name that the attacker opened: Dunvarra signs its contracts on paper and runs the December price review by email (vendor master), from orders@dunvarra-packaging.ie. The platform is real and its checks pass; the account is not Dunvarra's. Marking the sender line as an attacker-opened platform account, or as a real service used to carry the lure, are both right.",
+      proof: "Records: ERP vendor master, Dunvarra Packaging Ltd: supply agreement 2025 to 2027 signed on paper (2024-11-29), price review each December by email, contact orders@dunvarra-packaging.ie. Headers: From 'Dunvarra Packaging via Inkpath' <sign@inkpath.net>, Reply-To a free webmail address; our stamp passes SPF, DKIM and DMARC for inkpath.net.",
+    },
+    {
       spots: ["h3"], type: "freemail_sender", weight: "bonus", accept: ["reply_to_mismatch"],
       explain:
         "Inkpath puts the account owner's own address in Reply-To. Here the 'Dunvarra Packaging' account belongs to a free Orbimail mailbox, while the supplier's real mail comes from dunvarra-packaging.ie. On its own this is weak (small firms do open accounts with free mail), but it says who controls the envelope.",

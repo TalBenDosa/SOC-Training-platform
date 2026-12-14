@@ -134,7 +134,8 @@ describe("teaching lines", () => {
   it("the Decide panel says what proves spam, where web compromised-account labels go, and the first step", () => {
     const all = GRADING_RULES.join(" ");
     expect(all).toMatch(/What proves spam/);
-    expect(all).toMatch(/In a web case, a real partner or platform account/);
+    expect(all).toMatch(/In a web case, the partner or platform account that carried the lure/);
+    expect(all).toMatch(/from an account the attacker opened/);
     expect(all).toMatch(/which of your actions comes first/);
   });
   it("the ARC line names our gateway's Authentication-Results as the one to read", () => {
