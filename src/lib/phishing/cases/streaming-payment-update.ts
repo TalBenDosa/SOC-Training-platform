@@ -176,13 +176,13 @@ Content-Type: multipart/alternative;
         a: ["203.0.113.83"],
         asn: "AS64531 (Baltrion Hosting UAB, LT)",
         reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
-          { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after user reports; page asks for card number and CVV" },
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Streaming media"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -230,7 +230,7 @@ Content-Type: multipart/alternative;
         rdns: "mail.flickwave-billing.com",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Sends and hosts web pages from the same address; first seen 2026-12-07" },
+          { engine: "Vigilo", verdict: "unrated", note: "Sends and hosts web pages from the same address; first seen 2026-12-07" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
@@ -250,10 +250,10 @@ Content-Type: multipart/alternative;
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
-      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7625, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Newly Registered Domain" },
+      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7625, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
     ],
   },
 };

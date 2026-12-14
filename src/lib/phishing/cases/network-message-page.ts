@@ -198,9 +198,9 @@ export const case_: PhishCase = {
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Uncategorized"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR1",
@@ -223,12 +223,12 @@ export const case_: PhishCase = {
         asn: "AS64539 (Corvex Hosting LLC, US)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Uncategorized"],
         firstSeen: "2026-12-08",
       },
       {
@@ -260,7 +260,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Hosting range; first seen 2026-12-07" },
+          { engine: "Northwatch", verdict: "unrated", note: "Hosting range; first seen 2026-12-07" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
@@ -270,7 +270,7 @@ export const case_: PhishCase = {
     proxyLogs: [
       { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: PAGE, status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
       { spot: "e2", time: "2026-12-08 09:45:13", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
-      { spot: "e3", time: "2026-12-08 09:47:31", user: "i.haugen", host: "WKS-FR-031", method: "POST", url: FORM, status: 302, bytes: 308, requestBytes: 84, location: "https://www.workvine.io/feed/", referer: "https://pages.boxlane.net/", action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
+      { spot: "e3", time: "2026-12-08 09:47:31", user: "i.haugen", host: "WKS-FR-031", method: "POST", url: FORM, status: 302, bytes: 308, requestBytes: 84, location: "https://www.workvine.io/feed/", referer: "https://pages.boxlane.net/", action: "allowed", userAgent: EDGE_UA, category: "Miscellaneous or Unknown" },
       { spot: "e4", time: "2026-12-08 09:47:32", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 426, location: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
       { spot: "e5", time: "2026-12-08 09:47:33", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
     ],

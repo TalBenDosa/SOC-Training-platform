@@ -83,11 +83,11 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Newly registered; software download pages in German and Polish" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Registered 2026-11-30; software download pages in German and Polish" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly Registered Domain", "Software Downloads"],
+        categories: ["Software Downloads"],
         firstSeen: "2026-12-01",
         cert: { issuer: "Let's Encrypt YR2", subject: "CN=bauplanviewer-pro.com", san: ["bauplanviewer-pro.com", "dl.bauplanviewer-pro.com", "www.bauplanviewer-pro.com"], notBefore: "2026-11-30T21:14:52Z", notAfter: "2027-02-28T21:14:51Z", ctFirstSeen: "2026-11-30" },
       },
@@ -98,7 +98,7 @@ export const case_: PhishCase = {
         asn: "AS64537 (Prutline Hosting SRL)",
         country: "Moldova",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Communicating files: 6 (Win64 EXE), each POSTing a ZIP body to /upload; first seen 2026-11-28" },
+          { engine: "Arclight", verdict: "suspicious", note: "Communicating files: 6 (Win64 EXE), each POSTing a ZIP body to /upload; first seen 2026-11-28" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious", note: "Hosting range; TLS on 443 with a self-signed certificate" },
           { engine: "Kestrel", verdict: "unrated" },

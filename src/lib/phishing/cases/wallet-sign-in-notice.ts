@@ -205,7 +205,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
           { method: "GET", url: "https://www.paylio.money/security", status: 301, note: "Location: https://www.paylio.money/security-centre" },
           { method: "GET", url: "https://www.paylio.money/security-centre", status: 200, note: "text/html, 46 KB" },
         ],
-        screenshotNote: "The Paylio Security Centre with an article 'Recognise messages that pretend to be from us' and a forward address for suspicious mail.",
+        screenshotNote: "The Paylio Security Centre with an article 'Recognise messages that pretend to be from us' and a forward address for mail customers want checked.",
       },
       {
         url: "https://www.paylio.money/legal/privacy",

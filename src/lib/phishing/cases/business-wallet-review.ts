@@ -190,7 +190,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
           { method: "GET", url: "https://www.paylio.money/security", status: 301, note: "Location: https://www.paylio.money/security-centre" },
           { method: "GET", url: "https://www.paylio.money/security-centre", status: 200, note: "text/html, 46 KB" },
         ],
-        screenshotNote: "The Paylio Security Centre with an article 'Recognise messages that pretend to be from us' and a forward address for suspicious mail.",
+        screenshotNote: "The Paylio Security Centre with an article 'Recognise messages that pretend to be from us' and a forward address for mail customers want checked.",
       },
       {
         url: "https://www.paylio.money/legal/privacy",
@@ -219,10 +219,10 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Registered 2026-11-17" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Finance"],
         firstSeen: "2026-11-24",
         cert: {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",

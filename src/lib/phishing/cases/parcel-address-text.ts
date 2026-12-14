@@ -80,12 +80,12 @@ export const case_: PhishCase = {
         asn: "AS64513 (Kolvex Networks Ltd., HK)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Shipping and logistics"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -108,7 +108,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
           { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Category: URL shortener" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["URL shortener", "Shipping and logistics"],
@@ -158,7 +158,7 @@ export const case_: PhishCase = {
         country: "Hong Kong",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Hosts several domains registered in December 2026" },
+          { engine: "Vigilo", verdict: "unrated", note: "Hosts several domains registered in December 2026" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },

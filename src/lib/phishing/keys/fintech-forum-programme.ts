@@ -9,7 +9,7 @@ export const key: PhishKey = {
     "That is a configuration gap at the sender, not an attack: the mail carries the organiser's own DKIM signature (d=alpinefintechforum.ch, key published, verifies), which is aligned with From, " +
     "so DMARC passes under the organiser's p=quarantine policy. Every link goes " +
     "through the organiser's own click-tracking host and ends on alpinefintechforum.ch, a domain registered in 2016. The external banner, " +
-    "the long encoded links and the early-bird deadline are normal for marketing mail. Tell the user it is fine and close the report.",
+    "the long encoded links and the early-bird deadline are normal for marketing mail. Tell the user it is fine and close the report. One engine rates the sending address 198.51.100.206 suspicious: it is a shared sending pool of the forum's email service provider, which carries mail for many senders. A label on a shared pool says nothing about this message.",
   indicators: [],
   decoys: [
     { spot: "s4", explain: "Our transport rule puts this banner on every outside message. It says 'outside', not 'bad'." },

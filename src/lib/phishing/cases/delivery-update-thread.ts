@@ -191,7 +191,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
           { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Category: URL shortener" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["URL shortener", "Shipping and logistics"],

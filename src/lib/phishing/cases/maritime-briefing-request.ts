@@ -189,7 +189,7 @@ Authentication-Results: mx.google.com;
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated", note: "VPS hosting range; address leased 2026-12-02" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Outbound SMTP from this address first seen 2026-12-03" },
+          { engine: "Kestrel", verdict: "unrated", note: "Outbound SMTP from this address first seen 2026-12-03" },
           { engine: "Bastion", verdict: "clean" },
         ],
       },

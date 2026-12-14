@@ -36,8 +36,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["e5", "e7", "e43"], type: "malicious_hash", weight: "required",
-      explain: "The ZIP the page built in her browser and the DLL cut out of it are the hashes to block on every endpoint; the ZIP is already detected by intel.",
-      proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup Arclight detected, Kestrel suspicious; EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53) and loaded by rundll32 (08:23:54).",
+      explain: "The ZIP the page built in her browser and the DLL cut out of it are the hashes to block on every endpoint; two intel engines already rate the ZIP suspicious.",
+      proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup Arclight and Kestrel suspicious; EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53) and loaded by rundll32 (08:23:54).",
     },
     {
       spots: ["w1", "w4", "s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46"], type: "new_domain", weight: "required", decides: true,
@@ -45,9 +45,9 @@ export const key: PhishKey = {
       proof: "WHOIS rufvera-notify.com registered 2026-12-06, NameSilo, REDACTED FOR PRIVACY, name servers ns1.dnsowl.com, ns2.dnsowl.com and ns3.dnsowl.com, AS64532 Kaskad Hosting; certificate first seen 2026-12-06. WHOIS rufvera.ch: 2012, ns1.rufvera.ch, AS64669 Rufvera AG. URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET play.rufvera-notify.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1483187 bytes received).",
     },
     {
-      spots: ["e5", "e6", "e7", "e14", "e43", "e44", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30", "e40", "e41", "e42"], type: "payload_ran", accept: ["bad_reputation", "account_misused", "html_smuggling"], weight: "required", followUp: true,
+      spots: ["e5", "e6", "e7", "e14", "e43", "e44", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30", "e40", "e42"], type: "payload_ran", accept: ["bad_reputation", "account_misused", "html_smuggling"], weight: "required", followUp: true,
       explain: "The payload ran: the ZIP landed in Downloads, explorer.exe started a hidden PowerShell from the shortcut, which wrote a DLL and started rundll32 to load it; rundll32 registered a scheduled task to start it again at every logon, and the host has POSTed to the new domain every minute since. Every row of that chain proves it.",
-      proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll and ImageLoaded vmsvc.dll, 08:23:55 ScheduledTaskCreated \\HelioMediaSync (LogonTrigger, rundll32 vmsvc.dll) and the task file in System32\\Tasks, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06. Defender XDR raised 'Suspicious PowerShell command line' on WKS-BB-033 at 08:24, and Entra ID Protection turned the BrowserCore launch into an offline 'Possible attempt to access Primary Refresh Token (PRT)' detection at 08:32: user risk High.",
+      proof: "EDR timeline 08:19:40 VM_0812.zip, 08:23:51 powershell.exe -w hidden (parent explorer.exe), 08:23:53 vmsvc.dll written, 08:23:54 rundll32.exe vmsvc.dll and ImageLoaded vmsvc.dll, 08:23:55 ScheduledTaskCreated \\HelioMediaSync (LogonTrigger, rundll32 vmsvc.dll) and the task file in System32\\Tasks, 08:24:06 ConnectionSuccess 203.0.113.117:443; Proxy: POST cdn-sync.helioport-media.com/api/v2/check at 08:24:06, 08:25:06, 08:26:07 and 08:27:06. Entra ID Protection turned the BrowserCore launch into an offline 'Possible attempt to access Primary Refresh Token (PRT)' detection at 08:32: user risk High.",
     },
     {
       spots: ["e1", "e2", "e37", "s16", "e45", "e46"], type: "cloaking", accept: ["html_smuggling"], weight: "bonus",
@@ -56,8 +56,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["e2", "e9", "e3", "e11", "e12", "e13", "e8", "e27", "e28", "e29"], type: "bad_reputation", weight: "bonus",
-      explain: "helioport-media.com, the domain the cloaked link sent the browser to and the DLL now calls, is already listed by intel: one engine has seen DLLs from sandboxes POST to it, another sees its single fresh A record.",
-      proof: "Domain lookup helioport-media.com: Arclight malicious, Northwatch suspicious; registered 2026-11-29.",
+      explain: "helioport-media.com, the domain the cloaked link sent the browser to and the DLL now calls, is already rated by intel: one engine has seen DLLs from sandboxes POST to it, another sees its single fresh A record. An engine label is one opinion; what this domain did on the host is the proof.",
+      proof: "Domain lookup helioport-media.com: Arclight and Northwatch suspicious (communicating files, passive DNS); registered 2026-11-29.",
     },
     {
       spots: ["s16"], type: "call_to_action", weight: "bonus",

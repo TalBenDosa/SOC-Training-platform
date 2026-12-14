@@ -131,12 +131,12 @@ export const case_: PhishCase = {
         asn: "AS64790 (Tormaline Cloud Inc., US)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Telecommunications"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -184,7 +184,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Cloud hosting address; 37 domains resolved to it in the last 14 days, 31 of them registered in December 2026" },
+          { engine: "Northwatch", verdict: "unrated", note: "Cloud hosting address; 37 domains resolved to it in the last 14 days, 31 of them registered in December 2026" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

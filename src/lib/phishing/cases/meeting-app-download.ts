@@ -263,12 +263,12 @@ export const case_: PhishCase = {
         asn: "AS64794 (Halmstone Hosting LLC, US)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Software downloads"],
         firstSeen: "2026-12-04",
         cert: {
           issuer: "Let's Encrypt YR1",
@@ -294,7 +294,7 @@ export const case_: PhishCase = {
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Uncategorized"],
         firstSeen: "2026-12-03",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -363,7 +363,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Hosting range; serves MSI files on fresh host names; first seen 2026-12-03" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Hosting range; serves MSI files on host names first seen in December 2026" },
           { engine: "Bastion", verdict: "unrated" },
         ],
       },

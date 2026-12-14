@@ -269,8 +269,8 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
         dkim: [{ selector: "selector1", cname: "selector1-pumvara-eu._domainkey.dornveldtechnics.r-v1.dkim.mail.microsoft", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2uo3zoYdSOKO+odZpqqOmg6UysInhQo63407SMSS2uhhC1Tcq6pYyPygAZQ8G6mzrnhxdNpkYSMNx2Wveg0c011gtUMQy/rCtCkvevsDPnIheRU8yjVMyaHTIgXTeoZ7xvSjBjpOxSfPc1b+kUV6Brh6HjoW9t7UB65tGiRIwW8SiIzbBNWz428P4A2MI5m3rN1CxIlR0G9KGLM7H88zFqVA+75G4G8Sr8Uj5RdP0mZLqVlKXJpQbVjmL+VsdBoYIxRsMH+jo43SVM1NQsaKBoHEGTcT7pbBy2ek7nso08JNm1EDgs/MRr8oxnSnf+CWEFvF6ShT0TXDkwZ7w/RzfQIDAQAB" }],
         a: ["198.51.100.243"],
         asn: "AS64710 (Lekstroom Hosting B.V., NL)",
-        reputation: FRESH,
-        categories: ["Business", "Newly registered domain"],
+        reputation: [{ engine: "Arclight", verdict: "unrated" }, { engine: "Vigilo", verdict: "suspicious", note: "Registered 2026-11-17" }, { engine: "Northwatch", verdict: "unrated" }, { engine: "Kestrel", verdict: "unrated" }, { engine: "Bastion", verdict: "unrated" }],
+        categories: ["Business"],
         firstSeen: "2026-11-18",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -285,8 +285,8 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
         domain: "shop.pumvara.eu",
         a: ["198.51.100.244"],
         asn: "AS64710 (Lekstroom Hosting B.V., NL)",
-        reputation: FRESH,
-        categories: ["Shopping", "Newly registered domain"],
+        reputation: [{ engine: "Arclight", verdict: "unrated" }, { engine: "Vigilo", verdict: "suspicious", note: "Parent domain registered 2026-11-17" }, { engine: "Northwatch", verdict: "unrated" }, { engine: "Kestrel", verdict: "unrated" }, { engine: "Bastion", verdict: "unrated" }],
+        categories: ["Shopping"],
       },
       {
         domain: "dornveld-technics.nl",

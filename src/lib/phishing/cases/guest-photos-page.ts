@@ -205,12 +205,12 @@ document.getElementById("vq-box").addEventListener("click", function () {
         asn: PAGE_AS,
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Photo sharing"],
         firstSeen: "2026-12-05",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -236,7 +236,7 @@ document.getElementById("vq-box").addEventListener("click", function () {
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Uncategorized"],
         firstSeen: "2026-12-04",
         cert: {
           issuer: "Let's Encrypt YR1",
@@ -324,7 +324,7 @@ document.getElementById("vq-box").addEventListener("click", function () {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Hosting range; first seen 2026-12-06" },
+          { engine: "Northwatch", verdict: "unrated", note: "Hosting range; first seen 2026-12-06" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
@@ -337,16 +337,16 @@ document.getElementById("vq-box").addEventListener("click", function () {
     // and logged once per connection as CONNECT with no request details (no user agent). Byte counts include response headers.
     proxySource: "Web proxy: cloud secure web gateway, client in tunnel mode on every managed laptop (HTTPS to named hosts is decrypted and logged per request; a TLS connection to a bare IP address is passed through and logged once per connection as CONNECT, without request details; received bytes include the response headers; endpoint events show the real destination address)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: PAGE, status: 200, bytes: 6148, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e2", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: ICON, status: 200, bytes: 1108, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e3", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PAGE, status: 200, bytes: 6141, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e4", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ICON, status: 200, bytes: 1104, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e39", time: "2026-12-08 08:53:31", user: U, host: NB, clientIp: NB_IP, method: "GET", url: CHECK, status: 200, bytes: 539, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e5", time: "2026-12-08 08:53:53", user: U, host: NB, clientIp: NB_IP, method: "GET", url: HTA, status: 200, bytes: 3064, action: "allowed", userAgent: MSHTA_UA, category: "Newly Registered Domains" },
-      { spot: "e6", time: "2026-12-08 08:53:56", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ZIP, status: 200, bytes: ZIP_BYTES + 257, action: "allowed", userAgent: PS_UA, category: "Newly Registered Domains" },
-      { spot: "e7", time: "2026-12-08 08:54:01", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ALBUM, status: 200, bytes: 7604, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e8", time: "2026-12-08 08:54:01", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PHOTO1, status: 200, bytes: 184512, referer: ALBUM, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
-      { spot: "e9", time: "2026-12-08 08:54:02", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PHOTO2, status: 200, bytes: 163977, referer: ALBUM, action: "allowed", userAgent: EDGE_159, category: "Newly Registered Domains" },
+      { spot: "e1", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: PAGE, status: 200, bytes: 6148, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e2", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: ICON, status: 200, bytes: 1108, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e3", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PAGE, status: 200, bytes: 6141, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e4", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ICON, status: 200, bytes: 1104, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e39", time: "2026-12-08 08:53:31", user: U, host: NB, clientIp: NB_IP, method: "GET", url: CHECK, status: 200, bytes: 539, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e5", time: "2026-12-08 08:53:53", user: U, host: NB, clientIp: NB_IP, method: "GET", url: HTA, status: 200, bytes: 3064, action: "allowed", userAgent: MSHTA_UA, category: "Miscellaneous or Unknown" },
+      { spot: "e6", time: "2026-12-08 08:53:56", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ZIP, status: 200, bytes: ZIP_BYTES + 257, action: "allowed", userAgent: PS_UA, category: "Miscellaneous or Unknown" },
+      { spot: "e7", time: "2026-12-08 08:54:01", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ALBUM, status: 200, bytes: 7604, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e8", time: "2026-12-08 08:54:01", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PHOTO1, status: 200, bytes: 184512, referer: ALBUM, action: "allowed", userAgent: EDGE_159, category: "Photography" },
+      { spot: "e9", time: "2026-12-08 08:54:02", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PHOTO2, status: 200, bytes: 163977, referer: ALBUM, action: "allowed", userAgent: EDGE_159, category: "Photography" },
       { spot: "e10", time: "2026-12-08 08:54:03", user: U, host: NB, clientIp: NB_IP, method: "CONNECT", url: `${BEACON}:443`, status: 200, bytes: 4218, requestBytes: 1306, action: "allowed", category: "Uncategorized" },
       { spot: "e11", time: "2026-12-08 08:56:04", user: U, host: NB, clientIp: NB_IP, method: "CONNECT", url: `${BEACON}:443`, status: 200, bytes: 611, requestBytes: 498, action: "allowed", category: "Uncategorized" },
       { spot: "e12", time: "2026-12-08 08:58:05", user: U, host: NB, clientIp: NB_IP, method: "CONNECT", url: `${BEACON}:443`, status: 200, bytes: 607, requestBytes: 498, action: "allowed", category: "Uncategorized" },
@@ -511,7 +511,7 @@ X-Microsoft-Antispam-Mailbox-Delivery:
         fields: [
           { k: `08:53:17 ${HOST} A`, v: "198.51.100.86 (TTL 300)" },
           { k: `08:53:52 ${NEXT} A`, v: "203.0.113.31 (TTL 300)" },
-          { k: "Policy result", v: "allowed (category: Newly Registered Domains)" },
+          { k: "Policy result", v: "allowed (categories: Photography; Miscellaneous or Unknown)" },
         ],
       },
       {
@@ -537,27 +537,9 @@ X-Microsoft-Antispam-Mailbox-Delivery:
           { k: "DeviceNetworkEvents | where RemoteIP in (\"203.0.113.31\", \"203.0.113.32\")", v: "0 rows" },
         ],
       },
-      // Wave O (tier3, specialist R9): the alerts an onboarded laptop raises for this chain (titles as Microsoft lists them for
+      // Wave O (tier3, specialist R9): the alert an onboarded laptop raises for this chain (title as Microsoft lists it for
       // paste-and-run activity, "Think before you Click(Fix)", 21 August 2025), still unassigned when the user reported.
-      {
-        spot: "e40",
-        system: "Microsoft Defender XDR (alert queue)",
-        title: `Suspicious command in RunMRU registry, ${NB}`,
-        fields: [
-          { k: "Alert ID", v: "da639322072324417785_-1184093527" },
-          { k: "Severity", v: "Medium" },
-          { k: "Category", v: "Execution" },
-          { k: "Detection source", v: "EDR" },
-          { k: "Status", v: "New (unassigned)" },
-          { k: "First activity", v: "2026-12-08 08:53:52 (WET)" },
-          { k: "Generated", v: "2026-12-08 08:54:37 (WET)" },
-          { k: "Device", v: `${NB} (Windows 11, risk level Medium)` },
-          { k: "User", v: "d.camacho@folhara.com" },
-          { k: "Process", v: "explorer.exe, RegistryValueSet ...\\Explorer\\RunMRU, value b" },
-          { k: "MITRE ATT&CK", v: "T1204 User Execution; T1218.005 Mshta" },
-          { k: "Automated investigation", v: "Pending approval (device group: semi-automated)" },
-        ],
-      },
+      // Wave Q (Tal 2026-12-14): one alert only; its title also appears on another case at this level (see CASE-DESIGN 23).
       {
         spot: "e41",
         system: "Microsoft Defender XDR (alert queue)",

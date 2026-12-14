@@ -233,7 +233,7 @@ Authentication-Results: mx.google.com;
         asn: "AS15169 (Google LLC, US)",
         country: "United States",
         rdns: "mail-sor-f41.google.com",
-        reputation: CLEAN,
+        reputation: [{ engine: "Arclight", verdict: "clean" }, { engine: "Vigilo", verdict: "clean" }, { engine: "Northwatch", verdict: "clean" }, { engine: "Kestrel", verdict: "suspicious", note: "Shared outbound mail relay; spam reports about other senders on this address" }, { engine: "Bastion", verdict: "clean" }],
       },
     ],
     messageTrace: { recipients: 384, delivered: 384 },

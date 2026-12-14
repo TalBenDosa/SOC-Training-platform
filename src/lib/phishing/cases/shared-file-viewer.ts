@@ -199,7 +199,7 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "clean" },
           { engine: "Vigilo", verdict: "clean" },
           { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "suspicious", note: "1 URL under /portal/dokumente/ reported on 2026-12-08" },
+          { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
         categories: ["Finance", "Asset management"],
@@ -253,7 +253,7 @@ export const case_: PhishCase = {
         asn: "AS64715 (Fibrelune SAS)",
         country: "France",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband). Seen 2026-11-29 to 2026-12-08 with 41 distinct browser fingerprints" },
+          { engine: "Arclight", verdict: "unrated", note: "ASN type: ISP (consumer broadband). Seen 2026-11-29 to 2026-12-08 with 41 distinct browser fingerprints" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "clean" },
           { engine: "Kestrel", verdict: "unrated" },

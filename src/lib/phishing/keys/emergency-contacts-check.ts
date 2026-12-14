@@ -9,7 +9,7 @@ export const key: PhishKey = {
     "and our gateway's stamp says SPF, DKIM and DMARC all pass for ardveigh-housing.org.uk; there is no outside-sender banner because it never came from outside. " +
     "Second, the button and the link both go to people.ardveigh-housing.org.uk, our own domain (registered to the association since 2009); the page there only offers 'Sign in with your Ardveigh account' and has no password box of its own. " +
     "Third, Mail search shows the People Team announced this check to all staff on 1 December (the message says the personal email will come on Tuesday 8 December from people@) and the staff bulletin of 4 December repeated it. " +
-    "Release the message back to her inbox and tell her it is genuine; thank her for checking, and point her to the 1 December announcement. Purging, blocking or resetting would break a real HR process for 384 colleagues.",
+    "Release the message back to her inbox and tell her it is genuine; thank her for checking, and point her to the 1 December announcement. Purging, blocking or resetting would break a real HR process for 384 colleagues. One engine rates the sending address 209.85.220.41 suspicious: it is one of Google's shared outbound relays, which carry mail for many senders and collect spam reports about all of them. A label on a shared relay says nothing about this message; the passing, aligned stamp and the announcement do.",
   indicators: [],
   decoys: [
     { spot: "s5", explain: "'Action required' is how HR and IT notices are written. A banner like this is a reason to check, not a verdict: the sender, the stamp and the link decide." },

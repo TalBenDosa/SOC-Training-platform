@@ -44,7 +44,7 @@ export const key: PhishKey = {
     {
       spots: ["e25", "w1"], type: "bad_reputation", weight: "bonus",
       explain:
-        "Windows SmartScreen warned when she opened the installer: the file has little or no reputation, which a widely installed vendor package does not. One engine also lists meetro-desktop.com as newly registered. Reputation supports the finding; the domain age and the signer decide it.",
+        "Windows SmartScreen warned when she opened the installer: the file has little or no reputation, which a widely installed vendor package does not. One engine also rates the download host's address suspicious (it serves installers on host names first seen in December). An engine label supports the finding at most; the domain age and the signer decide it.",
     },
     {
       spots: ["e18", "e24", "e7"], type: "user_clicked", weight: "bonus",

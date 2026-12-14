@@ -70,7 +70,7 @@ export const case_: PhishCase = {
             "Entry: Booking_48817_docs.pdf.js (38.6 KB), Windows Script Host JScript, SHA-256 2570e299de2034d5548944205430095eae42b22f9c74612544df9dc7afb323a3",
                         "Script structure: a rotated string array and a 31 KB encoded string passed to eval().",
             "Decoded strings: WScript.Shell, MSXML2.ServerXMLHTTP, http://203.0.113.86/gate/q8.dat, rundll32.exe",
-            "Hash lookup (ZIP): unknown to all five engines. Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: detected (JS/Downloader); Arclight, Vigilo, Northwatch, Bastion: unknown.",
+            "Hash lookup (ZIP): unknown to all five engines. Inner script hash first seen 2026-12-08 07:55 UTC; Kestrel: suspicious; Arclight, Vigilo, Northwatch, Bastion: unknown.",
           ],
           sandbox: [
             "explorer.exe > wscript.exe \"C:\\Users\\sandbox\\Downloads\\Booking_48817_docs\\Booking_48817_docs.pdf.js\"",
@@ -263,7 +263,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64523 (Lintas Residential Broadband)",
         country: "Indonesia",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband); in abuse reports since 2026-12-01" },
+          { engine: "Arclight", verdict: "suspicious", note: "ASN type: ISP (consumer broadband)" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -275,7 +275,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64522 (Coldharbor Servers EOOD)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "HTTP 200 application/octet-stream (PE32+ DLL) on /gate/*.dat for a WinHttp user agent, HTTP 404 for a browser; first seen 2026-12-07" },
+          { engine: "Arclight", verdict: "suspicious", note: "HTTP 200 application/octet-stream (PE32+ DLL) on /gate/*.dat for a WinHttp user agent, HTTP 404 for a browser; first seen 2026-12-07" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },
@@ -287,10 +287,10 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
         asn: "AS64522 (Coldharbor Servers EOOD)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "TLS on port 2222, self-signed certificate; first seen 2026-12-07" },
+          { engine: "Arclight", verdict: "suspicious", note: "TLS on port 2222, self-signed certificate; first seen 2026-12-07" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
-          { engine: "Kestrel", verdict: "malicious" },
+          { engine: "Kestrel", verdict: "suspicious" },
           { engine: "Bastion", verdict: "unrated" },
         ],
       },

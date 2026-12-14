@@ -92,10 +92,10 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered; first seen 2026-12-07" },
+          { engine: "Kestrel", verdict: "suspicious", note: "First seen 2026-12-07" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Arts and entertainment"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YE1",

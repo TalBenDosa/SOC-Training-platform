@@ -315,7 +315,7 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
           "Page source: one <script> block, 1,481,206 characters. Calls: atob() x1, new Blob(type application/zip) x1, URL.createObjectURL x1, a[download=VM_0812.zip].click() x1. " +
           "Downloads by the sandbox browser: VM_0812.zip, 1.03 MB, SHA-256 ee232de5f9c96c1c28bbca3a0062a1380fe9d22ee712b988f03d218a530a8dd7. Archive listing: VM_0812_play.lnk (2 KB, SHA-256 fdbbed6d9322a6d31c564b705bb2c0c30339de93a2eba9f98a481953ece1ae54); 1,029,884 bytes after the end-of-central-directory record. " +
           "LNK fields: TargetPath C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe; Arguments -w hidden -ep bypass -c \"$z=gci $env:USERPROFILE\\Downloads\\VM_0812*.zip|sort LastWriteTime|select -l 1;...\" (truncated in this view); ShowCommand SW_SHOWMINNOACTIVE; IconLocation %SystemRoot%\\System32\\imageres.dll,125. " +
-          "Hash lookup (ZIP): Arclight detected, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
+          "Hash lookup (ZIP): Arclight suspicious, Kestrel suspicious; Vigilo, Northwatch, Bastion unknown.",
       },
       {
         url: C2,
@@ -348,7 +348,7 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean", note: "Crawled 2026-12-08: play.rufvera-notify.com redirects to www.brunnmatt-broker.ch" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Telecommunications"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YE1",
@@ -410,13 +410,13 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
         a: ["203.0.113.117"],
         asn: "AS64532 (Kaskad Hosting Ltd, BG)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Communicating files: 3 (Win64 DLL), each POSTing to /api/v2/check; first seen 2026-11-30" },
+          { engine: "Arclight", verdict: "suspicious", note: "Communicating files: 3 (Win64 DLL), each POSTing to /api/v2/check; first seen 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious", note: "Passive DNS: first resolution 2026-12-01, one A record (203.0.113.117)" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Uncategorized"],
         firstSeen: "2026-11-30",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -461,7 +461,7 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
         country: "Netherlands",
         rdns: "mail.rufvera-notify.com",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Hosting range; in abuse reports since 2026-12-01" },
+          { engine: "Arclight", verdict: "suspicious", note: "Hosting range" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "suspicious" },
@@ -485,7 +485,7 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
         asn: "AS64532 (Kaskad Hosting Ltd)",
         country: "Bulgaria",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Hosts cdn-sync.helioport-media.com and media.helioport-media.com" },
+          { engine: "Arclight", verdict: "suspicious", note: "Hosts cdn-sync.helioport-media.com and media.helioport-media.com" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "suspicious" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -585,25 +585,6 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
       ],
     },
     businessRecords: [
-      {
-        spot: "e41",
-        system: "Microsoft Defender XDR (alert queue)",
-        title: "Suspicious PowerShell command line, WKS-BB-033",
-        fields: [
-          { k: "Alert ID", v: "da639323114793318265_1093647215" },
-          { k: "Severity", v: "Medium" },
-          { k: "Category", v: "Execution" },
-          { k: "Detection source", v: "EDR" },
-          { k: "Status", v: "New (unassigned)" },
-          { k: "First activity", v: "2026-12-08 08:23:51 (CET)" },
-          { k: "Generated", v: "2026-12-08 08:24:39 (CET)" },
-          { k: "Device", v: "WKS-BB-033 (Windows 11, risk level Medium)" },
-          { k: "User", v: "c.zwyssig@brunnmatt-broker.ch" },
-          { k: "Process", v: "powershell.exe -w hidden -ep bypass -c ..., parent explorer.exe" },
-          { k: "MITRE ATT&CK", v: "T1059.001 PowerShell; T1027 Obfuscated Files or Information" },
-          { k: "Automated investigation", v: "Pending approval (device group: semi-automated)" },
-        ],
-      },
       {
         spot: "e42",
         system: "Microsoft Entra ID Protection",

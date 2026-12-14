@@ -290,10 +290,10 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Kestrel", verdict: "suspicious", note: "Registered 2026-11-12" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Telecommunications"],
         firstSeen: "2026-11-16",
         cert: {
           issuer: "Sectigo Public Server Authentication CA OV R36",
@@ -345,7 +345,7 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean", note: "Crawled 2026-12-08: 302 to portal.dunwray.co.uk" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Telecommunications"],
       },
       {
         domain: "portal.dunwray.co.uk",

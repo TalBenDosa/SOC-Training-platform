@@ -35,12 +35,9 @@ const localTitle = (zone: CaseZone | null, tz?: string) => (zone ? `local time, 
 
 type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy" | "signin" | "endpoint" | "mailbox" | "records" | "audit";
 
-const VERDICT_CLS = {
-  malicious: "border-rose-500/50 bg-rose-500/10 text-rose-300",
-  suspicious: "border-amber-500/50 bg-amber-500/10 text-amber-300",
-  clean: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-  unrated: "border-slate-600 bg-slate-700/30 text-slate-300",
-} as const;
+// Wave Q (Tal 2026-12-14): an engine's label is one opinion among several, never the answer. Every label is drawn
+// in the same neutral style, so no colour shouts a verdict (gate G73 keeps the labels themselves from deciding).
+const REP_LABEL_CLS = "border-slate-600 bg-slate-700/30 text-slate-300";
 
 function KV({ k, v, mono = true }: { k: string; v?: React.ReactNode; mono?: boolean }) {
   if (v === undefined || v === null || v === "") return null;
@@ -498,7 +495,7 @@ function Reputation({ rep }: { rep: DomainIntel["reputation"] }) {
       {rep.map(r => (
         <div key={r.engine} className="flex items-center justify-between gap-2 text-[12px]">
           <span className="text-slate-300">{r.engine}{r.note && <span className="text-slate-500"> · {r.note}</span>}</span>
-          <span className={cn("rounded border px-1.5 py-0.5 text-[10.5px] font-semibold uppercase", VERDICT_CLS[r.verdict])}>{r.verdict}</span>
+          <span className={cn("rounded border px-1.5 py-0.5 text-[10.5px] font-semibold uppercase", REP_LABEL_CLS)}>{r.verdict}</span>
         </div>
       ))}
     </div>

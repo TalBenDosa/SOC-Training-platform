@@ -17,7 +17,7 @@ export const key: PhishKey = {
     { spot: "s12", explain: "The Play button goes through link.dunwray-alerts.com, a click tracker that marks the message as heard, and on to portal.dunwray.co.uk, the portal the earlier notices linked to directly. Click tracking that ends on the sender's own portal is not a redirect to somewhere else." },
     { spot: "s13", explain: "'For your security this link works for 14 days' is an ordinary expiry line: the recordings are deleted after 30 days anyway, and the line offers the desk phone as another way to listen. Lure pressure is minutes or hours and a threat." },
     { spot: "e8", explain: "The proxy files link.dunwray-alerts.com under Newly Registered Domains because of its age alone. The 302 goes to portal.dunwray.co.uk, the provider's portal she also used on 24 November, and nowhere else." },
-    { spot: "w1", explain: "One engine says newly registered and the others have no rating: that is true of every new domain, wanted or not. Read the rest of the same WHOIS block: the registrant, the registrar and the name servers are the provider's." },
+    { spot: "w1", explain: "One engine rates it suspicious, with only the registration date as its note, and the others have no rating: that is true of every new domain, wanted or not. Read the rest of the same WHOIS block: the registrant, the registrar and the name servers are the provider's." },
     { spot: "e13", explain: "Her browser did send 12 KB to the portal. It is the SAML response our own identity provider issued, posted to the reply URL registered in our enterprise application; her password did not go to the portal, and Entra shows the token came from the device's sign-in session." },
   ],
   auth: {

@@ -278,11 +278,11 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Registered 2026-12-02; first certificate the same day" },
+          { engine: "Northwatch", verdict: "unrated", note: "Registered 2026-12-02; first certificate the same day" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: [NRD],
+        categories: ["Business software"],
         firstSeen: "2026-12-02",
         cert: {
           issuer: "Let's Encrypt YE1",
@@ -341,7 +341,7 @@ export const case_: PhishCase = {
         rdns: "vm-23.cph1.vesterkrog-dns.net",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "VPS hosting range; address leased 2026-12-01; certificate for clausewren.app served since 2026-12-02" },
+          { engine: "Vigilo", verdict: "unrated", note: "VPS hosting range; address leased 2026-12-01; certificate for clausewren.app served since 2026-12-02" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },

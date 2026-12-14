@@ -219,12 +219,12 @@ export const case_: PhishCase = {
         asn: "AS64770 (Selvane Hosting LLC, US)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Travel"],
         firstSeen: "2026-12-05",
         cert: {
           issuer: "Let's Encrypt YR1",
@@ -250,7 +250,7 @@ export const case_: PhishCase = {
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Uncategorized"],
         firstSeen: "2026-12-04",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -307,7 +307,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Hosting range; first seen 2026-12-05" },
+          { engine: "Northwatch", verdict: "unrated", note: "Hosting range; first seen 2026-12-05" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

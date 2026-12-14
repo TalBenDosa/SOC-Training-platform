@@ -26,9 +26,9 @@ export const key: PhishKey = {
       proof: "Headers: boundary \"===============6647057940298581573==\", Message-ID <179671836255.6236.8944194919809382952@DESKTOP-JQ4M0TA>, no Thread-Index. Mail search m1 and m2: Message-ID <0001...$...$...$@nordhavn-shipping.dk>, boundary ----=_NextPart_000_..., Thread-Index, From with a quoted display name.",
     },
     {
-      spots: ["a1"], type: "malicious_hash", weight: "required", decides: true,
-      explain: "The archive's only entry is a JScript file whose hash was first seen this morning and is already tagged as a downloader by one engine; detonated, it fetches a DLL and starts a beacon. No customs release looks like this.",
-      proof: "Attachment tool: inner SHA-256 2570e299... (Kestrel JS/Downloader); sandbox: wscript.exe, GET http://203.0.113.86/gate/q8.dat, rundll32 on q8.dat, TLS to 203.0.113.87:2222 every 60 seconds.",
+      spots: ["a1"], type: "malicious_hash", weight: "required",
+      explain: "The archive's only entry is a JScript file whose hash was first seen this morning and is rated suspicious by one engine. That label is one opinion; the sandbox is the proof: detonated, it fetches a DLL and starts a beacon. No customs release looks like this.",
+      proof: "Attachment tool: inner SHA-256 2570e299... (Kestrel suspicious); sandbox: wscript.exe, GET http://203.0.113.86/gate/q8.dat, rundll32 on q8.dat, TLS to 203.0.113.87:2222 every 60 seconds.",
     },
     {
       spots: ["a1"], type: "risky_attachment", weight: "required",

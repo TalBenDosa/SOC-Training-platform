@@ -237,10 +237,10 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Job search"],
         firstSeen: "2026-12-06",
         cert: {
           issuer: "Let's Encrypt YE1",
@@ -291,7 +291,7 @@ export const case_: PhishCase = {
         country: "Germany",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "ASN type: hosting. Address in the published server list of 1 commercial VPN service" },
+          { engine: "Vigilo", verdict: "unrated", note: "ASN type: hosting. Address in the published server list of 1 commercial VPN service" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },

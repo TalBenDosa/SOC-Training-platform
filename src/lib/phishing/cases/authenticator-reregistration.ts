@@ -184,12 +184,12 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         asn: "AS64516 (Hostvex GmbH, DE)",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Health"],
         firstSeen: "2026-12-05",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -239,7 +239,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
         country: "Germany",
         rdns: "login.azmeerhoven-it.com",
         reputation: [
-          { engine: "Arclight", verdict: "suspicious", note: "Hosting range; first seen 2026-12-04" },
+          { engine: "Arclight", verdict: "unrated", note: "Hosting range; first seen 2026-12-04" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },

@@ -374,7 +374,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: [NRD],
+        categories: ["Electronic signature"],
         firstSeen: "2026-12-06",
         cert: {
           issuer: "Let's Encrypt YE1",
@@ -396,7 +396,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: [NRD],
+        categories: ["Electronic signature"],
         firstSeen: "2026-12-07",
       },
       {
@@ -410,7 +410,7 @@ Received-SPF: Pass (protection.outlook.com: domain of mail.inkpath.net
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: [NRD],
+        categories: ["Electronic signature"],
         firstSeen: "2026-12-07",
       },
       {

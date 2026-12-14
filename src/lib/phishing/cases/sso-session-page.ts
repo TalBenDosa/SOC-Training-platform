@@ -238,10 +238,10 @@ export const case_: PhishCase = {
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
           { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "suspicious" },
+          { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Business software"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YE2",
@@ -314,7 +314,7 @@ export const case_: PhishCase = {
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Passive DNS: 7 domains resolve here, all first seen 2026-12-06 to 2026-12-07" },
+          { engine: "Northwatch", verdict: "unrated", note: "Passive DNS: 7 domains resolve here, all first seen 2026-12-06 to 2026-12-07" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

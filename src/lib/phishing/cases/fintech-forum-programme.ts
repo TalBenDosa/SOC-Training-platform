@@ -319,7 +319,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
         rdns: "mta206.sendrift.net",
         reputation: [
           { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Shared sending pool of an email service provider; spam reports about other senders" },
           { engine: "Northwatch", verdict: "clean", note: "Email service provider pool" },
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },

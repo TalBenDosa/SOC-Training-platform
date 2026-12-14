@@ -40,8 +40,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["h3", "h2", "h5"], type: "bad_reputation", weight: "bonus",
-      explain: "Intel already lists the sending address: it has sent mail with 40 different From domains since 30 November, organisations that have nothing to do with each other, which no single sender is entitled to do, and it is not in Cartwell's SPF range (192.0.2.160/28).",
-      proof: "IP lookup: Northwatch malicious, Arclight suspicious; DNS query: _spf.cartwell.co.uk lists 192.0.2.160/28 only.",
+      explain: "Two intel engines rate the sending address suspicious, and their notes are facts you can weigh: it has sent mail with 40 different From domains since 30 November, organisations that have nothing to do with each other, which no single sender is entitled to do, and it is not in Cartwell's SPF range (192.0.2.160/28).",
+      proof: "IP lookup: Arclight suspicious (mail with 40 different From domains since 2026-11-30), Northwatch suspicious (mail to spam-trap addresses on 2026-12-08); DNS query: _spf.cartwell.co.uk lists 192.0.2.160/28 only.",
     },
     {
       spots: ["s8", "s5"], type: "unusual_request", weight: "bonus",

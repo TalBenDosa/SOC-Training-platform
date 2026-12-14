@@ -223,7 +223,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { method: "GET", url: F3, status: 302, note: "Location: https://www.cartwell.co.uk/help; Server: pw-click" },
           { method: "GET", url: "https://www.cartwell.co.uk/help", status: 200, note: "text/html, 61 KB; x-cache: Hit from edge" },
         ],
-        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a suspicious message'. The Plus article says: 'Your membership renews each year with the card saved in Your account. To change the card, go to Your account, then Cartwell Plus.'",
+        screenshotNote: "Cartwell Help: 'Where is my order?', 'Cartwell Plus membership', 'Report a message to Cartwell'. The Plus article says: 'Your membership renews each year with the card saved in Your account. To change the card, go to Your account, then Cartwell Plus.'",
       },
     ],
     domains: [
@@ -304,7 +304,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
           { engine: "Kestrel", verdict: "suspicious" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain", "Bulk mail"],
+        categories: ["Bulk mail"],
         firstSeen: "2026-11-21",
       },
       {
@@ -318,11 +318,11 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious", note: "Newly registered" },
+          { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["Newly registered domain"],
+        categories: ["Shopping"],
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR1",
@@ -343,7 +343,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
         reputation: [
           { engine: "Arclight", verdict: "suspicious", note: "Sent mail with 40 different From domains since 2026-11-30" },
           { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "malicious", note: "Listed 2026-12-08 after spam-trap hits" },
+          { engine: "Northwatch", verdict: "suspicious", note: "Mail to spam-trap addresses on 2026-12-08" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],

@@ -336,7 +336,7 @@ Content-Transfer-Encoding: 7bit`,
         country: "Sweden",
         reputation: [
           { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "suspicious", note: "VPS hosting range; address leased 2026-11-27" },
+          { engine: "Vigilo", verdict: "unrated", note: "VPS hosting range; address leased 2026-11-27" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "clean" },
