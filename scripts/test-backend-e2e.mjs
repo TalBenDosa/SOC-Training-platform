@@ -325,9 +325,10 @@ check(
 
 // ═══════════════════════════════════════════════════════════════════════════
 group("I) Org affiliation codes (0028)");
-// The student entry model: email + class code, 24h code window, 100-day
-// affiliation, same-org-only renewal. Each check pins a rule the API relies on
-// but cannot prove about itself.
+// The student entry model: email + class code, 24h code window, same-org-only
+// renewal. Enrolment never expires (0137, Tal 2026-12-02): the 100-day clock
+// from 0028 is retired and affiliation_expires_at stays null. Each check pins a
+// rule the API relies on but cannot prove about itself.
 const iOrgA = await makeOrg("Code College A", 50);
 const iOrgB = await makeOrg("Code College B", 50);
 await q(`insert into public.org_codes (org_id, code) values ($1, 'AAACODE7')`, [iOrgA]);
@@ -338,20 +339,22 @@ await q(`insert into public.org_codes (org_id, code) values ($1, 'BBBCODE7')`, [
 const iStu = await signup("code-stu@x.io", { org_code: "  aaacode7 ", handle: "codestu" });
 check("0028: sloppy-cased code joins the right org", (await one(`select org_id from public.profiles where id=$1`, [iStu])).org_id === iOrgA);
 const iAff = (await one(`select affiliation_expires_at from public.org_members where user_id=$1 and org_id=$2`, [iStu, iOrgA])).affiliation_expires_at;
-const iDays = (new Date(iAff).getTime() - Date.now()) / 86_400_000;
-check("0028: code-joined student carries a ~100-day affiliation clock", iDays > 99 && iDays < 101, `${iDays.toFixed(1)} days`);
+check("0137: code-joined student's enrolment never expires (no affiliation clock)", iAff === null, `affiliation_expires_at = ${iAff}`);
 
 // Expired code → refused with the named error.
 await q(`update public.org_codes set expires_at = now() - interval '1 minute' where code = 'BBBCODE7'`);
 let iExpErr = null; try { await signup("code-late@x.io", { org_code: "BBBCODE7" }); } catch (e) { iExpErr = e.message; }
 check("0028: an expired code refuses signup (org_code_invalid)", /org_code_invalid/.test(iExpErr ?? ""), iExpErr ?? "signup succeeded");
 
-// Renewal: same org resets the clock; another org's code must NOT move a
-// student between tenants through the renewal door.
+// No write can restart the clock (0137 trigger): a direct expiry write and a
+// renewal with the org's own code both leave it null. Another org's code must
+// still NOT move a student between tenants through the renewal door.
 await q(`update public.org_members set affiliation_expires_at = now() - interval '1 day' where user_id=$1`, [iStu]);
+const iForced = (await one(`select affiliation_expires_at from public.org_members where user_id=$1 and org_id=$2`, [iStu, iOrgA])).affiliation_expires_at;
+check("0137: a direct expiry write is cleared by the trigger", iForced === null, `affiliation_expires_at = ${iForced}`);
 await q(`select public.renew_affiliation($1, 'AAACODE7')`, [iStu]);
 const iRenewed = (await one(`select affiliation_expires_at from public.org_members where user_id=$1 and org_id=$2`, [iStu, iOrgA])).affiliation_expires_at;
-check("0028: renewal with the org's own code resets the 100-day clock", new Date(iRenewed).getTime() > Date.now() + 99 * 86_400_000);
+check("0137: renewal with the org's own code keeps the enrolment open-ended", iRenewed === null, `affiliation_expires_at = ${iRenewed}`);
 await q(`update public.org_codes set expires_at = now() + interval '1 hour' where code = 'BBBCODE7'`);
 let iWrongErr = null; try { await q(`select public.renew_affiliation($1, 'BBBCODE7')`, [iStu]); } catch (e) { iWrongErr = e.message; }
 check("0028: renewal with ANOTHER org's code is refused (org_code_wrong_org)", /org_code_wrong_org/.test(iWrongErr ?? ""), iWrongErr ?? "renewal succeeded");
