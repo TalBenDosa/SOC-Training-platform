@@ -26,14 +26,3 @@ export function parseHeaders(raw: string): ParsedHeaders {
   const res = (k: string) => ar ? new RegExp(`\b${k}=(\w+)`, "i").exec(ar)?.[1]?.toLowerCase() : undefined;
   return { fields, get, getAll, received, auth: { spf: res("spf"), dkim: res("dkim"), dmarc: res("dmarc"), compauth: res("compauth"), raw: ar } };
 }
-
-/**
- * Wave Q (R10 tier1): where a reply would go. A real mail client does not show Reply-To in the reading pane; it uses it
- * when you press Reply. The artifact's `replyTo` (when set) or else the Reply-To header of the raw source, else From.
- */
-export function replyAddressOf(a: { replyTo?: string; rawHeaders: string; fromAddress: string }): string {
-  if (a.replyTo) return a.replyTo;
-  const v = parseHeaders(a.rawHeaders).get("Reply-To");
-  const m = v ? /<([^>]+)>/.exec(v)?.[1] ?? /[^\s,;<>"]+@[^\s,;<>"]+/.exec(v)?.[0] : undefined;
-  return m ?? a.fromAddress;
-}

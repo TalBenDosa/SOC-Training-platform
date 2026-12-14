@@ -15,7 +15,6 @@ export const case_: PhishCase = {
     fromName: "Gareth Pennock",
     fromAddress: "gareth.pennock@quillbarrow.co.uk",
     fromSpot: "s1",
-    replyToSpot: "s16",
     to: "b.farrant@quillbarrow.co.uk",
     date: "Tue 08/12/2026 07:58",
     dateSpot: "s3",

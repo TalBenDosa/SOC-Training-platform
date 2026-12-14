@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away: the From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and the request is one he really makes: the expense records show he asked the Office Manager for Cartwell gift cards for client thank-you cards in December 2024 and December 2025 and had the codes mailed to him, which the gift policy allows. " +
     "Our gateway's stamp decides it. SPF fails (203.0.113.75, a rented server in Romania, is not in quillbarrow.co.uk's SPF record, which allows only Exchange Online), there is no DKIM signature, and DMARC fails for header.from=quillbarrow.co.uk. Mail the CEO really writes leaves our own tenant, signed and aligned. " +
     "It was delivered anyway for two reasons the records explain: quillbarrow.co.uk publishes DMARC p=none (monitoring only, so receivers take no action, action=none), and an old mail flow rule from 2021 sets SCL -1 for any sender claiming our domain, so the spam filter skipped it (SFV:SKN). " +
-    "Replies go elsewhere: the Reply-To header (it shows only in the raw source, or in the draft when you press Reply) is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Attackers copy requests that are normal in the company; codes sent by reply are cash the attacker spends at once. " +
+    "Replies go elsewhere: the Reply-To header (it shows only in the raw source) is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Attackers copy requests that are normal in the company; codes sent by reply are cash the attacker spends at once. " +
     "Call the CEO on the directory number, call n.oduya before she sends codes, purge the four copies, and tell b.farrant not to buy anything. Then raise the DMARC policy and the SCL -1 rule with the mail administrators (the mail-filtering action), so the next forged From of our own domain is filtered.",
   indicators: [
     {
@@ -21,12 +21,12 @@ export const key: PhishKey = {
       proof: "Headers: lowest Received 'by mail.quillbarrow-ceo.com (Postfix, from userid 1001)'; 'Received: from mail.quillbarrow-ceo.com (203.0.113.75)' into our MX; X-MS-Exchange-Organization-AuthAs: Anonymous; CrossTenant-FromEntityHeader: Internet.",
     },
     {
-      spots: ["s16", "h1"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "bonus",
-      explain: "Press Reply: the draft goes to gareth.pennock@quillbarrow-ceo.com, not to the From address. The Reply-To header steers every answer to a domain the sender controls. On its own it is a reason to look; a real assistant or ticketing tool can set a Reply-To too. Here the domain is three days old.",
-      proof: "Reply draft and the Reply-To header.",
+      spots: ["h1"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "bonus",
+      explain: "The raw source holds a Reply-To header, gareth.pennock@quillbarrow-ceo.com, which is not the From address. It steers every answer to a domain the sender controls. On its own it is a reason to look; a real assistant or ticketing tool can set a Reply-To too. Here the domain is three days old.",
+      proof: "Raw headers: Reply-To: Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>.",
     },
     {
-      spots: ["s16", "h1", "h3", "h6", "h8", "w2"], type: "new_domain", weight: "bonus",
+      spots: ["h1", "h3", "h6", "h8", "w2"], type: "new_domain", weight: "bonus",
       explain: "The reply domain and the server that wrote the Message-ID belong to quillbarrow-ceo.com, registered on 5 December with the owner hidden. A real executive office does not live on a fresh domain that only wears the company name.",
       proof: "WHOIS quillbarrow-ceo.com: registered 2026-12-05, Hostinger, privacy-masked, parking name servers; first seen 2026-12-06.",
     },
