@@ -6,7 +6,9 @@ import { case_ as parcelAddressText } from "./parcel-address-text";
 import { case_ as staffPortalLogin } from "./staff-portal-login";
 import { case_ as ergonomicChairSale } from "./ergonomic-chair-sale";
 import { case_ as authenticatorReregistration } from "./authenticator-reregistration";
+import { case_ as signInAppActivation } from "./sign-in-app-activation";
 import { case_ as ceoQuickTask } from "./ceo-quick-task";
+import { case_ as thankYouCardsRequest } from "./thank-you-cards-request";
 import { case_ as courierTrackingText } from "./courier-tracking-text";
 import { case_ as mobilePlanText } from "./mobile-plan-text";
 import { case_ as containerBookingReply } from "./container-booking-reply";
@@ -40,6 +42,7 @@ import { case_ as cardPaymentCheckText } from "./card-payment-check-text";
 import { case_ as partnerFilesPage } from "./partner-files-page";
 import { case_ as voiceMessageLink } from "./voice-message-link";
 import { case_ as bookingCardPage } from "./booking-card-page";
+import { case_ as bookingPaymentPage } from "./booking-payment-page";
 import { case_ as importChargesText } from "./import-charges-text";
 import { case_ as payrollRegisterMessage } from "./payroll-register-message";
 import { case_ as portalCheckPage } from "./portal-check-page";
@@ -56,7 +59,9 @@ export const PHISH_CASES: PhishCase[] = [
   staffPortalLogin,
   ergonomicChairSale,
   authenticatorReregistration,
+  signInAppActivation,
   ceoQuickTask,
+  thankYouCardsRequest,
   courierTrackingText,
   mobilePlanText,
   containerBookingReply,
@@ -90,6 +95,7 @@ export const PHISH_CASES: PhishCase[] = [
   partnerFilesPage,
   voiceMessageLink,
   bookingCardPage,
+  bookingPaymentPage,
   importChargesText,
   payrollRegisterMessage,
   portalCheckPage,

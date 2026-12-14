@@ -1,0 +1,23 @@
+{
+  "checked": [
+    {
+      "domain": "tripsela-pay.com",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both, control google.com Status 0; exact-string web search for \"tripsela-pay\": no site, company or product of that name (nearest: TripPay, a travel payments company, a different name) (booking-payment-page: the fictional Tripsela Travel AB's own payment domain, page host secure.tripsela-pay.com, footer links to tripsela.com)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "kalvio.fi",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP rdap.fi (from the IANA bootstrap, https://rdap.fi/rdap/rdap/) /domain/kalvio.fi: HTTP 404 (control google.fi 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both, control google.fi Status 0; exact-string web search \"Kalvio\" and \"Kalvio\" optics Finland: no company, product or site of that name (only Kalviai, a Lithuanian village, and Kalvių ežeras, a lake) (booking-payment-page, Kalvio Optics)",
+      "result": "unregistered"
+    }
+  ],
+  "rejected": [
+    { "domain": "tripselapay.com", "checkedOn": "2026-12-14", "reason": "RDAP via rdap.org answered 524 (timeout), so not settled by RDAP although DoH gave NXDOMAIN; not used" },
+    { "domain": "tripsela-checkout.com", "checkedOn": "2026-12-14", "reason": "unregistered (RDAP 404, NXDOMAIN), but too close to the attacker host name roomhold-checkout.com in the twin; not used" },
+    { "domain": "kalvio-optics.fi", "checkedOn": "2026-12-14", "reason": "unregistered (rdap.fi 404, NXDOMAIN on both resolvers); kalvio.fi used instead" }
+  ]
+}

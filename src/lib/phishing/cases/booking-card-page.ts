@@ -6,7 +6,8 @@ import type { PhishCase } from "../types";
  * the tripsela.com DNS / WHOIS block and the help-centre URL are the ones set by how-it-works.
  */
 const REF = "TS-6182-3407";
-const PAGE = `https://pay.roomhold-checkout.com/r/${REF}/confirm?k=Hq7Zp2LwX9`;
+const RID = "0119bfbcfc280f94";
+const PAGE = `https://pay.roomhold-checkout.com/c/${RID}?k=Hq7Zp2LwX9`;
 const CSS = "https://pay.roomhold-checkout.com/assets/ts-pay.css";
 const MARK = "https://pay.roomhold-checkout.com/assets/ts-mark.svg";
 const ICON = "https://pay.roomhold-checkout.com/assets/ts-favicon.png";
@@ -45,14 +46,15 @@ export const case_: PhishCase = {
   level: "intermediate",
   org: { name: "Wirbonia", sector: "Acoustic panel and soundproofing manufacturer", country: "Poland", size: "about 230 staff", mailPlatform: "Google Workspace", domain: "wirbonia.pl" },
   brief:
-    "m.kurowiecka (Export Sales Manager, laptop WIR-NB-0142) sent the service desk a page at 09:09 that she opened from a message about her hotel booking for next week's trip to Stockholm, and asked whether it is in order. " +
+    "m.kurowiecka (Export Sales Manager, laptop WIR-NB-0142) sent the service desk a page at 09:09 that she opened from a message about her hotel booking for next week's trip to Stockholm: " +
+    "\"Before I type the company card in: is this page in order?\" " +
     "The page was replayed in the analysis browser. Decide what this is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "web",
     url: PAGE,
     urlSpot: "s1",
     secure: true,
-    tabTitle: "Confirm your booking | Tripsela",
+    tabTitle: "Update your card | Tripsela",
     favicon: "t",
     faviconBrand: "tripsela",
     theme: { page: "#EAF4F6", text: "#12313A", font: "sans" },
@@ -60,42 +62,38 @@ export const case_: PhishCase = {
       `Link in a message about booking ${REF} in her Tripsela account; Tripsela's email notice of that message reached her at 07:52. Sandbox replay 09:21.`,
     body: [
       { t: "brandmark", spot: "s2", brand: "tripsela", size: 26, align: "left" },
-      { t: "hero", spot: "s3", bg: "#0E7490", color: "#FFFFFF", align: "left", inl: ["Confirm your card to keep your reservation"], sub: [`Booking ${REF} | Hotel Lindtorp, Stockholm`] },
-      { t: "p", inl: [{ t: "spot", spot: "s4", text: "Dear Marta Kurowiecka," }] },
+      { t: "hero", spot: "s3", bg: "#0E7490", color: "#FFFFFF", align: "left", inl: ["Update the card for your reservation"], sub: ["Secure card update"] },
+      { t: "p", inl: [
+        { t: "spot", spot: "s4", text: "The property told us that the card guaranteeing your reservation could not be verified." },
+        " Please add a valid card so the property can keep your room.",
+      ] },
       { t: "table", rows: [
-        [["Guest"], [{ t: "spot", spot: "s5", text: "Marta Kurowiecka, 1 adult" }]],
-        [["Stay"], [{ t: "spot", spot: "s6", text: "Mon 14 Dec 2026 to Thu 17 Dec 2026 (3 nights)" }]],
-        [["Room"], [{ t: "spot", spot: "s7", text: "1 x Superior Single Room, breakfast included" }]],
-        [["Total"], [{ t: "spot", spot: "s8", text: "SEK 5,370, pay at the property" }]],
+        [["Card update reference"], [{ t: "spot", spot: "s5", text: RID }]],
+        [["Payment"], [{ t: "spot", spot: "s6", text: "You pay at the property. Nothing is charged on this page." }]],
       ] },
       { t: "p", inl: [
-        { t: "spot", spot: "s9", text: "The property could not verify the card that guarantees your stay." },
-        " Please confirm the card details below so the property can keep your room.",
-      ] },
-      { t: "p", inl: [
-        { t: "spot", spot: "s10", text: "Confirm within 24 hours", bold: true },
+        { t: "spot", spot: "s7", text: "Update your card within 24 hours", bold: true },
         ", or ",
-        { t: "spot", spot: "s11", text: "the property may cancel the reservation without further notice" },
+        { t: "spot", spot: "s8", text: "the property may cancel your reservation" },
         ".",
       ] },
       {
-        t: "form", spot: "s12", action: FORM, submit: "Confirm card", submitColor: "#FB923C",
+        t: "form", spot: "s9", action: FORM, submit: "Update card", submitColor: "#FB923C",
         fields: [
-          { label: "Name on card", type: "text", value: "Marta Kurowiecka", spot: "s13" },
-          { label: "Card number", type: "text", spot: "s14" },
-          { label: "Expiry date (MM/YY)", type: "text", spot: "s15" },
-          { label: "Security code (CVC)", type: "password", spot: "s16" },
+          { label: "Name on card", type: "text", value: "Marta Kurowiecka", spot: "s10" },
+          { label: "Card number", type: "text", spot: "s11" },
+          { label: "Expiry date (MM/YY)", type: "text", spot: "s12" },
+          { label: "Security code (CVC)", type: "password", spot: "s13" },
         ],
       },
-      { t: "small", inl: [{ t: "spot", spot: "s17", text: "No amount is charged now. You pay at the property." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s18", text: "Card details are encrypted in transit." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s14", text: "Card details are encrypted in transit." }] },
       { t: "hr" },
       { t: "footerlinks", links: [
-        { spot: "s19", text: "Help Centre", href: HELP },
-        { spot: "s20", text: "Privacy", href: PRIVACY },
-        { spot: "s21", text: "Terms", href: TERMS },
+        { spot: "s15", text: "Help Centre", href: HELP },
+        { spot: "s16", text: "Privacy", href: PRIVACY },
+        { spot: "s17", text: "Terms", href: TERMS },
       ] },
-      { t: "small", inl: [{ t: "spot", spot: "s22", text: "Tripsela Travel AB, Stockholm, Sweden." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s18", text: "Tripsela Travel AB, Stockholm, Sweden." }] },
     ],
     source: `<!-- ${PAGE} (as saved by the sandbox browser) -->
 <!DOCTYPE html>
@@ -103,26 +101,23 @@ export const case_: PhishCase = {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Confirm your booking | Tripsela</title>
+<title>Update your card | Tripsela</title>
 <link rel="icon" href="/assets/ts-favicon.png">
 <link rel="stylesheet" href="/assets/ts-pay.css">
 </head>
 <body>
 <header class="bar"><img src="/assets/ts-mark.svg" alt="Tripsela" height="26"></header>
 <section class="hero">
-  <h1>Confirm your card to keep your reservation</h1>
-  <p>Booking ${REF} | Hotel Lindtorp, Stockholm</p>
+  <h1>Update the card for your reservation</h1>
+  <p>Secure card update</p>
 </section>
 <main class="card">
-  <p>Dear Marta Kurowiecka,</p>
+  <p>The property told us that the card guaranteeing your reservation could not be verified. Please add a valid card so the property can keep your room.</p>
   <table class="stay">
-    <tr><th>Guest</th><td>Marta Kurowiecka, 1 adult</td></tr>
-    <tr><th>Stay</th><td>Mon 14 Dec 2026 to Thu 17 Dec 2026 (3 nights)</td></tr>
-    <tr><th>Room</th><td>1 x Superior Single Room, breakfast included</td></tr>
-    <tr><th>Total</th><td>SEK 5,370, pay at the property</td></tr>
+    <tr><th>Card update reference</th><td>${RID}</td></tr>
+    <tr><th>Payment</th><td>You pay at the property. Nothing is charged on this page.</td></tr>
   </table>
-  <p>The property could not verify the card that guarantees your stay. Please confirm the card details below so the property can keep your room.</p>
-  <p><b>Confirm within 24 hours</b>, or the property may cancel the reservation without further notice.</p>
+  <p><b>Update your card within 24 hours</b>, or the property may cancel your reservation.</p>
   <form method="POST" action="${FORM}" id="cc" autocomplete="on">
     <input type="hidden" name="ref" value="${REF}">
     <input type="hidden" name="k" value="Hq7Zp2LwX9">
@@ -130,9 +125,8 @@ export const case_: PhishCase = {
     <label>Card number <input type="text" name="pan" inputmode="numeric" autocomplete="cc-number"></label>
     <label>Expiry date (MM/YY) <input type="text" name="exp" autocomplete="cc-exp"></label>
     <label>Security code (CVC) <input type="password" name="cvc" maxlength="4" autocomplete="cc-csc"></label>
-    <button type="submit" class="pill">Confirm card</button>
+    <button type="submit" class="pill">Update card</button>
   </form>
-  <small>No amount is charged now. You pay at the property.</small>
   <small>Card details are encrypted in transit.</small>
 </main>
 <footer>
@@ -151,7 +145,7 @@ export const case_: PhishCase = {
       {
         url: PAGE,
         finalUrl: PAGE,
-        finalTitle: "Confirm your booking | Tripsela",
+        finalTitle: "Update your card | Tripsela",
         httpRequests: [
           { method: "GET", url: PAGE, status: 200, note: "text/html, 7.3 KB, Server: nginx/1.26.2" },
           { method: "GET", url: CSS, status: 200, note: "text/css, 5.2 KB" },
@@ -160,8 +154,8 @@ export const case_: PhishCase = {
         ],
         formAction: FORM,
         screenshotNote:
-          "A light teal page with the word 'Tripsela' at the top and a teal band 'Confirm your card to keep your reservation'. A table: Marta Kurowiecka, 1 adult; Mon 14 Dec 2026 to Thu 17 Dec 2026; 1 x Superior Single Room; SEK 5,370. " +
-          "A card form with 'Name on card' filled in (Marta Kurowiecka) and empty boxes for card number, expiry date and security code; an orange 'Confirm card' button. Hosts requested: pay.roomhold-checkout.com (4 requests). Files downloaded: 0.",
+          "A light teal page with the word 'Tripsela' at the top and a teal band 'Update the card for your reservation'. A table: Card update reference " + RID + "; Payment: you pay at the property. " +
+          "A card form with 'Name on card' filled in (Marta Kurowiecka) and empty boxes for card number, expiry date and security code; an orange 'Update card' button. Hosts requested: pay.roomhold-checkout.com (4 requests). Files downloaded: 0.",
       },
       {
         url: FORM,
@@ -418,8 +412,8 @@ Content-Type: multipart/alternative; boundary="ts-0c4e9a71b2d8f356"`,
             `Hotel Lindtorp sent you a message about your booking ${REF} (Stockholm, Mon 14 Dec to Thu 17 Dec).\n\n` +
             "Message from Hotel Lindtorp:\n" +
             "\"Dear Marta Kurowiecka, thank you for choosing Hotel Lindtorp. Our payment system could not verify the card that guarantees your reservation. " +
-            `To keep your room, please confirm your card within 24 hours here: ${PAGE} ` +
-            "Without confirmation the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
+            `To keep your room, please update your card within 24 hours here: ${PAGE} ` +
+            "Without a valid card the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
             `Read and reply: ${MSGS}\n` +
             "You can also reply to this email; your answer goes to the property through Tripsela.\n\n" +
             "Tripsela Travel AB, Stockholm, Sweden | Help Centre: https://help.tripsela.com/ | Manage notifications: https://www.tripsela.com/account/notifications",
@@ -497,8 +491,8 @@ Content-Type: multipart/alternative; boundary="ts-5b81d0e3a7c4f912"`,
             "Hotel Lindtorp sent you a message about your booking TS-6182-5519 (Stockholm, Mon 14 Dec to Thu 17 Dec).\n\n" +
             "Message from Hotel Lindtorp:\n" +
             "\"Dear Bartosz Wilczarski, thank you for choosing Hotel Lindtorp. Our payment system could not verify the card that guarantees your reservation. " +
-            "To keep your room, please confirm your card within 24 hours here: https://pay.roomhold-checkout.com/r/TS-6182-5519/confirm?k=Vw3Kd8NpL5 " +
-            "Without confirmation the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
+            "To keep your room, please update your card within 24 hours here: https://pay.roomhold-checkout.com/c/45edb6d922bd76f7?k=Vw3Kd8NpL5 " +
+            "Without a valid card the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
             "Read and reply: https://www.tripsela.com/messages/TS-6182-5519\n" +
             "You can also reply to this email; your answer goes to the property through Tripsela.\n\n" +
             "Tripsela Travel AB, Stockholm, Sweden | Help Centre: https://help.tripsela.com/ | Manage notifications: https://www.tripsela.com/account/notifications",

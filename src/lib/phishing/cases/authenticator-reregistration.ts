@@ -11,7 +11,7 @@ export const case_: PhishCase = {
   level: "intermediate",
   org: { name: "AZ Meerhoven", sector: "Regional hospital", country: "Belgium", size: "about 4,200 staff", mailPlatform: "Exchange Online (EU region) with AD FS", domain: "azmeerhoven.be" },
   brief:
-    "l.declercq (Ward Nurse) used the Report button in the mail client at 08:05 on a message about her two-step sign-in app, saying several colleagues on her ward received it too. " +
+    "l.declercq (Ward Nurse) used the Report button in the mail client at 08:05 on a message about her two-step sign-in app. Her note: \"Is this really from Loqvane? Several of us got it, and I don't want to scan a code from an email.\" " +
     "Work the report: decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "email",
@@ -46,8 +46,8 @@ export const case_: PhishCase = {
       { t: "p", inl: ["Reference: ", { t: "spot", spot: "s13", text: "ICT-SEC-2026-1182" }] },
       { t: "hr" },
       { t: "small", inl: [{ t: "spot", spot: "s14", text: "Sent by Loqvane on behalf of AZ Meerhoven." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s15", text: "Loqvane B.V., Utrecht. You receive this message because your organisation uses Loqvane for two-step sign-in." }] },
-      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Contact your organisation's ICT Service Desk (ext. 3300)." }] },
+      { t: "small", inl: [{ t: "spot", spot: "s15", text: "Loqvane B.V., Utrecht. You receive this message because your organisation uses Loqvane for two-step sign-in." }, " Privacy statement"] },
+      { t: "small", inl: [{ t: "spot", spot: "s16", text: "Questions? Contact your organisation's ICT Service Desk (ext. 3300)." }, " Service Desk page"] },
     ],
     headerSpots: [
       { spot: "h5", header: "Authentication-Results", match: "spf=pass (sender IP is 203.0.113.60)" },
@@ -246,6 +246,7 @@ Received-SPF: Pass (protection.outlook.com: domain of loqvane-enroll.com
         mx: ["10 mx1.loqvane.io", "20 mx2.loqvane.io"],
         spf: "v=spf1 ip4:192.0.2.160/28 -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@loqvane.io",
+        dkim: [{ selector: "lq2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAubFc2qzwAZ9Pct+Nnyc5x8z7CmISyxiRDsTRYCVNbTqpKHhbaB2wFP/XsavifGah0royFcfkJ8PYlT+zWyFipkd6qPw01Pc0rMzRnGk4Z19pxa0YHOCiJyaQXB3/YQjsH+lhlLbfRl7+cDOUzzeaaWdP/FYzEHZR6cznIMC+ucE9M/8GMHjVPohSxSRwkwHp4bbEgduIfhyk0GkSrvtQwb6lgx2tTL1hEnxocA7ede8Ol1N5ZB8OAw6UxsCgbCOGWK1CFjN26zySdV1tYEcrTw9VAJ06zrBy+sytSIDkIH37Xvw0cTzLg+GWUYbHMnog2GCBbzuhhICU5smIyxxTRQIDAQAB" }],
         a: ["192.0.2.162"],
         asn: "AS64639 (Loqvane B.V., NL)",
         firstSeen: "2015-02-13", lastSeen: "2026-12-08", reputation: [
@@ -302,6 +303,30 @@ Received-SPF: Pass (protection.outlook.com: domain of loqvane-enroll.com
           { k: "Last update", v: "2026-09-22" },
         ],
       },
+      {
+        spot: "e19",
+        system: "Mail search, message view (j.claes, opened from the 26 Nov row)",
+        title: "Activate Loqvane on your new phone",
+        fields: [
+          { k: "From", v: "Loqvane <no-reply@notify.loqvane.io>, with the [EXTERNAL] banner" },
+          { k: "Body", v: "AZ Meerhoven's ICT Service Desk has reset two-step sign-in for your account. Activate Loqvane on the phone you use to sign in. Scan the code below with your phone to start." },
+          { k: "QR caption", v: "Activation code for j.claes@azmeerhoven.be" },
+          { k: "QR payload (decoded)", v: "loqvane://activate?org=azmeerhoven&c=7Q4M-K2XD-93PL" },
+          { k: "Deadline line", v: "Accounts that are not activated by Monday 30 November 17:00 will be locked by your organisation's administrator." },
+          { k: "Footer", v: "Sent by Loqvane on behalf of AZ Meerhoven. Loqvane B.V., Utrecht. Privacy statement (www.loqvane.io/privacy). Questions? Contact your organisation's ICT Service Desk (ext. 3300). Service Desk page (www.azmeerhoven.be/ict/servicedesk)" },
+        ],
+      },
+      {
+        spot: "e20",
+        system: "ICT change calendar and intranet news (searched 2026-12-08 08:40)",
+        title: "Search: Loqvane, two-step, MFA, ICT-SEC-2026-1182 (since 2026-10-01)",
+        fields: [
+          { k: "Change records", v: "0 rows" },
+          { k: "Intranet news", v: "0 rows" },
+          { k: "ICT-SEC-2026-1182", v: "0 rows (the NIS2 audit actions run ICT-SEC-2026-0001 to ICT-SEC-2026-0419)" },
+          { k: "Last Loqvane change", v: "CHG-2026-0874, 2026-09-22: Loqvane app 6 rollout; KB-0412 updated" },
+        ],
+      },
     ],
     mailboxSearch: {
       tz: "CET (UTC+1)",
@@ -318,13 +343,18 @@ Received-SPF: Pass (protection.outlook.com: domain of loqvane-enroll.com
       source: "AD FS (events 1200 and 1203, session = the event's ActivityId; the MFA step is the Loqvane adapter) and the Loqvane admin console device log (session = Loqvane request ID)",
       tz: "CET (UTC+1)",
       rows: [
-        { spot: "e3", time: "2026-12-08 07:46:31", user: "l.declercq@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "5e8b2c71-0d94-4f3a-a6e1-9c27b40f8d13", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
-        { spot: "e4", time: "2026-12-08 07:52:14", user: "n.peeters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "c83e07b9-4a1d-4e62-9f05-7b3d18a2c6e4", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e14", time: "2026-12-08 07:46:28", user: "l.declercq@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Push answered: sent to 1 device, Android SM-A556B (registered 2025-06-30); approved on SM-A556B. Sign-in request from 192.0.2.84", outcome: "Approved", clientIp: "192.0.2.84", userAgent: "Loqvane/6.2.0 (Android 16; SM-A556B)", sessionId: "a6c1f3e8-52d7-4b09-8e14-3d90b7f25c61", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e3", time: "2026-12-08 07:46:31", user: "l.declercq@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA performed: Loqvane adapter (push)", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "5e8b2c71-0d94-4f3a-a6e1-9c27b40f8d13", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e15", time: "2026-12-08 07:52:11", user: "n.peeters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Push answered: sent to 1 device, iPhone 13 (registered 2024-10-08); approved on iPhone 13. Sign-in request from 203.0.113.62", outcome: "Approved", clientIp: "192.0.2.84", userAgent: "Loqvane/6.2.0 (iOS 18.6.2; iPhone14,5)", sessionId: "7e02b9d4-c815-4f63-a2e7-90d1c46b3f58", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e4", time: "2026-12-08 07:52:14", user: "n.peeters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA performed: Loqvane adapter (push)", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "c83e07b9-4a1d-4e62-9f05-7b3d18a2c6e4", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
         { spot: "e5", time: "2026-12-08 07:54:02", user: "n.peeters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Device activated: iPhone, Loqvane app 6.2 (activation started from a signed-in web session)", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "2a9f4d16-e3c8-47b1-8d52-06e9f17b3c20", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { spot: "e8", time: "2026-12-08 07:58:47", user: "j.claes@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "0b5d9e3f-27c8-4a91-b6d4-e15f803a7c29", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
-        { spot: "e6", time: "2026-12-08 08:10:09", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", sessionId: "f41a7c58-0e93-4d2b-a8c6-5b17e920d43f", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
+        { spot: "e16", time: "2026-12-08 07:58:44", user: "j.claes@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Push answered: sent to 1 device, iPhone 16 (activated 2026-11-26 10:31 after a Service Desk reset); approved on iPhone 16. Sign-in request from 192.0.2.84", outcome: "Approved", clientIp: "192.0.2.84", userAgent: "Loqvane/6.2.0 (iOS 18.6.2; iPhone17,3)", sessionId: "d4b8e15a-09c2-4e7f-b631-5f2a8c07e9d4", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e8", time: "2026-12-08 07:58:47", user: "j.claes@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA performed: Loqvane adapter (push)", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0", sessionId: "0b5d9e3f-27c8-4a91-b6d4-e15f803a7c29", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e17", time: "2026-12-08 08:10:06", user: "s.wouters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Push answered: sent to 1 device, Android SM-S931B (registered 2025-02-17); approved on SM-S931B. Sign-in request from 203.0.113.62", outcome: "Approved", clientIp: "192.0.2.84", userAgent: "Loqvane/6.2.0 (Android 16; SM-S931B)", sessionId: "3f9a6d20-e7b4-41c8-95d3-b08e2f7c164a", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e6", time: "2026-12-08 08:10:09", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA performed: Loqvane adapter (push)", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", sessionId: "f41a7c58-0e93-4d2b-a8c6-5b17e920d43f", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
         { spot: "e7", time: "2026-12-08 08:11:36", user: "s.wouters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Device activated: iPhone, Loqvane app 6.2 (activation started from a signed-in web session)", outcome: "Success", clientIp: "203.0.113.62", userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.1 Mobile/15E148 Safari/604.1", sessionId: "9d36e0a4-7b1f-4c85-92e7-3fa8c614b05d", asn: "AS64516 (Hostvex GmbH)", location: "Frankfurt, DE" },
-        { spot: "e9", time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA: Loqvane push approved", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", sessionId: "e41a7c09-5b3d-4f82-9a16-d07c2e95b4f1", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e18", time: "2026-12-08 08:16:52", user: "s.wouters@azmeerhoven.be", app: "Loqvane admin console (device log)", eventType: "Push answered: sent to 2 devices, Android SM-S931B (registered 2025-02-17) and iPhone (activated 2026-12-08 08:11:36); approved on SM-S931B. Sign-in request from 192.0.2.84", outcome: "Approved", clientIp: "192.0.2.84", userAgent: "Loqvane/6.2.0 (Android 16; SM-S931B)", sessionId: "c27e40b9-6d18-4a5f-8e93-1b7f05d2a6c8", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
+        { spot: "e9", time: "2026-12-08 08:16:55", user: "s.wouters@azmeerhoven.be", app: "Microsoft 365 (relying party urn:federation:MicrosoftOnline)", eventType: "Token issued (1200)", outcome: "Success; MFA performed: Loqvane adapter (push)", clientIp: "192.0.2.84", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0", sessionId: "e41a7c09-5b3d-4f82-9a16-d07c2e95b4f1", asn: "AS64570 (AZ Meerhoven)", location: "Hasselt, BE" },
       ],
     },
   },

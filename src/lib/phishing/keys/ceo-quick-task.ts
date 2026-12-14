@@ -4,7 +4,7 @@ export const key: PhishKey = {
   id: "ceo-quick-task",
   verdict: "malicious",
   summary:
-    "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away: the From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and the request is one he really makes: the expense records show he asked the Office Manager for Cartwell gift cards for client thank-you cards in December 2024 and December 2025 and had the codes mailed to him, which the gift policy allows. " +
+    "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away, and the wording proves nothing either way: the same words arrive genuinely from real chief executives every December. The From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and the request is one he really makes: the expense records show he asked the Office Manager for Cartwell gift cards for client thank-you cards in December 2024 and December 2025 and had the codes mailed to him, which the gift policy allows. " +
     "Our gateway's stamp decides it. SPF fails (203.0.113.75, a rented server in Romania, is not in quillbarrow.co.uk's SPF record, which allows only Exchange Online), there is no DKIM signature, and DMARC fails for header.from=quillbarrow.co.uk. Mail the CEO really writes leaves our own tenant, signed and aligned. " +
     "It was delivered anyway for two reasons the records explain: quillbarrow.co.uk publishes DMARC p=none (monitoring only, so receivers take no action, action=none), and an old mail flow rule from 2021 sets SCL -1 for any sender claiming our domain, so the spam filter skipped it (SFV:SKN). " +
     "Replies go elsewhere: the Reply-To header (it shows only in the raw source) is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Her reply (open it from the Sent row in mail search) says she will buy the eight £50 cards when the shop opens at 9 and email the codes after; no later mail from her to that address exists yet, so no codes have left. Attackers copy requests that are normal in the company; codes sent by reply are cash the attacker spends at once. " +
@@ -21,9 +21,9 @@ export const key: PhishKey = {
       proof: "Headers: lowest Received 'by mail.quillbarrow-ceo.com (Postfix, from userid 1001)'; 'Received: from mail.quillbarrow-ceo.com (203.0.113.75)' into our MX; X-MS-Exchange-Organization-AuthAs: Anonymous; CrossTenant-FromEntityHeader: Internet.",
     },
     {
-      spots: ["h1"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "bonus",
-      explain: "The raw source holds a Reply-To header, gareth.pennock@quillbarrow-ceo.com, which is not the From address. It steers every answer to a domain the sender controls. On its own it is a reason to look; a real assistant or ticketing tool can set a Reply-To too. Here the domain is three days old.",
-      proof: "Raw headers: Reply-To: Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>.",
+      spots: ["h1", "e5"], type: "reply_to_mismatch", accept: ["lookalike_domain"], weight: "bonus",
+      explain: "The raw source holds a Reply-To header, gareth.pennock@quillbarrow-ceo.com, which is not the From address. It steers every answer to a domain the sender controls. On its own it is a reason to look; a real assistant or ticketing tool can set a Reply-To too. Here the directory lists no other mail address for the CEO, and the domain is three days old.",
+      proof: "Raw headers: Reply-To: Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>. Directory: Other mail addresses: none.",
     },
     {
       spots: ["h1", "h3", "h6", "h8", "w2"], type: "new_domain", weight: "bonus",
@@ -36,11 +36,6 @@ export const key: PhishKey = {
       proof: "Mail search: 08:11:26, RE: Client thank-you cards, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound); opened: 'I'll pick up the eight £50 cards then and email you the codes as soon as I'm back at my desk'.",
     },
     {
-      spots: ["s10", "s11"], type: "payment_request", accept: ["unusual_request"], weight: "bonus",
-      explain: "Gift card codes sent by reply are cash that cannot be recalled, which is why such a request is always worth a call. Here it is not unusual: the policy allows small gift cards on expenses, and the expense records show the CEO asked for Cartwell cards with the codes mailed to him in each of the last two Decembers. That is exactly why attackers send it; the content cannot decide this case, the stamp does.",
-      proof: "Records: Finance policy (gift cards allowed up to £50 per person on expenses); Expenses EXP-2025-1187 and EXP-2024-0941 (Cartwell cards requested by G. Pennock, codes emailed to him).",
-    },
-    {
       spots: ["e9", "h9"], type: "unusual_request", accept: ["external_origin"], weight: "bonus",
       explain: "Why our filter let it through: the 2021 mail flow rule sets SCL -1 for any sender that claims quillbarrow.co.uk, so a forged From of our own domain skips spam filtering (SFV:SKN). With DMARC at p=none nothing else stopped it. This is a gap to close, not a sign the message is ours.",
       proof: "Records: Exchange admin centre, rule 'Phone system alerts', SCL -1 for sender domain quillbarrow.co.uk. Headers: SCL:-1, SFV:SKN.",
@@ -48,10 +43,15 @@ export const key: PhishKey = {
   ],
   decoys: [
     { spot: "s1", explain: "The From address is the CEO's real one, which is exactly why it fools people. The From line is typed by the sender; the stamp shows our mail system did not send it." },
-    { spot: "e5", explain: "The directory confirms gareth.pennock@quillbarrow.co.uk is his real address and gives his mobile, the number to call. It shows the address is right, not that he sent this." },
     { spot: "s14", explain: "Name and title are correct; they are on the public website. A correct signature is not evidence either way." },
     { spot: "e4", explain: "A genuine mail from the CEO yesterday, written in our own tenant. It shows what his real mail looks like; it is not a tell." },
     { spot: "s9", explain: "Being on a train before a client meeting is an ordinary reason to write instead of call. It proves nothing either way; the call to his known number is the check." },
+    { spot: "s7", explain: "'Are you in the office?' is the classic opener of the gift-card scam, and real executives open quick requests the same way. The opener cannot decide it; the stamp does." },
+    { spot: "s10", explain: "Gift cards are what this scam asks for, because codes are cash that cannot be recalled. Here the request itself is normal: the policy allows small gift cards on expenses, and the expense records show the CEO asked for Cartwell cards with the codes mailed to him in each of the last two Decembers. The content cannot decide this case; the stamp does." },
+    { spot: "s11", explain: "Codes sent by reply are what an attacker wants, and also what the CEO really asked for last year (EXP-2025-1187: 'codes emailed to him'). What matters is where a reply goes: the raw source holds a Reply-To on quillbarrow-ceo.com." },
+    { spot: "s12", explain: "A promise to approve the claim is pressure, and the CEO is the budget holder who approved the last two claims. It reads the same whoever sent it." },
+    { spot: "s19", explain: "A thank-you for named client teams sounds personal, but client names are easy to copy from the website or a case study. The detail does not show who sent it." },
+    { spot: "s15", explain: "'Sent from my mobile' is common in both real and fake requests. It is an excuse not to call only if you let it be one; it cannot decide the case." },
     { spot: "s8", explain: "A deadline before a meeting is how busy people write. It is pressure, but real requests carry it too, so it cannot decide the case." },
     { spot: "e10", explain: "Last December the CEO really did ask the Office Manager by email for thank-you gift cards. It shows the request is normal for him, which is why it fooled people; it says nothing about who sent this one. The stamp does." },
     { spot: "e11", explain: "The expense claims show genuine gift-card purchases the CEO requested and approved, with the codes mailed to him. A normal request is no proof the message is his; only our own mail system can send his address with a passing stamp." },

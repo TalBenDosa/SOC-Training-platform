@@ -1,0 +1,25 @@
+{
+  "checked": [
+    {
+      "domain": "lindemaas.nl",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (controls google.com, sidn.nl and rijksoverheid.nl 200); NS via dns.google DoH: NXDOMAIN (Status 3); NS via cloudflare-dns.com DoH: NXDOMAIN (Status 3); exact-string web search \"Lindemaas\": no site, company or authority (sign-in-app-activation, Waterschap Lindemaas, the water authority's own domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "waterschaplindemaas.nl",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org: HTTP 404 (control google.com 200); dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) (sign-in-app-activation, checked as the long form of the authority's name; not used in the case)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "wslindemaas.nl",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org: HTTP 404 (control google.com 200); dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) (sign-in-app-activation, checked as a short form of the authority's name; not used in the case)",
+      "result": "unregistered"
+    }
+  ]
+}

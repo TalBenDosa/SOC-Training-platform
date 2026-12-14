@@ -6,7 +6,9 @@ import { key as parcelAddressText } from "./parcel-address-text";
 import { key as staffPortalLogin } from "./staff-portal-login";
 import { key as ergonomicChairSale } from "./ergonomic-chair-sale";
 import { key as authenticatorReregistration } from "./authenticator-reregistration";
+import { key as signInAppActivation } from "./sign-in-app-activation";
 import { key as ceoQuickTask } from "./ceo-quick-task";
+import { key as thankYouCardsRequest } from "./thank-you-cards-request";
 import { key as courierTrackingText } from "./courier-tracking-text";
 import { key as mobilePlanText } from "./mobile-plan-text";
 import { key as containerBookingReply } from "./container-booking-reply";
@@ -40,6 +42,7 @@ import { key as cardPaymentCheckText } from "./card-payment-check-text";
 import { key as partnerFilesPage } from "./partner-files-page";
 import { key as voiceMessageLink } from "./voice-message-link";
 import { key as bookingCardPage } from "./booking-card-page";
+import { key as bookingPaymentPage } from "./booking-payment-page";
 import { key as importChargesText } from "./import-charges-text";
 import { key as payrollRegisterMessage } from "./payroll-register-message";
 import { key as portalCheckPage } from "./portal-check-page";
@@ -56,7 +59,9 @@ export const PHISH_KEYS: PhishKey[] = [
   staffPortalLogin,
   ergonomicChairSale,
   authenticatorReregistration,
+  signInAppActivation,
   ceoQuickTask,
+  thankYouCardsRequest,
   courierTrackingText,
   mobilePlanText,
   containerBookingReply,
@@ -90,6 +95,7 @@ export const PHISH_KEYS: PhishKey[] = [
   partnerFilesPage,
   voiceMessageLink,
   bookingCardPage,
+  bookingPaymentPage,
   importChargesText,
   payrollRegisterMessage,
   portalCheckPage,

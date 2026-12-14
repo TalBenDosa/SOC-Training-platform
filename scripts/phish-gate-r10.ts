@@ -27,6 +27,12 @@ export const LOOK_TWINS: { pair: [string, string]; ticketLine: string; subs?: [s
   { pair: ["portal-check-page", "guest-photos-page"], ticketLine: "I did what the check asked" },
   // Wave P (Tal 2026-12-14): "looks like a courier text" is not a verdict at beginner either.
   { pair: ["missed-delivery-text", "parcel-address-text"], ticketLine: "Is this real? Can I use the link to rebook the delivery?" },
+  // Wave S item 1a: the same gift-card request, genuinely from the CEO and forged in his name.
+  { pair: ["thank-you-cards-request", "ceo-quick-task"], ticketLine: "Should I go ahead and buy the cards?", subs: [["Owen Stallard", "Gareth Pennock"], ["Owen", "Gareth"], ["Leah", "Ben"], ["Tollmere Surveyors", "Quillbarrow Software"], ["London", "Manchester"], ["Hallowford", "Tarnwick"], ["Brindlecote", "Marlowfield"]] },
+  // Wave S item 1b: Loqvane's genuine re-activation campaign and the copy of it.
+  { pair: ["sign-in-app-activation", "authenticator-reregistration"], ticketLine: "Is this really from Loqvane? Several of us got it, and I don't want to scan a code from an email.", subs: [["e.vermeulen@lindemaas.nl", "l.declercq@azmeerhoven.be"], ["E. Vermeulen", "L. Declercq"], ["Waterschap Lindemaas", "AZ Meerhoven"]] },
+  // Wave S item 2: Tripsela's real card update page on its payment domain and the copy of it.
+  { pair: ["booking-payment-page", "booking-card-page"], ticketLine: "Before I type the company card in: is this page in order?" },
 ];
 
 /** e) Text pairs: digits and link paths masked, link hosts kept. */
