@@ -172,13 +172,11 @@ describe("item 7: glossary and labels", () => {
       const r = gradePhish(keys.get(id)!, { verdict: "malicious", flags: [{ spot, type: "claim_contradicted" }], actions: [] }, caseOf(id).level);
       expect(r.indicators.find(i => i.spots.includes(spot) && i.found)?.typeCorrect).toBe(true);
     });
-  it("'reply Y to activate' counts as an unusual request or a call to action", () => {
-    const k = keys.get("parcel-address-text")!;
-    for (const type of ["unusual_request", "call_to_action"]) {
-      const r = gradePhish(k, { verdict: "malicious", flags: [{ spot: "s11", type: type as never }], actions: [] }, "beginner");
-      expect(r.indicators.find(i => i.spots.includes("s11") && i.found)?.typeCorrect, type).toBe(true);
-    }
-    expect(PHISH_GLOSSARY.find(g => g.term === "Reply Y / reply STOP")!.def).toMatch(/inactive until you reply/);
+  it("wave P: the parcel text no longer carries the 'reply Y to activate' trick, and the glossary line about it is gone", () => {
+    const c = caseOf("parcel-address-text");
+    expect(JSON.stringify(c.artifact)).not.toMatch(/Reply Y/i);
+    // The phone-behaviour line leaned toward a verdict (Tal 2026-12-14: the glossary must not decide).
+    expect(PHISH_GLOSSARY.find(g => g.term === "Reply Y / reply STOP")!.def).not.toMatch(/inactive until you reply/);
   });
 });
 

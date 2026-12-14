@@ -101,7 +101,10 @@ describe("new labels, reason and actions", () => {
       return PHISH_GLOSSARY.filter(g => (g.tabs as string[]).includes("message") && g.match.test(hay)).map(g => g.term);
     };
     expect(terms("mobile-plan-text")).toContain("Short code");
-    expect(terms("parcel-address-text")).toEqual(expect.arrayContaining(["Shortened link", "Reply Y / reply STOP"]));
+    // Wave P: the parcel text copies Veltra's template (no reply trick); both look twins define the sender name,
+    // and the genuine twin's short link on vltr.post brings the short-link term.
+    expect(terms("parcel-address-text")).toContain("Sender ID (a name instead of a number)");
+    expect(terms("missed-delivery-text")).toEqual(expect.arrayContaining(["Shortened link", "Sender ID (a name instead of a number)"]));
   });
 });
 

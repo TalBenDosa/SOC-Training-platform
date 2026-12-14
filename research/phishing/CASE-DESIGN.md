@@ -11,6 +11,8 @@ coverage matrix of the 23 cases in `src/lib/phishing/cases/` (visible) and `src/
 
 ## 1. Level ladder
 
+> Superseded in part by section 22 (wave P, Tal 2026-12-14): at EVERY level the artifact reads like the real sender's and the verdict needs a tool. The "What the artifact looks like" column below for beginner and intermediate no longer holds; levels now differ by guidance and by the number of tool steps.
+
 The ladder is testable: every rule below can be checked against a key (`weight`, `proof`, spot location).
 
 | Level | What the artifact looks like | Required indicators | Where the proof sits | Non-malicious share |
@@ -1828,3 +1830,78 @@ scripts/phish-gate-r11.ts: G64 (scope hosts are devices), G65 (byte rule), G66 (
 - Item 9: build or not (21.9).
 - attacker_account and compromised_sender count as one another where no record tells them apart. If Tal wants the distinction taught strictly, the case records would need to show the account's history in every such case.
 - The partner-files-page mirror stays unbuilt (Tal's decision).
+
+## 22. Wave P (2026-12-14): every case needs a tool, at every level
+
+Tal reviewed the page himself. On the SMS cases, in his words: "it's very clear there is a malicious indication, I want them to reach it on their own." Advanced and expert were already built that way; beginner and partly intermediate could be decided from the visible artifact alone.
+
+### 22.1 The rule
+
+- No case, at any level, can be decided at high confidence from the visible artifact and the ticket. The message, page or text reads like something the real sender could have sent: its own sender ID or short code style, tone, template and link style. Sender ID spoofing on SMS is real, so the sender can match.
+- The deciding evidence sits in the tools: where the link really goes, the domain's owner and age, the certificate, the Records tab (the brand's own short codes and link domains, the user's real orders, lines and accounts), the headers and our gateway's stamp, the sandbox.
+- Urgency, a short link or a fee stay only where the brand's genuine messages use them too; the key then treats them as weak signals (bonus indicators or decoys), never as required.
+- Levels differ by guidance and tool steps, not by loud cues. Beginner: plain help, glossary, worksheet and ONE decisive tool check. Intermediate: lighter help, the tool check plus a record. Advanced and expert: more pivots and cross-source checks (unchanged).
+- "Looks like a courier or bank text" is never a verdict: beginner and intermediate are at least 40% not malicious, and the courier text has a declared look twin at beginner.
+- The ticket stays neutral: titles, the "Terms in this case" glossary, help lines and tool labels never name the verdict or the attack type.
+
+### 22.2 Per case: what was visible before, what decides it now
+
+| Case | Level, verdict | Visible before | Visible now | What decides it now |
+|---|---|---|---|---|
+| parcel-address-text | beginner, malicious | A random +44 mobile number, "within 12 hours", "Final notice", an unpaid EUR 1.99 fee, a public shortener (sniplink.cc), "Reply Y, then reopen to activate the link" | Sender name VeltraPost; Veltra Post's genuine missed-delivery template word for word ("Your parcel VP 4471 0938 52 from Cartwell could not be delivered. Choose a new day or a pickup point: <link>", the switch-off line); link on vltr-post.com | Domain lookup (w1): vltr-post.com registered 2026-12-07 at Gname, owner hidden, certificate and CT the same day, against vltr.post held by Veltra Post N.V. since 2021; Records: the help centre names vltr.post and veltrapost.com as the only link domains. Bonus: sandbox fee page with card, expiry and CVV (redelivery is free), the order log (no Cartwell parcel), the look-alike host |
+| missed-delivery-text (NEW) | beginner, legitimate | (new) | The same template, sender and question; link on vltr.post | Clears: vltr.post WHOIS (Veltra Post N.V., CSC, OV certificate) and the help centre; the order log (Cartwell order 204-7781563 with VP 6120 5583 09); the sandbox page asks only for a day |
+| contest-vote-text | beginner, malicious | An unknown number, "It's Hannah from the office, this is my new number", "Quick please" | Hannah's real trust number (+44 7700 900128 in the staff directory), her own voice, a friend's daughter's vote, "It asks you to log in with Chirpa first", "I've voted already" | Sandbox: the vote page relays a Chirpa registration code to kidsart-vote.com; Records (new e4): Chirpa's help centre says a real "Log in with Chirpa" goes to login.chirpa.net and a registration code belongs in the app only. The genuine sender is a clear; Hannah has most likely lost her account (contact_actor_user required) |
+| line-transfer-text | intermediate, malicious | An ordinary French mobile number for a Luxembourg carrier | Sender name "Telvio" (spoofed), the carrier's style | Unchanged deciders: WHOIS telvio-esim.com (2026-12-07) and the fleet portal line record (no transfer, no SIM change). sender_number now rests on the help page and the fleet portal's list of texts (4411 only); lookalike_domain is a bonus |
+| ceo-quick-task | beginner, malicious | A free webmail address under the CEO's name, external and first-contact banners, "keep it between us", "can't take calls", photos of the gift-card codes within the next hour | The CEO's real address (exact-domain spoof), no banners (tagging is off in this tenant, a record says so), his voice: eight GBP 50 Cartwell cards for client thank-you cards, codes by reply | Headers: our gateway's stamp spf=fail, dkim=none, dmarc=fail action=none, compauth=fail; AuthAs Anonymous and a first hop on 203.0.113.75 (Postfix on mail.quillbarrow-ceo.com). quillbarrow.co.uk now publishes p=none and a 2021 transport rule sets SCL -1 for its own domain, which is why it was delivered. Bonus: Reply-To (only in the reply draft), the reply domain's age, n.oduya's reply, the finance policy |
+| mailbox-storage-notice | beginner, malicious | "Dear User", "Kindly upgrade", "within 24 hours", "loose access", a link that shows portal.fenmarrow-water.co.uk and goes to plain-HTTP mailquota-upgrade.top | "Hello Rachel", the desk's tone and INC ticket format, an https link that shows its own address on portal.fenmarrow-itdesk.com | Domain lookup: fenmarrow-itdesk.com registered 2026-12-05, owner hidden, against fenmarrow-water.co.uk from 2001. The external banner and the outside domain are weak signals (bonus) |
+| streaming-payment-update | beginner, malicious | "Flikwave" wordmark and display name, the typo domain flikwave-billing.com over plain HTTP, "Dear Member", a 48-hour threat | Flickwave's genuine look and wording ("Hi,", a calm retry and hold notice, the amber button) over https on flickwave-billing.com | Domain lookup: flickwave-billing.com created 2026-12-06 at NameSilo, owner hidden, against flickwave.tv (Flickwave Media B.V., 2013); credential_request stays required (the sandbox shows the button's page asking for the password, then card, CVV and date of birth). The 118-mailbox trace is now a bonus |
+| social-page-notice | beginner, now legitimate | A malicious "cirlo" page-takeover lure from a compromised supplier mailbox | circlo's genuine business-verification request to the Page admins | Clears: our gateway's aligned DKIM and DMARC pass for circlo.network, the circlo.network WHOIS, the Page settings record in the circlo app, mail search (admins only, an earlier genuine summary) |
+| staff-portal-login | beginner, now legitimate | A malicious plain-HTTP copy on a raw IP | The genuine AD FS sign-in on sts.osmarby.se with her address filled in (login_hint) | Clears: osmarby.se WHOIS, the proxy rows (POST to our own AD FS, then the rota app), the AD FS sign-in log (event 1200 from her usual device), change CHG0041127 and the application group record |
+| network-message-page | beginner, malicious | trusted_host_abuse was required (the Workvine sign-in on pages.boxlane.net) | Unchanged page | form_offsite (page source and sandbox) and credentials_submitted (proxy POST at 09:47:31); the host is a bonus |
+| booking-card-page | intermediate, malicious | tripsela.reserve-guestdesk.com, a visible subdomain trick | tripsela-guestpay.com | new_domain (WHOIS 2026-12-04, NameSilo, privacy) and form_offsite (holdcheck-api.top); look-alike is a bonus |
+| meeting-app-download | intermediate, malicious | "100% safe download, no viruses, no adware" (bonus language_errors); lookalike_domain required | meetro's own wording | new_domain and untrusted_signer, unchanged; look-alike is a bonus |
+| authenticator-reregistration | intermediate, malicious | "Dear colleague", "cannot be completed on a hospital workstation"; qr_code, lookalike_domain and threat_consequence required | A named greeting and the ICT office's tone | new_domain (WHOIS 2026-12-04 against azmeerhoven.be from 2003, and the ICT knowledge-base record KB-0412) and aitm_proxy (URLs tool, sign-in rows); the QR code, the domain and the lock threat are bonus |
+| maritime-briefing-request | intermediate, malicious | reply_to_mismatch required (only visible in the reply draft) | Unchanged | dmarc_fail (header spot) and the comparison with her genuine November message; Reply-To is a bonus |
+
+Reviewed against the rule with no change: mobile-plan-text (spam), courier-tracking-text and bank-device-text (legitimate), delivery-update-thread, corporate-card-alert-text, import-charges-text and card-payment-check-text (advanced and expert texts already decided by tools), emergency-contacts-check, business-wallet-review, contract-signature-request, ergonomic-chair-sale, wallet-sign-in-notice, membership-renewal-hold and wallet-activity-review.
+
+### 22.3 Level mix
+
+46 listed cases plus the practice case (23 email, 11 SMS, 12 web; 25 malicious, 19 legitimate, 2 spam). Per level, malicious / not malicious: beginner 6 / 5 (was 8 / 2), intermediate 7 / 6, advanced 5 / 4, expert 7 / 6. Beginner by channel: SMS 2 / 2 (parcel-address-text and contest-vote-text; missed-delivery-text and mobile-plan-text), email 3 / 2, web 1 / 1. One case was added (the courier look twin) and two were converted (social-page-notice, staff-portal-login).
+
+The list page's level blurbs now say the same: beginner "Messages that look like the real sender's. Plain help, a glossary and a worksheet guide you to the one tool check that settles each case."; intermediate "Messages that look like the real sender's, with lighter help. The verdict rests on a tool: headers, WHOIS, a redirect, a QR code or a company record."
+
+### 22.4 Ticket, glossary and help lines
+
+- contest-vote-text's title "Text from an unknown number" is now "Text from a colleague"; ceo-quick-task's is "A request from the CEO".
+- Glossary, plain and deep text: "Short code" no longer says a real short code "is a good sign" and scams "usually come from an ordinary mobile number"; "Sender ID" says the phone threads texts by the typed name, without "proves nothing"; "Registrant" compares the owner with the brand's known domains, without "a good sign"; "compauth" and the worksheet meaning lines no longer say "attacker"; "CAT" describes the values without naming attack types; "BrowserCore.exe" no longer says "is asking for"; the "Reply Y" line lost the phone-behaviour sentence that leaned toward a verdict (it came with the old parcel text's reply trick).
+
+### 22.5 Gates and tests
+
+- levelRule L1 to L5 run at EVERY level (beginner included), and L5 allows no required loud artifact cue at any level (it allowed one at intermediate).
+- scripts/phish-gate-p.ts:
+  - G69: every malicious key has a `decides` indicator with a tool row, WHOIS block or header line among its spots; a case whose deciding indicators sit only on the artifact fails. Every legitimate and spam key has a clear with such a spot.
+  - G70: a malicious artifact carries no misspelled wordmark (brandmark `text` override), no link whose visible address is on another host than its target, no plain-HTTP or raw-IP address in a link or the address bar, and none of the textbook phrases ("Dear user/customer/member", "Kindly verify/upgrade/click", "Final notice/warning", "do the needful").
+  - G71: beginner and intermediate are at least 40% not malicious (G45 already held advanced and expert to it).
+  - G72: no case title, glossary term, plain or deep definition, or general help line (worksheet meanings, proxy, ARC, no-link hint) names an attack type or leans toward a verdict; field values written in capitals (CAT:SPOOF) are data and are skipped.
+- G63 e (phish-gate-r10.ts): text look twins show the same sender and device, the same number of texts and the same wording once digits and links are masked; shared spots (digits and link paths masked, link hosts kept) are never indicator spots of the malicious twin and are decoys in one of the two keys. Declared pair: missed-delivery-text / parcel-address-text, ticket line "Is this real? Can I use the link to rebook the delivery?".
+- The practice case how-it-works is exempt from G69, G70 and the level rule until its film is re-recorded (22.7).
+- Tests: src/lib/phishing/wavep.test.ts (G69 to G72 clean on the set and catching a drifted case each, levelRule at beginner, the twin gate and the host as the only visible difference, "same look, same verdict" failing on both twins); waveb, waveo and r6 assertions follow the reworked cases.
+
+### 22.6 Domain checks
+
+research/phishing/domain-checks-p.json (vltr-post.com, attacker, and glenvarra.ie, org: re-checked 2026-12-14, RDAP 404 with a control 200, NXDOMAIN; "Glenvarra Joinery" has no web presence), domain-checks-p-a2.json (flickwave-billing.com, attacker, replaces the typo flikwave-billing.com) and domain-checks-p-b.json (tripsela-guestpay.com, attacker, replaces tripsela.reserve-guestdesk.com): all unregistered. fenmarrow-itdesk.com, quillbarrow-ceo.com, quillbarrow.co.uk, circlo.network and kidsart-vote.com were already recorded. No new brand and no real company or person; Glenvarra Joinery is a new fictional organisation (Ireland), not one of the platform's five companies.
+
+### 22.7 Dropped and not changed
+
+- Nothing was blocked by a safety filter.
+- Two malicious patterns left beginner with the conversions: the page-takeover lure sent from a compromised supplier mailbox through a site builder (social-page-notice) and the raw-IP HTTP copy of a staff sign-in (staff-portal-login). The second is exactly the loud style this wave removes; the first can return as a clean-looking case at a higher level if wanted.
+- The practice case how-it-works keeps its loud style ("Tripsella" wordmark, a link that shows one host and goes to another) because the intro film shows it as it is.
+
+### 22.8 Open for Tal
+
+- The practice case and its film: rewrite how-it-works to the wave P rule and re-record the film, or keep it as a mechanics demo (today it is exempt in the gate).
+- ceo-quick-task now names two mail-filtering gaps (an own-domain SCL -1 transport rule and DMARC p=none) and no response action covers them; fix_auth_gap is about sign-in. Add a "close the mail-filtering gap" action, or leave it in the debrief.
+- Beginner is 6 / 5. Converting one more case (streaming-payment-update into a genuine Flickwave notice) would make it 5 / 6 but removes the last brand-billing lure at beginner.
+- authenticator-reregistration still shows an outside IT domain and the hospital's external banner; both are bonus signals now. Making the sender look like the MFA vendor's own platform would hide them further.
+

@@ -63,8 +63,11 @@ describe("labels and reasons", () => {
   });
   it("'opened but sent nothing' on a row whose only finding is the open costs nothing", () => {
     expect(CLEAR_REASONS.opened_no_data.label).toMatch(/sent nothing/);
-    const k = keys.get("mailbox-storage-notice")!;
-    const open = k.indicators.find(i => i.type === "user_clicked")!.spots[0];
+    // Wave P: mailbox-storage-notice's open rows now show the sender's own domain, so they carry the domain
+    // findings too (G14); take any key with a row whose only finding is the open.
+    const onlyOpen = (k: PhishKey) => k.indicators.find(i => i.type === "user_clicked")?.spots.find(sp => k.indicators.every(j => j.type === "user_clicked" || !j.spots.includes(sp)));
+    const k = [...keys.values()].find(x => x.verdict === "malicious" && onlyOpen(x))!;
+    const open = onlyOpen(k)!;
     const base = { verdict: "malicious" as const, flags: [], actions: [] };
     const a = gradePhish(k, base, "advanced");
     const b = gradePhish(k, { ...base, clears: [{ spot: open, reason: "opened_no_data" as const }] }, "advanced");
