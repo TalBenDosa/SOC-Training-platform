@@ -37,7 +37,8 @@ const WARN: RGB = [255, 176, 32];       // neon amber
 const BAD: RGB = [255, 107, 53];        // severity high
 
 const MIN_ITEMS = 5;
-const VERDICT: Record<string, string> = { true_positive: "True positive", benign_true_positive: "Benign true positive", false_positive: "False positive", escalate: "Escalate", benign: "Benign", malicious: "Malicious", informational: "Informational" };
+// Scenario reports store "tp" / "fp" (attemptRecord.ts); the long keys are older rows.
+const VERDICT: Record<string, string> = { tp: "True positive", fp: "False positive", true_positive: "True positive", benign_true_positive: "Benign true positive", false_positive: "False positive", escalate: "Escalate", benign: "Benign", malicious: "Malicious", informational: "Informational" };
 
 /** A white-label organisation's own logo, ready to place (loadReportLogo). */
 export interface ReportLogo {

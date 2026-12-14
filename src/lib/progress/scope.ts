@@ -33,15 +33,23 @@ export function scopeOrg<Q>(q: Q, scope: { orgId: string | null }): Q {
 }
 
 export async function loadSelfScope(admin: SupabaseClient, user: AuthedUser): Promise<SelfScope> {
-  const orgId = user.orgId;
+  return loadUserScope(admin, user.id, user.orgId);
+}
+
+/**
+ * The same scope for any learner in a given org: one user's rows in that org only.
+ * The org-admin student view uses it AFTER checking the learner is a member of the
+ * admin's own org; never call it with an org id the caller did not prove.
+ */
+export async function loadUserScope(admin: SupabaseClient, userId: string, orgId: string | null): Promise<SelfScope> {
   let joinedAt = "1970-01-01T00:00:00Z";
   if (orgId) {
-    const { data } = await admin.from("org_members").select("joined_at").eq("org_id", orgId).eq("user_id", user.id).maybeSingle();
+    const { data } = await admin.from("org_members").select("joined_at").eq("org_id", orgId).eq("user_id", userId).maybeSingle();
     if (data?.joined_at) joinedAt = data.joined_at as string;
   }
   const readFirsts = async (withAnswer = false): Promise<FirstAnswerFull[]> => {
     const cols = `kind, content_id, question_id, correct, created_at${withAnswer ? ", answer" : ""}`;
-    const base = () => admin.from("graded_first_answers").select(cols).eq("user_id", user.id).limit(5000);
+    const base = () => admin.from("graded_first_answers").select(cols).eq("user_id", userId).limit(5000);
     if (!orgId) {
       const { data } = await base().gte("created_at", joinedAt);
       return (data ?? []) as unknown as FirstAnswerFull[];

@@ -1,0 +1,56 @@
+/**
+ * GET /api/org/students/[id]/progress — every practice activity of one learner, for an
+ * org-admin / instructor: rooms, quizzes, lesson checks, scenarios, solo live shifts,
+ * team exercises and EDR cases, newest first, in one timeline.
+ *
+ * Built by the same code as the learner's own Progress page (lib/progress/loadRaw +
+ * buildProgress), so the manager and the learner see the same record.
+ *
+ * Scoped to the caller's OWN org: orgId comes from the JWT via requireOrgAdmin, and the
+ * learner is verified to be a member of THAT org before any of their rows is read. Every
+ * read is then filtered to that org, so activity from another org never shows here.
+ */
+import { NextResponse } from "next/server";
+import { requireOrgAdmin } from "@/lib/auth/apiGuard";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
+import { buildProgress, type RawRows, type TimelineItem } from "@/lib/progress/selfView";
+import { loadUserScope } from "@/lib/progress/scope";
+import { loadProgressRaw } from "@/lib/progress/loadRaw";
+
+export const maxDuration = 30;
+
+type Ctx = { params: Promise<{ id: string }> };
+
+export interface StudentProgress {
+  timeline: TimelineItem[];
+}
+
+export async function GET(_req: Request, { params }: Ctx) {
+  const gate = await requireOrgAdmin("org.student_detail");
+  if ("error" in gate) return gate.error;
+  const orgId = gate.user.orgId;
+  if (!orgId) return NextResponse.json({ error: "No organization in session." }, { status: 400 });
+  const admin = getSupabaseAdminClient();
+  if (!admin) return NextResponse.json({ error: "Server not configured." }, { status: 503 });
+  const { id } = await params;
+
+  // The learner MUST belong to the caller's org — verified before any read. The platform
+  // super-admin is hidden here as everywhere else in the org views.
+  const { data: member } = await admin.from("org_members")
+    .select("user_id, profiles(is_platform_admin)")
+    .eq("org_id", orgId).eq("user_id", id).maybeSingle();
+  const isPlatform = (member?.profiles as unknown as { is_platform_admin?: boolean } | null)?.is_platform_admin;
+  if (!member || isPlatform) return NextResponse.json({ error: "No such student in your organization." }, { status: 404 });
+
+  const scope = await loadUserScope(admin, id, orgId);
+  let raw: RawRows;
+  try {
+    raw = await loadProgressRaw(admin, id, scope, "student progress");
+  } catch (e) {
+    console.error("[student progress] attempts read failed:", e instanceof Error ? e.message : e);
+    return NextResponse.json({ error: "Could not load this student's activity right now. Please try again." }, { status: 500 });
+  }
+
+  const body: StudentProgress = { timeline: buildProgress(raw).activity.timeline };
+  return NextResponse.json(body, { headers: { "Cache-Control": "private, no-store" } });
+}

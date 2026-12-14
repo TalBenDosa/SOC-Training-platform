@@ -5,7 +5,9 @@
  *    room topic), and which rooms hold most of their mistakes;
  *  - Mistakes: every question not right on the first try, grouped by room, shown as the
  *    question, their first answer, the right answer, the explanation and the tries it took;
- *  - Activity: scenarios (with the report they submitted), rooms and live-feed sessions;
+ *  - Activity: one timeline of every practice activity (rooms, quizzes, lesson checks,
+ *    scenarios, solo live shifts, team exercises, EDR cases; GET .../progress), then
+ *    scenarios (with the report they submitted), rooms and live-feed sessions;
  *  - Plan: the personal learning plan.
  *
  * Data + org-scoping come from GET /api/org/students/[id] (requireOrgAdmin; the student is
@@ -21,6 +23,8 @@ import {
   XCircle, CheckCircle2, Crosshair, ListChecks, ClipboardList, ExternalLink, Info, FileDown,
 } from "lucide-react";
 import type { StudentDetail } from "@/app/api/org/students/[id]/route";
+import type { StudentProgress } from "@/app/api/org/students/[id]/progress/route";
+import type { ActivityKind, TimelineItem } from "@/lib/progress/selfView";
 import { PersonalPrioritiesCard } from "@/components/manage/PersonalPrioritiesCard";
 import { cn } from "@/lib/utils";
 import { useBrand } from "@/lib/brand/BrandContext";
@@ -51,7 +55,8 @@ function level(accuracy: number | null, items: number): { label: string; bar: st
   if (accuracy >= 60) return { label: "Developing", bar: "bg-neon-amber", text: "text-neon-amber" };
   return { label: "Weak", bar: "bg-severity-high", text: "text-severity-high" };
 }
-const VERDICT_LABEL: Record<string, string> = { true_positive: "True positive", false_positive: "False positive", escalate: "Escalate", benign: "Benign", malicious: "Malicious" };
+// Scenario reports store the verdict as "tp" / "fp" (attemptRecord.ts); the long keys are older rows.
+const VERDICT_LABEL: Record<string, string> = { tp: "True positive", fp: "False positive", true_positive: "True positive", false_positive: "False positive", escalate: "Escalate", benign: "Benign", malicious: "Malicious" };
 
 export default function StudentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -290,6 +295,7 @@ export default function StudentDetailPage() {
             {tab === "activity" && (
               <div className="space-y-5">
                 {data.activity && <PresenceCard activity={data.activity} lastSeen={data.last_seen_at ?? data.last_active_at} />}
+                <PracticeTimeline studentId={data.user_id} />
                 <Card>
                   <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-white"><Target className="h-4 w-4 text-cyber-300" /> Scenarios</h2>
                   {data.scenarios.length === 0 ? (
@@ -367,6 +373,100 @@ export default function StudentDetailPage() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+const KIND_LABEL: Record<ActivityKind, string> = {
+  room: "Room", quiz: "Quiz", lesson: "Lesson check", scenario: "Scenario", shift: "Live SOC (solo)", team: "Team exercise", edr: "EDR case",
+};
+const KIND_ORDER: ActivityKind[] = ["room", "quiz", "lesson", "scenario", "shift", "team", "edr"];
+
+/**
+ * Every practice activity of the student, newest first: rooms, quizzes, lesson checks,
+ * scenarios, solo live shifts, team exercises and EDR cases. Loaded from
+ * GET /api/org/students/[id]/progress (same record the learner sees on their own Progress page).
+ */
+function PracticeTimeline({ studentId }: { studentId: string }) {
+  const [items, setItems] = useState<TimelineItem[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [kind, setKind] = useState<ActivityKind | "all">("all");
+  const [page, setPage] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`/api/org/students/${studentId}/progress`)
+      .then(async r => (r.ok ? r.json() : Promise.reject((await r.json().catch(() => ({})))?.error ?? "Failed to load.")))
+      .then((d: StudentProgress) => { if (!cancelled) setItems(d.timeline); })
+      .catch(e => { if (!cancelled) setError(typeof e === "string" ? e : "Couldn't reach the server. Check your connection and reload."); });
+    return () => { cancelled = true; };
+  }, [studentId]);
+
+  const counts = useMemo(() => {
+    const c = new Map<ActivityKind, number>();
+    for (const it of items ?? []) c.set(it.kind, (c.get(it.kind) ?? 0) + 1);
+    return c;
+  }, [items]);
+  const shown = (items ?? []).filter(it => kind === "all" || it.kind === kind);
+  const PAGE_SIZE = 10;
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const pageItems = shown.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
+
+  return (
+    <Card>
+      <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-white"><ListChecks className="h-4 w-4 text-cyber-300" /> All practice</h2>
+      <p className="mb-3 text-xs text-slate-400">Every practice activity in this organization, newest first.</p>
+      {error ? (
+        <p role="alert" className="text-sm text-severity-high">{error}</p>
+      ) : items === null ? (
+        <p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>
+      ) : items.length === 0 ? (
+        <p className="text-sm text-slate-400">No practice yet.</p>
+      ) : (
+        <>
+          <div role="group" aria-label="Filter by type" className="mb-3 flex flex-wrap gap-1.5">
+            {(["all", ...KIND_ORDER.filter(k => counts.has(k))] as const).map(k => (
+              <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setPage(0); }}
+                className={cn("rounded-full border px-2.5 py-0.5 text-[11px] transition",
+                  kind === k ? "border-cyber-400 bg-cyber-500/15 text-white" : "border-border text-slate-400 hover:text-white")}>
+                {k === "all" ? "All" : KIND_LABEL[k]} <span className="font-mono text-slate-500">{k === "all" ? items.length : counts.get(k)}</span>
+              </button>
+            ))}
+          </div>
+          <ul className="divide-y divide-border/60">
+            {pageItems.map((it, i) => (
+              <li key={`${it.kind}-${it.id}-${it.at}-${i}`} className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-baseline gap-3 py-2 text-sm">
+                <span className="text-[11px] text-slate-500">{fmtDate(it.at)}</span>
+                <div className="min-w-0">
+                  <p className="truncate text-slate-200" dir="auto">
+                    <span className="mr-1.5 rounded border border-border px-1.5 py-px text-[10px] text-slate-400">{KIND_LABEL[it.kind]}</span>
+                    {it.title}
+                  </p>
+                  <p className="text-xs text-slate-400" dir="auto">{it.result}{it.minutes !== null ? ` · ${it.minutes} min` : ""}</p>
+                </div>
+                {it.href && (
+                  <a href={it.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-white">
+                    Open <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+          {pages > 1 && (
+            <nav aria-label="Timeline pages" className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+              <span className="text-slate-500">{current * PAGE_SIZE + 1}-{Math.min((current + 1) * PAGE_SIZE, shown.length)} of {shown.length}</span>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0}
+                  className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Previous</button>
+                <span className="text-slate-400">Page {current + 1} of {pages}</span>
+                <button type="button" onClick={() => setPage(current + 1)} disabled={current >= pages - 1}
+                  className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Next</button>
+              </div>
+            </nav>
+          )}
+        </>
+      )}
+    </Card>
   );
 }
 
