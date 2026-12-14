@@ -25,6 +25,7 @@ import {
 import type { StudentDetail } from "@/app/api/org/students/[id]/route";
 import type { StudentProgress } from "@/app/api/org/students/[id]/progress/route";
 import type { ActivityKind, TimelineItem } from "@/lib/progress/selfView";
+import type { LiveReport, LiveShift } from "@/lib/org/liveShifts";
 import { PersonalPrioritiesCard } from "@/components/manage/PersonalPrioritiesCard";
 import { cn } from "@/lib/utils";
 import { useBrand } from "@/lib/brand/BrandContext";
@@ -295,7 +296,7 @@ export default function StudentDetailPage() {
             {tab === "activity" && (
               <div className="space-y-5">
                 {data.activity && <PresenceCard activity={data.activity} lastSeen={data.last_seen_at ?? data.last_active_at} />}
-                <PracticeTimeline studentId={data.user_id} />
+                <StudentPractice studentId={data.user_id} />
                 <Card>
                   <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-white"><Target className="h-4 w-4 text-cyber-300" /> Scenarios</h2>
                   {data.scenarios.length === 0 ? (
@@ -351,19 +352,6 @@ export default function StudentDetailPage() {
                   )}
                 </Card>
 
-                <Card>
-                  <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-white"><Crosshair className="h-4 w-4 text-cyber-300" /> Live SOC feed shifts</h2>
-                  {data.sessions.length === 0 ? <p className="text-sm text-slate-400">No live feed shifts yet.</p> : (
-                    <div className="flex flex-wrap gap-2">
-                      {data.sessions.slice(0, 20).map((s, i) => (
-                        <span key={i} className="rounded-lg border border-border bg-bg px-2.5 py-1 text-xs text-slate-300">
-                          <span className={cn("font-mono", s.detect_rate !== null && s.detect_rate < 60 ? "text-severity-high" : "text-white")}>{s.detect_rate === null ? "n/a" : `${s.detect_rate}%`}</span>
-                          <span className="text-slate-500"> detected · {fmtDate(s.played_at)}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </Card>
               </div>
             )}
 
@@ -386,20 +374,158 @@ const KIND_ORDER: ActivityKind[] = ["room", "quiz", "lesson", "scenario", "shift
  * scenarios, solo live shifts, team exercises and EDR cases. Loaded from
  * GET /api/org/students/[id]/progress (same record the learner sees on their own Progress page).
  */
-function PracticeTimeline({ studentId }: { studentId: string }) {
-  const [items, setItems] = useState<TimelineItem[] | null>(null);
+/** Loads GET /api/org/students/[id]/progress once and feeds the live-dashboard card and the timeline. */
+function StudentPractice({ studentId }: { studentId: string }) {
+  const [data, setData] = useState<StudentProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [kind, setKind] = useState<ActivityKind | "all">("all");
-  const [page, setPage] = useState(0);
-
   useEffect(() => {
     let cancelled = false;
     fetch(`/api/org/students/${studentId}/progress`)
       .then(async r => (r.ok ? r.json() : Promise.reject((await r.json().catch(() => ({})))?.error ?? "Failed to load.")))
-      .then((d: StudentProgress) => { if (!cancelled) setItems(d.timeline); })
+      .then((d: StudentProgress) => { if (!cancelled) setData(d); })
       .catch(e => { if (!cancelled) setError(typeof e === "string" ? e : "Couldn't reach the server. Check your connection and reload."); });
     return () => { cancelled = true; };
   }, [studentId]);
+  return (
+    <>
+      <LiveDashboardCard shifts={data?.live ?? null} error={error} />
+      <PracticeTimeline items={data?.timeline ?? null} error={error} />
+    </>
+  );
+}
+
+const PAGE_SIZE = 10;
+
+/** Prev / next for a list shown PAGE_SIZE at a time. */
+function Pager({ page, total, onPage, label }: { page: number; total: number; onPage: (p: number) => void; label: string }) {
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (pages <= 1) return null;
+  return (
+    <nav aria-label={label} className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+      <span className="text-slate-500">{page * PAGE_SIZE + 1}-{Math.min((page + 1) * PAGE_SIZE, total)} of {total}</span>
+      <div className="flex items-center gap-2">
+        <button type="button" onClick={() => onPage(page - 1)} disabled={page === 0}
+          className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Previous</button>
+        <span className="text-slate-400">Page {page + 1} of {pages}</span>
+        <button type="button" onClick={() => onPage(page + 1)} disabled={page >= pages - 1}
+          className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Next</button>
+      </div>
+    </nav>
+  );
+}
+
+const OUTCOME_STYLE: Record<LiveReport["outcome"], { label: string; cls: string }> = {
+  passed: { label: "Passed", cls: "border-neon-green/40 bg-neon-green/10 text-neon-green" },
+  failed: { label: "Not passed", cls: "border-severity-high/40 bg-severity-high/10 text-severity-high" },
+  missed: { label: "Missed", cls: "border-neon-amber/40 bg-neon-amber/10 text-neon-amber" },
+};
+const SCORE_TIP = "Average of the best report score for each attack in the shift. An attack with no report counts 0. Passed means every attack in the shift was caught with a passing report.";
+
+/**
+ * Solo Live SOC Dashboard: each shift with when, how long, the level, attacks caught,
+ * score and pass, and every incident report the learner wrote in it, readable in full
+ * (their text, the grade, what was good and what to improve).
+ */
+function LiveDashboardCard({ shifts, error }: { shifts: LiveShift[] | null; error: string | null }) {
+  const [page, setPage] = useState(0);
+  const played = shifts?.length ?? 0;
+  const passed = (shifts ?? []).filter(s => s.passed).length;
+  const reports = (shifts ?? []).reduce((n, s) => n + s.reports.filter(r => r.text).length, 0);
+  const current = Math.min(page, Math.max(0, Math.ceil(played / PAGE_SIZE) - 1));
+  return (
+    <Card>
+      <h2 className="mb-1 flex items-center gap-2 text-sm font-bold text-white"><Crosshair className="h-4 w-4 text-cyber-300" /> Live SOC Dashboard</h2>
+      {error ? (
+        <p role="alert" className="text-sm text-severity-high">{error}</p>
+      ) : shifts === null ? (
+        <p className="flex items-center gap-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" /> Loading…</p>
+      ) : played === 0 ? (
+        <p className="text-sm text-slate-400">Has not played the Live SOC Dashboard yet.</p>
+      ) : (
+        <>
+          <p className="mb-3 text-xs text-slate-400">
+            {played} shift{played === 1 ? "" : "s"} · {passed} passed · {reports} written report{reports === 1 ? "" : "s"} · last {fmtDate(shifts[0].started_at)}
+          </p>
+          <div className="space-y-2">
+            {shifts.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE).map(s => (
+              <details key={s.id} className="rounded-lg border border-border bg-bg px-3 py-2">
+                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                  <span className="w-32 text-[11px] text-slate-500">{fmtDate(s.started_at)}</span>
+                  {s.passed === null ? (
+                    <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-slate-400">{s.legacy ? "Older shift" : "No attacks yet"}</span>
+                  ) : (
+                    <span className={cn("rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider", s.passed ? OUTCOME_STYLE.passed.cls : OUTCOME_STYLE.failed.cls)}>
+                      {s.passed ? "Passed" : "Not passed"}
+                    </span>
+                  )}
+                  <span className="font-mono text-slate-200" title={SCORE_TIP}>{s.score === null ? "score n/a" : `score ${s.score}`}</span>
+                  <span className="text-xs text-slate-400">{s.caught}/{s.attacks} attacks caught</span>
+                  {s.difficulty && <span className="text-xs text-slate-500">{s.difficulty}</span>}
+                  {s.minutes !== null && <span className="text-xs text-slate-500">{s.minutes} min</span>}
+                  <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-cyber-300">
+                    <ClipboardList className="h-3 w-3" aria-hidden="true" /> {s.reports.filter(r => r.text).length} report{s.reports.filter(r => r.text).length === 1 ? "" : "s"}
+                  </span>
+                </summary>
+                <div className="mt-2 space-y-2 border-t border-border/60 pt-2">
+                  {s.legacy && s.reports.length === 0 ? (
+                    <p className="text-xs text-slate-500">Played before shifts were saved in full: only the detection rate ({s.detect_rate ?? "n/a"}%) is known.</p>
+                  ) : s.reports.length === 0 ? (
+                    <p className="text-xs text-slate-500">No incident report was written in this shift.</p>
+                  ) : s.reports.map(r => <LiveReportView key={r.id} r={r} />)}
+                </div>
+              </details>
+            ))}
+          </div>
+          <Pager page={current} total={played} onPage={setPage} label="Live shifts pages" />
+          <p className="mt-2 text-[10px] text-slate-500">{SCORE_TIP}</p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+/** One incident report: what the learner wrote, the grade and the feedback they got. */
+function LiveReportView({ r }: { r: LiveReport }) {
+  const o = OUTCOME_STYLE[r.outcome];
+  return (
+    <details className="rounded-md border border-border/70 px-3 py-2">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-xs">
+        <span className={cn("rounded border px-1.5 py-px text-[10px] font-semibold", o.cls)}>{o.label}</span>
+        <span className="text-slate-200" dir="auto">{r.title}</span>
+        {r.severity && <span className="text-slate-500">{r.severity}</span>}
+        {r.score !== null && <span className="font-mono text-slate-300">{r.score}/100</span>}
+        <span className="ml-auto text-slate-500">{fmtDate(r.submitted_at)}</span>
+        <span className="text-cyber-300">{r.text ? "Read report" : "Details"}</span>
+      </summary>
+      <div className="mt-2 space-y-2 text-xs">
+        {r.text ? (
+          <div>
+            <p className="mb-1 text-[10px] uppercase tracking-wider text-slate-500">What the student wrote</p>
+            <p className="whitespace-pre-wrap rounded border border-border bg-black/20 px-2.5 py-2 leading-relaxed text-slate-200" dir="auto">{r.text}</p>
+          </div>
+        ) : r.outcome === "missed" ? (
+          <p className="text-slate-400">The attack was not reported before the shift ended.{r.missed_tell ? <> The clue: <span className="text-slate-200" dir="auto">{r.missed_tell}</span></> : null}</p>
+        ) : <p className="text-slate-500">The report text was not saved.</p>}
+        {r.score !== null && (r.sub.attack !== null || r.sub.ioc !== null || r.sub.action !== null) && (
+          <p className="font-mono text-[11px] text-slate-400">attack {r.sub.attack ?? "-"}/40 · indicators {r.sub.ioc ?? "-"}/30 · actions {r.sub.action ?? "-"}/30</p>
+        )}
+        {r.feedback && <p className="leading-relaxed text-slate-300" dir="auto"><span className="text-slate-500">Feedback: </span>{r.feedback}</p>}
+        {r.strengths.length > 0 && (
+          <div><p className="text-[10px] uppercase tracking-wider text-neon-green">Done well</p>
+            <ul className="ml-4 list-disc text-slate-300">{r.strengths.map((x, i) => <li key={i} dir="auto">{x}</li>)}</ul></div>
+        )}
+        {r.gaps.length > 0 && (
+          <div><p className="text-[10px] uppercase tracking-wider text-neon-amber">To improve</p>
+            <ul className="ml-4 list-disc text-slate-300">{r.gaps.map((x, i) => <li key={i} dir="auto">{x}</li>)}</ul></div>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function PracticeTimeline({ items, error }: { items: TimelineItem[] | null; error: string | null }) {
+  const [kind, setKind] = useState<ActivityKind | "all">("all");
+  const [page, setPage] = useState(0);
 
   const counts = useMemo(() => {
     const c = new Map<ActivityKind, number>();
@@ -407,7 +533,6 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
     return c;
   }, [items]);
   const shown = (items ?? []).filter(it => kind === "all" || it.kind === kind);
-  const PAGE_SIZE = 10;
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const pageItems = shown.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
@@ -452,18 +577,7 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
               </li>
             ))}
           </ul>
-          {pages > 1 && (
-            <nav aria-label="Timeline pages" className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
-              <span className="text-slate-500">{current * PAGE_SIZE + 1}-{Math.min((current + 1) * PAGE_SIZE, shown.length)} of {shown.length}</span>
-              <div className="flex items-center gap-2">
-                <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0}
-                  className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Previous</button>
-                <span className="text-slate-400">Page {current + 1} of {pages}</span>
-                <button type="button" onClick={() => setPage(current + 1)} disabled={current >= pages - 1}
-                  className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Next</button>
-              </div>
-            </nav>
-          )}
+          <Pager page={current} total={shown.length} onPage={setPage} label="Timeline pages" />
         </>
       )}
     </Card>

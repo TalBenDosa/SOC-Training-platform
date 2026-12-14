@@ -16,6 +16,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { buildProgress, type RawRows, type TimelineItem } from "@/lib/progress/selfView";
 import { loadUserScope } from "@/lib/progress/scope";
 import { loadProgressRaw } from "@/lib/progress/loadRaw";
+import { buildLiveShifts, type LiveShift, type SessionWithId, type ShiftRow } from "@/lib/org/liveShifts";
 
 export const maxDuration = 30;
 
@@ -23,6 +24,8 @@ type Ctx = { params: Promise<{ id: string }> };
 
 export interface StudentProgress {
   timeline: TimelineItem[];
+  /** Solo Live SOC Dashboard shifts with their score, pass and written reports (lib/org/liveShifts). */
+  live: LiveShift[];
 }
 
 export async function GET(_req: Request, { params }: Ctx) {
@@ -51,6 +54,14 @@ export async function GET(_req: Request, { params }: Ctx) {
     return NextResponse.json({ error: "Could not load this student's activity right now. Please try again." }, { status: 500 });
   }
 
-  const body: StudentProgress = { timeline: buildProgress(raw).activity.timeline };
+  // The learner's solo shifts in THIS org (0116). A database without the table shows none.
+  const shiftsRes = await admin.from("dashboard_shifts")
+    .select("id, started_at, ended_at, difficulty, company_id, stories, session_id")
+    .eq("org_id", orgId).eq("user_id", id)
+    .order("started_at", { ascending: false }).limit(500);
+  if (shiftsRes.error) console.error("[student progress] dashboard_shifts read failed:", shiftsRes.error.message);
+  const live = buildLiveShifts((shiftsRes.data ?? []) as ShiftRow[], raw.incidents, raw.sessions as SessionWithId[]);
+
+  const body: StudentProgress = { timeline: buildProgress(raw).activity.timeline, live };
   return NextResponse.json(body, { headers: { "Cache-Control": "private, no-store" } });
 }
