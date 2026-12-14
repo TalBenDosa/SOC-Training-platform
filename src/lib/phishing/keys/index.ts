@@ -43,6 +43,7 @@ import { key as bookingCardPage } from "./booking-card-page";
 import { key as importChargesText } from "./import-charges-text";
 import { key as payrollRegisterMessage } from "./payroll-register-message";
 import { key as portalCheckPage } from "./portal-check-page";
+import { key as guestPhotosPage } from "./guest-photos-page";
 import { key as meetingAppDownload } from "./meeting-app-download";
 import { key as lineTransferText } from "./line-transfer-text";
 import { key as howItWorks } from "./how-it-works";
@@ -91,6 +92,7 @@ export const PHISH_KEYS: PhishKey[] = [
   importChargesText,
   payrollRegisterMessage,
   portalCheckPage,
+  guestPhotosPage,
   meetingAppDownload,
   lineTransferText,
 ];

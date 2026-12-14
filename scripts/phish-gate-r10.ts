@@ -1,0 +1,92 @@
+/**
+ * Gate checks for round 9 (Tal 2026-12-14: the paste-and-run twin of portal-check-page). Called by
+ * validate-phishing.ts.
+ *
+ *  G63  declared look twins stay twins. A pair is one case that is not malicious and one that is, built
+ *       so that the first screen cannot tell them apart:
+ *        a) both are listed, same channel and level, and exactly one of the two keys is malicious;
+ *        b) web pairs: the same tab title, theme and block sequence, and the same visible text in every
+ *           block once each case's own host name and 16-hex reference id are masked;
+ *        c) no body spot whose masked text is the same in both cases is an indicator spot of the malicious
+ *           key (a look the genuine twin shares cannot be what proves the attack), and each such spot is a
+ *           decoy in at least one of the two keys;
+ *        d) the two tickets quote the user's action in the same words, so the ticket does not decide.
+ */
+import type { Block, Inline, PhishCase, PhishKey } from "../src/lib/phishing/types";
+
+type Report = (code: string, id: string, msg: string) => void;
+
+/** [not malicious, malicious] look twins, plus the ticket sentence both must carry. */
+export const LOOK_TWINS: { pair: [string, string]; ticketLine: string }[] = [
+  { pair: ["portal-check-page", "guest-photos-page"], ticketLine: "I did what the check asked" },
+];
+
+const inlineText = (inl: Inline[] = []): string => inl.map(i => (typeof i === "string" ? i : i.text)).join("");
+function blockText(b: Block): string {
+  switch (b.t) {
+    case "p": case "h": case "small": return inlineText(b.inl);
+    case "hero": return `${inlineText(b.inl)} ${inlineText(b.sub)}`;
+    case "banner": return b.text;
+    case "button": return b.text;
+    case "form": return `${b.submit}|${b.fields.map(f => f.label).join(",")}|${b.submitColor ?? ""}`;
+    case "list": return b.items.map(inlineText).join("\n");
+    case "table": return b.rows.map(r => r.map(inlineText).join("\t")).join("\n");
+    case "brandmark": return `${b.brand}:${b.text ?? ""}`;
+    case "logo": return `${b.brand}:${b.sub ?? ""}`;
+    case "qr": return b.caption ?? "";
+    case "footerlinks": return b.links.map(l => l.text).join("|");
+    case "popup": return `${b.title}|${b.body.map(blockText).join("\n")}`;
+    case "hr": return "";
+  }
+}
+/** Spot id -> visible text, for the body spots of a block list. */
+function spotTexts(blocks: Block[], out = new Map<string, string>()): Map<string, string> {
+  const fromInl = (inl: Inline[] = []) => { for (const i of inl) if (typeof i !== "string" && (i.t === "spot" || i.t === "link")) out.set(i.spot, i.text); };
+  for (const b of blocks) {
+    if (b.t === "p" || b.t === "h" || b.t === "small") fromInl(b.inl);
+    else if (b.t === "hero") { fromInl(b.inl); fromInl(b.sub); if (b.spot) out.set(b.spot, blockText(b)); }
+    else if (b.t === "list") b.items.forEach(fromInl);
+    else if (b.t === "table") b.rows.forEach(r => r.forEach(fromInl));
+    else if (b.t === "popup") { out.set(b.spot, b.title); spotTexts(b.body, out); }
+    else if (b.t === "footerlinks") b.links.forEach(l => out.set(l.spot, l.text));
+    else if ("spot" in b && b.spot) out.set(b.spot, blockText(b));
+  }
+  return out;
+}
+
+export function checkR10Twins(cases: PhishCase[], keys: Map<string, PhishKey>, report: Report): void {
+  for (const { pair, ticketLine } of LOOK_TWINS) {
+    const [aId, bId] = pair;
+    const a = cases.find(c => c.id === aId), b = cases.find(c => c.id === bId);
+    const ka = keys.get(aId), kb = keys.get(bId);
+    if (!a || !b || !ka || !kb) { report("G63", bId, `look twin ${aId} / ${bId}: both cases and keys must be listed`); continue; }
+    // a)
+    if (a.channel !== b.channel || a.level !== b.level) report("G63", bId, `look twin of ${aId} must share its channel and level`);
+    if (ka.verdict === "malicious" || kb.verdict !== "malicious") report("G63", bId, `look twin pair ${aId} / ${bId} must be [not malicious, malicious]`);
+    // d)
+    for (const c of [a, b]) if (!c.brief.includes(ticketLine)) report("G63", c.id, `the ticket must quote the user's action as "${ticketLine}" like its look twin`);
+    // b)
+    if (a.artifact.kind !== "web" || b.artifact.kind !== "web") continue;
+    const A = a.artifact, B = b.artifact;
+    const mask = (s: string, url: string) => {
+      const host = new URL(url).host;
+      return s.split(host).join("<HOST>").replace(/\b[0-9a-f]{16}\b/g, "<RID>");
+    };
+    if (A.tabTitle !== B.tabTitle) report("G63", bId, `tab title "${B.tabTitle}" differs from its look twin's "${A.tabTitle}"`);
+    if (JSON.stringify(A.theme) !== JSON.stringify(B.theme)) report("G63", bId, "page theme differs from its look twin's");
+    if (A.body.length !== B.body.length || A.body.some((x, i) => x.t !== B.body[i].t)) report("G63", bId, "block sequence differs from its look twin's");
+    else A.body.forEach((x, i) => {
+      const ta = mask(blockText(x), A.url), tb = mask(blockText(B.body[i]), B.url);
+      if (ta !== tb) report("G63", bId, `block ${i + 1} (${x.t}) reads "${tb.slice(0, 80)}", its look twin "${ta.slice(0, 80)}"`);
+    });
+    // c)
+    const sa = spotTexts(A.body), sb = spotTexts(B.body);
+    const shared = [...sb].filter(([spot, t]) => sa.has(spot) && mask(sa.get(spot)!, A.url) === mask(t, B.url)).map(([spot]) => spot);
+    const indicatorSpots = new Set(kb.indicators.flatMap(i => i.spots));
+    const decoySpots = new Set([...(ka.decoys ?? []), ...(kb.decoys ?? [])].map(d => d.spot));
+    for (const s of shared) {
+      if (indicatorSpots.has(s)) report("G63", bId, `${s} looks the same on ${aId}, so it cannot be an indicator spot here`);
+      if (!decoySpots.has(s) && !/^<HOST>$/.test(mask(sb.get(s)!, B.url))) report("G63", bId, `${s} looks the same on ${aId}; make it a decoy in one of the two keys`);
+    }
+  }
+}

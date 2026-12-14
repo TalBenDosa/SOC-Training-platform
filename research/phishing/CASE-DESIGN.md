@@ -272,6 +272,9 @@ The gap noted in the first round is closed: membership-renewal-hold is a malicio
 | The organisation's own new sign-in domain reported as a look-alike (new domain, fresh certificate, unrated) | staff-sign-in-address |
 | Frightening genuine bank text caused by the user's own new phone (ITSM, MDM, bank audit at the same minute) | bank-device-text |
 | Legitimate look-alikes (expert) | staff-sign-in-address (bank-device-text moved to advanced) |
+| ClickFix (paste and run) behind a copied bot check; look twin of a genuine check | guest-photos-page (twin of portal-check-page, R9) |
+| Genuine platform notification carrying an attacker's guest message | guest-photos-page |
+| Genuine bot-management check page (interactive challenge in front of a portal) | portal-check-page |
 
 ### Case notes (what each one teaches)
 
@@ -1703,3 +1706,61 @@ No new attacker or brand domain was introduced in waves M and N. bauplanviewer-p
 - close_tune_detection is offered at intermediate in the "Close and tell" group; at beginner it is not offered.
 
 Totals after waves M and N: unchanged, 44 listed cases plus the practice case.
+
+## 20. Round 9 (2026-12-14): the paste-and-run twin of portal-check-page
+
+Tal approved on 2026-12-14: build the malicious ClickFix twin of portal-check-page (advanced, legitimate), so the genuine "verify you are human" check can no longer be cleared by its look. The partner-files-page mirror is not built; Tal accepted that gap. Designer: soc-phishing-case-designer (notes in `research/phishing/r9-notes-clickfix.md`); lead review and gates: soc-phishing-lead. Nothing was blocked by a safety filter and nothing was dropped.
+
+### 20.1 New case (section 6 row)
+
+| # | id | Channel | Level | Organisation | Brand on the artifact | Verdict | Required indicators (type) | Tool that proves |
+|---|---|---|---|---|---|---|---|---|
+| 46 | guest-photos-page | web | advanced | Folhara Hotels (Portugal, Madeira) | none on the page (a copy of the Velquard check); Tripsela as the carrier in the mail search | malicious | paste_and_run (decides), new_domain (decides), payload_ran (follow-up) | Page source (navigator.clipboard.writeText, a form that posts nowhere, a hidden steps panel), sandbox (navigator.clipboard 1, the command on the clipboard, no POST), Defender endpoint rows (RunMRU value b written by explorer.exe, mshta.exe started by explorer.exe, powershell child, archive and executable in AppData, scheduled connections), proxy (mshta's user agent fetching from the second host, then the PowerShell download and CONNECT rows), resolver (plain A records, no CNAME into Velquard), WHOIS/CT (both hosts registered 3 and 4 December 2026) |
+
+Case note: a "guest" writes to the hotel through Tripsela's genuine guest messaging about a New Year booking (TS-7305-2281, booked three days earlier, free cancellation) and links to "photos" on albumviewer-hub.com. Tripsela's notification is its real mail (DKIM d=mail.tripsela.com s=ts2026, SPF for 192.0.2.118, DMARC p=reject, aligned): a clear, not the decider. The page's first screen is block for block the Velquard check of portal-check-page; the button copies `mshta https://pelmora-cdn.com/v/482913 # Velquard verification ID 482913` and swaps the card for "Verification steps" (Windows+R, Ctrl+V, Enter); 30 seconds later two harmless photos load. d.camacho (FH-NB-031) followed the steps: RunMRU, mshta, PowerShell, qvhost.exe in AppData\Roaming\Qorvelt, 26 connections to 203.0.113.32:443 by 09:44. l.freitas (FH-NB-027) opened the same link and stopped at the check (proxy rows end at the page; three Defender queries return 0 rows). Scope: recipient reservas@, account d.camacho, host FH-NB-031. Pattern: Microsoft Threat Intelligence on Storm-1865 (13 March 2025, hospitality, travel-platform themed lures, fake CAPTCHA, mshta); Microsoft "Think before you Click(Fix)" (21 August 2025, navigator.clipboard.writeText, RunMRU hunting); Proofpoint ClickFix brief (November 2024); HHS HC3 sector alert (29 October 2024); NCSC New Zealand "Compromised Websites Serving ClickFix Pages" (2 September 2026). Safety: the copied command is short, display-only and points to an unregistered name; the PowerShell row is a plain fetch, unpack and start of a fictional archive, no encoding; hashes are synthetic; no alert title or detection name appears.
+
+What separates the twins in the tools (the artifact and the ticket are the same):
+
+| Tool | portal-check-page (legitimate) | guest-photos-page (malicious) |
+|---|---|---|
+| Page source | Velquard settings object, script from challenge.velquard.net, form posts to /.vq/challenge/v3/verify | No Velquard script, form posts nowhere, inline navigator.clipboard.writeText, hidden steps panel |
+| URLs tool (sandbox) | 403 with Server: velquard and x-vq headers, POST to verify, 302 with a clearance cookie; navigator.clipboard 0, clipboard empty | 200 from nginx, no x-vq header, no request on the click; navigator.clipboard 1, the command left on the clipboard |
+| Records (resolver) | CNAME into Velquard's edge (AS64796) | Plain A records on two small hosting networks |
+| Domain lookup | Supplier domain from 2008, Velquard from 2013 | Page host and second host registered 2026-12-04 and 2026-12-03, Let's Encrypt and CT the same day |
+| Proxy | The same check sequence on three days for two users, browser only | Page, then a GET with mshta's user agent, a PowerShell download and repeating CONNECTs; the colleague's rows stop at the page |
+| Endpoint | explorer.exe starts Chrome, Teams, Excel; RunMRU unchanged since 17 November | New RunMRU value b and mshta.exe from explorer.exe in the same second, powershell child, archive and executable, scheduled connections |
+
+Organisation row (section 5): Folhara Hotels, hotel group (three hotels on Madeira, reservations office in Funchal), Portugal (WET/WEST, already in COUNTRY_ZONE), about 140 staff, Exchange Online (EU) with Intune and Defender for Endpoint, folhara.com.
+
+Network allocation: 198.51.100.86 on AS64791 Brisavale Hosting LLC (US); 203.0.113.31 and 203.0.113.32 on AS64792 Kestovar Networks SRL (RO); Tripsela 192.0.2.118 and Velquard 203.0.113.192 reused with their recorded values. Data-only names: Brisavale, Kestovar (hosting), Qorvelt (folder and file name of the second stage).
+
+### 20.2 Taxonomy, schema and glossary
+
+- New indicator type `paste_and_run` ("Asks you to paste and run a command yourself (Run box, Terminal, PowerShell)", channels email and web). Placed in the Content family next to credential_request and device_code_consent, where the flag menu groups "asks you to do something" labels, rather than in Context (the brief allowed Context or Behaviour; there is no Behaviour family and one label would not justify a new one). It is in neither TOOL_PROVEN nor LOUD_ON_ARTIFACT: at beginner the instruction can be on the page, at advanced it is proven in the tools.
+- New action `hunt_pasted_command` (email and web; advanced and expert get the full list): hunt every device for the pasted command in RunMRU, for programs started by explorer.exe after a visit to the page, and for connections to the host the command fetched from. A proxy search (check_clicks) finds who opened the page; only the endpoint shows who ran the command, so both are required in guest-photos-page.
+- EndpointRow gains kind "registry" with registryKey, registryValueName and registryValueData (Defender DeviceRegistryEvents field names); the Endpoint tool shows them as columns.
+- Glossary: "Clipboard calls (navigator.clipboard, execCommand)" (URLs tool) and "mshta.exe" (endpoint, proxy, records). Both say what the term is, never what it means for a verdict (G42). The clipboard line now also appears in portal-check-page, whose sandbox counts the same calls.
+
+### 20.3 Lead review fixes
+
+- s5 (the "I am human" button) was an indicator spot of new_domain; it looks the same on both twins, so it is now a decoy whose explanation sends the learner to the source and the sandbox.
+- portal-check-page's ticket said "I pressed the button", the twin's "I did what the check asked": the difference itself was a tell. Both tickets now say "I did what the check asked and then the quote / the photos opened".
+- portal-check-page gains a decoy on s7 ("Performance and security by"), the credit line both pages print.
+- Reviewed with no change: RunMRU semantics (value b, MRUList "ba", data ending in \1, written by explorer.exe in the same second it starts mshta), the 30-second album timer against the proxy and endpoint times, the Tripsela DKIM t= (08:41:06 UTC) and Exchange Online hops, the archive and executable sizes and hashes across the URL tool, proxy and endpoint, the beacon count (26 connections at about two minutes from 08:54:03 to 09:44:29), Edge 159 for both users on 8 December, the three new domains re-checked by the lead (RDAP 404 with a control 200, NXDOMAIN on dns.google).
+
+### 20.4 Gate G63 (scripts/phish-gate-r10.ts) and tests
+
+G63, declared look twins (LOOK_TWINS, today portal-check-page and guest-photos-page): both listed with the same channel and level, exactly one malicious; for web pairs the same tab title, theme, block sequence and visible text once each case's own host and 16-hex reference id are masked; no body spot that reads the same on both is an indicator spot of the malicious key, and each such spot is a decoy in one of the two keys; both tickets carry the same sentence for what the user did. Tests: src/lib/phishing/r9.test.ts (the gate is clean and catches a drifted banner, the deciding rows exist on the twin and are absent on the genuine case, the copied command stays short and display-only, key terms are defined, the new label and action are wired, a "same look, so legitimate" answer fails and the shared button earns nothing as paste_and_run on either twin).
+
+### 20.5 Domain checks
+
+research/phishing/domain-checks-r9.json (2026-12-14): folhara.com (org), albumviewer-hub.com and pelmora-cdn.com (attacker), all unregistered (RDAP 404 with a control 200, NXDOMAIN on dns.google and cloudflare-dns.com, exact-string web search empty). Name searches for Brisavale, Kestovar and Qorvelt found no company. tripsela.com and velquard.net reused from earlier records.
+
+### 20.6 Open for Tal
+
+- s5 (the shared button) earns nothing as paste_and_run on the twin. Crediting it would need a level-rule exception (paste_and_run proven by the source); the lead's view is to keep it as is, because the button is the shared look.
+- A row that shows only an open (the colleague's page GET) must today be an indicator or a decoy when it shows a blocked host (G14), so e1 and e2 are decoys and opened_no_data clears at once. A G14 exception for rows inside an opened_no_data clear is optional.
+- spots.tsx still announces every form as "Sign-in form", including both button-only check forms (shared UI, unchanged since 18.5).
+- The partner-files-page mirror stays unbuilt (Tal's decision).
+
+Totals after round 9: 45 listed cases plus the practice case (23 email, 10 SMS, 12 web; 27 malicious, 16 legitimate, 2 spam). Per level, malicious / not malicious: beginner 8 / 2, intermediate 7 / 6, advanced 5 / 4, expert 7 / 6.

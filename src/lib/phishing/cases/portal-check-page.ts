@@ -48,7 +48,7 @@ export const case_: PhishCase = {
   org: { name: "Brnistra Yachting", sector: "Yacht charter operator (sailing fleet in two marinas)", country: "Croatia", size: "about 95 staff", mailPlatform: "Google Workspace", domain: "brnistra-yachting.com" },
   brief:
     "t.vuletin (Fleet Technical Coordinator, Split base, laptop BY-NB-022) reported the page below with the Report button in her browser at 09:26 (ticket INC-71864). Her words: " +
-    "'I opened the quote link in this morning's mail from Brontemar, our parts supplier, and this check page came up. I pressed the button. " +
+    "'I opened the quote link in this morning's mail from Brontemar, our parts supplier, and this check page came up. I did what the check asked and then the quote opened. " +
     "Then I remembered the news about verify-you-are-human pages and thought I had better report it. Is it all right, and do I need to do anything?' " +
     "Decide, mark what supports your decision and choose the response.",
   artifact: {

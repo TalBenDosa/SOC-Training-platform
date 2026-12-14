@@ -1,0 +1,37 @@
+{
+  "checked": [
+    {
+      "domain": "folhara.com",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "Re-check of the 2026-12-11 record (then third-party, unused). RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; folharahotels.com also RDAP 404 and NXDOMAIN; exact-string web search \"Folhara Hotels\": no company or page (nearest unrelated: the Portuguese places Folhadela and Folhada, Porto da Folha in Brazil) (guest-photos-page, the analyst's organisation Folhara Hotels)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "albumviewer-hub.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"albumviewer-hub.com\": no page or site (only unrelated album-viewer software) (guest-photos-page, the page host)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pelmora-cdn.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; cdn-pelmora.com also RDAP 404 and NXDOMAIN; exact-string web search \"pelmora-cdn.com\": no page or site (only differently spelled shop domains) (guest-photos-page, the host the pasted command fetches from and the second-stage download host)",
+      "result": "unregistered"
+    }
+  ],
+  "rejected": [
+    { "name": "snapalbum-view.com", "reason": "unregistered (RDAP 404, NXDOMAIN on both resolvers), not used: 'SnapAlbum' reads like an existing app name" },
+    { "name": "pixelnest-share.com", "reason": "unregistered (RDAP 404, NXDOMAIN on both resolvers), not used: 'PixelNest' reads like an existing product name" },
+    { "name": "fotoleaf-share.com, norvexa-cdn.com", "reason": "unregistered (RDAP 404, NXDOMAIN on both resolvers), checked as alternatives and not used" }
+  ],
+  "names": [
+    { "name": "Folhara Hotels", "use": "the analyst's organisation (three hotels on Madeira)", "search": "exact-string \"Folhara Hotels\": none" },
+    { "name": "Brisavale Hosting LLC (AS64791, US)", "use": "hosting of albumviewer-hub.com (198.51.100.86)", "search": "exact-string \"Brisavale Hosting\": none" },
+    { "name": "Kestovar Networks SRL (AS64792, RO)", "use": "hosting of pelmora-cdn.com (203.0.113.31) and the address the second stage connects to (203.0.113.32)", "search": "exact-string \"Kestovar Networks\": none (nearest unrelated: Kenstel Networks)" },
+    { "name": "Qorvelt / qvhost.exe / qv.zip", "use": "folder, program and archive names of the second stage (data only)", "search": "exact-string \"Qorvelt\": none (nearest unrelated: Qorvanta, Torvelt)" },
+    { "name": "Tripsela Partner Hub (partners.tripsela.com)", "use": "Tripsela's property extranet; a host name under the already checked tripsela.com, no new registrable domain", "search": "not needed (subdomain of a recorded fictional brand domain)" }
+  ]
+}

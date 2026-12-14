@@ -43,6 +43,7 @@ import { case_ as bookingCardPage } from "./booking-card-page";
 import { case_ as importChargesText } from "./import-charges-text";
 import { case_ as payrollRegisterMessage } from "./payroll-register-message";
 import { case_ as portalCheckPage } from "./portal-check-page";
+import { case_ as guestPhotosPage } from "./guest-photos-page";
 import { case_ as meetingAppDownload } from "./meeting-app-download";
 import { case_ as lineTransferText } from "./line-transfer-text";
 import { case_ as howItWorks } from "./how-it-works";
@@ -91,6 +92,7 @@ export const PHISH_CASES: PhishCase[] = [
   importChargesText,
   payrollRegisterMessage,
   portalCheckPage,
+  guestPhotosPage,
   meetingAppDownload,
   lineTransferText,
 ].map(withRowSpots);

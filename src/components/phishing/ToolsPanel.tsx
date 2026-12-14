@@ -832,6 +832,7 @@ function EndpointTool({ log, zone }: { log: NonNullable<Tools["endpointEvents"]>
       { k: "local time", get: r => localTime(r.time, log.tz, zone) }, { k: "host", get: r => r.host }, { k: "user", get: r => r.user }, { k: "action", get: r => r.action },
       { k: "process", get: r => r.process }, { k: "parent", get: r => r.parent }, { k: "command line", get: r => r.commandLine, wide: true },
       { k: "path", get: r => r.path, wide: true }, { k: "SHA-256", get: r => r.sha256, wide: true }, { k: "remote", get: r => r.remote },
+      { k: "registry key", get: r => r.registryKey, wide: true }, { k: "value name", get: r => r.registryValueName }, { k: "value data", get: r => r.registryValueData, wide: true },
       { k: "additional fields", get: r => r.additionalFields, wide: true },
     ]} />;
 }

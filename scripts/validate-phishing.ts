@@ -32,6 +32,7 @@ import { checkR6, checkR6Glossary, checkR6Pack, checkR6Set, checkR6Sources } fro
 import { checkR7, checkR7Set } from "./phish-gate-r7";
 import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 import { checkR8Sources } from "./phish-gate-r8";
+import { checkR10Twins } from "./phish-gate-r10";
 import { checkR9Browsers, checkR9Dns, checkR9Eop, checkR9Formats, checkR9People, checkR9PhoneLogs, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
@@ -912,6 +913,8 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   // Round 8: no verdict in a comment or identifier of a shipped case file (G55).
   checkR8Sources(join(__dirname, "../src/lib/phishing/cases"), (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkR6Glossary((code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  // Round 9: declared look twins stay indistinguishable on the first screen (G63).
+  checkR10Twins(LISTED_CASES, keyById, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry
   // before use. research/phishing/domain-checks.json holds one record per registrable domain:

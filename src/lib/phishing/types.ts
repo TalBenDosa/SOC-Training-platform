@@ -59,6 +59,9 @@ export const INDICATOR_TYPES = {
   device_code_consent: { family: "Content", label: "Asks you to enter a code or approve an app on a real sign-in page (device code or app consent)", channels: ["email", "sms", "web"] as Channel[], help: "The sign-in page is real; the code or the app approval hands a session to whoever started it.", example: "\"Enter code K7QX-2PLM on the real sign-in page\", or a real consent screen for an unknown app asking to read mail." },
   // R5 playtest (2026-12-13): labels the menu could not express.
   unverified_app: { family: "Content", label: "New app from an unverified publisher asks for broad access", channels: ["email", "web"] as Channel[], help: "A consent request for an app nobody in the organisation uses yet, whose publisher is not verified, asking to read mail or files or to keep access offline.", example: "An app registered last week, publisher 'not verified', asks for Mail.Read and offline_access." },
+  // R9 (Tal 2026-12-14): the ClickFix step, its own finding. In the Content family next to the other
+  // "asks you to do something" labels (credential_request, device_code_consent), where learners look for it.
+  paste_and_run: { family: "Content", label: "Asks you to paste and run a command yourself (Run box, Terminal, PowerShell)", channels: ["email", "web"] as Channel[], help: "A check, error or 'fix' screen puts a command on the clipboard and tells you to paste it into the Windows Run box (Win+R), a terminal or PowerShell, so you start the command yourself.", example: "\"To finish the check, press Windows+R, then Ctrl+V, then Enter\" after a button quietly copied a command." },
   info_elicitation: { family: "Content", label: "Asks for internal information, opinions or details, not money or a password", channels: ["email", "sms"] as Channel[], help: "Questions that collect what the organisation knows or plans (names, schedules, systems, positions) for a later attack or for intelligence.", example: "\"Could you send a short note on your team's view of the new policy before Friday?\" from a contact who never wrote before." },
   // Links
   link_text_mismatch: { family: "Links", label: "Link text shows one address, the link goes to another", channels: ["email", "web"] as Channel[], help: "The visible text and the real target of a link differ.", example: "Text says https://www.example-bank.example, the link goes to https://verify-account.example/." },
@@ -195,6 +198,8 @@ export const RESPONSE_ACTIONS = {
   bank_secure_line:       { label: "Warn the bank and move its codes and approvals off the line at risk", channels: ALL, does: "Tells the bank, on its known number, that the phone line that receives its one-time codes or payment approvals may be taken over, and moves those codes to another method until the line is safe." },
   fix_auth_gap:           { label: "Close the sign-in gap the attacker used (MFA or SSO on an app that still takes the password)", channels: ALL, does: "Opens the fix for an application or protocol that still accepts the password alone (a legacy login, an LDAP bind, a Wi-Fi profile), so a stolen password stops working there too." },
   close_tune_detection:   { label: "Close the alert as benign and tune the detection", channels: ALL, does: "Closes an alert-led case as a benign true positive and adjusts the rule that raised it (an allow-list entry for a known supplier, a category correction), so the same lawful activity does not raise the alert again." },
+  // R9 (Tal 2026-12-14): the ClickFix hunt. A proxy search finds who opened the page; only the endpoint shows who ran the command.
+  hunt_pasted_command:    { label: "Hunt every device for the pasted command and what it started (Run box history, child processes, follow-on host)", channels: ["email", "web"] as Channel[], does: "Searches the EDR on every device for the command in the Run box history (RunMRU), for programs that explorer.exe started right after a visit to the page, and for connections to the host the command fetched from, so everyone who ran it is found, not only the person who reported it, and any second stage is seen." },
   reset_outside_account:  { label: "Have the user change an outside account's password or PIN", channels: ALL, does: "For a secret that is not the work directory password (a personal platform account, a phone account PIN): the user changes it on the provider's own site or app and signs out its other sessions, and the SOC checks whether it was reused at work." },
 } as const satisfies Record<string, { label: string; channels: Channel[]; targets?: TargetKind[]; does: string }>;
 export type ResponseAction = keyof typeof RESPONSE_ACTIONS;
@@ -554,9 +559,13 @@ export interface EndpointRow {
   time: string;
   host: string;
   user?: string;
-  kind: "file" | "process" | "network";
-  /** Event name as the EDR writes it (FileCreated, ProcessCreated, ConnectionSuccess...). */
+  kind: "file" | "process" | "network" | "registry";
+  /** Event name as the EDR writes it (FileCreated, ProcessCreated, ConnectionSuccess, RegistryValueSet...). */
   action: string;
+  /** R9: registry rows (Defender DeviceRegistryEvents): RegistryKey, RegistryValueName and RegistryValueData as the EDR writes them. */
+  registryKey?: string;
+  registryValueName?: string;
+  registryValueData?: string;
   process?: string;
   parent?: string;
   commandLine?: string;
