@@ -247,7 +247,7 @@ export const case_: PhishCase = {
     ],
     proxyTz: "WET (UTC+0)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 09:31:02", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PAGE, status: 200, bytes: 18734, referer: "https://mail.google.com/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
+      { spot: "e1", time: "2026-12-08 09:31:02", user: U, host: WS, clientIp: WS_IP, method: "GET", url: PAGE, status: 200, bytes: 19011, referer: "https://mail.google.com/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
       { spot: "e2", time: "2026-12-08 09:31:03", user: U, host: WS, clientIp: WS_IP, method: "GET", url: JS, status: 200, bytes: 61852, referer: PAGE, action: "allowed", userAgent: EDGE, category: "File Sharing" },
       { spot: "e3", time: "2026-12-08 09:31:38", user: U, host: WS, clientIp: WS_IP, method: "POST", url: OTP_REQ, status: 200, bytes: 212, requestBytes: 96, referer: "https://share.boxlane.net/", action: "allowed", userAgent: EDGE, category: "File Sharing" },
       { spot: "e4", time: "2026-12-08 09:32:19", user: U, host: WS, clientIp: WS_IP, method: "POST", url: OTP_VERIFY, status: 200, bytes: 486, requestBytes: 71, referer: "https://share.boxlane.net/", action: "allowed", userAgent: EDGE, category: "File Sharing" },

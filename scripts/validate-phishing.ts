@@ -33,6 +33,7 @@ import { checkR7, checkR7Set } from "./phish-gate-r7";
 import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 import { checkR8Sources } from "./phish-gate-r8";
 import { checkR10Twins } from "./phish-gate-r10";
+import { checkR11Bytes, checkR11Hosts, checkR11ProxyMode } from "./phish-gate-r11";
 import { checkR9Browsers, checkR9Dns, checkR9Eop, checkR9Formats, checkR9People, checkR9PhoneLogs, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
@@ -294,7 +295,10 @@ function checkG(c: PhishCase, k: PhishKey, ipSeen: Map<string, { asn: string; co
   const src = a.kind === "web" ? a.source : "";
   for (const r of t.proxyLogs ?? []) {
     if (r.method === "OPTIONS" && !/fetch\(|XMLHttpRequest/.test(src)) pend("G7", c.id, `proxy OPTIONS ${r.url}: a preflight needs fetch() or XMLHttpRequest in the page source`);
-    if (!r.userAgent) pend("G7", c.id, `proxy row ${r.time} ${r.method} ${r.url} has no user agent`);
+    // Wave O: a passed-through TLS connection (CONNECT logged by a tunnel-mode gateway that did not decrypt it) carries no
+    // request details, so no user agent; the case's proxySource must say so (G64 checks the mode).
+    const passThrough = r.method === "CONNECT" && /passed through/i.test(t.proxySource ?? "");
+    if (!r.userAgent && !passThrough) pend("G7", c.id, `proxy row ${r.time} ${r.method} ${r.url} has no user agent`);
   }
   if (t.proxyLogs?.length && !t.proxyTz) pend("G7", c.id, "proxy logs without proxyTz");
   // D8 (R2): a sample of delivery rows says it is a sample.
@@ -901,6 +905,10 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR9Dns(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR9People(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR9PhoneLogs(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    // Round 9 playtest, wave O.
+    checkR11Hosts(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR11Bytes(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR11ProxyMode(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));

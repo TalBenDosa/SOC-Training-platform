@@ -385,7 +385,7 @@ export const case_: PhishCase = {
       { spot: "e15", time: "2026-12-08 08:58:16", user: U, host: WS, clientIp: WS_IP, method: "GET", url: MARK, status: 200, bytes: 2263, referer: PAGE, action: "allowed", userAgent: EDGE, category: "Uncategorized" },
       { spot: "e16", time: "2026-12-08 08:58:16", user: U, host: WS, clientIp: WS_IP, method: "GET", url: ICON, status: 200, bytes: 4398, referer: PAGE, action: "allowed", userAgent: EDGE, category: "Uncategorized" },
       { spot: "e17", time: "2026-12-08 08:59:02", user: U, host: WS, clientIp: WS_IP, method: "GET", url: GET, status: 302, bytes: 421, location: FILE, referer: PAGE, action: "allowed", userAgent: EDGE, category: "Uncategorized" },
-      { spot: "e18", time: "2026-12-08 08:59:03", user: U, host: WS, clientIp: WS_IP, method: "GET", url: FILE, status: 200, bytes: FILE_BYTES, referer: `${SITE}/`, action: "allowed", userAgent: EDGE, category: "Uncategorized" },
+      { spot: "e18", time: "2026-12-08 08:59:03", user: U, host: WS, clientIp: WS_IP, method: "GET", url: FILE, status: 200, bytes: FILE_BYTES + 389, referer: `${SITE}/`, action: "allowed", userAgent: EDGE, category: "Uncategorized" },
       { spot: "e19", time: "2026-12-08 09:06:12", user: U, host: WS, clientIp: WS_IP, method: "GET", url: DESK, status: 200, bytes: 23518, action: "allowed", userAgent: EDGE, category: "Business" },
     ],
     endpointEvents: {

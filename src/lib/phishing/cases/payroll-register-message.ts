@@ -446,8 +446,8 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
     ],
     proxyTz: "EET (UTC+2)",
     proxyLogs: [
-      { spot: "e5", time: "2026-12-08 09:38:12", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: CSS, status: 200, bytes: 9412, action: "allowed", userAgent: EDGE, category: "Information Technology" },
-      { spot: "e6", time: "2026-12-08 09:38:12", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: JS, status: 200, bytes: 31077, action: "allowed", userAgent: EDGE, category: "Information Technology" },
+      { spot: "e5", time: "2026-12-08 09:38:12", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: CSS, status: 200, bytes: 9628, action: "allowed", userAgent: EDGE, category: "Information Technology" },
+      { spot: "e6", time: "2026-12-08 09:38:12", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: JS, status: 200, bytes: 31296, action: "allowed", userAgent: EDGE, category: "Information Technology" },
       { spot: "e7", time: "2026-12-08 09:38:31", user: USER, host: NB, clientIp: NB_IP, method: "POST", url: OTP, status: 200, bytes: 1204, requestBytes: 164, action: "allowed", userAgent: EDGE, category: "Information Technology" },
       { spot: "e8", time: "2026-12-08 09:39:02", user: USER, host: NB, clientIp: NB_IP, method: "POST", url: OPEN, status: 200, bytes: 23881, requestBytes: 201734, action: "allowed", userAgent: EDGE, category: "Information Technology" },
       { spot: "e9", time: "2026-12-08 09:39:40", user: USER, host: NB, clientIp: NB_IP, method: "GET", url: FILE_URL, status: 200, bytes: 74112, referer: OPEN, action: "allowed", userAgent: EDGE, category: "Information Technology" },

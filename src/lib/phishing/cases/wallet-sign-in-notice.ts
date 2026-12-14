@@ -299,6 +299,9 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
       },
     ],
     proxyTz: "CET (UTC+1)",
+    // Wave O (specialist R9): one proxy mode for this company. Managed phones use an explicit proxy, so the app itself
+    // sends CONNECT with its own User-Agent header, and the tunnel is not decrypted (one row per tunnel).
+    proxySource: "Web proxy: company web gateway, explicit proxy set by device management on every managed phone (each app sends CONNECT host:443 with its own user agent; app tunnels are not decrypted, so the gateway logs one row per tunnel with its byte counts)",
     proxyLogs: [
       { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 6418, requestBytes: 2304, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
       { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 11872, requestBytes: 4196, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },

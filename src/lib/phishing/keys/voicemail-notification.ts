@@ -42,7 +42,7 @@ export const key: PhishKey = {
     {
       spots: ["w1", "w4", "s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46"], type: "new_domain", weight: "required", decides: true,
       explain: "rufvera-notify.com, the sending domain and the Play link, was registered two days ago behind a privacy service on a budget registrar's name servers, and its web host sits in Bulgarian hosting. A provider's real new notification domain carries the provider as registrant, its own name servers and its own network. Our sandbox was sent to the genuine www.brunnmatt-broker.ch and saw nothing, but the proxy shows that c.zwyssig's browser went on to media.helioport-media.com (registered 29 November).",
-      proof: "WHOIS rufvera-notify.com registered 2026-12-06, NameSilo, REDACTED FOR PRIVACY, name servers ns1.dnsowl.com, ns2.dnsowl.com and ns3.dnsowl.com, AS64532 Kaskad Hosting; certificate first seen 2026-12-06. WHOIS rufvera.ch: 2012, ns1.rufvera.ch, AS64669 Rufvera AG. URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET play.rufvera-notify.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1482915 bytes).",
+      proof: "WHOIS rufvera-notify.com registered 2026-12-06, NameSilo, REDACTED FOR PRIVACY, name servers ns1.dnsowl.com, ns2.dnsowl.com and ns3.dnsowl.com, AS64532 Kaskad Hosting; certificate first seen 2026-12-06. WHOIS rufvera.ch: 2012, ns1.rufvera.ch, AS64669 Rufvera AG. URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET play.rufvera-notify.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1483187 bytes received).",
     },
     {
       spots: ["e5", "e6", "e7", "e14", "e43", "e44", "e15", "e8", "e3", "e11", "e12", "e13", "e27", "e28", "e29", "e30", "e40", "e41", "e42"], type: "payload_ran", accept: ["bad_reputation", "account_misused", "html_smuggling"], weight: "required", followUp: true,
@@ -52,7 +52,7 @@ export const key: PhishKey = {
     {
       spots: ["e1", "e2", "e37", "s16", "e45", "e46"], type: "cloaking", accept: ["html_smuggling"], weight: "bonus",
       explain: "The same Play link gave our sandbox, the Safe Links check and r.lauber's iPhone our own homepage and gave c.zwyssig's Windows browser a 1.48 MB page on another domain. A link that answers differently depending on who asks is hiding its payload from scanners and from devices it cannot infect.",
-      proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; UrlClickEvents UrlChain ends on www.brunnmatt-broker.ch; Proxy 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1482915 bytes).",
+      proof: "URL tool: 302 to www.brunnmatt-broker.ch from the sandbox; UrlClickEvents UrlChain ends on www.brunnmatt-broker.ch; Proxy 08:19:37 and 08:19:38: the same link led WKS-BB-033 to media.helioport-media.com/vm/0812/play.html (1483187 bytes received).",
     },
     {
       spots: ["e2", "e9", "e3", "e11", "e12", "e13", "e8", "e27", "e28", "e29"], type: "bad_reputation", weight: "bonus",

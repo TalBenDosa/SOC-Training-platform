@@ -72,8 +72,9 @@ describe("the tools decide", () => {
     expect(src(GENUINE)).not.toMatch(/navigator\.clipboard/);
   });
   it("the copied command is short and display-only (no encoding, no download cradle in it)", () => {
-    const a = caseOf(TWIN).artifact;
-    const cmd = a.kind === "web" ? /const ref = "([^"]+)"/.exec(a.source)?.[1] ?? "" : "";
+    // Wave O: the page fetches the text at click time, so the command is read from the sandbox's clipboard line.
+    const note = caseOf(TWIN).tools.urls.map(u => u.screenshotNote ?? "").join(" ");
+    const cmd = /Clipboard at the end of the session: '([^']+)'/.exec(note)?.[1] ?? "";
     expect(cmd.length).toBeGreaterThan(0);
     expect(cmd.length).toBeLessThan(100);
     expect(cmd).not.toMatch(/-enc|frombase64|iex|invoke-expression|downloadstring/i);

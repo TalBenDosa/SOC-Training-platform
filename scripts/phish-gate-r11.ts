@@ -1,0 +1,66 @@
+/**
+ * Gate checks for the round 9 playtest fixes, wave O (2026-12-14). Called by validate-phishing.ts.
+ *
+ *  G64  every host the scope step and the host targets offer is a device: it is the host of an endpoint or proxy
+ *       row, or a record names it in a device field (Device, Host, Hostname, Laptop, Phone...) or in its title.
+ *       A booking or document number that only looks like a host name (TS-7305-2281) is never offered.
+ *  G65  one byte rule per proxy: a proxy row's received bytes include the response headers, so a 200 row for a
+ *       URL whose body size the URLs tool states exactly ("5,906 bytes") is larger than the body by a plausible
+ *       header size, never equal or within a few bytes of it (a different answer to the user, such as a signed-in
+ *       page or a compressed body, is not compared).
+ *  G66  one proxy mode per company: a CONNECT row with no user agent needs a proxySource that says TLS is
+ *       passed through (a tunnel-mode gateway that did not decrypt it); a CONNECT row with a user agent needs a
+ *       proxySource that names an explicit proxy (the client itself sent CONNECT with its headers).
+ */
+import { scopeCandidates } from "../src/lib/phishing/collect";
+import type { PhishCase } from "../src/lib/phishing/types";
+
+type Report = (code: string, id: string, msg: string) => void;
+
+const DEVICE_FIELD = /device|host|computer|laptop|phone|workstation|machine|iphone|serial/i;
+
+// ── G64 ──────────────────────────────────────────────────────────────────────
+export function checkR11Hosts(c: PhishCase, report: Report): void {
+  const t = c.tools;
+  const seen = new Set<string>();
+  t.endpointEvents?.rows.forEach(r => seen.add(r.host.toUpperCase()));
+  t.proxyLogs?.forEach(r => { if (r.host) seen.add(r.host.toUpperCase()); });
+  const recordHay = (t.businessRecords ?? []).map(r => `${r.title}\n${r.fields.filter(f => DEVICE_FIELD.test(f.k) || DEVICE_FIELD.test(r.system)).map(f => f.v).join("\n")}`).join("\n").toUpperCase();
+  for (const h of scopeCandidates(c).hosts) {
+    if (seen.has(h.toUpperCase()) || recordHay.includes(h.toUpperCase())) continue;
+    report("G64", c.id, `"${h}" is offered as a host but no endpoint or proxy row runs on it and no record names it as a device`);
+  }
+}
+
+// ── G65 ──────────────────────────────────────────────────────────────────────
+const EXACT_BYTES = /(?:^|[\s,;(])(\d{1,3}(?:,\d{3})+|\d+) bytes\b/;
+export function checkR11Bytes(c: PhishCase, report: Report): void {
+  const body = new Map<string, number>();
+  for (const u of c.tools.urls) for (const r of u.httpRequests ?? []) {
+    if (r.status !== 200 || !r.note) continue;
+    const m = EXACT_BYTES.exec(r.note);
+    if (m) body.set(r.url, Number(m[1].replace(/,/g, "")));
+  }
+  for (const r of c.tools.proxyLogs ?? []) {
+    if (r.status !== 200 || r.bytes === undefined || r.method !== "GET") continue;
+    const b = body.get(r.url);
+    if (b === undefined) continue;
+    // A user's browser can get another answer than the sandbox (a signed-in page, a compressed body): only a count
+    // within a few bytes of the sandbox body is checked, since that is the same body counted without its headers.
+    const over = r.bytes - b;
+    if (over > -100 && over < 100)
+      report("G65", c.id, `proxy ${r.spot ?? r.time} ${r.url}: received ${r.bytes} bytes for a ${b}-byte body; the proxy counts the response headers too, so expect 100 to 1,500 bytes more`);
+  }
+}
+
+// ── G66 ──────────────────────────────────────────────────────────────────────
+export function checkR11ProxyMode(c: PhishCase, report: Report): void {
+  const src = c.tools.proxySource ?? "";
+  for (const r of c.tools.proxyLogs ?? []) {
+    if (r.method !== "CONNECT") continue;
+    if (!r.userAgent && !/passed through/i.test(src))
+      report("G66", c.id, `proxy ${r.spot ?? r.time}: a CONNECT row without a user agent needs a proxySource that says the TLS connection was passed through`);
+    if (r.userAgent && !/explicit/i.test(src))
+      report("G66", c.id, `proxy ${r.spot ?? r.time}: a CONNECT row with the client's user agent means the client sent CONNECT itself; the proxySource must name an explicit proxy`);
+  }
+}
