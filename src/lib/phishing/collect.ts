@@ -14,7 +14,7 @@ function fromBlocks(blocks: Block[], out: FoundUrl[], qrs: string[]) {
     else if (b.t === "table") b.rows.forEach(r => r.forEach(c => fromInl(c, "Link", out)));
     else if (b.t === "button") out.push({ url: b.href, where: `Button: "${b.text}"` });
     else if (b.t === "qr") qrs.push(b.payload);
-    else if (b.t === "form") out.push({ url: b.action, where: "Form action (where the form sends data)" });
+    // Wave R (R11 playtest): where a form posts is read in the page source or the sandbox run, never handed over with the artifact.
     else if (b.t === "hero") { fromInl(b.inl, "Link", out); if (b.sub) fromInl(b.sub, "Link", out); }
     else if (b.t === "footerlinks") b.links.forEach(l => out.push({ url: l.href, where: `Footer link: "${l.text}"` }));
     else if (b.t === "popup") { out.push({ url: b.url, where: `Window "${b.title}", its address line` }); fromBlocks(b.body, out, qrs); }
@@ -80,8 +80,8 @@ export function caseSpots(c: PhishCase): { spots: Map<string, string>; duplicate
  * What the learner has opened so far (R2 G3). A URL or domain that sits only in a tool's rows is
  * listed in the URLs tool and offered as a target only after that tool was opened (or, for a
  * sandbox report, after that sandbox run). "all" = everything opened (the gate and the grader).
- *  tabs: tool tabs opened ("headers", "source", "proxy", "endpoint", "mailbox", "signin", "records", "files", "trace");
- *  ran: sandbox runs ("url:<url>", "file:<attachment spot>").
+ *  tabs: tool tabs opened ("headers", "proxy", "endpoint", "mailbox", "signin", "records", "files", "trace");
+ *  ran: sandbox runs ("url:<url>", "file:<attachment spot>") and the page source fetch ("source").
  */
 /**
  * What the learner has opened so far (R2 G3): tool tabs, sandbox runs ("url:<url>", "file:<spot>")
@@ -99,6 +99,13 @@ const SOURCE_LABEL: Record<string, string> = {
   trace: "From the message trace", audit: "From the audit logs",
 };
 
+function samePagePath(page: string, url: string, source: string): boolean {
+  try {
+    const p = new URL(page), u = new URL(url);
+    return p.host === u.host && u.pathname.length > 1 && (source.includes(`"${u.pathname}"`) || source.includes(`"${u.pathname}${u.search}"`));
+  } catch { return false; }
+}
+
 /**
  * Where each tools.urls entry that is not on the artifact can be found: "ticket", a tool tab, or
  * "url:<other url>" / "file:<spot>" (a sandbox report). Empty = nowhere (the gate fails it, G13).
@@ -109,7 +116,8 @@ export function urlSources(c: PhishCase, url: string): string[] {
   const a = c.artifact;
   if (has(c.brief) || (a.kind === "web" && has(a.arrivedFrom))) out.push("ticket");
   if (a.kind === "email" && has(a.rawHeaders)) out.push("headers");
-  if (a.kind === "web" && has(a.source)) out.push("source");
+  // Wave R: a file the page loads by a path on its own host ("/static/app.js") is found in the source too.
+  if (a.kind === "web" && (has(a.source) || samePagePath(a.url, url, a.source))) out.push("source");
   const t = c.tools;
   if (t.proxyLogs?.some(r => has(r))) out.push("proxy");
   if (t.endpointEvents?.rows.some(r => has(r))) out.push("endpoint");
@@ -128,8 +136,9 @@ export function urlSources(c: PhishCase, url: string): string[] {
   }
   return out;
 }
+// Wave R: the page source is fetched with a tool step ("source" in ran), not read by opening a tab.
 const opened = (src: string, found: Found) =>
-  found === "all" || src === "ticket" || (/^(url|file):/.test(src) ? found.ran.has(src) : found.tabs.has(src));
+  found === "all" || src === "ticket" || (/^(url|file):/.test(src) || src === "source" ? found.ran.has(src) : found.tabs.has(src));
 
 /**
  * Every row of the URLs tool, in the order the tool lists them (W1-6): each place a URL sits in

@@ -58,6 +58,24 @@ export const NO_LINK_HINT = "No link or attachment does not mean safe. Check whe
 /** R7 playtest (newcomer): which results block to read when ARC and Authentication-Results both appear (every level but expert). */
 export const ARC_LINE = "ARC-Authentication-Results lines are copies: each mail system the message passed through, our own included, writes down the results it saw and seals them. To judge the message, read and mark our gateway's Authentication-Results line, not an ARC copy.";
 
+/**
+ * Wave R (R11 newcomer: "I did not know which mx.google.com line was ours"): at beginner the Headers tool hides the
+ * ARC set (ARC-Seal, ARC-Message-Signature, ARC-Authentication-Results, with their folded lines) and says so.
+ */
+export const BEGINNER_ARC_NOTE = "ARC lines are hidden at this level. They are copies of the results that mail systems on the way wrote down; to judge the message, read our gateway's Authentication-Results line.";
+export function stripArcHeaders(raw: string): { text: string; hidden: number } {
+  const out: string[] = [];
+  let skip = false, hidden = 0, body = false;
+  for (const line of raw.split("\n")) {
+    if (body) { out.push(line); continue; }
+    if (line === "") { body = true; skip = false; out.push(line); continue; }
+    if (/^[ \t]/.test(line)) { if (skip) hidden++; else out.push(line); continue; }
+    skip = /^ARC-(Seal|Message-Signature|Authentication-Results):/i.test(line);
+    if (skip) hidden++; else out.push(line);
+  }
+  return { text: out.join("\n"), hidden };
+}
+
 /** Proxy reading in one line (R3 playtest), shown in every proxy tool at beginner and intermediate. */
 // Wave O (R9 newcomer): a POST is not a finding by itself; whose and to where decides.
 export const PROXY_HELP = "GET = a page was opened. POST with sent bytes = data was typed and sent. Then check who sent it and to which host: IT signing in to a real portal is a POST too.";
@@ -87,7 +105,7 @@ type Tab = GlossaryTab;
 // Wave O (R9 newcomer): `notAt` hides a term at a level where it only gets in the way (the ARC set at beginner).
 export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: string; deep?: string; notAt?: Level[] }[] = [
   { term: "Received", tabs: ["headers"], match: /^Received:/m, def: "One line per mail server hop. Each server adds its line on top, so read them bottom-up: the lowest is the first server, the top one is the last." },
-  { term: "Return-Path", tabs: ["headers"], match: /^Return-Path:/m, def: "The envelope sender. Bounces go here, and SPF is checked against its domain." },
+  { term: "Return-Path", tabs: ["headers"], match: /^Return-Path:/m, def: "The envelope sender. Think of a letter: Return-Path is the return address on the envelope (bounces go back there, and SPF checks its domain); From is the letterhead the reader sees. The two often differ when a company sends through a mailing service. What matters is whether both belong to the same organisation.", deep: "The envelope sender. Bounces go here, and SPF is checked against its domain." },
   { term: "DKIM-Signature", tabs: ["headers"], match: /^DKIM-Signature:/m, def: "A signature over the body and some headers. d= is the domain that signed. If the signature checks out, that domain really sent this exact message." },
   { term: "Authentication-Results", tabs: ["headers"], match: /^Authentication-Results:/m, def: "What a receiving server concluded about SPF, DKIM and DMARC. Only the one our own gateway adds next to our server's Received line counts; any other was written by someone else.", deep: "What a receiving server concluded about SPF, DKIM and DMARC. Every server on the way can add one; each names the server that wrote it." },
   { term: "Authentication-Results-Original", tabs: ["headers"], match: /^Authentication-Results-Original:/m, def: "Results the sender's own mail system wrote before the message left it, renamed by the receiving system so they cannot pass as its own. Written before the message was signed, so dkim=none is normal here. Only our gateway's Authentication-Results counts." },
@@ -95,6 +113,9 @@ export const PHISH_GLOSSARY: { term: string; match: RegExp; tabs: Tab[]; def: st
   { term: "compauth", tabs: ["headers"], match: /compauth=/, def: "Microsoft's overall check of the From domain: pass or fail, with a reason number. The number is Microsoft's own code (1xx is a pass, 0xx a fail); you do not need to read it. Pass means it trusts that the From domain sent it; it does not mean the message is safe, because any domain that set up its own records passes, a newly registered one included.", deep: "Microsoft's overall check of the From domain: pass, fail, softpass or none, with a reason number. Pass means it accepts that the From domain sent it." },
   { term: "dmarc=bestguesspass", tabs: ["headers"], match: /bestguesspass/, def: "The From domain has no DMARC record. Microsoft guesses it would have passed if it had one. Treat it as no DMARC." },
   { term: "ARC", tabs: ["headers"], notAt: ["beginner"], match: /^ARC-(Seal|Message-Signature|Authentication-Results):/m, def: "A set of three headers in which a mail system writes down the authentication results it saw (ARC-Authentication-Results) and seals them. Mailing lists and forwarders add one so later servers can trust results their change broke; large receivers such as Google and Microsoft also add one when mail arrives. i= numbers the sets: 1 is the first system that sealed. cv= in ARC-Seal is the chain check that sealer made: none on the first set, pass or fail on each later one." },
+  // Wave R (R11 newcomer): a company on Google Workspace or Exchange Online sends its own staff mail through the provider.
+  { term: "Google mail servers (gmail.com, google.com)", tabs: ["headers"], match: /mail\.gmail\.com|\.google\.com\b/i, def: "Servers of Google's mail service. A company on Google Workspace sends and receives its own staff mail through them, so mail.gmail.com in a Message-ID, a mail-...google.com hop or a Google IP address is normal for that company's mail. A personal gmail.com address uses the same servers, so these lines alone do not tell you who sent it: read the From domain and our gateway's stamp.", deep: "Servers of Google's mail service, used both by companies on Google Workspace and by personal gmail.com accounts." },
+  { term: "Microsoft mail servers (outlook.com)", tabs: ["headers"], match: /\.outlook\.com\b/i, def: "Servers of Microsoft's mail service (Exchange Online). A company on Exchange Online sends and receives its own staff mail through them, so protection.outlook.com or prod.outlook.com hops are normal for that company's mail. Personal outlook.com addresses and every other Exchange Online customer use the same servers, so these lines alone do not tell you who sent it: read the From domain and our gateway's stamp.", deep: "Servers of Microsoft's mail service, used by every Exchange Online customer and by personal outlook.com accounts." },
   { term: "BCL", tabs: ["headers"], match: /BCL:\d/, def: "Bulk complaint level, 0 to 9 (Microsoft). 0 means not bulk mail; 1 to 3 a bulk sender with few complaints; 4 to 7 a mixed bulk sender; 8 and 9 a sender that draws many complaints." },
   { term: "SCL", tabs: ["headers"], match: /SCL:-?\d/, def: "Spam confidence level (Microsoft): -1 skipped filtering, 0 and 1 not spam, 5 and 6 spam, 9 high-confidence spam. Not spam means the filter did not see bulk junk; it does not mean the message is safe.", deep: "Spam confidence level (Microsoft): -1 skipped filtering, 0 and 1 not spam, 5 and 6 spam, 9 high-confidence spam." },
   { term: "SFV", tabs: ["headers"], match: /SFV:[A-Z]+/, def: "Spam filter verdict (Microsoft): NSPM not spam, SPM spam, BLK a blocked sender, SFE a safe sender, SKN or SKA filtering skipped by a rule or policy, SKQ released from quarantine." },

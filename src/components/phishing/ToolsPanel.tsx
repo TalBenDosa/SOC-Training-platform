@@ -8,7 +8,7 @@ import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server,
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
-import { ARC_LINE, caseGlossary, guidanceAt, plainHelp, PROXY_HELP, type GlossaryTab, type Guidance } from "@/lib/phishing/guidance";
+import { ARC_LINE, BEGINNER_ARC_NOTE, caseGlossary, stripArcHeaders, guidanceAt, plainHelp, PROXY_HELP, type GlossaryTab, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
 import { ageDays, parseUrl, registrableDomain, REPORT_DATE } from "@/lib/phishing/urlTools";
@@ -103,8 +103,9 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
   const { urls, qrs } = useMemo(() => collectCase(c), [c]);
   const tabs: { id: Tab; label: string; Icon: typeof Mail }[] = [];
   if (a.kind === "email") tabs.push({ id: "headers", label: "Headers", Icon: Mail });
-  if (a.kind === "web") tabs.push({ id: "source", label: "Page source", Icon: Code2 });
   if (urls.length || qrs.length || c.tools.urls.length) tabs.push({ id: "urls", label: "URLs", Icon: Link2 });
+  // Wave R (R11 playtest): the page source is a tool step, fetched on demand, never the first thing shown.
+  if (a.kind === "web") tabs.push({ id: "source", label: "View source", Icon: Code2 });
   tabs.push({ id: "domains", label: "Domain lookup", Icon: Globe });
   if (a.kind === "email") tabs.push({ id: "dns", label: "DNS query", Icon: Terminal });
   if (c.tools.ips?.length) tabs.push({ id: "ips", label: "IP lookup", Icon: Network });
@@ -179,7 +180,10 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "headers" && a.kind === "email" && <HeadersTool zone={zone} senderLocation={a.senderLocation} raw={a.rawHeaders} spots={a.headerSpots} onFill={onFill} stamp={a.stampView === "shown"} guide={guide} verify={a.verify ?? []} ran={found.ran.has("verify:message")} run={() => found.run("verify:message")} />}
         {tab === "source" && a.kind === "web" && (
           <Section title="View source (excerpt)">
-            <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
+            <Running label="Fetch the page source" done={found.ran.has("source")} onRun={() => found.run("source")}>
+              <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] leading-relaxed text-slate-200">{a.source}</pre>
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-400">Files the page loads (scripts, styles) are listed in the URLs tool; open one there to read it.</p>
+            </Running>
           </Section>
         )}
         {tab === "urls" && (urlRows.length ? <UrlTool c={c} urls={urlRows} ran={found.ran} run={found.run} /> : <p className="text-[12px] text-slate-400">No URLs yet. Decode the QR code first.</p>)}
@@ -276,7 +280,7 @@ function fillTokens(raw: string): FillToken[] {
   return out;
 }
 
-function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran, run, zone, senderLocation }: { zone: CaseZone; senderLocation?: { place: string; tz: string }; raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
+function HeadersTool({ raw: source, spots = [], onFill, stamp, guide, verify, ran, run, zone, senderLocation }: { zone: CaseZone; senderLocation?: { place: string; tz: string }; raw: string; spots?: { spot: string; header: string; match: string }[]; onFill?: (field: FillField, value: string) => void; stamp: boolean; guide: Guidance; verify: SigVerify[]; ran: boolean; run: () => void }) {
   // Raw only, by design (Tal, 2026-12-08): no parsed summary and no pass/fail badges. The
   // analyst reads the identifiers and proves SPF, DKIM and DMARC with the DNS tool. Header
   // values that can be flagged are spots like any other (benign ones too).
@@ -288,6 +292,9 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran,
     setHideX(next);
     try { localStorage.setItem(HIDE_X_KEY, next ? "1" : "0"); } catch { /* storage blocked */ }
   };
+  // Wave R (R11 newcomer): beginners read the message without the ARC set, and are told it is hidden.
+  const arc = useMemo(() => (guide === "full" ? stripArcHeaders(source) : { text: source, hidden: 0 }), [guide, source]);
+  const full = arc.text;
   const stripped = useMemo(() => stripXHeaders(full), [full]);
   const raw = hideX ? stripped.text : full;
   const [menu, setMenu] = useState<{ x: number; y: number; token: FillToken; spot?: { id: string; label: string }; el: HTMLElement } | null>(null);
@@ -394,10 +401,11 @@ function HeadersTool({ raw: full, spots = [], onFill, stamp, guide, verify, ran,
       {hiddenNote}
       {/* R7 playtest (newcomer): ARC copies of the results looked like "ours". One plain line where both appear. */}
       {guide !== "none" && ARC_AND_AR.test(full) && /^Authentication-Results:/mi.test(full) && <p className="text-[11px] leading-relaxed text-slate-400">{ARC_LINE}</p>}
+      {arc.hidden > 0 && <p className="text-[11px] leading-relaxed text-slate-400" data-testid="arc-hidden-note">{BEGINNER_ARC_NOTE}</p>}
       {filled && <p role="status" className="rounded-md border border-cyber-500/30 bg-cyber-500/10 px-2.5 py-1.5 text-[11.5px] text-cyber-200">{filled}</p>}
       {pre(false)}
       <HopTimes raw={full} zone={zone} senderLocation={senderLocation} />
-      <VerifyPanel verify={verify} ran={ran} run={run} />
+      <VerifyPanel verify={guide === "full" ? verify.filter(v => v.header === "DKIM-Signature") : verify} ran={ran} run={run} />
       {menu && createPortal(
         <div ref={menuRef} role="menu" aria-label="Use this value" style={{ left: menu.x, top: menu.y }}
           className="fixed z-[70] w-[250px] rounded-lg border border-border-strong bg-bg-elevated p-1.5 shadow-2xl">

@@ -17,7 +17,7 @@ import { addressBarText } from "../src/lib/phishing/urlTools";
 import { ACTION_WHEN, actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, type ResponseAction } from "../src/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, MAX_LABELS_PER_SPOT, SCOPE_KINDS } from "../src/lib/phishing/grade";
 import { caseZone, fmtInZone, fmtLocal, headerTimes, showTime, zoneLabel } from "../src/lib/phishing/timezone";
-import { ARC_LINE, AUTH_MEANING, caseGlossary, groupedActions, NO_LINK_HINT, guidanceAt, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
+import { ARC_LINE, AUTH_MEANING, BEGINNER_ARC_NOTE, stripArcHeaders, caseGlossary, groupedActions, NO_LINK_HINT, guidanceAt, plainHelp, PROXY_HELP, VERDICT_DEFS } from "../src/lib/phishing/guidance";
 
 const out = process.argv[2];
 if (!out) throw new Error("out dir required");
@@ -69,12 +69,19 @@ for (const raw of list) {
   };
   // R6: a web artifact lists the address bar (what the learner sees) before the ASCII url and the saved source,
   // so the pack never shows the punycode form first.
+  // Wave R (R11 playtest): the page source is a tool step (View source, "Fetch the page source"), so the pack keeps it
+  // under tools.viewSource, and a form block shows no post target (the page never draws it; the source and the sandbox do).
+  const strip = (bs: import("../src/lib/phishing/types").Block[]): unknown[] => bs.map(b => b.t === "form" ? (({ action: _a, ...r }) => r)(b) : b.t === "popup" ? { ...b, body: strip(b.body) } : b);
   const artifact = c.artifact.kind === "web"
-    ? (() => { const { kind, url, ...rest } = c.artifact; return { kind, addressBar: addressBarText(url), url, ...rest }; })()
+    ? (() => { const { kind, url, source: _s, body, ...rest } = c.artifact; return { kind, addressBar: addressBarText(url), url, ...rest, body: strip(body) }; })()
     : c.artifact.kind === "sms"
       ? { ...c.artifact, messages: c.artifact.messages.map(m => ({ ...m, time: smsTimeLabel(m.time) })) }
-      : c.artifact;
-  writeFileSync(join(out, "cases", `${c.id}.json`), JSON.stringify({ ...c, artifact, ui }, null, 2));
+      // Wave R: at beginner the Headers tool hides the ARC set and its verifier lines, and says so.
+      : c.level === "beginner" && stripArcHeaders(c.artifact.rawHeaders).hidden > 0
+        ? { ...c.artifact, rawHeaders: stripArcHeaders(c.artifact.rawHeaders).text, verify: (c.artifact.verify ?? []).filter(v => v.header === "DKIM-Signature"), arcHiddenNote: BEGINNER_ARC_NOTE }
+        : c.artifact;
+  const tools = c.artifact.kind === "web" ? { viewSource: { how: "View source tab, after pressing 'Fetch the page source'. Files the page loads are listed in the URLs tool once the source is fetched.", source: c.artifact.source }, ...c.tools } : c.tools;
+  writeFileSync(join(out, "cases", `${c.id}.json`), JSON.stringify({ ...c, artifact, tools, ui }, null, 2));
 }
 
 const md: string[] = [];
@@ -84,6 +91,7 @@ md.push("## How the page works", "");
 md.push("- The learner reads the ticket, then the artifact. Everything with a `spot` id is clickable on the page (header values, sender, links, buttons, logos, phone numbers, attachments, form fields, page elements, and rows in the log tools). Clicking a spot offers two things:");
 md.push(`  - **Indicator**: up to ${MAX_LABELS_PER_SPOT} labels per spot, from the labels offered for the channel (\`ui.labelsOffered\`). One label claims one indicator. A spot that is not an indicator costs points.`);
 md.push("  - **Checked: benign**: the learner checked the spot and it shows the message is NOT an attack, with one reason (below). A right legitimate or spam verdict needs at least one right \"Checked: benign\" mark, otherwise it counts as a guess.");
+md.push("- Web cases: the page source is not part of the artifact. It is a tool step (`tools.viewSource`): the learner opens View source and presses Fetch the page source; files the page loads then appear in the URLs tool. A form on the page never shows where it posts; the source and the sandbox run do.");
 md.push("- Tools: Headers (raw message source), URLs (`ui.urlsTool`, with sandbox detonation), Domain lookup (WHOIS/RDAP, certificate, reputation), DNS query (TXT/MX/A), IP lookup, Attachments, QR decoder, Message trace, Proxy logs, Mail search, Sign-ins, Endpoint, Records (when the case has them).");
 md.push("- Our gateway's verification stamp (Authentication-Results and Received-SPF, plus an ARC set where our own mail system adds one: Gmail on inbound mail, Exchange Online only in some flows, for example a message that arrives with an ARC chain from a list; the Verify signatures output marks our own set) is in the headers at every level, as in a real mailbox. A passing stamp says the sending domain is who it claims to be, not that the message is safe. The Headers tool also has a Verify signatures button: its output is `artifact.verify` (and `verify` on each earlier message in Mail search). It sits next to our MX's Received line: above it on Exchange Online and Postfix, below it on Google. Exchange Online writes no authserv-id (its Authentication-Results starts with spf=) and its Received-SPF names receiver=protection.outlook.com; a gateway that writes one (Postfix with OpenDMARC, Google) starts the line with its own host name. A result line anywhere else, or with another authserv-id, was written by someone else and proves nothing (RFC 8601).");
 md.push(`- Where an ARC-Authentication-Results line and an Authentication-Results line both appear, the Headers tool says (every level but expert): "${ARC_LINE}"`);
