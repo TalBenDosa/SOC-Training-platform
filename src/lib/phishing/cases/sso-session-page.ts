@@ -547,6 +547,26 @@ Content-Transfer-Encoding: quoted-printable`,
           { k: "Revision", v: "1764311402000" },
         ],
       },
+      {
+        // Wave S (R12 playtest, tier3): persistence hunts the SOC ran, so "not shown" and "none found" differ.
+        spot: "e71", system: "GitHub Enterprise Cloud audit log search, enterprise pakkasranta (run by the SOC at 11:22)",
+        title: "Persistence by tsalmi_pakkasranta, 2026-12-08 since 10:50 EET",
+        fields: [
+          { k: "actor:tsalmi_pakkasranta action:public_key.create (SSH keys and deploy keys)", v: "0 rows" },
+          { k: "actor:tsalmi_pakkasranta action:oauth_access.create (tokens issued to OAuth apps)", v: "0 rows" },
+          { k: "actor:tsalmi_pakkasranta action:personal_access_token (fine-grained token requests and grants)", v: "0 rows" },
+          { k: "actor:tsalmi_pakkasranta action:repo.download_zip", v: "3 rows (10:59:05, 10:59:21, 10:59:40)" },
+        ],
+      },
+      {
+        spot: "e72", system: "AWS CloudTrail Lake, organization event data store (query run by the SOC at 11:24)",
+        title: "IAM and Identity Center changes in both accounts since 10:50 EET",
+        fields: [
+          { k: "eventName IN (CreateAccessKey, CreateUser, CreateLoginProfile, UpdateLoginProfile, AttachUserPolicy, PutUserPolicy, CreateRole, UpdateAssumeRolePolicy, CreatePolicyVersion)", v: "0 rows" },
+          { k: "eventSource = sso.amazonaws.com AND readOnly = false (permission set and assignment changes)", v: "0 rows" },
+          { k: "Permission set DevOpsEngineer, session duration", v: "PT1H (role credentials from the portal expire one hour after issue)" },
+        ],
+      },
     ],
     auditLogs: [
       {
@@ -643,15 +663,15 @@ Content-Transfer-Encoding: quoted-printable`,
         rows: [
           {
             spot: "e52", time: "2026-12-08 08:43:20", user: "tsalmi_pakkasranta", ip: "192.0.2.58", event: "business.sso_response",
-            raw: gh({ "@timestamp": ms("2026-12-08T06:43:20.418Z"), _document_id: "q7Lm2Xc9RtV4bN8kWz1aEg", action: "business.sso_response", actor: "tsalmi_pakkasranta", actor_id: 70423918, actor_ip: "192.0.2.58", actor_is_bot: false, actor_location: { country_code: "FI" }, ...GH_BIZ, created_at: ms("2026-12-08T06:43:20.418Z"), issuer: "http://www.okta.com/exk8m3q1VbT6sPd2r417", name: "t.salmi@pakkasranta.com", operation_type: "authentication", user_agent: MAC_UA }),
+            raw: gh({ "@timestamp": ms("2026-12-08T06:43:20.418Z"), _document_id: "q7Lm2Xc9RtV4bN8kWz1aEg", action: "business.sso_response", actor: "tsalmi_pakkasranta", actor_id: 70423918, actor_ip: "192.0.2.58", actor_is_agent: false, actor_is_bot: false, actor_location: { country_code: "FI" }, ...GH_BIZ, created_at: ms("2026-12-08T06:43:20.418Z"), issuer: "http://www.okta.com/exk8m3q1VbT6sPd2r417", name: "t.salmi@pakkasranta.com", operation_type: "authentication", user_agent: MAC_UA }),
           },
           {
             spot: "e53", time: "2026-12-08 10:14:12", user: "buildbot_pakkasranta", ip: "192.0.2.58", event: "git.clone",
-            raw: gh({ "@timestamp": ms("2026-12-08T08:14:12.071Z"), _document_id: "Hc3pT8vQ1mZ6xR2nY9bKfA", action: "git.clone", actor: "buildbot_pakkasranta", actor_id: 88130457, actor_ip: "192.0.2.58", actor_is_bot: false, actor_location: { country_code: "FI" }, ...GH_BIZ, created_at: ms("2026-12-08T08:14:12.071Z"), ...GH_ORG, programmatic_access_type: "Fine-grained personal access token", repo: "pakkasranta-games/client-core", repository: "pakkasranta-games/client-core", repository_id: 512830476, repository_public: false, transport_protocol: 1, transport_protocol_name: "http", user_agent: "git/2.47.1" }),
+            raw: gh({ "@timestamp": ms("2026-12-08T08:14:12.071Z"), _document_id: "Hc3pT8vQ1mZ6xR2nY9bKfA", action: "git.clone", actor: "buildbot_pakkasranta", actor_id: 88130457, actor_ip: "192.0.2.58", actor_is_agent: false, actor_is_bot: false, actor_location: { country_code: "FI" }, ...GH_BIZ, created_at: ms("2026-12-08T08:14:12.071Z"), ...GH_ORG, programmatic_access_type: "Fine-grained personal access token", repo: "pakkasranta-games/client-core", repository: "pakkasranta-games/client-core", repository_id: 512830476, repository_public: false, transport_protocol: 1, transport_protocol_name: "http", user_agent: "git/2.47.1" }),
           },
           {
             spot: "e54", time: "2026-12-08 10:58:32", user: "tsalmi_pakkasranta", ip: "203.0.113.160", event: "business.sso_response",
-            raw: gh({ "@timestamp": ms("2026-12-08T08:58:32.207Z"), _document_id: "Vw5nK2rB8yQ3tL7mXc0dHs", action: "business.sso_response", actor: "tsalmi_pakkasranta", actor_id: 70423918, actor_ip: "203.0.113.160", actor_is_bot: false, actor_location: { country_code: "NL" }, ...GH_BIZ, created_at: ms("2026-12-08T08:58:32.207Z"), issuer: "http://www.okta.com/exk8m3q1VbT6sPd2r417", name: "t.salmi@pakkasranta.com", operation_type: "authentication", user_agent: ATT_UA }),
+            raw: gh({ "@timestamp": ms("2026-12-08T08:58:32.207Z"), _document_id: "Vw5nK2rB8yQ3tL7mXc0dHs", action: "business.sso_response", actor: "tsalmi_pakkasranta", actor_id: 70423918, actor_ip: "203.0.113.160", actor_is_agent: false, actor_is_bot: false, actor_location: { country_code: "NL" }, ...GH_BIZ, created_at: ms("2026-12-08T08:58:32.207Z"), issuer: "http://www.okta.com/exk8m3q1VbT6sPd2r417", name: "t.salmi@pakkasranta.com", operation_type: "authentication", user_agent: ATT_UA }),
           },
           {
             spot: "e55", time: "2026-12-08 10:59:05", user: "tsalmi_pakkasranta", ip: "203.0.113.160", event: "repo.download_zip",

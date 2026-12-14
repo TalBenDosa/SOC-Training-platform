@@ -15,7 +15,7 @@ export const key: PhishKey = {
     "Proven or inferred: BrowserCore.exe started by rundll32 and the sign-in from the C2 address with her workstation's device claim are both in the records; that the cookie used at 08:29:41 is the one BrowserCore produced at 08:27 is inferred, because neither the EDR row nor the sign-in log carries the cookie itself. The device claim, the C2 address and the 2.5 minutes between them make the inference strong enough to treat the device as compromised. The inbox-rule and send search returned nothing, so no forwarding rule or sent mail is in scope; the two Bind reads are.",
   indicators: [
     {
-      spots: ["e1", "e37", "e2", "e45", "e46"], type: "user_clicked", accept: ["html_smuggling"], weight: "bonus",
+      spots: ["e1", "e37", "e2", "e45", "e46", "e52", "e53"], type: "user_clicked", accept: ["html_smuggling"], weight: "bonus",
       explain: "Follow-up you can see at once: c.zwyssig's browser opened the link at 08:19:37 on WKS-BB-033, before the report, and r.lauber opened his copy on his company iPhone at 08:22:47. Safe Links logged both clicks as allowed, because its own check was shown our homepage. Opening alone gives nothing away; what ran next is the finding that counts.",
       proof: "Proxy: 2026-12-08 08:19:37, c.zwyssig, WKS-BB-033, GET play.rufvera-notify.com, 302; 08:22:47, r.lauber, IPH-BB-0310, GET play.rufvera-notify.com (his own r= token), 302. UrlClickEvents: ClickAllowed for both, UrlChain ending on www.brunnmatt-broker.ch.",
     },
@@ -30,7 +30,7 @@ export const key: PhishKey = {
       proof: "Headers: Received: from mail.rufvera-notify.com (203.0.113.104); X-Forefront-Antispam-Report CIP:203.0.113.104;CTRY:NL. IP lookup: 203.0.113.104 AS64548 Nordlicht Cloud B.V., Netherlands. Mail search m1 to m3: CIP:198.51.100.224;CTRY:CH, mta1.rufvera.ch.",
     },
     {
-      spots: ["s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46"], type: "lookalike_domain", accept: ["display_name_spoof", "impersonates_contact"], weight: "bonus",
+      spots: ["s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46", "e52", "e53"], type: "lookalike_domain", accept: ["display_name_spoof", "impersonates_contact"], weight: "bonus",
       explain: "The name is the one our voicemail always uses, Brunnmatt Voice, and the domain is built to be read as our provider's: rufvera-notify.com next to the real rufvera.ch. Every earlier notice comes from voicemail@rufvera.ch, and the provider never announced another sending domain. On the reading pane this is indistinguishable from a provider's real notification domain; the owner records are what separate them.",
       proof: "Mail search: the earlier Brunnmatt Voice notices to c.zwyssig (16 Nov, 24 Nov, 2 Dec) and s.ammann's notice this morning come from voicemail@rufvera.ch. Domain lookup: rufvera-notify.com registrant REDACTED FOR PRIVACY at NameSilo, name servers dnsowl.com; rufvera.ch on Rufvera's own name servers and AS64669 since 2012.",
     },
@@ -40,7 +40,7 @@ export const key: PhishKey = {
       proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup first submitted 2026-12-07 16:48 UTC, 3 sandbox uploads (Arclight, Kestrel); EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53) and loaded by rundll32 (08:23:54).",
     },
     {
-      spots: ["w1", "w4", "s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46"], type: "new_domain", weight: "required", decides: true,
+      spots: ["w1", "w4", "s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46", "e52", "e53"], type: "new_domain", weight: "required", decides: true,
       explain: "rufvera-notify.com, the sending domain and the Play link, was registered two days ago behind a privacy service on a budget registrar's name servers, and its web host sits in Bulgarian hosting. A provider's real new notification domain carries the provider as registrant, its own name servers and its own network. Our sandbox was sent to the genuine www.brunnmatt-broker.ch and saw nothing, but the proxy shows that c.zwyssig's browser went on to media.helioport-media.com (registered 29 November).",
       proof: "WHOIS rufvera-notify.com registered 2026-12-06, NameSilo, REDACTED FOR PRIVACY, name servers ns1.dnsowl.com, ns2.dnsowl.com and ns3.dnsowl.com, AS64532 Kaskad Hosting; certificate first seen 2026-12-06. WHOIS rufvera.ch: 2012, ns1.rufvera.ch, AS64669 Rufvera AG. URL tool: sandbox 302 to www.brunnmatt-broker.ch; Proxy: 08:19:37 GET play.rufvera-notify.com 302, 08:19:38 GET media.helioport-media.com/vm/0812/play.html 200 (1483187 bytes received).",
     },

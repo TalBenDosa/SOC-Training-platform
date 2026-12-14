@@ -54,6 +54,8 @@ const SUBJ = `New message from H. Varnek about reservation ${REF}`;
 const MSGID = "<tsm.7305228114.5b0e7c2d94a1@mail.tripsela.com>";
 const BOUNCE = "bounce+msg.7305228114@mail.tripsela.com";
 const TENANT = "bec90e6e-f9f1-4b20-a98e-7bd2403e1ea3";
+/** Wave S (R12 tier3): the tenant wraps links with Safe Links, so each click first reached the wrapper, which redirects. */
+const safe = (ticks: string, sdata: string) => `https://eur02.safelinks.protection.outlook.com/?url=${encodeURIComponent(PAGE)}&data=05%7C02%7Creservas%40folhara.com%7C${NMID.replace(/-/g, "")}%7C${TENANT.replace(/-/g, "")}%7C0%7C0%7C${ticks}%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWV9%7C0%7C%7C%7C&sdata=${sdata}&reserved=0`;
 const NMID = "f90c04ec-8cbd-4565-bc5f-08df55070142";
 const TS_KEY =
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqOqNbrfCu9eYOczpzdIuciaKeJsqNoA+Z4hMF8jFixuXrqPWW2/oVr1pfVW+ci7YskbOz/BW5uDEB2h32a7wQezaLcYrWTDaFCric0uZUtJqR/DLxrXoZnmCQyt5C7EXY/Rpl27q2gf8szdvN8XPLJ76QpPC29rkOfWHSUEmh92BPfduatFOWuZLMyJLIVSrm95GvjT9VPYcRIOZf1ekwTneabUs5a2mat2Hvmod9owt5pV4czEEO+mCk8rt3GpDf/n0dBUm87nVcrFsWp8KjVuvzXgt/5M8zX6MNNCS92Nzl8ODcwW0BrrzpOr59U2Y/CM3wNANRfs/e95mLRPvcwIDAQAB";
@@ -355,10 +357,12 @@ export const case_: PhishCase = {
     // and logged once per connection as CONNECT with no request details (no user agent). Byte counts include response headers.
     proxySource: "Web proxy: cloud secure web gateway, client in tunnel mode on every managed laptop (HTTPS to named hosts is decrypted and logged per request; a TLS connection to a bare IP address is passed through and logged once per connection as CONNECT, without request details; received bytes include the response headers; endpoint events show the real destination address)",
     proxyLogs: [
+      { spot: "e49", time: "2026-12-08 08:47:20", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: safe("639008177006615022", "Lp3Wq8Zr1Kt6Vn9Bx4Hc7Md2Ys5Ga0Fe8Uj3Oi6Ns1E%3D"), status: 302, bytes: 611, location: PAGE, action: "allowed", userAgent: EDGE_159, category: "Web-based Email" },
       { spot: "e1", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: PAGE, status: 200, bytes: 6148, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },
       { spot: "e2", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: ICON, status: 200, bytes: 1108, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },
       { spot: "e47", time: "2026-12-08 08:47:21", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: ORCH, status: 200, bytes: ORCH_BYTES + 271, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },
       { spot: "e48", time: "2026-12-08 08:47:22", user: U2, host: NB2, clientIp: NB2_IP, method: "GET", url: WIDGET, status: 200, bytes: WIDGET_BYTES + 266, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },
+      { spot: "e40", time: "2026-12-08 08:53:17", user: U, host: NB, clientIp: NB_IP, method: "GET", url: safe("639008180979124486", "Tg6Hb1Ny4Qm9Ws2Kc7Pz3Lv8Xd5Ra0Je6Uf1Io4Mt9C%3D"), status: 302, bytes: 611, location: PAGE, action: "allowed", userAgent: EDGE_159, category: "Web-based Email" },
       { spot: "e3", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: PAGE, status: 200, bytes: 6141, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },
       { spot: "e4", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ICON, status: 200, bytes: 1104, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },
       { spot: "e45", time: "2026-12-08 08:53:18", user: U, host: NB, clientIp: NB_IP, method: "GET", url: ORCH, status: 200, bytes: ORCH_BYTES + 262, referer: PAGE, action: "allowed", userAgent: EDGE_159, category: "Photo sharing" },

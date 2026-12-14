@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import { LOOK_TWINS } from "../../../scripts/phish-gate-r10";
-import { checkSCategories, checkSCertName, checkSExamples, checkSFirstContact, checkSFooterPattern, checkSGlossary, footerPattern, footerShares } from "../../../scripts/phish-gate-s";
+import { checkSCategories, checkSCertName, checkSExamples, checkSFirstContact, checkSFooterPattern, checkSGlossary, checkSSafeLinks, footerPattern, footerShares } from "../../../scripts/phish-gate-s";
 import { PHISH_CASES } from "./cases";
 import { GRADING_RULES, SCOPE_KINDS } from "./grade";
 import { BEGINNER_ACTIONS, BEGINNER_HEADERS_LINES, caseGlossary, INTERMEDIATE_ACTIONS } from "./guidance";
@@ -109,7 +109,7 @@ describe("G81 and G82: lookup and proxy agree, certificates on their own names",
   });
   it("G81 fails when a proxy row files a host under another category", () => {
     const c = clone(caseOf("voicemail-notification"));
-    const row = c.tools.proxyLogs!.find(r => /rufvera-notify\.com/.test(r.url))!;
+    const row = c.tools.proxyLogs!.find(r => r.url.startsWith("https://play.rufvera-notify.com/"))!;
     row.category = "Games";
     expect(run(r => checkSCategories([c], r)).join("\n")).toMatch(/G81 voicemail-notification/);
   });
@@ -174,5 +174,29 @@ describe("item 6: actions", () => {
   });
   it("close_tune_detection says it needs an alert", () => {
     expect(RESPONSE_ACTIONS.close_tune_detection.does).toMatch(/no alert in the case there is nothing to close/i);
+  });
+});
+
+describe("item 7: records agree with each other", () => {
+  it("the new phone's authenticator code is explained by the device and wallet records", () => {
+    const r = JSON.stringify(caseOf("wallet-sign-in-notice").tools.businessRecords);
+    expect(r).toMatch(/Authenticator \(installed 07:45; accounts restored from the company backup 07:48\)/);
+    expect(r).toMatch(/authenticator key unchanged since 2025-03-04/);
+  });
+  it("every GitHub audit row carries actor_is_agent", () => {
+    const rows = caseOf("sso-session-page").tools.auditLogs!.flatMap(l => l.rows).filter(r => /"actor_is_bot"/.test(r.raw ?? ""));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.raw, r.event).toMatch(/"actor_is_agent":false/);
+  });
+  it("persistence hunts say 0 rows, so not shown and none found differ", () => {
+    const r = JSON.stringify(caseOf("sso-session-page").tools.businessRecords);
+    expect(r).toMatch(/public_key\.create[^"]*","v":"0 rows"/);
+    expect(r).toMatch(/CreateAccessKey[^"]*","v":"0 rows"/);
+  });
+  it("G86: clicks in Safe Links tenants go through the wrapper", () => {
+    expect(run(r => checkSSafeLinks(PHISH_CASES, r))).toEqual([]);
+    const c = clone(caseOf("voicemail-notification"));
+    c.tools.proxyLogs = c.tools.proxyLogs!.filter(r => !/safelinks/.test(r.url));
+    expect(run(r => checkSSafeLinks([c], r)).join("\n")).toMatch(/G86 voicemail-notification/);
   });
 });

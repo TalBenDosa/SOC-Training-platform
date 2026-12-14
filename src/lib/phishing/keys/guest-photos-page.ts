@@ -55,7 +55,7 @@ export const key: PhishKey = {
       proof: "Records: live response on FH-NB-031, sigcheck on qvhost.exe: Verified Unsigned, Publisher n/a, SHA256 2a9a3732... URLs tool, qv.zip: certificate table (security directory) empty, no Authenticode signature.",
     },
     {
-      spots: ["e3"], type: "user_clicked", weight: "bonus",
+      spots: ["e3", "e40"], type: "user_clicked", weight: "bonus",
       explain: "Her own browser opened the page at 08:53:18 from the link in the reservations mailbox. On its own, opening is not yet harm; what she did next (the Run box) is the finding that matters.",
       proof: "Proxy: 08:53:18 GET https://albumviewer-hub.com/a/7Rk2Pq from FH-NB-031, d.camacho, Edge 159, 6141 bytes.",
     },
@@ -79,7 +79,7 @@ export const key: PhishKey = {
         "Tripsela is the hotel's real booking platform (tripsela.com belongs to Tripsela Travel AB since 2011; its commission invoice of 4 December is ordinary business mail), and the 08:41 notification is Tripsela's own mail: DKIM d=mail.tripsela.com s=ts2026 verifies against the published key and aligns with From tripsela.com, SPF passes for 192.0.2.118 (mta-out-02.mail.tripsela.com, in the mail.tripsela.com record), DMARC p=reject passes; tripsela.com belongs to Tripsela Travel AB since 2011. Tripsela did nothing wrong: it relayed a guest's text as it relays every guest message. The question is who wrote that text, not who carried it.",
     },
     {
-      spots: ["e38", "e17", "e14", "e18", "e1", "e2", "e47", "e48"], reason: "opened_no_data", accept: ["usual_pattern", "content_clean"],
+      spots: ["e38", "e17", "e14", "e18", "e1", "e49", "e2", "e47", "e48"], reason: "opened_no_data", accept: ["usual_pattern", "content_clean"],
       explain:
         "l.freitas on FH-NB-027: her browser loaded the page, its two scripts and its icon at 08:47:21 (msedge.exe to 198.51.100.86), then she opened the occupancy spreadsheet at 08:49. The three Defender queries on her laptop return 0 rows: no RunMRU change in 30 days, no mshta.exe, PowerShell, cmd or wscript, no connection to 203.0.113.31 or 203.0.113.32. She stopped at the check, so her laptop and account stay out of scope.",
     },

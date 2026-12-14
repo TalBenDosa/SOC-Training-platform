@@ -13,6 +13,11 @@ const REPLAY_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 const NOTICE_NMID = "c2e81f04-7a9b-4d61-1f3a-08df54fa8f24";
 const NOTICE_NMID_RL = "4b07e2d9-3c15-4f8a-2b96-08df54fa8fbd";
 const TENANT = "3f8d6e57-9544-4bea-bb32-b2227869faaa";
+/** Wave S (R12 tier3): the tenant wraps links with Safe Links, so a click first reaches the wrapper, which redirects. */
+const safe = (url: string, upn: string, nmid: string, ticks: string, sdata: string) =>
+  `https://eur02.safelinks.protection.outlook.com/?url=${encodeURIComponent(url)}&data=05%7C02%7C${encodeURIComponent(upn)}%7C${nmid.replace(/-/g, "")}%7C${TENANT.replace(/-/g, "")}%7C0%7C0%7C${ticks}%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWV9%7C0%7C%7C%7C&sdata=${sdata}&reserved=0`;
+const SAFE_CZ = safe(PLAY, "c.zwyssig@brunnmatt-broker.ch", NOTICE_NMID, "639008207188432155", "q8Lr2Vx0nWm5Tk3Hc7YpZb1dGf4Ja9Qs6Eu2Ro8Ni0M%3D");
+const SAFE_RL = safe(PLAY_RL, "r.lauber@brunnmatt-broker.ch", NOTICE_NMID_RL, "639008207188457019", "Xa4Tn7Kd2Pw9Lm1Rc5Vy8Hb3Qe6Zs0Gu4Fj7Ok2Wi1U%3D");
 const CZ_SID = "S-1-5-21-3318620745-2209184356-1947720381-30418";
 const CZ_MBX = "74c027c4-825c-485d-9e13-dbe9910eb127";
 const OWA_APP = "9199bf20-a13f-4107-85dc-02114787ef48";
@@ -527,10 +532,12 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
     proxyLogs: [
       { time: "2026-12-08 08:03:12", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: "https://brunnmattbroker.sharepoint.com/sites/Compliance/SitePages/Home.aspx", status: 200, bytes: 61408, action: "allowed", userAgent: EDGE_UA, category: "Business and Economy" },
       { time: "2026-12-08 08:15:44", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: "https://brunnmattbroker.sharepoint.com/sites/Compliance/Shared%20Documents/Forms/AllItems.aspx", status: 200, bytes: 88215, action: "allowed", userAgent: EDGE_UA, category: "Business and Economy" },
+      { time: "2026-12-08 08:19:36", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: SAFE_CZ, status: 302, bytes: 612, location: PLAY, action: "allowed", userAgent: EDGE_UA, category: "Web-based Email" },
       { spot: "e1", time: "2026-12-08 08:19:37", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: PLAY, status: 302, bytes: 418, location: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e2", time: "2026-12-08 08:19:38", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: "https://media.helioport-media.com/vm/0812/play.html?mb=4127", status: 200, bytes: 1483187, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e9", time: "2026-12-08 08:19:39", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: "https://media.helioport-media.com/vm/0812/player.css", status: 200, bytes: 3398, action: "allowed", userAgent: EDGE_UA, category: "Newly Registered Domains" },
       { spot: "e10", time: "2026-12-08 08:21:12", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, action: "allowed", userAgent: EDGE_UA, category: "Web Conferencing" },
+      { time: "2026-12-08 08:22:46", user: "r.lauber", host: "IPH-BB-0310", clientIp: "10.20.9.110", method: "GET", url: SAFE_RL, status: 302, bytes: 598, location: PLAY_RL, action: "allowed", userAgent: IOS_UA, category: "Web-based Email" },
       { spot: "e37", time: "2026-12-08 08:22:47", user: "r.lauber", host: "IPH-BB-0310", clientIp: "10.20.9.110", method: "GET", url: PLAY_RL, status: 302, bytes: 345, location: "https://www.brunnmatt-broker.ch/", action: "allowed", userAgent: IOS_UA, category: "Newly Registered Domains" },
       { spot: "e38", time: "2026-12-08 08:22:48", user: "r.lauber", host: "IPH-BB-0310", clientIp: "10.20.9.110", method: "GET", url: "https://www.brunnmatt-broker.ch/", status: 200, bytes: 86114, action: "allowed", userAgent: IOS_UA, category: "Finance" },
       { spot: "e3", time: "2026-12-08 08:24:06", user: "c.zwyssig", host: "WKS-BB-033", clientIp: "10.20.4.33", method: "POST", url: C2, status: 200, bytes: 391, requestBytes: 1184, action: "allowed", userAgent: DLL_UA, category: "Newly Registered Domains" },

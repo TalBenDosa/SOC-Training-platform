@@ -37,7 +37,7 @@ import { checkR11Bytes, checkR11Directory, checkR11Hosts, checkR11ProxyMode, che
 import { checkPArtifact, checkPLevelMix, checkPTicket, checkPToolDecides } from "./phish-gate-p";
 import { checkQLabels, checkQToolWords } from "./phish-gate-q";
 import { checkRArcAtBeginner, checkRFormHidden, checkRRecordShape, checkRRuleLines } from "./phish-gate-r";
-import { checkSCategories, checkSCertName, checkSExamples, checkSFirstContact, checkSFooterPattern, checkSGlossary } from "./phish-gate-s";
+import { checkSCategories, checkSCertName, checkSExamples, checkSFirstContact, checkSFooterPattern, checkSGlossary, checkSSafeLinks } from "./phish-gate-s";
 import { checkR9Browsers, checkR9Dns, checkR9Eop, checkR9Formats, checkR9People, checkR9PhoneLogs, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
@@ -956,6 +956,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
   checkSFirstContact(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkSExamples(LISTED_CASES, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   checkSGlossary(LISTED_CASES, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+  checkSSafeLinks(LISTED_CASES, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
 
   // G12 (Wave 3, Tal 2026-12-09 and 2026-12-11): every invented domain was checked at a registry
   // before use. research/phishing/domain-checks.json holds one record per registrable domain:

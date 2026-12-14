@@ -22,6 +22,9 @@
  *       words, and not the action's own label) with the visible content of exactly one case.
  *  G85  the glossary shows only what a case uses: no term is shown on a case where its only match is a phrase the
  *       term does not define (checked for the terms listed in GLOSSARY_FALSE_FRIENDS).
+ *  G86  where our tenant wraps links with Safe Links (the message's X-MS-Exchange-AtpMessageProperties lists SL), a
+ *       proxy row that opens a link of that message follows the same user's request to the Safe Links wrapper
+ *       (*.safelinks.protection.outlook.com) whose Location is that link: a click goes through the wrapper first.
  */
 import { ACTION_WHEN, INDICATOR_TYPES, RESPONSE_ACTIONS, type Block, type PhishCase, type PhishKey } from "../src/lib/phishing/types";
 import { caseGlossary, glossaryHay } from "../src/lib/phishing/guidance";
@@ -173,6 +176,37 @@ export function checkSGlossary(cases: PhishCase[], report: Report): void {
     for (const g of caseGlossary(c)) {
       const f = GLOSSARY_FALSE_FRIENDS.find(x => x.term === g.term);
       if (f && !f.uses.test(hay)) report("G85", c.id, `the glossary shows "${g.term}" but the case never uses it`);
+    }
+  }
+}
+
+// ── G86 ──────────────────────────────────────────────────────────────────────
+const SAFE_LINKS = /^https:\/\/[a-z0-9]+\.safelinks\.protection\.outlook\.com\//i;
+const wrapsLinks = (raw: string) => /^X-MS-Exchange-AtpMessageProperties:[^\n]*\bSL\b/m.test(raw);
+function blockHrefs(blocks: Block[]): string[] {
+  const out: string[] = [];
+  const inl = (xs: unknown[]) => xs.forEach(i => { if (i && typeof i === "object" && (i as { t?: string }).t === "link") out.push((i as { href: string }).href); });
+  for (const b of blocks) {
+    if ("inl" in b && Array.isArray(b.inl)) inl(b.inl);
+    if (b.t === "button") out.push(b.href);
+    if (b.t === "footerlinks") b.links.forEach(l => out.push(l.href));
+    if (b.t === "popup") out.push(...blockHrefs(b.body));
+  }
+  return out;
+}
+export function checkSSafeLinks(cases: PhishCase[], report: Report): void {
+  for (const c of cases) {
+    const links = new Set<string>();
+    const a = c.artifact;
+    if (a.kind === "email" && wrapsLinks(a.rawHeaders)) blockHrefs(a.body).forEach(h => links.add(h));
+    for (const m of c.tools.mailboxSearch?.messages ?? [])
+      if (wrapsLinks(m.rawHeaders)) (m.body.match(/https?:\/\/[^\s"'<>)]+/g) ?? []).forEach(u => links.add(u.replace(/[.,;:]+$/, "")));
+    if (!links.size) continue;
+    const rows = c.tools.proxyLogs ?? [];
+    for (const r of rows) {
+      if (!links.has(r.url)) continue;
+      const wrapped = rows.some(w => SAFE_LINKS.test(w.url) && w.user === r.user && w.location === r.url && w.time <= r.time);
+      if (!wrapped) report("G86", c.id, `the proxy row at ${r.time} (${r.user}) opens a link of a message our Safe Links wraps, but no request to the wrapper comes before it`);
     }
   }
 }

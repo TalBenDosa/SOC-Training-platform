@@ -1,6 +1,10 @@
 import type { PhishCase } from "../types";
 
 const TENANT = "4b79d7b3-8d0c-4d26-bdd6-b81ae3f5a836";
+/** Wave S (R12 tier3): the tenant wraps links with Safe Links, so her click first reached the wrapper, which redirects. */
+const SAFE_PLAY = "https://gbr01.safelinks.protection.outlook.com/?url=" + encodeURIComponent("https://link.dunwray-alerts.com/c/Zk3q8RwT2pYv?m=7f3a91c2") +
+  "&data=05%7C02%7Cr.ashgrove%40brackwater-homes.org.uk%7C3a6c91e258d44b7f2c1908df550b5498%7C" + TENANT.replace(/-/g, "") +
+  "%7C0%7C0%7C639008250999312874%7CUnknown%7CTWFpbGZsb3d8eyJFbXB0eU1hcGkiOnRydWV9%7C0%7C%7C%7C&sdata=Rk2Vb8Xn4Lq7Tw1Pc9Hy3Mz6Jd0Gs5Fa2Ue8Ki4No7Y%3D&reserved=0";
 const SUBJECT = "Voicemail from +44 113 496 0388 (0:38)";
 const MSG_ID = "<vm2.20261208091204.2217.7f3a91c2@notify.dunwray-alerts.com>";
 const PLAY = "https://link.dunwray-alerts.com/c/Zk3q8RwT2pYv?m=7f3a91c2";
@@ -388,6 +392,7 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
     proxyTz: "GMT (UTC+0)",
     proxyLogs: [
       { spot: "e16", time: "2026-12-08 08:40:12", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: "https://teams.microsoft.com/v2/", status: 200, bytes: 48211, action: "allowed", userAgent: EDGE, category: "Web Conferencing" },
+      { spot: "e27", time: "2026-12-08 09:31:39", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SAFE_PLAY, status: 302, bytes: 604, location: PLAY, action: "allowed", userAgent: EDGE, category: "Web-based Email" },
       { spot: "e8", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PLAY, status: 302, bytes: 277, location: PORTAL_PLAY, action: "allowed", userAgent: EDGE, category: "Newly Registered Domains" },
       { spot: "e9", time: "2026-12-08 09:31:40", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: PORTAL_PLAY, status: 302, bytes: 277, location: SSO_START, action: "allowed", userAgent: EDGE, category: "Telecommunications" },
       { spot: "e10", time: "2026-12-08 09:31:41", user: USER, host: LT, clientIp: LT_IP, method: "GET", url: SSO_START, status: 200, bytes: 14473, action: "allowed", userAgent: EDGE, category: "Telecommunications" },
