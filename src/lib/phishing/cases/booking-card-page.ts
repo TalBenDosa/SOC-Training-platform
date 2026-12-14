@@ -339,7 +339,7 @@ export const case_: PhishCase = {
       tz: "CET (UTC+1)",
       rows: [
         { spot: "e7", time: "2026-12-08 07:52:41", recipient: "m.kurowiecka@wirbonia.pl", sender: "messages@tripsela.com", subject: SUBJ_MSG, status: "Delivered", messageId: ID_MSG, open: "m1" },
-        { spot: "e8", time: "2026-12-08 07:52:47", recipient: "b.wilczarski@wirbonia.pl", sender: "messages@tripsela.com", subject: SUBJ_MSG_B, status: "Delivered", messageId: "<tsm.6182551906.e5935f2dcdb3@mail.tripsela.com>" },
+        { spot: "e8", time: "2026-12-08 07:52:47", recipient: "b.wilczarski@wirbonia.pl", sender: "messages@tripsela.com", subject: SUBJ_MSG_B, status: "Delivered", messageId: "<tsm.6182551906.e5935f2dcdb3@mail.tripsela.com>", open: "m2" },
         { spot: "e9", time: "2026-11-24 14:07:12", recipient: "m.kurowiecka@wirbonia.pl", sender: "bookings@tripsela.com", subject: `Booking confirmed: ${REF}, Stockholm, 14 to 17 Dec`, status: "Delivered", messageId: "<tsb.6182340724.3a91c07e52d8@mail.tripsela.com>" },
         { spot: "e10", time: "2026-11-24 14:21:05", recipient: "b.wilczarski@wirbonia.pl", sender: "bookings@tripsela.com", subject: "Booking confirmed: TS-6182-5519, Stockholm, 14 to 17 Dec", status: "Delivered", messageId: "<tsb.6182551924.c07d5e19a4f6@mail.tripsela.com>" },
       ],
@@ -420,6 +420,85 @@ Content-Type: multipart/alternative; boundary="ts-0c4e9a71b2d8f356"`,
             `To keep your room, please confirm your card within 24 hours here: ${PAGE} ` +
             "Without confirmation the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
             `Read and reply: ${MSGS}\n` +
+            "You can also reply to this email; your answer goes to the property through Tripsela.\n\n" +
+            "Tripsela Travel AB, Stockholm, Sweden | Help Centre: https://help.tripsela.com/ | Manage notifications: https://www.tripsela.com/account/notifications",
+        },
+        {
+          id: "m2",
+          from: "Hotel Lindtorp via Tripsela <messages@tripsela.com>",
+          to: "b.wilczarski@wirbonia.pl",
+          date: "Tue, 8 Dec 2026 06:52:44 +0000",
+          subject: SUBJ_MSG_B,
+          rawHeaders: `Delivered-To: b.wilczarski@wirbonia.pl
+Received: by 2002:a05:7300:8c21:b0:b6:41f0:2a9e with SMTP id k11csp2210512dyb;
+        Mon, 7 Dec 2026 22:52:47 -0800 (PST)
+X-Received: by 2002:a05:6000:2b04:b0:43c:1e77:a0d2 with SMTP id ffacd0b85a97d-43c20f6e1b4mr3381277f8f.44.1796712767402;
+        Mon, 07 Dec 2026 22:52:47 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1796712766; cv=none;
+        d=google.com; s=arc-20240605;
+        b=r3evKCovn9hr1TWzfk/O7l4lRrnbO7MkDyynINmmFrtYwLyVBePtcSnHX1
+	 /rViKeBRQAm0viQZA7SPiDk0p1u5+7wqlf1R4GIoczhJeZzMMBoG3bHuVhOzmfr3Dpabqs
+	 GCBoppsfbU1P8IUzGIOKos9MdQqqGRKAe93JKQO11pyJ4zYBqzu4OcjEzOFq+4YVgJUSi/
+	 Vbf1iuTqrU+383W92N58zxtUSW25vhrSqSCKYiIKZ/cBJ5qQB0JEu2vePexxB/9vksBMfB
+	 oiMPXn3HGDYbCSA8RWKfBAzN4N04kWyMcKGkyAVcFwCN/nzRBAYKgc5/uTqDmHw2KDDvG8
+	 g/Ag==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20240605;
+        h=list-unsubscribe:auto-submitted:message-id:subject:to:reply-to
+         :from:date:mime-version:dkim-signature;
+        bh=r4Yc0p7kVnB2mXq9TfL1sWdE6uJh3aGzNoKiPy8RtQ0=;
+        fh=X2bpSRyjv4Uut9B/+k3HWItWsE7PZy9FLTJuO/Jmzpk=;
+        b=/c7RtsJXjWIU5RwrL5sNg8DZNrUlg5pld+wIQ757unYIYnvKxandObDJKh
+	 UqbJDJldI5OuC6nCynKEVG1eyJVbz1fRso3vEGuKXrnLDzuiYnOl7LjDU1hRnhmTDdXrpY
+	 kE5xCZUJUy5l98Hb7SrPbTkNS5xm6AYGkc6IHhcd5c9blkB0+4Iv7gSokYPWpWz4ygM+09
+	 ZbbsKJjFjeyt0SgosUvlJEy42UOemHyaqhOTqtXjYiS/1aRdo1Dv2h9cWO/35QocH7lI85
+	 Ik0gh1IfqZJzNmL9MT08NxWFCNGZfQV18QEzJvLd8mHvxlDFpeCUF1FKDOFS/e2NB0F7SH
+	 KGHw==
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@mail.tripsela.com header.s=ts2026 header.b=Qk7mR2xT;
+       spf=pass (google.com: domain of bounce+msg.6182551906@mail.tripsela.com designates 192.0.2.118 as permitted sender) smtp.mailfrom="bounce+msg.6182551906@mail.tripsela.com";
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=tripsela.com
+Return-Path: <bounce+msg.6182551906@mail.tripsela.com>
+Received: from mta-out-02.mail.tripsela.com (mta-out-02.mail.tripsela.com. [192.0.2.118])
+        by mx.google.com with ESMTPS id ffacd0b85a97d-43c1fa7d220si1974618f8f.317.2026.12.07.22.52.46
+        for <b.wilczarski@wirbonia.pl>
+        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384 bits=256/256);
+        Mon, 07 Dec 2026 22:52:46 -0800 (PST)
+Received-SPF: pass (google.com: domain of bounce+msg.6182551906@mail.tripsela.com designates 192.0.2.118 as permitted sender) client-ip=192.0.2.118;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@mail.tripsela.com header.s=ts2026 header.b=Qk7mR2xT;
+       spf=pass (google.com: domain of bounce+msg.6182551906@mail.tripsela.com designates 192.0.2.118 as permitted sender) smtp.mailfrom="bounce+msg.6182551906@mail.tripsela.com";
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=tripsela.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mail.tripsela.com;
+	s=ts2026; t=1796712764;
+	h=from:reply-to:to:subject:date:message-id:auto-submitted:list-unsubscribe:mime-version:content-type;
+	bh=r4Yc0p7kVnB2mXq9TfL1sWdE6uJh3aGzNoKiPy8RtQ0=;
+	b=Qk7mR2xTTo0b53KzxEbbOe4XhqbtjMqxHzGnQNfD6qBO1o+ULMH1SCtk7V
+	 Mk3WvhNG2eRgTw15SZwmeoluIvvZfdNtM8JS7mdR5bbbXD78UKEXhgcB5PB4pyTZUW2N0P
+	 q6PIxXk4BVnUFZ+pn523n9JwwDlYvFOJgfZG14QRudgsxP1TgZ/IyRpnqz0VasqmnjfCcP
+	 SrSBNjbzF/+Gb9Vao2jtLZhamqSAbOn/lUHvF31JU0QxSCtrQkN2PdfwXuGp5uJUpjZH9/
+	 5f3qNtICUClyKAxKYU0f8FpNzxBARmzcgQSVEDlDXuFjjPARtS7nufL9C/36LQWnu/YIC8
+	 lQjM==
+Received: from notify-worker-04.int.tripsela.com (notify-worker-04.int.tripsela.com [10.40.8.14])
+	by mta-out-02.mail.tripsela.com (Postfix) with ESMTP id 961DD2A0F7
+	for <b.wilczarski@wirbonia.pl>; Tue,  8 Dec 2026 06:52:44 +0000 (UTC)
+MIME-Version: 1.0
+Date: Tue, 08 Dec 2026 06:52:44 +0000
+From: Hotel Lindtorp via Tripsela <messages@tripsela.com>
+Reply-To: msg-6182551906@reply.tripsela.com
+To: b.wilczarski@wirbonia.pl
+Subject: ${SUBJ_MSG_B}
+Message-ID: <tsm.6182551906.e5935f2dcdb3@mail.tripsela.com>
+Auto-Submitted: auto-generated
+List-Unsubscribe: <https://www.tripsela.com/account/notifications>
+X-Tripsela-Notification: guest.message.property
+Content-Type: multipart/alternative; boundary="ts-5b81d0e3a7c4f912"`,
+          body:
+            "Hotel Lindtorp sent you a message about your booking TS-6182-5519 (Stockholm, Mon 14 Dec to Thu 17 Dec).\n\n" +
+            "Message from Hotel Lindtorp:\n" +
+            "\"Dear Bartosz Wilczarski, thank you for choosing Hotel Lindtorp. Our payment system could not verify the card that guarantees your reservation. " +
+            "To keep your room, please confirm your card within 24 hours here: https://tripsela-guestpay.com/r/TS-6182-5519/confirm?k=Vw3Kd8NpL5 " +
+            "Without confirmation the reservation may be cancelled. Kind regards, Reception, Hotel Lindtorp\"\n\n" +
+            "Read and reply: https://www.tripsela.com/messages/TS-6182-5519\n" +
             "You can also reply to this email; your answer goes to the property through Tripsela.\n\n" +
             "Tripsela Travel AB, Stockholm, Sweden | Help Centre: https://help.tripsela.com/ | Manage notifications: https://www.tripsela.com/account/notifications",
         },

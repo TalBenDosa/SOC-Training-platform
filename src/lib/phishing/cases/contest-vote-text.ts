@@ -183,6 +183,18 @@ export const case_: PhishCase = {
           { k: "Manager", v: "IT Services Lead, Trust central office" },
         ],
       },
+      {
+        spot: "e5",
+        system: "IT service desk ticket (raised by phone)",
+        title: "INC-7714: h.pryce, Chirpa logged out",
+        fields: [
+          { k: "Opened", v: "Today 13:31, call from Hannah Pryce, central office" },
+          { k: "Caller says", v: "She texted a vote link from her trust phone to a few colleagues at lunchtime, after a friend sent it to her on Chirpa. She voted on it and typed the code Chirpa texted her. At 13:20 Chirpa logged her out and said her number was now registered on another phone" },
+          { k: "Trust phone", v: "+44 7700 900128, in her hand during the call" },
+          { k: "Chirpa two-step PIN (asked by the desk)", v: "She says she did not turn it on" },
+          { k: "Status", v: "Open, assigned to IT Services" },
+        ],
+      },
     ],
   },
 };

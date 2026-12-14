@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "A messaging-app account takeover that travels through real people. The text really comes from a colleague: +44 7700 900128 is Hannah Pryce's trust phone in the staff directory, and she writes in her own voice, asking for a vote for a friend's daughter. Nothing in the thread is false from her side, which is why reading it decides nothing. " +
     "The page decides it. Run in the sandbox, the 'Vote' button opens 'Log in with Chirpa to vote' and asks for a phone number; the site's own server answers the number with {\"status\":\"sent\",\"app\":\"chirpa\",\"method\":\"sms\",\"length\":6,\"next\":\"verify\"}, and the next screen asks for 'the 6-digit code Chirpa sent you', posted to kidsart-vote.com. " +
     "A real 'Log in with Chirpa' sends the visitor to login.chirpa.net and never shows the site a phone number or a code (Chirpa's help centre). Here the server registers Chirpa with the visitor's number on another phone, Chirpa texts the visitor the registration code, and the page collects it: whoever types it hands over the account. kidsart-vote.com was registered the day before. " +
-    "Hannah says she has already voted, so she has most likely typed her own code and lost her Chirpa account; that is how these votes spread, from one real contact to the next. " +
+    "Hannah's own call to the service desk settles who sent the texts and what happened to her: she sent them herself from her trust phone, she typed the code Chirpa texted her, and twenty minutes later Chirpa logged her out because her number was registered on another phone. The texts are genuine; her Chirpa account is the one that was taken over, and that is how these votes spread, from one real contact to the next. " +
     "Tell d.okeke not to vote or enter any code and to set the Chirpa two-step PIN (Chirpa is a personal app with no managed settings on his phone), block the site, call Hannah so she recovers her Chirpa account and warns her contacts, and look for other staff who reached the site.",
   indicators: [
     {
@@ -25,8 +25,9 @@ export const key: PhishKey = {
       explain: "'It asks you to log in with Chirpa first' prepares the reader for the code step. Real voting sites do use a social login, which is why it reads as normal; only the sandbox shows the login is not Chirpa's.",
     },
     {
-      spots: ["s11"], type: "user_replied", weight: "bonus",
-      explain: "'I've voted already': Hannah did what the page asked, so her own Chirpa code has most likely gone to the site. She is the person who acted, and the reason her account may already be in someone else's hands.",
+      spots: ["s11", "e5"], type: "user_replied", accept: ["account_misused"], weight: "bonus",
+      explain: "'I've voted already': Hannah did what the page asked. Her call to the service desk confirms it: she typed the code Chirpa texted her, and at 13:20 Chirpa logged her out because her number was registered on another phone. Her Chirpa account is in someone else's hands.",
+      proof: "Records: INC-7714, call from Hannah Pryce at 13:31 (typed the Chirpa code; logged out at 13:20, number registered on another phone).",
     },
   ],
   decoys: [

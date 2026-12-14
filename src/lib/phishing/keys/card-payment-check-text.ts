@@ -29,7 +29,7 @@ export const key: PhishKey = {
       explain: "The card portal shows the held authorisation at 09:50:38: AED 14,700.00 (EUR 3,486.40), TILMARA BAY HOTEL DUBAI AE, customer reference BK-26-08817. The booking record ties that reference to t.brauckmann's hotel booking of 09:50:21 for trip TR-2026-0412, approved on 2 December by the Head of Projects, paid with the lodged central travel card ending 2716.",
     },
     {
-      spots: ["e18", "e21"], reason: "brand_owned_domain", accept: ["real_infrastructure", "known_thread"],
+      spots: ["e18", "e21"], reason: "brand_owned_domain", accept: ["sender_portal_confirms", "real_infrastructure", "known_thread"],
       explain: "The bank's own Messages history in Business Online records the 09:51:02 check text and the 10:04:12 follow-up after the call, both to her mobile under sender ID OrvaneBank. The card agreement lists the short code 80770 and +49 69 90009 770 as the bank's card security channels. A forged sender ID leaves no row in the bank's history.",
     },
     {
