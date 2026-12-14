@@ -107,11 +107,12 @@ describe("glossary: neutral, per case, key terms defined", () => {
 });
 
 describe("records the products really write", () => {
-  it("the beginner Boxlane badge is gone from the page and kept, hidden, in the source", () => {
-    const a = caseOf("network-message-page").artifact;
+  it("the beginner Workvine page carries no hosting badge; whose host it is comes from the tools (wave Q)", () => {
+    const c = caseOf("network-message-page");
+    const a = c.artifact;
     if (a.kind !== "web") throw new Error("web");
-    expect(JSON.stringify(a.body)).not.toMatch(/published by a Boxlane user/);
-    expect(a.source).toMatch(/bxp-badge\{display:none/);
+    expect(JSON.stringify(a)).not.toMatch(/Boxlane|bxp-badge/);
+    expect(c.tools.domains.map(d => d.domain)).toEqual(expect.arrayContaining(["wvmessages.com", "wvmsg.net"]));
   });
   it("every text case says what the phone keeps", () => {
     for (const c of PHISH_CASES) if (c.artifact.kind === "sms") expect(c.tools.phoneLogs, c.id).toBeTruthy();

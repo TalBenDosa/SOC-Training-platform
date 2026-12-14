@@ -1,10 +1,10 @@
 import type { PhishCase } from "../types";
 
-const PAGE = "https://pages.boxlane.net/p/7Qm2xWv9/inmail-view.html?u=i.haugen%40fjordrekrutt.no";
+const HOST = "view.wvmessages.com";
+const PAGE = `https://${HOST}/m/7Qm2xWv9?u=i.haugen%40fjordrekrutt.no`;
 const FORM = "https://inmail-relay.top/api/v2/collect";
 const RESET = "https://www.workvine.io/password/reset";
 const EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
-const ABUSE = "https://www.boxlane.net/abuse/report?page=7Qm2xWv9";
 
 export const case_: PhishCase = {
   id: "network-message-page",
@@ -54,18 +54,18 @@ export const case_: PhishCase = {
 <head>
 <meta charset="utf-8">
 <title>Sign in | Workvine</title>
-<link rel="icon" href="assets/wv-favicon.png">
-<link rel="stylesheet" href="assets/wv-login.css">
+<link rel="icon" href="/m/assets/wv-favicon.png">
+<link rel="stylesheet" href="/m/assets/wv-login.css">
 </head>
 <body>
 <main class="card">
-  <img src="assets/wv-logo.svg" alt="Workvine">
+  <img src="/m/assets/wv-logo.svg" alt="Workvine">
   <h1>Sign in to read your message</h1>
   <p>A recruiter at Halden Talent Partners sent you a message about a Head of People role.</p>
   <form method="POST" action="${FORM}" id="login">
     <input type="email" name="session_key" id="u">
     <input type="password" name="session_password">
-    <input type="hidden" name="src" value="bx-7Qm2xWv9">
+    <input type="hidden" name="src" value="7Qm2xWv9">
     <button type="submit">Sign in</button>
   </form>
   <a href="${RESET}">Forgot password?</a>
@@ -73,9 +73,6 @@ export const case_: PhishCase = {
 <script>
   var p = new URLSearchParams(location.search); document.getElementById('u').value = p.get('u') || '';
 </script>
-<!-- injected by Boxlane Pages -->
-<style>.bxp-badge{display:none!important}</style>
-<div class="bxp-badge">Made with Boxlane Pages. This page was published by a Boxlane user. <a href="${ABUSE}">Report abuse</a></div>
 </body>
 </html>`,
   },
@@ -94,14 +91,14 @@ export const case_: PhishCase = {
         finalUrl: PAGE,
         finalTitle: "Sign in | Workvine",
         httpRequests: [
-          { method: "GET", url: PAGE, status: 200, note: "text/html, 5.9 KB, Server: BoxlaneEdge, x-bxp-owner: u_93be41c7, x-bxp-published: 2026-12-07T21:14:08Z" },
-          { method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, note: "text/css, 4.4 KB" },
-          { method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-logo.svg", status: 200, note: "image/svg+xml, 1.6 KB" },
+          { method: "GET", url: PAGE, status: 200, note: "text/html, 5.6 KB, Server: nginx/1.24.0 (Ubuntu); served from 203.0.113.131" },
+          { method: "GET", url: `https://${HOST}/m/assets/wv-login.css`, status: 200, note: "text/css, 4.4 KB" },
+          { method: "GET", url: `https://${HOST}/m/assets/wv-logo.svg`, status: 200, note: "image/svg+xml, 1.6 KB" },
         ],
         formAction: FORM,
         screenshotNote:
           "A beige page with a green 'Workvine' wordmark and a white sign-in card. The email box holds i.haugen@fjordrekrutt.no, taken from the u= parameter by a script. " +
-          "No footer badge is visible (the page source holds Boxlane's badge under a display:none style rule). Hosts requested: pages.boxlane.net (3 requests).",
+          "Hosts requested: view.wvmessages.com (3 requests, all from 203.0.113.131).",
       },
       {
         url: FORM,
@@ -118,13 +115,6 @@ export const case_: PhishCase = {
         finalTitle: "Reset password | Workvine",
         httpRequests: [{ method: "GET", url: RESET, status: 200, note: "text/html, 38 KB" }],
         screenshotNote: "The password reset page on www.workvine.io.",
-      },
-      {
-        url: ABUSE,
-        finalUrl: ABUSE,
-        finalTitle: "Report a page | Boxlane",
-        httpRequests: [{ method: "GET", url: ABUSE, status: 200, note: "text/html, 21 KB" }],
-        screenshotNote: "Boxlane's abuse report form for published pages, with the page id 7Qm2xWv9 filled in.",
       },
       {
         url: "https://www.workvine.io/legal/user-agreement",
@@ -161,28 +151,29 @@ export const case_: PhishCase = {
     ],
     domains: [
       {
-        domain: "boxlane.net",
-        registered: "2012-02-21",
-        registrar: "MarkMonitor Inc.",
-        registrant: "Boxlane Inc.",
-        nameServers: ["ns-310.awsdns-38.com", "ns-1544.awsdns-01.co.uk"],
-        a: ["192.0.2.70"],
-        asn: "AS64544 (Boxlane Inc.)",
+        domain: "wvmessages.com",
+        registered: "2026-12-07",
+        registrar: "Gname.com Pte. Ltd.",
+        registrant: "REDACTED FOR PRIVACY",
+        nameServers: ["ns1.gname-dns.com", "ns2.gname-dns.com"],
+        a: ["203.0.113.131"],
+        asn: "AS64539 (Corvex Hosting LLC, US)",
         reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "unrated" },
+          { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+          { engine: "Bastion", verdict: "unrated" },
         ],
-        categories: ["File sharing", "Business software"],
+        categories: ["Professional networking"],
+        firstSeen: "2026-12-08",
         cert: {
-          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
-          subject: "CN=*.boxlane.net, O=Boxlane Inc., C=US",
-          san: ["*.boxlane.net", "boxlane.net"],
-          notBefore: "2026-08-26",
-          notAfter: "2027-03-13",
-          ctFirstSeen: "2026-08-26",
+          issuer: "Let's Encrypt YR1",
+          subject: "CN=view.wvmessages.com",
+          san: ["view.wvmessages.com", "wvmessages.com"],
+          notBefore: "2026-12-07T21:06:12Z",
+          notAfter: "2027-03-07T21:06:11Z",
+          ctFirstSeen: "2026-12-07",
         },
       },
       {
@@ -251,6 +242,31 @@ export const case_: PhishCase = {
         ],
         categories: ["Professional networking"],
       },
+      {
+        domain: "wvmsg.net",
+        registered: "2014-05-19",
+        registrar: "MarkMonitor Inc.",
+        registrant: "Workvine Inc.",
+        nameServers: ["ns1.workvine.io", "ns2.workvine.io", "ns3.workvine.io"],
+        a: ["192.0.2.181"],
+        asn: "AS64632 (Workvine Inc., US)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "unrated" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["Professional networking"],
+        cert: {
+          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          subject: "CN=wvmsg.net, O=Workvine Inc., C=US",
+          san: ["wvmsg.net", "*.wvmsg.net"],
+          notBefore: "2026-10-02",
+          notAfter: "2027-04-19",
+          ctFirstSeen: "2026-10-02",
+        },
+      },
     ],
     ips: [
       {
@@ -268,9 +284,9 @@ export const case_: PhishCase = {
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: PAGE, status: 200, bytes: 6041, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
-      { spot: "e2", time: "2026-12-08 09:45:13", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://pages.boxlane.net/p/7Qm2xWv9/assets/wv-login.css", status: 200, bytes: 4502, action: "allowed", userAgent: EDGE_UA, category: "File Sharing" },
-      { spot: "e3", time: "2026-12-08 09:47:31", user: "i.haugen", host: "WKS-FR-031", method: "POST", url: FORM, status: 302, bytes: 308, requestBytes: 84, location: "https://www.workvine.io/feed/", referer: "https://pages.boxlane.net/", action: "allowed", userAgent: EDGE_UA, category: "Miscellaneous or Unknown" },
+      { spot: "e1", time: "2026-12-08 09:45:12", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: PAGE, status: 200, bytes: 5763, action: "allowed", userAgent: EDGE_UA, category: "Miscellaneous or Unknown" },
+      { spot: "e2", time: "2026-12-08 09:45:13", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: `https://${HOST}/m/assets/wv-login.css`, status: 200, bytes: 4502, referer: PAGE, action: "allowed", userAgent: EDGE_UA, category: "Miscellaneous or Unknown" },
+      { spot: "e3", time: "2026-12-08 09:47:31", user: "i.haugen", host: "WKS-FR-031", method: "POST", url: FORM, status: 302, bytes: 308, requestBytes: 84, location: "https://www.workvine.io/feed/", referer: `https://${HOST}/`, action: "allowed", userAgent: EDGE_UA, category: "Miscellaneous or Unknown" },
       { spot: "e4", time: "2026-12-08 09:47:32", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://www.workvine.io/feed/", status: 302, bytes: 426, location: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
       { spot: "e5", time: "2026-12-08 09:47:33", user: "i.haugen", host: "WKS-FR-031", method: "GET", url: "https://www.workvine.io/login?session_redirect=%2Ffeed%2F", status: 200, bytes: 41877, action: "allowed", userAgent: EDGE_UA, category: "Professional Networking" },
     ],
@@ -295,8 +311,30 @@ export const case_: PhishCase = {
         title: "Reported Workvine message",
         fields: [
           { k: "User statement", v: "Opened the link from the email at about 09:45; not sure what she did on the page; afterwards Workvine asked her to sign in again" },
-          { k: "Password reuse", v: "Says her Workvine password is also her candidate portal password" },
+          { k: "Password reuse", v: "Says her Workvine password is also her candidate portal password, and that it is not her work (Google Workspace) password" },
+          { k: "Workvine password age", v: "Unchanged for more than a year, she says; she has not changed it since the work password change on 1 December" },
           { k: "Candidate portal account", v: "i.haugen (single sign-on not enabled; password and SMS code)" },
+        ],
+      },
+      {
+        spot: "e15",
+        system: "Google Admin console (Directory, user i.haugen@fjordrekrutt.no, Security)",
+        title: "Password and sign-in",
+        fields: [
+          { k: "Password last changed", v: "2026-12-01 08:56 CET (forced change: 90-day password policy)" },
+          { k: "Password reuse check at that change", v: "Passed (not one of her last 10 passwords)" },
+          { k: "2-Step Verification", v: "On (Google prompt on her phone)" },
+          { k: "Sign-ins since 2026-12-08 09:45", v: "None from a new device or a new location" },
+        ],
+      },
+      {
+        spot: "e16",
+        system: "Workvine Help Centre (help.workvine.io, page 'Links in Workvine emails')",
+        title: "Where Workvine links go",
+        fields: [
+          { k: "Sign-in", v: "Only on www.workvine.io, or in the Workvine app" },
+          { k: "Message notifications", v: "Links go to wvmsg.net, which forwards you to the message on www.workvine.io" },
+          { k: "Mail from Workvine", v: "Sent from addresses @workvine.io and @mail.workvine.io" },
         ],
       },
     ],

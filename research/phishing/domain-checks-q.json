@@ -1,0 +1,53 @@
+{
+  "checked": [
+    {
+      "domain": "wvmsg.net",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search: no site or company (network-message-page, Workvine's genuine message-link domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "wvmessages.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search: no site or company (network-message-page, the page host)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "loqvane.io",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search for 'Loqvane': no company, product or site (authenticator-reregistration, the fictional MFA vendor's own domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "loqvane-enroll.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search for 'Loqvane': no company, product or site (authenticator-reregistration, the sender domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "fenmarrow-servicedesk.co.uk",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the Nominet registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); web search for 'Brackenmoor IT Services': no company or site (mailbox-storage-notice, the outsourced desk's genuine sending domain)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brackenmoor-it.co.uk",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the Nominet registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3); web search for 'Brackenmoor IT Services': no company or site (mailbox-storage-notice, name servers and MX of the fictional outsourced desk)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "flickwave-members.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (followed to the registry): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3) (streaming-payment-update, the sender and page domain)",
+      "result": "unregistered"
+    }
+  ]
+}
