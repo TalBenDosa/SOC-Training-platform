@@ -40,8 +40,7 @@ drop policy if exists phishing_progress_read_own on public.phishing_progress;
 create policy phishing_progress_read_own on public.phishing_progress
   for select to authenticated
   using (user_id = auth.uid());
-revoke all on public.phishing_progress from anon;
-revoke insert, update, delete on public.phishing_progress from authenticated;
+revoke all on public.phishing_progress from public, anon, authenticated;
 grant select on public.phishing_progress to authenticated;
 grant all on public.phishing_progress to service_role;
 
@@ -102,7 +101,7 @@ create or replace function public.record_phishing_attempt(
 returns table(first_attempt boolean, first_score integer, xp_earned integer, attempts integer, total_xp integer)
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, pg_temp
 as $$
 declare
   v_score integer := least(greatest(coalesce(p_score, 0), 0), 100);

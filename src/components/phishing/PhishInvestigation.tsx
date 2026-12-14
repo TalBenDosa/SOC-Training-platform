@@ -160,7 +160,11 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
           ...(askFirst && verdict === "malicious" && first && actions.includes(first) ? { first } : {}),
           clears: Object.entries(clears).flatMap(([spot, rs]) => rs.map(reason => ({ spot, reason }))) }),
       });
-      if (!res.ok) throw new Error(res.status === 401 ? "Sign in to submit your investigation." : "The grader did not answer. Try again.");
+      if (!res.ok) throw new Error(
+        res.status === 401 ? "Sign in to submit your investigation."
+        : res.status === 403 ? "Phishing Investigation is not part of your plan."
+        : res.status === 503 ? "Your attempt could not be saved, so it was not graded. Your work is still here: try again."
+        : "The grader did not answer. Try again.");
       const r = (await res.json()) as PhishGradeResult;
       setResult(r); setSheetOpen(false); setPanel("debrief"); setPicker(null);
       // The practice case is never recorded (tutorial.ts).
