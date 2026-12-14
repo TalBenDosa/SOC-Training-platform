@@ -316,7 +316,7 @@ Content-Type: multipart/alternative; boundary="000000000000a41c7e0618d2b5f3"`,
             "The 'Staff apps' tile on the intranet already points there from Monday night. The page looks the same as before, and your username, password and push approval do not change.\n\n" +
             "Why a new address? Our public website on kaurivale.nz is run by an outside web agency. Keeping sign-in on its own domain keeps your sign-in cookies away from the website.\n\n" +
             "If a page at any other address asks for your password, do not type it and report it with the Report button.\n\n" +
-            "Change reference CHG0041187. Questions: IT Service Desk, extension 4400.\n\nNgā mihi,\nKaurivale IT Service Desk",
+            "Change reference CHG0041193. Questions: IT Service Desk, extension 4400.\n\nNgā mihi,\nKaurivale IT Service Desk",
         },
       ],
     },
@@ -324,7 +324,7 @@ Content-Type: multipart/alternative; boundary="000000000000a41c7e0618d2b5f3"`,
       {
         spot: "e8",
         system: "IT service management (change record)",
-        title: "CHG0041187 Staff sign-in on a separate identity domain",
+        title: "CHG0041193 Staff sign-in on a separate identity domain",
         fields: [
           { k: "Requested by", v: "Identity and Access team (a.ngata)" },
           { k: "Approved", v: "Change Advisory Board, 2026-11-26" },

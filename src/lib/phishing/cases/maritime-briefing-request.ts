@@ -136,7 +136,7 @@ Authentication-Results: mx.google.com;
         spf: "v=spf1 ip4:198.51.100.162 ~all",
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc-reports@velmont-institute.org",
         dkim: [{ selector: "vel2025", record: `v=DKIM1; k=rsa; p=${VEL_KEY}` }],
-        a: ["198.51.100.163"],
+        a: ["192.0.2.73"],
         asn: "AS64741 (Duinmark Hosting B.V., NL)",
         lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Government and politics", "Education"],
