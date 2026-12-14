@@ -92,6 +92,22 @@ export function buildLiveShifts(shifts: ShiftRow[], incidents: IncidentRow[], se
     };
   });
 
+  // Reports whose shift has no stored row (shifts from before 0116, or a row since removed):
+  // still shown, grouped by their shift key, with no score or pass (the shift's attacks are unknown).
+  const known = new Set(shifts.map(s => s.id));
+  for (const [key, list] of byShift) {
+    if (known.has(key)) continue;
+    const sorted = [...list].sort((a, b) => ms(a.submitted_at) - ms(b.submitted_at));
+    const keys = new Set(list.map(i => i.incident_key ?? i.story_id ?? String(i.id)));
+    const caughtKeys = new Set(list.filter(i => i.outcome === "passed").map(i => i.incident_key ?? i.story_id ?? String(i.id)));
+    out.push({
+      id: `reports:${key}`, started_at: sorted[0].injected_at ?? sorted[0].submitted_at, ended_at: null, minutes: null,
+      difficulty: null, company: sorted[0].company,
+      attacks: keys.size, caught: caughtKeys.size, score: null, passed: null, detect_rate: null,
+      reports: sorted.map(toReport), legacy: true,
+    });
+  }
+
   for (const s of sessions) {
     if (!s.played_at || (s.id && linked.has(s.id))) continue;
     out.push({

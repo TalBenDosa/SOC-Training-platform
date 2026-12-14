@@ -467,7 +467,7 @@ function LiveDashboardCard({ shifts, error }: { shifts: LiveShift[] | null; erro
                   </span>
                 </summary>
                 <div className="mt-2 space-y-2 border-t border-border/60 pt-2">
-                  {s.legacy ? (
+                  {s.legacy && s.reports.length === 0 ? (
                     <p className="text-xs text-slate-500">Played before shifts were saved in full: only the detection rate ({s.detect_rate ?? "n/a"}%) is known.</p>
                   ) : s.reports.length === 0 ? (
                     <p className="text-xs text-slate-500">No incident report was written in this shift.</p>

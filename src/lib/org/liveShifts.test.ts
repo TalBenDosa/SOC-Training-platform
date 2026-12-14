@@ -57,6 +57,16 @@ describe("buildLiveShifts", () => {
     expect(s.passed).toBeNull();
   });
 
+  it("keeps reports whose shift has no stored row, grouped by shift key", () => {
+    const out = buildLiveShifts([], [inc({ id: 1, shift_key: "old-1", story_id: "a" }), inc({ id: 2, shift_key: "old-1", story_id: "b", outcome: "missed", summary: null })], []);
+    expect(out).toHaveLength(1);
+    expect(out[0].legacy).toBe(true);
+    expect(out[0].reports).toHaveLength(2);
+    expect(out[0].attacks).toBe(2);
+    expect(out[0].caught).toBe(1);
+    expect(out[0].passed).toBeNull();
+  });
+
   it("keeps an older session with no shift row as a legacy line, and drops sessions a shift already covers", () => {
     const out = buildLiveShifts([shift({ session_id: "sess-1" })], [], [session({ id: "sess-1" }), session({ id: "old", played_at: "2026-10-01T09:00:00Z" })]);
     expect(out).toHaveLength(2);
