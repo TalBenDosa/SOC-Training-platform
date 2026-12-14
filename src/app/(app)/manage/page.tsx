@@ -280,7 +280,9 @@ export default function ManagePage() {
   const reasonsFor = (s: StudentRow): string[] => {
     if (s.status !== "active" || s.role !== "student") return [];
     const r: string[] = [];
-    if (s.rooms_started === 0 && s.scenarios_completed === 0 && s.sessions === 0) r.push("not started");
+    // Any learning record counts as a start: rooms, scenarios, solo shifts, answers, lessons,
+    // films and Team Training (all folded into last_active_at by the analytics route).
+    if (!s.last_active_at) r.push("not started");
     else { const seen = s.last_seen_at ?? s.last_active_at; if (seen && Date.now() - Date.parse(seen) >= 14 * 86_400_000) r.push(`not seen for ${Math.floor((Date.now() - Date.parse(seen)) / 86_400_000)} days`); }
     if (s.task_accuracy !== null && s.tasks_graded >= 10 && s.task_accuracy < 60) r.push(`${s.task_accuracy}% right first try`);
     if (s.tasks_unsolved >= 5) r.push(`${s.tasks_unsolved} questions still unsolved`);
