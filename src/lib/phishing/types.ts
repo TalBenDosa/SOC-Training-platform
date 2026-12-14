@@ -735,6 +735,8 @@ export const CLEAR_REASONS = {
   // R4 playtest wave B: a failure that has an innocent, provable cause.
   // R6 playtest: a person who opened the link or page but typed and sent nothing (scope, not a verdict).
   opened_no_data:      { label: "Opened the link or page but sent nothing (no form post, no sign-in)", help: "The rows show the page was loaded, and no POST, sign-in, download or reply follows from that user.", row: true },
+  // Wave O (R9 specialist): a runnable file that was saved and never started (the scope rule of item 3).
+  saved_not_run:       { label: "The file was saved but never started (no process, no installer, no override)", help: "The endpoint shows the file written and nothing started from it: a hunt for its process or installer and for a SmartScreen override returns no rows.", row: true },
   explained_auth_failure: { label: "Authentication fails for an explained reason (mailing list, forwarder, trusted ARC)", help: "A list or forwarder changed the message, so SPF or DKIM breaks on the way; a trusted ARC seal or the list's own records show it passed when it was sent." },
 } as const satisfies Record<string, { label: string; help: string; row?: boolean }>;
 /** Reasons that fit log rows and records first (the picker lists them first on a row). */

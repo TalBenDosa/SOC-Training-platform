@@ -9,7 +9,7 @@ import { checkR11Bytes, checkR11Directory, checkR11Hosts, checkR11ProxyMode, che
 import { PHISH_CASES } from "./cases";
 import { scopeCandidates } from "./collect";
 import { AUTH_FIELDS, gradePhish, GRADING_RULES, SCOPE_KINDS } from "./grade";
-import { AUTH_MEANING, caseGlossary, PHISH_GLOSSARY } from "./guidance";
+import { AUTH_MEANING, caseGlossary, PHISH_GLOSSARY, PROXY_HELP } from "./guidance";
 import { ACTION_WHEN, INDICATOR_TYPES, specAction, type PhishKey } from "./types";
 
 const keys = new Map<string, PhishKey>();
@@ -179,5 +179,37 @@ describe("item 7: glossary and labels", () => {
       expect(r.indicators.find(i => i.spots.includes("s11") && i.found)?.typeCorrect, type).toBe(true);
     }
     expect(PHISH_GLOSSARY.find(g => g.term === "Reply Y / reply STOP")!.def).toMatch(/inactive until you reply/);
+  });
+});
+
+describe("item 8: records", () => {
+  it("Okta session and policy rows name no app; MFA rows name the authenticator", () => {
+    for (const id of ["sso-session-page", "staff-sign-in-address", "shared-file-viewer"]) {
+      for (const r of caseOf(id).tools.signInLog?.rows ?? []) {
+        expect(r.app, `${id} ${r.eventType}`).not.toBe("Okta Dashboard");
+        // user.session.start has no AppInstance target; policy.evaluate_sign_on names the app only for an app sign-on policy.
+        if (/^user\.session\.start/.test(r.eventType)) expect(r.app, `${id} ${r.spot}`).toBe("-");
+      }
+    }
+  });
+  it("meeting-app-download has the two zero-row hunts, and the key clears them as 'saved, never started'", () => {
+    const recs = caseOf("meeting-app-download").tools.businessRecords ?? [];
+    const proc = recs.find(r => r.spot === "e30")!, ev = recs.find(r => r.spot === "e31")!;
+    expect(proc.title).toMatch(/DeviceProcessEvents .*msiexec\.exe/);
+    expect(proc.fields.find(f => f.k === "Results")?.v).toBe("0 rows");
+    expect(ev.title).toMatch(/SmartScreenUserOverride/);
+    expect(ev.fields.find(f => f.k === "SmartScreenUserOverride")?.v).toBe("No rows");
+    expect(keys.get("meeting-app-download")!.clears?.some(c => c.reason === "saved_not_run" && c.spots.includes("e30"))).toBe(true);
+  });
+  it("the 8 Dec device verification reuses her live browser session, as on 7 Dec", () => {
+    const rows = caseOf("speakers-checkin-invite").tools.signInLog!.rows;
+    const s = (spot: string) => rows.find(r => r.spot === spot)!.sessionId;
+    expect(s("e23")).toBe(s("e15"));
+    expect(s("e24")).toBe(s("e15"));
+    expect(s("e13")).toBe(s("e6"));
+    expect(rows.filter(r => /authorization_pending/.test(r.outcome))).toEqual([]);
+  });
+  it("the proxy help line says to check who sent a POST", () => {
+    expect(PROXY_HELP).toMatch(/check who sent it and to which host/);
   });
 });

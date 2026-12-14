@@ -10,10 +10,10 @@ export const key: PhishKey = {
     "Twelve seconds later the invitation carrying that code reached h.brennvik inside a 'room check-in' link; the same VPS asked for two more codes at 09:43:09 and 09:44:27, each followed by an invitation to j.solbakk and e.mortensby. " +
     "At 09:47 she signed in on our device page from her own laptop, consented to mail-cli (her first consent to that client) and verified the code. Three seconds later the VPS, which had been polling, exchanged the code for her tokens, including an offline refresh token, and has refreshed them every five to ten minutes since. " +
     "The two other codes expired unused exactly ten minutes after they were requested (the realm's device code lifespan), so only her account is in the attacker's hands. " +
-    "The join is in the sign-in log alone: same client (mail-cli), the code lifetime (requested 09:41:52, verified 09:47:43, inside ten minutes), and the session id that her browser created at 09:47:31 and the VPS carried from 09:47:46. " +
+    "The join is in the sign-in log alone: same client (mail-cli), the code lifetime (requested 09:41:52, verified 09:47:43, inside ten minutes), and the session id: the device page reused her own browser session 0754e9bc (opened by her webmail sign-in at 07:58, still alive, exactly as the room screen reused her session on Monday), and the VPS carried that id from 09:47:46. " +
     "The mail server log shows what the token was for: three seconds after the exchange the VPS logged in to Dovecot IMAP as h.brennvik with XOAUTH2 and in one session fetched 1,146 messages (186 MB), the whole mailbox; after each refresh it logged in again and picked up only the new mail. It deleted and moved nothing, and Postfix shows no submission as h.brennvik from the VPS: her only submission is her own report through webmail at 10:21. Her research mail has been copied; nothing was sent in her name through our server. " +
     "Her password never left our own sign-in page; what has to go is the offline session and the mail-cli consent (a password reset on top is accepted, not required), then block the VPS, clean up the two unused invitations and tell the organiser that the mailbox is in someone else's hands. " +
-    "Proven or inferred: Keycloak writes no user code into its device events (OAUTH2_DEVICE_AUTH and OAUTH2_DEVICE_VERIFY_USER_CODE carry the client, the scope and the session, not the code), so which of the three codes went to which colleague rests on the order of the mails and the ten-minute code lifespan, an inference to state as one. Her own chain is proven: her verify event and the offline token share session 46621846, and the token was redeemed from the address that asked for the codes.",
+    "Proven or inferred: Keycloak writes no user code into its device events (OAUTH2_DEVICE_AUTH and OAUTH2_DEVICE_VERIFY_USER_CODE carry the client, the scope and the session, not the code), so which of the three codes went to which colleague rests on the order of the mails and the ten-minute code lifespan, an inference to state as one. Her own chain is proven: her verify event and the offline token share session 0754e9bc, and the token was redeemed from the address that asked for the codes.",
   indicators: [
     {
       spots: ["e24", "e25", "e28", "e30", "e31"], type: "account_misused", weight: "required", decides: true, followUp: true, accept: ["odd_timing", "token_granted"],
@@ -21,7 +21,7 @@ export const key: PhishKey = {
         "Tokens for h.brennvik were issued to, and are being refreshed by, a VPS in Stockholm, not her laptop. The code-to-token row carries the session id her own browser created two seconds earlier, so it is her sign-in that the VPS cashed in. " +
         "refresh_token_type=Offline means the token outlives her browser session: it keeps working for 30 days of use unless the offline session or the consent is revoked. A password reset alone does not end it.",
       proof:
-        "Sign-ins: 09:47:46 OAUTH2_DEVICE_CODE_TO_TOKEN for h.brennvik, client mail-cli, from 203.0.113.241 (AS64683 Kolsvik Datacenter AB, Stockholm) with session 46621846-dc45-4cba-b8fe-4dad096ff584, the session created by her LOGIN at 09:47:31 from 10.71.14.37; " +
+        "Sign-ins: 09:47:46 OAUTH2_DEVICE_CODE_TO_TOKEN for h.brennvik, client mail-cli, from 203.0.113.241 (AS64683 Kolsvik Datacenter AB, Stockholm) with session 0754e9bc-9440-4503-a959-95cdaab13301, her own browser session (webmail LOGIN 07:58 from 10.71.14.37), which the device page reused at 09:47:31; " +
         "REFRESH_TOKEN (Offline) from the same IP at 09:52:51, 10:02:56, 10:13:02 and 10:23:07. IP lookup: VPS hosting range in Sweden. Records: mail-cli tokens open IMAP and SMTP.",
     },
     {
@@ -49,7 +49,7 @@ export const key: PhishKey = {
         "She entered the code on our device page, signed in and granted mail-cli access to her mail. The page and the sign-in were real, which is the point of the technique: she approved an outside device. " +
         "GRANT_CONSENT shows it was her first consent to mail-cli, a terminal mail client she does not use; the room screens she used on Monday belong to rooms-display, which needs no consent.",
       proof:
-        "Sign-ins: 09:47:31 LOGIN, 09:47:43 GRANT_CONSENT (openid email imap smtp offline_access) and OAUTH2_DEVICE_VERIFY_USER_CODE for mail-cli, all from her laptop 10.71.14.37 with her Firefox, session 46621846-dc45-4cba-b8fe-4dad096ff584. Records: mail-cli requires consent, rooms-display does not.",
+        "Sign-ins: 09:47:31 LOGIN, 09:47:43 GRANT_CONSENT (openid email imap smtp offline_access) and OAUTH2_DEVICE_VERIFY_USER_CODE for mail-cli, all from her laptop 10.71.14.37 with her Firefox, session 0754e9bc-9440-4503-a959-95cdaab13301 (her webmail session from 07:58, reused by the device page). Records: mail-cli requires consent, rooms-display does not.",
     },
     {
       spots: ["s9", "s10"], type: "device_code_consent", weight: "required", accept: ["unusual_request", "call_to_action", "credential_request"],
@@ -101,7 +101,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["e36", "e46", "e47", "e48", "e49", "e52"], reason: "usual_pattern",
-      explain: "Her own mail use: webmail (Roundcube on 10.71.2.15) logging in to IMAP for her at 07:58 and 10:20 after its own sign-in and token refresh, and her report to soc@isbrevik.no submitted through webmail at 10:21. Same server, same client, her session 0754e9bc: the baseline the logins from 203.0.113.241 do not match.",
+      explain: "Her own mail use: webmail (Roundcube on 10.71.2.15) logging in to IMAP for her at 07:58 and 10:20 after its own sign-in and token refresh, and her report to soc@isbrevik.no submitted through webmail at 10:21. Same server, same client: the baseline the logins from 203.0.113.241 do not match. The VPS rows carry the same session id 0754e9bc, because the device page issued the mail-cli offline token inside her live browser session; the client (mail-cli, not webmail) and the address are what differ, and the offline session outlives a sign-out of the webmail session.",
     },
     {
       spots: ["e4"], reason: "known_thread", accept: ["expected_by_user", "consented_sender"],

@@ -403,6 +403,29 @@ export const case_: PhishCase = {
       ],
     },
     businessRecords: [
+      // Wave O (R9 specialist): the explicit hunts that prove the installer never ran, beyond the timeline window.
+      {
+        spot: "e30",
+        system: "Microsoft Defender XDR (advanced hunting, DeviceProcessEvents)",
+        title: `DeviceProcessEvents | where DeviceName == "hrb-nb-0213" and Timestamp > datetime(2026-12-08T08:59:00Z) | where FileName =~ "msiexec.exe" or ProcessCommandLine has "${FILE_NAME}" or InitiatingProcessCommandLine has "${FILE_NAME}"`,
+        fields: [
+          { k: "Run", v: "2026-12-08 09:31 GMT, by the SOC" },
+          { k: "Time range", v: "2026-12-08 08:59:00 to 09:31:00 GMT" },
+          { k: "Results", v: "0 rows" },
+        ],
+      },
+      {
+        spot: "e31",
+        system: "Microsoft Defender XDR (advanced hunting, DeviceEvents)",
+        title: `DeviceEvents | where DeviceName == "hrb-nb-0213" and Timestamp > datetime(2026-12-08T08:59:00Z) | where ActionType in ("SmartScreenAppWarning", "SmartScreenUserOverride")`,
+        fields: [
+          { k: "Run", v: "2026-12-08 09:31 GMT, by the SOC" },
+          { k: "Time range", v: "2026-12-08 08:59:00 to 09:31:00 GMT" },
+          { k: "Results", v: "1 row" },
+          { k: "Row 1", v: `2026-12-08T08:59:27Z, ActionType SmartScreenAppWarning, FileName ${FILE_NAME}, FolderPath ${DL}, InitiatingProcessFileName smartscreen.exe` },
+          { k: "SmartScreenUserOverride", v: "No rows" },
+        ],
+      },
       {
         spot: "e26",
         system: "Microsoft Defender XDR (advanced hunting, DeviceFileEvents)",

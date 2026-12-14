@@ -59,7 +59,8 @@ export const NO_LINK_HINT = "No link or attachment does not mean safe. Check whe
 export const ARC_LINE = "ARC-Authentication-Results lines are copies: each mail system the message passed through, our own included, writes down the results it saw and seals them. To judge the message, read and mark our gateway's Authentication-Results line, not an ARC copy.";
 
 /** Proxy reading in one line (R3 playtest), shown in every proxy tool at beginner and intermediate. */
-export const PROXY_HELP = "GET = a page was opened. POST with sent bytes = data was typed and sent.";
+// Wave O (R9 newcomer): a POST is not a finding by itself; whose and to where decides.
+export const PROXY_HELP = "GET = a page was opened. POST with sent bytes = data was typed and sent. Then check who sent it and to which host: IT signing in to a real portal is a POST too.";
 
 /** What the authentication results mean for the verdict, in plain words (beginner and intermediate). */
 export const AUTH_MEANING: string[] = [

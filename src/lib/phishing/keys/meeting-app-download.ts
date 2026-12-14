@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "Malvertising: a paid search ad that impersonates a software brand and leads to a copied download page with a different installer. v.hallbjornsdottir's meetro 6.3.9 could no longer join calls (meetro retired 6.3 on 7 December, and on managed laptops the update comes through Intune, where her deadline had not yet arrived), so she searched for the download and clicked the sponsored result at the top. " +
     "The ad click went straight to meetro-desktop.com, a domain registered on 3 December with the owner hidden and a Let's Encrypt certificate from the same evening; meetro's own site is meetro.io, registered in 2015 by Meetro Inc. The page copies meetro's look, version number and even the real retirement notice, and its footer links reach the real meetro.io. " +
     "The download button does not serve meetro's installer. /get/win64 redirects to swiftpkg-cdn.com, a second domain created on 2 December on another hosting network, which served a 6.5 MB MSI signed by Penlowe Systems Ltd. meetro's real 6.4.2 package comes from dl.meetro.io, is 112.8 MB and is signed by Meetro Inc. (the Intune package and its Defender certificate record). " +
-    "Defender shows the file written to her Downloads folder, then a SmartScreen app warning when she opened it and nothing after it: no SmartScreen override, no msiexec, no new process or connection. The installer did not run, so nothing was given away and no account or host is in scope. k.brynjarsson reached the same page through the same ad yesterday, downloaded nothing and installed meetro from the Company Portal eleven minutes later. " +
+    "Defender shows the file written to her Downloads folder, then a SmartScreen app warning when she opened it and nothing after it, and the two hunts run at 09:31 prove it beyond the timeline window: no msiexec or process with the installer's name, and no SmartScreen override. The installer did not run, so nothing was given away and no account or host is in scope. k.brynjarsson reached the same page through the same ad yesterday, downloaded nothing and installed meetro from the Company Portal eleven minutes later. " +
     "Block both attacker hosts at the proxy (never meetro.io or the search provider), block the installer's hash on every endpoint and hunt for other copies, check who else reached the page, tell her to delete the file and install meetro from the Company Portal, and report the ad and both hosts to the search provider, to the hosting providers and to Meetro. Isolating her laptop and resetting her password answer something that did not happen.",
   indicators: [
     {
@@ -66,6 +66,11 @@ export const key: PhishKey = {
   clears: [
     { spots: ["w3"], reason: "brand_owned_domain",
       explain: "meetro.io belongs to Meetro Inc. since 2015 and is the yardstick both attacker hosts fail. It is also why meetro.io must stay unblocked." },
+    {
+      // Wave O (R9 specialist): the zero-row hunts. A saved installer that never started puts nothing in scope.
+      spots: ["e30", "e31"], reason: "saved_not_run", accept: ["opened_no_data"],
+      explain: "The two hunts a responder runs before saying 'it did not run': no msiexec and no process with the installer's name on her laptop since the download, and the only SmartScreen event is the warning at 08:59:27, with no override after it. The file sits in Downloads unopened past the warning, which is why neither her laptop nor her account is in scope and the response is to delete and block it, not to isolate or reset.",
+    },
     { spots: ["e29", "e28", "e4"], reason: "real_infrastructure", accept: ["brand_owned_domain", "approved_change"],
       explain: "The company's own meetro 6.4.2 package came from dl.meetro.io, is signed by Meetro Inc. and is deployed through Intune and the Company Portal. This is the genuine installer and the way staff are meant to get it." },
   ],
