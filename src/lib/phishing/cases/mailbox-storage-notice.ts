@@ -143,6 +143,7 @@ Received-SPF: Pass (protection.outlook.com: domain of fenmarrow-itdesk.com
   },
   tools: {
     people: [
+      { user: "r.ashworth", role: "Finance analyst (reported the message)" },
       { user: "d.mensah", role: "Network control engineer" },
       { user: "k.oyelaran", role: "Water quality scientist" },
       { user: "p.whitcombe", role: "Customer billing officer" },

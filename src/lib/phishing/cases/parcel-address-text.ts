@@ -56,6 +56,10 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "s.dunphy", role: "Office coordinator (sent the screenshot)" },
+    ],
     phoneLogs: "No phone logs. Texts and calls are not recorded anywhere the SOC can search, and no web proxy data covers this phone: the screenshot is the only copy of the thread.",
     urls: [
       {

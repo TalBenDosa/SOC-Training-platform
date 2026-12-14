@@ -145,6 +145,7 @@ Received-SPF: Pass (protection.outlook.com: domain of tripsella-booking.com
   },
   tools: {
     people: [
+      { user: "h.kestley", role: "Travel and events coordinator (reported the message)" },
       { user: "j.penhallow", role: "Event coordinator" },
       { user: "r.amberley", role: "Venue sales manager" },
     ],

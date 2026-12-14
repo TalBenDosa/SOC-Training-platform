@@ -204,6 +204,8 @@ Received-SPF: Pass (protection.outlook.com: domain of lindqvistmedical.se
   },
   tools: {
     people: [
+      { user: "s.abildgaard", role: "Accounts payable clerk (entered the bank change)" },
+      { user: "j.thybo", role: "Finance, second approver for vendor bank changes" },
       { user: "r.holmgaard", role: "Accounts payable clerk" },
       { user: "m.kjaergaard", role: "Purchasing manager, medical devices" },
     ],

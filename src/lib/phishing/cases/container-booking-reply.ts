@@ -191,6 +191,7 @@ Received-SPF: Pass (protection.outlook.com: domain of nordhavn-shipping.dk
   },
   tools: {
     people: [
+      { user: "t.ahlgrimm", role: "Operations, export bookings (reported the reply)" },
       { user: "j.ostendorf", role: "Export documentation clerk" },
       { user: "m.lindholm", role: "Booking coordinator at Nordhavn Shipping (partner company, outside our directory)" },
     ],

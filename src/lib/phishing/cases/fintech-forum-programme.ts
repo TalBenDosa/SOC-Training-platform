@@ -169,6 +169,7 @@ Received-SPF: Fail (protection.outlook.com: domain of alpinefintechforum.ch does
   },
   tools: {
     people: [
+      { user: "l.marbach", role: "Credit risk officer (reported the message)" },
       { user: "m.gisler", role: "Head of retail banking" },
       { user: "r.ammann", role: "Credit officer" },
       { user: "t.kaufmann", role: "Compliance officer" },

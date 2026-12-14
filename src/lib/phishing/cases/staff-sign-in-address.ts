@@ -88,6 +88,8 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "j.mcalister", role: "Packhouse planner, Te Puke site (reported the page)" },
+      { user: "a.ngata", role: "Identity and access team (IT)" },
       { user: "t.harland", role: "Packhouse supervisor" },
       { user: "r.devlin", role: "Export logistics coordinator" },
     ],

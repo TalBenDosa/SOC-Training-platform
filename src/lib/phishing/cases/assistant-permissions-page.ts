@@ -131,6 +131,7 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "k.amsel", role: "Associate, commercial litigation (opened the ticket)" },
       { user: "r.thibodeau", role: "Associate, real estate" },
       { user: "m.dhaliwal", role: "Legal assistant" },
       { user: "a.mcrae", role: "Partner, commercial litigation" },

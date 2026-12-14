@@ -5,7 +5,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { checkR11Bytes, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "../../../scripts/phish-gate-r11";
+import { checkR11Bytes, checkR11Directory, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "../../../scripts/phish-gate-r11";
 import { PHISH_CASES } from "./cases";
 import { scopeCandidates } from "./collect";
 import { gradePhish, GRADING_RULES, SCOPE_KINDS } from "./grade";
@@ -22,11 +22,11 @@ beforeAll(async () => {
 const caseOf = (id: string) => PHISH_CASES.find(c => c.id === id)!;
 
 describe("wave O gates hold on every shipped case", () => {
-  it("G64-G67 report nothing", () => {
+  it("G64-G68 report nothing", () => {
     const out: string[] = [];
     const rep = (code: string, id: string, m: string) => out.push(`${id} [${code}] ${m}`);
     for (const c of PHISH_CASES) {
-      checkR11Hosts(c, rep); checkR11Bytes(c, rep); checkR11ProxyMode(c, rep);
+      checkR11Hosts(c, rep); checkR11Bytes(c, rep); checkR11ProxyMode(c, rep); checkR11Directory(c, rep);
       const k = keys.get(c.id); if (k) checkR11Scope(c, k, rep);
     }
     expect(out).toEqual([]);
@@ -129,5 +129,24 @@ describe("item 5: layered containment", () => {
     expect(INDICATOR_TYPES.app_consent.label).toMatch(/consent screen/);
     expect(keys.get("assistant-permissions-page")!.indicators.some(i => i.type === "app_consent" && i.weight === "required")).toBe(true);
     expect(keys.get("speakers-checkin-invite")!.indicators.some(i => i.type === "device_code_consent")).toBe(true);
+  });
+});
+
+describe("item 6: the staff directory is complete", () => {
+  const dir = (id: string) => new Map((caseOf(id).tools.people ?? []).map(p => [p.user, p.role]));
+  it("names the people the testers looked for", () => {
+    expect([...dir("supplier-remittance-update").keys()]).toEqual(expect.arrayContaining(["s.abildgaard", "j.thybo"]));
+    expect(dir("bank-device-text").size).toBeGreaterThan(0);
+    expect(dir("contract-signature-request").get("t.mokoena")).toMatch(/Legal counsel/);
+    expect(dir("network-message-page").get("i.haugen")).toBeTruthy();
+    expect(dir("network-message-page").get("h.dahl")).toMatch(/mailbox removed/);
+    expect(dir("meeting-app-download").get("a.sveinsdottir")).toMatch(/IT/);
+    expect(dir("guest-photos-page").get("d.camacho")).toBeTruthy();
+  });
+  it("the gate flags a missing reporter", () => {
+    const c = caseOf("parcel-address-text");
+    const out: string[] = [];
+    checkR11Directory({ ...c, tools: { ...c.tools, people: [{ user: "x.other", role: "Clerk" }] } }, (code, _id, m) => out.push(`${code} ${m}`));
+    expect(out.join(" ")).toMatch(/G68 s\.dunphy/);
   });
 });

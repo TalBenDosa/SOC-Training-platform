@@ -101,6 +101,7 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "t.vuletin", role: "Fleet technical coordinator, Split base (reported the page)" },
       { user: "l.mardesic", role: "Fleet technical manager" },
     ],
     urls: [

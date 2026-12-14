@@ -277,6 +277,7 @@ Received-SPF: Pass (protection.outlook.com: domain of rufvera-notify.com
   },
   tools: {
     people: [
+      { user: "c.zwyssig", role: "Compliance officer (reported the notice)" },
       { user: "r.lauber", role: "Account executive, commercial lines" },
       { user: "p.egli", role: "Claims handler" },
       { user: "d.frei", role: "Underwriting assistant" },

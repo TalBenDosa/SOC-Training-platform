@@ -149,6 +149,7 @@ Content-Transfer-Encoding: 7bit`,
   },
   tools: {
     people: [
+      { user: "h.brennvik", role: "Researcher, Sea Ice group (sent the message to the SOC)" },
       { user: "j.solbakk", role: "Sea-ice researcher" },
       { user: "e.mortensby", role: "Oceanographer" },
       { user: "k.aasen", role: "Glaciologist" },

@@ -132,6 +132,7 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "t.salmi", role: "DevOps engineer (asked in the SOC channel)" },
       { user: "m.korhonen", role: "Gameplay programmer" },
       { user: "j.nieminen", role: "Build engineer" },
       { user: "s.lahtinen", role: "Technical artist" },

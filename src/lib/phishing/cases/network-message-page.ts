@@ -81,11 +81,12 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "i.haugen", role: "Recruitment consultant (reported the message)" },
       { user: "e.solberg", role: "Recruitment consultant" },
       { user: "k.nygaard", role: "Recruitment consultant" },
       { user: "m.lie", role: "Resourcing coordinator" },
       { user: "t.berge", role: "Account manager" },
-      { user: "h.dahl", role: "Office administrator" },
+      { user: "h.dahl", role: "Office administrator until 30 November 2026 (left the company; account and mailbox removed)" },
     ],
     urls: [
       {

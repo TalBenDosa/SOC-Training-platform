@@ -78,6 +78,7 @@ export const case_: PhishCase = {
   tools: {
     phoneLogs: "Texts are not logged on the phones or by IT; the carrier keeps the sender, line, time and size of each text, not its content (Records). Web traffic from company phones goes through the proxy (Proxy logs).",
     people: [
+      { user: "n.hribar", role: "Customer service lead (mailed the SOC)" },
       { user: "m.zajc", role: "Warehouse operative (holds the company card ending 2290 for courier and freight charges)" },
       { user: "p.kos", role: "Purchasing assistant" },
     ],

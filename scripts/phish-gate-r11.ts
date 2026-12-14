@@ -14,6 +14,9 @@
  *  G67  one scope rule (R9 tier1): a host is in scope only when attack code ran on it, so every scope host has a
  *       payload_ran indicator with an endpoint row on that host; a host is never in scope in a case whose key
  *       has no payload_ran indicator (a file saved and never started is quarantined, not scoped).
+ *  G68  the staff directory is complete (R9, every tester): every case has tools.people, and every person of the
+ *       organisation named in the brief, in a tool row (user, recipient, sender) or in a record is in it, the
+ *       reporter included. A person seen only at another domain (a partner) is not required.
  */
 import { scopeCandidates } from "../src/lib/phishing/collect";
 import type { PhishCase, PhishKey } from "../src/lib/phishing/types";
@@ -79,4 +82,29 @@ export function checkR11Scope(c: PhishCase, k: PhishKey, report: Report): void {
     const on = ran.some(i => i.spots.some(sp => rows.some(r => r.spot === sp && r.host.toUpperCase() === h.toUpperCase())));
     if (!on) report("G67", c.id, `host ${h} is in scope but no payload_ran spot is an endpoint row on it`);
   }
+}
+
+// ── G68 ──────────────────────────────────────────────────────────────────────
+const HANDLE = /\b([a-z]\.[a-z][a-z-]+)(?:@([a-z0-9.-]+\.[a-z]{2,}))?/g;
+export function checkR11Directory(c: PhishCase, report: Report): void {
+  const t = c.tools;
+  if (!t.people?.length) { report("G68", c.id, "no staff directory (tools.people): the reporter and every colleague named in the case need a role line"); return; }
+  const own = (c.org.domain ?? "").toLowerCase();
+  const seen = new Map<string, boolean>(); // handle -> seen bare or at our own domain
+  const scan = (text?: string) => {
+    if (!text) return;
+    for (const m of text.toLowerCase().matchAll(HANDLE)) {
+      const [, h, d] = m;
+      if (/\.(exe|dll|js|css|png|zip|msi|lnk|pdf|html?|php|txt|xlsx|docx|json|log)$/.test(h)) continue;
+      const ours = !d || (own && d.endsWith(own));
+      seen.set(h, (seen.get(h) ?? false) || !!ours);
+    }
+  };
+  scan(c.brief);
+  t.proxyLogs?.forEach(r => scan(r.user)); t.signInLog?.rows.forEach(r => scan(r.user)); t.endpointEvents?.rows.forEach(r => scan(r.user));
+  t.auditLogs?.forEach(l => l.rows.forEach(r => scan(r.user)));
+  t.mailboxSearch?.rows.forEach(r => { scan(r.recipient); scan(r.sender); });
+  t.businessRecords?.forEach(r => { scan(r.title); r.fields.forEach(f => { scan(f.k); scan(f.v); }); });
+  const named = new Set(t.people.map(p => p.user.toLowerCase().split("@")[0]));
+  for (const [h, ours] of seen) if (ours && !named.has(h)) report("G68", c.id, `${h} is named in the case but not in the staff directory (tools.people)`);
 }

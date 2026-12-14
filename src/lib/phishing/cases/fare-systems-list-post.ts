@@ -263,6 +263,8 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
   },
   tools: {
     people: [
+      { user: "t.vesela", role: "Fare systems engineer (reported the message)" },
+      { user: "k.benes", role: "Microsoft 365 administrator (IT)" },
       { user: "m.hrubes", role: "Fare systems engineer" },
       { user: "l.kratochvil", role: "Ticketing operations manager" },
     ],

@@ -149,6 +149,7 @@ Received-SPF: Pass (protection.outlook.com: domain of orbimail.io designates
   },
   tools: {
     people: [
+      { user: "b.farrant", role: "Account executive (forwarded the message)" },
       { user: "n.oduya", role: "Office manager" },
       { user: "f.lindsay", role: "Customer success lead" },
       { user: "c.marwood", role: "Junior developer" },

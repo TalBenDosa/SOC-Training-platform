@@ -145,6 +145,7 @@ Authentication-Results: mx.google.com;
   },
   tools: {
     people: [
+      { user: "r.ashdown", role: "Housing officer (reported the message)" },
       { user: "k.mcgarry", role: "Housing officer" },
       { user: "d.oyelaran", role: "Repairs coordinator" },
     ],

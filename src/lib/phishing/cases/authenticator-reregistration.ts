@@ -141,6 +141,7 @@ Received-SPF: Pass (protection.outlook.com: domain of azmeerhoven-it.com
   },
   tools: {
     people: [
+      { user: "l.declercq", role: "Ward nurse (reported the message)" },
       { user: "n.peeters", role: "Ward nurse, cardiology" },
       { user: "j.claes", role: "Radiographer" },
       { user: "s.wouters", role: "Pharmacy technician" },

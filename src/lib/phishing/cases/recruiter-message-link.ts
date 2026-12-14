@@ -86,6 +86,7 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "s.ong", role: "Head of Treasury (opened the ticket)" },
       { user: "d.nair", role: "Grains trader" },
       { user: "w.chua", role: "Risk analyst" },
       { user: "k.rajan", role: "Treasury operations officer" },

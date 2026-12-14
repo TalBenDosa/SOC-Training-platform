@@ -107,6 +107,7 @@ Content-Type: multipart/alternative;
   },
   tools: {
     people: [
+      { user: "s.pichler", role: "Institute administrator, Institute of Earth Sciences (forwarded the message)" },
       { user: "m.hofbauer", role: "Research associate, geophysics" },
     ],
     urls: [

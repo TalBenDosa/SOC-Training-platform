@@ -146,6 +146,10 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
     },
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "s.roth", role: "Treasury, administers the Paylio Business wallet (reported the message)" },
+    ],
     urls: [
       {
         url: BTN,

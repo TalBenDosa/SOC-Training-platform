@@ -82,6 +82,11 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "n.alberola", role: "Purchasing and stores coordinator (sent the screenshot)" },
+      { user: "r.soriano", role: "Hospital director" },
+    ],
     phoneLogs: "Texts are not logged on the phone or by IT: the thread on her phone is the only copy. Web traffic from company phones goes through the proxy (Proxy logs).",
     urls: [
       {

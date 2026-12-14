@@ -51,6 +51,10 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "m.verhoef", role: "Dentist (reported the texts)" },
+    ],
     phoneLogs: "No phone logs. Texts and calls are not recorded anywhere the SOC can search, and no web proxy data covers this phone; the asset register (Records) lists the phone, not what it received.",
     urls: [
       {

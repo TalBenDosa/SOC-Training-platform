@@ -128,6 +128,10 @@ Authentication-Results: mx.google.com;
     },
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "t.mokoena", role: "Legal counsel (reported the message)" },
+    ],
     urls: [
       {
         url: ENV,

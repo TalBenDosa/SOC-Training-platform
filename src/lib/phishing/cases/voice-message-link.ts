@@ -235,6 +235,7 @@ Received-SPF: Pass (protection.outlook.com: domain of dunwray-alerts.com
   },
   tools: {
     people: [
+      { user: "r.ashgrove", role: "Income officer, rent arrears team (reported the notification)" },
       { user: "j.thornbury", role: "Housing officer" },
       { user: "s.blackwood", role: "Income officer" },
       { user: "e.tolliver", role: "Customer contact centre lead" },

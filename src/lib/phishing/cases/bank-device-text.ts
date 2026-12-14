@@ -54,6 +54,12 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "f.weidinger", role: "Head of finance (called the service desk)" },
+      { user: "j.brandl", role: "IT desk, central bakery" },
+      { user: "r.oberle", role: "Finance, second approver for bank payments" },
+    ],
     phoneLogs: "No phone logs. The Intune record (Records) holds the phone's inventory, not its texts, calls or browsing; the bank's own audit export is in Records.",
     urls: [],
     domains: [

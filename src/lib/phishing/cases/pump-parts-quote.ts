@@ -211,6 +211,10 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
   },
   tools: {
     people: [
+      { user: "r.kamphorst", role: "Sales at Pumvara, our pump-parts supplier (outside our directory)" },
+      { user: "s.dewaele", role: "Maintenance planner" },
+      { user: "a.bekaert", role: "Accounts payable" },
+      { user: "f.claeys", role: "Finance controller" },
       { user: "m.desmet", role: "Maintenance technician, processing lines" },
       { user: "j.vanacker", role: "Line maintenance supervisor" },
     ],

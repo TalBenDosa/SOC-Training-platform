@@ -54,6 +54,11 @@ export const case_: PhishCase = {
     ],
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "d.okeke", role: "IT technician (sent the screenshot)" },
+      { user: "h.pryce", role: "Business manager, Trust central office" },
+    ],
     phoneLogs: "No phone logs. The device management record (Records) lists the phone; it keeps no texts, calls or browsing. The screenshot is the only copy of the thread.",
     urls: [
       {

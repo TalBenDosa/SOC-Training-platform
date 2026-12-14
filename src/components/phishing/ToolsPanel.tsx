@@ -936,7 +936,7 @@ function RecordsTool({ records, people }: { records: NonNullable<Tools["business
   return (
     <>
       {people?.length ? (
-        <Section title="Staff directory: people named in these records">
+        <Section title="Staff directory: people named in this case">
           {people.map(p => <KV key={p.user} k={p.user} v={p.role} mono={false} />)}
         </Section>
       ) : null}

@@ -145,6 +145,10 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio-notices.com
     },
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "o.keaveny", role: "Operations and finance lead, manages the Paylio Business account (reported the message)" },
+    ],
     urls: [
       {
         url: BTN,

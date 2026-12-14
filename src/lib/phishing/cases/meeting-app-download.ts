@@ -155,6 +155,8 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "v.hallbjornsdottir", role: "Project engineer (asked the service desk)" },
+      { user: "a.sveinsdottir", role: "IT support, packages apps for Intune" },
       { user: "k.brynjarsson", role: "Drilling engineer" },
     ],
     urls: [

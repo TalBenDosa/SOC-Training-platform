@@ -94,6 +94,7 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "e.sjoberg", role: "Home care nurse (asked the ICT service desk)" },
       { user: "j.holmqvist", role: "Social services caseworker" },
       { user: "s.nyberg", role: "Planning officer" },
       { user: "k.ostlund", role: "Payroll administrator" },

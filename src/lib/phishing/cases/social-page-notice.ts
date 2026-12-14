@@ -146,6 +146,10 @@ X-MS-Exchange-Processed-By-BccFoldering: 15.02.1748.010`,
     },
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "g.ferraris", role: "Marketing coordinator, runs the company page on circlo (reported the message)" },
+    ],
     urls: [
       {
         url: POST_LINK,

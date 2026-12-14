@@ -136,6 +136,7 @@ Received-SPF: Pass (protection.outlook.com: domain of trivanto-mail.com
   },
   tools: {
     people: [
+      { user: "j.pengelly", role: "Office manager, buys office supplies through Cartwell Plus (asked for the release)" },
       { user: "r.mcbride", role: "Port operations coordinator" },
     ],
     urls: [

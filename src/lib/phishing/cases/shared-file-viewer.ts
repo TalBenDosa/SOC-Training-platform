@@ -115,6 +115,7 @@ export const case_: PhishCase = {
   },
   tools: {
     people: [
+      { user: "a.fauvel", role: "Operations manager (opened the ticket)" },
       { user: "l.perrin", role: "Programme officer" },
       { user: "s.garnier", role: "Finance assistant" },
     ],

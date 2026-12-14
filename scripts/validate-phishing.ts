@@ -33,7 +33,7 @@ import { checkR7, checkR7Set } from "./phish-gate-r7";
 import { checkWaveK, checkWaveKSet } from "./phish-gate-wave-k";
 import { checkR8Sources } from "./phish-gate-r8";
 import { checkR10Twins } from "./phish-gate-r10";
-import { checkR11Bytes, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "./phish-gate-r11";
+import { checkR11Bytes, checkR11Directory, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "./phish-gate-r11";
 import { checkR9Browsers, checkR9Dns, checkR9Eop, checkR9Formats, checkR9People, checkR9PhoneLogs, checkR9Terms } from "./phish-gate-r9";
 
 // keys/index.ts imports "server-only", which throws outside React Server; load keys directly.
@@ -909,6 +909,7 @@ const ANSWER_WORDS = /\b(phish(ing)?|scam|fake|fraud(ulent)?|malicious|spoof(ed)
     checkR11Hosts(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR11Bytes(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
     checkR11ProxyMode(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
+    checkR11Directory(c, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));
   }
   // Round 6: base rate of expert cases and the play pack order.
   checkR6Set(LISTED_CASES, keys, (code, id, m) => errors.push(`${id}: [${code}] ${m}`));

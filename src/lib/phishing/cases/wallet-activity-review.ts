@@ -125,6 +125,10 @@ Authentication-Results: mx.google.com;
     },
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "k.tamm", role: "Office and finance manager, manages the Paylio business wallet (forwarded the message)" },
+    ],
     urls: [
       {
         url: BTN,

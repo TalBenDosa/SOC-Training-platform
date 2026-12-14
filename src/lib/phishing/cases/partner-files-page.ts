@@ -126,6 +126,12 @@ export const case_: PhishCase = {
 </html>`,
   },
   tools: {
+    // Wave O (R9 playtest): the staff directory, reporter first.
+    people: [
+      { user: "i.carvalhal", role: "Financial controller (reported the page)" },
+      { user: "r.queimado", role: "Chief financial officer" },
+      { user: "l.brasio", role: "Audit manager at Esterlim & Associados, our external auditor (outside our directory)" },
+    ],
     urls: [
       {
         url: PAGE,
