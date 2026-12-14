@@ -27,11 +27,11 @@ const SUBJ = "Quote Q-26-04417 is ready: Brnistra Yachting d.o.o.";
 const MSGID = "<q26-04417.1796717115.a7c3@portal.brontemar.com>";
 const BM_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3wZibLTx9a5O4TlT+DzWihF4hf5le10GM5S1LocN3MgrBBJlOYu7bvGy0Mi0PTo+wadEJa2epna2vMantGKIenvjmw6EgLG5RhuvMa2nOuhMqp2vcm8qJpA7/NCrwJNVWH3WY6GaNaGXSwfJB6Ip+DyW28fJUQdCJ/4QMUVF7LVkqvrsA/Li5huVTeUQMm/yjiq3GfBxTzfu/IMHYHxozm5pwxPDuaBVObzzX9Pkarwf4pH0RW81xg3n4WZwESaAbqrIwGvcUufC/kaRs0O0iONGhN6vl5B2yJk8UCkDtB8t2lxJSSIZc2U2Di/Nnhth9DF0jpOZuKbLZuCffGH8SQIDAQAB";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 const VQ_CERT = {
   issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
@@ -178,7 +178,7 @@ export const case_: PhishCase = {
         dkim: [{ selector: "bm2026", record: `v=DKIM1; k=rsa; p=${BM_KEY}` }],
         a: ["198.51.100.190"],
         asn: "AS64797 (Carsolink Hosting S.r.l., IT)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business", "Shopping"],
         firstSeen: "2008-05-02",
       },
@@ -188,7 +188,7 @@ export const case_: PhishCase = {
         asn: VQ,
         reputation: CLEAN,
         categories: ["Business", "Shopping"],
-        firstSeen: "2021-09-14",
+        firstSeen: "2021-09-14", lastSeen: "2026-12-08",
         cert: {
           issuer: "Let's Encrypt YR1",
           subject: `CN=${HOST}`,
@@ -206,7 +206,7 @@ export const case_: PhishCase = {
         nameServers: ["ns1.velquard.net", "ns2.velquard.net"],
         a: ["203.0.113.192"],
         asn: VQ,
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Content delivery networks", "Information technology"],
         firstSeen: "2013-07-19",
         cert: VQ_CERT,
@@ -215,17 +215,17 @@ export const case_: PhishCase = {
         domain: "challenge.velquard.net",
         a: ["203.0.113.192"],
         asn: VQ,
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Content delivery networks"],
         firstSeen: "2016-02-23",
         cert: VQ_CERT,
       },
     ],
     ips: [
-      { ip: "203.0.113.190", asn: VQ, country: "Netherlands", rdns: "edge-ams-190.velquard.net", reputation: CLEAN },
-      { ip: "203.0.113.191", asn: VQ, country: "Netherlands", rdns: "edge-ams-191.velquard.net", reputation: CLEAN },
-      { ip: "203.0.113.192", asn: VQ, country: "Netherlands", rdns: "edge-ams-192.velquard.net", reputation: CLEAN },
-      { ip: "198.51.100.189", asn: "AS64797 (Carsolink Hosting S.r.l.)", country: "Italy", rdns: "mx-out.brontemar.com", reputation: CLEAN },
+      { ip: "203.0.113.190", asn: VQ, country: "Netherlands", rdns: "edge-ams-190.velquard.net", category: "Content delivery network", sharedDomains: 1840, reputation: CLEAN },
+      { ip: "203.0.113.191", asn: VQ, country: "Netherlands", rdns: "edge-ams-191.velquard.net", category: "Content delivery network", sharedDomains: 1840, reputation: CLEAN },
+      { ip: "203.0.113.192", asn: VQ, country: "Netherlands", rdns: "edge-ams-192.velquard.net", category: "Content delivery network", sharedDomains: 1840, reputation: CLEAN },
+      { ip: "198.51.100.189", asn: "AS64797 (Carsolink Hosting S.r.l.)", country: "Italy", rdns: "mx-out.brontemar.com", category: "Hosting", sharedDomains: 0, reputation: CLEAN },
     ],
     proxyTz: "CET (UTC+1)",
     proxyLogs: [

@@ -43,11 +43,11 @@ const NRD = "Newly Registered Domain";
 const PERMS = "openid profile email offline_access mail.read";
 
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 
 export const case_: PhishCase = {
@@ -236,7 +236,7 @@ export const case_: PhishCase = {
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@nimbus365.net",
         a: ["192.0.2.104"],
         asn: "AS64742 (Nimbus Software Ltd., IE)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business software", "Productivity"],
         firstSeen: "2009-07-02",
         cert: {
@@ -252,7 +252,7 @@ export const case_: PhishCase = {
         domain: "login.nimbus365.net",
         a: ["192.0.2.105"],
         asn: "AS64742 (Nimbus Software Ltd., IE)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business software", "Authentication"],
         firstSeen: "2012-02-14",
         cert: {
@@ -275,14 +275,14 @@ export const case_: PhishCase = {
         dmarc: "v=DMARC1; p=none; rua=mailto:dmarc@clausewren.app",
         a: ["203.0.113.23"],
         asn: "AS64744 (Vesterkrog Cloud ApS, DK)",
-        reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "unrated", note: "Registered 2026-12-02; first certificate the same day" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+        lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch", note: "Registered 2026-12-02; first certificate the same day" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
-        categories: ["Business software"],
+        categories: ["Business software", "Newly Registered Domain"],
         firstSeen: "2026-12-02",
         cert: {
           issuer: "Let's Encrypt YE1",
@@ -305,7 +305,7 @@ export const case_: PhishCase = {
         dkim: [{ selector: "ip2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA52Zzh2zDI3RejSE1+cj2wwpyL1vMFjORpCI2XrXYEtE5JpHt8b3v0qZ5ya+bXploJddW3nVXHQSLdJqJqzESwB5j9pW9MqMOj10djXRAozZDu67/5M801poymBHS6auFL79syUSQno5oCINvSO706rAzPrmfrYJoA7896wF4Ot/+pcLPhJGH+lFG/tdXxyJObKjW2tzitZL8W/vK+59mkti2hqtzmBgge87dYc/owl/FUx51cIqnahtcGfuCVHMZVIv2RMbVbalFSmGrIIhOUKLCFfMzSFv4405EPIGS0sULQR//tD6x4JLuicSLZKoy261i3mUNW01vFWMfitZN1QIDAQAB" }],
         a: ["198.51.100.184"],
         asn: "AS64634 (Inkpath Systems Ltd., IE)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business software", "Electronic signature"],
         firstSeen: "2010-09-02",
         cert: {
@@ -328,7 +328,7 @@ export const case_: PhishCase = {
         mx: ["0 ellerwyn-legal-ca.mx.nimbus365.net"],
         spf: "v=spf1 include:spf.nimbus365.net -all",
         dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@ellerwyn-legal.ca",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Legal"],
         firstSeen: "2004-03-09",
       },
@@ -339,12 +339,12 @@ export const case_: PhishCase = {
         asn: "AS64744 (Vesterkrog Cloud ApS)",
         country: "Denmark",
         rdns: "vm-23.cph1.vesterkrog-dns.net",
-        reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated", note: "VPS hosting range; address leased 2026-12-01; certificate for clausewren.app served since 2026-12-02" },
-          { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "clean" },
+        category: "Hosting", sharedDomains: 1, reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo", note: "VPS hosting range; address leased 2026-12-01; certificate for clausewren.app served since 2026-12-02" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
       },
       {
@@ -352,21 +352,21 @@ export const case_: PhishCase = {
         asn: "AS64743 (Dunmerrow Fibre Inc.)",
         country: "Canada",
         rdns: "gw1.ellerwyn-legal.ca",
-        reputation: CLEAN,
+        category: "Business network", sharedDomains: 0, reputation: CLEAN,
       },
       {
         ip: "198.51.100.141",
         asn: "AS64634 (Inkpath Systems Ltd.)",
         country: "Ireland",
         rdns: "api-egress-02.inkpath.net",
-        reputation: CLEAN,
+        category: "Business network", sharedDomains: 0, reputation: CLEAN,
       },
       {
         ip: "192.0.2.105",
         asn: "AS64742 (Nimbus Software Ltd.)",
         country: "Ireland",
         rdns: "login.nimbus365.net",
-        reputation: CLEAN,
+        category: "Business network", sharedDomains: 1, reputation: CLEAN,
       },
     ],
     messageTrace: { recipients: 6, delivered: 5 },
@@ -383,18 +383,18 @@ export const case_: PhishCase = {
     },
     proxyTz: "EST (UTC-5)",
     proxyLogs: [
-      { spot: "e6", time: "2026-12-08 08:47:31", ...K, method: "GET", url: "https://intranet.ellerwyn-legal.ca/", status: 200, bytes: 51206, action: "allowed", category: "Business and Economy" },
+      { spot: "e6", time: "2026-12-08 08:47:31", ...K, method: "GET", url: "https://intranet.ellerwyn-legal.ca/", status: 200, bytes: 51206, action: "allowed", category: "Legal" },
       { spot: "e7", time: "2026-12-08 10:12:31", ...R, method: "GET", url: `${PILOT}?r=t9c1e8`, status: 302, bytes: 293, location: AUTH_R, action: "allowed", category: NRD },
-      { spot: "e8", time: "2026-12-08 10:12:32", ...R, method: "GET", url: AUTH_R, status: 200, bytes: 21480, action: "allowed", category: "Business and Economy" },
-      { spot: "e9", time: "2026-12-08 10:12:57", ...R, method: "POST", url: CONSENT, status: 302, bytes: 277, requestBytes: 398, location: CB_R, action: "allowed", category: "Business and Economy" },
+      { spot: "e8", time: "2026-12-08 10:12:32", ...R, method: "GET", url: AUTH_R, status: 200, bytes: 21480, action: "allowed", category: "Business software" },
+      { spot: "e9", time: "2026-12-08 10:12:57", ...R, method: "POST", url: CONSENT, status: 302, bytes: 277, requestBytes: 398, location: CB_R, action: "allowed", category: "Business software" },
       { spot: "e10", time: "2026-12-08 10:12:58", ...R, method: "GET", url: CB_R, status: 302, bytes: 344, location: HOME, action: "allowed", category: NRD },
       { spot: "e11", time: "2026-12-08 10:12:59", ...R, method: "GET", url: HOME, status: 200, bytes: 26614, action: "allowed", category: NRD },
       { spot: "e12", time: "2026-12-08 10:30:58", ...K, method: "GET", url: `${PILOT}?r=k7f3a2`, status: 302, bytes: 340, location: AUTH, action: "allowed", category: NRD },
-      { spot: "e13", time: "2026-12-08 10:30:59", ...K, method: "GET", url: AUTH, status: 200, bytes: 21511, action: "allowed", category: "Business and Economy" },
-      { spot: "e14", time: "2026-12-08 10:31:45", ...K, method: "POST", url: CONSENT, status: 302, bytes: 284, requestBytes: 436, location: CB_K, action: "allowed", category: "Business and Economy" },
+      { spot: "e13", time: "2026-12-08 10:30:59", ...K, method: "GET", url: AUTH, status: 200, bytes: 21511, action: "allowed", category: "Business software" },
+      { spot: "e14", time: "2026-12-08 10:31:45", ...K, method: "POST", url: CONSENT, status: 302, bytes: 284, requestBytes: 436, location: CB_K, action: "allowed", category: "Business software" },
       { spot: "e15", time: "2026-12-08 10:31:46", ...K, method: "GET", url: CB_K, status: 302, bytes: 333, location: "/welcome", action: "allowed", category: NRD },
       { spot: "e16", time: "2026-12-08 10:31:47", ...K, method: "GET", url: WELCOME, status: 200, bytes: 9318, action: "allowed", category: NRD },
-      { spot: "e17", time: "2026-12-08 10:44:12", ...K, method: "GET", url: "https://servicedesk.ellerwyn-legal.ca/new", status: 200, bytes: 33780, action: "allowed", category: "Business and Economy" },
+      { spot: "e17", time: "2026-12-08 10:44:12", ...K, method: "GET", url: "https://servicedesk.ellerwyn-legal.ca/new", status: 200, bytes: 33780, action: "allowed", category: "Legal" },
     ],
     signInLog: {
       source: "Nimbus ID sign-in log (interactive and non-interactive), tenant ellerwyn-legal.nimbus365.net",

@@ -65,7 +65,7 @@ export const key: PhishKey = {
       // Wave O (R9 newcomer): the reporter is the one who typed her password, so both the call that asks what she did
       // and the result to her are right; neither is required, because the proxy row already shows what she sent.
       { action: "contact_actor_user", optional: true }, { action: "notify_user", optional: true }],
-    wrong: ["close_tune_detection", "isolate_host"],
+    wrong: ["close_tune_detection", "isolate_host", "genuine_go_ahead"],
   },
   skills: ["Deciding whose host it is from WHOIS and the brand's own list, not by eye", "Reading where a form posts", "Proxy logs as proof of submission", "Why a clean domain reputation is not a verdict"],
   reference:

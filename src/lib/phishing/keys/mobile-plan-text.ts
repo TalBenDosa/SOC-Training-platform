@@ -30,7 +30,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["notify_user", { action: "text_stop", alt: ["report_junk_phone"] }],
-    wrong: ["reset_credentials", "isolate_host", "block_ip"],
+    wrong: ["reset_credentials", "isolate_host", "block_ip", "genuine_go_ahead"],
   },
   clears: [
     { spots: ["s10", "s4"], reason: "brand_owned_domain", accept: ["real_infrastructure"],

@@ -105,7 +105,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "isolate_host"],
+    wrong: ["close_tune_detection", "isolate_host", "genuine_go_ahead"],
   },
   scope: {
     recipients: [U],

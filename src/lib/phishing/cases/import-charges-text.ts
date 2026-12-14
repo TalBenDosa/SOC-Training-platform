@@ -172,12 +172,12 @@ export const case_: PhishCase = {
         nameServers: ["ns1.veltrapost.com", "ns2.veltrapost.com"],
         a: ["198.51.100.35"],
         asn: "AS64524 (Veltra Post N.V., NL)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Category: URL shortener" },
-          { engine: "Bastion", verdict: "clean" },
+        lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel", note: "Category: URL shortener" },
+          { engine: "Bastion" },
         ],
         categories: ["URL shortener", "Shipping and logistics"],
         firstSeen: "2021-04-02",
@@ -201,12 +201,12 @@ export const case_: PhishCase = {
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@veltrapost.com",
         a: ["198.51.100.36"],
         asn: "AS64524 (Veltra Post N.V., NL)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2008-05-23", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Shipping and logistics"],
         cert: {
@@ -230,12 +230,12 @@ export const case_: PhishCase = {
         dkim: [{ selector: "pl2026", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0nGrS5IA/BHyHDQLMjVrVlm2DhS7a3XVgelawqKO0qUYSIBmzAZAfqpI03fJxiSMDf3QliC3HSWtj57J/LKfQus1jkJdog0fMQkHsLKrP3dkb8vBvOAx/y+EQq3KGWTjMmHKDlkAQGHVlYoMB5e+DQ8UIAKprSzBjCjEnaOLQZEtkH9vx0qT9nNGYSaiJOoiqsbeISNtd6QwXP64GPLp5Q3aSiC8IeecSt6/Gq5KEVfPKNVN12Buu9MyPOF/MI2ILMbqXKkN8YdGPafMb6uOwbg2KDf+RftF9kHHaT2tTHzFwowCrccGQ+70GcHxDtsRNAWJYOU7HO9Oo3MReTNwrQIDAQAB" }],
         a: ["192.0.2.130"],
         asn: "AS64626 (Paylio Payments Europe S.A., LU)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2015-03-05", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Finance", "Online payments"],
         cert: {
@@ -252,12 +252,12 @@ export const case_: PhishCase = {
         nameServers: ["ns1.paylio.money", "ns2.paylio.money", "ns3.paylio.money"],
         a: ["192.0.2.130"],
         asn: "AS64626 (Paylio Payments Europe S.A., LU)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2015-03-05", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Finance", "Online payments"],
         cert: {
@@ -280,8 +280,8 @@ export const case_: PhishCase = {
       { spot: "e6", time: "2026-12-08 08:52:15", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHARGES, status: 200, bytes: 47306, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e7", time: "2026-12-08 08:52:16", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHARGES_API, status: 200, bytes: 1912, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
       { spot: "e8", time: "2026-12-08 08:54:31", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "POST", url: PAY_POST, status: 303, bytes: 612, requestBytes: 58, location: CHECKOUT, referer: CHARGES, action: "allowed", userAgent: IOS_UA, category: "Shipping and Logistics" },
-      { spot: "e9", time: "2026-12-08 08:54:32", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHECKOUT, status: 200, bytes: 63804, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
-      { spot: "e10", time: "2026-12-08 08:54:33", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHECKOUT_JS, status: 200, bytes: 211442, referer: "https://checkout.paylio.money/", action: "allowed", userAgent: IOS_UA, category: "Financial Services" },
+      { spot: "e9", time: "2026-12-08 08:54:32", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHECKOUT, status: 200, bytes: 63804, referer: "https://www.veltrapost.com/", action: "allowed", userAgent: IOS_UA, category: "Finance" },
+      { spot: "e10", time: "2026-12-08 08:54:33", user: NA, host: PHONE, clientIp: "10.37.8.31", method: "GET", url: CHECKOUT_JS, status: 200, bytes: 211442, referer: "https://checkout.paylio.money/", action: "allowed", userAgent: IOS_UA, category: "Finance" },
     ],
     businessRecords: [
       {

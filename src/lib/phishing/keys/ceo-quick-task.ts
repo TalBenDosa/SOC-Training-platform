@@ -83,7 +83,7 @@ export const key: PhishKey = {
   authDecisive: true,
   actions: {
     required: ["verify_out_of_band", "contact_actor_user", "purge_mailboxes", "notify_user", { action: "fix_mail_filter_gap", optional: true }, { action: "block_sender", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "release_message", "isolate_host", "block_hash", "report_mule_account"],
+    wrong: ["close_tune_detection", "release_message", "isolate_host", "block_hash", "report_mule_account", "genuine_go_ahead"],
   },
   skills: ["Reading our gateway's SPF, DKIM and DMARC results", "A forged From of our own domain", "Reply-To versus From", "Gift card requests", "What DMARC p=none lets through", "Why a normal-looking request is not proof"],
   reference:

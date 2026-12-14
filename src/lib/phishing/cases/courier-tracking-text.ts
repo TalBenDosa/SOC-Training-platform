@@ -96,12 +96,12 @@ export const case_: PhishCase = {
         nameServers: ["ns1.veltrapost.com", "ns2.veltrapost.com"],
         a: ["198.51.100.35"],
         asn: "AS64524 (Veltra Post N.V., NL)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "suspicious", note: "Category: URL shortener" },
-          { engine: "Bastion", verdict: "clean" },
+        lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel", note: "Category: URL shortener" },
+          { engine: "Bastion" },
         ],
         categories: ["URL shortener", "Shipping and logistics"],
         firstSeen: "2021-04-02",
@@ -125,12 +125,12 @@ export const case_: PhishCase = {
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@veltrapost.com",
         a: ["198.51.100.36"],
         asn: "AS64524 (Veltra Post N.V., NL)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2008-05-23", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Shipping and logistics"],
         cert: {

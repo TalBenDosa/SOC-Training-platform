@@ -40,8 +40,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["h3", "h2", "h5"], type: "bad_reputation", weight: "bonus",
-      explain: "Two intel engines rate the sending address suspicious, and their notes are facts you can weigh: it has sent mail with 40 different From domains since 30 November, organisations that have nothing to do with each other, which no single sender is entitled to do, and it is not in Cartwell's SPF range (192.0.2.160/28).",
-      proof: "IP lookup: Arclight suspicious (mail with 40 different From domains since 2026-11-30), Northwatch suspicious (mail to spam-trap addresses on 2026-12-08); DNS query: _spf.cartwell.co.uk lists 192.0.2.160/28 only.",
+      explain: "Two intel engines have notes on the sending address, and they are facts you can weigh: it has sent mail with 40 different From domains since 30 November, organisations that have nothing to do with each other, which no single sender is entitled to do, and it is not in Cartwell's SPF range (192.0.2.160/28).",
+      proof: "IP lookup: Arclight 'Sent mail with 40 different From domains since 2026-11-30', Northwatch 'Mail to spam-trap addresses on 2026-12-08'; DNS query: _spf.cartwell.co.uk lists 192.0.2.160/28 only.",
     },
     {
       spots: ["s8", "s5"], type: "unusual_request", weight: "bonus",
@@ -98,7 +98,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["block_url", "block_sender", "notify_user", "deny_release_all", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "genuine_go_ahead"],
   },
   authDecisive: true,
   skills: ["Exact-domain spoofing and DMARC", "Following click-tracking redirects to the final host", "Comparing with the brand's real sending infrastructure", "Deciding on quarantine release requests"],

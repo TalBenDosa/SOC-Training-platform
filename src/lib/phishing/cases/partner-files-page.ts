@@ -29,11 +29,11 @@ const VH_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4cdsxDOtFCVex9nCB/8m
 const SHA_1 = "8e0b020da85d308c165e5964f6b76bef720f61f1af5a84f6fe13a29d5ac3666a";
 const SHA_2 = "28787f326971ccdaa922ce8f6a84cbc58061e11175d9111997d5330af1c1805d";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 const BX_CERT = {
   issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
@@ -188,12 +188,12 @@ export const case_: PhishCase = {
         nameServers: ["ns-310.awsdns-38.com", "ns-1544.awsdns-01.co.uk"],
         a: ["192.0.2.70"],
         asn: "AS64544 (Boxlane Inc.)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2012-02-24", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["File sharing", "Business software"],
         cert: {
@@ -209,7 +209,7 @@ export const case_: PhishCase = {
         domain: "share.boxlane.net",
         a: ["192.0.2.70"],
         asn: "AS64544 (Boxlane Inc.)",
-        reputation: CLEAN,
+        firstSeen: "2012-02-24", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["File sharing"],
         cert: BX_CERT,
       },
@@ -217,7 +217,7 @@ export const case_: PhishCase = {
         domain: "api.boxlane.net",
         a: ["192.0.2.70"],
         asn: "AS64544 (Boxlane Inc.)",
-        reputation: CLEAN,
+        firstSeen: "2012-02-24", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["File sharing"],
         cert: BX_CERT,
       },
@@ -226,7 +226,7 @@ export const case_: PhishCase = {
         spf: "v=spf1 ip4:192.0.2.182 ip4:192.0.2.183 -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc-rua@boxlane.net",
         dkim: [{ selector: "bx2026", record: `v=DKIM1; k=rsa; p=${BX_KEY}` }],
-        reputation: CLEAN,
+        firstSeen: "2012-02-24", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["File sharing", "Email (transactional)"],
       },
       {
@@ -240,16 +240,16 @@ export const case_: PhishCase = {
         dkim: [{ selector: "mail2026", record: `v=DKIM1; k=rsa; p=${VH_KEY}` }],
         a: ["198.51.100.187"],
         asn: "AS64760 (Calhandra Hosting, Lda., PT)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business", "Accounting and auditing"],
         firstSeen: "2011-05-02",
       },
     ],
     ips: [
-      { ip: "192.0.2.70", asn: "AS64544 (Boxlane Inc.)", country: "United States", rdns: "edge-70.boxlane.net", reputation: CLEAN },
-      { ip: "192.0.2.183", asn: "AS64544 (Boxlane Inc.)", country: "United States", rdns: "mta-out-03.mail.boxlane.net", reputation: CLEAN },
-      { ip: "198.51.100.186", asn: "AS64760 (Calhandra Hosting, Lda.)", country: "Portugal", rdns: "mail.esterlim.pt", reputation: CLEAN },
-      { ip: "203.0.113.212", asn: "AS64761 (Mondegal Fibra S.A.)", country: "Portugal", reputation: CLEAN },
+      { ip: "192.0.2.70", asn: "AS64544 (Boxlane Inc.)", country: "United States", rdns: "edge-70.boxlane.net", category: "Business network", sharedDomains: 1, reputation: CLEAN },
+      { ip: "192.0.2.183", asn: "AS64544 (Boxlane Inc.)", country: "United States", rdns: "mta-out-03.mail.boxlane.net", category: "Email (transactional)", sharedDomains: 0, reputation: CLEAN },
+      { ip: "198.51.100.186", asn: "AS64760 (Calhandra Hosting, Lda.)", country: "Portugal", rdns: "mail.esterlim.pt", category: "Hosting", sharedDomains: 0, reputation: CLEAN },
+      { ip: "203.0.113.212", asn: "AS64761 (Mondegal Fibra S.A.)", country: "Portugal", category: "Broadband", sharedDomains: 0, reputation: CLEAN },
     ],
     proxyTz: "WET (UTC+0)",
     proxyLogs: [

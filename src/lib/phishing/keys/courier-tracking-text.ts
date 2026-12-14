@@ -7,7 +7,7 @@ export const key: PhishKey = {
     "A genuine Veltra Post delivery update. It sits in the same thread as last month's genuine delivery text, the tracking number follows the same format, " +
     "and the short link is on vltr.post, a domain Veltra Post N.V. has owned since 2021 (.post is a sponsored domain reserved for postal operators). " +
     "Expanded, it lands on the tracking page on veltrapost.com, which shows the parcel and asks for nothing: no fee, no card, no sign-in. " +
-    "Short links and 'today' are normal in delivery texts; what makes the redelivery lures malicious is a stranger's number, a fresh domain and a payment request, none of which are here. One engine rates vltr.post suspicious with the note 'Category: URL shortener': some engines mark every short-link domain that way. The WHOIS block shows who owns it, and that is what counts.",
+    "Short links and 'today' are normal in delivery texts; what makes the redelivery lures malicious is a stranger's number, a fresh domain and a payment request, none of which are here. One engine files vltr.post under 'URL shortener': that is what a brand's own short-link domain is. The WHOIS block shows who owns it, and that is what counts.",
   indicators: [],
   decoys: [
     { spot: "s9", explain: "A short link, but on the brand's own short domain: WHOIS registrant Veltra Post N.V. since 2021, and it redirects only to veltrapost.com tracking." },

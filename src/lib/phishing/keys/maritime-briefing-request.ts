@@ -68,7 +68,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "release_message", "mark_spam", "reset_credentials", "isolate_host"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "reset_credentials", "isolate_host", "genuine_go_ahead"],
   },
   auth: {
     sendingIp: "203.0.113.17",

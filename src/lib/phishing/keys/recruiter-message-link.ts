@@ -77,7 +77,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "isolate_host", "block_sender"],
+    wrong: ["close_tune_detection", "isolate_host", "block_sender", "genuine_go_ahead"],
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {

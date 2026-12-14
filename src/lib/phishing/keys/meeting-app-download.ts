@@ -44,7 +44,7 @@ export const key: PhishKey = {
     {
       spots: ["e25"], type: "bad_reputation", weight: "bonus",
       explain:
-        "Windows SmartScreen warned when she opened the installer: the file has little or no reputation, which a widely installed vendor package does not. One engine also rates the download host's address suspicious (it serves installers on host names first seen in December). An engine label supports the finding at most; the domain age and the signer decide it.",
+        "Windows SmartScreen warned when she opened the installer: the file has little or no reputation, which a widely installed vendor package does not. One engine also notes that the download host's address serves installers on host names first seen in December. An intel note supports the finding at most; the domain age and the signer decide it.",
     },
     {
       spots: ["e18", "e24", "e7"], type: "user_clicked", weight: "bonus",
@@ -75,7 +75,7 @@ export const key: PhishKey = {
     required: ["block_url", "block_hash", "quarantine_file", "check_clicks", "notify_user", "report_brand",
       { action: "block_ip", optional: true }, { action: "warn_recipients", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "isolate_host", "reset_credentials", "block_sender", "purge_mailboxes"],
+    wrong: ["close_tune_detection", "isolate_host", "reset_credentials", "block_sender", "purge_mailboxes", "genuine_go_ahead"],
   },
   // R7 light intermediate scope (accounts only): nothing ran and nothing was typed, so none.
   scope: { recipients: [], accounts: [], hosts: [] },

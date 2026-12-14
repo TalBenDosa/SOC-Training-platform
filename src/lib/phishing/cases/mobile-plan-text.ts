@@ -100,12 +100,12 @@ export const case_: PhishCase = {
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@telvio.eu",
         a: ["198.51.100.41"],
         asn: "AS64525 (Telvio Nederland B.V., NL)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2006-04-10", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Telecommunications", "Shopping"],
         cert: {

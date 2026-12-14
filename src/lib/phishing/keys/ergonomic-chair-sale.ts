@@ -62,7 +62,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["mark_spam", "notify_user"],
-    wrong: ["reset_credentials", "isolate_host", "block_hash"],
+    wrong: ["reset_credentials", "isolate_host", "block_hash", "genuine_go_ahead"],
   },
   clears: [
     { spots: ["h5", "h1", "h6"], reason: "aligned_auth", accept: ["real_infrastructure"],

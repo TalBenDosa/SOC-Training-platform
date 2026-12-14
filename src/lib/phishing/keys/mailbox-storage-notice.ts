@@ -79,7 +79,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "genuine_go_ahead"],
   },
   skills: ["Checking who owns a sender domain (WHOIS)", "Outsourced services that mail from outside", "Brand-plus-word domains", "SPF pass on a domain that is not ours"],
   reference:

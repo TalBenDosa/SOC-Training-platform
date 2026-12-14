@@ -26,9 +26,9 @@ export const key: PhishKey = {
       spots: ["w1", "s7", "e3", "e4", "e5", "e6", "e7", "e8"], type: "new_domain", weight: "required", decides: true,
       explain:
         "The ownership record decides who runs the page. telvio-esim.com was created on 7 December, the day before the text, at a retail registrar with the owner hidden; its Let's Encrypt certificate was issued at 06:41 UTC the same day and first logged in certificate transparency that day. " +
-        "A carrier that has held telvio.eu since 2006, with its own name servers and an organisation-validated certificate, does not put its account PIN form on a one-day-old domain with none of its fingerprints. Smishing kits register domains in bulk and drop them within days, so most of them are still unrated on day one: five engines with no opinion is the normal picture, not a sign the domain is fine.",
+        "A carrier that has held telvio.eu since 2006, with its own name servers and an organisation-validated certificate, does not put its account PIN form on a one-day-old domain with none of its fingerprints. Smishing kits register domains in bulk and drop them within days, so most of them have no intel note on day one: an empty intel record is the normal picture, not a sign the domain is fine.",
       proof:
-        "Domain lookup / WHOIS: telvio-esim.com registered 2026-12-07, Dominet (HK) Limited, REDACTED FOR PRIVACY, ns1/ns2.alidns.com; certificate Let's Encrypt YR2, notBefore 2026-12-07 06:41 UTC, CT first seen 2026-12-07; all five engines unrated. telvio.eu: 2006-04-07, Telvio Nederland B.V., ns1 to ns3.telvio.eu, Sectigo OV certificate.",
+        "Domain lookup / WHOIS: telvio-esim.com registered 2026-12-07, Dominet (HK) Limited, REDACTED FOR PRIVACY, ns1/ns2.alidns.com; certificate Let's Encrypt YR2, notBefore 2026-12-07 06:41 UTC, CT first seen 2026-12-07; no intel engine has a note on it. telvio.eu: 2006-04-07, Telvio Nederland B.V., ns1 to ns3.telvio.eu, Sectigo OV certificate.",
     },
     {
       spots: ["e14"], type: "unusual_request", accept: ["threat_consequence", "claim_contradicted"], weight: "required", decides: true,
@@ -88,7 +88,7 @@ export const key: PhishKey = {
       { action: "user_guidance", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "isolate_host", "reimage_device", "text_stop", "bank_cancel_card"],
+    wrong: ["close_tune_detection", "isolate_host", "reimage_device", "text_stop", "bank_cancel_card", "genuine_go_ahead"],
   },
   // R7 playtest: the light intermediate scope step (accounts only). She posted the form; y.brosius only opened it.
   scope: { recipients: [], accounts: ["a.feltgen@kelsbour.lu"], hosts: [] },

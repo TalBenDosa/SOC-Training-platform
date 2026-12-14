@@ -45,7 +45,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["block_url", "check_clicks", "notify_user", { action: "report_junk_phone", optional: true }, { action: "report_brand", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "isolate_host", "text_stop", "block_number_mdm", "reset_credentials"],
+    wrong: ["close_tune_detection", "isolate_host", "text_stop", "block_number_mdm", "reset_credentials", "genuine_go_ahead"],
   },
   skills: ["Delivery texts that copy the courier's template", "Checking a link's domain owner and age", "A brand's own link domains (WHOIS owner and its earlier texts)", "Small-fee card harvesting"],
   reference:

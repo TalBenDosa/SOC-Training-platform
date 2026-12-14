@@ -27,8 +27,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["a1"], type: "malicious_hash", weight: "required",
-      explain: "The archive's only entry is a JScript file whose hash was first seen this morning and is rated suspicious by one engine. That label is one opinion; the sandbox is the proof: detonated, it fetches a DLL and starts a beacon. No customs release looks like this.",
-      proof: "Attachment tool: inner SHA-256 2570e299... (Kestrel suspicious); sandbox: wscript.exe, GET http://203.0.113.86/gate/q8.dat, rundll32 on q8.dat, TLS to 203.0.113.87:2222 every 60 seconds.",
+      explain: "The archive's only entry is a JScript file whose hash was first submitted this morning, once. An unknown hash proves nothing either way; the sandbox is the proof: detonated, it fetches a DLL and starts a beacon. No customs release looks like this.",
+      proof: "Attachment tool: inner SHA-256 2570e299... (first submitted 2026-12-08 07:55 UTC, one upload); sandbox: wscript.exe, GET http://203.0.113.86/gate/q8.dat, rundll32 on q8.dat, TLS to 203.0.113.87:2222 every 60 seconds.",
     },
     {
       spots: ["a1"], type: "risky_attachment", weight: "required",
@@ -124,7 +124,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "genuine_go_ahead"],
   },
   scope: {
     recipients: ["t.ahlgrimm@elbquai-spedition.de", "j.ostendorf@elbquai-spedition.de"],

@@ -6,11 +6,11 @@ const M1_SUBJECT = "Invitation: Indo-Pacific maritime dialogue, Canberra, 24 Nov
 const VEL_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0J36ih7QuUsuCD4NjZq1oTiXC5iMSGfuBKikvYQ7gAYO7ZXoy0XVOEiDdrdtmlghiOicl6vrVjipUURQM0Ed+au/3sBIBc9BTl9QHEYSXfu7E/MFkTVMih93S5VdenxwCp2p8kzdLGxRujgVIfbcGFfzK3rW7Nlqy25ePPaDZEgXLtstsoig5FJaIb2A5DN17kG2ZMifSiPfu3z1Zd+JjmcWuzpkMRQ71oCQyqX4Bip+N+Ev6+qD3xUQintUwTYv8LzAIFJPbtUBmyg0r4dcrC1TtnZ4I9QJbjPm2woQpoQGRXeq+azWXP7epd5dl+lMtY6UaxoELnRR90NPKYObfQIDAQAB";
 
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 
 export const case_: PhishCase = {
@@ -138,7 +138,7 @@ Authentication-Results: mx.google.com;
         dkim: [{ selector: "vel2025", record: `v=DKIM1; k=rsa; p=${VEL_KEY}` }],
         a: ["198.51.100.163"],
         asn: "AS64741 (Duinmark Hosting B.V., NL)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Government and politics", "Education"],
         firstSeen: "2008-04-02",
       },
@@ -154,7 +154,7 @@ Authentication-Results: mx.google.com;
         dkim: [{ selector: "pm2024", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvYyHRI85mqxomQWyBSvHT8rrw73yXbQu69JlaV1cj4wbIRmKMirYCKQlzctCa6e3VorlLE70NmjaLHNOayJ6YkxZGX5RLfFUNoxDoSIqSyBBTh44qvvSL9cbPlJP8c+/J/29lNhFYqphwnzSBhwYFOXtkmBvsXwORKyw9n4+YfcCIoofGAo1YeiknoUgFW1y99OfHAmCov3iTLtznTc5SlNC1K+O1JPEUw7AGVuHyIgDB53ZznE6AYpzWn5SAAElbUR/MmwLrKJod1lK+gIwRAu/GCHgEGNTvUE28bul+CxRtqKqUmwiUCV+tkhV8ZRCrcHFRXawwQkanMz8WDOhhwIDAQAB" }],
         a: ["198.51.100.212"],
         asn: "AS64610 (Orbimail GmbH, DE)",
-        reputation: CLEAN,
+        firstSeen: "2011-04-22", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Free webmail"],
         cert: {
           issuer: "Sectigo RSA Domain Validation Secure Server CA",
@@ -174,7 +174,7 @@ Authentication-Results: mx.google.com;
         mx: ["1 smtp.google.com"],
         spf: "v=spf1 include:_spf.google.com ~all",
         dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@carrowmere.org.au",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Government and politics", "Education"],
         firstSeen: "2006-09-12",
       },
@@ -185,12 +185,12 @@ Authentication-Results: mx.google.com;
         asn: "AS64740 (Tarnhollow Hosting LLC)",
         country: "United States",
         rdns: "vps-17.tarnhollow-host.net",
-        reputation: [
-          { engine: "Arclight", verdict: "unrated" },
-          { engine: "Vigilo", verdict: "unrated", note: "VPS hosting range; address leased 2026-12-02" },
-          { engine: "Northwatch", verdict: "unrated" },
-          { engine: "Kestrel", verdict: "unrated", note: "Outbound SMTP from this address first seen 2026-12-03" },
-          { engine: "Bastion", verdict: "clean" },
+        category: "Hosting", sharedDomains: 0, reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo", note: "VPS hosting range; address leased 2026-12-02" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel", note: "Outbound SMTP from this address first seen 2026-12-03" },
+          { engine: "Bastion" },
         ],
       },
       {
@@ -198,7 +198,7 @@ Authentication-Results: mx.google.com;
         asn: "AS64741 (Duinmark Hosting B.V.)",
         country: "Netherlands",
         rdns: "mail.velmont-institute.org",
-        reputation: CLEAN,
+        category: "Hosting", sharedDomains: 0, reputation: CLEAN,
       },
     ],
     messageTrace: { recipients: 1, delivered: 1 },

@@ -5,7 +5,7 @@ export const key: PhishKey = {
   verdict: "legitimate",
   summary:
     "A genuine Paylio service notice: the annual business-account review that payment institutions run to keep their customer records current. What makes it look wrong is that Paylio sends these notices from paylio-notices.com, a domain it registered three weeks ago, " +
-    "so the sender is new to the user, the link host is new, the certificate is a few weeks old and most reputation engines have not rated it yet (one flags it only for being new). None of that is evidence. Ownership is. " +
+    "so the sender is new to the user, the link host is new, the certificate is a few weeks old and the intel sources have little on it beyond its first-seen date. None of that is evidence. Ownership is. " +
     "The domain lookup shows paylio-notices.com registered by Paylio Payments Europe S.A. at MarkMonitor, on Paylio's own name servers ns1 to ns3.paylio.money, with an organisation-validated certificate naming Paylio: the same fingerprints as paylio.money. " +
     "The mail left from mta-21.em.paylio.money, the server that sends Paylio's statements, the DKIM signature d=paylio-notices.com verifies and aligns with From, and DMARC passes under p=reject. " +
     "The button lands on the Paylio login on www.paylio.money, and it asks for nothing on its own. The finance register shows Rathmoy Ceramics has held a Paylio Business account since 2024. " +

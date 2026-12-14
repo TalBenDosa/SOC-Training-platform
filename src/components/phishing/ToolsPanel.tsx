@@ -7,7 +7,7 @@ import { Fragment, useCallback, useContext, useEffect, useLayoutEffect, useMemo,
 import { Code2, FileSearch, Globe, Link2, Mail, Network, QrCode, Search, Server, Play, Loader2, Terminal, ScrollText, KeyRound, MonitorSmartphone, Inbox, Database, FileClock } from "lucide-react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import type { DomainIntel, PhishCase, SigVerify } from "@/lib/phishing/types";
+import type { DomainIntel, IntelNote, PhishCase, SigVerify } from "@/lib/phishing/types";
 import { ARC_LINE, BEGINNER_ARC_NOTE, caseGlossary, stripArcHeaders, guidanceAt, plainHelp, PROXY_HELP, type GlossaryTab, type Guidance } from "@/lib/phishing/guidance";
 import { collectCase, knownDomains, urlToolEntries, type Found } from "@/lib/phishing/collect";
 import { Spot, SpotContext } from "./spots";
@@ -35,9 +35,6 @@ const localTitle = (zone: CaseZone | null, tz?: string) => (zone ? `local time, 
 
 type Tab = "headers" | "urls" | "domains" | "dns" | "ips" | "files" | "qr" | "source" | "trace" | "proxy" | "signin" | "endpoint" | "mailbox" | "records" | "audit";
 
-// Wave Q (Tal 2026-12-14): an engine's label is one opinion among several, never the answer. Every label is drawn
-// in the same neutral style, so no colour shouts a verdict (gate G73 keeps the labels themselves from deciding).
-const REP_LABEL_CLS = "border-slate-600 bg-slate-700/30 text-slate-300";
 
 function KV({ k, v, mono = true }: { k: string; v?: React.ReactNode; mono?: boolean }) {
   if (v === undefined || v === null || v === "") return null;
@@ -198,6 +195,9 @@ export function ToolsPanel({ c, onFill, found: given }: { c: PhishCase; onFill?:
         {tab === "ips" && c.tools.ips?.map(ip => (
           <Section key={ip.ip} title={ip.ip}>
             <KV k="ASN" v={ip.asn} /><KV k="Country" v={ip.country} mono={false} /><KV k="Reverse DNS" v={ip.rdns} />
+            <KV k="Category" v={ip.category} mono={false} />
+            <KV k="Domains here" v={`${ip.sharedDomains} (passive DNS: registered domains that resolve to this address)`} mono={false} />
+            <KV k="First seen" v={ip.firstSeen} /><KV k="Last seen" v={ip.lastSeen} />
             <Reputation rep={ip.reputation} />
           </Section>
         ))}
@@ -496,16 +496,18 @@ function UrlTool({ c, urls, ran, run }: { c: PhishCase; urls: { url: string; whe
   );
 }
 
-function Reputation({ rep }: { rep: DomainIntel["reputation"] }) {
+// Wave S (Tal 2026-12-14): the intel sources show facts only (category, first and last seen, the domains on an
+// address, each engine's own note), never a verdict label. Gate G80.
+function Reputation({ rep }: { rep: IntelNote[] }) {
+  const noted = rep.filter(r => r.note);
+  const quiet = rep.filter(r => !r.note).map(r => r.engine);
   return (
     <div className="mt-1 space-y-1 border-t border-border/60 pt-2">
-      <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Reputation</div>
-      {rep.map(r => (
-        <div key={r.engine} className="flex items-center justify-between gap-2 text-[12px]">
-          <span className="text-slate-300">{r.engine}{r.note && <span className="text-slate-500"> · {r.note}</span>}</span>
-          <span className={cn("rounded border px-1.5 py-0.5 text-[10.5px] font-semibold uppercase", REP_LABEL_CLS)}>{r.verdict}</span>
-        </div>
+      <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">Intel engine notes</div>
+      {noted.map(r => (
+        <div key={r.engine} className="text-[12px]"><span className="text-slate-300">{r.engine}</span><span className="text-slate-400"> · {r.note}</span></div>
       ))}
+      {quiet.length > 0 && <div className="text-[12px] text-slate-500">No note from {quiet.join(", ")}.</div>}
     </div>
   );
 }
@@ -535,7 +537,7 @@ function DomainTool({ domains, known, plain }: { domains: DomainIntel[]; known: 
             <Section title="WHOIS / RDAP">
               <KV k="Domain" v={d.domain} />
               <p className="py-1 text-[12px] text-slate-400">A subdomain has no registration record of its own. Look up {registrableDomain(d.domain)} for its owner and age.</p>
-              <KV k="First seen" v={d.firstSeen} /><KV k="Categories" v={d.categories?.join(", ")} mono={false} />
+              <KV k="First seen" v={d.firstSeen} /><KV k="Last seen" v={d.lastSeen} /><KV k="Categories" v={d.categories?.join(", ")} mono={false} />
             </Section>
           ) : (
             <Section title="WHOIS / RDAP">
@@ -545,7 +547,7 @@ function DomainTool({ domains, known, plain }: { domains: DomainIntel[]; known: 
                 <KV k="Registrar" v={d.registrar} mono={false} /><KV k={plain ? "Owner (registrant)" : "Registrant"} v={d.registrant} mono={false} />
                 <KV k="Name servers" v={d.nameServers?.join(", ")} />
               </WhoisSpot>
-              <KV k="First seen" v={d.firstSeen} />
+              <KV k="First seen" v={d.firstSeen} /><KV k="Last seen" v={d.lastSeen} />
               <KV k="Categories" v={d.categories?.join(", ")} mono={false} />
             </Section>
           )}
@@ -571,7 +573,7 @@ function DomainTool({ domains, known, plain }: { domains: DomainIntel[]; known: 
               <KV k="Valid from" v={d.cert.notBefore} /><KV k="Valid to" v={d.cert.notAfter} /><KV k="CT first seen" v={d.cert.ctFirstSeen} />
             </Section>
           )}
-          <Section title="Threat intel"><Reputation rep={d.reputation} /></Section>
+          <Section title="Intel sources"><Reputation rep={d.reputation} /></Section>
         </>
       )}
     </>

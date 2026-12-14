@@ -6,11 +6,11 @@ const PORTAL_HOME = "https://people.ardveigh-housing.org.uk/";
 const PORTAL_LOGIN = "https://people.ardveigh-housing.org.uk/login?next=%2F";
 const KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkZ5OYRuThQUPdiKvduHuikeYiCeIMXz3oMeL+9xew2NVqYurd0ITmO4vnJHX3CmbEe2WwocSkEKFZUoxj5IoT2DvsrB2aABX6OG7l5DEdMSVcYTgpd3rliA0VrfjjZtsqqbvFF98wlqg5Fxa0z7NZ1MHCnjczL3RNzz4SoX5L+3MQuA8lgVAMuNxrl9xHb2ygkw+75ff/XPMVC2gc6igrcCqY1A9r6OuTcEZIj9YUbWdev+6IzkMloS6isthZSlz7n3vPlKn5qt7iUfxsHrOTctfl4p4A4hzva4ZKsk4dvNI4SU+w2RKDnon6Bn8ZDnMUtwFrCQ2n8U6Yi6E5rBTDwIDAQAB";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 const SUBJECT = "Action required: check your emergency contacts by Friday 11 December";
 
@@ -194,7 +194,7 @@ Authentication-Results: mx.google.com;
         dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@ardveigh-housing.org.uk",
         a: ["192.0.2.202"],
         asn: "AS64650 (Calderbank Cloud Ltd, GB)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Non-profit organisations", "Real estate"],
         firstSeen: "2009-07-02",
         dkim: [{ selector: "google", record: `v=DKIM1; k=rsa; p=${KEY}` }],
@@ -203,12 +203,12 @@ Authentication-Results: mx.google.com;
         domain: "people.ardveigh-housing.org.uk",
         a: ["192.0.2.201"],
         asn: "AS64650 (Calderbank Cloud Ltd, GB)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "clean" },
+        lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Business"],
         firstSeen: "2021-03-08",
@@ -223,7 +223,7 @@ Authentication-Results: mx.google.com;
       {
         domain: "_spf.google.com",
         spf: "v=spf1 ip4:74.125.0.0/16 ip4:192.178.47.0/24 ip4:192.179.92.0/22 ip4:209.85.128.0/17 ip6:2001:4860:4864::/56 ip6:2404:6800:4864::/56 ip6:2607:f8b0:4864::/56 ip6:2800:3f0:4864::/56 ip6:2a00:1450:4864::/56 ip6:2c0f:fb50:4864::/56 ~all",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Email service provider"],
       },
     ],
@@ -233,7 +233,7 @@ Authentication-Results: mx.google.com;
         asn: "AS15169 (Google LLC, US)",
         country: "United States",
         rdns: "mail-sor-f41.google.com",
-        reputation: [{ engine: "Arclight", verdict: "clean" }, { engine: "Vigilo", verdict: "clean" }, { engine: "Northwatch", verdict: "clean" }, { engine: "Kestrel", verdict: "suspicious", note: "Shared outbound mail relay; spam reports about other senders on this address" }, { engine: "Bastion", verdict: "clean" }],
+        category: "Email service (shared relay)", sharedDomains: 0, reputation: [{ engine: "Arclight" }, { engine: "Vigilo" }, { engine: "Northwatch" }, { engine: "Kestrel", note: "Shared outbound mail relay; spam reports about other senders on this address" }, { engine: "Bastion" }],
       },
     ],
     messageTrace: { recipients: 384, delivered: 384 },

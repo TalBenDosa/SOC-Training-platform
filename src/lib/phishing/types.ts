@@ -77,7 +77,8 @@ export const INDICATOR_TYPES = {
   no_https: { family: "Links", label: "Plain HTTP (no TLS) where a login or payment is asked", channels: ["email", "sms", "web"] as Channel[], help: "Data is asked for over an unencrypted connection.", example: "A sign-in form served from http://portal.example/ with no padlock." },
   ip_literal_url: { family: "Links", label: "URL uses a raw IP address", channels: ["email", "sms", "web"] as Channel[], help: "The link points to an IP address instead of a name.", example: "http://198.51.100.20/login.php instead of a host name." },
   new_domain: { family: "Links", label: "Newly registered domain", channels: ["email", "sms", "web"] as Channel[], help: "The domain was registered days or weeks ago.", example: "WHOIS shows the domain was created four days before the message." },
-  bad_reputation: { family: "Links", label: "Domain, URL or IP with bad reputation", channels: ["email", "sms", "web"] as Channel[], help: "Intel sources already list the domain, URL or IP.", example: "Several intel engines already list the URL or IP for sign-in pages." },
+  // Wave S: the engines carry no verdict labels any more; this label is for what their notes record.
+  bad_reputation: { family: "Links", label: "Intel notes tie the domain, URL or IP to other abuse", channels: ["email", "sms", "web"] as Channel[], help: "The intel notes record activity beyond this message: files that call the host, mail with dozens of unrelated From domains, mail to spam traps, one address carrying many freshly registered domains.", example: "An IP note: 'Sent mail with 40 different From domains since last week'." },
   open_redirect: { family: "Links", label: "Trusted site used as a redirect to another site", channels: ["email", "sms", "web"] as Channel[], help: "A known site's redirect endpoint sends the visitor on to an outside address carried in the link (url=, next=, redirect=). Click tracking that ends on the sender's own site does not count.", example: "https://trusted.example/out?url=https://other.example/ : a site's redirect endpoint forwards to an outside address carried in the link itself. A marketing click-tracking link that ends on the sender's own site is not this." },
   cloaking: { family: "Links", label: "Link shows scanners a different page than the victim", channels: ["email", "sms", "web"] as Channel[], help: "A sandbox or scanner gets a harmless page; the user's own browser gets another one.", example: "The sandbox gets a blank 'not found' page; a normal browser from the victim's country gets the sign-in page." },
   subdomain_trick: { family: "Links", label: "Brand name placed in a subdomain or path of another domain", channels: ["email", "sms", "web"] as Channel[], help: "A known name sits left of the real domain or in the path.", example: "example-bank.example.account-check.example: the real domain is account-check.example." },
@@ -209,10 +210,15 @@ export const RESPONSE_ACTIONS = {
   fix_auth_gap:           { label: "Close the sign-in gap the attacker used (MFA or SSO on an app that still takes the password)", channels: ALL, does: "Opens the fix for an application or protocol that still accepts the password alone (a legacy login, an LDAP bind, a Wi-Fi profile), so a stolen password stops working there too." },
   // Wave Q (R10 tier1): a filter bypass or a monitoring-only DMARC policy is a finding of its own; nothing in the list fixed it.
   fix_mail_filter_gap:    { label: "Close the mail-filtering gap that let it through (bypass rule, DMARC policy)", channels: ["email"] as Channel[], does: "Opens a change with the mail administrators for a setting that let the message skip filtering or pass unchecked: a mail flow rule that lowers the spam score for our own domain, a DMARC policy left at p=none, an allow-list entry. It does not remove the message; the purge does that." },
-  close_tune_detection:   { label: "Close the alert as benign and tune the detection", channels: ALL, does: "Closes an alert-led case as a benign true positive and adjusts the rule that raised it (an allow-list entry for a known supplier, a category correction), so the same lawful activity does not raise the alert again." },
+  // Wave S (R12 tier3): it fits any case that shows an alert in our queue, not only a case that started with one.
+  close_tune_detection:   { label: "Close a benign alert in our queue and tune the rule that raised it", channels: ALL, does: "For an alert our tools raised on lawful activity, whether the case started with it or you met it in the records: closes it as a benign true positive and adjusts the rule that raised it (an allow-list entry for a known supplier or a scheduled script, a category correction), so the same activity does not raise it again. With no alert in the case there is nothing to close." },
   // R9 (Tal 2026-12-14): the ClickFix hunt. A proxy search finds who opened the page; only the endpoint shows who ran the command.
   hunt_pasted_command:    { label: "Hunt every device for the pasted command and what it started (Run box history, child processes, follow-on host)", channels: ["email", "web"] as Channel[], does: "Searches the EDR on every device for the command in the Run box history (RunMRU), for programs that explorer.exe started right after a visit to the page, and for connections to the host the command fetched from, so everyone who ran it is found, not only the person who reported it, and any second stage is seen." },
   reset_outside_account:  { label: "Have the user change an outside account's password or PIN", channels: ALL, does: "For a secret that is not the work directory password (a personal platform account, a phone account PIN): the user changes it on the provider's own site or app and signs out its other sessions, and the SOC checks whether it was reused at work." },
+  // Wave S (R12 tier3): the root-cause fix after MFA phishing or token theft; fix_auth_gap is the legacy-login gap.
+  harden_sign_in:         { label: "Require phishing-resistant sign-in, a compliant device or token protection for the affected users", channels: ALL, does: "Opens the change with the identity team so the affected users and apps need a sign-in a relay cannot pass on (a security key, a passkey or Windows Hello), a compliant managed device, or token protection that binds the session to the device, so a relayed password and MFA prompt, or a copied session cookie or token, no longer signs anyone in. It does not end today's sessions; the reset and revocation do that." },
+  // Wave S (R12 tier1): the positive answer for a genuine payment, purchase or approval.
+  genuine_go_ahead:       { label: "Tell the user it is genuine and to go ahead through the normal process (pay, buy or approve as usual)", channels: ALL, does: "Tells the person who reported it that the request is real and that they can do what it asks the usual way: pay on the sender's own page or app with the company card, buy and claim it on expenses, or approve it in the portal, keeping the receipt as the process asks. Use it only once the records prove the request genuine." },
 } as const satisfies Record<string, { label: string; channels: Channel[]; targets?: TargetKind[]; does: string }>;
 export type ResponseAction = keyof typeof RESPONSE_ACTIONS;
 
@@ -226,7 +232,10 @@ export const ACTION_WHEN: Partial<Record<ResponseAction, string>> = {
   reset_outside_account: "Pick this when the secret belongs to a service our directory does not run: a personal platform account, a portal without single sign-on. For a phone line's PIN, the carrier lock below sets the new PIN and locks the line, so it replaces this one.",
   carrier_lock_line: "Pick this when the target is a phone number: its account PIN left, or someone asked to move it (a port-out, an eSIM or SIM change). It sets the new PIN as well as the lock, so the outside-account reset is not needed for that PIN.",
   contact_actor_user: "Pick this when someone already acted (typed a password or PIN, replied, paid, approved) and you must stop them or learn exactly what they did, even when that person is the one who reported it.",
-  notify_user: "Pick this to give the person who reported it the result and what to do next. It does not replace the call to someone who acted; when the reporter acted, the two can go together.",
+  notify_user: "Pick this to give the person who reported it the result and what to do next. It does not replace the call to someone who acted; when the reporter acted, the two can go together. When the result is that a payment, purchase or approval is genuine and may go ahead, the next action says so.",
+  genuine_go_ahead: "Pick this when the records prove the request genuine and the person asked whether to pay, buy or approve: it tells them to go ahead the usual way. It is the answer to the user, so it counts in place of the plain result.",
+  fix_auth_gap: "Pick this when an app or protocol still takes the password alone (a legacy login, an LDAP bind, a Wi-Fi profile). When the sign-in already asked for MFA and a relay or a copied token got through, the next action is the fix.",
+  harden_sign_in: "Pick this when MFA was asked for and still passed to the attacker: a relayed push or code (a page in the middle), a copied session cookie or token, a device the attacker added. It closes the root cause for the affected users; resetting and revoking end today's access.",
 };
 export const actionTargets = (a: ResponseAction): readonly TargetKind[] => (RESPONSE_ACTIONS[a] as { targets?: readonly TargetKind[] }).targets ?? [];
 export const actionOffered = (a: ResponseAction, ch: Channel): boolean => (RESPONSE_ACTIONS[a].channels as readonly Channel[]).includes(ch);
@@ -461,10 +470,16 @@ export interface DomainIntel {
   /** R8 playtest: CNAME answers for names in this zone ("login.example.com. CNAME target.example.net."), shown where an analyst runs dig. */
   cname?: string[];
   asn?: string;                      // "AS14061 (hosting provider)"
-  /** Reputation from several intel engines. Our own neutral engine names. */
-  reputation: { engine: string; verdict: "malicious" | "suspicious" | "clean" | "unrated"; note?: string }[];
+  /**
+   * What several intel engines record, as facts. Our own neutral engine names. Wave S (Tal 2026-12-14): no engine
+   * carries a verdict label (no malicious, suspicious, clean or unrated); an engine row is its name and, where it has
+   * one, a factual note (a category, a date, a count). Gate G80.
+   */
+  reputation: IntelNote[];
   categories?: string[];
   firstSeen?: string;
+  /** Wave S: the last day the intel sources saw the name in use (DNS answers, crawls, mail). */
+  lastSeen?: string;
   cert?: { issuer: string; subject: string; san: string[]; notBefore: string; notAfter: string; ctFirstSeen?: string };
   /**
    * DKIM public keys published at <selector>._domainkey.<domain>. Missing selector = no key.
@@ -478,8 +493,16 @@ export interface IpIntel {
   asn: string;
   country: string;
   rdns?: string;
-  reputation: { engine: string; verdict: "malicious" | "suspicious" | "clean" | "unrated"; note?: string }[];
+  /** Wave S: what the address is used for, as intel files it (Hosting, Residential broadband, Email service provider...). */
+  category: string;
+  /** Wave S: how many registered domains resolve to the address (passive DNS). 0 for a mail relay or an access line. */
+  sharedDomains: number;
+  firstSeen?: string;
+  lastSeen?: string;
+  reputation: IntelNote[];
 }
+/** Wave S: one intel engine's entry, a fact without a verdict label. */
+export interface IntelNote { engine: string; note?: string }
 
 export interface PhishTools {
   urls: UrlIntel[];

@@ -22,11 +22,11 @@ const SUBJECT = "Q4 mandate review - please sign off by Thursday";
 const DKIM_KEY =
   "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp58SSXyUJ902ZhJpm+gKplWo0eDx1ta4Mh73NLkZuw2melVYZhGGPF2koov/DMOR68mci4uVVV7IqyT7nHMPsY7Lyh/wOGClyPvHYTWvBT965VATFq3yMBBQ6Rb1ouXyG5GGgle3YkVMzq08NKY/L2aDyb5/r4RgKsNvX5DyMBTUxGIBnFlAO4iYrBfPumYl9+CavaZUin1BOj2NjLHzXZcMugpqBKqXNdNe5DDFEre9+4gg78t5NF6jryAzqZBxkrUQRY0A7ZE8Fko9VqkyTORo5BKuJmUMKxrU9ab9NWE1sJHro1Yj2+OXLl2E3jj5IORm0MLM0DlHC3rskh4yrQIDAQAB";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 
 export const case_: PhishCase = {
@@ -195,12 +195,12 @@ export const case_: PhishCase = {
         a: ["198.51.100.237"],
         asn: "AS64674 (Seewlen Webhosting AG, CH)",
         dkim: [{ selector: "selector1", cname: "selector1-alpstein-vv-ch._domainkey.alpsteinvv.onmicrosoft.com", record: `v=DKIM1; k=rsa; p=${DKIM_KEY}` }],
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Finance", "Asset management"],
         firstSeen: "2009-11-20",
@@ -216,7 +216,7 @@ export const case_: PhishCase = {
       {
         domain: "spf.protection.outlook.com",
         spf: "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Email hosting"],
       },
       {
@@ -230,7 +230,7 @@ export const case_: PhishCase = {
         mx: ["0 fondation-aubrelle-org.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=reject; sp=reject; pct=100; rua=mailto:dmarc-rua@fondation-aubrelle.org",
-        reputation: CLEAN,
+        firstSeen: "2007-05-17", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Non-profit"],
       },
     ],
@@ -240,24 +240,24 @@ export const case_: PhishCase = {
         asn: "AS64674 (Seewlen Webhosting AG)",
         country: "Switzerland",
         rdns: "web-237.seewlen-hosting.ch",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "unrated", note: "Shared web hosting; 212 domains resolve here" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        category: "Hosting", sharedDomains: 212, reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch", note: "Shared web hosting; 212 domains resolve here" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
       },
       {
         ip: "203.0.113.181",
         asn: "AS64715 (Fibrelune SAS)",
         country: "France",
-        reputation: [
-          { engine: "Arclight", verdict: "unrated", note: "ASN type: ISP (consumer broadband). Seen 2026-11-29 to 2026-12-08 with 41 distinct browser fingerprints" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "unrated" },
+        category: "Residential broadband", sharedDomains: 0, reputation: [
+          { engine: "Arclight", note: "ASN type: ISP (consumer broadband). Seen 2026-11-29 to 2026-12-08 with 41 distinct browser fingerprints" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
       },
     ],
@@ -359,13 +359,13 @@ X-MS-Exchange-CrossTenant-FromEntityHeader: Internet`,
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e1", time: "2026-12-08 09:46:51", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: "https://intranet.fondation-aubrelle.org/", status: 200, bytes: 51208, action: "allowed", userAgent: EDGE_UA, category: "Business" },
-      { spot: "e2", time: "2026-12-08 10:22:01", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: PAGE, status: 200, bytes: 19455, referer: "https://outlook.office.com/", action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
-      { spot: "e3", time: "2026-12-08 10:22:02", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: `${BASE}/viewer.js`, status: 200, bytes: 14336, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
-      { spot: "e4", time: "2026-12-08 10:22:02", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: `${BASE}/img/preview-blur.jpg`, status: 200, bytes: 90112, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
-      { spot: "e5", time: "2026-12-08 10:23:40", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: SSO_BTN, status: 200, bytes: 412, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
-      { spot: "e6", time: "2026-12-08 10:24:12", user: U, host: WKS, clientIp: "10.61.2.12", method: "POST", url: FORM_ACTION, status: 302, bytes: 335, requestBytes: 71, location: HOME, referer: PAGE, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
-      { spot: "e7", time: "2026-12-08 10:24:13", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: HOME, status: 200, bytes: 65530, action: "allowed", userAgent: EDGE_UA, category: "Finance and Banking" },
+      { spot: "e1", time: "2026-12-08 09:46:51", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: "https://intranet.fondation-aubrelle.org/", status: 200, bytes: 51208, action: "allowed", userAgent: EDGE_UA, category: "Non-profit" },
+      { spot: "e2", time: "2026-12-08 10:22:01", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: PAGE, status: 200, bytes: 19455, referer: "https://outlook.office.com/", action: "allowed", userAgent: EDGE_UA, category: "Finance" },
+      { spot: "e3", time: "2026-12-08 10:22:02", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: `${BASE}/viewer.js`, status: 200, bytes: 14336, action: "allowed", userAgent: EDGE_UA, category: "Finance" },
+      { spot: "e4", time: "2026-12-08 10:22:02", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: `${BASE}/img/preview-blur.jpg`, status: 200, bytes: 90112, action: "allowed", userAgent: EDGE_UA, category: "Finance" },
+      { spot: "e5", time: "2026-12-08 10:23:40", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: SSO_BTN, status: 200, bytes: 412, action: "allowed", userAgent: EDGE_UA, category: "Finance" },
+      { spot: "e6", time: "2026-12-08 10:24:12", user: U, host: WKS, clientIp: "10.61.2.12", method: "POST", url: FORM_ACTION, status: 302, bytes: 335, requestBytes: 71, location: HOME, referer: PAGE, action: "allowed", userAgent: EDGE_UA, category: "Finance" },
+      { spot: "e7", time: "2026-12-08 10:24:13", user: U, host: WKS, clientIp: "10.61.2.12", method: "GET", url: HOME, status: 200, bytes: 65530, action: "allowed", userAgent: EDGE_UA, category: "Finance" },
     ],
     signInLog: {
       source: "SIEM sign-in view: Okta System Log (tenant aubrelle) and HR portal sign-ins (hr.fondation-aubrelle.org, directory bind)",

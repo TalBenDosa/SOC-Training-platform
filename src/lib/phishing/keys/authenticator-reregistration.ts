@@ -95,7 +95,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["purge_mailboxes", "block_url", "block_sender", "reset_credentials", "review_mfa_methods", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "genuine_go_ahead"],
   },
   // R7 playtest: the light intermediate scope step (accounts only).
   scope: { recipients: [], accounts: ["n.peeters@azmeerhoven.be", "s.wouters@azmeerhoven.be"], hosts: [] },

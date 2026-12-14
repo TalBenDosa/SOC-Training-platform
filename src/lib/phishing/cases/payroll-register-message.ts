@@ -19,11 +19,11 @@ const NB_IP = "10.31.6.44";
 const EDGE = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0";
 const DKIM_KEY = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArTJNhQH0zcO09BgGws0G5oN+AAvL+jFsAaPrOp7/Jc5Fe6JgQ0TGlWH1ehCfzW2XLJNCLXV3Ed/mJ1G/SEeDq68G1NjLwDnuTUJeqIH1NAnP63Xdo/rg20ZbeK+DiFRPgYqbsQ0vn1/RAAycD/IYsqv2zoSxDqaK9pKEtzFi/OdM6eDJubVfzwzb2kiBYnEqZR7+59h76qI0vp9l9Vucw5ueq8BRXsSoUYRr2xwdZQeGfxIyzNooYoDSdk86NqVP5Sk/03WMr/m6PypXMAa8ifF23shIyu5wCji1VdubI40+OYmENLoD1C911ykpBFdIx3XBwDuwt2ZP69xua8XocwIDAQAB";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 const CLOISEND_NS = ["ns1.cloisend.net", "ns2.cloisend.net"];
 
@@ -342,7 +342,7 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
         dkim: [{ selector: "csm1", cname: "csm1.misthoria-gr._domainkey.cloisend.net", record: `v=DKIM1; k=rsa; p=${DKIM_KEY}` }],
         a: ["192.0.2.146"],
         asn: "AS64781 (Draxenet Telecom S.A., GR)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business and Economy", "Finance"],
         firstSeen: "2016-04-02",
         cert: {
@@ -365,21 +365,21 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
         mx: ["10 mx1.cloisend.net", "20 mx2.cloisend.net"],
         spf: "v=spf1 include:_spf.cloisend.net -all",
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc-reports@cloisend.net",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Information Technology", "Business and Economy"],
         firstSeen: "2013-06-02",
       },
       {
         domain: "_spf.cloisend.net",
         spf: "v=spf1 ip4:198.51.100.71 ip4:198.51.100.72 -all",
-        reputation: CLEAN,
+        firstSeen: "2013-06-02", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Email infrastructure"],
       },
       {
         domain: "open.cloisend.net",
         a: ["198.51.100.74"],
         asn: "AS64780 (Cloisend B.V., NL)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Information Technology", "Business and Economy"],
         firstSeen: "2016-09-12",
         cert: {
@@ -402,7 +402,7 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc-reports@cloisend.net",
         a: ["198.51.100.73"],
         asn: "AS64780 (Cloisend B.V., NL)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Information Technology"],
         firstSeen: "2011-11-20",
         cert: {
@@ -423,7 +423,7 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
         mx: ["0 kranoria-gr.mail.protection.outlook.com"],
         spf: "v=spf1 include:spf.protection.outlook.com -all",
         dmarc: "v=DMARC1; p=quarantine; rua=mailto:dmarc@kranoria.gr",
-        reputation: CLEAN,
+        firstSeen: "2004-06-20", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Food and Drink", "Business and Economy"],
       },
     ],
@@ -433,17 +433,17 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
         asn: "AS64780 (Cloisend B.V.)",
         country: "Netherlands",
         rdns: "mta2.cloisend.net",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean", note: "Outbound mail relay of an email encryption service" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        category: "Email (transactional)", sharedDomains: 0, reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch", note: "Outbound mail relay of an email encryption service" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
       },
-      { ip: "198.51.100.71", asn: "AS64780 (Cloisend B.V.)", country: "Netherlands", rdns: "mta1.cloisend.net", reputation: CLEAN },
-      { ip: "198.51.100.74", asn: "AS64780 (Cloisend B.V.)", country: "Netherlands", rdns: "open-lb2.cloisend.net", reputation: CLEAN },
-      { ip: "192.0.2.146", asn: "AS64781 (Draxenet Telecom S.A.)", country: "Greece", rdns: "web146.hosting.draxenet.gr", reputation: CLEAN },
+      { ip: "198.51.100.71", asn: "AS64780 (Cloisend B.V.)", country: "Netherlands", rdns: "mta1.cloisend.net", category: "Email (transactional)", sharedDomains: 0, reputation: CLEAN },
+      { ip: "198.51.100.74", asn: "AS64780 (Cloisend B.V.)", country: "Netherlands", rdns: "open-lb2.cloisend.net", category: "Business network", sharedDomains: 1, reputation: CLEAN },
+      { ip: "192.0.2.146", asn: "AS64781 (Draxenet Telecom S.A.)", country: "Greece", rdns: "web146.hosting.draxenet.gr", category: "Hosting", sharedDomains: 96, reputation: CLEAN },
     ],
     proxyTz: "EET (UTC+2)",
     proxyLogs: [

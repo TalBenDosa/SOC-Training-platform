@@ -1,11 +1,11 @@
 import type { PhishCase } from "../types";
 
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 
 export const case_: PhishCase = {
@@ -74,12 +74,12 @@ export const case_: PhishCase = {
         dmarc: "v=DMARC1; p=reject; rua=mailto:dmarc@orvanebank.de",
         a: ["198.51.100.114"],
         asn: "AS64547 (Orvane Bank AG)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        firstSeen: "2001-07-12", lastSeen: "2026-12-08", reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
         categories: ["Finance", "Banking"],
       },
@@ -89,7 +89,7 @@ export const case_: PhishCase = {
         ip: "192.0.2.63",
         asn: "AS64602 (Ammerwald Glasfaser GmbH)",
         country: "Germany",
-        reputation: CLEAN,
+        category: "Broadband", sharedDomains: 0, reputation: CLEAN,
       },
     ],
     businessRecords: [

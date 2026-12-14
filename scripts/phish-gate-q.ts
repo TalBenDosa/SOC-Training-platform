@@ -2,15 +2,16 @@
  * Gate checks for wave Q (Tal 2026-12-14: "the moment a tool says suspicious, you already know the scenario's verdict
  * for sure"). Called by validate-phishing.ts. The practice case (how-it-works) is exempt, as for G69 and G70.
  *
- *  G73  an engine's label never decides a case. A case is "flagged" when any reputation row of a domain or IP, or any
- *       hash lookup line, carries a suspicious or malicious label. At every level, and across the catalogue, the share
- *       of flagged malicious cases and the share of flagged non-malicious cases differ by at most 15 points; the same
- *       holds for the stronger "malicious" label on its own.
+ *  G73  retired in wave S (Tal 2026-12-14: remove verdict labels from the engines entirely). Its intent lives on in G80.
+ *  G80  no engine row carries a verdict label. A reputation row is an engine name and, at most, a factual note; no
+ *       note and no hash lookup line says malicious, suspicious, clean, unrated, detected, harmless, safe, risky or
+ *       a risk level. Every domain shows its categories, first seen and last seen; every IP its category and the
+ *       number of domains on it. (A DNS-only name, an SPF include with no A, MX or registration, is exempt.)
  *  G74  no verdict words in tool data: the URL tool and sandbox, WHOIS and reputation notes, categories, proxy, sign-in,
  *       endpoint, mail search and audit rows, Records, attachment analysis, the ticket and the arrival line never say
  *       suspicious, malicious, phishing, fraud, scam, credential harvesting, fake, spoofed, look-alike, typosquat,
  *       impersonating, "newly registered", "in abuse reports" or "after user reports". Two kinds of wording are allowed:
- *        - a hash lookup line ("Hash lookup ...: Kestrel suspicious"), which is an engine label and counts under G73;
+ *        - a hash lookup line ("Hash lookup ...: first submitted ..."), which G80 reads;
  *        - a real product name in PRODUCT_TERMS (a proxy category, a Defender alert title), and only where a
  *          non-malicious case at the same level shows the same term, so the term alone cannot decide.
  */
@@ -49,54 +50,41 @@ export function toolStrings(c: PhishCase): { path: string; s: string }[] {
   return out;
 }
 
-const LABELS = /\b(suspicious|malicious|detected)\b/i;
-/** Engine labels shown in a case: reputation rows and hash lookup lines. */
-export function engineLabels(c: PhishCase): { flagged: boolean; maliciousLabel: boolean } {
-  const reps = [...c.tools.domains.flatMap(d => d.reputation), ...(c.tools.ips ?? []).flatMap(i => i.reputation)];
-  let flagged = reps.some(r => r.verdict === "suspicious" || r.verdict === "malicious");
-  let maliciousLabel = reps.some(r => r.verdict === "malicious");
-  for (const { s } of toolStrings(c)) for (const m of s.match(HASH_LINE) ?? []) {
-    const after = m.replace(/^Hash lookup[^:]*:/, "");
-    if (LABELS.test(after)) flagged = true;
-    if (/\b(malicious|detected)\b/i.test(after)) maliciousLabel = true;
-  }
-  return { flagged, maliciousLabel };
-}
+/** Verdict labels an engine row could carry (G80). */
+export const ENGINE_LABELS = /\b(malicious|suspicious|clean|unrated|undetected|detected|harmless|benign|safe|unsafe|risky|trusted|untrusted|(?:low|medium|high) risk|risk score)\b/i;
 
 const LEVELS = ["beginner", "intermediate", "advanced", "expert"] as const;
+void LEVELS;
 
-/** Per level and overall: flagged share among malicious vs non-malicious cases (rounded percentages). */
-export function labelShares(cases: PhishCase[], keys: PhishKey[]): { level: string; mal: [number, number]; non: [number, number]; malLabel: [number, number] }[] {
-  const verdict = new Map(keys.map(k => [k.id, k.verdict]));
-  const rows = cases.filter(c => verdict.has(c.id)).map(c => ({ c, mal: verdict.get(c.id) === "malicious", ...engineLabels(c) }));
-  return [...LEVELS, "all"].map(level => {
-    const set = rows.filter(r => level === "all" || r.c.level === level);
-    const m = set.filter(r => r.mal), n = set.filter(r => !r.mal);
-    return {
-      level,
-      mal: [m.filter(r => r.flagged).length, m.length],
-      non: [n.filter(r => r.flagged).length, n.length],
-      malLabel: [m.filter(r => r.maliciousLabel).length, n.filter(r => r.maliciousLabel).length],
-    };
-  });
-}
-
-const pct = (a: number, b: number) => (b ? (100 * a) / b : 0);
-
-// ── G73 ──────────────────────────────────────────────────────────────────────
-export function checkQLabels(cases: PhishCase[], keys: PhishKey[], report: Report, maxGap = 15): void {
-  const verdict = new Map(keys.map(k => [k.id, k.verdict]));
-  for (const s of labelShares(cases, keys)) {
-    const [fm, m] = s.mal, [fn, n] = s.non;
-    if (!m || !n) continue;
-    const gap = Math.abs(pct(fm, m) - pct(fn, n));
-    if (gap > maxGap)
-      report("G73", `level ${s.level}`, `engine labels lean: suspicious or malicious shown on ${fm}/${m} malicious and ${fn}/${n} non-malicious cases (${Math.round(gap)} points apart, at most ${maxGap})`);
-    const [lm, ln] = s.malLabel;
-    const nonCount = cases.filter(c => (s.level === "all" || c.level === s.level) && verdict.has(c.id) && verdict.get(c.id) !== "malicious").length;
-    const gapM = Math.abs(pct(lm, m) - pct(ln, nonCount));
-    if (gapM > maxGap)
-      report("G73", `level ${s.level}`, `the "malicious" engine label leans: ${lm}/${m} malicious and ${ln}/${nonCount} non-malicious cases`);
+// ── G80 (replaces G73) ───────────────────────────────────────────────────────
+export function checkQLabels(cases: PhishCase[], _keys: PhishKey[], report: Report): void {
+  for (const c of cases) {
+    const rows = [
+      ...c.tools.domains.map(d => ({ where: d.domain, rows: d.reputation })),
+      ...(c.tools.ips ?? []).map(i => ({ where: i.ip, rows: i.reputation })),
+    ];
+    for (const { where, rows: rs } of rows) for (const r of rs) {
+      const extra = Object.keys(r).filter(k => k !== "engine" && k !== "note");
+      if (extra.length) report("G80", c.id, `${where} ${r.engine}: the engine row carries ${extra.join(", ")}; an engine row is its name and a factual note only`);
+      const m = r.note?.match(ENGINE_LABELS);
+      if (m) report("G80", c.id, `${where} ${r.engine}: the note says "${m[0]}", a verdict label; write the fact (a category, a date, a count)`);
+    }
+    for (const { path, s } of toolStrings(c)) for (const line of s.match(HASH_LINE) ?? []) {
+      const m = line.match(ENGINE_LABELS);
+      if (m) report("G80", c.id, `${path}: the hash lookup says "${m[0]}"; write when and how often the file was seen`);
+    }
+    for (const d of c.tools.domains) {
+      const dnsOnly = !d.a && !d.mx && !d.registered && !d.cert && !d.cname;
+      if (dnsOnly) continue;
+      if (!d.categories?.length) report("G80", c.id, `${d.domain}: no categories`);
+      if (!d.firstSeen || !d.lastSeen) report("G80", c.id, `${d.domain}: first seen and last seen are both shown`);
+      if (d.firstSeen && d.registered && /^\d{4}-\d\d-\d\d$/.test(d.registered) && d.firstSeen < d.registered) report("G80", c.id, `${d.domain}: first seen ${d.firstSeen} before it was registered (${d.registered})`);
+      if (d.firstSeen && d.lastSeen && d.lastSeen < d.firstSeen) report("G80", c.id, `${d.domain}: last seen before first seen`);
+    }
+    for (const i of c.tools.ips ?? []) {
+      if (!i.category) report("G80", c.id, `${i.ip}: no category`);
+      if (typeof i.sharedDomains !== "number") report("G80", c.id, `${i.ip}: the number of domains on the address is shown`);
+    }
   }
 }
 

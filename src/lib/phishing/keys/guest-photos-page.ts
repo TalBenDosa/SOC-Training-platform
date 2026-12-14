@@ -109,7 +109,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "block_sender", "quarantine_file"],
+    wrong: ["close_tune_detection", "block_sender", "quarantine_file", "genuine_go_ahead"],
   },
   scope: {
     recipients: ["reservas@folhara.com"],

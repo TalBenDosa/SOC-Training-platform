@@ -172,7 +172,11 @@ export function checkR9Dns(c: PhishCase, report: Report): void {
   for (const u of c.tools.urls ?? []) { add(u.url); add(u.finalUrl); }
   for (const d of c.tools.domains) {
     const dom = d.domain.toLowerCase();
-    if (![...hosts].some(h => h === dom || h.endsWith(`.${dom}`))) continue;
+    const served = [...hosts].filter(h => h === dom || h.endsWith(`.${dom}`));
+    if (!served.length) continue;
+    // Wave S (G82): a host with its own entry (and certificate) answers for itself; the apex then needs no A.
+    const own = (h: string) => c.tools.domains.some(x => x.domain.toLowerCase() === h && (x.a?.length || x.cname?.length));
+    if (served.every(h => h !== dom && own(h))) continue;
     if (!d.a?.length && !d.cname?.length) report("G59", c.id, `domain ${d.domain} serves web pages in this case but its entry has no A or CNAME answer`);
     if (d.a?.length && !d.asn) report("G59", c.id, `domain ${d.domain} has an A answer without its ASN`);
   }

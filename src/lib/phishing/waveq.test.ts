@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
-import { checkQLabels, checkQToolWords, engineLabels, labelShares } from "../../../scripts/phish-gate-q";
+import { checkQLabels, checkQToolWords } from "../../../scripts/phish-gate-q";
 import { PHISH_CASES } from "./cases";
 import type { PhishCase, PhishKey } from "./types";
 
@@ -25,27 +25,24 @@ const run = (fn: (report: (code: string, id: string, m: string) => void) => void
 const allKeys = () => [...keys.values()];
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
-describe("G73: an engine label never decides a case", () => {
-  it("the catalogue is balanced at every level", () => {
+describe("G80 (replaces G73): no engine row carries a verdict label", () => {
+  it("the catalogue is clean", () => {
     expect(run(r => checkQLabels(PHISH_CASES, allKeys(), r))).toEqual([]);
-    for (const s of labelShares(PHISH_CASES, allKeys())) {
-      expect(s.mal[0], `${s.level}: some malicious cases show no label`).toBeLessThan(s.mal[1]);
-      expect(s.non[0], `${s.level}: some non-malicious cases show a label`).toBeGreaterThan(0);
-    }
   });
-  it("fails when every malicious case gets a suspicious label back", () => {
-    const cases = PHISH_CASES.map(c => {
-      if (keys.get(c.id)?.verdict !== "malicious") return c;
-      const d = clone(c) as PhishCase;
-      if (d.tools.domains[0]) d.tools.domains[0].reputation[0] = { engine: "Arclight", verdict: "suspicious" };
-      return d;
-    });
-    expect(run(r => checkQLabels(cases, allKeys(), r)).join("\n")).toMatch(/G73/);
+  it("fails when an engine row gets a label back, in a field or in its note", () => {
+    const c = clone(caseOf("parcel-address-text")) as PhishCase;
+    (c.tools.domains[0].reputation as unknown as Record<string, string>[])[0] = { engine: "Arclight", verdict: "suspicious" };
+    c.tools.domains[0].reputation[1] = { engine: "Vigilo", note: "Rated clean" };
+    const out = run(r => checkQLabels([c], allKeys(), r)).join("\n");
+    expect(out).toMatch(/G80 .*verdict/);
+    expect(out).toMatch(/G80 .*"clean"/);
   });
-  it("counts a hash lookup line as an engine label", () => {
-    expect(engineLabels(caseOf("container-booking-reply")).flagged).toBe(true);
-    const c = clone(caseOf("payroll-register-message")) as PhishCase;
-    expect(engineLabels(c).flagged).toBe(false);
+  it("reads hash lookup lines", () => {
+    const c = clone(caseOf("container-booking-reply")) as PhishCase;
+    if (c.artifact.kind !== "email") throw new Error("email");
+    const d = c.artifact.attachments![0].analysis.details;
+    d[d.findIndex(x => x.startsWith("Hash lookup"))] = "Hash lookup (ZIP): Kestrel suspicious.";
+    expect(run(r => checkQLabels([c], allKeys(), r)).join("\n")).toMatch(/G80/);
   });
 });
 
@@ -55,7 +52,7 @@ describe("G74: no verdict words in tool data", () => {
   });
   it("fails a reputation note written as a judgement", () => {
     const c = clone(caseOf("parcel-address-text")) as PhishCase;
-    c.tools.domains[0].reputation[1] = { engine: "Vigilo", verdict: "unrated", note: "Newly registered" };
+    c.tools.domains[0].reputation[1] = { engine: "Vigilo", note: "Newly registered" };
     expect(run(r => checkQToolWords([c], allKeys(), r)).join("\n")).toMatch(/newly registered/i);
   });
   it("fails a sandbox note that names the verdict", () => {

@@ -14,13 +14,16 @@
  *        e) wave P (Tal 2026-12-14): text pairs: the same sender and device, the same number of texts, and the
  *           same wording in every text once digits and links are masked; c) then applies to the text spots and the
  *           sender spot, with digits and link paths masked (a link keeps its host, the one fact a tool must explain).
+ *        f) wave S (Tal 2026-12-14): mail pairs: the same theme, avatar, block sequence, subject, display name and
+ *           wording in every block once the pair's declared name swaps (`subs`, the people, firms and places of
+ *           each organisation) and digits are masked; c) then applies to the body spots.
  */
 import type { Block, Inline, PhishCase, PhishKey } from "../src/lib/phishing/types";
 
 type Report = (code: string, id: string, msg: string) => void;
 
 /** [not malicious, malicious] look twins, plus the ticket sentence both must carry. */
-export const LOOK_TWINS: { pair: [string, string]; ticketLine: string }[] = [
+export const LOOK_TWINS: { pair: [string, string]; ticketLine: string; subs?: [string, string][] }[] = [
   { pair: ["portal-check-page", "guest-photos-page"], ticketLine: "I did what the check asked" },
   // Wave P (Tal 2026-12-14): "looks like a courier text" is not a verdict at beginner either.
   { pair: ["missed-delivery-text", "parcel-address-text"], ticketLine: "Is this real? Can I use the link to rebook the delivery?" },
@@ -57,6 +60,33 @@ function checkSmsTwins(a: PhishCase, b: PhishCase, ka: PhishKey, kb: PhishKey, r
 }
 
 const inlineText = (inl: Inline[] = []): string => inl.map(i => (typeof i === "string" ? i : i.text)).join("");
+/** f) Mail pairs: the first case's text with the declared swaps applied, digits masked, against the second's. */
+function checkEmailTwins(a: PhishCase, b: PhishCase, kb: PhishKey, ka: PhishKey, subs: [string, string][], report: Report): void {
+  if (a.artifact.kind !== "email" || b.artifact.kind !== "email") return;
+  const A = a.artifact, B = b.artifact;
+  const swap = (t: string) => subs.reduce((x, [from, to]) => x.split(from).join(to), t);
+  const m = (t: string) => t.replace(/\d/g, "#");
+  const same = (x: string, y: string) => m(swap(x)) === m(y);
+  if (!same(A.subject, B.subject)) report("G63", b.id, `subject "${B.subject}" differs from its look twin's "${A.subject}"`);
+  if (!same(A.fromName, B.fromName)) report("G63", b.id, `display name "${B.fromName}" differs from its look twin's "${A.fromName}"`);
+  if (JSON.stringify(A.theme ?? null) !== JSON.stringify(B.theme ?? null) || (A.avatar ?? "") !== (B.avatar ?? "")) report("G63", b.id, "mail theme or avatar differs from its look twin's");
+  if ((A.clientBanners?.length ?? 0) !== (B.clientBanners?.length ?? 0)) report("G63", b.id, "mail client banners differ from its look twin's");
+  if (A.body.length !== B.body.length || A.body.some((x, i) => x.t !== B.body[i].t)) { report("G63", b.id, "block sequence differs from its look twin's"); return; }
+  A.body.forEach((x, i) => {
+    const ta = blockText(x), tb = blockText(B.body[i]);
+    if (!same(ta, tb)) report("G63", b.id, `block ${i + 1} (${x.t}) reads "${m(tb).slice(0, 80)}", its look twin "${m(swap(ta)).slice(0, 80)}"`);
+  });
+  const sa = spotTexts(A.body), sb = spotTexts(B.body);
+  const indicatorSpots = new Set(kb.indicators.flatMap(i => i.spots));
+  const decoySpots = new Set([...(ka.decoys ?? []), ...(kb.decoys ?? [])].map(d => d.spot));
+  for (const [spot, t] of sb) {
+    if (!sa.has(spot) || !same(sa.get(spot)!, t)) continue;
+    if (t.trim().split(/\s+/).length < 3 && !indicatorSpots.has(spot)) continue; // a greeting, a name, a sign-off
+    if (indicatorSpots.has(spot)) report("G63", b.id, `${spot} reads the same on ${a.id}, so it cannot be an indicator spot here`);
+    if (!decoySpots.has(spot)) report("G63", b.id, `${spot} reads the same on ${a.id}; make it a decoy in one of the two keys`);
+  }
+}
+
 function blockText(b: Block): string {
   switch (b.t) {
     case "p": case "h": case "small": return inlineText(b.inl);
@@ -90,7 +120,7 @@ function spotTexts(blocks: Block[], out = new Map<string, string>()): Map<string
 }
 
 export function checkR10Twins(cases: PhishCase[], keys: Map<string, PhishKey>, report: Report): void {
-  for (const { pair, ticketLine } of LOOK_TWINS) {
+  for (const { pair, ticketLine, subs } of LOOK_TWINS) {
     const [aId, bId] = pair;
     const a = cases.find(c => c.id === aId), b = cases.find(c => c.id === bId);
     const ka = keys.get(aId), kb = keys.get(bId);
@@ -102,6 +132,8 @@ export function checkR10Twins(cases: PhishCase[], keys: Map<string, PhishKey>, r
     for (const c of [a, b]) if (!c.brief.includes(ticketLine)) report("G63", c.id, `the ticket must quote the user's action as "${ticketLine}" like its look twin`);
     // e)
     checkSmsTwins(a, b, ka, kb, report);
+    // f)
+    checkEmailTwins(a, b, kb, ka, subs ?? [], report);
     // b)
     if (a.artifact.kind !== "web" || b.artifact.kind !== "web") continue;
     const A = a.artifact, B = b.artifact;

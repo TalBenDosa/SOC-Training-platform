@@ -129,6 +129,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: [
+      "harden_sign_in",
       { action: "reset_credentials", targets: ["n.tiernan@lettermoy-foods.ie"], wrongTargets: ["r.ruane@lettermoy-foods.ie", "e.mcgrory@lettermoy-foods.ie"] },
       { action: "block_ip", targets: ["198.51.100.124", "192.0.2.37"], wrongTargets: ["192.0.2.26", "198.51.100.127", "198.51.100.179"] },
       { action: "block_url", targets: ["inkpathdocs.com"], wrongTargets: ["inkpath.net", "app.inkpath.net"] },
@@ -147,7 +148,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["release_message", "mark_spam", "close_tune_detection", "isolate_host"],
+    wrong: ["release_message", "mark_spam", "close_tune_detection", "isolate_host", "genuine_go_ahead"],
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {

@@ -115,6 +115,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: [
+      "harden_sign_in",
       { action: "reset_credentials", targets: ["t.salmi@pakkasranta.com"], wrongTargets: ["m.korhonen@pakkasranta.com"] },
       { action: "revoke_downstream", targets: ["t.salmi@pakkasranta.com"], wrongTargets: ["m.korhonen@pakkasranta.com"] },
       { action: "block_url", targets: ["pakkasranta-games.com"] },
@@ -129,7 +130,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "isolate_host"],
+    wrong: ["close_tune_detection", "isolate_host", "genuine_go_ahead"],
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {

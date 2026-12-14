@@ -7,11 +7,11 @@ const SUBJECT_M2 = "[fare-ops] Notes from the 24 November call";
 const MSG_ID = "<3f9c2a71-58d4-4b0e-9e1a-6c27d4b80f15@halvemere-tramways.co.uk>";
 const MSG_ID_M2 = "<b72e0d4c-19af-4c63-8d05-f4a1e93c6b28@halvemere-tramways.co.uk>";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 
 export const case_: PhishCase = {
@@ -303,7 +303,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
         dkim: [{ selector: "hm2025", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnXww5YGGQCwdG2GtvusdaPjQztdIrTyXYSjEyV7TDxteRBqShAm7xU1KpNRmuypQ5VhamSmQI5lMeTj1OVk6x7ZisvcqD9Ccl97GM0ZC72GrPT42DCP8G9V3HJUM/jlgharEZpYkGebY4pi1W/Uu44XHZQ6f8l9qAz9lNJ9tFOilgtLwL1IHyWpZMGIZhbeX6asPONHoUXSgJM7atrnd5UPUrXTIQylKnK2uOtIJFIQmkZQiLcDq/q6PRdEBDRxVy5dyf1s6s/EF8bSieb5tANNvpbyJ55QmeqoWHMnl64OdbQRZzg4ficxXIIv8oNha3xxYMirTe8Lsei1Mc13w0QIDAQAB" }],
         a: ["192.0.2.248"],
         asn: "AS64681 (Brackfield Networks Ltd, GB)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Transportation"],
         firstSeen: "2009-07-03",
         cert: {
@@ -330,7 +330,7 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
         ],
         a: ["192.0.2.247"],
         asn: "AS64680 (Senneveld Hosting SRL, BE)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Associations", "Transportation"],
         firstSeen: "2011-06-01",
         cert: {
@@ -348,13 +348,13 @@ Received-SPF: Pass (protection.outlook.com: domain of lists.lumetram.org
         spf: "v=spf1 ip4:192.0.2.245 -all",
         a: ["192.0.2.245"],
         asn: "AS64680 (Senneveld Hosting SRL, BE)",
-        reputation: CLEAN,
+        firstSeen: "2011-06-01", lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Mailing lists"],
       },
     ],
     ips: [
-      { ip: "192.0.2.245", asn: "AS64680 (Senneveld Hosting SRL)", country: "Belgium", rdns: "mail.lists.lumetram.org", reputation: CLEAN },
-      { ip: "192.0.2.246", asn: "AS64681 (Brackfield Networks Ltd)", country: "United Kingdom", rdns: "mx2.halvemere-tramways.co.uk", reputation: CLEAN },
+      { ip: "192.0.2.245", asn: "AS64680 (Senneveld Hosting SRL)", country: "Belgium", rdns: "mail.lists.lumetram.org", category: "Hosting", sharedDomains: 1, reputation: CLEAN },
+      { ip: "192.0.2.246", asn: "AS64681 (Brackfield Networks Ltd)", country: "United Kingdom", rdns: "mx2.halvemere-tramways.co.uk", category: "Business network", sharedDomains: 0, reputation: CLEAN },
     ],
     messageTrace: { recipients: 3, delivered: 3 },
     mailboxSearch: {

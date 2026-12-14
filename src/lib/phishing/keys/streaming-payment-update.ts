@@ -88,7 +88,7 @@ export const key: PhishKey = {
       { action: "contact_actor_user", optional: true }, { action: "notify_user", optional: true },
       { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "release_message", "mark_spam", "isolate_host"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "isolate_host", "genuine_go_ahead"],
   },
   skills: ["Brand-plus-word sender domains", "Domain ownership against the brand's real domain", "Running a link in the sandbox", "Reading the message trace for a campaign"],
   reference:

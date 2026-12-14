@@ -80,7 +80,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: ["purge_mailboxes", "block_sender", "block_url", "report_brand", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "release_message", "mark_spam", "isolate_host"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "isolate_host", "genuine_go_ahead"],
   },
   skills: ["Proving domain ownership with WHOIS and RDAP", "Following the link to the form action", "Authentication that passes for the sender's own domain", "Account-limitation lures"],
   reference:

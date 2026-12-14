@@ -36,8 +36,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["e5", "e7", "e43"], type: "malicious_hash", weight: "required",
-      explain: "The ZIP the page built in her browser and the DLL cut out of it are the hashes to block on every endpoint; two intel engines already rate the ZIP suspicious.",
-      proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup Arclight and Kestrel suspicious; EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53) and loaded by rundll32 (08:23:54).",
+      explain: "The ZIP the page built in her browser and the DLL cut out of it are the hashes to block on every endpoint; two intel engines already hold earlier sandbox uploads of the same ZIP.",
+      proof: "URL tool, play.html opened directly: VM_0812.zip SHA-256 ee232de5..., hash lookup first submitted 2026-12-07 16:48 UTC, 3 sandbox uploads (Arclight, Kestrel); EDR timeline: the same ZIP hash in Downloads (08:19:40) and vmsvc.dll (da150313...) written by PowerShell (08:23:53) and loaded by rundll32 (08:23:54).",
     },
     {
       spots: ["w1", "w4", "s1", "h1", "h3", "h5", "h8", "h9", "e4", "e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "s16", "e1", "e37", "e45", "e46"], type: "new_domain", weight: "required", decides: true,
@@ -56,8 +56,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["e2", "e9", "e3", "e11", "e12", "e13", "e8", "e27", "e28", "e29"], type: "bad_reputation", weight: "bonus",
-      explain: "helioport-media.com, the domain the cloaked link sent the browser to and the DLL now calls, is already rated by intel: one engine has seen DLLs from sandboxes POST to it, another sees its single fresh A record. An engine label is one opinion; what this domain did on the host is the proof.",
-      proof: "Domain lookup helioport-media.com: Arclight and Northwatch suspicious (communicating files, passive DNS); registered 2026-11-29.",
+      explain: "helioport-media.com, the domain the cloaked link sent the browser to and the DLL now calls, already has intel notes: one engine has seen DLLs from sandboxes POST to it, another sees its single fresh A record. An intel note is a lead; what this domain did on the host is the proof.",
+      proof: "Domain lookup helioport-media.com: Arclight and Northwatch notes (communicating files, passive DNS); registered 2026-11-29.",
     },
     {
       spots: ["s16"], type: "call_to_action", weight: "bonus",
@@ -127,6 +127,7 @@ export const key: PhishKey = {
   },
   actions: {
     required: [
+      { action: "harden_sign_in", optional: true },
       { action: "isolate_host", targets: ["WKS-BB-033"], wrongTargets: ["IPH-BB-0310"] },
       { action: "revoke_device_token", targets: ["WKS-BB-033"], wrongTargets: ["IPH-BB-0310"] },
       { action: "reimage_device", targets: ["WKS-BB-033"], wrongTargets: ["IPH-BB-0310"] },
@@ -146,7 +147,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["close_tune_detection", "release_message", "mark_spam"],
+    wrong: ["close_tune_detection", "release_message", "mark_spam", "genuine_go_ahead"],
   },
   // R7 playtest (tier3): what comes first at expert.
   firstStep: {

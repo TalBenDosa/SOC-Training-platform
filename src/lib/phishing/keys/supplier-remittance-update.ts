@@ -107,7 +107,7 @@ export const key: PhishKey = {
       { action: "confirm_with_user", optional: true },
       { action: "escalate_tier2", optional: true },
     ],
-    wrong: ["release_message", "mark_spam", "close_tune_detection", "isolate_host", "block_hash", "reset_credentials"],
+    wrong: ["release_message", "mark_spam", "close_tune_detection", "isolate_host", "block_hash", "reset_credentials", "genuine_go_ahead"],
   },
   scope: { recipients: ["r.holmgaard@farmagros.dk", "ap@farmagros.dk"], accounts: ["s.abildgaard@farmagros.dk"], hosts: [] },
   keyTerms: ["Reply-To", "Authentication-Results-Original"],

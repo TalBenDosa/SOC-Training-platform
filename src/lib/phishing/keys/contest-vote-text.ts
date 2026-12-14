@@ -59,7 +59,7 @@ export const key: PhishKey = {
   ],
   actions: {
     required: ["user_guidance", "contact_actor_user", "block_url", "notify_user", "check_clicks", { action: "reset_outside_account", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "isolate_host", "text_stop", "reset_credentials", "block_number_mdm", "report_carrier"],
+    wrong: ["close_tune_detection", "isolate_host", "text_stop", "reset_credentials", "block_number_mdm", "report_carrier", "genuine_go_ahead"],
   },
   skills: ["Messaging-app account takeover by code", "A genuine sender does not make a link safe", "Running a landing page to see what it asks for", "What a one-time registration code is for"],
   reference:

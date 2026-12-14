@@ -16,18 +16,18 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const UA_OCT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0";
 const MS_SPF = "v=spf1 ip4:40.92.0.0/15 ip4:40.107.0.0/16 ip4:52.100.0.0/15 ip4:52.102.0.0/16 ip4:52.103.0.0/17 ip4:104.47.0.0/17 ip6:2a01:111:f400::/48 ip6:2a01:111:f403::/49 ip6:2a01:111:f403:8000::/51 ip6:2a01:111:f403:c000::/51 ip6:2a01:111:f403:f000::/52 -all";
 const CLEAN = [
-  { engine: "Arclight", verdict: "clean" as const },
-  { engine: "Vigilo", verdict: "clean" as const },
-  { engine: "Northwatch", verdict: "clean" as const },
-  { engine: "Kestrel", verdict: "clean" as const },
-  { engine: "Bastion", verdict: "clean" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 const FRESH = [
-  { engine: "Arclight", verdict: "unrated" as const },
-  { engine: "Vigilo", verdict: "suspicious" as const, note: "Newly registered" },
-  { engine: "Northwatch", verdict: "unrated" as const },
-  { engine: "Kestrel", verdict: "unrated" as const },
-  { engine: "Bastion", verdict: "unrated" as const },
+  { engine: "Arclight" },
+  { engine: "Vigilo", note: "Newly registered" },
+  { engine: "Northwatch" },
+  { engine: "Kestrel" },
+  { engine: "Bastion" },
 ];
 
 export const case_: PhishCase = {
@@ -269,8 +269,8 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
         dkim: [{ selector: "selector1", cname: "selector1-pumvara-eu._domainkey.dornveldtechnics.r-v1.dkim.mail.microsoft", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2uo3zoYdSOKO+odZpqqOmg6UysInhQo63407SMSS2uhhC1Tcq6pYyPygAZQ8G6mzrnhxdNpkYSMNx2Wveg0c011gtUMQy/rCtCkvevsDPnIheRU8yjVMyaHTIgXTeoZ7xvSjBjpOxSfPc1b+kUV6Brh6HjoW9t7UB65tGiRIwW8SiIzbBNWz428P4A2MI5m3rN1CxIlR0G9KGLM7H88zFqVA+75G4G8Sr8Uj5RdP0mZLqVlKXJpQbVjmL+VsdBoYIxRsMH+jo43SVM1NQsaKBoHEGTcT7pbBy2ek7nso08JNm1EDgs/MRr8oxnSnf+CWEFvF6ShT0TXDkwZ7w/RzfQIDAQAB" }],
         a: ["198.51.100.243"],
         asn: "AS64710 (Lekstroom Hosting B.V., NL)",
-        reputation: [{ engine: "Arclight", verdict: "unrated" }, { engine: "Vigilo", verdict: "suspicious", note: "Registered 2026-11-17" }, { engine: "Northwatch", verdict: "unrated" }, { engine: "Kestrel", verdict: "unrated" }, { engine: "Bastion", verdict: "unrated" }],
-        categories: ["Business"],
+        lastSeen: "2026-12-08", reputation: [{ engine: "Arclight" }, { engine: "Vigilo", note: "Registered 2026-11-17" }, { engine: "Northwatch" }, { engine: "Kestrel" }, { engine: "Bastion" }],
+        categories: ["Business", "Newly Registered Domains"],
         firstSeen: "2026-11-18",
         cert: {
           issuer: "Let's Encrypt YR2",
@@ -285,8 +285,8 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
         domain: "shop.pumvara.eu",
         a: ["198.51.100.244"],
         asn: "AS64710 (Lekstroom Hosting B.V., NL)",
-        reputation: [{ engine: "Arclight", verdict: "unrated" }, { engine: "Vigilo", verdict: "suspicious", note: "Parent domain registered 2026-11-17" }, { engine: "Northwatch", verdict: "unrated" }, { engine: "Kestrel", verdict: "unrated" }, { engine: "Bastion", verdict: "unrated" }],
-        categories: ["Shopping"],
+        firstSeen: "2026-11-18", lastSeen: "2026-12-08", reputation: [{ engine: "Arclight" }, { engine: "Vigilo", note: "Parent domain registered 2026-11-17" }, { engine: "Northwatch" }, { engine: "Kestrel" }, { engine: "Bastion" }],
+        categories: ["Shopping", "Newly Registered Domains"],
       },
       {
         domain: "dornveld-technics.nl",
@@ -300,7 +300,7 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
         dkim: [{ selector: "selector1", cname: "selector1-dornveld-technics-nl._domainkey.dornveldtechnics.onmicrosoft.com", record: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm70mYQUfRPUHjiyP9P8Rc2LK1RBRGFBGkvMyE7GH2VIfUQN00PhOQcjuTupd1lLNmRYhdvvJieUiENlwT6MBuYq47C5ozYNVa6Y0l4RwECtCmfcNsoONrNqHgjw4ZudHrZEmrxwD7xXJY310NfBPh+GiLO3UB7CG2MLO6DT0giJB2xCNqUy6UBvl4tWyBTjmBLoow12ZVLs8b8XoY+j2Q48MNRy5YRZ/bAoC45smxqIl75WWHrmI4hEyQgfVZtAvZlA3/J0SKk9IJSJuEeRZLhwlspoHKQAWY5JHvvPzlbaFp382mL5afyNrVsU6p9Rqk0QHh+CqambdabNZ6gY+SwIDAQAB" }],
         a: ["198.51.100.243"],
         asn: "AS64710 (Lekstroom Hosting B.V., NL)",
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Business", "Industrial equipment"],
         firstSeen: "2010-03-15",
         cert: {
@@ -315,7 +315,7 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
       {
         domain: "spf.protection.outlook.com",
         spf: MS_SPF,
-        reputation: CLEAN,
+        lastSeen: "2026-12-08", reputation: CLEAN,
         categories: ["Email hosting"],
       },
     ],
@@ -325,16 +325,16 @@ Received-SPF: Pass (protection.outlook.com: domain of pumvara.eu designates
         asn: "AS8075 (Microsoft Corporation)",
         country: "Netherlands",
         rdns: "mail-am7eur03on2092.outbound.protection.outlook.com",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "clean" },
-          { engine: "Northwatch", verdict: "clean", note: "Exchange Online outbound relay (shared by many tenants)" },
-          { engine: "Kestrel", verdict: "clean" },
-          { engine: "Bastion", verdict: "clean" },
+        category: "Email service (shared relay)", sharedDomains: 0, reputation: [
+          { engine: "Arclight" },
+          { engine: "Vigilo" },
+          { engine: "Northwatch", note: "Exchange Online outbound relay (shared by many tenants)" },
+          { engine: "Kestrel" },
+          { engine: "Bastion" },
         ],
       },
-      { ip: "198.51.100.243", asn: "AS64710 (Lekstroom Hosting B.V.)", country: "Netherlands", rdns: "web-ams-17.lekstroom-dns.nl", reputation: CLEAN },
-      { ip: "198.51.100.244", asn: "AS64710 (Lekstroom Hosting B.V.)", country: "Netherlands", rdns: "shop-ams-04.lekstroom-dns.nl", reputation: CLEAN },
+      { ip: "198.51.100.243", asn: "AS64710 (Lekstroom Hosting B.V.)", country: "Netherlands", rdns: "web-ams-17.lekstroom-dns.nl", category: "Hosting", sharedDomains: 2, reputation: CLEAN },
+      { ip: "198.51.100.244", asn: "AS64710 (Lekstroom Hosting B.V.)", country: "Netherlands", rdns: "shop-ams-04.lekstroom-dns.nl", category: "Hosting", sharedDomains: 1, reputation: CLEAN },
     ],
     messageTrace: { recipients: 2, delivered: 2 },
     proxyTz: "CET/CEST (Europe/Brussels)",
