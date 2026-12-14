@@ -5,7 +5,9 @@
     "Microsoft Windows": "audit_log_cleared, Security channel -> Windows Security",
     "Sysmon + DNS Server": "provider_name is Microsoft-Windows-Sysmon, event.code 22; there is no DNS Server log in the block -> Microsoft Sysmon",
     "AWS CloudTrail + GuardDuty": "all fields are aws.cloudtrail.*; no GuardDuty finding fields present -> AWS CloudTrail",
-    "AbuseIPDB / SIEM Correlation": "fields are data.srcip/data.dstip = Wazuh decoder schema, not a threat-intel product -> Wazuh"
+    "AbuseIPDB / SIEM Correlation": "fields are data.srcip/data.dstip = Wazuh decoder schema, not a threat-intel product -> Wazuh",
+    "Alder Packaging": "not a log source: the supplier field of a ServiceNow ticket row (team-round9 BEC story); kept as is",
+    "Kestrel Freight": "not a log source: the supplier field of a ServiceNow ticket row (team-round9 BEC story); kept as is"
   },
   "map": {
     "Microsoft Active Directory": "Windows Security",
@@ -175,6 +177,19 @@
     "SOAR platform": "SOAR platform",
     "Service Control Manager": "Service Control Manager",
     "Thinkst Canary": "Thinkst Canary",
-    "macOS Unified Log": "macOS Unified Log"
+    "macOS Unified Log": "macOS Unified Log",
+    "Alder Packaging": "Alder Packaging",
+    "Azure Key Vault logs": "Azure Key Vault logs",
+    "Cortex XSOAR": "Cortex XSOAR",
+    "Email gateway (ECS-normalized)": "Email gateway (ECS-normalized)",
+    "Kestrel Freight": "Kestrel Freight",
+    "Microsoft DNS Server": "Microsoft DNS Server",
+    "Microsoft Sentinel OfficeActivity": "Microsoft Sentinel OfficeActivity",
+    "Node.js pino-http": "Node.js pino-http",
+    "Shodan": "Shodan",
+    "VirusTotal": "VirusTotal",
+    "Volatility 3": "Volatility 3",
+    "Zeek": "Zeek",
+    "p0f": "p0f"
   }
 }
