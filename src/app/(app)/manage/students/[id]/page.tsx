@@ -390,7 +390,7 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
   const [items, setItems] = useState<TimelineItem[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<ActivityKind | "all">("all");
-  const [showAll, setShowAll] = useState(false);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -407,7 +407,10 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
     return c;
   }, [items]);
   const shown = (items ?? []).filter(it => kind === "all" || it.kind === kind);
-  const LIMIT = 50;
+  const PAGE_SIZE = 10;
+  const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const pageItems = shown.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
 
   return (
     <Card>
@@ -423,7 +426,7 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
         <>
           <div role="group" aria-label="Filter by type" className="mb-3 flex flex-wrap gap-1.5">
             {(["all", ...KIND_ORDER.filter(k => counts.has(k))] as const).map(k => (
-              <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setShowAll(false); }}
+              <button key={k} type="button" aria-pressed={kind === k} onClick={() => { setKind(k); setPage(0); }}
                 className={cn("rounded-full border px-2.5 py-0.5 text-[11px] transition",
                   kind === k ? "border-cyber-400 bg-cyber-500/15 text-white" : "border-border text-slate-400 hover:text-white")}>
                 {k === "all" ? "All" : KIND_LABEL[k]} <span className="font-mono text-slate-500">{k === "all" ? items.length : counts.get(k)}</span>
@@ -431,7 +434,7 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
             ))}
           </div>
           <ul className="divide-y divide-border/60">
-            {(showAll ? shown : shown.slice(0, LIMIT)).map((it, i) => (
+            {pageItems.map((it, i) => (
               <li key={`${it.kind}-${it.id}-${it.at}-${i}`} className="grid grid-cols-[7.5rem_minmax(0,1fr)_auto] items-baseline gap-3 py-2 text-sm">
                 <span className="text-[11px] text-slate-500">{fmtDate(it.at)}</span>
                 <div className="min-w-0">
@@ -449,10 +452,17 @@ function PracticeTimeline({ studentId }: { studentId: string }) {
               </li>
             ))}
           </ul>
-          {!showAll && shown.length > LIMIT && (
-            <button type="button" onClick={() => setShowAll(true)} className="mt-2 text-xs text-cyber-300 hover:underline">
-              Show all {shown.length}
-            </button>
+          {pages > 1 && (
+            <nav aria-label="Timeline pages" className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+              <span className="text-slate-500">{current * PAGE_SIZE + 1}-{Math.min((current + 1) * PAGE_SIZE, shown.length)} of {shown.length}</span>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0}
+                  className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Previous</button>
+                <span className="text-slate-400">Page {current + 1} of {pages}</span>
+                <button type="button" onClick={() => setPage(current + 1)} disabled={current >= pages - 1}
+                  className="rounded-md border border-border px-2.5 py-1 text-slate-300 hover:text-white disabled:opacity-40">Next</button>
+              </div>
+            </nav>
           )}
         </>
       )}
