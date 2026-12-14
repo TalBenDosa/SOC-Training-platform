@@ -8,7 +8,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { checkR11Bytes, checkR11Directory, checkR11Hosts, checkR11ProxyMode, checkR11Scope } from "../../../scripts/phish-gate-r11";
 import { PHISH_CASES } from "./cases";
 import { scopeCandidates } from "./collect";
-import { gradePhish, GRADING_RULES, SCOPE_KINDS } from "./grade";
+import { AUTH_FIELDS, gradePhish, GRADING_RULES, SCOPE_KINDS } from "./grade";
+import { AUTH_MEANING, caseGlossary, PHISH_GLOSSARY } from "./guidance";
 import { ACTION_WHEN, INDICATOR_TYPES, specAction, type PhishKey } from "./types";
 
 const keys = new Map<string, PhishKey>();
@@ -148,5 +149,35 @@ describe("item 6: the staff directory is complete", () => {
     const out: string[] = [];
     checkR11Directory({ ...c, tools: { ...c.tools, people: [{ user: "x.other", role: "Clerk" }] } }, (code, _id, m) => out.push(`${code} ${m}`));
     expect(out.join(" ")).toMatch(/G68 s\.dunphy/);
+  });
+});
+
+describe("item 7: glossary and labels", () => {
+  it("the wallet case defines okhttp and the device-management record at intermediate", () => {
+    const terms = caseGlossary(caseOf("wallet-sign-in-notice")).map(t => t.term);
+    expect(terms).toEqual(expect.arrayContaining(["okhttp", "Device management record (Intune)"]));
+  });
+  it("reply_to_mismatch says to check who owns the Reply-To domain", () => {
+    expect(INDICATOR_TYPES.reply_to_mismatch.help).toMatch(/Check who owns the Reply-To domain/);
+  });
+  it("the beginner worksheet has an aligned example and says pass and not spam are not safe; ARC is hidden at beginner", () => {
+    expect(AUTH_FIELDS.find(f => f.key === "spfAligned")!.plain).toMatch(/is aligned; .* is not/);
+    expect(AUTH_FIELDS.find(f => f.key === "dkimAligned")!.plain).toMatch(/is aligned; .* is not/);
+    expect(AUTH_MEANING.join(" ")).toMatch(/do not mean the message is safe/);
+    for (const c of PHISH_CASES.filter(x => x.level === "beginner")) expect(caseGlossary(c).map(t => t.term), c.id).not.toContain("ARC");
+    expect(AUTH_FIELDS.map(f => f.plain).join(" ")).not.toMatch(/RFC/);
+  });
+  it.each([["corporate-card-alert-text", "e19"], ["parcel-address-text", "e2"], ["line-transfer-text", "e14"]])(
+    "%s accepts 'claims something our records show never happened' on %s", (id, spot) => {
+      const r = gradePhish(keys.get(id)!, { verdict: "malicious", flags: [{ spot, type: "claim_contradicted" }], actions: [] }, caseOf(id).level);
+      expect(r.indicators.find(i => i.spots.includes(spot) && i.found)?.typeCorrect).toBe(true);
+    });
+  it("'reply Y to activate' counts as an unusual request or a call to action", () => {
+    const k = keys.get("parcel-address-text")!;
+    for (const type of ["unusual_request", "call_to_action"]) {
+      const r = gradePhish(k, { verdict: "malicious", flags: [{ spot: "s11", type: type as never }], actions: [] }, "beginner");
+      expect(r.indicators.find(i => i.spots.includes("s11") && i.found)?.typeCorrect, type).toBe(true);
+    }
+    expect(PHISH_GLOSSARY.find(g => g.term === "Reply Y / reply STOP")!.def).toMatch(/inactive until you reply/);
   });
 });

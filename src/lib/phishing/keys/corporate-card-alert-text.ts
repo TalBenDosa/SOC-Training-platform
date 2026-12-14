@@ -32,6 +32,12 @@ export const key: PhishKey = {
       proof: "Bank audit log (e5) against the network inventory (e6) and the proxy rows (e7, e11); the user administration (e4) shows the pending payee and the expired approval request.",
     },
     {
+      // Wave O (R9 newcomer): the card's own record contradicts the payment the text describes.
+      spots: ["e19"], type: "claim_contradicted", weight: "bonus",
+      explain: "The text says a EUR 2,480.00 payment to TRADEWAVE LTD from the corporate card ending 4417 was put on hold. The card portal is the record that would hold it, and it shows no authorisation request on that card since 3 December, and none on 8 December up to 10:20. There was no such card payment: the text invents one so that the 'fraud team' call that follows sounds expected.",
+      proof: "Records: Orvane commercial card portal, card ending 4417: 2026-12-03 RHEINRAIL FRANKFURT EUR 318.40 (her own trip), 2026-12-04 to 2026-12-07 no authorisation requests, 2026-12-08 00:00 to 10:20 no authorisation requests.",
+    },
+    {
       spots: ["s7", "s5"], type: "unusual_request", weight: "bonus",
       explain: "A card payment cannot be cancelled by a call that the bank announces in a text; the real event behind the story is a payee waiting for approval in the bank's app. The 'fraud team' call is there to walk her into approving it.",
     },

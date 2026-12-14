@@ -31,7 +31,7 @@ export const key: PhishKey = {
         "Domain lookup / WHOIS: telvio-esim.com registered 2026-12-07, Dominet (HK) Limited, REDACTED FOR PRIVACY, ns1/ns2.alidns.com; certificate Let's Encrypt YR2, notBefore 2026-12-07 06:41 UTC, CT first seen 2026-12-07; four engines unrated, one suspicious. telvio.eu: 2006-04-07, Telvio Nederland B.V., ns1 to ns3.telvio.eu, Sectigo OV certificate.",
     },
     {
-      spots: ["e14"], type: "unusual_request", accept: ["threat_consequence"], weight: "required", decides: true,
+      spots: ["e14"], type: "unusual_request", accept: ["threat_consequence", "claim_contradicted"], weight: "required", decides: true,
       explain:
         "The transfer the text describes does not exist. The carrier's own record of the line, exported by the fleet administrator, shows no number transfer request in 90 days, no SIM or eSIM change since 2024 and no open order. Telvio texts the line from 4411 the moment a real request arrives, and none came. " +
         "The lure invents an urgent process so that the 'cancel' form can ask for the one secret that would make such a process possible: the line's account PIN.",

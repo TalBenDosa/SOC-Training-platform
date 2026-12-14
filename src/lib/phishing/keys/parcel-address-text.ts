@@ -31,7 +31,8 @@ export const key: PhishKey = {
       explain: "'It will be returned to sender' adds a loss to the deadline.",
     },
     {
-      spots: ["s11"], type: "unusual_request", weight: "bonus",
+      // Wave O (R9 newcomer): "reply Y to activate" is a request for one action; either label counts.
+      spots: ["s11"], type: "unusual_request", accept: ["call_to_action"], weight: "bonus",
       explain: "The phone disables links from unknown senders until you reply. Asking for a 'Y' reply is how this kit gets around that protection, and also confirms the number is live.",
     },
     {
@@ -43,9 +44,15 @@ export const key: PhishKey = {
       spots: ["s6", "s10"], type: "lookalike_domain", weight: "bonus",
       explain: "veltra-post-redelivery.com borrows the brand and adds words; it is not the courier's domain.",
     },
+    {
+      spots: ["e2"], type: "claim_contradicted", weight: "bonus",
+      explain: "The order log is the record that would hold this parcel, and it does not: the one Veltra Post parcel expected this week is VP-88301726, two cartons from Porto due on Wednesday, with no fee to pay. The texts describe VP-4471, a failed delivery and a fee. A real parcel being due is also why the lure works on a company that receives goods: it makes a delivery text believable, but the details do not match ours.",
+      proof: "Records: Purchasing order log, inbound parcels this week: Veltra Post VP-88301726, due Wed 09 Dec. Texts: parcel VP-4471, a failed delivery and a EUR fee.",
+    },
   ],
+  // Wave O (R9 newcomer): the order log contradicts the parcel the texts describe.
+  // (Was a decoy; the record does show the claim is not ours, so marking it is right.)
   decoys: [
-    { spot: "e2", explain: "A real Veltra Post parcel is expected this week. That is exactly why the lure works on a company that ships and receives goods; the expected parcel has its own tracking number and needs no fee, so it neither clears nor condemns the text." },
     { spot: "s3", explain: "A plausible parcel number means nothing: Corrabeg Wines does expect a Veltra Post parcel this week (the order log shows VP-88301726), but not VP-4471 and the attacker sends the same text to thousands of numbers." },
     { spot: "s4", explain: "Failed deliveries really happen; the story is not the tell, the sender, link and fee are." },
   ],
