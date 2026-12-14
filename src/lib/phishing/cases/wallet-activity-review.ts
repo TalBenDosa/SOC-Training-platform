@@ -159,7 +159,7 @@ Authentication-Results: mx.google.com;
           { method: "GET", url: "https://www.paylio.money/help", status: 200, note: "text/html, 52 KB; Strict-Transport-Security: max-age=31536000" },
           { method: "GET", url: "https://static.paylio.money/web/help.2d71aa.js", status: 200, note: "application/javascript, 96 KB" },
         ],
-        screenshotNote: "Paylio Help on the green-and-white site layout: 'Payments', 'Account limits', 'Report a problem'. A banner reads 'We will never ask for your password by email'.",
+        screenshotNote: "Paylio Help on the green-and-white site layout: 'Payments', 'Account limits', 'Report a problem'. A banner reads 'Got a message about your account? Open the Paylio app or type paylio.money yourself and look under Activity.'",
       },
       {
         url: "https://www.paylio.money/security",

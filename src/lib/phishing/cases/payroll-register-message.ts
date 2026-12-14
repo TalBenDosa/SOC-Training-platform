@@ -286,7 +286,7 @@ Received-SPF: Pass (protection.outlook.com: domain of cloisend.net designates
         ],
         screenshotNote:
           "A help page on www.cloisend.com titled 'Opening a secure message'. Sections: 'Open the envelope file in your browser', 'One-time code or Cloisend account', 'The envelope will not open (forward it to open@cloisend.net for a link)'. " +
-          "One line reads 'The envelope sends the code you type and the encrypted message to open.cloisend.net only. Cloisend does not ask for the password of your work or email account.' Forms: 0.",
+          "One line reads 'When you open it, the envelope sends the code you type and the encrypted message to open.cloisend.net, which unlocks it. You get the code by email, or you sign in with your Cloisend account.' Forms: 0.",
       },
       {
         url: OPEN,

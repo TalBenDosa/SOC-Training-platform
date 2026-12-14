@@ -191,7 +191,7 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
           { method: "GET", url: "https://www.paylio.money/help", status: 200, note: "text/html, 52 KB; Strict-Transport-Security: max-age=31536000" },
           { method: "GET", url: "https://static.paylio.money/web/help.2d71aa.js", status: 200, note: "application/javascript, 96 KB" },
         ],
-        screenshotNote: "Paylio Help on the green-and-white site layout: 'Payments', 'Account limits', 'Report a problem'. A banner reads 'We will never ask for your password by email'.",
+        screenshotNote: "Paylio Help on the green-and-white site layout: 'Payments', 'Account limits', 'Report a problem'. A banner reads 'Got a message about your account? Open the Paylio app or type paylio.money yourself and look under Activity.'",
       },
       {
         url: "https://www.paylio.money/security",
@@ -299,16 +299,31 @@ Received-SPF: Pass (protection.outlook.com: domain of em.paylio.money designates
           { k: "Enrolled", v: "2026-12-08 07:41 CET (replaces MV-MOB-0312, retired 2026-12-07)" },
           { k: "Managed apps", v: "Outlook, Teams, Paylio Business (installed 2026-12-08 07:52 from the managed store)" },
           { k: "Compliance", v: "Compliant" },
+          { k: "Last IP address (company Wi-Fi)", v: "10.84.30.47" },
+        ],
+      },
+      {
+        // Wave R (R11 playtest, tier2): the provider's own record, opened by typing paylio.money, so the alert's login is tied by value.
+        spot: "e4",
+        system: "Paylio Business console (www.paylio.money, typed by hand; Settings, Security, Login history)",
+        title: "Login history: s.roth@mercavia.ch, last 90 days",
+        fields: [
+          { k: "2026-12-08 08:04:09 CET", v: "Paylio Business app 7.38.0, Android 16, Samsung SM-A566B; device ID and-5f2c91e0b7d4; IP 198.51.100.214 (Zurich, CH); password and authenticator code; success; new device, login alert sent 08:05" },
+          { k: "2026-12-07 08:12:40 CET", v: "Paylio Business app 7.37.1, Android 15, Samsung SM-A546B; device ID and-9a03e6c1f258; IP 198.51.100.214 (Zurich, CH); trusted device; success" },
+          { k: "2026-12-05 16:40:11 CET", v: "Web, Edge 159 on Windows; IP 198.51.100.214 (Zurich, CH); password and authenticator code; success" },
+          { k: "2026-11-19 14:10:52 CET", v: "Paylio Business app 7.36.0, Android 15, Samsung SM-A546B; device ID and-9a03e6c1f258; IP 198.51.100.214 (Zurich, CH); trusted device; success" },
+          { k: "2026-09-22 10:31:20 CEST", v: "Paylio Business app 7.21.2, Android 15, Samsung SM-A546B; device ID and-9a03e6c1f258; IP 198.51.100.214 (Zurich, CH); password and authenticator code; success; new device, login alert sent 10:31" },
+          { k: "Other logins in the period", v: "None" },
         ],
       },
     ],
     proxyTz: "CET (UTC+1)",
     // Wave O (specialist R9): one proxy mode for this company. Managed phones use an explicit proxy, so the app itself
     // sends CONNECT with its own User-Agent header, and the tunnel is not decrypted (one row per tunnel).
-    proxySource: "Web proxy: company web gateway, explicit proxy set by device management on every managed phone (each app sends CONNECT host:443 with its own user agent; app tunnels are not decrypted, so the gateway logs one row per tunnel with its byte counts)",
+    proxySource: "Web proxy: company web gateway, explicit proxy set by device management on every managed phone (each app sends CONNECT host:443 with its own user agent; app tunnels are not decrypted, so the gateway logs one row per tunnel with its byte counts). Traffic from managed devices leaves the company through 198.51.100.214",
     proxyLogs: [
-      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 6418, requestBytes: 2304, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
-      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 11872, requestBytes: 4196, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
+      { time: "2026-12-08 08:03:31", user: "s.roth", host: "MV-MOB-0447", clientIp: "10.84.30.47", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 6418, requestBytes: 2304, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
+      { spot: "e3", time: "2026-12-08 08:04:04", user: "s.roth", host: "MV-MOB-0447", clientIp: "10.84.30.47", method: "CONNECT", url: "api.paylio.money:443", status: 200, bytes: 11872, requestBytes: 4196, action: "allowed", userAgent: "okhttp/4.12.0", category: "Finance" },
     ],
   },
 };

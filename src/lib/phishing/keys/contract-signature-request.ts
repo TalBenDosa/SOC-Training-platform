@@ -13,7 +13,7 @@ export const key: PhishKey = {
   decoys: [
     { spot: "s2", explain: "The Reply-To differs from the From address by design: e-signature services send from their own domain and set Reply-To to the person who sent the envelope. procurement@talverra.eu is the address of the existing thread, on a domain from 2011." },
     { spot: "s1", explain: "'Talverra Procurement via Inkpath' is the standard display name of the service. The address behind it is Inkpath's own domain, which passes DMARC." },
-    { spot: "s8", explain: "An access code given separately is a security feature the sender chose. It protects the document; Inkpath never sends the code itself, and Talverra told t.mokoena in advance it would come by phone." },
+    { spot: "s8", explain: "An access code given separately is a security feature the sender chose. It protects the document; the sender, not Inkpath, gives the code out, and Talverra told t.mokoena in advance it would come by phone." },
     { spot: "s9", explain: "The long link is a single-use envelope token on app.inkpath.net. It ends on Inkpath's access-code page, which asks for no password." },
     { spot: "s11", explain: "An expiry date is normal on signing requests. A deadline only matters when it pushes you to give something away." },
     { spot: "s13", explain: "'Do not share this email' is Inkpath's standard footer: the link plus the code would let someone else sign." },
@@ -48,7 +48,7 @@ export const key: PhishKey = {
     { spots: ["h2", "s2", "s10", "e2", "e4"], reason: "known_thread", accept: ["expected_by_user"],
       explain: "The Reply-To and the sender's note match the 1 December mail from Talverra procurement, an established customer address on a 2011 domain, which announced this renewal through Inkpath." },
     { spots: ["s8", "e3"], reason: "expected_by_user", accept: ["known_thread"],
-      explain: "The access code by phone was announced in advance, and the call is in the user's calendar. The code protects the envelope; Inkpath never sends it." },
+      explain: "The access code by phone was announced in advance, and the call is in the user's calendar. The code protects the envelope; the sender gives it out, as the Inkpath help article describes." },
     { spots: ["s9", "h3"], reason: "real_infrastructure", accept: ["brand_owned_domain"],
       explain: "The mail came from Inkpath's own server inside the mail.inkpath.net SPF range, and the link ends on app.inkpath.net, which asks only for the access code." },
   ],
