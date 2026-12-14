@@ -1,0 +1,46 @@
+{
+  "checked": [
+    {
+      "domain": "brackwater-homes.org.uk",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.nominet.uk 404 (control google.co.uk 200); registry WHOIS whois.nic.uk: 'No match ... This domain name has not been registered' (control google.co.uk found); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3); exact-string web search \"Brackwater Homes\" OR \"Brackwater Housing\": no organisation of that name (voice-message-link)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "brackwater.org.uk",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.nominet.uk 404; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (alternative of the org name, kept free) (voice-message-link)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "dunwray.co.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Fictional hosted telephony provider (Dunwray Communications Ltd), shown as data only. rdap.nominet.uk 404 (control google.co.uk 200); registry WHOIS whois.nic.uk: 'No match ... has not been registered'; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN; exact-string web search \"Dunwray\" (company) and \"dunwray.co.uk\": no company or page of that name (nearest unrelated: Dawnray Management, Dunraven Holdings) (voice-message-link)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "dunwray-alerts.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "The provider's notification domain in the case (registered by the provider on 2026-11-12 in the story). rdap.verisign.com 404 (control google.com 200); Verisign WHOIS whois.verisign-grs.com: 'No match for \"DUNWRAY-ALERTS.COM\"' (control google.com found); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN; exact-string web search \"dunwray-alerts.com\": nothing (voice-message-link)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "dunwray.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "Not used in the case; checked so the provider name has no live .com. rdap.verisign.com 404; Verisign WHOIS: 'No match for \"DUNWRAY.COM\"'; NS via dns.google DoH: NXDOMAIN (voice-message-link)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "microsoftonline.com",
+      "role": "real-service",
+      "checkedOn": "2026-12-13",
+      "method": "Real Microsoft Entra ID sign-in host, shown only as data (proxy rows, the sandbox's request list and the key): the SAML redirect of the organisation's own tenant. Never on the artifact, never a brand (voice-message-link)",
+      "result": "real-service"
+    }
+  ]
+}

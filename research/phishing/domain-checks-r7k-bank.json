@@ -1,0 +1,11 @@
+{
+  "checked": [
+    {
+      "domain": "bauplanviewer-pro.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"bauplanviewer-pro\": no page or site (only unrelated plan-viewer products) (corporate-card-alert-text, the fake download site and its dl. host)",
+      "result": "unregistered"
+    }
+  ]
+}

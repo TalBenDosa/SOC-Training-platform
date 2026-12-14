@@ -1,0 +1,11 @@
+{
+  "checked": [
+    {
+      "domain": "rufvera-notify.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain/rufvera-notify.com: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"rufvera-notify\": no page, product or site of that name (voicemail-notification, the look-alike sending domain and Play link host of round 7 wave K; rufvera.com also 404 and NXDOMAIN)",
+      "result": "unregistered"
+    }
+  ]
+}

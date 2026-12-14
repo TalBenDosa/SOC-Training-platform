@@ -1,0 +1,11 @@
+{
+  "checked": [
+    {
+      "domain": "tollmere.co.uk",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (404; control google.co.uk 200) and rdap.nominet.uk (404); DNS NS on dns.google and cloudflare-dns.com DoH (both NXDOMAIN, SOA from co.uk); exact-string web search \"tollmere.co.uk\" (no result for the domain) and \"Tollmere\" company UK (no company of that name)",
+      "result": "unregistered"
+    }
+  ]
+}

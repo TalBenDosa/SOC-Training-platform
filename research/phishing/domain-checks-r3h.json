@@ -1,0 +1,25 @@
+{
+  "checked": [
+    {
+      "domain": "isbrevik.no",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.norid.no 404 (control uio.no 200) and rdap.org 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND (control uio.no answers); registry WHOIS whois.norid.no: '% No match'; exact-string web search for \"Isbrevik\": no organisation, place or page of that name (only Brevik, Norway and Ireviken, Gotland). The research institute of the device-code case (speakers-checkin-invite)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "larnmoor-congress.co.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nominet.uk 404 (control bbc.co.uk 200) and rdap.org 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; registry WHOIS whois.nic.uk: 'No match for \"larnmoor-congress.co.uk\". This domain name has not been registered.'; exact-string web search for \"Larnmoor\" congress or conference: no company or page of that name; larnmoor.co.uk also unregistered (RDAP 404, NS ENOTFOUND), not used. The outside conference organiser whose mailbox sends the invitation (speakers-checkin-invite)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "meetro.io",
+      "role": "brand",
+      "checkedOn": "2026-12-11",
+      "method": "Re-check for round 3 (registry brand, meeting link in speakers-checkin-invite): RDAP rdap.org 404; NS 8.8.8.8 and 1.1.1.1 ENOTFOUND; registry WHOIS whois.nic.io: 'Domain not found.'",
+      "result": "unregistered"
+    }
+  ]
+}

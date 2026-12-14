@@ -13,6 +13,7 @@
  * Reuses /api/feedback; reports land in the admin triage inbox (/admin/feedback).
  */
 import { useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useFocusTrap } from "@/lib/a11y/useFocusTrap";
 import { displayError } from "@/lib/http/apiError";
 import { useReportLocation } from "@/lib/feedback/reportLocation";
@@ -32,6 +33,10 @@ export function ReportProblem() {
   const dialogRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const location = useReportLocation();
+  // /phishing: the bottom-right corner holds the tools' buttons, the link hover bar and the
+  // case cards (and on narrow screens the Decide strip), so the trigger is a slim icon tab on the
+  // right edge at every width.
+  const compact = (usePathname() ?? "").startsWith("/phishing");
   const isContent = !!location && about === "content";
 
   // Dialog keyboard contract: focus moves in, Tab is trapped, Escape closes,
@@ -84,12 +89,15 @@ export function ReportProblem() {
       <button
         type="button"
         onClick={openDialog}
-        className="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full border border-border bg-bg-elevated/95 px-3.5 py-2 text-xs font-semibold text-slate-300 shadow-lg backdrop-blur transition hover:border-neon-amber/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber/40"
+        className={cn("fixed z-40 inline-flex items-center gap-2 border border-border bg-bg-elevated/95 text-xs font-semibold text-slate-300 shadow-lg backdrop-blur transition hover:border-neon-amber/50 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber/40",
+          compact
+            ? "bottom-1/3 right-0 rounded-l-full rounded-r-none border-r-0 py-2 pl-1.5 pr-1"
+            : "bottom-4 right-4 rounded-full px-3.5 py-2")}
         title="Report a problem"
         aria-label="Report a problem"
       >
-        <Bug className="h-4 w-4 text-neon-amber" />
-        <span className="hidden sm:inline">Report a problem</span>
+        <Bug className={cn("text-neon-amber", compact ? "h-3.5 w-3.5" : "h-4 w-4")} />
+        {!compact && <span className="hidden sm:inline">Report a problem</span>}
       </button>
 
       {open && (

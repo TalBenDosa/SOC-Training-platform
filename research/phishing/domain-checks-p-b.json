@@ -1,0 +1,11 @@
+{
+  "checked": [
+    {
+      "domain": "tripsela-guestpay.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP rdap.org/domain (followed to rdap.verisign.com): HTTP 404 (control google.com answered); NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search \"tripsela-guestpay.com\": no page or site (only unrelated travel payment pages) (booking-card-page, the page host, replaces tripsela.reserve-guestdesk.com in wave P)",
+      "result": "unregistered"
+    }
+  ]
+}

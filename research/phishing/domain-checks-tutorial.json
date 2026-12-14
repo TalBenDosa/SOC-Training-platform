@@ -1,0 +1,25 @@
+{
+  "checked": [
+    {
+      "domain": "quaystead-events.co.uk",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "RDAP rdap.nominet.uk 404 (control nominet.uk 200); registry WHOIS whois.nic.uk port 43: 'No match for \"quaystead-events.co.uk\". This domain name has not been registered.' (control nominet.uk returns its record); NS, A and MX via dns.google and cloudflare-dns.com (DNS over HTTPS) Status 3 NXDOMAIN; quaystead.co.uk also RDAP 404 and NXDOMAIN (not used); Microsoft tenants quaysteadevents, quaystead-events and quaystead .onmicrosoft.com: AADSTS90002 tenant not found; exact-string web search for \"Quaystead\": no organisation, company or page of that name (only Quayside and Town Quay). The events company of the practice case how-it-works",
+      "result": "unregistered"
+    },
+    {
+      "domain": "tripsella-booking.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "RDAP rdap.verisign.com 404 (control verisign.com 200); registry WHOIS whois.verisign-grs.com: 'No match for domain \"TRIPSELLA-BOOKING.COM\"'; NS, A and MX via dns.google and cloudflare-dns.com Status 3 NXDOMAIN; tripsella.com also RDAP 404 and NXDOMAIN (not used); exact-string web search for \"Tripsella\": no site or company (only the taxa Trapella, Tripylella, Tryphosella). The sender and landing domain of how-it-works",
+      "result": "unregistered"
+    },
+    {
+      "domain": "tripsela.com",
+      "role": "brand",
+      "checkedOn": "2026-12-12",
+      "method": "Re-check of the 2026-12-09 brand check (CASE-DESIGN.md section 8): RDAP rdap.verisign.com 404 (control verisign.com 200); registry WHOIS whois.verisign-grs.com: 'No match for domain \"TRIPSELA.COM\"'; NS, A and MX via dns.google and cloudflare-dns.com Status 3 NXDOMAIN; exact-string web search for \"Tripsela\": no site or company. Fictional brand Tripsela (brands.ts), first used in how-it-works",
+      "result": "unregistered"
+    }
+  ]
+}

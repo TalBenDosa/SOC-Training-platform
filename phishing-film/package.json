@@ -1,0 +1,31 @@
+{
+  "name": "phishing-film",
+  "version": "1.0.0",
+  "description": "HACK THE SOC phishing films: the demo of a full investigation (narrated, captions). Not part of the app bundle.",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "captions": "tsx scripts/vtt.ts",
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts HowItWorks out/how-it-works.mp4 --codec=h264 --crf=24",
+    "poster": "remotion still src/index.ts HowItWorks out/how-it-works-poster.jpg --frame=200 --image-format=jpeg",
+    "web": "remotion ffmpeg -y -i out/how-it-works.mp4 -c:v libx264 -preset slow -crf 32 -tune animation -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart out/how-it-works-web.mp4",
+    "publish": "node scripts/publish.cjs",
+    "all": "npm run voice && npm run capture && npm run render && npm run poster && npm run web && npm run captions && npm run publish",
+    "voice": "node scripts/voice.mjs",
+    "pad": "node scripts/pad.mjs 100"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.518",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.518"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "playwright": "^1.55.0",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3"
+  }
+}

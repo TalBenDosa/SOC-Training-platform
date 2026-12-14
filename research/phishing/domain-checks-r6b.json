@@ -1,0 +1,25 @@
+{
+  "checked": [
+    {
+      "domain": "kornhaupt-messebau.de",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.denic.de 404 (control denic.de 200); NS via dns.google and 1.1.1.1 DoH: NXDOMAIN (Status 3, SOA of de. in Authority); exact-string web search \"Kornhaupt Messebau\" and \"Kornhaupt\": no organisation, person or page of that name (nearest unrelated: Kornhuber, Kornhaeusel, kohlhaas messebau) (card-payment-check-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "kornhaupt.de",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.denic.de 404; NS via dns.google and 1.1.1.1 DoH: NXDOMAIN (alternative of the org name, kept free; not used in the case) (card-payment-check-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "orvanebank.de",
+      "role": "brand",
+      "checkedOn": "2026-12-13",
+      "method": "recheck: rdap.denic.de 404; NS via dns.google DoH: NXDOMAIN (registry brand Orvane Bank, block copied byte for byte from corporate-card-alert-text) (card-payment-check-text)",
+      "result": "unregistered"
+    }
+  ]
+}

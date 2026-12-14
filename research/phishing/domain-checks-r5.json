@@ -1,0 +1,95 @@
+{
+  "checked": [
+    {
+      "domain": "carrowmere.org.au",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404 (control google.com.au 200); registry WHOIS whois.auda.org.au: Domain not found (control google.com.au found); NS via dns.google and 1.1.1.1 DoH: NXDOMAIN (Status 3); exact-string web search \"Carrowmere\" and \"Carrowmere Institute\": no organisation of that name (maritime-briefing-request)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "carrowmere.com.au",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404; NS via dns.google DoH: NXDOMAIN (alternative of the org name, kept free) (maritime-briefing-request)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "velmont-institute.org",
+      "role": "third-party",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404 (control google.org 200); registry WHOIS whois.pir.org: Domain not found (control google.org found, MarkMonitor); NS via dns.google and 1.1.1.1 DoH: NXDOMAIN; exact-string web search \"Velmont Institute\": no organisation of that name (nearest unrelated \"Velmora\"). velmont.org is registered and was not used (maritime-briefing-request)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "tarnhollow-host.net",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404; Verisign WHOIS: No match for TARNHOLLOW-HOST.NET (control google.com found); NS via dns.google DoH: NXDOMAIN; exact-string web search \"Tarnhollow\": nothing (maritime-briefing-request)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "orbimail.io",
+      "role": "brand",
+      "checkedOn": "2026-12-12",
+      "method": "Fictional brand (brands.ts) recheck: rdap.org 404; NS via dns.google DoH: NXDOMAIN (maritime-briefing-request)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ellerwyn-legal.ca",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404; registry WHOIS whois.cira.ca: Not found (control google.ca found); NS via dns.google and 1.1.1.1 DoH: NXDOMAIN; exact-string web search \"Ellerwyn\" law firm: nothing (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ellerwyn.ca",
+      "role": "org",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404; NS via dns.google DoH: NXDOMAIN (alternative of the org name, kept free) (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "clausewren.app",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "RDAP pubapi.registry.google 404 (control google.app 200); NS via dns.google DoH: NXDOMAIN; exact-string web search \"Clausewren\": nothing. First choice lexquill.com is registered (RDAP 200) and was dropped (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "clausewren.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404; Verisign WHOIS: No match (alternative of the attacker name, kept free) (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "clausewren.io",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "rdap.org 404 (alternative of the attacker name, kept free) (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "vesterkrog-dns.net",
+      "role": "attacker",
+      "checkedOn": "2026-12-12",
+      "method": "Verisign WHOIS: No match for VESTERKROG-DNS.NET; NS via dns.google DoH: NXDOMAIN (Status 3); exact-string web search \"Vesterkrog\": only a Danish owners association \"Vesterkrogen\" in Horning, no hosting company (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "nimbus365.net",
+      "role": "brand",
+      "checkedOn": "2026-12-12",
+      "method": "Fictional brand (brands.ts) recheck: rdap.org 404; NS via dns.google DoH: NXDOMAIN (assistant-permissions-page)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "inkpath.net",
+      "role": "brand",
+      "checkedOn": "2026-12-12",
+      "method": "Fictional brand (brands.ts) recheck: rdap.org 404; NS via dns.google DoH: NXDOMAIN (assistant-permissions-page)",
+      "result": "unregistered"
+    }
+  ]
+}

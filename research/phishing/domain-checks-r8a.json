@@ -1,0 +1,18 @@
+{
+  "checked": [
+    {
+      "domain": "kelsbour.lu",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "No RDAP service for .lu in the IANA bootstrap (data.iana.org/rdap/dns.json lists none), so registry port-43 WHOIS whois.dns.lu: '% No such domain' (control google.lu answered with domaintype ACTIVE and its name servers); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both (control google.com Status 0 on both); exact-string web search \"Kelsbour\": no organisation, site or page (only unrelated place names such as Kelso and Kelbarrow) (line-transfer-text, Kelsbour Fund Services)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "telvio-esim.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-13",
+      "method": "RDAP rdap.verisign.com/com/v1/domain: HTTP 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) on both; exact-string web search \"telvio-esim.com\": no page or site (only unrelated eSIM providers with similar names) (line-transfer-text, the carrier-account page)",
+      "result": "unregistered"
+    }
+  ]
+}

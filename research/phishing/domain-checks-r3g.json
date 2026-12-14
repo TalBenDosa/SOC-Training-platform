@@ -1,0 +1,25 @@
+{
+  "checked": [
+    {
+      "domain": "dpkorvany.cz",
+      "role": "org",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nic.cz 404 (control seznam.cz 200); NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (DNS over HTTPS) Status 3 NXDOMAIN; exact-string web search for \"Dopravní podnik Korvany\" and \"Korvany\": no town or operator of that name (nearest: Koryčany, a real town, not used). Also checked and free: dp-korvany.cz, korvany.cz (RDAP 404), not used",
+      "result": "unregistered"
+    },
+    {
+      "domain": "lumetram.org",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.publicinterestregistry.org 404 (control wikipedia.org 200); NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (DNS over HTTPS) Status 3 NXDOMAIN, lists.lumetram.org NXDOMAIN too; exact-string web search for \"Lumetram\": no organisation, product or site of that name. Checked first and rejected: validra.org (RDAP 200, registered by someone else)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "halvemere-tramways.co.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-11",
+      "method": "RDAP rdap.nominet.uk 404 (control bbc.co.uk 200); NS via 8.8.8.8 NXDOMAIN and via 1.1.1.1 (DNS over HTTPS) Status 3 NXDOMAIN; exact-string web search for \"Halvemere\": no place, company or site of that name. Also free: halvemere.co.uk (RDAP 404), not used",
+      "result": "unregistered"
+    }
+  ]
+}

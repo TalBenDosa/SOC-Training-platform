@@ -1,0 +1,41 @@
+{
+  "voice": "en-US-AndrewMultilingualNeural",
+  "demo": [
+    {
+      "id": "intro",
+      "text": "Here is a full investigation, on the practice case."
+    },
+    {
+      "id": "read",
+      "text": "Step one: read the ticket. It says who reported the message, and why. Then read the message itself."
+    },
+    {
+      "id": "parts",
+      "text": "Step two: mark parts. Every part of the message can be clicked. Show clickable parts outlines them all."
+    },
+    {
+      "id": "label",
+      "text": "Click a part, and say what it shows. You can give it up to three labels."
+    },
+    {
+      "id": "benign",
+      "text": "If you checked a part and it shows the message is fine, mark it Checked: benign, and pick the reason."
+    },
+    {
+      "id": "tools",
+      "text": "Step three: check with tools. Open the headers, look up the domain, and back up every mark with evidence."
+    },
+    {
+      "id": "decide",
+      "text": "Step four: decide and respond. Choose Malicious, Spam or Legitimate, pick your actions, and close the case."
+    },
+    {
+      "id": "debrief",
+      "text": "Then read your debrief. It shows what you found, what you missed, and why."
+    },
+    {
+      "id": "end",
+      "text": "Now it's your turn. Open the practice case and try it yourself."
+    }
+  ]
+}

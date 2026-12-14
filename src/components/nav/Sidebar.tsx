@@ -12,7 +12,7 @@ import { MyEnvironmentSwitcher } from "./MyEnvironmentSwitcher";
 import { useBrand, useFeatures } from "@/lib/brand/BrandContext";
 import { featureForPath } from "@/lib/brand/features";
 import {
-  LayoutDashboard, BookOpen, TrendingUp, Target, ClipboardList, Wrench, DoorOpen, Menu, X, LogOut, LogIn, Award, ShieldCheck, Building2, Flag, Library, Users, ChevronsLeft, PanelLeft, Route,
+  LayoutDashboard, BookOpen, TrendingUp, Target, ClipboardList, Wrench, DoorOpen, Menu, X, LogOut, LogIn, Award, ShieldCheck, Building2, Flag, Library, Users, ChevronsLeft, PanelLeft, Route, MailWarning,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -27,6 +27,7 @@ const NAV_ITEMS = [
   { href: "/learn",        label: "Learning Path",  icon: BookOpen        },
   { href: "/progress",     label: "Progress",       icon: TrendingUp      },
   { href: "/scenarios",    label: "Scenarios",      icon: Target          },
+  { href: "/phishing",     label: "Phishing Investigation", icon: MailWarning },
   { href: "/quizzes",      label: "Quizzes",        icon: ClipboardList   },
   { href: "/achievements", label: "Achievements",   icon: Award           },
   { href: "/resources",    label: "College Materials", icon: Library       },
@@ -166,7 +167,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             <span className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg-elevated text-[11px] font-bold text-slate-400">
               G
             </span>
-            <span className="text-sm font-medium text-slate-300">Guest — progress saved on this device</span>
+            <span className="text-sm font-medium text-slate-300">Guest: progress saved on this device</span>
           </div>
         )}
       </div>

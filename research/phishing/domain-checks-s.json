@@ -1,0 +1,18 @@
+{
+  "checked": [
+    {
+      "domain": "circlomail.net",
+      "role": "brand",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (302 to the registry, 404; control google.net 200); DNS NS on dns.google and cloudflare-dns.com DoH (both Status 3, NXDOMAIN); exact-string web search \"circlomail.net\" (no page of the domain). Used as circlo's own notification mail domain in social-page-notice.",
+      "result": "unregistered"
+    },
+    {
+      "domain": "ardveigh.org.uk",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "RDAP via rdap.org (404) and rdap.nominet.uk (404; control bbc.co.uk 200); DNS NS on dns.google and cloudflare-dns.com DoH (both NXDOMAIN); exact-string web search \"ardveigh.org.uk\" (no result for the domain). Public website of the fictional Ardveigh Housing Association in emergency-contacts-check.",
+      "result": "unregistered"
+    }
+  ]
+}

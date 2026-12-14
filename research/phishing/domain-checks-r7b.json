@@ -1,0 +1,67 @@
+{
+  "checked": [
+    {
+      "domain": "olvarenca.es",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": ".es has no public RDAP (not in the IANA RDAP bootstrap; rdap.org 404, control google.es also 404) and whois.nic.es port 43 serves only authorised clients, so DNS decided: NS and SOA via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3) with the SOA of es. (ns1.nic.es, serial 2026121308) in Authority, answer from the .es authoritative servers; exact-string web search \"Olvarenca\" and \"Olvarenca\" with veterinario, hospital or clinica: no organisation, person or page of that name (nearest unrelated: the places Olvera, Olvega, Olvena) (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "olvarenca.com",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.verisign.com 404 (control google.com 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (alternative of the org name, kept free; not used in the case) (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "hvolvarenca.es",
+      "role": "org",
+      "checkedOn": "2026-12-13",
+      "method": "NS and SOA via dns.google and cloudflare-dns.com DoH: NXDOMAIN, SOA of es. in Authority (alternative of the org domain, not used) (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pellmarsh.co.uk",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.org 404 (forwards to rdap.nominet.uk; control google.co.uk 200); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN; exact-string web search \"Pellmarsh\": no company, person or page (nearest unrelated: the places Pebmarsh, Chelmarsh, Lamarsh). Supplier name only, no domain shown in the case (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "pellmarsh.com",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "rdap.org 404 (rdap.verisign.com); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (supplier name kept free; no domain shown in the case) (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "sarvelha.pt",
+      "role": "third-party",
+      "checkedOn": "2026-12-13",
+      "method": "NS via dns.google DoH: NXDOMAIN; sarvelha.com rdap.verisign.com 404 and NXDOMAIN; exact-string web search \"Sarvelha\": no company, person or page (nearest unrelated: villages Sarvelat, Sarvaleh). Earlier supplier name only, no domain shown in the case (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "vltr.post",
+      "role": "brand",
+      "checkedOn": "2026-12-13",
+      "method": "recheck: rdap.org 404; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (registry brand Veltra Post short domain; block copied byte for byte from courier-tracking-text and delivery-update-thread) (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "veltrapost.com",
+      "role": "brand",
+      "checkedOn": "2026-12-13",
+      "method": "recheck: rdap.org 404 (rdap.verisign.com); NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (registry brand Veltra Post; block copied byte for byte) (import-charges-text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "paylio.money",
+      "role": "brand",
+      "checkedOn": "2026-12-13",
+      "method": "recheck: rdap.org 404; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (registry brand Paylio; block copied byte for byte from wallet-sign-in-notice; checkout.paylio.money is a subdomain of it) (import-charges-text)",
+      "result": "unregistered"
+    }
+  ]
+}
