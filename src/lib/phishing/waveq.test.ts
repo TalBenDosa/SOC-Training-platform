@@ -102,8 +102,9 @@ describe("wave Q, item A: no give-away on the artifact", () => {
     const c = caseQ("network-message-page");
     if (c.artifact.kind !== "web") throw new Error("web");
     expect(c.artifact.url).toMatch(/^https:\/\/view\.wvmessages\.com\//);
-    expect(recordsText(c)).toMatch(/wvmsg\.net/);
-    expect(recordsText(c)).toMatch(/not her work \(Google Workspace\) password/);
+    // Wave R: the genuine path (wvmsg.net to www.workvine.io) is shown by her own earlier message, not stated as a rule.
+    expect(c.tools.proxyLogs?.some(r => r.url.startsWith("https://wvmsg.net/"))).toBe(true);
+    expect(recordsText(c)).toMatch(/Her work \(Google Workspace\) password is a different one/);
     const req = keys.get("network-message-page")!.actions.required;
     expect(req).toContain("reset_outside_account");
     expect(req.some(x => typeof x === "object" && x.action === "reset_credentials" && x.optional)).toBe(true);

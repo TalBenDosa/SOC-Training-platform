@@ -137,7 +137,7 @@ Content-Type: multipart/alternative;
           { method: "GET", url: "https://help.flickwave.tv/", status: 302, note: "Location: https://help.flickwave.tv/nl-en/ (region from the visitor IP, language from Accept-Language)" },
           { method: "GET", url: "https://help.flickwave.tv/nl-en/", status: 200, note: "text/html, 64 KB" },
         ],
-        screenshotNote: "Dark Flickwave help page with an amber search button and a 'Billing and payments' section. A pinned article reads 'Flickwave will never ask for your card details by email or text message'.",
+        screenshotNote: "Dark Flickwave help page with an amber search button and a 'Billing and payments' section. A pinned article: 'Is this email from Flickwave?'.",
       },
       {
         url: "https://www.flickwave.tv/legal/terms",
@@ -241,11 +241,10 @@ Content-Type: multipart/alternative;
     businessRecords: [
       {
         system: "Flickwave Help Centre (help.flickwave.tv, page 'Is this email from Flickwave?')",
-        title: "Mail from Flickwave",
+        title: "Payment problems and account mail",
         fields: [
-          { k: "Sender", v: "Account, payment and receipt mail comes from info@account.flickwave.tv" },
-          { k: "Links", v: "Go to www.flickwave.tv or help.flickwave.tv" },
-          { k: "Failed payment", v: "We retry the card over several days; you can update it in the app or at www.flickwave.tv/account after signing in" },
+          { k: "Failed payment", v: "'If a payment does not go through, we email you and show a message in the app. We try the card again over several days. You can update it in the app, or on the website under Account after you sign in.'" },
+          { k: "Checking a message", v: "'Not sure about an email? Open the Flickwave app, or type our website address yourself, and look under Account. Anything we need from you shows there too.'" },
         ],
       },
     ],
@@ -262,10 +261,10 @@ Content-Type: multipart/alternative;
     },
     proxyTz: "CET (UTC+1)",
     proxyLogs: [
-      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
-      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
-      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: LINK, status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
-      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", method: "GET", url: CARD, status: 200, bytes: 7625, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { spot: "e3", time: "2026-12-08 07:22:18", user: "m.hofbauer", host: "TU-GEO-PC114", clientIp: "10.20.41.114", method: "GET", url: LINK.replace("s.pichler", "m.hofbauer"), status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { time: "2026-12-08 07:22:19", user: "m.hofbauer", host: "TU-GEO-PC114", clientIp: "10.20.41.114", method: "GET", url: CARD, status: 200, bytes: 7577, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { spot: "e4", time: "2026-12-08 07:48:56", user: "s.pichler", host: "TU-GEO-PC102", clientIp: "10.20.41.102", method: "GET", url: LINK, status: 302, location: "/account/payment?ref=FW-88213", bytes: 377, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
+      { time: "2026-12-08 07:48:57", user: "s.pichler", host: "TU-GEO-PC102", clientIp: "10.20.41.102", method: "GET", url: CARD, status: 200, bytes: 7625, action: "allowed", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36", category: "Entertainment" },
     ],
   },
 };

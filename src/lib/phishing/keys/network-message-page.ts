@@ -5,8 +5,8 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Credential phishing on the attacker's own host. The page is a clean copy of the Workvine sign-in on view.wvmessages.com. From the address bar nobody can tell whose host that is: Workvine itself sends message links through a second domain of its own, wvmsg.net, and a learner has no way to know by eye which short name belongs to Workvine. " +
-    "The tools settle it. Workvine's help centre says its sign-in lives only on www.workvine.io and its message links go to wvmsg.net (registered to Workvine Inc. since 2014); wvmessages.com was registered on 7 December behind a privacy service and sits on the same rented address, 203.0.113.131, as the collector. The page source and the URLs tool show the form posts to inmail-relay.top. The proxy then shows that i.haugen's browser sent that form at 09:47:31 (an 84-byte request body), answered with a redirect to the real Workvine feed, which asked her to sign in again, so nothing looked wrong. " +
-    "Her Workvine password is stolen, and she reuses it on the candidate portal (no single sign-on), so both outside passwords change. The work password is a separate one: Google Admin shows it was changed on 1 December under the 90-day policy and she says the Workvine password has not changed in over a year, and no new-device sign-in followed, so the work reset is a defensible extra step, not the required one. The carrying mail came from workvine-inbox.com and is still in seven mailboxes: purge it and block that sender, never workvine.io itself.",
+    "The tools settle it. Her own genuine Workvine message of 2 December shows the path Workvine really uses: the mail came from messages-noreply@workvine.io, and her click went to wvmsg.net (registered to Workvine Inc. since 2014), which forwarded her to the conversation on www.workvine.io; the help centre describes the same View message link. wvmessages.com was registered on 7 December behind a privacy service and sits on the same rented address, 203.0.113.131, as the collector. The page source and the URLs tool show the form posts to inmail-relay.top. The proxy then shows that i.haugen's browser sent that form at 09:47:31 (an 84-byte request body), answered with a redirect to the real Workvine feed, which asked her to sign in again, so nothing looked wrong. " +
+    "Her Workvine password is stolen, and she reuses it on the candidate portal (no single sign-on), so both outside passwords change. The service desk ticket says plainly which password she typed: the Workvine one, checked against her password manager, and her work password is a different one. Google Admin shows no new-device sign-in after the POST, so the work reset is a defensible extra step, not the required one. The carrying mail came from workvine-inbox.com and is still in seven mailboxes: purge it and block that sender, never workvine.io itself.",
   indicators: [
     {
       spots: ["s5"], type: "form_offsite", weight: "required", decides: true,
@@ -20,8 +20,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["s1", "w1", "e1", "e2", "s5", "e3", "w2", "e16"], type: "new_domain", accept: ["lookalike_domain"], weight: "required",
-      explain: "Whose host is this? Workvine's help centre names its own domains: www.workvine.io for sign-in and wvmsg.net for message links, the latter registered to Workvine Inc. since 2014. wvmessages.com, the page's host, was registered on 7 December behind a privacy service at a retail registrar, got its certificate that evening and sits on 203.0.113.131, the same rented address as the collector inmail-relay.top, registered the same day. A short name that might be the brand's is settled by the WHOIS block and the brand's own list, never by eye.",
-      proof: "Records: Workvine Help Centre 'Where Workvine links go' (sign-in only on www.workvine.io; message links on wvmsg.net). Domain lookup: wvmessages.com registered 2026-12-07, Gname, REDACTED FOR PRIVACY, A 203.0.113.131, Let's Encrypt notBefore 2026-12-07 21:06; wvmsg.net registered 2014-05-19 to Workvine Inc., AS64632; inmail-relay.top registered 2026-12-07, A 203.0.113.131.",
+      explain: "Whose host is this? Her own genuine Workvine message of 2 December came from workvine.io and its link went through wvmsg.net, registered to Workvine Inc. since 2014, to www.workvine.io. wvmessages.com, the page's host, was registered on 7 December behind a privacy service at a retail registrar, got its certificate that evening and sits on 203.0.113.131, the same rented address as the collector inmail-relay.top, registered the same day. A short name that might be the brand's is settled by the WHOIS block and the brand's own list, never by eye.",
+      proof: "Mail search: 2 December, messages-noreply@workvine.io; Proxy: 2 December 10:14, wvmsg.net 302 to www.workvine.io/messaging; Records: Workvine Help Centre 'Links in Workvine emails'. Domain lookup: wvmessages.com registered 2026-12-07, Gname, REDACTED FOR PRIVACY, A 203.0.113.131, Let's Encrypt notBefore 2026-12-07 21:06; wvmsg.net registered 2014-05-19 to Workvine Inc., AS64632; inmail-relay.top registered 2026-12-07, A 203.0.113.131.",
     },
     {
       spots: ["s6"], type: "prefilled_victim", weight: "bonus",
@@ -51,8 +51,14 @@ export const key: PhishKey = {
     { spot: "s2", explain: "The wordmark is correct. The page is a faithful copy; the form target is what matters." },
     { spot: "s8", explain: "'Forgot password?' goes to the real www.workvine.io. Real links in a copied page prove nothing." },
     { spot: "w5", explain: "wvmsg.net is Workvine's own message-link domain (Workvine Inc., 2014, Workvine's name servers and network). It shows that a second, short domain can be genuine; this page is not on it." },
-    { spot: "e15", explain: "Her work account: the password was changed on 1 December under the 90-day policy and no new-device or new-location sign-in followed the POST. It shows the work password is a different one; it does not clear the Workvine password." },
+    { spot: "e15", explain: "Her work account: no new-device or new-location sign-in followed the POST, and the ticket says the password she typed was the Workvine one. It does not clear the Workvine password." },
     { spot: "e5", explain: "The Workvine sign-in her browser reached after the POST is the real www.workvine.io. It is where the collector sent her, not a second collection point." },
+  ],
+  clears: [
+    {
+      spots: ["e17", "e18", "e19"], reason: "real_infrastructure", accept: ["known_thread"],
+      explain: "Her genuine Workvine message of 2 December: sent from messages-noreply@workvine.io, and her click went to wvmsg.net (Workvine Inc.) and on to the conversation on www.workvine.io. This is the path Workvine's own links take, and the page in this case is not on it.",
+    },
   ],
   actions: {
     required: ["block_url", "reset_outside_account", { action: "reset_credentials", optional: true }, "purge_mailboxes", "block_sender", "report_brand", "check_clicks", { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true },

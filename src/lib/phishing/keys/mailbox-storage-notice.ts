@@ -5,7 +5,7 @@ export const key: PhishKey = {
   verdict: "malicious",
   summary:
     "Credential phishing dressed as a Fenmarrow IT Service Desk storage notice. On the screen it is a believable notice: our blue IT look, a named greeting, the real extension 2250, a ticket number in our INC format and a sensible request. The outside origin and the CAUTION banner decide nothing here: our service desk is outsourced to Brackenmoor IT Services and its real mail comes from outside too, from fenmarrow-servicedesk.co.uk. " +
-    "The tools decide. The supplier register names the desk's one sending domain and portal, fenmarrow-servicedesk.co.uk, registered to Brackenmoor in 2021, and the genuine desk mail of the day before came from it. This notice came from fenmarrow-itdesk.com, registered on 5 December through a retail registrar with the owner hidden, on rented hosting in the Netherlands, and its storage page is a sign-in form, pre-filled with the reader's address, that posts the password to that domain. The desk's own article says its storage mail carries no link. " +
+    "The tools decide. The supplier register names the desk's one sending domain and portal, fenmarrow-servicedesk.co.uk, registered to Brackenmoor in 2021, and the genuine desk mail of the day before came from it. This notice came from fenmarrow-itdesk.com, registered on 5 December through a retail registrar with the owner hidden, on rented hosting in the Netherlands, and its storage page is a sign-in form, pre-filled with the reader's address, that posts the password to that domain. The desk's own article on full mailboxes sends staff to Outlook or to the desk's portal on fenmarrow-servicedesk.co.uk, not to a sign-in page on another domain. " +
     "The rest agrees: a PHP mailing script sent it; the same notice reached 46 of our mailboxes within two minutes, the service desk's own shared mailbox among them. " +
     "Three people opened it and nobody posted the form. Purge the copies, block the domain at the gateway and the proxy, and tell the three who opened it.",
   indicators: [
@@ -16,7 +16,7 @@ export const key: PhishKey = {
     },
     {
       spots: ["s11", "s12"], type: "credential_request", weight: "required",
-      explain: "The 'storage page' is a sign-in form with the reader's address already filled in, posting to fenmarrow-itdesk.com. The desk's own article says storage is handled in Outlook or by a ticket in the desk portal, not by a link in a mail.",
+      explain: "The 'storage page' is a sign-in form with the reader's address already filled in, posting to fenmarrow-itdesk.com. The desk's own article handles storage in Outlook or by a ticket in the desk portal on fenmarrow-servicedesk.co.uk; this form sits on another domain, registered three days before.",
       proof: "URLs tool: the storage link redirects to /mailbox/signin, a 'Sign in to Fenmarrow Water' form with the address pre-filled that posts to https://portal.fenmarrow-itdesk.com/mailbox/auth.php. Records: KB-1024 'Mailbox full'.",
     },
     {

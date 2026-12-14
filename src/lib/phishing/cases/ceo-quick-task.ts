@@ -202,9 +202,38 @@ Received-SPF: Fail (protection.outlook.com: domain of quillbarrow.co.uk does
         { spot: "e2", time: "2026-12-08 07:59:47", recipient: "n.oduya@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm8Z0bRtz9sWV@mail.quillbarrow-ceo.com>" },
         { spot: "e6", time: "2026-12-08 08:01:12", recipient: "f.lindsay@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQm9Q5kLcz9sWX@mail.quillbarrow-ceo.com>" },
         { spot: "e7", time: "2026-12-08 08:03:05", recipient: "c.marwood@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Client thank-you cards", status: "Delivered", messageId: "<4dQmCg1yHwz9sWZ@mail.quillbarrow-ceo.com>" },
-        { spot: "e3", time: "2026-12-08 08:11:26", recipient: "gareth.pennock@quillbarrow-ceo.com", sender: "n.oduya@quillbarrow.co.uk", subject: "RE: Client thank-you cards", status: "Sent (outbound)", messageId: "<LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>" },
+        { spot: "e3", time: "2026-12-08 08:11:26", recipient: "gareth.pennock@quillbarrow-ceo.com", sender: "n.oduya@quillbarrow.co.uk", subject: "RE: Client thank-you cards", status: "Sent (outbound)", messageId: "<LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>", open: "m1" },
         { spot: "e4", time: "2026-12-07 17:42:09", recipient: "sales@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Q4 pipeline review moved to Thursday", status: "Delivered", messageId: "<CWLP265MB5370E8D14A2B9F06C3E1CWLP265MB5370@CWLP265MB5370.GBRP265.PROD.OUTLOOK.COM>" },
         { spot: "e10", time: "2025-12-09 07:46:18", recipient: "n.oduya@quillbarrow.co.uk", sender: "gareth.pennock@quillbarrow.co.uk", subject: "Thank-you cards for the Marlowfield team", status: "Delivered", messageId: "<CWLP265MB53704B2E91C7D05A8F36CWLP265MB5370@CWLP265MB5370.GBRP265.PROD.OUTLOOK.COM>" },
+      ],
+      messages: [
+        {
+          id: "m1",
+          from: "Nina Oduya <n.oduya@quillbarrow.co.uk>",
+          to: "Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>",
+          date: "Tue, 8 Dec 2026 08:11:25 +0000",
+          subject: "RE: Client thank-you cards",
+          rawHeaders: `From: Nina Oduya <n.oduya@quillbarrow.co.uk>
+To: Gareth Pennock <gareth.pennock@quillbarrow-ceo.com>
+Subject: RE: Client thank-you cards
+Thread-Topic: Client thank-you cards
+Thread-Index: Ad2G67czS/nh0Ho8UuiWTwrRw7eiFQ==
+Date: Tue, 8 Dec 2026 08:11:25 +0000
+Message-ID:
+ <LO4P265MB71162C3A9F0E4D81B7A5LO4P265MB7116@LO4P265MB7116.GBRP265.PROD.OUTLOOK.COM>
+References: <4dQm8Z0bRtz9sWV@mail.quillbarrow-ceo.com>
+In-Reply-To: <4dQm8Z0bRtz9sWV@mail.quillbarrow-ceo.com>
+Accept-Language: en-GB, en-US
+Content-Language: en-GB
+X-MS-Has-Attach:
+X-MS-TNEF-Correlator:
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit`,
+          body:
+            "Hi Gareth,\n\nYes, no problem. The Cartwell shop by the station opens at 9, so I'll pick up the eight £50 cards then and email you the codes as soon as I'm back at my desk.\n\nNina\n\n" +
+            "From: Gareth Pennock <gareth.pennock@quillbarrow.co.uk>\nSent: 08 December 2026 07:59\nTo: Nina Oduya <n.oduya@quillbarrow.co.uk>\nSubject: Client thank-you cards\n\nHi Nina,\n\nAre you in the office this morning? I'm on the train to Manchester until about 10 ...",
+        },
       ],
     },
     businessRecords: [

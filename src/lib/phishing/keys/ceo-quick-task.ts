@@ -7,8 +7,8 @@ export const key: PhishKey = {
     "Business email compromise of the gift-card kind, with our CEO's own address in From. Nothing on the screen gives it away: the From line reads gareth.pennock@quillbarrow.co.uk, the tone and signature are his, and the request is one he really makes: the expense records show he asked the Office Manager for Cartwell gift cards for client thank-you cards in December 2024 and December 2025 and had the codes mailed to him, which the gift policy allows. " +
     "Our gateway's stamp decides it. SPF fails (203.0.113.75, a rented server in Romania, is not in quillbarrow.co.uk's SPF record, which allows only Exchange Online), there is no DKIM signature, and DMARC fails for header.from=quillbarrow.co.uk. Mail the CEO really writes leaves our own tenant, signed and aligned. " +
     "It was delivered anyway for two reasons the records explain: quillbarrow.co.uk publishes DMARC p=none (monitoring only, so receivers take no action, action=none), and an old mail flow rule from 2021 sets SCL -1 for any sender claiming our domain, so the spam filter skipped it (SFV:SKN). " +
-    "Replies go elsewhere: the Reply-To header (it shows only in the raw source) is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Attackers copy requests that are normal in the company; codes sent by reply are cash the attacker spends at once. " +
-    "Call the CEO on the directory number, call n.oduya before she sends codes, purge the four copies, and tell b.farrant not to buy anything. Then raise the DMARC policy and the SCL -1 rule with the mail administrators (the mail-filtering action), so the next forged From of our own domain is filtered.",
+    "Replies go elsewhere: the Reply-To header (it shows only in the raw source) is gareth.pennock@quillbarrow-ceo.com, registered three days ago, and n.oduya has already answered there. Her reply (open it from the Sent row in mail search) says she will buy the eight £50 cards when the shop opens at 9 and email the codes after; no later mail from her to that address exists yet, so no codes have left. Attackers copy requests that are normal in the company; codes sent by reply are cash the attacker spends at once. " +
+    "Call the CEO on the directory number, call n.oduya now, before 9, so she does not buy the cards or send codes, purge the four copies, and tell b.farrant not to buy anything. Then raise the DMARC policy and the SCL -1 rule with the mail administrators (the mail-filtering action), so the next forged From of our own domain is filtered.",
   indicators: [
     {
       spots: ["h7", "h2"], type: "dmarc_fail", accept: ["spf_fail", "external_origin"], weight: "required", decides: true,
@@ -32,8 +32,8 @@ export const key: PhishKey = {
     },
     {
       spots: ["e3"], type: "user_replied", accept: ["unexpected_thread", "reply_to_mismatch"], weight: "bonus",
-      explain: "Someone already answered: n.oduya's reply left at 08:11 for gareth.pennock@quillbarrow-ceo.com. The attacker now has a willing contact, so call her before any codes follow.",
-      proof: "Mail search: 08:11:26, RE: Client thank-you cards, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound).",
+      explain: "Someone already answered: n.oduya's reply left at 08:11 for gareth.pennock@quillbarrow-ceo.com. It says she will buy the cards when the shop opens at 9 and email the codes after, and mail search shows nothing later from her to that address: no codes have left yet. The attacker now has a willing contact, so call her before 9.",
+      proof: "Mail search: 08:11:26, RE: Client thank-you cards, n.oduya@quillbarrow.co.uk to gareth.pennock@quillbarrow-ceo.com, Sent (outbound); opened: 'I'll pick up the eight £50 cards then and email you the codes as soon as I'm back at my desk'.",
     },
     {
       spots: ["s10", "s11"], type: "payment_request", accept: ["unusual_request"], weight: "bonus",
@@ -83,7 +83,7 @@ export const key: PhishKey = {
   authDecisive: true,
   actions: {
     required: ["verify_out_of_band", "contact_actor_user", "purge_mailboxes", "notify_user", { action: "fix_mail_filter_gap", optional: true }, { action: "block_sender", optional: true }, { action: "confirm_with_user", optional: true }, { action: "escalate_tier2", optional: true }],
-    wrong: ["close_tune_detection", "release_message", "isolate_host", "block_hash"],
+    wrong: ["close_tune_detection", "release_message", "isolate_host", "block_hash", "report_mule_account"],
   },
   skills: ["Reading our gateway's SPF, DKIM and DMARC results", "A forged From of our own domain", "Reply-To versus From", "Gift card requests", "What DMARC p=none lets through", "Why a normal-looking request is not proof"],
   reference:

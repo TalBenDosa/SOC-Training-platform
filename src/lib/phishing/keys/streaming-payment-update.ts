@@ -9,17 +9,17 @@ export const key: PhishKey = {
     "A 'payment problem' lure in the name of Flickwave, the streaming service. Reading the mail does not decide it: it is Flickwave's own layout and wording (dark purple card, amber full-width button, a first-name greeting and the account address line, the Amsterdam footer), " +
     "it threatens nothing worse than the hold Flickwave really applies after failed retries, and the sender domain flickwave-members.com is a name Flickwave could own, since brands register separate domains for member mail. " +
     "One look-up decides it. The domain lookup shows flickwave-members.com created on 6 December at NameSilo with the owner hidden, on the registrar's own name servers and a Let's Encrypt certificate from the same evening, hosted with its mail server on one rented address in Lithuania. " +
-    "Flickwave's help centre says its account and payment mail comes from info@account.flickwave.tv, and the receipt in her mailbox from November came from there. Flickwave's real domain, flickwave.tv, belongs to Flickwave Media B.V. since 2013, at MarkMonitor, on its own name servers, with an organisation-validated certificate: none of those fingerprints is on flickwave-members.com. " +
+    "Her own genuine Flickwave receipt from November, in mail search, came from info@account.flickwave.tv, a name under Flickwave's real domain. That domain, flickwave.tv, belongs to Flickwave Media B.V. since 2013, at MarkMonitor, on its own name servers, with an organisation-validated certificate: none of those fingerprints is on flickwave-members.com. " +
     "The URLs tool shows what the button is for: a copy of the Flickwave sign-in that asks for the account password, then name, card number, expiry, CVV and date of birth, all posted to flickwave-members.com. " +
     "The message trace shows the rest: 118 Traunfeld mailboxes, shared office mailboxes among them, got the same 'personal' billing notice within minutes, and m.hofbauer opened the link. " +
     "Purge the copies, block the sender domain and the link host (never flickwave.tv), and find everyone who opened it.",
   indicators: [
     {
-      spots: ["w1", "e10", ...DOMAIN_SPOTS], type: "new_domain", accept: ["lookalike_domain"], weight: "required", decides: true,
+      spots: ["w1", ...DOMAIN_SPOTS], type: "new_domain", accept: ["lookalike_domain"], weight: "required", decides: true,
       explain:
         "The ownership record decides it. flickwave-members.com was registered two days before the mail, privacy-masked, at a retail registrar, on the registrar's name servers, with a free certificate from the same evening. " +
-        "Flickwave's own domain flickwave.tv has been registered to Flickwave Media B.V. since 2013 at MarkMonitor, with its own name servers and an organisation-validated certificate, and Flickwave's help centre names info@account.flickwave.tv as the sender of its account mail. A brand's new mail domain would carry the same owner and the same fingerprints; this one carries none.",
-      proof: "Domain lookup / WHOIS: flickwave-members.com created 2026-12-06, NameSilo, LLC, REDACTED FOR PRIVACY, ns1 to ns3.dnsowl.com, Let's Encrypt certificate and CT 2026-12-06; flickwave.tv created 2013-02-18, Flickwave Media B.V., MarkMonitor Inc., DigiCert OV certificate. Records: Flickwave Help Centre 'Mail from Flickwave'.",
+        "Flickwave's own domain flickwave.tv has been registered to Flickwave Media B.V. since 2013 at MarkMonitor, with its own name servers and an organisation-validated certificate, and her genuine November receipt came from info@account.flickwave.tv, under that domain. A brand's new mail domain would carry the same owner and the same fingerprints; this one carries none.",
+      proof: "Domain lookup / WHOIS: flickwave-members.com created 2026-12-06, NameSilo, LLC, REDACTED FOR PRIVACY, ns1 to ns3.dnsowl.com, Let's Encrypt certificate and CT 2026-12-06; flickwave.tv created 2013-02-18, Flickwave Media B.V., MarkMonitor Inc., DigiCert OV certificate. Mail search: her receipt of 2026-11-08 from info@account.flickwave.tv.",
     },
     {
       spots: ["s11"], type: "credential_request", accept: ["payment_request"], weight: "required",
@@ -47,7 +47,7 @@ export const key: PhishKey = {
     },
   ],
   decoys: [
-    { spot: "e9", explain: "A genuine Flickwave receipt from November, from info@account.flickwave.tv, the sender the help centre names. It is the yardstick, not a finding." },
+    { spot: "e9", explain: "A genuine Flickwave receipt from November, from info@account.flickwave.tv, a name under flickwave.tv (Flickwave Media B.V. since 2013). It is the yardstick, not a finding." },
     { spot: "s5", explain: "The wordmark is Flickwave's own, correctly spelled. A copy of a genuine mail looks the same; the look proves nothing either way." },
     { spot: "s7", explain: "A first-name greeting is how Flickwave's own account mail opens. A mass mailing fills names in from a list just as easily; the greeting proves nothing either way." },
     { spot: "s9", explain: "Retrying a failed payment over a few days is what Flickwave really does, and the mail says so calmly. There is no deadline in it." },

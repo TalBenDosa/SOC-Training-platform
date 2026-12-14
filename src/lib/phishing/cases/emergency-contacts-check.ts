@@ -306,7 +306,7 @@ Content-Type: multipart/alternative; boundary="000000000000f81a3c0618a07d52"`,
             "Dear colleagues,\n\nOnce a year we check that the emergency contacts we hold for every member of staff are up to date. This year the check runs from Monday 7 to Friday 11 December.\n\n" +
             "On Tuesday 8 December each of you will get a personal email from people@ardveigh-housing.org.uk with a link to your own record in the People portal (people.ardveigh-housing.org.uk). " +
             "Open it, check the names and phone numbers, and press Confirm by Friday 11 December. If we have no confirmation by then, we will ask line managers to remind their teams the following week.\n\n" +
-            "You sign in to the portal with your usual Ardveigh account, the same as for email. We will never ask you to send your password or your contacts' details by email.\n\n" +
+            "You sign in to the portal with your usual Ardveigh account, the same as for email, and you make any changes to your contacts in the portal itself.\n\n" +
             "If you would rather not use the link, open the portal from the 'People' tile on the intranet.\n\n" +
             "Thank you,\nArdveigh People Team",
         },
