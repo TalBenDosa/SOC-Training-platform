@@ -47,7 +47,7 @@ describe("GET /api/org/students/[id]/progress — org scope", () => {
     const res = await get("s1");
     expect(res.status).toBe(200);
     expect(Array.isArray((await res.json()).timeline)).toBe(true);
-    const orgScoped = ["task_attempts", "scenario_history", "room_progress", "dashboard_sessions", "dashboard_incidents", "quiz_progress", "learning_attempts", "lesson_progress", "edr_case_results"];
+    const orgScoped = ["dashboard_shifts", "task_attempts", "scenario_history", "room_progress", "dashboard_sessions", "dashboard_incidents", "quiz_progress", "learning_attempts", "lesson_progress", "edr_case_results"];
     for (const table of orgScoped) {
       const reads = st.reads.filter(r => r.table === table);
       expect(reads.length, table).toBeGreaterThan(0);
