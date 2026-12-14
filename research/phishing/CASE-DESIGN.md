@@ -1764,3 +1764,67 @@ research/phishing/domain-checks-r9.json (2026-12-14): folhara.com (org), albumvi
 - The partner-files-page mirror stays unbuilt (Tal's decision).
 
 Totals after round 9: 45 listed cases plus the practice case (23 email, 10 SMS, 12 web; 27 malicious, 16 legitimate, 2 spam). Per level, malicious / not malicious: beginner 8 / 2, intermediate 7 / 6, advanced 5 / 4, expert 7 / 6.
+
+## 21. Round 9 playtest fixes, wave O (2026-12-14)
+
+The final blind round 9 passed at every level; each tester named one blocker. Wave O fixes the R9-SUMMARY list (items 1 to 8) in order and designs item 9 without building it. No new domain, brand or company was introduced (the check URL sits on albumviewer-hub.com, already checked in 20.5), so no new domain checks were needed.
+
+### 21.1 Item 1: guest-photos-page
+
+- The copied command is no longer in the page source. The "I am human" click fetches `/a/7Rk2Pq/check?rid=...` from the page's own host and writes the `ref` field of the JSON reply to the clipboard; the Win+R steps panel also comes from that reply (`html`), so the source holds neither the command nor the steps. No char-code, base64 or other encoding. The command stays display-only and inert (unregistered host, RFC 5737 addresses). The sandbox still reports the clipboard text, the one fetch and the clipboard call; the proxy shows the 08:53:31 GET of the check URL (539 bytes). G63 still passes; portal-check-page's first screen and ticket are unchanged.
+- TS-7305-2281 (a reservation number), TS-6182-xxxx (booking-card-page) and "SHA-256" (meeting-app-download) are no longer offered as hosts: NOT_A_HOST in collect.ts drops booking-style ids and hash names. Gate G64 keeps it so.
+- Defender alerts e40 "Suspicious command in RunMRU registry" and e41 "Suspicious process executed PowerShell command" (titles of the kind Microsoft lists for paste-and-run chains, "Think before you Click(Fix)", Microsoft Threat Intelligence, 21 Aug 2025), both New and unassigned. e44: live response sigcheck64 on qvhost.exe, Unsigned, with SHA1 and SHA256 (DeviceFileCertificateInfo IsSigned semantics, Microsoft Learn). Bonus indicator untrusted_signer on e44.
+- The endpoint timeline now runs 08:25 to 09:50 and shows the Run-key persistence (e42, RegistryValueSet by qvhost.exe) and her normal work at 09:02 (e43).
+- One proxy mode per company and one byte rule (gates G65, G66): the proxy logs received bytes including response headers, so a 200 row is 100 to 1,500 bytes over a body size the URLs tool states; a CONNECT row without a user agent needs a proxySource that says TLS is passed through, and a CONNECT row with the client's user agent needs an explicit proxy (wallet-sign-in-notice's managed phones now say so). Byte counts were corrected in voicemail-notification, delivery-update-thread, staff-sign-in-address, partner-files-page, voice-message-link, payroll-register-message and meeting-app-download (keys that quote them follow).
+
+### 21.2 Item 2: an account the attacker opened on a real platform
+
+New Sender label `attacker_account` ("Sent through a real platform from an account the attacker opened (a fake guest, buyer, recruiter, signer or app)"). compromised_sender now reads as a taken-over account. Where no record shows which of the two it is, both count. Keys: guest-photos-page (e34, e33, e35, bonus; the Tripsela clear moves to w4 and e32), recruiter-message-link (e14 to e16, bonus; e14 was a decoy), supply-agreement-envelope (s1, s6, bonus, with the vendor-master facts), assistant-permissions-page (accepted on the app-consent indicator and the unverified-app bonus). The Decide-panel rule "Where a label goes" says the same.
+
+### 21.3 Item 3: one scope rule
+
+A host counts when attack code ran on it (a process it started, a file it wrote, a connection it made). A file saved and never started puts neither host nor account in scope (quarantine it), and downloading is opening, not doing what the message asked. The hosts help, the accounts help and the Aftermath rule all say this, and the keys match it. Gate G67: a host in scope needs a payload_ran indicator with an endpoint row on that host.
+
+### 21.4 Item 4: actions that sound alike
+
+New ACTION_WHEN lines ("Pick this when ...") for reset_credentials, reset_outside_account, carrier_lock_line, contact_actor_user and notify_user. They show under the "does" line at beginner to advanced, as a tooltip at expert, and in the play pack. Tests hold the keys to the lines: a carrier lock never also requires the outside reset, and network-message-page now accepts both calls to the reporter who typed her password.
+
+### 21.5 Item 5: layered containment
+
+New Decide-panel rule (appended last): after a token or app consent was handed over and no password left, revoking the grant and sessions is the containment and a reset is accepted, not required; after attack code ran under a user, the reset stays and changing the browser-saved secrets is an accepted extra. speakers-checkin-invite: reset_credentials optional and out of the first step (Keycloak: "The offline token is valid after a user logout"; offline tokens are revoked in the user's Consents tab, Server Administration Guide). voicemail-notification: rotate_browser_secrets accepted. device_code_consent split: device code only, plus new `app_consent`, used by assistant-permissions-page.
+
+### 21.6 Item 6: the staff directory
+
+Every case now has tools.people with the reporter first, the IT staff and the approvers the case names; 12 cases had no directory. h.dahl in network-message-page is now "Office administrator until 30 November 2026 (left the company; account and mailbox removed)", which matches the 550 5.1.1 bounce. Gate G68: everyone of the organisation named in the brief, a tool row or a record is in the directory (partners seen only at their own domain excepted). The Records section title now reads "Staff directory: people named in this case".
+
+### 21.7 Item 7: glossary and labels
+
+- Glossary: okhttp (proxy) and "Device management record (Intune)" (records), plain at every level. compauth and SCL plain lines add that pass and not spam do not mean safe (with `deep` lines for advanced and expert, G42). The ARC term is hidden at beginner (`notAt`). The Reply Y line adds that some phones keep links in texts from unknown senders inactive until a reply (the iMessage behaviour abused in early 2025, CSA Singapore advisory AD-2025-001).
+- Worksheet plain help (beginner and intermediate): one aligned and one not-aligned example for SPF and for DKIM; a fifth meaning line: compauth=pass, SCL 0 or 1 and SFV:NSPM mean the filter found nothing to stop, not that the message is safe.
+- reply_to_mismatch help: check who owns the Reply-To domain.
+- New Context label `claim_contradicted` ("Claims something our records show never happened (a charge, a parcel, a request)"): corporate-card-alert-text e19 (bonus), parcel-address-text e2 (bonus; was a decoy, a neutral spot s15 was added so the benign count holds), line-transfer-text e14 (accepted on the deciding indicator). The "Where a label goes" rule names the record.
+- parcel-address-text s11 ("Reply Y ... to activate the link"): unusual_request and call_to_action both count.
+
+### 21.8 Item 8: records, each checked against the vendor's documentation
+
+- Okta (Event Types catalogue, developer.okta.com/docs/okta-event-types.csv): user.session.start has no app target, and only user.authentication.sso is described with an AppInstance target; user.authentication.verify carries AuthenticatorMethod targets. The app column is now "-" on user.session.start and the session-level policy.evaluate_sign_on, and names the authenticator (Okta Verify, FIDO2 (WebAuthn)) on push and MFA rows, in sso-session-page, staff-sign-in-address and shared-file-viewer. App-level policy.evaluate_sign_on rows keep their app.
+- meeting-app-download: e30 DeviceProcessEvents hunt (msiexec or the MSI name, 0 rows) and e31 DeviceEvents hunt (SmartScreenAppWarning 1 row, SmartScreenUserOverride no rows), run at 09:31. New clear reason `saved_not_run`, keyed on both.
+- Keycloak, pending polls: DeviceGrantType (keycloak/keycloak, services/.../grants/device/DeviceGrantType.java) throws authorization_pending without event.error, so pending polls write no event; an expired code is written once, at the first poll after it expired (EXPIRED_OAUTH2_DEVICE_CODE), and polling faster than the interval writes SLOW_DOWN. The case already matched: no change.
+- Keycloak, sessions: SSO Session Idle resets on every refresh-token request (Server Administration Guide, Sessions tab), and webmail refreshed session 0754e9bc every 5 minutes, so idle could not explain a new session on 8 December. The device page now reuses her live browser session on 8 December as it did on 7 December; the mail-cli offline token carries the same id, and the key explains that the offline session outlives a sign-out of the webmail session.
+- PROXY_HELP: "... Then check who sent it and to which host: IT signing in to a real portal is a POST too."
+
+### 21.9 Item 9 (design only, for Tal): a "still unknown" field at expert
+
+- Where: the Decide panel at expert, under the verdict and before Scope, one optional free-text box, "Still unknown (what you would ask or check next)", up to 300 characters.
+- Scoring: not machine-scored, to avoid grading free text. In the result it is shown next to the key's "Proven or inferred" paragraph, so the learner compares their open questions with the designer's. An optional light variant: each key lists two or three `openQuestions` with keywords, and a match earns at most 2 bonus points.
+- Why not now: free text needs a length limit, server validation, storage in the attempt record and a privacy note; it is more than a small change. Decision for Tal: build it unscored, build it with the light bonus, or drop it.
+
+### 21.10 Gates and tests
+
+scripts/phish-gate-r11.ts: G64 (scope hosts are devices), G65 (byte rule), G66 (proxy mode), G67 (one scope rule), G68 (complete staff directory). G7 accepts a CONNECT row without a user agent when the proxy says TLS is passed through. src/lib/phishing/waveo.test.ts holds one block per item; r9.test.ts reads the copied command from the sandbox clipboard line.
+
+### 21.11 Open for Tal
+
+- Item 9: build or not (21.9).
+- attacker_account and compromised_sender count as one another where no record tells them apart. If Tal wants the distinction taught strictly, the case records would need to show the account's history in every such case.
+- The partner-files-page mirror stays unbuilt (Tal's decision).
