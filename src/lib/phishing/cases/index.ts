@@ -46,6 +46,7 @@ import { case_ as portalCheckPage } from "./portal-check-page";
 import { case_ as guestPhotosPage } from "./guest-photos-page";
 import { case_ as meetingAppDownload } from "./meeting-app-download";
 import { case_ as lineTransferText } from "./line-transfer-text";
+import { case_ as missedDeliveryText } from "./missed-delivery-text";
 import { case_ as howItWorks } from "./how-it-works";
 import { PHISH_TUTORIAL_ID } from "../tutorial";
 
@@ -95,6 +96,7 @@ export const PHISH_CASES: PhishCase[] = [
   guestPhotosPage,
   meetingAppDownload,
   lineTransferText,
+  missedDeliveryText,
 ].map(withRowSpots);
 
 /**

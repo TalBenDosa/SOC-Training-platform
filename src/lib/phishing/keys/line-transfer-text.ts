@@ -4,22 +4,22 @@ export const key: PhishKey = {
   id: "line-transfer-text",
   verdict: "malicious",
   summary:
-    "Carrier-account smishing that prepares a SIM swap or a number transfer (port-out). The text uses Telvio's own 'Telvio:' prefix and the right last digits of a.feltgen's work line, but it comes from an ordinary French mobile number, not from Telvio's short code 4411, so it opens a thread of its own on the phone. " +
+    "Carrier-account smishing that prepares a SIM swap or a number transfer (port-out). The text uses Telvio's own 'Telvio:' prefix and the right last digits of a.feltgen's work line, and it arrives under the sender name 'Telvio', which anyone can type into a bulk-text service. Nothing on the screen gives it away: only the carrier's records show that Telvio texts this line from short code 4411 and never under a name. " +
     "It claims an eSIM transfer is under way and gives a link to cancel it. The link goes to telvio-esim.com, a domain registered on 7 December at Dominet (HK) Limited with the owner hidden, on a free certificate issued and logged the same morning, hosted on a cloud address where most neighbours are also December registrations. Telvio has held telvio.eu since 2006 and texts links to telvio.eu only. " +
     "The carrier's own records settle the story: the Telvio Business line record shows no transfer request, no SIM or eSIM change and no open order on the line, and Telvio's help page says a real transfer request is texted from 4411. The page asks for the Telvio account number and the line's account PIN, which are exactly what a new operator or a Telvio shop needs to move the number. With the number, whoever holds it receives the line's SMS codes, and this line receives the bank's codes for treasury payment approvals. " +
     "The proxy shows that she opened the page at 07:58 and posted 164 bytes to its form at 07:59, then got a 'keep your phone switched on' page, the stall that keeps a victim from noticing the line go dead. A second line holder, y.brosius, opened his own copy of the link (number ending 12) at 08:11 and posted nothing. " +
     "Response: block telvio-esim.com at the proxy (never telvio.eu), call a.feltgen and have the fleet administrator change her line's account PIN and turn on the port-out and SIM change lock in Telvio Business now, search the proxy for everyone else who opened the domain and warn the other line holders (a text cannot be purged), and report the page and the sender number to Telvio. Nothing ran on the phone, so isolating or rebuilding it does nothing.",
   indicators: [
     {
-      spots: ["s1", "s2", "e13"], type: "sender_number", weight: "required",
+      spots: ["s1", "s2", "e13"], type: "sender_number", accept: ["spoofed_sender_id"], weight: "required",
       explain:
-        "Telvio texts from short code 4411, and its texts start with 'Telvio:'. This one copies the prefix but comes from an ordinary +33 mobile number, which is why it did not land in the 4411 thread. A carrier does not send service notices from a private mobile number.",
+        "Telvio texts from short code 4411, and its texts start with 'Telvio:'. This one copies the prefix and arrives under the sender name 'Telvio', which reads right but is not how Telvio texts this line: its help page names 4411, and the fleet portal's list of every text Telvio sent to the line shows only 4411 and no transfer notice today. A sender name is typed by whoever sends the text, so only the carrier's records can tell.",
       proof: "Telvio Business help page: texts from Telvio are sent from short code 4411. Fleet portal: every text Telvio sent to this line in the last 30 days came from 4411.",
     },
     {
-      spots: ["s7", "e3", "e4", "e5", "e6", "e7", "e8"], type: "lookalike_domain", weight: "required",
+      spots: ["s7", "e3", "e4", "e5", "e6", "e7", "e8"], type: "lookalike_domain", weight: "bonus",
       explain:
-        "telvio-esim.com puts the carrier's name in front of a word that fits the story. Telvio's own domain is telvio.eu, and its texts link only there. A hyphen and a topic word in front of .com is the most common shape of these kit domains.",
+        "telvio-esim.com puts the carrier's name in front of a word that fits the story. On the screen that is a weak signal, because carriers do register topic domains; the help page (texts link only to telvio.eu) and the ownership record are what show this one is not Telvio's.",
       proof: "URLs tool and Domain lookup: telvio-esim.com is its own registered domain, not a name under telvio.eu.",
     },
     {

@@ -46,6 +46,7 @@ import { key as portalCheckPage } from "./portal-check-page";
 import { key as guestPhotosPage } from "./guest-photos-page";
 import { key as meetingAppDownload } from "./meeting-app-download";
 import { key as lineTransferText } from "./line-transfer-text";
+import { key as missedDeliveryText } from "./missed-delivery-text";
 import { key as howItWorks } from "./how-it-works";
 import { PHISH_TUTORIAL_ID } from "../tutorial";
 
@@ -95,6 +96,7 @@ export const PHISH_KEYS: PhishKey[] = [
   guestPhotosPage,
   meetingAppDownload,
   lineTransferText,
+  missedDeliveryText,
 ];
 
 /** The practice case's key (tutorial.ts): graded like any case, never credited with XP. */

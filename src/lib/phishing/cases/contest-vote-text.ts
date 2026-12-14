@@ -5,7 +5,7 @@ const VERIFY = "https://kidsart-vote.com/v/48213/verify";
 
 export const case_: PhishCase = {
   id: "contest-vote-text",
-  title: "Text from an unknown number",
+  title: "Text from a colleague",
   channel: "sms",
   level: "beginner",
   org: { name: "Hollinbrook Learning Trust", sector: "School trust (six schools)", country: "United Kingdom", size: "about 900 staff", mailPlatform: "Google Workspace", domain: "hollinbrook-trust.org.uk" },
@@ -14,7 +14,7 @@ export const case_: PhishCase = {
     "Decide what this is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
-    sender: "+44 7700 900461",
+    sender: "+44 7700 900128",
     senderSpot: "s1",
     device: "android",
     messages: [
@@ -22,12 +22,12 @@ export const case_: PhishCase = {
         from: "them",
         time: "Today 13:02",
         inl: [
-          { t: "spot", spot: "s15", text: "Hi!" }, " ",
-          { t: "spot", spot: "s2", text: "It's Hannah from the office" },
-          ", ", { t: "spot", spot: "s3", text: "this is my new number" }, ". ",
-          { t: "spot", spot: "s4", text: "My niece is in the final of a kids' drawing contest" },
-          " and the votes close tonight. ",
-          { t: "spot", spot: "s5", text: "Could you vote for her? It takes one tap" },
+          { t: "spot", spot: "s15", text: "Hi David," }, " ",
+          { t: "spot", spot: "s2", text: "it's Hannah Pryce from central office." }, " ",
+          { t: "spot", spot: "s3", text: "Sorry for the text out of the blue!" }, " ",
+          { t: "spot", spot: "s4", text: "My friend's daughter is in the final of the Young Artists Cup" },
+          " and voting closes tonight. ",
+          { t: "spot", spot: "s5", text: "Could you give her a vote? It only takes a minute" },
           ": ", { t: "link", spot: "s6", text: VOTE, href: VOTE },
         ],
       },
@@ -38,17 +38,17 @@ export const case_: PhishCase = {
         inl: [
           { t: "spot", spot: "s7", text: "Number 14" }, ", ",
           { t: "spot", spot: "s16", text: "the blue whale" },
-          ". ", { t: "spot", spot: "s8", text: "It asks you to confirm you're a real person first" },
-          ", ", { t: "spot", spot: "s9", text: "one vote per person" },
-          " ", { t: "spot", spot: "s10", text: "Thank you so much!!" },
+          ". ", { t: "spot", spot: "s8", text: "It asks you to log in with Chirpa first" },
+          ", ", { t: "spot", spot: "s9", text: "so it's one vote per person" },
+          ". ", { t: "spot", spot: "s10", text: "Thank you so much!!" },
         ],
       },
       {
         from: "them",
         time: "Today 13:09",
         inl: [
-          { t: "spot", spot: "s11", text: "Did it go through?" },
-          " ", { t: "spot", spot: "s12", text: "Quick please, voting closes at 6" },
+          { t: "spot", spot: "s11", text: "I've voted already, did yours go through?" },
+          " ", { t: "spot", spot: "s12", text: "Voting closes at 6" },
         ],
       },
     ],
@@ -160,6 +160,16 @@ export const case_: PhishCase = {
           { k: "Apps", v: "Chirpa (personal account, allowed under the acceptable use policy)" },
           { k: "Screen lock", v: "PIN" },
           { k: "Managed app configuration for Chirpa", v: "None (personal app)" },
+        ],
+      },
+      {
+        spot: "e4",
+        system: "Chirpa help centre (page saved 2026-12-08)",
+        title: "Log in with Chirpa on other sites",
+        fields: [
+          { k: "How it works", v: "'The site sends you to login.chirpa.net, where you approve the sign-in in the Chirpa app. The site never sees your phone number or a code.'" },
+          { k: "Registration codes", v: "'We text a 6-digit registration code only when someone registers Chirpa with your number on a phone. Enter it only in the Chirpa app.'" },
+          { k: "Two-step PIN", v: "'Set a PIN in Settings, Account, Two-step PIN so a registration code alone cannot move your account to another phone.'" },
         ],
       },
       {

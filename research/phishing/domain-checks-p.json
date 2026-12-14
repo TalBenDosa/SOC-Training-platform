@@ -1,0 +1,18 @@
+{
+  "checked": [
+    {
+      "domain": "vltr-post.com",
+      "role": "attacker",
+      "checkedOn": "2026-12-14",
+      "method": "Re-check of the 2026-12-11 record before first use. RDAP via rdap.org (rdap.verisign.com): HTTP 404 (control google.com 200); NS via dns.google DoH: NXDOMAIN (Status 3) (parcel-address-text, the link host of the text)",
+      "result": "unregistered"
+    },
+    {
+      "domain": "glenvarra.ie",
+      "role": "org",
+      "checkedOn": "2026-12-14",
+      "method": "Re-check of the 2026-12-11 record before first use. RDAP via rdap.org: HTTP 404; NS via dns.google and cloudflare-dns.com DoH: NXDOMAIN (Status 3); glenvarra.com also NXDOMAIN; exact-string web search \"Glenvarra Joinery\": no company or page (nearest unrelated: Glenmar, Gleniffer and Glyngary joinery firms) (missed-delivery-text, the analyst's organisation Glenvarra Joinery)",
+      "result": "unregistered"
+    }
+  ]
+}

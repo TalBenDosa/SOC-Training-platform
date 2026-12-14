@@ -1,6 +1,11 @@
 import type { PhishCase } from "../types";
 
-const SHORT = "https://sniplink.cc/vP7x2";
+// Wave P (Tal 2026-12-14): the text follows Veltra Post's own template word for word; only the tools tell it apart
+// from its look twin missed-delivery-text.
+const LINK = "https://vltr-post.com/r/8QX4ZT";
+const DAY = "https://vltr-post.com/r/8QX4ZT/day";
+const STEP = "https://vltr-post.com/r/api/step";
+const FEE = "https://vltr-post.com/r/8QX4ZT/fee";
 
 export const case_: PhishCase = {
   id: "parcel-address-text",
@@ -9,11 +14,11 @@ export const case_: PhishCase = {
   level: "beginner",
   org: { name: "Corrabeg Wines", sector: "Wine importer and distributor", country: "Ireland", size: "about 25 staff", mailPlatform: "Google Workspace", domain: "corrabegwines.ie" },
   brief:
-    "s.dunphy (Office Coordinator) sent the SOC mailbox a screenshot of two texts she received this morning on her company iPhone, " +
-    "and asks what she should do with them. Decide what they are, mark what supports your decision and choose the response.",
+    "s.dunphy (Office Coordinator) sent the SOC mailbox a screenshot of a text she received this morning on her company iPhone. Her words: " +
+    "'Is this real? Can I use the link to rebook the delivery?' Decide what it is, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
-    sender: "+44 7700 900318",
+    sender: "VeltraPost",
     senderSpot: "s1",
     device: "ios",
     messages: [
@@ -21,38 +26,17 @@ export const case_: PhishCase = {
         from: "them",
         time: "Today 08:14",
         inl: [
-          { t: "spot", spot: "s2", text: "Veltra Post:" },
+          { t: "spot", spot: "s2", text: "VeltraPost:" },
           " ",
-          { t: "spot", spot: "s3", text: "Your parcel VP-4471" },
+          { t: "spot", spot: "s3", text: "Your parcel VP 4471 0938 52 from Cartwell" },
           " ",
-          { t: "spot", spot: "s4", text: "could not be delivered due to an incomplete address" },
-          ". ",
-          { t: "spot", spot: "s5", text: "Update your details within 12 hours or it will be returned to sender" },
-          ": ",
-          { t: "link", spot: "s6", text: SHORT, href: SHORT },
+          { t: "spot", spot: "s4", text: "could not be delivered." },
           " ",
-          { t: "spot", spot: "s14", text: "Thank you." },
-        ],
-      },
-      {
-        from: "them",
-        time: "Today 09:31",
-        inl: [
-          { t: "spot", spot: "s7", text: "Veltra Post" },
-          ": ",
-          { t: "spot", spot: "s8", text: "Final notice" },
-          ". ",
-          { t: "spot", spot: "s12", text: "Your parcel VP-4471" },
+          { t: "spot", spot: "s5", text: "Choose a new day or a pickup point:" },
           " ",
-          { t: "spot", spot: "s15", text: "is held at our Dublin depot" },
-          ". ",
-          { t: "spot", spot: "s9", text: "A redelivery fee of EUR 1.99 is unpaid" },
-          ". Pay now to keep your parcel: ",
-          { t: "link", spot: "s10", text: SHORT, href: SHORT },
+          { t: "link", spot: "s6", text: LINK, href: LINK },
           " ",
-          { t: "spot", spot: "s11", text: "(Reply Y, then close and reopen this message to activate the link)" },
-          " ",
-          { t: "spot", spot: "s13", text: "Veltra Post Customer Service" },
+          { t: "spot", spot: "s7", text: "Delivery texts can be switched off in the Veltra Post app." },
         ],
       },
     ],
@@ -62,57 +46,32 @@ export const case_: PhishCase = {
     people: [
       { user: "s.dunphy", role: "Office coordinator (sent the screenshot)" },
     ],
-    phoneLogs: "No phone logs. Texts and calls are not recorded anywhere the SOC can search, and no web proxy data covers this phone: the screenshot is the only copy of the thread.",
+    phoneLogs: "No phone logs. Texts and calls are not recorded anywhere the SOC can search, and no web proxy data covers this phone: the screenshot is the only copy of the text.",
     urls: [
       {
-        url: SHORT,
+        url: LINK,
         redirects: [
-          { url: SHORT, status: 301 },
-          { url: "https://veltra-post-redelivery.com/track/?id=VP4471", status: 302 },
-          { url: "https://veltra-post-redelivery.com/track/address.php?id=VP4471", status: 200 },
+          { url: LINK, status: 302 },
+          { url: DAY, status: 200 },
         ],
-        finalUrl: "https://veltra-post-redelivery.com/track/address.php?id=VP4471",
-        finalTitle: "Veltra Post | Redelivery",
+        finalUrl: DAY,
+        finalTitle: "Veltra Post | Choose a delivery day",
         httpRequests: [
-          { method: "GET", url: SHORT, status: 301, note: "Location: https://veltra-post-redelivery.com/track/?id=VP4471" },
-          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=VP4471", status: 302, note: "Mobile user agent (iPhone, Safari); Location: address.php?id=VP4471" },
-          { method: "GET", url: "https://veltra-post-redelivery.com/track/address.php?id=VP4471", status: 200, note: "text/html, 9.8 KB" },
-          { method: "GET", url: "https://veltra-post-redelivery.com/track/?id=VP4471", status: 200, note: "Repeated with a desktop user agent: text/html, 0 bytes, blank page" },
+          { method: "GET", url: LINK, status: 302, note: "Mobile user agent (iPhone, Safari); Location: /r/8QX4ZT/day" },
+          { method: "GET", url: DAY, status: 200, note: "text/html, 11.2 KB, Server: nginx" },
+          { method: "POST", url: STEP, status: 200, note: "Request body: step=address&name=Test&street=1+Test+Street&city=Dublin&phone=%2B353000000000 (sandbox test values); response {\"next\":\"fee\",\"amount\":\"1.99\",\"currency\":\"EUR\"}" },
+          { method: "GET", url: FEE, status: 200, note: "text/html, 7.4 KB; heading 'Redelivery fee EUR 1.99'; fields card number, expiry date, CVV; form action /r/api/step" },
+          { method: "GET", url: LINK, status: 200, note: "Repeated with a desktop user agent: text/html, 0 bytes, blank page" },
         ],
-        formAction: "https://veltra-post-redelivery.com/track/api/step.php",
+        formAction: STEP,
         screenshotNote:
-          "Detonated with a mobile user agent (a desktop user agent gets an empty page). A page in Veltra Post colours asks for name, address and phone, " +
-          "then a second step asks for card number, expiry date and CVV to pay a EUR 1.99 redelivery fee. No tracking data is shown for VP-4471.",
+          "Detonated with a mobile user agent (a desktop user agent gets an empty page). A page in Veltra Post colours, headed 'Choose a new delivery day', offers three dates and a pickup-point tab, " +
+          "then asks for name, address and phone. The next step reads 'Redelivery fee EUR 1.99' with fields for card number, expiry date and CVV. No tracking history is shown for the parcel. Every request of the run goes to vltr-post.com.",
       },
     ],
     domains: [
       {
-        domain: "sniplink.cc",
-        registered: "2019-06-21",
-        registrar: "Dynadot Inc",
-        registrant: "REDACTED FOR PRIVACY",
-        nameServers: ["ns1.dynadot.com", "ns2.dynadot.com"],
-        a: ["198.51.100.152"],
-        asn: "AS64539 (Corvex Hosting LLC, US)",
-        reputation: [
-          { engine: "Arclight", verdict: "clean" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "clean", note: "Public URL shortener; destinations vary" },
-          { engine: "Kestrel", verdict: "unrated" },
-          { engine: "Bastion", verdict: "clean" },
-        ],
-        categories: ["URL shortener"],
-        firstSeen: "2019-07-02",
-        cert: {
-          issuer: "Let's Encrypt YR1",
-          subject: "CN=sniplink.cc",
-          san: ["sniplink.cc", "www.sniplink.cc"],
-          notBefore: "2026-10-28T03:11:52Z",
-          notAfter: "2027-01-26T03:11:51Z",
-        },
-      },
-      {
-        domain: "veltra-post-redelivery.com",
+        domain: "vltr-post.com",
         registered: "2026-12-07",
         registrar: "Gname.com Pte. Ltd.",
         registrant: "REDACTED FOR PRIVACY",
@@ -120,7 +79,7 @@ export const case_: PhishCase = {
         a: ["203.0.113.51"],
         asn: "AS64513 (Kolvex Networks Ltd., HK)",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Listed 2026-12-08 after user reports of SMS links; pages ask for card number, expiry and CVV" },
+          { engine: "Arclight", verdict: "unrated" },
           { engine: "Vigilo", verdict: "suspicious", note: "Newly registered" },
           { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
@@ -130,11 +89,37 @@ export const case_: PhishCase = {
         firstSeen: "2026-12-07",
         cert: {
           issuer: "Let's Encrypt YR2",
-          subject: "CN=veltra-post-redelivery.com",
-          san: ["veltra-post-redelivery.com", "www.veltra-post-redelivery.com"],
+          subject: "CN=vltr-post.com",
+          san: ["vltr-post.com", "www.vltr-post.com"],
           notBefore: "2026-12-07T05:12:44Z",
           notAfter: "2027-03-07T05:12:43Z",
           ctFirstSeen: "2026-12-07",
+        },
+      },
+      {
+        domain: "vltr.post",
+        registered: "2021-03-14",
+        registrar: "CSC Corporate Domains, Inc.",
+        registrant: "Veltra Post N.V.",
+        nameServers: ["ns1.veltrapost.com", "ns2.veltrapost.com"],
+        a: ["198.51.100.35"],
+        asn: "AS64524 (Veltra Post N.V., NL)",
+        reputation: [
+          { engine: "Arclight", verdict: "clean" },
+          { engine: "Vigilo", verdict: "clean" },
+          { engine: "Northwatch", verdict: "clean" },
+          { engine: "Kestrel", verdict: "clean" },
+          { engine: "Bastion", verdict: "clean" },
+        ],
+        categories: ["URL shortener", "Shipping and logistics"],
+        firstSeen: "2021-04-02",
+        cert: {
+          issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
+          subject: "CN=vltr.post, O=Veltra Post N.V.",
+          san: ["vltr.post"],
+          notBefore: "2026-08-11",
+          notAfter: "2027-02-26",
+          ctFirstSeen: "2026-08-11",
         },
       },
       {
@@ -155,7 +140,7 @@ export const case_: PhishCase = {
           { engine: "Kestrel", verdict: "clean" },
           { engine: "Bastion", verdict: "clean" },
         ],
-        categories: ["Logistics", "Parcel delivery"],
+        categories: ["Shipping and logistics"],
         cert: {
           issuer: "DigiCert Global G2 TLS RSA SHA256 2020 CA1",
           subject: "CN=www.veltrapost.com, O=Veltra Post N.V.",
@@ -172,9 +157,9 @@ export const case_: PhishCase = {
         asn: "AS64513 (Kolvex Networks Ltd.)",
         country: "Hong Kong",
         reputation: [
-          { engine: "Arclight", verdict: "malicious", note: "Hosts several domains registered in December 2026" },
-          { engine: "Vigilo", verdict: "unrated" },
-          { engine: "Northwatch", verdict: "suspicious" },
+          { engine: "Arclight", verdict: "unrated" },
+          { engine: "Vigilo", verdict: "suspicious", note: "Hosts several domains registered in December 2026" },
+          { engine: "Northwatch", verdict: "unrated" },
           { engine: "Kestrel", verdict: "unrated" },
           { engine: "Bastion", verdict: "unrated" },
         ],
@@ -186,10 +171,10 @@ export const case_: PhishCase = {
         system: "Veltra Post help centre (page saved 2026-12-08)",
         title: "Texts and calls from Veltra Post",
         fields: [
-          { k: "Text sender", v: "VeltraPost (sender name); no mobile numbers" },
+          { k: "Text sender", v: "VeltraPost (sender name)" },
           { k: "Links in texts", v: "vltr.post and veltrapost.com only" },
-          { k: "Redelivery", v: "Free of charge; book it in the app or at veltrapost.com/redelivery" },
-          { k: "Customs or duty", v: "'Import charges on a parcel from outside the EU are shown in your account at veltrapost.com before delivery, and we text a link to them (vltr.post/i/ and a short code); pay on veltrapost.com or in the Veltra Post app.'" },
+          { k: "Missed delivery", v: "We text a link to choose a new day or a pickup point. Redelivery is free of charge; book it in the app or at veltrapost.com/redelivery" },
+          { k: "Customs or duty", v: "'Import charges on a parcel from outside the EU are shown in your account at veltrapost.com before delivery, and we text a link to them (vltr.post/i/); pay on veltrapost.com or in the Veltra Post app.'" },
         ],
       },
       {
@@ -197,7 +182,8 @@ export const case_: PhishCase = {
         system: "Purchasing (Google Sheets order log)",
         title: "Inbound parcels this week",
         fields: [
-          { k: "Expected", v: "2 cartons of sample bottles from a supplier in Porto, carrier Veltra Post, tracking VP-88301726, due Wed 09 Dec" },
+          { k: "Expected", v: "2 cartons of sample bottles from a supplier in Porto, carrier Veltra Post, tracking VP 8830 1726 04, due Wed 09 Dec" },
+          { k: "Other open orders", v: "None (last Cartwell order: office supplies, delivered 14 Oct)" },
           { k: "Delivery address on file", v: "Corrabeg Wines, Unit 4, Ballymount Trade Park, Dublin 12" },
         ],
       },

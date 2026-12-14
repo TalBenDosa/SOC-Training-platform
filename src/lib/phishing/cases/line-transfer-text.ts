@@ -29,7 +29,7 @@ export const case_: PhishCase = {
     "The company's work lines are on a Telvio Business contract. Decide, mark what supports your decision and choose the response.",
   artifact: {
     kind: "sms",
-    sender: "+33 6 39 98 41 27",
+    sender: "Telvio",
     senderSpot: "s1",
     device: "android",
     messages: [
