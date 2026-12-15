@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateLectureSignup, whatsappGroupUrl } from "./lectureSignup";
+import { lectureSignupEmail, validateLectureSignup, whatsappGroupUrl } from "./lectureSignup";
 
 const good = { email: "Dana@Example.com", role: "SOC analyst", employed: true, company: "Acme" };
 
@@ -33,6 +33,17 @@ describe("validateLectureSignup", () => {
 
   it("flags the honeypot", () => {
     expect(validateLectureSignup({ ...good, website: "http://spam" })).toMatchObject({ ok: true, bot: true });
+  });
+});
+
+describe("lectureSignupEmail", () => {
+  it("escapes every value and keeps the subject on one line", () => {
+    const m = lectureSignupEmail({ email: "a@b.co", role: "<script>x</script>", company: "A&B\nCo" }, new Date("2026-12-15T10:00:00Z"));
+    expect(m.html).not.toContain("<script>");
+    expect(m.html).toContain("&lt;script&gt;");
+    expect(m.html).toContain("A&amp;B");
+    expect(m.subject).not.toMatch(/[\r\n]/);
+    expect(m.text).toContain("2026-12-15 10:00 UTC");
   });
 });
 

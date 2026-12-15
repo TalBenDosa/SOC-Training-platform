@@ -102,7 +102,7 @@ function clientIp(req: NextRequest): string {
  *  - /api/demo-request — the public /demo page's booking form (validated, rate-limited,
  *                       CSRF-checked above; nothing stored, one email to the owner)
  *  - /api/lectures/signup — the public /lectures page's sign-up form (validated,
- *                       rate-limited, CSRF-checked above; one row per email, service role)
+ *                       rate-limited, CSRF-checked above; nothing stored, one email to the owner)
  * Everything else is closed by default (see the gate in middleware()).
  */
 const PUBLIC_API_PREFIXES = ["/api/health", "/api/auth/", "/api/cron/", "/api/invitations/", "/api/access-codes/", "/api/brand/", "/api/demo-request", "/api/lectures/signup"];
