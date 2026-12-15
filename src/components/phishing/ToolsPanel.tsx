@@ -605,12 +605,14 @@ function HopTimes({ raw, zone, senderLocation }: { raw: string; zone: CaseZone; 
   if (!rows.length) return null;
   return (
     <Section title={`Header times in local time (${zoneLabel(zone)})`}>
+      {/* Long host names wrap and the table scrolls inside itself, so it never widens the page on a phone. */}
+      <div className="overflow-x-auto">
       <table className="w-full text-left font-mono text-[10.5px]">
         <thead className="text-slate-500"><tr><th className="py-1 pr-2 font-medium">header</th><th className="pr-2 font-medium">local time</th><th className="font-medium">as written</th></tr></thead>
         <tbody>{rows.map((r, i) => (
           <Fragment key={i}>
             <tr className="border-t border-border/50 align-top text-slate-200">
-              <td className="py-1 pr-2">{r.header === "Date" ? "Date header (stamped by the sending system)" : `Received by ${r.host ?? "?"}`}</td>
+              <td className="py-1 pr-2 [overflow-wrap:anywhere]">{r.header === "Date" ? "Date header (stamped by the sending system)" : `Received by ${r.host ?? "?"}`}</td>
               <td className="whitespace-nowrap pr-2">{fmtLocal(r.utc, zone)}{zoneAbbr(zone, r.utc) !== zone.std ? ` ${zoneAbbr(zone, r.utc)}` : ""}</td>
               <td className="break-all text-slate-400">{r.logged}</td>
             </tr>
@@ -624,6 +626,7 @@ function HopTimes({ raw, zone, senderLocation }: { raw: string; zone: CaseZone; 
           </Fragment>
         ))}</tbody>
       </table>
+      </div>
     </Section>
   );
 }

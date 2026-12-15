@@ -42,6 +42,17 @@ export const INTERMEDIATE_ACTIONS: { group: ActionGroup; actions: ResponseAction
   { group: "Clean up", actions: ["purge_mailboxes", "mark_spam", "report_junk_phone", "text_stop"] },
   { group: "Close and tell", actions: ["release_message", "deny_release_all", "notify_user", "genuine_go_ahead", "contact_actor_user", "warn_impersonated", "warn_recipients", "notify_partner", "report_brand", "report_carrier", "user_guidance", "close_tune_detection", "escalate_tier2"] },
 ];
+/**
+ * Learner report (2026-12-15: "too many options, too many questions, focus it"): the Decide panel lists only
+ * the actions that fit the verdict the learner chose. It follows the learner's own choice, never the key, so it
+ * gives nothing away. BENIGN_ONLY are answers to a message that is not an attack (hidden after Malicious);
+ * NOT_ATTACK is the whole list after Spam or Legitimate, with a few look-alikes kept so it is still a choice.
+ * Gate (verdictActions.test.ts): every action any key requires fits that key's verdict.
+ */
+export const BENIGN_ONLY_ACTIONS: readonly ResponseAction[] = ["release_message", "mark_spam", "text_stop", "genuine_go_ahead", "approve_bank_check", "confirm_payment_bank", "close_tune_detection"];
+export const NOT_ATTACK_ACTIONS: readonly ResponseAction[] = [...BENIGN_ONLY_ACTIONS, "notify_user", "confirm_with_user", "verify_out_of_band", "call_bank_known_number", "user_guidance", "report_junk_phone", "block_sender", "escalate_tier2"];
+export const actionFitsVerdict = (a: ResponseAction, v: Verdict): boolean =>
+  v === "malicious" ? !BENIGN_ONLY_ACTIONS.includes(a) : NOT_ATTACK_ACTIONS.includes(a);
 const pick = (list: typeof BEGINNER_ACTIONS, ch: Channel) =>
   list.map(g => ({ group: g.group, actions: g.actions.filter(a => actionOffered(a, ch)) })).filter(g => g.actions.length);
 export const beginnerActions = (ch: Channel) => pick(BEGINNER_ACTIONS, ch);
