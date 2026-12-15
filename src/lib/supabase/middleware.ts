@@ -51,6 +51,7 @@ const PUBLIC_PREFIXES = [
   "/privacy",          // public transparency notice — must be readable by anyone
   "/accessibility",    // public accessibility statement — legal requirement, open to all
   "/demo",             // book a demo: a visitor who has no account yet
+  "/lectures",         // lecture sign-up: a visitor who has no account yet
   "/legal",            // the commercial agreement PDF linked from price quotes
   "/robots.txt",       // crawler rules: Google checks the home page and privacy page when verifying the sign-in brand
 ];
