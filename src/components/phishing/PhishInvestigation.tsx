@@ -9,7 +9,7 @@ import { actionOffered, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, isRowReas
 import { MAX_CLEAR_REASONS_PER_SPOT, MAX_LABELS_PER_SPOT, SCOPE_KINDS, spotMarks, type ActionChoice, type AuthAnswer, type PhishGradeResult, type ScopeAnswer } from "@/lib/phishing/grade";
 import { scopeOptionsAt, targetCandidates } from "@/lib/phishing/collect";
 import { recordPhishAttempt } from "@/lib/phishing/progress";
-import { autoSweep, caseGlossary, groupedActions, guidanceAt, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
+import { actionFitsVerdict, autoSweep, caseGlossary, groupedActions, guidanceAt, tourPolicy, VERDICT_DEFS } from "@/lib/phishing/guidance";
 import { DEMO_FILM, type PhishFilm, bumpHintCount, MARK_HINT_HOVERS, readHintCount, readShowParts, readTour, TOUR_SKIPPED_TOAST, tourSeen, writeShowParts, writeTour } from "@/lib/phishing/tour";
 import { placeNear } from "@/lib/phishing/placeNear";
 import { SpotContext } from "./spots";
@@ -146,6 +146,12 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
     const pre = [...(kinds.includes("account") ? scope.accounts ?? [] : []), ...(kinds.includes("host") ? scope.hosts ?? [] : [])]
       .filter(v => kinds.some(kind => targetOpts[kind].includes(v)));
     if (pre.length) setTargets(t => ({ ...t, [k]: pre }));
+  };
+
+  // Only the actions that fit the chosen verdict are listed, so a change of verdict drops the ones that no longer fit.
+  const chooseVerdict = (v: Verdict) => {
+    setVerdict(v);
+    setActions(x => x.filter(a => actionFitsVerdict(a, v)));
   };
 
   const submit = async () => {
@@ -349,7 +355,7 @@ export function PhishInvestigation({ c, nextId, tutorial = false }: { c: PhishCa
       <PhishDecisionSheet open={sheetOpen && !result} modal={!xl} onClose={() => setSheetOpen(false)} thing={thing}
         bySpot={bySpot} clears={clears} spotLabels={spotLabels} onEdit={pick} onRemoveLabel={removeLabel} onRemoveClear={s => toggleClear(s, null)}
         showAuth={a.kind === "email"} auth={auth} onAuth={setAuth} flash={flash} guide={guide} platform={c.org.mailPlatform}
-        verdict={verdict} onVerdict={setVerdict} hasScope={hasScope} scopeOpts={scopeOpts} scope={scope} onScope={setScope}
+        verdict={verdict} onVerdict={chooseVerdict} hasScope={hasScope} scopeOpts={scopeOpts} scope={scope} onScope={setScope}
         deep={deep} grouped={grouped} offered={offered} actions={actions} onToggleAction={toggleAction}
         askFirst={askFirst} first={first} onFirst={setFirst}
         targets={targets} targetOpts={targetOpts} onTargets={(k, v) => setTargets(t => ({ ...t, [k]: v }))} needsTarget={needsTarget}

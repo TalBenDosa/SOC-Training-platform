@@ -12,7 +12,7 @@ import { Flag, Loader2, Pencil, ShieldCheck, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ACTION_WHEN, actionTargets, CLEAR_REASONS, INDICATOR_TYPES, RESPONSE_ACTIONS, TARGET_KIND_LABEL, type ClearReason, type IndicatorType, type ResponseAction, type Verdict } from "@/lib/phishing/types";
 import { authFieldHelp, AUTH_FIELDS, GRADING_RULES, SCOPE_KINDS, type AuthAnswer, type ScopeAnswer, type ScopeKind } from "@/lib/phishing/grade";
-import { AUTH_MEANING, NO_LINK_HINT, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
+import { actionFitsVerdict, AUTH_MEANING, NO_LINK_HINT, plainHelp, VERDICT_DEFS, type Guidance } from "@/lib/phishing/guidance";
 import { useFocusTrap } from "./a11y";
 
 /** The "does" line, plus the "Pick this when" line where one exists (wave O), for a tooltip. */
@@ -98,6 +98,10 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
   }, [open, p.modal]);
   if (!p.open) return null;
   const flagged = Object.keys(p.bySpot), cleared = Object.keys(p.clears);
+  // Only the actions that fit the verdict the learner chose (guidance.ts), none before a verdict.
+  const fits = (k: ResponseAction) => !!p.verdict && actionFitsVerdict(k, p.verdict);
+  const groups = p.grouped?.map(g => ({ group: g.group, actions: g.actions.filter(fits) })).filter(g => g.actions.length) ?? null;
+  const flat = p.offered.filter(fits);
 
   return (
     <>
@@ -126,7 +130,8 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
               ))}
             </div>
             <dl className="space-y-1 text-[11px] leading-snug text-slate-400">
-              {VERDICTS.map(v => (
+              {/* Once a verdict is chosen, only its definition stays. */}
+              {VERDICTS.filter(v => !p.verdict || p.verdict === v.v).map(v => (
                 <div key={v.v} className={cn(p.verdict === v.v && "text-slate-200")}><dt className="inline font-semibold">{v.label}: </dt><dd className="inline">{v.help}</dd></div>
               ))}
             </dl>
@@ -180,23 +185,25 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
 
           <section className="space-y-2">
             <H3>Response actions</H3>
+            {!p.verdict ? <p className="rounded-lg border border-dashed border-border px-3 py-3 text-center text-[12.5px] text-slate-400">Choose a verdict first. The actions that fit it appear here.</p> : <>
             {p.deep ? <p className="text-[11.5px] leading-relaxed text-slate-400">For an action with a target, choose what it is aimed at.</p>
               : <p className="text-[11.5px] leading-relaxed text-slate-400">No targets at this level: each action is aimed at what this case&apos;s evidence points to.</p>}
             <div className="space-y-1">
-              {p.grouped ? p.grouped.map(g => (
+              {groups ? groups.map(g => (
                 <div key={g.group} className="space-y-0.5 pb-1">
                   <div className="px-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-500">{g.group}</div>
                   {g.actions.map(k => (
                     <label key={k} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                       <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={p.actions.includes(k)} onChange={e => p.onToggleAction(k, e.target.checked)} />
-                      <span className="min-w-0 flex-1" title={p.guide === "none" ? actionHelp(k) : undefined}>{RESPONSE_ACTIONS[k].label}
-                        {p.guide !== "none" && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
-                        {p.guide !== "none" && ACTION_WHEN[k] && <span className="block text-[11px] leading-snug text-cyan-200/70">{ACTION_WHEN[k]}</span>}
+                      {/* What an action does shows once it is ticked (and on hover), so the list stays short. */}
+                      <span className="min-w-0 flex-1" title={actionHelp(k)}>{RESPONSE_ACTIONS[k].label}
+                        {p.guide !== "none" && p.actions.includes(k) && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
+                        {p.guide !== "none" && p.actions.includes(k) && ACTION_WHEN[k] && <span className="block text-[11px] leading-snug text-cyan-200/70">{ACTION_WHEN[k]}</span>}
                       </span>
                     </label>
                   ))}
                 </div>
-              )) : p.offered.map(k => {
+              )) : flat.map(k => {
                 const on = p.actions.includes(k);
                 const kinds = p.deep ? actionTargets(k) : [];
                 return (
@@ -204,8 +211,8 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                     <label className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1 text-[12.5px] text-slate-200 hover:bg-white/5">
                       <input type="checkbox" className="mt-0.5 accent-cyan-500" checked={on} onChange={e => p.onToggleAction(k, e.target.checked)} />
                       <span className="min-w-0 flex-1" title={actionHelp(k)}>{RESPONSE_ACTIONS[k].label}
-                        {p.guide === "short" && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
-                        {p.guide === "short" && ACTION_WHEN[k] && <span className="block text-[11px] leading-snug text-cyan-200/70">{ACTION_WHEN[k]}</span>}
+                        {p.guide === "short" && on && <span className="block text-[11px] leading-snug text-slate-500">{RESPONSE_ACTIONS[k].does}</span>}
+                        {p.guide === "short" && on && ACTION_WHEN[k] && <span className="block text-[11px] leading-snug text-cyan-200/70">{ACTION_WHEN[k]}</span>}
                       </span>
                       {p.needsTarget.includes(k) && <span className="shrink-0 text-[11px] font-medium text-amber-300">Choose a target</span>}
                     </label>
@@ -214,6 +221,7 @@ export function PhishDecisionSheet(p: DecisionSheetProps) {
                 );
               })}
             </div>
+            </>}
           </section>
 
           {p.askFirst && p.verdict === "malicious" && p.actions.length > 1 && (
@@ -265,6 +273,10 @@ function ScoringRules({ deep }: { deep: boolean }) {
 export function AuthWorksheet({ value, onChange, flash, guide, platform }: { value: AuthAnswer; onChange: (v: AuthAnswer) => void; flash?: string | null; guide: Guidance; platform: string }) {
   const set = (k: keyof AuthAnswer, v: unknown) => onChange({ ...value, [k]: v === "" ? undefined : v });
   const filled = AUTH_FIELDS.filter(f => value[f.key] !== undefined && value[f.key] !== "").length;
+  // The help of one field at a time: the one being worked on, else the first one still empty.
+  const [active, setActive] = useState<string | null>(null);
+  const [meaningOpen, setMeaningOpen] = useState(false);
+  const shown = active ?? AUTH_FIELDS.find(f => value[f.key] === undefined || value[f.key] === "")?.key ?? null;
   return (
     <section className="space-y-2">
       <div className="flex items-baseline justify-between">
@@ -275,9 +287,15 @@ export function AuthWorksheet({ value, onChange, flash, guide, platform }: { val
         ? "Hide this panel to use the tools: a dotted value you click in Headers is copied here. Prove each control with DNS query and Verify signatures, then compare our gateway's stamp with what you found."
         : "Identifiers from Headers; prove them with DNS query and Verify signatures. Hide this panel to reach the tools."}</p>}
       {plainHelp(guide) && (
-        <ul className="space-y-0.5 rounded-md border border-border/70 bg-white/[0.02] px-2.5 py-1.5 text-[11px] leading-snug text-slate-400" aria-label="What the DMARC result means for your verdict">
-          {AUTH_MEANING.map(m => <li key={m}>{m}</li>)}
-        </ul>
+        <div className="rounded-md border border-border/70 bg-white/[0.02]">
+          <button type="button" aria-expanded={meaningOpen} onClick={() => setMeaningOpen(o => !o)}
+            className="flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[11.5px] font-medium text-slate-300 hover:text-white">
+            What the results mean for your verdict<span aria-hidden className="text-slate-500">{meaningOpen ? "Hide" : "Show"}</span>
+          </button>
+          {meaningOpen && <ul className="space-y-0.5 border-t border-border/70 px-2.5 py-1.5 text-[11px] leading-snug text-slate-400">
+            {AUTH_MEANING.map(m => <li key={m}>{m}</li>)}
+          </ul>}
+        </div>
       )}
       <div className="space-y-2.5 rounded-lg border border-border bg-bg/60 p-3">
         {AUTH_FIELDS.map(f => {
@@ -285,11 +303,12 @@ export function AuthWorksheet({ value, onChange, flash, guide, platform }: { val
           const v = value[f.key];
           const help = authFieldHelp(f, guide, platform);
           return (
-            <div key={f.key} className={cn("space-y-1 rounded-md transition-colors", flash === f.key && "bg-cyber-500/10 ring-1 ring-cyber-500/50")}>
+            <div key={f.key} onFocusCapture={() => setActive(f.key)} onPointerDown={() => setActive(f.key)}
+              className={cn("space-y-1 rounded-md transition-colors", flash === f.key && "bg-cyber-500/10 ring-1 ring-cyber-500/50")}>
               <label htmlFor={id} className="block text-[11.5px] font-medium text-slate-200">{f.label}</label>
-              {help && <p id={`${id}-help`} className="text-[10.5px] leading-snug text-slate-500">{help}</p>}
+              {help && <p id={`${id}-help`} className={cn("text-[10.5px] leading-snug text-slate-500", shown !== f.key && "hidden")}>{help}</p>}
               {/* R6 playtest: at beginner, what each answer means for the verdict. */}
-              {guide === "full" && <p className="text-[10.5px] leading-snug text-cyber-200/80">{f.means}</p>}
+              {guide === "full" && shown === f.key && <p className="text-[10.5px] leading-snug text-cyber-200/80">{f.means}</p>}
               {f.kind === "text" ? (
                 <input id={id} aria-describedby={help ? `${id}-help` : undefined} value={(v as string | undefined) ?? ""} onChange={e => set(f.key, e.target.value)} spellCheck={false} autoComplete="off"
                   className="w-full rounded-md border border-border bg-bg px-2 py-1 font-mono text-[12px] text-slate-100 outline-none focus:border-cyber-500" />
