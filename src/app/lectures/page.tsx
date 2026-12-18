@@ -8,7 +8,7 @@ import { LectureSignupForm } from "@/components/lectures/LectureSignupForm";
 
 export const metadata: Metadata = {
   title: "Lectures", // the root layout's template adds the platform name
-  description: "Sign up for the live lectures and join the WhatsApp group where the viewing link is posted.",
+  description: "Sign up for the live lectures and get an invitation to our WhatsApp group, where lecture links will be shared.",
 };
 
 /**
