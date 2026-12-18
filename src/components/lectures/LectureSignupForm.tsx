@@ -57,7 +57,7 @@ export function LectureSignupForm() {
     <form onSubmit={submit} className="space-y-5" noValidate>
       <div>
         <h1 className="font-mono text-2xl font-bold text-white">Sign up for the lectures</h1>
-        <p className="mt-1.5 text-sm text-slate-400">When you finish, you&apos;ll get the WhatsApp group where the viewing link is posted.</p>
+        <p className="mt-1.5 text-sm text-slate-400">Once registered, you&apos;ll receive an invitation to our WhatsApp group, where lecture links will be shared.</p>
       </div>
       <div>
         <label htmlFor="lec-email" className={LABEL}>Email</label>
