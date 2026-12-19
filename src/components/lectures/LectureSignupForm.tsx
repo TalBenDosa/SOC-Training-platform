@@ -39,8 +39,8 @@ export function LectureSignupForm() {
       <div role="status" className="space-y-4">
         <CheckCircle2 className="h-10 w-10 text-neon-green" aria-hidden="true" />
         <h2 className="font-mono text-2xl font-bold text-white">You&apos;re signed up</h2>
-          Here        <p className="text-sm leading-relaxed text-slate-300">apos;s your invitation to our WhatsApp group, where lecture links will be shared.
-          One last step: join the WhatsApp group. The link to watch each lecture is posted there.
+        <p className="text-sm leading-relaxed text-slate-300">
+          Here&apos;s your invitation to our WhatsApp group, where lecture links will be shared.
         </p>
         {whatsapp && (
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-cyber-500 text-base font-semibold text-bg shadow-[0_0_22px_rgb(var(--cyber-400)/0.45)] transition hover:bg-cyber-400">
